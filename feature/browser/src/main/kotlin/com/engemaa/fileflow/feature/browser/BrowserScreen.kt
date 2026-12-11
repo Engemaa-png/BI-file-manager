@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -121,7 +121,7 @@ fun BrowserScreen(
                             if (state.viewMode == ViewMode.LIST) {
                                 Icon(Icons.Default.GridView, contentDescription = "Switch to grid")
                             } else {
-                                Icon(Icons.Default.ViewList, contentDescription = "Switch to list")
+                                Icon(Icons.AutoMirrored.Filled.ViewList, contentDescription = "Switch to list")
                             }
                         }
                         IconButton(onClick = actions.refresh) {

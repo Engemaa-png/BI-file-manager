@@ -1,12 +1,12 @@
 package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,7 +34,7 @@ internal object FileIcons {
             extension in audio -> Icons.Default.AudioFile
             extension == "pdf" -> Icons.Default.PictureAsPdf
             extension in documents -> Icons.Default.Description
-            else -> Icons.Default.InsertDriveFile
+            else -> Icons.AutoMirrored.Filled.InsertDriveFile
         }
     }
 }
