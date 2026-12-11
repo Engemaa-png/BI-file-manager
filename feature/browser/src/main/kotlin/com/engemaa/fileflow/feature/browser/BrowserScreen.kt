@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,6 +32,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -136,6 +139,9 @@ fun BrowserScreen(
                                 Icon(Icons.AutoMirrored.Filled.ViewList, contentDescription = "Switch to list")
                             }
                         }
+                        IconButton(onClick = actions.openSearch) {
+                            Icon(Icons.Default.Search, contentDescription = "Search")
+                        }
                         IconButton(onClick = actions.enterSelectionMode) {
                             Icon(Icons.Default.SelectAll, contentDescription = "Select files")
                         }
@@ -166,7 +172,27 @@ fun BrowserScreen(
                 .padding(innerPadding)
                 .fillMaxSize(),
         ) {
-            Breadcrumbs(crumbs = state.crumbs, onCrumbClick = actions.openCrumb)
+            if (state.searchActive) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(
+                        value = state.searchQuery,
+                        onValueChange = actions.updateSearchQuery,
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        placeholder = { Text("Search in " + state.currentName) },
+                    )
+                    IconButton(onClick = actions.closeSearch) {
+                        Icon(Icons.Default.Close, contentDescription = "Close search")
+                    }
+                }
+            } else {
+                Breadcrumbs(crumbs = state.crumbs, onCrumbClick = actions.openCrumb)
+            }
 
             if (header != null) {
                 header()
@@ -182,6 +208,13 @@ fun BrowserScreen(
                     .weight(1f),
             ) {
                 when {
+                    state.searchActive && state.searchQuery.isNotBlank() -> SearchResults(
+                        hits = state.searchHits,
+                        summary = state.searchOutcome?.summary() ?: "Scanning",
+                        searching = state.searching,
+                        onOpen = actions.openSearchHit,
+                    )
+
                     state.isLoading -> CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
                     )

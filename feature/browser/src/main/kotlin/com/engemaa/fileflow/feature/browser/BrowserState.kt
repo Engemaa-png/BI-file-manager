@@ -1,6 +1,8 @@
 package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.model.FileProperties
+import com.engemaa.fileflow.core.operations.SearchHit
+import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.ProviderCapabilities
 import com.engemaa.fileflow.core.model.SortSpec
@@ -33,6 +35,10 @@ data class BrowserUiState(
     val clipboard: Clipboard? = null,
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
     val properties: FileProperties? = null,
+    val searchActive: Boolean = false,
+    val searchQuery: String = "",
+    val searchOutcome: SearchOutcome? = null,
+    val searching: Boolean = false,
 ) {
     /** What the list or grid shows, sorted the way the user asked. */
     val visibleItems: List<StorageFile>
@@ -44,6 +50,8 @@ data class BrowserUiState(
     val hasSelection: Boolean get() = selection.isNotEmpty()
 
     val currentName: String get() = crumbs.lastOrNull()?.name ?: ""
+
+    val searchHits: List<SearchHit> get() = searchOutcome?.hits ?: emptyList()
 }
 
 /** Things the screen has to do that only Android can do. */

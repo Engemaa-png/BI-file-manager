@@ -16,12 +16,17 @@ import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageErrors
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.operations.FileOperationEngine
+import com.engemaa.fileflow.core.operations.FileSearchEngine
+import com.engemaa.fileflow.core.operations.SearchHit
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -46,6 +51,9 @@ class BrowserViewModel(
 
     private val _state = MutableStateFlow(BrowserUiState())
     val state: StateFlow<BrowserUiState> = _state.asStateFlow()
+
+    private val searchEngine = FileSearchEngine(provider)
+    private var searchJob: Job? = null
 
     private val _events = MutableSharedFlow<BrowserEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<BrowserEvent> = _events.asSharedFlow()
@@ -300,6 +308,57 @@ class BrowserViewModel(
         _state.update { it.copy(properties = null) }
     }
 
+    /** Opens the search field. The scan runs on the folder being browsed. */
+    fun openSearch() {
+        _state.update { it.copy(searchActive = true, searchOutcome = null) }
+    }
+
+    fun closeSearch() {
+        searchJob?.cancel()
+        _state.update {
+            it.copy(searchActive = false, searchQuery = "", searchOutcome = null, searching = false)
+        }
+    }
+
+    fun updateSearchQuery(text: String) {
+        _state.update { it.copy(searchQuery = text) }
+        searchJob?.cancel()
+        val query = text.trim()
+        if (query.isEmpty()) {
+            _state.update { it.copy(searchOutcome = null, searching = false) }
+            return
+        }
+        val folderId = _state.value.folderId ?: return
+        val rootLabel = _state.value.crumbs.joinToString(" / ") { it.name }
+        _state.update { it.copy(searching = true) }
+        searchJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MILLIS)
+            try {
+                val outcome = searchEngine.search(folderId, rootLabel, query)
+                _state.update { it.copy(searchOutcome = outcome, searching = false) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(
+                        searching = false,
+                        errorMessage = "Search: " + StorageErrors.messageFor(error),
+                    )
+                }
+            }
+        }
+    }
+
+    /** Opens a search result: folders are browsed, files are handed to an app. */
+    fun openSearchHit(hit: SearchHit) {
+        closeSearch()
+        if (hit.file.isDirectory) {
+            openFolderById(hit.file.id, hit.file.name)
+        } else {
+            _events.tryEmit(BrowserEvent.OpenFile(hit.file))
+        }
+    }
+
     fun dismissMessage() {
         _state.update { it.copy(message = null) }
     }
@@ -364,6 +423,10 @@ class BrowserViewModel(
         } finally {
             _state.update { it.copy(isBusy = false, progress = null) }
         }
+    }
+
+    private companion object {
+        const val SEARCH_DEBOUNCE_MILLIS = 250L
     }
 
     class Factory(private val create: () -> BrowserViewModel) : ViewModelProvider.Factory {

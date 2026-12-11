@@ -3,6 +3,7 @@ package com.engemaa.fileflow.feature.browser
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.engemaa.fileflow.core.model.SortField
+import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.model.StorageFile
 
 /**
@@ -31,6 +32,10 @@ class BrowserActions(
     val extract: (StorageFile) -> Unit,
     val showProperties: (StorageFile) -> Unit,
     val dismissProperties: () -> Unit,
+    val openSearch: () -> Unit,
+    val closeSearch: () -> Unit,
+    val updateSearchQuery: (String) -> Unit,
+    val openSearchHit: (SearchHit) -> Unit,
     val dismissMessage: () -> Unit,
     val dismissError: () -> Unit,
 )
@@ -59,6 +64,10 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         extract = viewModel::extractArchive,
         showProperties = viewModel::showProperties,
         dismissProperties = viewModel::dismissProperties,
+        openSearch = viewModel::openSearch,
+        closeSearch = viewModel::closeSearch,
+        updateSearchQuery = viewModel::updateSearchQuery,
+        openSearchHit = viewModel::openSearchHit,
         dismissMessage = viewModel::dismissMessage,
         dismissError = viewModel::dismissError,
     )

@@ -1,0 +1,128 @@
+package com.engemaa.fileflow.core.operations
+
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FileSearchEngineTest {
+
+    private val provider = InMemoryStorageProvider()
+    private val root = InMemoryStorageProvider.ROOT_ID
+
+    private fun buildTree() {
+        val docs = provider.addFolder(root, "Documents")
+        provider.addFile(docs.id, "report-2026.pdf", "pdf")
+        provider.addFile(docs.id, "notes.txt", "notes")
+        val nested = provider.addFolder(docs.id, "Reports")
+        provider.addFile(nested.id, "report-draft.pdf", "draft")
+        val media = provider.addFolder(root, "Media")
+        provider.addFile(media.id, "holiday.jpg", "jpg")
+    }
+
+    @Test
+    fun `a match is found in a nested folder and reports where it was`() = runTest {
+        buildTree()
+
+        val outcome = FileSearchEngine(provider).search(root, "Internal storage", "report")
+
+        assertFalse(outcome.stoppedEarly)
+        assertEquals(
+            listOf("report-2026.pdf", "Reports", "report-draft.pdf"),
+            outcome.hits.map { it.file.name },
+        )
+        assertEquals(
+            listOf(
+                "Internal storage / Documents",
+                "Internal storage / Documents",
+                "Internal storage / Documents / Reports",
+            ),
+            outcome.hits.map { it.folderPath },
+        )
+    }
+
+    @Test
+    fun `matching ignores case`() = runTest {
+        buildTree()
+
+        val outcome = FileSearchEngine(provider).search(root, "Internal storage", "HOLIDAY")
+
+        assertEquals(listOf("holiday.jpg"), outcome.hits.map { it.file.name })
+    }
+
+    @Test
+    fun `a query with no match scans and reports zero`() = runTest {
+        buildTree()
+
+        val outcome = FileSearchEngine(provider).search(root, "Internal storage", "nothing-like-this")
+
+        assertTrue(outcome.hits.isEmpty())
+        assertEquals(7, outcome.scanned)
+        assertTrue(outcome.summary().contains("No matches"))
+    }
+
+    @Test
+    fun `an empty query does nothing`() = runTest {
+        buildTree()
+
+        val outcome = FileSearchEngine(provider).search(root, "Internal storage", "   ")
+
+        assertTrue(outcome.hits.isEmpty())
+        assertEquals(0, outcome.scanned)
+    }
+
+    @Test
+    fun `the entry limit stops the scan`() = runTest {
+        buildTree()
+
+        val outcome = FileSearchEngine(provider, SearchLimits(maxEntries = 3))
+            .search(root, "Internal storage", "report")
+
+        assertTrue(outcome.stoppedEarly)
+        assertTrue(outcome.scanned <= 4)
+    }
+
+    @Test
+    fun `the result limit stops the scan`() = runTest {
+        buildTree()
+
+        val outcome = FileSearchEngine(provider, SearchLimits(maxResults = 1))
+            .search(root, "Internal storage", "report")
+
+        assertEquals(1, outcome.hits.size)
+        assertTrue(outcome.stoppedEarly)
+    }
+
+    @Test
+    fun `the depth limit stops the scan`() = runTest {
+        buildTree()
+
+        val outcome = FileSearchEngine(provider, SearchLimits(maxDepth = 1))
+            .search(root, "Internal storage", "report")
+
+        assertTrue(outcome.hits.isEmpty())
+        assertTrue(outcome.stoppedEarly)
+    }
+
+    @Test
+    fun `folders match too`() = runTest {
+        buildTree()
+
+        val outcome = FileSearchEngine(provider).search(root, "Internal storage", "medi")
+
+        assertEquals(listOf("Media"), outcome.hits.map { it.file.name })
+        assertTrue(outcome.hits.first().file.isDirectory)
+    }
+
+    @Test
+    fun `progress is reported at the end of a scan`() = runTest {
+        buildTree()
+        val progress = mutableListOf<Int>()
+
+        FileSearchEngine(provider).search(root, "Internal storage", "report") { progress += it }
+
+        assertTrue(progress.isNotEmpty())
+        assertEquals(7, progress.last())
+    }
+}

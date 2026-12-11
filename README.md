@@ -29,6 +29,9 @@ everything else is listed as not built yet.
 - Breadcrumbs, up-one-level navigation, and the system back gesture.
 - Sorting by name, size, type or date, ascending or descending. Folders stay
   on top in both directions.
+- Search the current folder and everything under it. The scan runs live and is
+  bounded: 8 levels deep, 5000 items, 200 results. Nothing is indexed and
+  nothing is stored, so results reflect the disk at the moment you ask.
 
 **File operations**
 
@@ -119,8 +122,9 @@ Unit tests cover the pure modules: file name rules, every sort field and
 direction, the provider contract defaults, the operation engine (streamed
 copy, conflict policies, folder recursion, move safety, partial failure, byte
 progress), and the archive layer (path traversal, entry and size limits, a
-create-then-extract round trip, and the wording of the details sheet).
-That is 51 tests today.
+create-then-extract round trip, the wording of the details sheet, and the live
+search scan with its depth, entry and result limits).
+That is 60 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
@@ -132,7 +136,7 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Operation journal and crash recovery, and undo for finished operations.
 - A foreground service and notification for very long operations.
 - Favourites, bookmarks, tags and collections.
-- Search, and any kind of index.
+- Persistent search indexes. Search itself works, by scanning on demand.
 - File properties, hashes, dry-run previews.
 - Tabs and dual-pane browsing.
 - Automation rules.
