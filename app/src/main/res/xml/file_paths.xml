@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Files shared or opened from shared storage volumes. -->
+    <external-path name="external" path="." />
+    <root-path name="root" path="." />
+</paths>

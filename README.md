@@ -1,78 +1,169 @@
-# FileFlow
+# Catfe
 
-An Android file manager: browse the folders you grant, organise files, and work with ZIP archives.
-Kotlin, Jetpack Compose, Material 3. Built from the FileFlow PRD.
+An Android file manager. Kotlin, Jetpack Compose, Material 3.
 
-## What this release does
+Catfe browses your storage, moves and organises files, and handles ZIP
+archives. It works on the device only: no account, no server, and the app
+holds no internet permission at all.
 
-- Asks for one folder through the Android system picker and remembers it.
-  The app sees only inside the folder you granted: no broad storage
-  permission, no internet permission, no account.
-- Browses that folder in a list or a grid.
-- Sorts by name, size, type or date, ascending or descending, with folders
-  kept on top.
-- Shows breadcrumbs, so you can jump back up the tree.
-- Creates folders, renames, copies, moves, deletes, opens files in other
-  apps and shares them through the Android share sheet.
+This is an early build. Everything under "What works today" is implemented;
+everything else is listed as not built yet.
+
+## What works today
+
+**Access**
+
+- **All files access.** With Android's All files access permission, Catfe
+  browses internal storage and a mounted SD card directly, the way a file
+  manager on a computer does. Shortcuts to Downloads, Documents, DCIM,
+  Pictures, Music and Movies appear at the top of the list.
+- **Folder access.** If All files access is refused, Catfe still works inside
+  a single folder you pick in the system picker. The app can only see that
+  folder, and it remembers it across restarts.
+- The screen always says which of the two modes is active, and you can switch
+  between them.
+
+**Browsing**
+
+- List and grid layouts.
+- Breadcrumbs, up-one-level navigation, and the system back gesture.
+- Sorting by name, size, type or date, ascending or descending. Folders stay
+  on top in both directions.
+
+**File operations**
+
+- Create a folder, rename, delete, open a file in another app, share through
+  the Android share sheet.
 - Multi-select with select all, and a clipboard that survives navigating to
-  another folder.
-- Creates a ZIP from the selection, and extracts a ZIP into a new folder
-  next to it.
+  another folder, so copy and move work between folders.
+- Files stream in 64 KB chunks, so a large file is never loaded into memory
+  and the interface stays responsive.
+- A move copies first and deletes the source only after that item copied. If a
+  copy fails, the original is left alone.
+- Deleting asks first and says plainly that the files leave the device.
+- Pasting into a folder that already holds that name renames the new copy
+  ("report (1).pdf") instead of overwriting anything.
+- A batch reports per-item results, so a partly failed batch is shown as
+  partly failed instead of as a success.
+
+**Archives**
+
+- Create a ZIP from the current selection.
+- Extract a ZIP into a new folder next to it, all entries or the ones you
+  select.
+- Archive entry paths are checked before anything is written, so an archive
+  cannot drop files outside the destination, and extraction stops at entry
+  count, per-entry size and total size limits.
+
+**Appearance**
+
 - One Material 3 theme that follows the system light/dark setting.
 
-Deleting asks first and says plainly that the files leave the device.
+## Install the debug build
 
-## What it does not do yet
+1. On the phone, open the latest build:
+   https://github.com/Engemaa-png/BI-file-manager/releases/download/latest/Catfe-debug.apk
+2. Android will ask to allow installing from this source, because the APK does
+   not come from Play. Allow it for the app you are opening the file with.
+3. Open Catfe and grant All files access on the settings screen it sends you
+   to, or choose a single folder instead.
 
-Deliberately left for later, in this order:
+Notes:
 
-- Operation journal and crash recovery (the PRD's write-ahead style log)
-- Favourites, bookmarks, tags and collections
-- The theme editor and custom icons
-- Search, indexing, automation, SFTP, plugins
-- Release 2 and later from the PRD
+- The build is debug-signed. Fine for trying it, not suitable for
+  distributing.
+- It needs Android 8.0 (API 26) or newer.
+- The package is `com.filemanager.catfe.debug`. The `.debug` suffix means this
+  build can sit next to a future release build instead of replacing it.
+- The application id is provisional. Changing it later makes Android treat the
+  app as a different app, so you would uninstall the old one.
 
-## Modules
+## Build it yourself
 
-Each piece stands alone and can be tested or replaced on its own.
-
-| Module | What it holds |
-| --- | --- |
-| `core:model` | Domain types, name rules, sorting. No Android dependency. |
-| `core:storage` | The storage provider contract every source implements. |
-| `core:operations` | Copy, move, delete, rename, create folder, streamed. |
-| `core:archive` | ZIP reading, extraction and creation, with safety limits. |
-| `core:storage-android` | The Storage Access Framework provider and saved grants. |
-| `feature:browser` | The Compose browser screen and its view model. |
-| `app` | Application shell, theme, navigation, Android intents. |
-
-The domain and engine modules are plain Kotlin, so their tests run as JVM
-tests with no emulator.
-
-## Build and test
+Requirements: JDK 17 and the Android SDK for API 35. The Gradle wrapper pins
+Gradle 8.9, so no local Gradle install is needed.
 
 ```sh
 ./gradlew test           # unit tests
-./gradlew assembleDebug  # debug APK at app/build/outputs/apk/debug/
+./gradlew assembleDebug  # debug APK in app/build/outputs/apk/debug/
 ```
 
-Requires JDK 17 and the Android SDK for API 35. The Gradle wrapper pins
-Gradle 8.9.
+The debug APK is signed with the standard debug key. A release build needs a
+keystore you create and keep.
+
+## Module layout
+
+Each module owns one concern and can be read, tested or replaced on its own.
+The domain and engine modules are plain Kotlin with no Android dependency.
+
+| Module | What it owns |
+| --- | --- |
+| `core:model` | Domain types, file name rules, sorting, operation result types. |
+| `core:storage` | The storage provider contract every source implements. |
+| `core:operations` | Copy, move, delete, rename and create folder, streamed, with per-item results. |
+| `core:archive` | ZIP reading, extraction and creation, with path and size safety limits. |
+| `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
+| `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
+| `feature:browser` | The Compose browser screen, its view model and its dialogs. |
+| `app` | Application shell, theme, access screens, Android intents and wiring. |
+
+## Tests
+
+```sh
+./gradlew test
+```
+
+Unit tests cover the pure modules: file name rules, every sort field and
+direction, the provider contract defaults, the operation engine (streamed
+copy, conflict policies, folder recursion, move safety, partial failure, byte
+progress), and the archive layer (path traversal, entry and size limits, a
+create-then-extract round trip). That is 45 tests today.
+
+The Android-side providers and the Compose screens have no automated tests
+yet; they are checked by hand on a device.
+
+## Not built yet
+
+Deliberately absent, so nothing here is mistaken for a promise:
+
+- Operation journal and crash recovery, and undo for finished operations.
+- A foreground service and notification for very long operations.
+- Favourites, bookmarks, tags and collections.
+- Search, and any kind of index.
+- File properties, hashes, dry-run previews.
+- Tabs and dual-pane browsing.
+- Automation rules.
+- SFTP and other remote storage.
+- A plugin system.
+- Archive formats beyond ZIP (7z, TAR, RAR and friends).
+- The theme editor, custom icons and custom backgrounds.
+- Localisation. The interface is English only for now.
+
+## All files access and Google Play
+
+`MANAGE_EXTERNAL_STORAGE` is a sensitive permission. This repository builds a
+sideloaded app for its owner, which is why the permission is used directly.
+
+Publishing on Google Play is different: an app that requests All files access
+must declare it in Play Console, explain the core use, and pass review. File
+managers are one of the accepted app types for this permission, so a release
+is possible with that declaration, but it is a review step, not a formality.
+A Play release would also need release signing, a privacy policy and current
+target API compliance.
 
 ## Continuous integration
 
 `.github/workflows/android.yml` runs on every push:
 
-1. unit tests
-2. debug APK build
-3. the APK is uploaded as the `fileflow-debug-apk` artifact on the run page
-4. on `main`, a rolling `latest` release is refreshed with the same APK, so
-   there is one stable download link
-
-The APK is debug-signed on purpose, so it installs on a phone without a
-keystore. A release build needs a keystore you control.
+1. unit tests,
+2. a debug APK build,
+3. the APK uploaded as the `catfe-debug-apk` artifact on the run page,
+4. on `main`, a rolling `latest` release refreshed with the same APK, which is
+   the download link above.
 
 ## App identity
 
-The application id and the visible name live in `gradle.properties`
-(`fileflow.appId`, `fileflow.appName`). Changing either is a one-file commit.
+The application id and the visible app name live in `gradle.properties`
+(`fileflow.appId`, `fileflow.appName`). Changing either is a one-line change
+in one file. The Kotlin package names are still `com.engemaa.fileflow`, which
+is invisible to the device.

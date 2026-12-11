@@ -23,5 +23,6 @@ include(
     ":core:operations",
     ":core:archive",
     ":core:storage-android",
+    ":core:storage-filesystem",
     ":feature:browser",
 )
