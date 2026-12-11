@@ -6,6 +6,7 @@ import android.provider.DocumentsContract
 import com.engemaa.fileflow.core.model.ProviderCapabilities
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageErrorKind
+import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageException
 import com.engemaa.fileflow.core.storage.StorageProvider
 import java.io.FileNotFoundException
@@ -27,7 +28,7 @@ class SafStorageProvider(
     private val context: Context,
     private val treeUri: Uri,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-) : StorageProvider {
+) : StorageProvider, ShareUriSource {
 
     private val resolver = context.contentResolver
 
@@ -38,6 +39,8 @@ class SafStorageProvider(
         DocumentsContract.buildDocumentUriUsingTree(treeUri, rootDocumentId)
 
     override val providerId: String = PROVIDER_ID
+
+    override fun shareUriFor(fileId: String): String? = documentUriFor(fileId).toString()
 
     override suspend fun capabilities(fileId: String?): ProviderCapabilities =
         ProviderCapabilities(

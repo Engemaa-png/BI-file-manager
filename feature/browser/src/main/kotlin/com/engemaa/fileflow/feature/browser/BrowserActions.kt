@@ -1,0 +1,59 @@
+package com.engemaa.fileflow.feature.browser
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.engemaa.fileflow.core.model.SortField
+import com.engemaa.fileflow.core.model.StorageFile
+
+/**
+ * Everything the screen can ask for, in one object, so the screen itself stays
+ * a pure function of state and has no reference to the view model.
+ */
+class BrowserActions(
+    val openItem: (StorageFile) -> Unit,
+    val selectAll: () -> Unit,
+    val clearSelection: () -> Unit,
+    val setViewMode: (ViewMode) -> Unit,
+    val setSortField: (SortField) -> Unit,
+    val toggleSortDirection: () -> Unit,
+    val refresh: () -> Unit,
+    val navigateUp: () -> Boolean,
+    val openCrumb: (Crumb) -> Unit,
+    val createFolder: (String) -> Unit,
+    val rename: (StorageFile, String) -> Unit,
+    val delete: (List<StorageFile>) -> Unit,
+    val copy: () -> Unit,
+    val cut: () -> Unit,
+    val paste: () -> Unit,
+    val share: (List<StorageFile>) -> Unit,
+    val zipSelection: () -> Unit,
+    val extract: (StorageFile) -> Unit,
+    val dismissMessage: () -> Unit,
+    val dismissError: () -> Unit,
+)
+
+@Composable
+fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = remember(viewModel) {
+    BrowserActions(
+        openItem = viewModel::onFileClicked,
+        selectAll = viewModel::selectAll,
+        clearSelection = viewModel::clearSelection,
+        setViewMode = viewModel::setViewMode,
+        setSortField = viewModel::setSortField,
+        toggleSortDirection = viewModel::toggleSortDirection,
+        refresh = viewModel::refresh,
+        navigateUp = viewModel::navigateUp,
+        openCrumb = viewModel::openCrumb,
+        createFolder = viewModel::createFolder,
+        rename = viewModel::rename,
+        delete = viewModel::delete,
+        copy = viewModel::copySelection,
+        cut = viewModel::cutSelection,
+        paste = viewModel::paste,
+        share = viewModel::share,
+        zipSelection = { viewModel.zipSelection() },
+        extract = viewModel::extractArchive,
+        dismissMessage = viewModel::dismissMessage,
+        dismissError = viewModel::dismissError,
+    )
+}

@@ -1,0 +1,336 @@
+package com.engemaa.fileflow.feature.browser
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.engemaa.fileflow.core.archive.ZipArchiveReader
+import com.engemaa.fileflow.core.archive.ZipCreator
+import com.engemaa.fileflow.core.archive.ZipExtractor
+import com.engemaa.fileflow.core.model.ConflictPolicy
+import com.engemaa.fileflow.core.model.FileNames
+import com.engemaa.fileflow.core.model.SortDirection
+import com.engemaa.fileflow.core.model.SortField
+import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.storage.ShareUriSource
+import com.engemaa.fileflow.core.storage.StorageErrors
+import com.engemaa.fileflow.core.storage.StorageProvider
+import com.engemaa.fileflow.core.operations.FileOperationEngine
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Holds the state of one browser session: where the user is, what is there,
+ * what is selected and what is on the clipboard.
+ *
+ * Every file change goes through [FileOperationEngine], so the UI never
+ * touches a stream itself and never runs file work on the main thread.
+ */
+class BrowserViewModel(
+    private val provider: StorageProvider,
+    private val engine: FileOperationEngine,
+    private val archiveBridge: ArchiveBridge,
+    private val shareUriSource: ShareUriSource? = null,
+    private val rootFolderId: String,
+    private val rootFolderName: String,
+    private val zipExtractor: ZipExtractor = ZipExtractor(),
+    private val zipCreator: ZipCreator = ZipCreator(),
+    private val zipReader: ZipArchiveReader = ZipArchiveReader(),
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(BrowserUiState())
+    val state: StateFlow<BrowserUiState> = _state.asStateFlow()
+
+    private val _events = MutableSharedFlow<BrowserEvent>(extraBufferCapacity = 8)
+    val events: SharedFlow<BrowserEvent> = _events.asSharedFlow()
+
+    init {
+        _state.update { it.copy(crumbs = listOf(Crumb(rootFolderId, rootFolderName))) }
+        load(rootFolderId)
+    }
+
+    fun refresh() {
+        _state.value.folderId?.let { load(it) }
+    }
+
+    fun openFolder(folder: StorageFile) {
+        val existing = _state.value.crumbs.indexOfFirst { it.id == folder.id }
+        val crumbs = if (existing >= 0) {
+            _state.value.crumbs.take(existing + 1)
+        } else {
+            _state.value.crumbs + Crumb(folder.id, folder.name)
+        }
+        _state.update { it.copy(crumbs = crumbs, selection = emptySet()) }
+        load(folder.id)
+    }
+
+    fun openCrumb(crumb: Crumb) {
+        val index = _state.value.crumbs.indexOfFirst { it.id == crumb.id }
+        if (index < 0) return
+        _state.update { it.copy(crumbs = it.crumbs.take(index + 1), selection = emptySet()) }
+        load(crumb.id)
+    }
+
+    /** Back arrow: up one level, or null when already at the granted folder. */
+    fun navigateUp(): Boolean {
+        val crumbs = _state.value.crumbs
+        if (crumbs.size <= 1) return false
+        val target = crumbs[crumbs.size - 2]
+        openCrumb(target)
+        return true
+    }
+
+    fun onFileClicked(file: StorageFile) {
+        if (_state.value.hasSelection) {
+            toggleSelection(file)
+            return
+        }
+        if (file.isDirectory) {
+            openFolder(file)
+        } else {
+            _events.tryEmit(BrowserEvent.OpenFile(file))
+        }
+    }
+
+    fun toggleSelection(file: StorageFile) {
+        _state.update { current ->
+            val selection = if (file.id in current.selection) {
+                current.selection - file.id
+            } else {
+                current.selection + file.id
+            }
+            current.copy(selection = selection)
+        }
+    }
+
+    fun selectAll() {
+        _state.update { it.copy(selection = it.items.map { item -> item.id }.toSet()) }
+    }
+
+    fun clearSelection() {
+        _state.update { it.copy(selection = emptySet()) }
+    }
+
+    fun setViewMode(mode: ViewMode) {
+        _state.update { it.copy(viewMode = mode) }
+    }
+
+    fun setSortField(field: SortField) {
+        _state.update {
+            val direction = if (it.sort.field == field) it.sort.direction else SortDirection.ASCENDING
+            it.copy(sort = it.sort.copy(field = field, direction = direction))
+        }
+    }
+
+    fun toggleSortDirection() {
+        _state.update { it.copy(sort = it.sort.toggled()) }
+    }
+
+    fun createFolder(name: String) {
+        val folderId = _state.value.folderId ?: return
+        viewModelScope.launch {
+            runAction("Create folder") {
+                engine.createFolder(folderId, name)
+                loadNow(folderId)
+                setMessage("Folder created")
+            }
+        }
+    }
+
+    fun rename(file: StorageFile, newName: String) {
+        val folderId = _state.value.folderId ?: return
+        viewModelScope.launch {
+            runAction("Rename") {
+                engine.rename(file, newName)
+                loadNow(folderId)
+                setMessage("Renamed to " + FileNames.normalize(newName))
+            }
+        }
+    }
+
+    fun delete(files: List<StorageFile>) {
+        if (files.isEmpty()) return
+        val folderId = _state.value.folderId ?: return
+        viewModelScope.launch {
+            runAction("Delete") {
+                val report = engine.delete(files)
+                loadNow(folderId)
+                _state.update { it.copy(selection = emptySet()) }
+                setMessage(report.summary())
+            }
+        }
+    }
+
+    fun copySelection() = setClipboard(ClipboardMode.COPY)
+
+    fun cutSelection() = setClipboard(ClipboardMode.MOVE)
+
+    fun paste() {
+        val clipboard = _state.value.clipboard ?: return
+        val folderId = _state.value.folderId ?: return
+        viewModelScope.launch {
+            runAction("Paste") {
+                val conflict = ConflictPolicy.RENAME
+                val report = when (clipboard.mode) {
+                    ClipboardMode.COPY -> engine.copy(clipboard.files, folderId, conflict) { progress ->
+                        _state.update { it.copy(progress = progress) }
+                    }
+                    ClipboardMode.MOVE -> engine.move(clipboard.files, folderId, conflict) { progress ->
+                        _state.update { it.copy(progress = progress) }
+                    }
+                }
+                if (clipboard.mode == ClipboardMode.MOVE && report.failed == 0) {
+                    _state.update { it.copy(clipboard = null) }
+                }
+                loadNow(folderId)
+                setMessage(report.summary())
+            }
+        }
+    }
+
+    fun share(files: List<StorageFile>) {
+        val source = shareUriSource
+        if (source == null) {
+            setMessage("This location cannot be shared.")
+            return
+        }
+        val uris = files.mapNotNull { source.shareUriFor(it.id) }
+        if (uris.isEmpty()) {
+            setMessage("These files cannot be shared.")
+            return
+        }
+        _events.tryEmit(BrowserEvent.ShareFiles(uris))
+    }
+
+    /** Zips the current selection into the folder being browsed. */
+    fun zipSelection(archiveName: String? = null) {
+        val selected = _state.value.selectedFiles
+        val folderId = _state.value.folderId ?: return
+        if (selected.isEmpty()) return
+        viewModelScope.launch {
+            runAction("Create ZIP") {
+                val sources = archiveBridge.sources(selected)
+                val baseName = archiveName?.takeIf { it.isNotBlank() }
+                    ?: if (selected.size == 1) selected.first().name else "archive"
+                val taken = provider.namesIn(folderId)
+                val targetName = FileNames.uniqueName(
+                    if (baseName.endsWith(".zip", ignoreCase = true)) baseName else baseName + ".zip",
+                    taken,
+                )
+                provider.openWrite(folderId, targetName, "application/zip").use { output ->
+                    zipCreator.create(output, sources)
+                }
+                loadNow(folderId)
+                _state.update { it.copy(selection = emptySet()) }
+                setMessage("Created " + targetName)
+            }
+        }
+    }
+
+    /** Extracts a ZIP into a new folder named after it, next to the archive. */
+    fun extractArchive(archive: StorageFile) {
+        val folderId = _state.value.folderId ?: return
+        viewModelScope.launch {
+            runAction("Extract ZIP") {
+                val entries = provider.openRead(archive.id).use { zipReader.list(it) }
+                if (entries.isEmpty()) {
+                    setMessage("This archive is empty or unreadable.")
+                    return@runAction
+                }
+                val baseName = FileNames.baseName(archive.name)
+                val taken = provider.namesIn(folderId)
+                val folderName = FileNames.uniqueName(
+                    baseName.ifBlank { "extracted" },
+                    taken,
+                    isDirectory = true,
+                )
+                val created = provider.createDirectory(folderId, folderName)
+                val report = provider.openRead(archive.id).use { input ->
+                    zipExtractor.extract(input, archiveBridge.sink(created.id)) { entry ->
+                        _state.update { it.copy(message = "Extracting " + entry) }
+                    }
+                }
+                loadNow(folderId)
+                setMessage(report.summary())
+            }
+        }
+    }
+
+    fun dismissMessage() {
+        _state.update { it.copy(message = null) }
+    }
+
+    fun dismissError() {
+        _state.update { it.copy(errorMessage = null) }
+    }
+
+    private fun setClipboard(mode: ClipboardMode) {
+        val selected = _state.value.selectedFiles
+        if (selected.isEmpty()) return
+        _state.update {
+            it.copy(
+                clipboard = Clipboard(selected, mode),
+                selection = emptySet(),
+                message = when (mode) {
+                    ClipboardMode.COPY -> "Copied " + selected.size + " item(s)"
+                    ClipboardMode.MOVE -> "Cut " + selected.size + " item(s)"
+                },
+            )
+        }
+    }
+
+    private fun load(folderId: String) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, errorMessage = null) }
+            try {
+                loadNow(folderId)
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(isLoading = false, errorMessage = StorageErrors.messageFor(error))
+                }
+            }
+        }
+    }
+
+    private suspend fun loadNow(folderId: String) {
+        val items = provider.list(folderId)
+        val capabilities = provider.capabilities(folderId)
+        _state.update {
+            it.copy(
+                folderId = folderId,
+                items = items,
+                capabilities = capabilities,
+                isLoading = false,
+                errorMessage = null,
+                selection = it.selection.filter { id -> items.any { item -> item.id == id } }.toSet(),
+            )
+        }
+    }
+
+    private fun setMessage(text: String) {
+        _state.update { it.copy(message = text) }
+    }
+
+    private suspend fun runAction(label: String, block: suspend () -> Unit) {
+        _state.update { it.copy(isBusy = true, errorMessage = null) }
+        try {
+            block()
+        } catch (error: Exception) {
+            _state.update { it.copy(errorMessage = label + ": " + StorageErrors.messageFor(error)) }
+        } finally {
+            _state.update { it.copy(isBusy = false, progress = null) }
+        }
+    }
+
+    class Factory(private val create: () -> BrowserViewModel) : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            @Suppress("UNCHECKED_CAST")
+            return create() as T
+        }
+    }
+}
