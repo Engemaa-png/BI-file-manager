@@ -4,16 +4,21 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Identity comes from gradle.properties so a rename is a single commit.
+val appId = providers.gradleProperty("fileflow.appId").get()
+val appName = providers.gradleProperty("fileflow.appName").get()
+
 android {
     namespace = "com.engemaa.fileflow.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.engemaa.fileflow"
+        applicationId = appId
         minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+        resValue("string", "app_name", appName)
     }
 
     buildTypes {
