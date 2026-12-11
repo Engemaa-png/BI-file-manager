@@ -12,6 +12,13 @@ jobs:
     name: Test and build debug APK
     runs-on: ubuntu-latest
     steps:
+      - name: Match the repository object format
+        # This repository stores its objects in the sha256 format, while a
+        # plain git init on the runner makes a sha1 repository, and the fetch
+        # then fails with "mismatched algorithms". Telling git which format to
+        # create fixes the checkout for every later step.
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Check out the repository
         uses: actions/checkout@v4
         with:
