@@ -31,6 +31,7 @@ import com.engemaa.fileflow.core.storage.StorageRoot
 import com.engemaa.fileflow.feature.browser.BrowserEvent
 import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
+import com.engemaa.fileflow.feature.browser.FavouritesRepository
 import com.engemaa.fileflow.feature.browser.rememberBrowserActions
 
 /**
@@ -47,6 +48,7 @@ internal fun BrowserHost(
     onSelectRoot: (StorageRoot) -> Unit = {},
     onSwitchAccess: (() -> Unit)? = null,
     shortcuts: List<StorageFile> = emptyList(),
+    favourites: FavouritesRepository? = null,
 ) {
     val context = LocalContext.current
     val engine = remember(provider) { FileOperationEngine(provider) }
@@ -61,6 +63,7 @@ internal fun BrowserHost(
                 engine = engine,
                 archiveBridge = bridge,
                 shareUriSource = shareSource,
+                favouritesRepository = favourites,
                 rootFolderId = root.id,
                 rootFolderName = root.displayName,
             )

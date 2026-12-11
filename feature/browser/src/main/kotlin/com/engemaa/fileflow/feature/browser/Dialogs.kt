@@ -104,12 +104,14 @@ internal fun DeleteDialog(
 internal fun FileActionsDialog(
     file: StorageFile,
     canExtract: Boolean,
+    isFavourite: Boolean,
     onRename: () -> Unit,
     onCopy: () -> Unit,
     onCut: () -> Unit,
     onShare: () -> Unit,
     onExtract: () -> Unit,
     onProperties: () -> Unit,
+    onToggleFavourite: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -126,6 +128,16 @@ internal fun FileActionsDialog(
                 }
                 if (canExtract) {
                     DialogAction("Extract ZIP here", onExtract)
+                }
+                if (file.isDirectory) {
+                    DialogAction(
+                        label = if (isFavourite) {
+                            "Remove from favourites"
+                        } else {
+                            "Add to favourites"
+                        },
+                        onClick = onToggleFavourite,
+                    )
                 }
                 DialogAction("Properties", onProperties)
                 DialogAction("Delete", onDelete, isDestructive = true)

@@ -29,6 +29,8 @@ everything else is listed as not built yet.
 - Breadcrumbs, up-one-level navigation, and the system back gesture.
 - Sorting by name, size, type or date, ascending or descending. Folders stay
   on top in both directions.
+- Favourites: pin a folder from its menu and it appears in a row above the
+  list, so it is one tap away. They survive restarts.
 - Search the current folder and everything under it. The scan runs live and is
   bounded: 8 levels deep, 5000 items, 200 results. Nothing is indexed and
   nothing is stored, so results reflect the disk at the moment you ask.
@@ -138,7 +140,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
 
 - Operation journal and crash recovery, and undo for finished operations.
 - A foreground service and notification for very long operations.
-- Favourites, bookmarks, tags and collections.
+- Tags, collections, and bookmarks of individual files. Folder favourites
+  exist; nothing else does.
 - Persistent search indexes. Search itself works, by scanning on demand.
 - File properties, hashes, dry-run previews.
 - Tabs and dual-pane browsing.

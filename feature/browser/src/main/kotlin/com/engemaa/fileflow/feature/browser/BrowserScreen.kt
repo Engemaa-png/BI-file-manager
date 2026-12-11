@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -198,6 +200,22 @@ fun BrowserScreen(
                 header()
             }
 
+            if (state.favourites.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    state.favourites.forEach { favourite ->
+                        TextButton(onClick = { actions.openFolderById(favourite.id, favourite.name) }) {
+                            Text(favourite.name)
+                        }
+                    }
+                }
+            }
+
             if (state.isBusy) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     val fraction = state.progressFraction
@@ -320,6 +338,7 @@ fun BrowserScreen(
         FileActionsDialog(
             file = file,
             canExtract = FileIcons.isArchive(file),
+            isFavourite = state.favourites.any { it.id == file.id },
             onRename = {
                 dialog = BrowserDialog.Rename(file)
                 actionsFor = null
@@ -342,6 +361,10 @@ fun BrowserScreen(
             },
             onProperties = {
                 actions.showProperties(file)
+                actionsFor = null
+            },
+            onToggleFavourite = {
+                actions.toggleFavourite(file)
                 actionsFor = null
             },
             onDelete = {

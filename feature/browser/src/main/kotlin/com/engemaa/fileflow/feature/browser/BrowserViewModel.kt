@@ -42,6 +42,7 @@ class BrowserViewModel(
     private val engine: FileOperationEngine,
     private val archiveBridge: ArchiveBridge,
     private val shareUriSource: ShareUriSource? = null,
+    private val favouritesRepository: FavouritesRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -60,7 +61,12 @@ class BrowserViewModel(
     val events: SharedFlow<BrowserEvent> = _events.asSharedFlow()
 
     init {
-        _state.update { it.copy(crumbs = listOf(Crumb(rootFolderId, rootFolderName))) }
+        _state.update {
+            it.copy(
+                crumbs = listOf(Crumb(rootFolderId, rootFolderName)),
+                favourites = favouritesRepository?.all() ?: emptyList(),
+            )
+        }
         load(rootFolderId)
     }
 
@@ -358,6 +364,21 @@ class BrowserViewModel(
         } else {
             _events.tryEmit(BrowserEvent.OpenFile(hit.file))
         }
+    }
+
+    /** Pins or unpins a folder. Only folders are pinned, not files. */
+    fun toggleFavourite(file: StorageFile) {
+        val repository = favouritesRepository ?: return
+        if (!file.isDirectory) return
+        val existing = _state.value.favourites.firstOrNull { it.id == file.id }
+        if (existing != null) {
+            repository.remove(existing.id)
+            _state.update { it.copy(message = "Removed from favourites") }
+        } else {
+            repository.add(Favourite(id = file.id, name = file.name, providerId = file.providerId))
+            _state.update { it.copy(message = "Added to favourites") }
+        }
+        _state.update { it.copy(favourites = repository.all()) }
     }
 
     fun dismissMessage() {

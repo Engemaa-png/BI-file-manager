@@ -37,6 +37,7 @@ fun FileFlowApp() {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val rootStore = remember { SafRootStore(context) }
+    val favouritesStore = remember { FavouritesStore(context) }
 
     var allFilesGranted by remember { mutableStateOf(AllFilesAccess.isGranted(context)) }
     var savedRoots by remember { mutableStateOf(rootStore.roots()) }
@@ -105,6 +106,7 @@ fun FileFlowApp() {
             } else {
                 emptyList()
             },
+            favourites = favouritesStore,
         )
 
         savedRoot != null -> BrowserHost(
@@ -121,6 +123,7 @@ fun FileFlowApp() {
             } else {
                 null
             },
+            favourites = favouritesStore,
         )
 
         else -> AccessScreen(
