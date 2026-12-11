@@ -14,6 +14,12 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
+        with:
+          # Full history and a branch-based fetch: fetching a single commit by
+          # object id fails on this repository, and depth 1 would hide version
+          # tags a release build may need later.
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
