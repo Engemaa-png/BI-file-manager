@@ -28,6 +28,7 @@ data class BrowserUiState(
     val errorMessage: String? = null,
     val message: String? = null,
     val selection: Set<String> = emptySet(),
+    val selectionMode: Boolean = false,
     val clipboard: Clipboard? = null,
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
 ) {

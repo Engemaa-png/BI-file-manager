@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.feature.browser
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,10 +64,19 @@ fun BrowserScreen(
     state: BrowserUiState,
     actions: BrowserActions,
     modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf<BrowserDialog?>(null) }
     var actionsFor by remember { mutableStateOf<StorageFile?>(null) }
+
+    BackHandler(enabled = state.selectionMode || state.crumbs.size > 1) {
+        if (state.selectionMode) {
+            actions.clearSelection()
+        } else {
+            actions.navigateUp()
+        }
+    }
 
     LaunchedEffect(state.message) {
         val message = state.message
@@ -86,7 +98,7 @@ fun BrowserScreen(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            if (state.hasSelection) {
+            if (state.selectionMode) {
                 SelectionBar(state = state, actions = actions)
             } else {
                 TopAppBar(
@@ -124,6 +136,9 @@ fun BrowserScreen(
                                 Icon(Icons.AutoMirrored.Filled.ViewList, contentDescription = "Switch to list")
                             }
                         }
+                        IconButton(onClick = actions.enterSelectionMode) {
+                            Icon(Icons.Default.SelectAll, contentDescription = "Select files")
+                        }
                         IconButton(onClick = actions.refresh) {
                             Icon(Icons.Default.Refresh, contentDescription = "Refresh")
                         }
@@ -137,7 +152,7 @@ fun BrowserScreen(
             }
         },
         floatingActionButton = {
-            if (!state.hasSelection && state.capabilities.canCreateDirectory) {
+            if (!state.selectionMode && state.capabilities.canCreateDirectory) {
                 ExtendedFloatingActionButton(
                     onClick = { dialog = BrowserDialog.NewFolder },
                     icon = { Icon(Icons.Default.CreateNewFolder, contentDescription = null) },
@@ -152,6 +167,10 @@ fun BrowserScreen(
                 .fillMaxSize(),
         ) {
             Breadcrumbs(crumbs = state.crumbs, onCrumbClick = actions.openCrumb)
+
+            if (header != null) {
+                header()
+            }
 
             if (state.isBusy) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -243,11 +262,11 @@ fun BrowserScreen(
                 actionsFor = null
             },
             onCopy = {
-                actions.copy()
+                actions.copy(listOf(file))
                 actionsFor = null
             },
             onCut = {
-                actions.cut()
+                actions.cut(listOf(file))
                 actionsFor = null
             },
             onShare = {
@@ -278,11 +297,11 @@ private fun SelectionBar(state: BrowserUiState, actions: BrowserActions) {
             }
         },
         actions = {
-            IconButton(onClick = actions.copy) {
+            IconButton(onClick = { actions.copy(state.selectedFiles) }) {
                 Icon(Icons.Default.ContentCopy, contentDescription = "Copy")
             }
-            IconButton(onClick = actions.cut) {
-                Icon(Icons.Default.Folder, contentDescription = "Cut")
+            IconButton(onClick = { actions.cut(state.selectedFiles) }) {
+                Icon(Icons.Default.ContentCut, contentDescription = "Cut")
             }
             IconButton(onClick = { actions.zipSelection() }) {
                 Icon(Icons.Default.FolderZip, contentDescription = "Create ZIP")

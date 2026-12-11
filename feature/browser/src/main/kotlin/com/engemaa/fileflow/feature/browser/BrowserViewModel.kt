@@ -65,14 +65,28 @@ class BrowserViewModel(
         } else {
             _state.value.crumbs + Crumb(folder.id, folder.name)
         }
-        _state.update { it.copy(crumbs = crumbs, selection = emptySet()) }
+        _state.update { it.copy(crumbs = crumbs, selection = emptySet(), selectionMode = false) }
         load(folder.id)
+    }
+
+    /** Opens a folder by id, used by the shortcut row above the list. */
+    fun openFolderById(folderId: String, folderName: String) {
+        val existing = _state.value.crumbs.indexOfFirst { it.id == folderId }
+        val crumbs = if (existing >= 0) {
+            _state.value.crumbs.take(existing + 1)
+        } else {
+            _state.value.crumbs + Crumb(folderId, folderName)
+        }
+        _state.update { it.copy(crumbs = crumbs, selection = emptySet(), selectionMode = false) }
+        load(folderId)
     }
 
     fun openCrumb(crumb: Crumb) {
         val index = _state.value.crumbs.indexOfFirst { it.id == crumb.id }
         if (index < 0) return
-        _state.update { it.copy(crumbs = it.crumbs.take(index + 1), selection = emptySet()) }
+        _state.update {
+            it.copy(crumbs = it.crumbs.take(index + 1), selection = emptySet(), selectionMode = false)
+        }
         load(crumb.id)
     }
 
@@ -86,7 +100,7 @@ class BrowserViewModel(
     }
 
     fun onFileClicked(file: StorageFile) {
-        if (_state.value.hasSelection) {
+        if (_state.value.selectionMode) {
             toggleSelection(file)
             return
         }
@@ -97,6 +111,11 @@ class BrowserViewModel(
         }
     }
 
+    /** Turns on selection mode with nothing selected yet. */
+    fun enterSelectionMode() {
+        _state.update { it.copy(selectionMode = true) }
+    }
+
     fun toggleSelection(file: StorageFile) {
         _state.update { current ->
             val selection = if (file.id in current.selection) {
@@ -104,16 +123,18 @@ class BrowserViewModel(
             } else {
                 current.selection + file.id
             }
-            current.copy(selection = selection)
+            current.copy(selection = selection, selectionMode = true)
         }
     }
 
     fun selectAll() {
-        _state.update { it.copy(selection = it.items.map { item -> item.id }.toSet()) }
+        _state.update {
+            it.copy(selection = it.items.map { item -> item.id }.toSet(), selectionMode = true)
+        }
     }
 
     fun clearSelection() {
-        _state.update { it.copy(selection = emptySet()) }
+        _state.update { it.copy(selection = emptySet(), selectionMode = false) }
     }
 
     fun setViewMode(mode: ViewMode) {
@@ -160,15 +181,15 @@ class BrowserViewModel(
             runAction("Delete") {
                 val report = engine.delete(files)
                 loadNow(folderId)
-                _state.update { it.copy(selection = emptySet()) }
+                _state.update { it.copy(selection = emptySet(), selectionMode = false) }
                 setMessage(report.summary())
             }
         }
     }
 
-    fun copySelection() = setClipboard(ClipboardMode.COPY)
+    fun copyFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.COPY)
 
-    fun cutSelection() = setClipboard(ClipboardMode.MOVE)
+    fun cutFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.MOVE)
 
     fun paste() {
         val clipboard = _state.value.clipboard ?: return
@@ -269,16 +290,16 @@ class BrowserViewModel(
         _state.update { it.copy(errorMessage = null) }
     }
 
-    private fun setClipboard(mode: ClipboardMode) {
-        val selected = _state.value.selectedFiles
-        if (selected.isEmpty()) return
+    private fun setClipboard(files: List<StorageFile>, mode: ClipboardMode) {
+        if (files.isEmpty()) return
         _state.update {
             it.copy(
-                clipboard = Clipboard(selected, mode),
+                clipboard = Clipboard(files, mode),
                 selection = emptySet(),
+                selectionMode = false,
                 message = when (mode) {
-                    ClipboardMode.COPY -> "Copied " + selected.size + " item(s)"
-                    ClipboardMode.MOVE -> "Cut " + selected.size + " item(s)"
+                    ClipboardMode.COPY -> "Copied " + files.size + " item(s)"
+                    ClipboardMode.MOVE -> "Cut " + files.size + " item(s)"
                 },
             )
         }

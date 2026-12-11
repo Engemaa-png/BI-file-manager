@@ -11,6 +11,7 @@ import com.engemaa.fileflow.core.model.StorageFile
  */
 class BrowserActions(
     val openItem: (StorageFile) -> Unit,
+    val enterSelectionMode: () -> Unit,
     val selectAll: () -> Unit,
     val clearSelection: () -> Unit,
     val setViewMode: (ViewMode) -> Unit,
@@ -22,8 +23,8 @@ class BrowserActions(
     val createFolder: (String) -> Unit,
     val rename: (StorageFile, String) -> Unit,
     val delete: (List<StorageFile>) -> Unit,
-    val copy: () -> Unit,
-    val cut: () -> Unit,
+    val copy: (List<StorageFile>) -> Unit,
+    val cut: (List<StorageFile>) -> Unit,
     val paste: () -> Unit,
     val share: (List<StorageFile>) -> Unit,
     val zipSelection: () -> Unit,
@@ -36,6 +37,7 @@ class BrowserActions(
 fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = remember(viewModel) {
     BrowserActions(
         openItem = viewModel::onFileClicked,
+        enterSelectionMode = viewModel::enterSelectionMode,
         selectAll = viewModel::selectAll,
         clearSelection = viewModel::clearSelection,
         setViewMode = viewModel::setViewMode,
@@ -47,8 +49,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         createFolder = viewModel::createFolder,
         rename = viewModel::rename,
         delete = viewModel::delete,
-        copy = viewModel::copySelection,
-        cut = viewModel::cutSelection,
+        copy = viewModel::copyFiles,
+        cut = viewModel::cutFiles,
         paste = viewModel::paste,
         share = viewModel::share,
         zipSelection = { viewModel.zipSelection() },
