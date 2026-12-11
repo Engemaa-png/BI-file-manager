@@ -27,6 +27,7 @@ data class BrowserUiState(
     val viewMode: ViewMode = ViewMode.LIST,
     val isLoading: Boolean = false,
     val isBusy: Boolean = false,
+    val operationLabel: String? = null,
     val progress: TransferProgress? = null,
     val errorMessage: String? = null,
     val message: String? = null,
@@ -52,6 +53,24 @@ data class BrowserUiState(
     val currentName: String get() = crumbs.lastOrNull()?.name ?: ""
 
     val searchHits: List<SearchHit> get() = searchOutcome?.hits ?: emptyList()
+
+    /** 0..1 while bytes are known, null when the work cannot be measured. */
+    val progressFraction: Float?
+        get() {
+            val current = progress ?: return null
+            val total = current.totalBytes ?: return null
+            if (total <= 0L) return null
+            return (current.bytesCopied.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+        }
+
+    val progressLabel: String
+        get() {
+            val current = progress ?: return operationLabel ?: "Working"
+            val fraction = progressFraction
+            val percent = if (fraction != null) " " + (fraction * 100).toInt() + "%" else ""
+            return (operationLabel ?: "Working") + percent + " - " + current.itemName +
+                " (" + current.itemIndex + "/" + current.itemCount + ")"
+        }
 }
 
 /** Things the screen has to do that only Android can do. */

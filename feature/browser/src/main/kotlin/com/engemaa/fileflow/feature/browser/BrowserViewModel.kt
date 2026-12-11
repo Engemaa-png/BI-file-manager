@@ -54,6 +54,7 @@ class BrowserViewModel(
 
     private val searchEngine = FileSearchEngine(provider)
     private var searchJob: Job? = null
+    private var operationJob: Job? = null
 
     private val _events = MutableSharedFlow<BrowserEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<BrowserEvent> = _events.asSharedFlow()
@@ -163,7 +164,7 @@ class BrowserViewModel(
 
     fun createFolder(name: String) {
         val folderId = _state.value.folderId ?: return
-        viewModelScope.launch {
+        trackedLaunch {
             runAction("Create folder") {
                 engine.createFolder(folderId, name)
                 loadNow(folderId)
@@ -174,7 +175,7 @@ class BrowserViewModel(
 
     fun rename(file: StorageFile, newName: String) {
         val folderId = _state.value.folderId ?: return
-        viewModelScope.launch {
+        trackedLaunch {
             runAction("Rename") {
                 engine.rename(file, newName)
                 loadNow(folderId)
@@ -186,7 +187,7 @@ class BrowserViewModel(
     fun delete(files: List<StorageFile>) {
         if (files.isEmpty()) return
         val folderId = _state.value.folderId ?: return
-        viewModelScope.launch {
+        trackedLaunch {
             runAction("Delete") {
                 val report = engine.delete(files)
                 loadNow(folderId)
@@ -203,7 +204,7 @@ class BrowserViewModel(
     fun paste() {
         val clipboard = _state.value.clipboard ?: return
         val folderId = _state.value.folderId ?: return
-        viewModelScope.launch {
+        trackedLaunch {
             runAction("Paste") {
                 val conflict = ConflictPolicy.RENAME
                 val report = when (clipboard.mode) {
@@ -242,7 +243,7 @@ class BrowserViewModel(
         val selected = _state.value.selectedFiles
         val folderId = _state.value.folderId ?: return
         if (selected.isEmpty()) return
-        viewModelScope.launch {
+        trackedLaunch {
             runAction("Create ZIP") {
                 val sources = archiveBridge.sources(selected)
                 val baseName = archiveName?.takeIf { it.isNotBlank() }
@@ -265,7 +266,7 @@ class BrowserViewModel(
     /** Extracts a ZIP into a new folder named after it, next to the archive. */
     fun extractArchive(archive: StorageFile) {
         val folderId = _state.value.folderId ?: return
-        viewModelScope.launch {
+        trackedLaunch {
             runAction("Extract ZIP") {
                 val entries = provider.openRead(archive.id).use { zipReader.list(it) }
                 if (entries.isEmpty()) {
@@ -414,14 +415,29 @@ class BrowserViewModel(
         _state.update { it.copy(message = text) }
     }
 
+    /** Runs one long action, replacing any earlier one. */
+    private fun trackedLaunch(block: suspend () -> Unit) {
+        operationJob?.cancel()
+        operationJob = viewModelScope.launch { block() }
+    }
+
+    /** Stops the running copy, move, ZIP or delete after the current chunk. */
+    fun cancelOperation() {
+        operationJob?.cancel()
+    }
+
     private suspend fun runAction(label: String, block: suspend () -> Unit) {
-        _state.update { it.copy(isBusy = true, errorMessage = null) }
+        _state.update {
+            it.copy(isBusy = true, operationLabel = label, errorMessage = null, progress = null)
+        }
         try {
             block()
+        } catch (cancelled: CancellationException) {
+            _state.update { it.copy(message = label + " cancelled") }
         } catch (error: Exception) {
             _state.update { it.copy(errorMessage = label + ": " + StorageErrors.messageFor(error)) }
         } finally {
-            _state.update { it.copy(isBusy = false, progress = null) }
+            _state.update { it.copy(isBusy = false, operationLabel = null, progress = null) }
         }
     }
 

@@ -43,6 +43,9 @@ everything else is listed as not built yet.
   type, and whether it can be written to.
 - Files stream in 64 KB chunks, so a large file is never loaded into memory
   and the interface stays responsive.
+- A running copy, move, ZIP or delete shows a percentage when the total size
+  is known, which item it is on, and a Cancel button that stops it after the
+  current chunk. Cancelling keeps whatever finished and says so.
 - A move copies first and deletes the source only after that item copied. If a
   copy fails, the original is left alone.
 - Deleting asks first and says plainly that the files leave the device.
