@@ -5,18 +5,23 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +54,8 @@ internal fun BrowserHost(
     onSwitchAccess: (() -> Unit)? = null,
     shortcuts: List<StorageFile> = emptyList(),
     favourites: FavouritesRepository? = null,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    onThemeModeChange: ((ThemeMode) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val engine = remember(provider) { FileOperationEngine(provider) }
@@ -94,6 +101,8 @@ internal fun BrowserHost(
                 shortcuts = shortcuts,
                 showShortcuts = state.crumbs.size == 1,
                 onShortcut = viewModel::openFolderById,
+                themeMode = themeMode,
+                onThemeModeChange = onThemeModeChange,
             )
         },
     )
@@ -113,6 +122,8 @@ private fun BrowserHeader(
     shortcuts: List<StorageFile>,
     showShortcuts: Boolean,
     onShortcut: (String, String) -> Unit,
+    themeMode: ThemeMode,
+    onThemeModeChange: ((ThemeMode) -> Unit)?,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -129,6 +140,28 @@ private fun BrowserHeader(
             )
             if (onSwitchAccess != null) {
                 TextButton(onClick = onSwitchAccess) { Text("Change") }
+            }
+            if (onThemeModeChange != null) {
+                var themeMenuOpen by remember { mutableStateOf(false) }
+                Box {
+                    TextButton(onClick = { themeMenuOpen = true }) { Text("Theme") }
+                    DropdownMenu(
+                        expanded = themeMenuOpen,
+                        onDismissRequest = { themeMenuOpen = false },
+                    ) {
+                        ThemeMode.entries.forEach { option ->
+                            val label = themeLabel(option) +
+                                if (option == themeMode) "  (current)" else ""
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    onThemeModeChange(option)
+                                    themeMenuOpen = false
+                                },
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -197,4 +230,10 @@ private fun shareFiles(context: Context, uriStrings: List<String>) {
     }
     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     context.startActivity(Intent.createChooser(intent, "Share with"))
+}
+
+private fun themeLabel(mode: ThemeMode): String = when (mode) {
+    ThemeMode.SYSTEM -> "Follow the device"
+    ThemeMode.LIGHT -> "Light"
+    ThemeMode.DARK -> "Dark"
 }

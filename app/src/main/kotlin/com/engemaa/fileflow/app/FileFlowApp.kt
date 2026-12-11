@@ -33,7 +33,10 @@ import com.engemaa.fileflow.core.storage.filesystem.StorageLocations
  * the permission is switched on in a separate settings screen.
  */
 @Composable
-fun FileFlowApp() {
+fun FileFlowApp(
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val rootStore = remember { SafRootStore(context) }
@@ -107,6 +110,8 @@ fun FileFlowApp() {
                 emptyList()
             },
             favourites = favouritesStore,
+            themeMode = themeMode,
+            onThemeModeChange = onThemeModeChange,
         )
 
         savedRoot != null -> BrowserHost(
@@ -124,6 +129,8 @@ fun FileFlowApp() {
                 null
             },
             favourites = favouritesStore,
+            themeMode = themeMode,
+            onThemeModeChange = onThemeModeChange,
         )
 
         else -> AccessScreen(

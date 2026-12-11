@@ -67,7 +67,8 @@ everything else is listed as not built yet.
 
 **Appearance**
 
-- One Material 3 theme that follows the system light/dark setting.
+- One Material 3 theme, with a Theme menu above the list to follow the device
+  setting or force light or dark. The choice is remembered.
 
 ## Install the debug build
 
@@ -149,7 +150,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - SFTP and other remote storage.
 - A plugin system.
 - Archive formats beyond ZIP (7z, TAR, RAR and friends).
-- The theme editor, custom icons and custom backgrounds.
+- A theme editor with custom colours and backgrounds, and custom icons.
+  Light, dark and follow-the-device are there; nothing deeper is.
 - Localisation. The interface is English only for now.
 
 ## All files access and Google Play
