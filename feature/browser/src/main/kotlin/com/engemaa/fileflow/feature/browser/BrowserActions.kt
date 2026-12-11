@@ -29,6 +29,8 @@ class BrowserActions(
     val share: (List<StorageFile>) -> Unit,
     val zipSelection: () -> Unit,
     val extract: (StorageFile) -> Unit,
+    val showProperties: (StorageFile) -> Unit,
+    val dismissProperties: () -> Unit,
     val dismissMessage: () -> Unit,
     val dismissError: () -> Unit,
 )
@@ -55,6 +57,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         share = viewModel::share,
         zipSelection = { viewModel.zipSelection() },
         extract = viewModel::extractArchive,
+        showProperties = viewModel::showProperties,
+        dismissProperties = viewModel::dismissProperties,
         dismissMessage = viewModel::dismissMessage,
         dismissError = viewModel::dismissError,
     )

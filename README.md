@@ -36,6 +36,8 @@ everything else is listed as not built yet.
   the Android share sheet.
 - Multi-select with select all, and a clipboard that survives navigating to
   another folder, so copy and move work between folders.
+- A details sheet for any item: type, size, modified date, location, MIME
+  type, and whether it can be written to.
 - Files stream in 64 KB chunks, so a large file is never loaded into memory
   and the interface stays responsive.
 - A move copies first and deletes the source only after that item copied. If a
@@ -117,7 +119,8 @@ Unit tests cover the pure modules: file name rules, every sort field and
 direction, the provider contract defaults, the operation engine (streamed
 copy, conflict policies, folder recursion, move safety, partial failure, byte
 progress), and the archive layer (path traversal, entry and size limits, a
-create-then-extract round trip). That is 45 tests today.
+create-then-extract round trip, and the wording of the details sheet).
+That is 51 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

@@ -109,6 +109,7 @@ internal fun FileActionsDialog(
     onCut: () -> Unit,
     onShare: () -> Unit,
     onExtract: () -> Unit,
+    onProperties: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -126,6 +127,7 @@ internal fun FileActionsDialog(
                 if (canExtract) {
                     DialogAction("Extract ZIP here", onExtract)
                 }
+                DialogAction("Properties", onProperties)
                 DialogAction("Delete", onDelete, isDestructive = true)
             }
         },

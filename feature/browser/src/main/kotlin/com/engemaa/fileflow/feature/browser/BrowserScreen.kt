@@ -218,6 +218,10 @@ fun BrowserScreen(
         }
     }
 
+    state.properties?.let { properties ->
+        PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
+    }
+
     when (val current = dialog) {
         BrowserDialog.NewFolder -> NameDialog(
             title = "New folder",
@@ -275,6 +279,10 @@ fun BrowserScreen(
             },
             onExtract = {
                 actions.extract(file)
+                actionsFor = null
+            },
+            onProperties = {
+                actions.showProperties(file)
                 actionsFor = null
             },
             onDelete = {

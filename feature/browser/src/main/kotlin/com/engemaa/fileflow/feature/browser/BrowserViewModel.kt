@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.archive.ZipCreator
 import com.engemaa.fileflow.core.archive.ZipExtractor
 import com.engemaa.fileflow.core.model.ConflictPolicy
 import com.engemaa.fileflow.core.model.FileNames
+import com.engemaa.fileflow.core.model.FilePropertyBuilder
 import com.engemaa.fileflow.core.model.SortDirection
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.StorageFile
@@ -280,6 +281,23 @@ class BrowserViewModel(
                 setMessage(report.summary())
             }
         }
+    }
+
+    /** Opens the details sheet for one item, worded for a person. */
+    fun showProperties(file: StorageFile) {
+        val current = _state.value
+        val location = current.crumbs.joinToString(" / ") { it.name }
+        val properties = FilePropertyBuilder.describe(
+            file = file,
+            location = location,
+            capabilities = current.capabilities,
+            modifiedFormatter = { millis -> ItemFormatting.date(millis) },
+        )
+        _state.update { it.copy(properties = properties) }
+    }
+
+    fun dismissProperties() {
+        _state.update { it.copy(properties = null) }
     }
 
     fun dismissMessage() {

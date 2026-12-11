@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.feature.browser
 
+import com.engemaa.fileflow.core.model.FileProperties
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.ProviderCapabilities
 import com.engemaa.fileflow.core.model.SortSpec
@@ -31,6 +32,7 @@ data class BrowserUiState(
     val selectionMode: Boolean = false,
     val clipboard: Clipboard? = null,
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
+    val properties: FileProperties? = null,
 ) {
     /** What the list or grid shows, sorted the way the user asked. */
     val visibleItems: List<StorageFile>
