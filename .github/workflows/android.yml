@@ -44,13 +44,13 @@ jobs:
         run: ./gradlew --no-daemon assembleDebug
 
       - name: Collect the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk FileFlow-debug.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Catfe-debug.apk
 
       - name: Upload the APK as a build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: fileflow-debug-apk
-          path: FileFlow-debug.apk
+          name: catfe-debug-apk
+          path: Catfe-debug.apk
           if-no-files-found: error
 
       - name: Publish the APK to the rolling "latest" release
@@ -59,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest FileFlow-debug.apk \
-            --title "FileFlow debug build" \
+          gh release create latest Catfe-debug.apk \
+            --title "Catfe debug build" \
             --notes "Automatic debug build from commit $GITHUB_SHA on $GITHUB_REF_NAME." \
             --latest
