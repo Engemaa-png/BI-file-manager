@@ -58,6 +58,28 @@ class SafRootStore(context: Context) {
         }
     }
 
+    /**
+     * True while Android still holds the permission for [root].
+     *
+     * A grant can be taken away outside the app: the user can revoke it from the
+     * system settings, and some devices drop grants after a restart. Asking this
+     * is the difference between saying "this folder is out of reach" and showing
+     * a permission error from deep inside a listing.
+     */
+    fun isGranted(root: StorageRoot): Boolean {
+        val uri = Uri.parse(root.id)
+        return try {
+            appContext.contentResolver.persistedUriPermissions.any { permission ->
+                permission.isReadPermission && permission.uri == uri
+            }
+        } catch (denied: SecurityException) {
+            false
+        }
+    }
+
+    /** The saved folders Android still lets the app read. */
+    fun grantedRoots(): List<StorageRoot> = roots().filter { isGranted(it) }
+
     fun lastUsedRootId(): String? = preferences.getString(KEY_LAST_USED, null)
 
     fun setLastUsedRootId(rootId: String) {

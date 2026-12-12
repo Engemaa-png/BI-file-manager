@@ -20,6 +20,10 @@ everything else is listed as not built yet.
 - **Folder access.** If All files access is refused, Catfe still works inside
   a single folder you pick in the system picker. The app can only see that
   folder, and it remembers it across restarts.
+- If Android takes a saved folder's permission away, the app says which folder
+  is out of reach and offers to pick it again, use all files access instead, or
+  forget it. It does not show a permission error from inside a listing, and it
+  says plainly that nothing was deleted.
 - No access banner to live with. Once All files access is granted the screen
   stops mentioning it. If it is refused, Catfe makes one offer that you can
   dismiss, and then it stops asking.

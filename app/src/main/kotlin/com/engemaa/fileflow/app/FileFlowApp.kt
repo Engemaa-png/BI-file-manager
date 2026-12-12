@@ -54,11 +54,19 @@ fun FileFlowApp(
     var activeSavedRootId by remember { mutableStateOf(rootStore.lastUsedRootId()) }
     var folderModeChosen by remember { mutableStateOf(false) }
     var offerAllFiles by remember { mutableStateOf(accessHintStore.shouldOffer()) }
+    // A saved folder whose permission Android no longer holds. Tracked apart
+    // from the rest, because it needs a different sentence and a different offer.
+    var revokedRoot by remember { mutableStateOf<StorageRoot?>(null) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 allFilesGranted = AllFilesAccess.isGranted(context)
+                val granted = rootStore.grantedRoots()
+                val wanted = rootStore.lastUsedRootId()
+                revokedRoot = rootStore.roots().firstOrNull { root ->
+                    root.id == wanted && granted.none { it.id == root.id }
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -81,6 +89,7 @@ fun FileFlowApp(
             rootStore.setLastUsedRootId(root.id)
             activeSavedRootId = root.id
             folderModeChosen = true
+            revokedRoot = null
         }
     }
 
@@ -101,7 +110,25 @@ fun FileFlowApp(
     val deviceRoot = deviceRoots.firstOrNull { it.id == activeDeviceRootId }
     val savedRoot = savedRoots.firstOrNull { it.id == activeSavedRootId }
 
+    val lost = revokedRoot
+
     when {
+        lost != null -> RevokedAccessScreen(
+            folderName = lost.displayName,
+            onChooseAgain = { pickFolder.launch(null) },
+            onForget = {
+                rootStore.forget(lost)
+                savedRoots = rootStore.roots()
+                activeSavedRootId = rootStore.lastUsedRootId()
+                revokedRoot = null
+            },
+            onUseAllFiles = if (allFilesGranted) {
+                { folderModeChosen = false; revokedRoot = null }
+            } else {
+                null
+            },
+        )
+
         allFilesGranted && !folderModeChosen && deviceRoot != null -> BrowserHost(
             root = deviceRoot,
             provider = FileSystemStorageProvider(
