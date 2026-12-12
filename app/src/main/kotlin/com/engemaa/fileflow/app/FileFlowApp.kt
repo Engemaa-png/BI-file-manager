@@ -255,6 +255,24 @@ fun FileFlowApp(
         )
     }
 
+    // The one time the bin introduces itself: after a browser is on screen, once,
+    // and never again whether he takes the offer or not.
+    var binIntroSeen by remember { mutableStateOf(binPolicies.introSeen()) }
+    val browserReady = (allFilesGranted && !folderModeChosen && deviceRoot != null) || savedRoot != null
+    if (!binIntroSeen && browserReady) {
+        BinIntroDialog(
+            onTurnOn = {
+                binPolicies.write(binPolicies.read().copy(enabled = true))
+                binPolicies.markIntroSeen()
+                binIntroSeen = true
+            },
+            onDismiss = {
+                binPolicies.markIntroSeen()
+                binIntroSeen = true
+            },
+        )
+    }
+
     recoveryNotices.firstOrNull()?.let { notice ->
         RecoveryDialog(
             notice = notice,

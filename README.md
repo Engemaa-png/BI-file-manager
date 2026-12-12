@@ -287,6 +287,8 @@ everything else is listed as not built yet.
   work. A rename makes such a note, and so does a cut that is pasted, each when
   its switch in Settings is on; the note keeps the folder the file came from, so
   a restore puts it back there rather than in the folder it was moved into.
+- A one-time introduction to the bin, shown once and never again, with a way to
+  turn it on from the same card.
 - Settings has a Bin section: one switch for whether deletes are kept at all, the
   period as chips (1, 3, 7, 14 or 30 days, or until it is emptied), and the two
   cases he named as their own switches, a move and a rename, each explaining that
@@ -298,12 +300,14 @@ everything else is listed as not built yet.
   only noted, and whether it can come back: a note whose file has moved again or
   gone says so and shows no restore button. Emptying the bin is one press, and it
   says how many went.
-- The recycle bin is wired but switched off, and the README says so plainly: the
-  rules, the keeper, the index and the storage exist and are tested, and a delete
-  goes through them, but the switch defaults to off until the bin can be opened
-  and its files got back. A file held where nobody can reach it would be worse
-  than a delete. Folders are not offered to the bin yet either: it holds files,
-  and copying a folder's contents one by one is the next step.
+- The recycle bin is off until it is turned on. The rules, the keeper, the index,
+  the storage, its own screen and its Settings section all exist and are tested,
+  and a delete goes through them, but the switch starts off, which is what he
+  asked for. So instead of switching itself on, the app says once, the first time
+  a folder is open, that the bin exists and offers to turn it on; the answer is
+  remembered either way, so it never asks twice. Folders are not offered to the
+  bin yet: it holds files, and copying a folder's contents one by one is the next
+  step.
 - Archive entry paths are checked before anything is written, so an archive
   cannot drop files outside the destination, and extraction stops at entry
   count, per-entry size and total size limits. Both formats go through the same

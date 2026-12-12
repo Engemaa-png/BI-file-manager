@@ -240,6 +240,13 @@ class BinPolicyStore(context: Context) {
         editCountsAsDelete = preferences.getBoolean(KEY_EDIT, false),
     )
 
+    /** Whether the one-time introduction has been shown. */
+    fun introSeen(): Boolean = preferences.getBoolean(KEY_INTRO, false)
+
+    fun markIntroSeen() {
+        preferences.edit().putBoolean(KEY_INTRO, true).apply()
+    }
+
     fun write(policy: BinPolicy) {
         preferences.edit()
             .putBoolean(KEY_ENABLED, policy.enabled)
@@ -254,5 +261,6 @@ class BinPolicyStore(context: Context) {
         const val KEY_RETENTION = "retention-days"
         const val KEY_CUT = "cut-counts"
         const val KEY_EDIT = "edit-counts"
+        const val KEY_INTRO = "intro-seen"
     }
 }
