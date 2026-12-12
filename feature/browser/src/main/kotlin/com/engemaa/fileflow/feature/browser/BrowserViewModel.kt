@@ -366,14 +366,14 @@ class BrowserViewModel(
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             runAction("Delete") {
-                val journalId = journalStart(
+                val report = journaledReport(
                     operation = "Delete",
                     source = files.joinToString(", ") { it.name },
                     destination = null,
                     total = files.size,
-                )
-                val report = engine.delete(files)
-                journalFinish(journalId, report)
+                ) {
+                    engine.delete(files)
+                }
                 record(
                     LoggedOperationKind.DELETE,
                     "Delete " + files.joinToString(", ") { it.name },
@@ -396,21 +396,21 @@ class BrowserViewModel(
         trackedLaunch {
             runAction("Paste") {
                 val conflict = ConflictPolicy.RENAME
-                val journalId = journalStart(
+                val report = journaledReport(
                     operation = if (clipboard.mode == ClipboardMode.COPY) "Copy" else "Move",
                     source = clipboard.files.joinToString(", ") { it.name },
                     destination = _state.value.currentName,
                     total = clipboard.files.size,
-                )
-                val report = when (clipboard.mode) {
-                    ClipboardMode.COPY -> engine.copy(clipboard.files, folderId, conflict) { progress ->
-                        _state.update { it.copy(progress = progress) }
-                    }
-                    ClipboardMode.MOVE -> engine.move(clipboard.files, folderId, conflict) { progress ->
-                        _state.update { it.copy(progress = progress) }
+                ) {
+                    when (clipboard.mode) {
+                        ClipboardMode.COPY -> engine.copy(clipboard.files, folderId, conflict) { progress ->
+                            _state.update { it.copy(progress = progress) }
+                        }
+                        ClipboardMode.MOVE -> engine.move(clipboard.files, folderId, conflict) { progress ->
+                            _state.update { it.copy(progress = progress) }
+                        }
                     }
                 }
-                journalFinish(journalId, report)
                 if (clipboard.mode == ClipboardMode.MOVE && report.failed == 0) {
                     _state.update { it.copy(clipboard = null) }
                 }
@@ -1406,6 +1406,44 @@ class BrowserViewModel(
             failed = report.failed,
             lastMessage = report.firstFailureMessage,
         )
+    }
+
+    /**
+     * Runs a batch operation and closes its journal entry however it ends.
+     *
+     * The entry has to be closed even when the engine throws, or an operation
+     * that failed outright would be reported on the next launch as interrupted,
+     * which is a worse lie than saying it failed.
+     */
+    private suspend fun journaledReport(
+        operation: String,
+        source: String,
+        destination: String?,
+        total: Int,
+        block: suspend () -> OperationReport,
+    ): OperationReport {
+        val id = journalStart(operation, source, destination, total)
+        val report = try {
+            block()
+        } catch (cancellation: CancellationException) {
+            if (id != null) {
+                journal?.finish(id, JournalState.CANCELLED, 0, 0, "Stopped")
+            }
+            throw cancellation
+        } catch (error: Exception) {
+            if (id != null) {
+                journal?.finish(
+                    id,
+                    JournalState.NEEDS_RECOVERY,
+                    completed = 0,
+                    failed = 0,
+                    lastMessage = StorageErrors.messageFor(error),
+                )
+            }
+            throw error
+        }
+        if (id != null) journalFinish(id, report)
+        return report
     }
 
     /**

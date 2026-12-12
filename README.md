@@ -149,6 +149,10 @@ everything else is listed as not built yet.
   Friday. Running the operation again from the
   notice is not offered yet, because the request behind it is not stored, and an
   offer the app cannot keep would be worse than no offer.
+- An entry is closed however the work ends, including when the storage layer
+  throws: an operation that failed outright is recorded as failed, not left
+  looking interrupted, because "we do not know what happened" is a worse answer
+  than "it failed" when the app does know.
 - Archive work is journaled too: creating a ZIP and extracting one are written
   down before they start, closed as done when they finish, as stopped when they
   are cancelled, and as needing recovery when they fail, because a half-written
