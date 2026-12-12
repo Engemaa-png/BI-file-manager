@@ -42,7 +42,9 @@ everything else is listed as not built yet.
 - One row of controls above the list, with a round search button at its leading
   end and the rest beside it: sort, list or grid, select, paste when there is
   something to paste, and refresh. Tapping the search button turns that row into
-  the search field. Closing the field clears the search.
+  the search field. Closing the field clears the search. The row is at least one
+  button tall but grows with the font, so a large text size makes the search
+  field taller instead of cutting the top and bottom off it.
 - The way into the side sheet is two short lines at the far right of that row,
   outside the part that scrolls sideways, so it can never scroll out of reach, and
   it stays there while the search field is open, because a search is exactly when

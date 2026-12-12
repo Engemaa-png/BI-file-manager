@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -95,7 +96,10 @@ internal fun BrowserControls(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(ControlRowHeight)
+            // A minimum rather than a fixed height: the search field and the
+            // buttons grow with the font, and a row pinned to 56dp cut them off
+            // at the top and the bottom instead of making room.
+            .heightIn(min = ControlRowHeight)
             .padding(start = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -219,7 +223,7 @@ private fun SelectionRow(state: BrowserUiState, actions: BrowserActions) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(ControlRowHeight)
+            .heightIn(min = ControlRowHeight)
             .padding(start = 4.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
