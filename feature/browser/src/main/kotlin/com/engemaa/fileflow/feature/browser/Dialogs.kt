@@ -34,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
 
@@ -168,8 +170,24 @@ internal fun FileActionsSheet(
     textColour: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+
+    /**
+     * Lets the sheet slide down before the action runs.
+     *
+     * Removing the sheet from the composition first would cut the animation, so
+     * every way out of it goes through here: the sheet falls, and only then does
+     * the chosen action happen and the screen move on.
+     */
+    fun leave(action: () -> Unit) {
+        scope.launch { sheetState.hide() }.invokeOnCompletion {
+            onDismiss()
+            action()
+        }
+    }
+
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { leave {} },
         sheetState = sheetState,
         containerColor = containerColour,
         contentColor = textColour,
@@ -185,41 +203,41 @@ internal fun FileActionsSheet(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
             HorizontalDivider()
-            SheetAction(Icons.Default.DriveFileRenameOutline, "Rename", textColour, onRename)
-            SheetAction(Icons.Default.ContentCopy, "Copy", textColour, onCopy)
-            SheetAction(Icons.Default.ContentCut, "Cut", textColour, onCut)
+            SheetAction(Icons.Default.DriveFileRenameOutline, "Rename", textColour) { leave(onRename) }
+            SheetAction(Icons.Default.ContentCopy, "Copy", textColour) { leave(onCopy) }
+            SheetAction(Icons.Default.ContentCut, "Cut", textColour) { leave(onCut) }
             if (!file.isDirectory) {
-                SheetAction(Icons.Default.Share, "Share", textColour, onShare)
+                SheetAction(Icons.Default.Share, "Share", textColour) { leave(onShare) }
             }
             if (canExtract) {
-                SheetAction(Icons.Default.Unarchive, "Extract ZIP here", textColour, onExtract)
+                SheetAction(Icons.Default.Unarchive, "Extract ZIP here", textColour) { leave(onExtract) }
             }
             if (file.isDirectory) {
                 SheetAction(
                     icon = Icons.Default.Star,
                     label = if (isFavourite) "Remove from favourites" else "Add to favourites",
                     colour = textColour,
-                    onClick = onToggleFavourite,
+                    onClick = { leave(onToggleFavourite) },
                 )
             }
             if (!file.isDirectory) {
-                SheetAction(Icons.Default.Visibility, "Preview", textColour, onPreview)
+                SheetAction(Icons.Default.Visibility, "Preview", textColour) { leave(onPreview) }
             }
             SheetAction(
                 Icons.Default.CollectionsBookmark,
                 "Add to collection",
                 textColour,
-                onAddToCollection,
+                onClick = { leave(onAddToCollection) },
             )
-            SheetAction(Icons.Default.Label, "Tags", textColour, onTags)
-            SheetAction(Icons.Default.Link, "Copy path", textColour, onCopyPath)
-            SheetAction(Icons.Default.Image, "Icon", textColour, onIcon)
-            SheetAction(Icons.Default.Info, "Properties", textColour, onProperties)
+            SheetAction(Icons.Default.Label, "Tags", textColour) { leave(onTags) }
+            SheetAction(Icons.Default.Link, "Copy path", textColour) { leave(onCopyPath) }
+            SheetAction(Icons.Default.Image, "Icon", textColour) { leave(onIcon) }
+            SheetAction(Icons.Default.Info, "Properties", textColour) { leave(onProperties) }
             SheetAction(
                 icon = Icons.Default.Delete,
                 label = "Delete",
                 colour = MaterialTheme.colorScheme.error,
-                onClick = onDelete,
+                onClick = { leave(onDelete) },
             )
             Spacer(modifier = Modifier.height(24.dp))
         }
