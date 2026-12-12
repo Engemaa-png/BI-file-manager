@@ -10,7 +10,7 @@ object StorageErrors {
         is StorageException -> when (error.kind) {
             StorageErrorKind.NOT_FOUND -> "That item no longer exists."
             StorageErrorKind.PERMISSION_DENIED ->
-                "FileFlow does not have permission for that location. Pick the folder again to restore access."
+                "Catfe does not have permission for that location. Pick the folder again to restore access."
             StorageErrorKind.NOT_SUPPORTED -> "This location does not support that action."
             StorageErrorKind.NAME_CONFLICT -> "An item with that name is already there."
             StorageErrorKind.INVALID_NAME -> "That name cannot be used."

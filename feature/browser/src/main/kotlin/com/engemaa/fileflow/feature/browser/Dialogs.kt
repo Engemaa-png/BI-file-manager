@@ -94,7 +94,7 @@ internal fun DeleteDialog(
         text = {
             Text(
                 "This deletes them from the device straight away. Files deleted " +
-                    "from a folder the app manages cannot be recovered from inside FileFlow.",
+                    "from a folder the app manages cannot be recovered from inside Catfe.",
             )
         },
         confirmButton = {

@@ -126,7 +126,7 @@ fun BrowserScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = state.currentName.ifEmpty { "FileFlow" },
+                            text = state.currentName.ifEmpty { "Catfe" },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
