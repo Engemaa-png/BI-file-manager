@@ -63,7 +63,9 @@ everything else is listed as not built yet.
   instead of appearing as a dialog in the middle of the screen: the actions
   belong to the row the finger is on, and the sheet comes up from the edge the
   thumb is nearest. Choosing an action lets the sheet fall first and then does
-  the thing, instead of the sheet vanishing mid-slide. It has its own surface and
+  the thing, instead of the sheet vanishing mid-slide. The list of actions
+  scrolls inside the sheet, so the last of them stay reachable on a short screen
+  or at a large font. It has its own surface and
   text colours in Settings, separate from the rest of the app. It holds the
   places that are not about this folder: Places (Downloads, Documents, DCIM and
   the rest), the storage roots when there is more than one, Favourites,

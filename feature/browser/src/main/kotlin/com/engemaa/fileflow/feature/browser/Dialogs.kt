@@ -1,6 +1,8 @@
 package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -193,7 +195,15 @@ internal fun FileActionsSheet(
         contentColor = textColour,
         dragHandle = { BottomSheetDefaults.DragHandle() },
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                // Thirteen actions and a title are taller than a short screen at
+                // a large font, and a sheet cannot grow past the window: the tail
+                // of the list, Delete and Properties among it, sat below the edge
+                // where no finger reaches. The sheet scrolls instead.
+                .verticalScroll(rememberScrollState()),
+        ) {
             Text(
                 text = file.name,
                 style = MaterialTheme.typography.titleMedium,
