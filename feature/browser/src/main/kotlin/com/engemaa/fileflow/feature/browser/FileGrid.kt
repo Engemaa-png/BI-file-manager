@@ -69,7 +69,9 @@ internal fun FileGrid(
         columns = GridCells.Adaptive(minSize = 104.dp),
         modifier = modifier.fillMaxSize(),
         state = gridState,
-        contentPadding = PaddingValues(12.dp),
+        // The New button floats over the bottom of the grid, so the last tile
+        // has to be able to scroll clear of it.
+        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 96.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

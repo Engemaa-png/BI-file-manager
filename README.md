@@ -27,8 +27,9 @@ everything else is listed as not built yet.
 - No access banner to live with. Once All files access is granted the screen
   stops mentioning it. If it is refused, Catfe makes one offer that you can
   dismiss, and then it stops asking.
-- Switching between the two modes is in the small menu above the list, next to
-  the theme control: there when you want it, out of the way when you do not.
+- Switching between the two modes is in the side sheet behind the three-dot
+  control, next to the theme: there when you want it, out of the way when you do
+  not.
 
 **Browsing**
 
@@ -38,11 +39,28 @@ everything else is listed as not built yet.
   storage root, and the breadcrumbs above it come back with it. A saved position
   is a convenience, never a trap: if that folder has gone, the app opens the root
   and says nothing about it.
-- One bar above the list, collapsed to a single line that says "Search in
-  <folder>". Tap that line and the bar opens: the search field stays at the top
-  of it, and your favourites and the sort control drop down underneath. That
-  row scrolls sideways when it runs out of width rather than wrapping or
-  hiding a control. Closing the bar clears the search.
+- One row of controls above the list, with a round search button at its leading
+  end and the rest beside it: sort, list or grid, select, paste when there is
+  something to paste, refresh, and the three-dot control for the side sheet.
+  Tapping the search button turns that row into the search field. Closing the
+  field clears the search.
+- Directly above the list, one slim line for the path you are in. Each step is
+  tappable, the folder you are in is marked, and a deep path scrolls sideways
+  instead of wrapping onto a second line.
+- The list takes the full width and the full height under those two bands,
+  nothing wasted around it. The New button floats over the bottom, so the last
+  row or tile can always scroll clear of it.
+- The side sheet: the three-dot control opens a sheet over the list, about a
+  quarter of the screen wide, on the side the control sits on. It holds the
+  places that are not about this folder: Places (Downloads, Documents, DCIM and
+  the rest), the storage roots when there is more than one, Favourites,
+  Collections, History, Tools, the theme, and the access-mode switch. It covers
+  part of the list instead of pushing it aside, so opening it never moves the
+  files, and tapping anywhere else closes it.
+- With something selected, the same row turns into the selection: the count and
+  a way out at the leading end, the actions at the far end, away from the search
+  button. Those actions scroll sideways rather than wrapping, so none of them
+  can be pushed off a narrow screen.
 - Sorting by name, size, type or date, ascending or descending, and Manual,
   where you drag rows into the order you want. Every sort groups folders above
   files, in both directions, and each group follows the active criterion. In
@@ -65,10 +83,10 @@ everything else is listed as not built yet.
   them, the grid does not, because in a grid every tile would have to move on two
   axes at once and a tile that jumps around under the finger is worse than one
   that waits.
-- Favourites: pin a folder from its menu and it appears in a row above the
-  list, so it is one tap away. They survive restarts.
+- Favourites: pin a folder from its menu and it appears in the side sheet, so it
+  is one tap away from anywhere. They survive restarts.
 - Collections: named sets of shortcuts to files from different folders,
-  opened from the top bar. An item's menu has an Add to collection entry, one
+  opened from the side sheet. An item's menu has an Add to collection entry, one
   file can sit in several collections, and nothing is copied or moved. When an
   entry's file has gone, the entry says so and can be removed, on its own or all
   at once with Remove missing.
@@ -174,7 +192,7 @@ everything else is listed as not built yet.
   safe zone, and the black surround the artwork came with is gone. There is a
   separate round icon for launchers that ask for one, and the usual set of
   densities for launchers that do not use adaptive icons.
-- A theme editor above the list. Choose the mode (follow the device, light or
+- A theme editor in the side sheet. Choose the mode (follow the device, light or
   dark) and the accent colour: six presets, or your own colour from red, green
   and blue sliders, applied as you move them. Both choices are remembered.
 - The accent is checked for contrast, so a very pale or very dark pick is nudged

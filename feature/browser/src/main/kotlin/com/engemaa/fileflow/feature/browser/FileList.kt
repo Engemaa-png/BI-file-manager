@@ -6,6 +6,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,7 +76,12 @@ internal fun FileList(
         }
     }
 
-    LazyColumn(modifier = modifier.fillMaxSize()) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        // The New button floats over the bottom of the list, so the last row
+        // has to be able to scroll clear of it.
+        contentPadding = PaddingValues(bottom = 96.dp),
+    ) {
         itemsIndexed(items, key = { _, file -> file.id }) { index, file ->
             val dragging = draggingIndex == index
             val activeFrom = draggingIndex

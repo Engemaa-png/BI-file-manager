@@ -1,0 +1,376 @@
+package com.engemaa.fileflow.feature.browser
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CollectionsBookmark
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.FolderZip
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Handyman
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+
+/** Height of the one row of controls above the path, kept small on purpose. */
+private val ControlRowHeight = 56.dp
+
+/**
+ * The one row above the path.
+ *
+ * A round search button sits at the leading end, with the controls for this
+ * folder beside it. With something selected the row turns into the selection:
+ * the count and a way out at the leading end, the actions at the far end, which
+ * is the opposite end from the search button. Those actions scroll sideways
+ * rather than wrapping, so no action can be pushed off the row on a narrow
+ * screen.
+ */
+@Composable
+internal fun BrowserControls(
+    state: BrowserUiState,
+    actions: BrowserActions,
+    searchOpen: Boolean,
+    onSearchOpenChange: (Boolean) -> Unit,
+    onOpenSheet: () -> Unit,
+) {
+    if (state.selectionMode) {
+        SelectionRow(state = state, actions = actions)
+        return
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(ControlRowHeight)
+            .padding(start = 8.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (searchOpen) {
+            OutlinedTextField(
+                value = state.searchQuery,
+                onValueChange = actions.updateSearchQuery,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                placeholder = {
+                    Text(
+                        text = "Search in " + state.currentName,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            )
+            IconButton(onClick = { onSearchOpenChange(false) }) {
+                Icon(Icons.Default.Close, contentDescription = "Close search")
+            }
+        } else {
+            FilledTonalIconButton(
+                onClick = { onSearchOpenChange(true) },
+                shape = CircleShape,
+                modifier = Modifier.size(40.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Search",
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SortMenu(
+                    sort = state.sort,
+                    onFieldSelected = actions.setSortField,
+                    onToggleDirection = actions.toggleSortDirection,
+                )
+                IconButton(
+                    onClick = {
+                        actions.setViewMode(
+                            if (state.viewMode == ViewMode.LIST) ViewMode.GRID else ViewMode.LIST,
+                        )
+                    },
+                ) {
+                    if (state.viewMode == ViewMode.LIST) {
+                        Icon(Icons.Default.GridView, contentDescription = "Switch to grid")
+                    } else {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ViewList,
+                            contentDescription = "Switch to list",
+                        )
+                    }
+                }
+                IconButton(onClick = actions.enterSelectionMode) {
+                    Icon(Icons.Default.SelectAll, contentDescription = "Select files")
+                }
+                if (state.clipboard != null) {
+                    IconButton(onClick = actions.paste) {
+                        Icon(Icons.Default.ContentPaste, contentDescription = "Paste here")
+                    }
+                }
+                IconButton(onClick = actions.refresh) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                }
+                IconButton(onClick = onOpenSheet) {
+                    Icon(Icons.Default.MoreVert, contentDescription = "Places and settings")
+                }
+            }
+        }
+    }
+}
+
+/** What can be done with the selection, at the end of the row away from search. */
+@Composable
+private fun SelectionRow(state: BrowserUiState, actions: BrowserActions) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(ControlRowHeight)
+            .padding(start = 4.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = actions.clearSelection) {
+            Icon(Icons.Default.Close, contentDescription = "Clear selection")
+        }
+        Text(
+            text = state.selection.size.toString() + " selected",
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+        )
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SelectionAction(Icons.Default.ContentCopy, "Copy") { actions.copy(state.selectedFiles) }
+            SelectionAction(Icons.Default.ContentCut, "Cut") { actions.cut(state.selectedFiles) }
+            SelectionAction(
+                Icons.Default.CompareArrows,
+                "Compare two text files",
+            ) { actions.compareSelection() }
+            SelectionAction(
+                Icons.Default.DriveFileRenameOutline,
+                "Rename by pattern",
+            ) { actions.openBatchRename() }
+            SelectionAction(Icons.Default.FolderZip, "Create ZIP") { actions.zipSelection() }
+            SelectionAction(Icons.Default.Share, "Share") { actions.share(state.selectedFiles) }
+            SelectionAction(Icons.Default.Delete, "Delete") { actions.delete(state.selectedFiles) }
+            SelectionAction(Icons.Default.Check, "Select all") { actions.selectAll() }
+        }
+    }
+}
+
+@Composable
+private fun SelectionAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(imageVector = icon, contentDescription = label)
+    }
+}
+
+/**
+ * The path above the list: one slim line, each step tappable, the one you are
+ * in marked. It scrolls sideways rather than wrapping, so a deep path costs one
+ * line and never two.
+ */
+@Composable
+internal fun PathStrip(crumbs: List<Crumb>, onCrumbClick: (Crumb) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        crumbs.forEachIndexed { index, crumb ->
+            if (index > 0) {
+                Text(
+                    text = "/",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            val isCurrent = index == crumbs.lastIndex
+            Text(
+                text = crumb.name,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = if (isCurrent) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier
+                    .clickable { onCrumbClick(crumb) }
+                    .padding(horizontal = 2.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
+/**
+ * The places and settings that are not about the current folder.
+ *
+ * It is a sheet over the list rather than a panel beside it, so opening it
+ * never moves the files: the list keeps the width it had, and the sheet takes a
+ * quarter of the screen on the side the three-dot control sits on.
+ */
+@Composable
+internal fun BrowserSideSheet(
+    open: Boolean,
+    onDismiss: () -> Unit,
+    state: BrowserUiState,
+    actions: BrowserActions,
+    extras: (@Composable ColumnScope.(close: () -> Unit) -> Unit)?,
+) {
+    if (!open) return
+    val dismissInteraction = remember { MutableInteractionSource() }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.32f))
+                .clickable(
+                    interactionSource = dismissInteraction,
+                    indication = null,
+                    onClick = onDismiss,
+                ),
+        )
+        Surface(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight()
+                .fillMaxWidth(0.28f),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 3.dp,
+            shadowElevation = 12.dp,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp),
+            ) {
+                SheetEntry(Icons.Default.CollectionsBookmark, "Collections") {
+                    onDismiss()
+                    actions.openCollections()
+                }
+                SheetEntry(Icons.Default.History, "History") {
+                    onDismiss()
+                    actions.openHistory()
+                }
+                SheetEntry(Icons.Default.Handyman, "Tools") {
+                    onDismiss()
+                    actions.openTools()
+                }
+
+                if (state.favourites.isNotEmpty()) {
+                    SheetHeading("Favourites")
+                    state.favourites.forEach { favourite ->
+                        SheetEntry(Icons.Default.Star, favourite.name) {
+                            onDismiss()
+                            actions.openFolderById(favourite.id, favourite.name)
+                        }
+                    }
+                }
+
+                extras?.invoke(this, onDismiss)
+            }
+        }
+    }
+}
+
+/** A small heading inside the sheet, so its groups read apart. */
+@Composable
+fun SheetHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
+    )
+}
+
+/**
+ * One destination in the sheet: the picture above its name.
+ *
+ * The sheet is a quarter of the screen wide, so a name gets two short lines
+ * instead of one long one, and the picture is what carries the meaning when the
+ * name has to be cut.
+ */
+@Composable
+fun SheetEntry(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
