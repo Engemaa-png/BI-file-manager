@@ -162,6 +162,12 @@ everything else is listed as not built yet.
 
 **Appearance**
 
+- The launcher icon is the cat over the folder: an adaptive icon, so the
+  launcher shapes it to its own mask. The brown behind the cat is its own
+  background layer, the cat and the folder are the foreground layer inside the
+  safe zone, and the black surround the artwork came with is gone. There is a
+  separate round icon for launchers that ask for one, and the usual set of
+  densities for launchers that do not use adaptive icons.
 - A theme editor above the list. Choose the mode (follow the device, light or
   dark) and the accent colour: six presets, or your own colour from red, green
   and blue sliders, applied as you move them. Both choices are remembered.
