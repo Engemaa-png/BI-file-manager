@@ -134,6 +134,12 @@ everything else is listed as not built yet.
   keep read access to that picture, so the icon survives a restart instead of
   turning into a blank square; if the picture is gone anyway, the file shows its
   usual icon again.
+- A search reaches this folder by default, and one tap on "This storage" widens
+  the same scan to the whole place you opened, which is the question behind
+  "where did that file go?". The wider scan gets more room, because a device tree
+  is deeper and wider than one folder and stopping at the first few thousand
+  entries would answer "no matches" to a file that is there. The summary says how
+  many items were scanned and whether the scan stopped early.
 - Search results can be narrowed to one kind of thing with a row of chips:
   All, Folders, Files, Pictures, Text, Audio, Video, Archives. The chips filter
   what the scan already found rather than searching again, so narrowing never

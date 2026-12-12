@@ -292,6 +292,8 @@ fun BrowserScreen(
                             iconFor = state::iconFor,
                             kind = state.searchKind,
                             onKindSelected = actions.setSearchKind,
+                            scope = state.searchScope,
+                            onScopeSelected = actions.setSearchScope,
                         )
 
                         state.isLoading -> CircularProgressIndicator(

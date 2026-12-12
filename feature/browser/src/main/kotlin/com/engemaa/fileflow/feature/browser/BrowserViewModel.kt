@@ -17,6 +17,7 @@ import com.engemaa.fileflow.core.storage.StorageErrors
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.operations.FileSearchEngine
+import com.engemaa.fileflow.core.operations.SearchLimits
 import com.engemaa.fileflow.core.operations.FileTools
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
@@ -86,6 +87,17 @@ class BrowserViewModel(
     val state: StateFlow<BrowserUiState> = _state.asStateFlow()
 
     private val searchEngine = FileSearchEngine(provider)
+
+    /**
+     * The same scan with more room, for a search that reaches the whole storage:
+     * a device tree is deeper and wider than one folder, and stopping at the
+     * first few thousand entries would answer "no matches" to a file that is
+     * there.
+     */
+    private val deepSearchEngine = FileSearchEngine(
+        provider = provider,
+        limits = SearchLimits(maxDepth = 24, maxEntries = 20000, maxResults = 400),
+    )
     private val fileTools = FileTools(provider)
     private var searchJob: Job? = null
     private var operationJob: Job? = null
@@ -593,19 +605,36 @@ class BrowserViewModel(
 
     fun updateSearchQuery(text: String) {
         _state.update { it.copy(searchQuery = text) }
+        startSearch(text.trim())
+    }
+
+    /** Widens or narrows a search that is already running, without retyping it. */
+    fun setSearchScope(scope: SearchScope) {
+        if (_state.value.searchScope == scope) return
+        _state.update { it.copy(searchScope = scope) }
+        startSearch(_state.value.searchQuery.trim())
+    }
+
+    private fun startSearch(query: String) {
         searchJob?.cancel()
-        val query = text.trim()
         if (query.isEmpty()) {
             _state.update { it.copy(searchOutcome = null, searching = false) }
             return
         }
-        val folderId = _state.value.folderId ?: return
-        val rootLabel = _state.value.crumbs.joinToString(" / ") { it.name }
+        val state = _state.value
+        val folderId = state.folderId ?: return
+        // The whole storage means the root the user opened, not the folder they
+        // happen to be standing in.
+        val storageRootId = state.crumbs.firstOrNull()?.id ?: folderId
+        val scope = state.searchScope
+        val searchRoot = if (scope == SearchScope.STORAGE) storageRootId else folderId
+        val rootLabel = state.crumbs.joinToString(" / ") { it.name }
+        val engine = if (scope == SearchScope.STORAGE) deepSearchEngine else searchEngine
         _state.update { it.copy(searching = true) }
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MILLIS)
             try {
-                val outcome = searchEngine.search(folderId, rootLabel, query)
+                val outcome = engine.search(searchRoot, rootLabel, query)
                 _state.update { it.copy(searchOutcome = outcome, searching = false) }
             } catch (cancelled: CancellationException) {
                 throw cancelled

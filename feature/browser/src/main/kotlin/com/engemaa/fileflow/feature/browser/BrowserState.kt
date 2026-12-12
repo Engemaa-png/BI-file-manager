@@ -93,6 +93,8 @@ data class BrowserUiState(
     val batchRenameOpen: Boolean = false,
     /** What the search results are narrowed to. */
     val searchKind: SearchKind = SearchKind.ALL,
+    /** How far the current search reaches. */
+    val searchScope: SearchScope = SearchScope.FOLDER,
     val diff: DiffState? = null,
 ) {
     /**

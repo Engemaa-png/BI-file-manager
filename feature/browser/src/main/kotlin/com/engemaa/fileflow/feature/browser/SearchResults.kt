@@ -1,7 +1,10 @@
 package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,8 +41,26 @@ internal fun SearchResults(
     iconFor: (StorageFile) -> FileIconChoice? = { null },
     kind: SearchKind = SearchKind.ALL,
     onKindSelected: (SearchKind) -> Unit = {},
+    scope: SearchScope = SearchScope.FOLDER,
+    onScopeSelected: (SearchScope) -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SearchScope.entries.forEach { option ->
+                FilterChip(
+                    selected = scope == option,
+                    onClick = { onScopeSelected(option) },
+                    label = { Text(option.label()) },
+                )
+            }
+        }
         SearchKindRow(active = kind, onSelect = onKindSelected)
         Text(
             text = summary,
