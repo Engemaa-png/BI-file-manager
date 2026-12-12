@@ -409,8 +409,10 @@ extreme pick never flooding the list), the text colour (the same contrast rule,
 so a pale pick on a pale background still reads), and the operation journal with
 its recovery rules (an interrupted operation is never described as finished, a
 choice the app cannot carry out is never offered, the counts it keeps, and the
-retention rule that never drops an entry whose outcome is unknown).
-That is 169 tests today.
+retention rule that never drops an entry whose outcome is unknown), and the
+treemap layout (proportional areas, the box filled, no overlaps, one item filling
+it, nothing to draw).
+That is 182 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
