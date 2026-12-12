@@ -229,8 +229,12 @@ everything else is listed as not built yet.
   wherever it was opened from.
 - The page lists each index with what it covers, when it rebuilds and how old its
   build is, and offers Rebuild, Change and Delete on each row. A new index takes a
-  name, a scope and an update mode: everything, the folder you are standing in, or
-  a list of types; then either "only when I rebuild it" or a frequency. A name
+  name, a scope and an update mode: everything, a list of folders, or a list of
+  types; then either "only when I rebuild it" or a frequency.
+- Folders are chosen by walking to them: the form opens a picker that browses the
+  storage from the top, ticks a folder where it is found, and keeps it ticked when
+  he goes into it to find another. "Add the one I am in" is there for the folder
+  the browser is showing, and any folder in the list can be removed again. A name
   that is blank or already taken is refused with the reason instead of saving a
   row nobody can tell apart.
 - A build from that page walks for real and reports what it did: how many items it
@@ -610,9 +614,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
   folder favourites all exist.
 - Rebuilding on a clock while the app is open or closed. An automatic group
   catches up when the app opens, not at the hour it names.
-- Browsing to a folder inside the index form. A folder group takes the folders
-  added with "Add the folder I am in", so a folder is added by standing in it and
-  adding it; a picker that browses from the form is not there yet.
+- Nothing here yet for choosing folders by typing a path. The picker walks the
+  storage instead.
 - A dry run that shows what an operation would do before it runs. Comparison of
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.
