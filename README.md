@@ -233,8 +233,10 @@ everything else is listed as not built yet.
   types; then either "only when I rebuild it" or a frequency.
 - Folders are chosen by walking to them: the form opens a picker that browses the
   storage from the top, ticks a folder where it is found, and keeps it ticked when
-  he goes into it to find another. "Add the one I am in" is there for the folder
-  the browser is showing, and any folder in the list can be removed again. A name
+  he goes into it to find another. The top of the storage is a row like any other,
+  so "everything plus one folder elsewhere" is one group and no exception.
+  "Add the one I am in" is there for the folder the browser is showing, and any
+  folder in the list can be removed again. A name
   that is blank or already taken is refused with the reason instead of saving a
   row nobody can tell apart.
 - A build from that page walks for real and reports what it did: how many items it

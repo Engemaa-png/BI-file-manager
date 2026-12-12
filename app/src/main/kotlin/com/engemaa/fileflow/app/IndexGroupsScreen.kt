@@ -484,6 +484,40 @@ private fun FolderPickerDialog(
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
+                // The top of the storage is a folder like any other, so it can be
+                // ticked like one. An exception at the one row everybody sees first
+                // would make the picker feel broken.
+                val rootPicked = chosen.any { it.id == rootFolderId }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = rootPicked,
+                        onCheckedChange = { checked ->
+                            onToggle(
+                                IndexFolder(
+                                    id = rootFolderId,
+                                    path = rootFolderName,
+                                    name = rootFolderName,
+                                ),
+                                checked,
+                            )
+                        },
+                    )
+                    Text(
+                        text = "This storage (" + rootFolderName + ")",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = if (rootPicked) "Added" else "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 if (loading) {
                     Text(text = "Reading...", style = MaterialTheme.typography.bodySmall)
                 }
