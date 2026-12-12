@@ -1,5 +1,9 @@
 package com.engemaa.fileflow.app
 
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -111,12 +116,64 @@ internal fun ThemeDialog(
                         )
                     }
                 }
+
+                Text(text = "Background picture", style = MaterialTheme.typography.titleSmall)
+                BackgroundSection(settings = settings, onChange = onChange)
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) { Text("Done") }
         },
     )
+}
+
+/**
+ * Chooses a picture to sit behind the interface, or removes it.
+ *
+ * The picker grants a lasting read permission, so the choice survives a restart
+ * instead of turning into a broken link the next time the app opens.
+ */
+@Composable
+private fun BackgroundSection(
+    settings: ThemeSettings,
+    onChange: (ThemeSettings) -> Unit,
+) {
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
+            onChange(settings.copy(backgroundUri = uri.toString()))
+        }
+    }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { picker.launch(arrayOf("image/*")) }) {
+            Text(if (settings.backgroundUri == null) "Choose a picture" else "Change picture")
+        }
+        if (settings.backgroundUri != null) {
+            TextButton(onClick = { onChange(settings.copy(backgroundUri = null)) }) {
+                Text("Remove")
+            }
+        }
+    }
+
+    if (settings.backgroundUri != null) {
+        Text(text = "Dimming", style = MaterialTheme.typography.bodySmall)
+        Slider(
+            value = settings.backgroundDim,
+            onValueChange = { onChange(settings.copy(backgroundDim = it.coerceIn(0f, 1f))) },
+            valueRange = 0f..1f,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = "More dimming keeps the text easy to read over a busy picture.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable

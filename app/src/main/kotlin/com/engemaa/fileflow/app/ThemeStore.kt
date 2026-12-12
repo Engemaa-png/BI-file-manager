@@ -10,6 +10,10 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 data class ThemeSettings(
     val mode: ThemeMode = ThemeMode.SYSTEM,
     val accentSeed: Int = ThemeAccents.DEFAULT_SEED,
+    /** A picture to sit behind the interface, as a content URI, or null. */
+    val backgroundUri: String? = null,
+    /** How far the picture is dimmed behind the text, 0 clear to 1 hidden. */
+    val backgroundDim: Float = 0.65f,
 )
 
 /**
@@ -21,7 +25,12 @@ class ThemeStore(context: Context) {
     private val preferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
-    fun settings(): ThemeSettings = ThemeSettings(mode = mode(), accentSeed = accentSeed())
+    fun settings(): ThemeSettings = ThemeSettings(
+        mode = mode(),
+        accentSeed = accentSeed(),
+        backgroundUri = preferences.getString(KEY_BACKGROUND, null),
+        backgroundDim = preferences.getFloat(KEY_BACKGROUND_DIM, 0.65f),
+    )
 
     fun mode(): ThemeMode {
         val stored = preferences.getString(KEY_MODE, null) ?: return ThemeMode.SYSTEM
@@ -38,6 +47,8 @@ class ThemeStore(context: Context) {
         preferences.edit()
             .putString(KEY_MODE, settings.mode.name)
             .putInt(KEY_ACCENT, settings.accentSeed)
+            .putString(KEY_BACKGROUND, settings.backgroundUri)
+            .putFloat(KEY_BACKGROUND_DIM, settings.backgroundDim)
             .apply()
     }
 
@@ -45,5 +56,7 @@ class ThemeStore(context: Context) {
         const val PREFERENCES_NAME = "catfe_theme"
         const val KEY_MODE = "mode"
         const val KEY_ACCENT = "accent"
+        const val KEY_BACKGROUND = "background"
+        const val KEY_BACKGROUND_DIM = "background_dim"
     }
 }

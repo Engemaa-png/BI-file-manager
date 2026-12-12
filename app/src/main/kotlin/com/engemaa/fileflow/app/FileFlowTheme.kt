@@ -45,6 +45,8 @@ private val DarkBase = darkColorScheme(
 fun FileFlowTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     accentSeed: Int = ThemeAccents.DEFAULT_SEED,
+    backgroundUri: String? = null,
+    backgroundDim: Float = 0.65f,
     content: @Composable () -> Unit,
 ) {
     val base = if (darkTheme) DarkBase else LightBase
@@ -55,18 +57,36 @@ fun FileFlowTheme(
         ThemeAccents.LIGHT_BACKGROUND
     }
     val secondary = ThemeAccents.mix(accent.primary, background, 0.45)
+    // With a picture behind the interface the surfaces have to let it through a
+    // little, or the first screen drawn on top would hide the picture entirely.
+    val seeThrough = backgroundUri != null
 
-    MaterialTheme(
-        colorScheme = base.copy(
-            primary = Color(accent.primary),
-            onPrimary = Color(accent.onPrimary),
-            primaryContainer = Color(accent.primaryContainer),
-            onPrimaryContainer = Color(accent.onPrimaryContainer),
-            secondary = Color(secondary),
-            onSecondary = Color(ThemeAccents.readableOn(secondary)),
-            secondaryContainer = Color(accent.primaryContainer),
-            onSecondaryContainer = Color(accent.onPrimaryContainer),
-        ),
-        content = content,
+    val scheme = base.copy(
+        primary = Color(accent.primary),
+        onPrimary = Color(accent.onPrimary),
+        primaryContainer = Color(accent.primaryContainer),
+        onPrimaryContainer = Color(accent.onPrimaryContainer),
+        secondary = Color(secondary),
+        onSecondary = Color(ThemeAccents.readableOn(secondary)),
+        secondaryContainer = Color(accent.primaryContainer),
+        onSecondaryContainer = Color(accent.onPrimaryContainer),
+        background = if (seeThrough) {
+            Color(background).copy(alpha = SURFACE_ALPHA)
+        } else {
+            Color(background)
+        },
+        surface = if (seeThrough) {
+            Color(background).copy(alpha = SURFACE_ALPHA)
+        } else {
+            Color(background)
+        },
     )
+
+    MaterialTheme(colorScheme = scheme) {
+        if (backgroundUri == null) {
+            content()
+        } else {
+            BackgroundLayer(uriString = backgroundUri, dim = backgroundDim, content = content)
+        }
+    }
 }

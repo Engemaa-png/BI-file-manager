@@ -22,7 +22,12 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            FileFlowTheme(darkTheme = darkTheme, accentSeed = theme.accentSeed) {
+            FileFlowTheme(
+                darkTheme = darkTheme,
+                accentSeed = theme.accentSeed,
+                backgroundUri = theme.backgroundUri,
+                backgroundDim = theme.backgroundDim,
+            ) {
                 FileFlowApp(
                     theme = theme,
                     onThemeChange = { chosen ->

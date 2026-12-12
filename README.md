@@ -102,6 +102,11 @@ everything else is listed as not built yet.
   and blue sliders, applied as you move them. Both choices are remembered.
 - The accent is checked for contrast, so a very pale or very dark pick is nudged
   until text on it and the accent itself stay readable instead of being refused.
+- A background picture, chosen with the system picker. It sits behind the
+  interface with a dimming control, and the panels above it stay slightly
+  see-through so the picture reads through. The picture is dimmed towards the
+  theme colour so text keeps its contrast. This is a picture inside the app, not
+  a transparent window onto other apps.
 
 ## Install the debug build
 
@@ -186,9 +191,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - SFTP and other remote storage.
 - A plugin system.
 - Archive formats beyond ZIP (7z, TAR, RAR and friends).
-- Background images, transparency and glass effects, saved sets of themes, and
-  custom icons. The accent colour and the three modes are there; nothing deeper
-  is.
+- Glass effects, saved sets of themes, and custom icons. The accent colour, the
+  three modes and a background picture are there; nothing deeper is.
 - Localisation. The interface is English only for now.
 
 ## All files access and Google Play
