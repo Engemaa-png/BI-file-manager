@@ -288,6 +288,9 @@ everything else is listed as not built yet.
   safe zone, and the black surround the artwork came with is gone. There is a
   separate round icon for launchers that ask for one, and the usual set of
   densities for launchers that do not use adaptive icons.
+- Every tappable control is at least 48dp across, the size Android asks for: the
+  round search button draws its circle at 40dp inside a 48dp target, and the
+  colour swatches are a 48dp touch area around a 40dp circle.
 - Settings, opened from the side sheet, is a short list of sections rather than
   one long page of controls: File icons, Themes, and The file menu. Each line
   opens the section it names, and back goes up one level, so a setting is two

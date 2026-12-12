@@ -475,23 +475,32 @@ private fun SwatchRow(
     ) {
         presets.forEach { (name, colour) ->
             val isSelected = selected == colour
+            // The circle is 40dp, the area a finger has to hit is 48dp: the
+            // smallest target Android asks for. A swatch sized to its picture was
+            // four pixels short of it on every side.
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Color(colour))
-                    .border(
-                        width = if (isSelected) 3.dp else 1.dp,
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                        shape = CircleShape,
-                    )
+                    .size(48.dp)
                     .clickable { onPick(colour) }
                     .semantics { contentDescription = name },
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Color(colour))
+                        .border(
+                            width = if (isSelected) 3.dp else 1.dp,
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                            shape = CircleShape,
+                        ),
+                )
+            }
         }
     }
 }

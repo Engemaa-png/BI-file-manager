@@ -130,10 +130,12 @@ internal fun BrowserControls(
                 MenuLines()
             }
         } else {
+            // No size override: a fixed 40dp took the touch target down with the
+            // picture. Material draws the circle at 40dp inside a 48dp target,
+            // which is the minimum a finger can be expected to hit.
             FilledTonalIconButton(
                 onClick = { onSearchOpenChange(true) },
                 shape = CircleShape,
-                modifier = Modifier.size(40.dp),
             ) {
                 Icon(
                     imageVector = Icons.Default.Search,
