@@ -523,11 +523,14 @@ class BrowserViewModel(
                     source = archive.name,
                     destination = folderName,
                     total = entries.size,
-                ) {
+                ) { checkpoint ->
                     val created = provider.createDirectory(folderId, folderName)
+                    var written = 0
                     provider.openRead(archive.id).use { input ->
                         zipExtractor.extract(input, archiveBridge.sink(created.id)) { entry ->
+                            written++
                             _state.update { it.copy(message = "Extracting " + entry) }
+                            checkpoint(written, 0)
                         }
                     }
                 }
@@ -1477,11 +1480,14 @@ class BrowserViewModel(
         source: String,
         destination: String?,
         total: Int,
-        block: suspend () -> T,
+        block: suspend (checkpoint: (Int, Int) -> Unit) -> T,
     ): T {
         val id = journalStart(operation, source, destination, total)
+        val checkpoint: (Int, Int) -> Unit = { completed, failed ->
+            if (id != null) journal?.checkpoint(id, completed, failed)
+        }
         return try {
-            val result = block()
+            val result = block(checkpoint)
             if (id != null) {
                 journal?.finish(id, JournalState.SUCCEEDED, completed = total, failed = 0)
             }

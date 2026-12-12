@@ -173,7 +173,8 @@ everything else is listed as not built yet.
   down before they start, closed as done when they finish, as stopped when they
   are cancelled, and as needing recovery when they fail, because a half-written
   archive or a half-filled folder is exactly the case that cannot be described
-  after the fact by guessing.
+  after the fact by guessing. Extraction counts the entries it has written as it
+  goes, for the same reason the copy path does.
 
 **File operations**
 
