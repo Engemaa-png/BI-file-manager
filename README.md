@@ -41,16 +41,19 @@ everything else is listed as not built yet.
   and says nothing about it.
 - One row of controls above the list, with a round search button at its leading
   end and the rest beside it: sort, list or grid, select, paste when there is
-  something to paste, refresh, and the three-dot control for the side sheet.
-  Tapping the search button turns that row into the search field. Closing the
-  field clears the search.
+  something to paste, and refresh. Tapping the search button turns that row into
+  the search field. Closing the field clears the search.
+- The way into the side sheet is two short lines at the far right of that row,
+  outside the part that scrolls sideways, so it can never scroll out of reach.
+  The sheet slides in from the right edge over about a fifth of a second and
+  slides back out; it does not appear and vanish.
 - Directly above the list, one slim line for the path you are in. Each step is
   tappable, the folder you are in is marked, and a deep path scrolls sideways
   instead of wrapping onto a second line.
 - The list takes the full width and the full height under those two bands,
   nothing wasted around it. The New button floats over the bottom, so the last
   row or tile can always scroll clear of it.
-- The side sheet: the three-dot control opens a sheet over the list, about a
+- The side sheet: the two-line control opens a sheet over the list, about a
   quarter of the screen wide, on the side the control sits on. It holds the
   places that are not about this folder: Places (Downloads, Documents, DCIM and
   the rest), the storage roots when there is more than one, Favourites,
