@@ -371,6 +371,15 @@ fun BrowserScreen(
             )
         }
 
+        state.extractionRetry?.let { archive ->
+            ArchiveTypeDialog(
+                title = "Try another method",
+                types = ArchiveType.entries,
+                onPick = { type -> actions.extractWith(archive, type) },
+                onDismiss = actions.dismissExtractionRetry,
+            )
+        }
+
         if (archiveChoice) {
             ArchiveTypeDialog(
                 types = archiveTypes,

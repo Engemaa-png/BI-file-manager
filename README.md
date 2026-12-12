@@ -317,6 +317,9 @@ everything else is listed as not built yet.
   remembered either way, so it never asks twice. A folder is held as one archive
   of its contents, so deleting a folder is recoverable in the same way a file is,
   and a restore unpacks it into a new folder of the same name.
+- Extraction picks the method from the file's extension and does not ask first.
+  Only when that fails does the app offer the other method to try, so a file that
+  was misnamed still opens.
 - Archive entry paths are checked before anything is written, so an archive
   cannot drop files outside the destination, and extraction stops at entry
   count, per-entry size and total size limits. Both formats go through the same

@@ -97,6 +97,12 @@ data class BrowserUiState(
     val binSummary: String = "Nothing in the bin.",
     /** Notes whose file is gone: those rows say so and offer no restore. */
     val binGone: Set<String> = emptySet(),
+    /**
+     * An archive the app could not open as its name suggests. Extraction keeps
+     * choosing by the extension and only asks which method to try when that fails,
+     * so this is what the question is about.
+     */
+    val extractionRetry: StorageFile? = null,
     val batchRenameOpen: Boolean = false,
     /** What the search results are narrowed to. */
     val searchKind: SearchKind = SearchKind.ALL,

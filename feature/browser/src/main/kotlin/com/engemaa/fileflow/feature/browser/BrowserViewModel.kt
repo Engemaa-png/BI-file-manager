@@ -672,15 +672,52 @@ class BrowserViewModel(
      * to be read through a seekable copy.
      */
     fun extractArchive(archive: StorageFile) {
+        extractArchiveAs(archive, ArchiveType.ofFileName(archive.name), askOnFailure = true)
+    }
+
+    /** Extracts with the method the user picked after the first attempt failed. */
+    fun extractArchiveWith(archive: StorageFile, type: ArchiveType) {
+        _state.update { it.copy(extractionRetry = null) }
+        extractArchiveAs(archive, type, askOnFailure = false)
+    }
+
+    fun dismissExtractionRetry() {
+        _state.update { it.copy(extractionRetry = null) }
+    }
+
+    /**
+     * Reads the archive the way its name says, and asks which method to try when
+     * that does not work. Extraction never asks first: the extension is right far
+     * more often than not, and a question before every extraction is a question
+     * nobody wants.
+     */
+    private fun extractArchiveAs(
+        archive: StorageFile,
+        type: ArchiveType?,
+        askOnFailure: Boolean,
+    ) {
         val folderId = _state.value.folderId ?: return
-        val isSevenZ = archive.name.endsWith(".7z", ignoreCase = true)
-        val label = if (isSevenZ) "Extract 7z" else "Extract ZIP"
+        val isSevenZ = type == ArchiveType.SEVEN_Z
+        val label = "Extract " + (type?.label ?: "archive")
         trackedLaunch {
             runAction(label) {
-                val entries = provider.openRead(archive.id).use { input ->
-                    if (isSevenZ) sevenZReader.list(input) else zipReader.list(input)
+                val entries = try {
+                    provider.openRead(archive.id).use { input ->
+                        if (isSevenZ) sevenZReader.list(input) else zipReader.list(input)
+                    }
+                } catch (error: Exception) {
+                    if (askOnFailure) {
+                        _state.update { it.copy(extractionRetry = archive) }
+                        setMessage("This archive could not be opened. Try the other method.")
+                    } else {
+                        setMessage("This archive could not be opened either way.")
+                    }
+                    return@runAction
                 }
                 if (entries.isEmpty()) {
+                    if (askOnFailure) {
+                        _state.update { it.copy(extractionRetry = archive) }
+                    }
                     setMessage("This archive is empty or unreadable.")
                     return@runAction
                 }

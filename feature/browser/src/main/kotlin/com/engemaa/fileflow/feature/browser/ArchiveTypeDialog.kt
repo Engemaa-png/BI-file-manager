@@ -18,19 +18,21 @@ import com.engemaa.fileflow.core.archive.ArchiveType
 /**
  * Which type to compress with, asked only when there is a choice.
  *
- * The list comes from Settings: a type switched off there never appears here, and
- * when only one is left the app does not ask at all. That is his rule, and it is
- * applied where the question is made rather than in the dialog.
+ * The list comes from Settings for compressing: a type switched off there never
+ * appears, and when only one is left the app does not ask at all. Extraction uses
+ * the same dialog only after a first attempt failed, so it offers every method
+ * rather than the ones switched on for compressing.
  */
 @Composable
 internal fun ArchiveTypeDialog(
     types: List<ArchiveType>,
+    title: String = "Compress as",
     onPick: (ArchiveType) -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Compress as") },
+        title = { Text(title) },
         text = {
             DialogBody {
                 types.forEach { type ->
