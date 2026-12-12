@@ -24,6 +24,10 @@ everything else is listed as not built yet.
   is out of reach and offers to pick it again, use all files access instead, or
   forget it. It does not show a permission error from inside a listing, and it
   says plainly that nothing was deleted.
+- An empty folder, and a folder that cannot be opened, keep their buttons on the
+  screen: the message scrolls when it is taller than the space, the way out of a
+  failed folder included, and the buttons wrap instead of running off a narrow
+  screen.
 - No access banner to live with. Once All files access is granted the screen
   stops mentioning it. If it is refused, Catfe makes one offer that you can
   dismiss, and then it stops asking.
