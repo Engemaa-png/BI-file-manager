@@ -472,8 +472,15 @@ class BrowserViewModel(
                     if (baseName.endsWith(".zip", ignoreCase = true)) baseName else baseName + ".zip",
                     taken,
                 )
-                provider.openWrite(folderId, targetName, "application/zip").use { output ->
-                    zipCreator.create(output, sources)
+                journaledWork(
+                    operation = "Create ZIP",
+                    source = targetName,
+                    destination = _state.value.currentName,
+                    total = 1,
+                ) {
+                    provider.openWrite(folderId, targetName, "application/zip").use { output ->
+                        zipCreator.create(output, sources)
+                    }
                 }
                 record(
                     LoggedOperationKind.ZIP,
@@ -506,10 +513,17 @@ class BrowserViewModel(
                     taken,
                     isDirectory = true,
                 )
-                val created = provider.createDirectory(folderId, folderName)
-                val report = provider.openRead(archive.id).use { input ->
-                    zipExtractor.extract(input, archiveBridge.sink(created.id)) { entry ->
-                        _state.update { it.copy(message = "Extracting " + entry) }
+                val report = journaledWork(
+                    operation = "Extract ZIP",
+                    source = archive.name,
+                    destination = folderName,
+                    total = entries.size,
+                ) {
+                    val created = provider.createDirectory(folderId, folderName)
+                    provider.openRead(archive.id).use { input ->
+                        zipExtractor.extract(input, archiveBridge.sink(created.id)) { entry ->
+                            _state.update { it.copy(message = "Extracting " + entry) }
+                        }
                     }
                 }
                 loadNow(folderId)
@@ -1388,6 +1402,51 @@ class BrowserViewModel(
             failed = report.failed,
             lastMessage = report.firstFailureMessage,
         )
+    }
+
+    /**
+     * Runs work that is one thing rather than a list of items, and journals it.
+     *
+     * A stop leaves the entry open or needing recovery rather than closed as a
+     * success, because the app cannot prove what the last step left behind.
+     */
+    private suspend fun <T> journaledWork(
+        operation: String,
+        source: String,
+        destination: String?,
+        total: Int,
+        block: suspend () -> T,
+    ): T {
+        val id = journalStart(operation, source, destination, total)
+        return try {
+            val result = block()
+            if (id != null) {
+                journal?.finish(id, JournalState.SUCCEEDED, completed = total, failed = 0)
+            }
+            result
+        } catch (cancellation: CancellationException) {
+            if (id != null) {
+                journal?.finish(
+                    id,
+                    JournalState.CANCELLED,
+                    completed = 0,
+                    failed = 0,
+                    lastMessage = "Stopped",
+                )
+            }
+            throw cancellation
+        } catch (error: Exception) {
+            if (id != null) {
+                journal?.finish(
+                    id,
+                    JournalState.NEEDS_RECOVERY,
+                    completed = 0,
+                    failed = 1,
+                    lastMessage = StorageErrors.messageFor(error),
+                )
+            }
+            throw error
+        }
     }
 
     private suspend fun runAction(label: String, block: suspend () -> Unit) {

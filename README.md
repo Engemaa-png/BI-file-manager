@@ -145,8 +145,11 @@ everything else is listed as not built yet.
   rather than coming back every launch. Running the operation again from the
   notice is not offered yet, because the request behind it is not stored, and an
   offer the app cannot keep would be worse than no offer.
-- Archive creation and extraction are not journaled yet; they are one file or one
-  folder at a time and report their own failure.
+- Archive work is journaled too: creating a ZIP and extracting one are written
+  down before they start, closed as done when they finish, as stopped when they
+  are cancelled, and as needing recovery when they fail, because a half-written
+  archive or a half-filled folder is exactly the case that cannot be described
+  after the fact by guessing.
 
 **File operations**
 
@@ -368,8 +371,7 @@ Deliberately absent, so nothing here is mistaken for a promise:
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.
 - Automation rules.
-- Re-running an interrupted operation from the recovery notice, and a journal
-  entry for archive work.
+- Re-running an interrupted operation from the recovery notice.
 - SFTP and other remote storage.
 - A plugin system.
 - Archive formats beyond ZIP (7z, TAR, RAR and friends).
