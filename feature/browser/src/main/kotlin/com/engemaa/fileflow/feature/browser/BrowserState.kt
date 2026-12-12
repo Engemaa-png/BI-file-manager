@@ -5,6 +5,7 @@ import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.ProviderCapabilities
+import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.TransferProgress
@@ -24,6 +25,7 @@ data class BrowserUiState(
     val crumbs: List<Crumb> = emptyList(),
     val items: List<StorageFile> = emptyList(),
     val sort: SortSpec = SortSpec(),
+    val manualOrder: List<String> = emptyList(),
     val viewMode: ViewMode = ViewMode.LIST,
     val isLoading: Boolean = false,
     val isBusy: Boolean = false,
@@ -42,9 +44,23 @@ data class BrowserUiState(
     val searchOutcome: SearchOutcome? = null,
     val searching: Boolean = false,
 ) {
-    /** What the list or grid shows, sorted the way the user asked. */
+    /**
+     * What the list or grid shows.
+     *
+     * In manual mode the saved arrangement is used exactly as it was left:
+     * items it does not mention yet come after the arranged ones, in name
+     * order, and folders are not forced to the top, because that would change
+     * the order the user chose.
+     */
     val visibleItems: List<StorageFile>
-        get() = FileSorter.sort(items, sort)
+        get() {
+            if (sort.field != SortField.MANUAL) return FileSorter.sort(items, sort)
+            if (manualOrder.isEmpty()) return FileSorter.sort(items, SortSpec(SortField.NAME))
+            val positions = manualOrder.withIndex().associate { (index, id) -> id to index }
+            return items.sortedWith(
+                compareBy({ positions[it.id] ?: Int.MAX_VALUE }, { it.name.lowercase() }),
+            )
+        }
 
     val selectedFiles: List<StorageFile>
         get() = items.filter { it.id in selection }

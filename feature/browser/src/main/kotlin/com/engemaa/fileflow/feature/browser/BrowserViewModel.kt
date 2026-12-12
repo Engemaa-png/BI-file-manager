@@ -43,6 +43,7 @@ class BrowserViewModel(
     private val archiveBridge: ArchiveBridge,
     private val shareUriSource: ShareUriSource? = null,
     private val favouritesRepository: FavouritesRepository? = null,
+    private val manualOrderRepository: ManualOrderRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -158,10 +159,57 @@ class BrowserViewModel(
     }
 
     fun setSortField(field: SortField) {
+        if (field == SortField.MANUAL) {
+            switchToManualOrder()
+            return
+        }
         _state.update {
             val direction = if (it.sort.field == field) it.sort.direction else SortDirection.ASCENDING
             it.copy(sort = it.sort.copy(field = field, direction = direction))
         }
+    }
+
+    /**
+     * Turns on the manual arrangement without touching it. The saved order is
+     * read back as it was left; only a folder that has never been arranged
+     * starts from the current name order.
+     */
+    private fun switchToManualOrder() {
+        val current = _state.value
+        val folderId = current.folderId ?: return
+        val providerId = provider.providerId
+        val stored = manualOrderRepository?.order(providerId, folderId) ?: emptyList()
+        val startingOrder = if (stored.isEmpty()) {
+            current.visibleItems.map { it.id }
+        } else {
+            stored
+        }
+        if (stored.isEmpty() && manualOrderRepository != null) {
+            manualOrderRepository.saveOrder(providerId, folderId, startingOrder)
+        }
+        _state.update {
+            it.copy(
+                sort = it.sort.copy(field = SortField.MANUAL),
+                manualOrder = startingOrder,
+            )
+        }
+    }
+
+    /**
+     * Moves one item to another position in the manual arrangement and saves
+     * it. Only meaningful while the manual order is the active one.
+     */
+    fun moveItem(fromIndex: Int, toIndex: Int) {
+        val current = _state.value
+        if (current.sort.field != SortField.MANUAL) return
+        val folderId = current.folderId ?: return
+        val ordered = current.visibleItems.map { it.id }.toMutableList()
+        if (fromIndex !in ordered.indices || toIndex !in ordered.indices) return
+        if (fromIndex == toIndex) return
+        val moved = ordered.removeAt(fromIndex)
+        ordered.add(toIndex, moved)
+        manualOrderRepository?.saveOrder(provider.providerId, folderId, ordered)
+        _state.update { it.copy(manualOrder = ordered) }
     }
 
     fun toggleSortDirection() {
@@ -420,11 +468,13 @@ class BrowserViewModel(
     private suspend fun loadNow(folderId: String) {
         val items = provider.list(folderId)
         val capabilities = provider.capabilities(folderId)
+        val manualOrder = manualOrderRepository?.order(provider.providerId, folderId) ?: emptyList()
         _state.update {
             it.copy(
                 folderId = folderId,
                 items = items,
                 capabilities = capabilities,
+                manualOrder = manualOrder,
                 isLoading = false,
                 errorMessage = null,
                 selection = it.selection.filter { id -> items.any { item -> item.id == id } }.toSet(),

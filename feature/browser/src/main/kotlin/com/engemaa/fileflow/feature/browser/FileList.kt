@@ -2,15 +2,17 @@ package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
@@ -20,13 +22,31 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.engemaa.fileflow.core.model.StorageFile
+import kotlin.math.roundToInt
 
-/** The list layout: one row per item, folders first. */
+/** Fixed row height keeps the drag arithmetic honest. */
+private val RowHeight = 64.dp
+
+/**
+ * The list layout: one row per item.
+ *
+ * When [manualMode] is on, a long press picks a row up and dragging moves it
+ * through the list, reporting each move through [onMove] so the arrangement is
+ * saved as it changes.
+ */
 @Composable
 internal fun FileList(
     items: List<StorageFile>,
@@ -34,14 +54,59 @@ internal fun FileList(
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
     modifier: Modifier = Modifier,
+    manualMode: Boolean = false,
+    onMove: (Int, Int) -> Unit = { _, _ -> },
 ) {
+    val rowHeightPx = with(LocalDensity.current) { RowHeight.toPx() }
+    var draggingIndex by remember { mutableStateOf<Int?>(null) }
+    var dragOffset by remember { mutableStateOf(0f) }
+
     LazyColumn(modifier = modifier.fillMaxSize()) {
-        items(items, key = { it.id }) { file ->
+        itemsIndexed(items, key = { _, file -> file.id }) { index, file ->
+            val dragging = draggingIndex == index
             FileRow(
                 file = file,
                 selected = file.id in selection,
                 onOpen = onOpen,
                 onMore = onMore,
+                modifier = Modifier
+                    .zIndex(if (dragging) 1f else 0f)
+                    .graphicsLayer { translationY = if (dragging) dragOffset else 0f }
+                    .then(
+                        if (manualMode) {
+                            Modifier.pointerInput(file.id) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = {
+                                        draggingIndex = index
+                                        dragOffset = 0f
+                                    },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        dragOffset += amount.y
+                                        val shift = (dragOffset / rowHeightPx).roundToInt()
+                                        if (shift != 0) {
+                                            val target = (index + shift).coerceIn(items.indices)
+                                            if (target != index) {
+                                                onMove(index, target)
+                                                draggingIndex = target
+                                                dragOffset = 0f
+                                            }
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        draggingIndex = null
+                                        dragOffset = 0f
+                                    },
+                                    onDragCancel = {
+                                        draggingIndex = null
+                                        dragOffset = 0f
+                                    },
+                                )
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
             )
             HorizontalDivider()
         }
@@ -55,15 +120,17 @@ private fun FileRow(
     selected: Boolean,
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
+            .height(RowHeight)
             .combinedClickable(
                 onClick = { onOpen(file) },
                 onLongClick = { onMore(file) },
             )
-            .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+            .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

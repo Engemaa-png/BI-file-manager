@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.StorageFile
 
 private sealed interface BrowserDialog {
@@ -123,11 +124,6 @@ fun BrowserScreen(
                         }
                     },
                     actions = {
-                        SortMenu(
-                            sort = state.sort,
-                            onFieldSelected = actions.setSortField,
-                            onToggleDirection = actions.toggleSortDirection,
-                        )
                         IconButton(
                             onClick = {
                                 actions.setViewMode(
@@ -140,9 +136,6 @@ fun BrowserScreen(
                             } else {
                                 Icon(Icons.AutoMirrored.Filled.ViewList, contentDescription = "Switch to list")
                             }
-                        }
-                        IconButton(onClick = actions.openSearch) {
-                            Icon(Icons.Default.Search, contentDescription = "Search")
                         }
                         IconButton(onClick = actions.enterSelectionMode) {
                             Icon(Icons.Default.SelectAll, contentDescription = "Select files")
@@ -200,20 +193,29 @@ fun BrowserScreen(
                 header()
             }
 
-            if (state.favourites.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    state.favourites.forEach { favourite ->
-                        TextButton(onClick = { actions.openFolderById(favourite.id, favourite.name) }) {
-                            Text(favourite.name)
-                        }
+            // One compact bar above the list: search, favourites, sort. It
+            // scrolls sideways rather than wrapping or dropping controls.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                IconButton(onClick = actions.openSearch) {
+                    Icon(Icons.Default.Search, contentDescription = "Search")
+                }
+                state.favourites.forEach { favourite ->
+                    TextButton(onClick = { actions.openFolderById(favourite.id, favourite.name) }) {
+                        Text(favourite.name)
                     }
                 }
+                SortMenu(
+                    sort = state.sort,
+                    onFieldSelected = actions.setSortField,
+                    onToggleDirection = actions.toggleSortDirection,
+                )
             }
 
             if (state.isBusy) {
@@ -282,6 +284,8 @@ fun BrowserScreen(
                         selection = state.selection,
                         onOpen = actions.openItem,
                         onMore = { actionsFor = it },
+                        manualMode = state.sort.field == SortField.MANUAL,
+                        onMove = actions.moveItem,
                     )
 
                     else -> FileGrid(

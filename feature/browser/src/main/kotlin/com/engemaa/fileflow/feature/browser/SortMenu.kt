@@ -63,4 +63,5 @@ internal fun sortFieldLabel(field: SortField): String = when (field) {
     SortField.SIZE -> "Size"
     SortField.TYPE -> "Type"
     SortField.MODIFIED -> "Date modified"
+    SortField.MANUAL -> "Manual (drag to arrange)"
 }

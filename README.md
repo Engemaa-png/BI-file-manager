@@ -27,8 +27,18 @@ everything else is listed as not built yet.
 
 - List and grid layouts.
 - Breadcrumbs, up-one-level navigation, and the system back gesture.
-- Sorting by name, size, type or date, ascending or descending. Folders stay
-  on top in both directions.
+- One compact bar above the list holds search, your favourites and the sort
+  control. When the row is full it scrolls sideways rather than wrapping or
+  hiding a control.
+- Sorting by name, size, type or date, ascending or descending, and Manual,
+  where you drag rows into the order you want. With the other sorts folders
+  stay on top in both directions; Manual keeps exactly the order you set.
+- A manual arrangement is saved per folder, separately from the active sort.
+  Switching to name or date and back returns the order you left, untouched:
+  changing the sort never rewrites or clears it. Files that appeared since are
+  listed after the arranged ones until you drag them in.
+- Dragging works in the list layout. The grid shows the same manual order but
+  does not drag yet.
 - Favourites: pin a folder from its menu and it appears in a row above the
   list, so it is one tap away. They survive restarts.
 - Search the current folder and everything under it. The scan runs live and is
@@ -129,8 +139,9 @@ direction, the provider contract defaults, the operation engine (streamed
 copy, conflict policies, folder recursion, move safety, partial failure, byte
 progress), and the archive layer (path traversal, entry and size limits, a
 create-then-extract round trip, the wording of the details sheet, and the live
-search scan with its depth, entry and result limits).
-That is 60 tests today.
+search scan with its depth, entry and result limits, and the rule that the
+manual order survives a sort change).
+That is 65 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

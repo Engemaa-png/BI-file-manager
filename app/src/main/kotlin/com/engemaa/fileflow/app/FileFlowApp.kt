@@ -41,6 +41,7 @@ fun FileFlowApp(
     val lifecycleOwner = LocalLifecycleOwner.current
     val rootStore = remember { SafRootStore(context) }
     val favouritesStore = remember { FavouritesStore(context) }
+    val manualOrderStore = remember { ManualOrderStore(context) }
 
     var allFilesGranted by remember { mutableStateOf(AllFilesAccess.isGranted(context)) }
     var savedRoots by remember { mutableStateOf(rootStore.roots()) }
@@ -110,6 +111,7 @@ fun FileFlowApp(
                 emptyList()
             },
             favourites = favouritesStore,
+            manualOrder = manualOrderStore,
             themeMode = themeMode,
             onThemeModeChange = onThemeModeChange,
         )
@@ -129,6 +131,7 @@ fun FileFlowApp(
                 null
             },
             favourites = favouritesStore,
+            manualOrder = manualOrderStore,
             themeMode = themeMode,
             onThemeModeChange = onThemeModeChange,
         )

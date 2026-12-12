@@ -1,6 +1,6 @@
 package com.engemaa.fileflow.core.model
 
-enum class SortField { NAME, SIZE, TYPE, MODIFIED }
+enum class SortField { NAME, SIZE, TYPE, MODIFIED, MANUAL }
 
 enum class SortDirection { ASCENDING, DESCENDING }
 
@@ -34,6 +34,9 @@ object FileSorter {
             SortField.SIZE -> Comparator { a, b -> (a.size ?: -1L).compareTo(b.size ?: -1L) }
             SortField.TYPE -> Comparator { a, b -> a.extension.compareTo(b.extension, ignoreCase = true) }
             SortField.MODIFIED -> Comparator { a, b -> (a.modifiedAt ?: -1L).compareTo(b.modifiedAt ?: -1L) }
+            // Manual order lives with the screen, not here: the sorter cannot
+            // know an arrangement it was never told about.
+            SortField.MANUAL -> Comparator { a, b -> a.name.compareTo(b.name, ignoreCase = true) }
         }
         val ordered = if (spec.direction == SortDirection.DESCENDING) primary.reversed() else primary
         val tieBreak = Comparator<StorageFile> { a, b -> a.name.compareTo(b.name, ignoreCase = true) }
