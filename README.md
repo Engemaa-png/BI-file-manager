@@ -163,6 +163,30 @@ everything else is listed as not built yet.
   bounded: 8 levels deep, 5000 items, 200 results. Nothing is indexed and
   nothing is stored, so results reflect the disk at the moment you ask.
 
+**The search index**
+
+- The index is a table of what the storage holds, kept on the device, so a search
+  can answer without walking the folders again. Each row is one file or folder
+  with its name, its place, its parent, its size and when it changed.
+- A build replaces the whole table in one transaction. An index half written
+  would answer with half a device, so either the new build lands or the old one
+  stays.
+- A build is a bounded walk, for the same reason the live scan is: 32 levels deep
+  and fifty thousand items. When it stops at either limit it says it stopped
+  early instead of presenting a partial index as the whole storage.
+- A folder it cannot read is counted and skipped, and the walk carries on. One
+  refused folder does not cost the rest of the index.
+- What a build covers is the scope it is given: everything the app can reach, one
+  folder and everything inside it, or only files of chosen extensions. The walk
+  still visits every folder even when the scope is narrow, because a folder that
+  is not written down can hold one that is.
+- The stored index keeps its own record of when it was built, how many items it
+  holds, what it covered and how often it should be rebuilt, so a screen can say
+  where a result came from and how old it is.
+- A build can drop one entry, for a result that turned out to be gone.
+- This is the table and the build. The search screen still scans live and Settings
+  has no index section yet, so nothing reads the index so far.
+
 **Operations that do not finish**
 
 - Every copy, move and delete is written into an operation journal before it
@@ -472,11 +496,11 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP and 7z reading and extraction, ZIP creation, with path and size safety limits. |
 | `core:bin` | The recycle bin's rules and the keeper that writes an item in, gives it back and sweeps out what is past its period. |
-| `core:index` | The search index: what an entry is, what a build covers, how a query matches, when a rebuild is due, and the rule that a hit is checked again before it is opened. The store and the screens come next. |
+| `core:index` | The search index: what an entry is, what a build covers, how a query matches, when a rebuild is due, and the rule that a hit is checked again before it is opened. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
 | `feature:browser` | The Compose browser screen, its view model and its dialogs. |
-| `app` | Application shell, theme, access screens, Android intents and wiring, and the bin's own store: an SQLite index and payload files under the app's files directory. |
+| `app` | Application shell, theme, access screens, Android intents and wiring, the bin's own store (an SQLite index and payload files under the app's files directory), and the search index's table and its build. |
 
 ## Tests
 
@@ -514,10 +538,12 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 221 tests today.
+That is 227 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
-yet; they are checked by hand on a device.
+yet; they are checked by hand on a device. The index build is the exception: it
+is plain logic over the storage contract and is tested against a fake storage,
+including the scope it honours, a folder it cannot read, and both limits.
 
 ## Not built yet
 
@@ -528,7 +554,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
-- Persistent search indexes. Search itself works, by scanning on demand.
+- Search that reads the index. The index can be built and stored; the search
+  screen still scans on demand, and Settings cannot set its scope or its rebuild
+  yet.
 - A dry run that shows what an operation would do before it runs. Comparison of
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.

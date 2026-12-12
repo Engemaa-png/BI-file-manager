@@ -30,8 +30,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 30
-        versionName = "0.1.29"
+        versionCode = 31
+        versionName = "0.1.30"
         resValue("string", "app_name", appName)
     }
 
@@ -79,6 +79,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:storage"))
     implementation(project(":core:bin"))
+    implementation(project(":core:index"))
     implementation(project(":core:storage-android"))
     implementation(project(":core:storage-filesystem"))
 
@@ -95,4 +96,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
