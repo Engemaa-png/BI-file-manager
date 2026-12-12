@@ -189,6 +189,31 @@ class IndexBuilderTest {
         assertFalse(result.entries.any { it.name == "deep.txt" })
     }
 
+    @Test
+    fun aLargeTreeIsBuiltAndSaysHowLongItTook() = runTest {
+        // Twenty thousand entries across a thousand folders, which is a full phone
+        // rather than a tidy one. The bound is a floor, not a benchmark: it catches
+        // an accidental cost that turns seconds into minutes.
+        val children = mutableMapOf<String, List<StorageFile>>()
+        children["root"] = (0 until 1_000).map { index ->
+            file("folder-$index", "folder-$index", "root", isDirectory = true)
+        }
+        (0 until 1_000).forEach { index ->
+            children["folder-$index"] = (0 until 20).map { fileIndex ->
+                file("f-$index-$fileIndex", "file-$fileIndex.txt", "folder-$index")
+            }
+        }
+        val provider = FakeProvider(children = children)
+
+        val started = System.nanoTime()
+        val result = IndexBuilder(provider).build("root", "", IndexScope())
+        val millis = (System.nanoTime() - started) / 1_000_000
+        println("[perf] index build of 21,000 entries took " + millis + " ms")
+
+        assertEquals(21_000, result.entries.size)
+        assertTrue("a 21,000 entry build took " + millis + " ms", millis < 5_000)
+    }
+
     private class FakeProvider(
         private val children: Map<String, List<StorageFile>>,
         private val refused: Set<String> = emptySet(),

@@ -613,10 +613,13 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 250 tests today.
+That is 255 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
-yet; they are checked by hand on a device. The index build is the exception: it
+yet; they are checked by hand on a device. Size is measured rather than assumed:
+a search over a folder of five thousand entries, a forty-level deep tree, and an
+index build of twenty-one thousand entries each run in a test that prints how long
+it took and fails if it falls off a cliff. The index build is the exception: it
 is plain logic over the storage contract and is tested against a fake storage,
 including the scope it honours, a folder it cannot read, and both limits.
 
