@@ -87,6 +87,56 @@ class FileToolsTest {
     }
 
     @Test
+    fun `files with the same content are grouped as duplicates`() = runTest {
+        provider.addFile(root, "one.txt", "same words")
+        provider.addFile(root, "two.txt", "same words")
+        provider.addFile(root, "other.txt", "different")
+
+        val scan = tools.duplicates(root)
+
+        assertEquals(1, scan.groups.size)
+        assertEquals(
+            listOf("one.txt", "two.txt"),
+            scan.groups.single().files.map { it.name }.sorted(),
+        )
+        assertEquals(10L, scan.wastedBytes)
+        assertFalse(scan.truncated)
+    }
+
+    @Test
+    fun `files of the same size but different content are not duplicates`() = runTest {
+        provider.addFile(root, "a.txt", "abc")
+        provider.addFile(root, "b.txt", "xyz")
+
+        val scan = tools.duplicates(root)
+
+        assertTrue(scan.groups.isEmpty())
+        assertEquals(0L, scan.wastedBytes)
+    }
+
+    @Test
+    fun `empty files are left out of the duplicate scan`() = runTest {
+        provider.addFile(root, "empty-one.txt", "")
+        provider.addFile(root, "empty-two.txt", "")
+
+        val scan = tools.duplicates(root)
+
+        assertTrue(scan.groups.isEmpty())
+    }
+
+    @Test
+    fun `the largest waste is listed first`() = runTest {
+        provider.addFile(root, "big-a.bin", "x".repeat(100))
+        provider.addFile(root, "big-b.bin", "x".repeat(100))
+        provider.addFile(root, "small-a.bin", "y")
+        provider.addFile(root, "small-b.bin", "y")
+
+        val scan = tools.duplicates(root)
+
+        assertEquals(listOf("big-a.bin", "small-a.bin"), scan.groups.map { it.files.first().name })
+    }
+
+    @Test
     fun `the largest file scan reports when it ran out of budget`() = runTest {
         repeat(4) { index -> provider.addFile(root, "file-$index.txt", "x") }
 

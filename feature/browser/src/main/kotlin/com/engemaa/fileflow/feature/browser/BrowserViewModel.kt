@@ -1009,6 +1009,33 @@ class BrowserViewModel(
         }
     }
 
+    /** Finds files that hold the same bytes under the folder being browsed. */
+    fun runDuplicateScan() {
+        val folderId = _state.value.folderId ?: return
+        trackedLaunch {
+            _state.update { it.copy(tools = it.tools?.copy(running = "Duplicates", error = null)) }
+            try {
+                val scan = fileTools.duplicates(folderId)
+                val lines = if (scan.groups.isEmpty()) {
+                    listOf("No duplicates here.")
+                } else {
+                    scan.groups.map { group ->
+                        group.files.size.toString() + " copies of " + group.files.first().name +
+                            "  " + com.engemaa.fileflow.core.model.formatSize(group.size)
+                    } + listOf(
+                        "Wasted space: " + com.engemaa.fileflow.core.model.formatSize(scan.wastedBytes) +
+                            if (scan.truncated) ", scan stopped early" else "",
+                    )
+                }
+                _state.update { it.copy(tools = it.tools?.copy(running = null, lines = lines)) }
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                }
+            }
+        }
+    }
+
     /** Deletes the folders the last empty-folder scan found. */
     fun deleteEmptyFolders() {
         val folders = _state.value.tools?.emptyFolders ?: return

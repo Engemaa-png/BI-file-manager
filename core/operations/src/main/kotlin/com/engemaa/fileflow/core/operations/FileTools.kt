@@ -137,6 +137,64 @@ class FileTools(
         )
     }
 
+    /**
+     * Files under [rootId] that hold the same bytes, grouped.
+     *
+     * Size first, then a SHA-256 only for files whose size is shared: hashing
+     * every file in a folder would read gigabytes to answer a question that a
+     * comparison of sizes usually settles. Empty files are left out, because
+     * every one of them is "identical" and the list would be noise.
+     */
+    suspend fun duplicates(
+        rootId: String,
+        maxEntries: Int = 5000,
+    ): DuplicateScan = withContext(ioDispatcher) {
+        val files = mutableListOf<StorageFile>()
+        var entriesSeen = 0
+        var truncated = false
+
+        suspend fun walk(folderId: String) {
+            if (entriesSeen >= maxEntries) {
+                truncated = true
+                return
+            }
+            for (child in provider.list(folderId)) {
+                currentCoroutineContext().ensureActive()
+                entriesSeen++
+                if (entriesSeen > maxEntries) {
+                    truncated = true
+                    return
+                }
+                if (child.isDirectory) walk(child.id) else files += child
+            }
+        }
+
+        walk(rootId)
+
+        val bySize = files
+            .filter { (it.size ?: 0L) > 0L }
+            .groupBy { it.size ?: 0L }
+            .filterValues { it.size > 1 }
+
+        val groups = mutableListOf<DuplicateGroup>()
+        bySize.forEach { (size, candidates) ->
+            val byHash = candidates.groupBy { file -> sha256(file.id) }
+            byHash.forEach { (hash, sameContent) ->
+                if (sameContent.size > 1) {
+                    groups += DuplicateGroup(size = size, hash = hash, files = sameContent)
+                }
+            }
+        }
+
+        val sorted = groups.sortedByDescending { it.size * (it.files.size - 1) }
+        DuplicateScan(
+            groups = sorted,
+            entriesSeen = entriesSeen,
+            truncated = truncated,
+            wastedBytes = sorted.sumOf { it.size * (it.files.size - 1) },
+        )
+    }
+
     private fun ByteArray.toHex(): String {
         val builder = StringBuilder(size * 2)
         for (byte in this) {
@@ -157,6 +215,21 @@ data class EmptyFolderScan(
     val folders: List<StorageFile>,
     val foldersSeen: Int,
     val truncated: Boolean,
+)
+
+/** Files that hold the same bytes. */
+data class DuplicateGroup(
+    val size: Long,
+    val hash: String,
+    val files: List<StorageFile>,
+)
+
+/** What one duplicate scan found, and how much space the copies take. */
+data class DuplicateScan(
+    val groups: List<DuplicateGroup>,
+    val entriesSeen: Int,
+    val truncated: Boolean,
+    val wastedBytes: Long,
 )
 
 /** What one largest-files scan found. */

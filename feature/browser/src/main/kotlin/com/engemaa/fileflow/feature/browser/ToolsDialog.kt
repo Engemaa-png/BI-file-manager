@@ -31,6 +31,7 @@ internal fun ToolsDialog(
     onChecksums: () -> Unit,
     onEmptyFolders: () -> Unit,
     onLargestFiles: () -> Unit,
+    onDuplicates: () -> Unit,
     onDeleteEmptyFolders: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -54,6 +55,7 @@ internal fun ToolsDialog(
                     TextButton(onClick = onChecksums) { Text("SHA-256") }
                     TextButton(onClick = onEmptyFolders) { Text("Empty folders") }
                     TextButton(onClick = onLargestFiles) { Text("Largest files") }
+                    TextButton(onClick = onDuplicates) { Text("Duplicates") }
                 }
 
                 if (state.running != null) {

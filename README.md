@@ -115,7 +115,10 @@ everything else is listed as not built yet.
 - Tools, from the hammer in the top bar, all working on the current folder and
   everything under it: SHA-256 for the selection (or every file here when
   nothing is selected), a scan for folders with nothing in them (which can then
-  be deleted through the normal confirmation), and the biggest files.
+  be deleted through the normal confirmation), the biggest files, and files that
+  hold the same bytes. Duplicates are found by size first and only hashed when
+  two files share a size, so a folder is not read twice over for nothing; the
+  answer also says how much space the copies take.
 - Every scan is bounded and says when it stopped early, so a folder with
   thousands of entries cannot hang the app.
 
@@ -210,11 +213,12 @@ and the size limits that keep a huge picture from being decoded), the tag rules
 (what a tag may be called,
 filtering by tag, tags kept apart per provider), the collection rules (one entry
 in several collections, no duplicates, the same id under two providers), the file tools (SHA-256 against known digests, empty
-folder and largest file scans with their caps), and the archive layer (path traversal, entry and size
+folder, largest file and duplicate scans with their caps and the rule that a
+shared size alone is not a duplicate), and the archive layer (path traversal, entry and size
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 131 tests today.
+That is 135 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
