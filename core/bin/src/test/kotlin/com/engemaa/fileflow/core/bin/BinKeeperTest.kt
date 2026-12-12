@@ -1,0 +1,247 @@
+package com.engemaa.fileflow.core.bin
+
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.io.OutputStream
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BinKeeperTest {
+
+    /** In-memory payloads, so the keeper can be tested without touching a disk. */
+    private class MemoryPayloads : BinPayloads {
+        val stored = LinkedHashMap<String, ByteArray>()
+        var scratchCount = 0
+
+        override fun scratch(write: (OutputStream) -> Unit): BinScratch {
+            scratchCount++
+            val bytes = ByteArrayOutputStream()
+            write(bytes)
+            val content = bytes.toByteArray()
+            return object : BinScratch {
+                override val bytes: Long = content.size.toLong()
+
+                override fun keepAs(id: String) {
+                    stored[id] = content
+                }
+
+                override fun discard() = Unit
+            }
+        }
+
+        override fun read(id: String): InputStream =
+            ByteArrayInputStream(stored[id] ?: ByteArray(0))
+
+        override fun remove(id: String): Boolean = stored.remove(id) != null
+    }
+
+    private class MemoryIndex : BinIndex {
+        val items = LinkedHashMap<String, BinItem>()
+
+        override fun add(item: BinItem) {
+            items[item.id] = item
+        }
+
+        override fun all(): List<BinItem> = items.values.toList()
+
+        override fun remove(id: String): Boolean = items.remove(id) != null
+    }
+
+    private val payloads = MemoryPayloads()
+    private val index = MemoryIndex()
+    private var clock = 1_000L
+
+    private fun keeper(policy: BinPolicy = BinPolicy()) = BinKeeper(
+        index = index,
+        payloads = payloads,
+        policy = policy,
+        now = { clock },
+        newId = { "id-" + (index.items.size + payloads.scratchCount) },
+    )
+
+    private val text = "the quick brown fox jumps over the lazy dog. ".repeat(200)
+
+    @Test
+    fun `a delete is kept, and the content comes back unchanged`() {
+        val bin = keeper()
+
+        val outcome = bin.keep(
+            name = "notes.txt",
+            originalFolderId = "folder",
+            originalPath = "Downloads/notes.txt",
+            kind = BinKind.FILE,
+            originalBytes = text.length.toLong(),
+            trigger = BinTrigger.DELETE,
+        ) { output -> output.write(text.toByteArray()) }
+
+        assertTrue(outcome is BinOutcome.Kept)
+        val item = (outcome as BinOutcome.Kept).item
+        assertEquals(BinTrigger.DELETE, item.trigger)
+        assertEquals(BinStorage.COMPRESSED, item.storage)
+        assertTrue("a repetitive text file should shrink", item.storedBytes < item.originalBytes)
+
+        val restored = ByteArrayOutputStream()
+        bin.restore(item.id) { input -> input.copyTo(restored) }
+        assertEquals(text, restored.toString(Charsets.UTF_8))
+    }
+
+    @Test
+    fun `a kind that is already compressed is stored as it is, and says so`() {
+        val bin = keeper()
+        val bytes = ByteArray(20_000) { (it % 251).toByte() }
+
+        val outcome = bin.keep(
+            name = "photo.jpg",
+            originalFolderId = "folder",
+            originalPath = "DCIM/photo.jpg",
+            kind = BinKind.FILE,
+            originalBytes = bytes.size.toLong(),
+            trigger = BinTrigger.DELETE,
+        ) { output -> output.write(bytes) }
+
+        val item = (outcome as BinOutcome.Kept).item
+        assertEquals(BinStorage.STORED, item.storage)
+        assertEquals(bytes.size.toLong(), item.storedBytes)
+        assertTrue(BinCompression.describe(item).contains("does not shrink"))
+
+        val restored = ByteArrayOutputStream()
+        bin.restore(item.id) { input -> input.copyTo(restored) }
+        assertTrue(restored.toByteArray().contentEquals(bytes))
+    }
+
+    @Test
+    fun `a compression that does not pay off is thrown away and the plain copy is kept`() {
+        val bin = keeper()
+        // Random bytes do not compress: the deflated copy is bigger.
+        val bytes = java.util.Random(7).let { random -> ByteArray(30_000).also { random.nextBytes(it) } }
+
+        val outcome = bin.keep(
+            name = "blob.bin",
+            originalFolderId = "folder",
+            originalPath = "Downloads/blob.bin",
+            kind = BinKind.FILE,
+            originalBytes = bytes.size.toLong(),
+            trigger = BinTrigger.DELETE,
+        ) { output -> output.write(bytes) }
+
+        val item = (outcome as BinOutcome.Kept).item
+        assertEquals(BinStorage.STORED, item.storage)
+        assertEquals(bytes.size.toLong(), item.storedBytes)
+
+        val restored = ByteArrayOutputStream()
+        bin.restore(item.id) { input -> input.copyTo(restored) }
+        assertTrue(restored.toByteArray().contentEquals(bytes))
+    }
+
+    @Test
+    fun `a cut or an edit is refused while its switch is off`() {
+        val bin = keeper(BinPolicy(cutCountsAsDelete = false, editCountsAsDelete = false))
+
+        listOf(BinTrigger.CUT, BinTrigger.EDIT).forEach { trigger ->
+            val outcome = bin.keep(
+                name = "notes.txt",
+                originalFolderId = "folder",
+                originalPath = "Downloads/notes.txt",
+                kind = BinKind.FILE,
+                originalBytes = 10L,
+                trigger = trigger,
+            ) { output -> output.write("hello".toByteArray()) }
+
+            assertEquals(BinOutcome.NotKept, outcome)
+        }
+        assertTrue(index.items.isEmpty())
+    }
+
+    @Test
+    fun `a folder is held as a placeholder without reading its contents`() {
+        val bin = keeper()
+
+        val outcome = bin.keep(
+            name = "Photos",
+            originalFolderId = "folder",
+            originalPath = "DCIM/Photos",
+            kind = BinKind.DIRECTORY,
+            originalBytes = 0L,
+            trigger = BinTrigger.DELETE,
+        ) { }
+
+        val item = (outcome as BinOutcome.Kept).item
+        assertEquals(BinKind.DIRECTORY, item.kind)
+        assertEquals(BinStorage.STORED, item.storage)
+    }
+
+    @Test
+    fun `dropping an item removes its content too`() {
+        val bin = keeper()
+        val outcome = bin.keep(
+            name = "notes.txt",
+            originalFolderId = "folder",
+            originalPath = "Downloads/notes.txt",
+            kind = BinKind.FILE,
+            originalBytes = 10L,
+            trigger = BinTrigger.DELETE,
+        ) { output -> output.write("hello".toByteArray()) }
+        val id = (outcome as BinOutcome.Kept).item.id
+
+        assertTrue(bin.drop(id))
+
+        assertTrue(index.items.isEmpty())
+        assertTrue(payloads.stored.isEmpty())
+        assertNull(bin.restore(id) { })
+    }
+
+    @Test
+    fun `the sweep takes what is past the period and leaves the rest`() {
+        val bin = keeper(BinPolicy(retentionDays = 7))
+        val old = bin.keep(
+            name = "old.txt",
+            originalFolderId = "f",
+            originalPath = "f/old.txt",
+            kind = BinKind.FILE,
+            originalBytes = 10L,
+            trigger = BinTrigger.DELETE,
+        ) { output -> output.write("old".toByteArray()) } as BinOutcome.Kept
+
+        clock += 8L * BinPolicy.MILLIS_PER_DAY
+        val fresh = bin.keep(
+            name = "fresh.txt",
+            originalFolderId = "f",
+            originalPath = "f/fresh.txt",
+            kind = BinKind.FILE,
+            originalBytes = 10L,
+            trigger = BinTrigger.DELETE,
+        ) { output -> output.write("fresh".toByteArray()) } as BinOutcome.Kept
+
+        val swept = bin.sweep()
+
+        assertEquals(listOf(old.item.id), swept)
+        assertEquals(listOf(fresh.item.id), bin.items().map { it.id })
+    }
+
+    @Test
+    fun `the newest item is listed first`() {
+        val bin = keeper()
+        val first = bin.keep(
+            name = "a.txt",
+            originalFolderId = "f",
+            originalPath = "f/a.txt",
+            kind = BinKind.FILE,
+            originalBytes = 4L,
+            trigger = BinTrigger.DELETE,
+        ) { output -> output.write("aaaa".toByteArray()) } as BinOutcome.Kept
+        clock += 1000
+        val second = bin.keep(
+            name = "b.txt",
+            originalFolderId = "f",
+            originalPath = "f/b.txt",
+            kind = BinKind.FILE,
+            originalBytes = 4L,
+            trigger = BinTrigger.DELETE,
+        ) { output -> output.write("bbbb".toByteArray()) } as BinOutcome.Kept
+
+        assertEquals(listOf(second.item.id, first.item.id), bin.items().map { it.id })
+    }
+}

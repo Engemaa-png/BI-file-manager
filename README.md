@@ -431,7 +431,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:storage` | The storage provider contract every source implements. |
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP and 7z reading and extraction, ZIP creation, with path and size safety limits. |
-| `core:bin` | The recycle bin's rules: what goes in, how long it stays, and when compressing it is worth the time. The store and the screen come next. |
+| `core:bin` | The recycle bin's rules and the keeper that writes an item in, gives it back and sweeps out what is past its period. The Android store and the screen come next. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
 | `feature:browser` | The Compose browser screen, its view model and its dialogs. |
@@ -473,7 +473,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 197 tests today.
+That is 205 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
