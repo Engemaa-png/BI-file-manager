@@ -131,6 +131,9 @@ everything else is listed as not built yet.
   folder the app created is deleted again. A delete is listed and says plainly
   that it cannot be undone, because there is no recycle bin and those files have
   left the device.
+- Copy path: an item's menu puts its folder path on the clipboard, built from the
+  breadcrumbs on screen rather than from a provider id, so it is something he can
+  paste somewhere else and read.
 - Preview: a file's menu has a Preview entry. Pictures are shown in place, and
   text files from their start, in a monospaced font. Anything else says it cannot
   be drawn here and points at Open. A picture too large to decode, or text past

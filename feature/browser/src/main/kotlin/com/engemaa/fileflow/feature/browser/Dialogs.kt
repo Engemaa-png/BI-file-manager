@@ -122,6 +122,7 @@ internal fun FileActionsDialog(
     onTags: () -> Unit,
     onAddToCollection: () -> Unit,
     onPreview: () -> Unit,
+    onCopyPath: () -> Unit,
     onToggleFavourite: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
@@ -155,6 +156,7 @@ internal fun FileActionsDialog(
                 }
                 DialogAction("Add to collection", onAddToCollection)
                 DialogAction("Tags", onTags)
+                DialogAction("Copy path", onCopyPath)
                 DialogAction("Icon", onIcon)
                 DialogAction("Properties", onProperties)
                 DialogAction("Delete", onDelete, isDestructive = true)

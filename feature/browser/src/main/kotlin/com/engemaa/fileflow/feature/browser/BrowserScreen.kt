@@ -540,6 +540,10 @@ fun BrowserScreen(
                 actions.showPreview(file)
                 actionsFor = null
             },
+            onCopyPath = {
+                actions.copyPath(file)
+                actionsFor = null
+            },
             onToggleFavourite = {
                 actions.toggleFavourite(file)
                 actionsFor = null

@@ -119,6 +119,7 @@ internal fun BrowserHost(
             when (event) {
                 is BrowserEvent.OpenFile -> openFile(context, shareSource, event.file)
                 is BrowserEvent.ShareFiles -> shareFiles(context, event.uris)
+                is BrowserEvent.CopyPath -> copyPath(context, event.path)
             }
         }
     }
@@ -285,6 +286,13 @@ private fun BrowserHeader(
             }
         }
     }
+}
+
+/** Puts a path on the clipboard and says so, because a clipboard is invisible. */
+private fun copyPath(context: Context, path: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Path", path))
+    android.widget.Toast.makeText(context, "Path copied", android.widget.Toast.LENGTH_SHORT).show()
 }
 
 /** Hands the file to whichever app can open it. */

@@ -164,6 +164,9 @@ sealed interface BrowserEvent {
     data class OpenFile(val file: StorageFile) : BrowserEvent
 
     data class ShareFiles(val uris: List<String>) : BrowserEvent
+
+    /** The path of one item, for the app to put on the clipboard. */
+    data class CopyPath(val path: String) : BrowserEvent
 }
 
 /** Two text files being compared. */

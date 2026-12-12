@@ -1059,6 +1059,18 @@ class BrowserViewModel(
         _state.update { it.copy(diff = null) }
     }
 
+    /**
+     * Puts the item's path on the clipboard.
+     *
+     * The path is built from the breadcrumbs the user is looking at, not from a
+     * provider id, because a document id is meaningless outside the app while a
+     * folder path is something a person can type somewhere else.
+     */
+    fun copyPath(file: StorageFile) {
+        val path = (_state.value.crumbs.map { it.name } + file.name).joinToString(" / ")
+        _events.tryEmit(BrowserEvent.CopyPath(path))
+    }
+
     fun openTools() {
         _state.update { it.copy(tools = ToolsState()) }
     }
