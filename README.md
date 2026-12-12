@@ -431,11 +431,11 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:storage` | The storage provider contract every source implements. |
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP and 7z reading and extraction, ZIP creation, with path and size safety limits. |
-| `core:bin` | The recycle bin's rules and the keeper that writes an item in, gives it back and sweeps out what is past its period. The Android store and the screen come next. |
+| `core:bin` | The recycle bin's rules and the keeper that writes an item in, gives it back and sweeps out what is past its period. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
 | `feature:browser` | The Compose browser screen, its view model and its dialogs. |
-| `app` | Application shell, theme, access screens, Android intents and wiring. |
+| `app` | Application shell, theme, access screens, Android intents and wiring, and the bin's own store: an SQLite index and payload files under the app's files directory. |
 
 ## Tests
 

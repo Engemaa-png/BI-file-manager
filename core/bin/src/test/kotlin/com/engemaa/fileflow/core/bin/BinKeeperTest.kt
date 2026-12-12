@@ -35,7 +35,7 @@ class BinKeeperTest {
         override fun read(id: String): InputStream =
             ByteArrayInputStream(stored[id] ?: ByteArray(0))
 
-        override fun remove(id: String): Boolean = stored.remove(id) != null
+        override fun removePayload(id: String): Boolean = stored.remove(id) != null
     }
 
     private class MemoryIndex : BinIndex {
@@ -47,7 +47,7 @@ class BinKeeperTest {
 
         override fun all(): List<BinItem> = items.values.toList()
 
-        override fun remove(id: String): Boolean = items.remove(id) != null
+        override fun removeEntry(id: String): Boolean = items.remove(id) != null
     }
 
     private val payloads = MemoryPayloads()

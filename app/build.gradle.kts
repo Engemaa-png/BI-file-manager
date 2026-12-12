@@ -30,8 +30,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.1.17"
+        versionCode = 19
+        versionName = "0.1.18"
         resValue("string", "app_name", appName)
     }
 
@@ -78,6 +78,7 @@ dependencies {
     implementation(project(":feature:browser"))
     implementation(project(":core:model"))
     implementation(project(":core:storage"))
+    implementation(project(":core:bin"))
     implementation(project(":core:storage-android"))
     implementation(project(":core:storage-filesystem"))
 

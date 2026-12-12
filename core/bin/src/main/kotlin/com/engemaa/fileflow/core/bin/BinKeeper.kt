@@ -16,7 +16,8 @@ interface BinIndex {
 
     fun all(): List<BinItem>
 
-    fun remove(id: String): Boolean
+    /** Forgets one entry. The payload is the payload store's business. */
+    fun removeEntry(id: String): Boolean
 }
 
 /**
@@ -31,7 +32,8 @@ interface BinPayloads {
 
     fun read(id: String): InputStream
 
-    fun remove(id: String): Boolean
+    /** Deletes one payload file. The index is the index's business. */
+    fun removePayload(id: String): Boolean
 }
 
 interface BinScratch {
@@ -154,8 +156,8 @@ class BinKeeper(
 
     /** Drops one item for good, after it has been restored or when the user says so. */
     fun drop(id: String): Boolean {
-        payloads.remove(id)
-        return index.remove(id)
+        payloads.removePayload(id)
+        return index.removeEntry(id)
     }
 
     /** Removes what is past its period, and says which ids went. */
