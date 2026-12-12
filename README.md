@@ -93,6 +93,11 @@ everything else is listed as not built yet.
   ("report (1).pdf") instead of overwriting anything.
 - A batch reports per-item results, so a partly failed batch is shown as
   partly failed instead of as a success.
+- Batch rename: with files selected, the rename-by-pattern button opens a sheet
+  with a pattern field and a preview of every new name. {name} is the name
+  without its extension, {ext} the extension, {n} a counter from 1. A clash, a
+  slash, or a pattern that leaves a name empty is shown on the row that has it
+  and the button stays off, so a batch never renames half of a selection.
 - History: a button in the top bar lists what the app has done lately, newest
   first, with Undo where undo is honest. A rename goes back to its old name, a
   move goes back where it came from, a copy has its copies deleted, and a file or
@@ -191,7 +196,9 @@ table, the accent colour maths, every sort field and direction including the fol
 provider contract defaults, the operation engine (streamed copy, conflict
 policies, folder recursion, move safety, partial failure, byte progress, and
 creating an empty file), the icon rules (item over an extension, providers kept
-apart, folders as the empty extension), the operation log rules (a delete is never undoable, what undo
+apart, folders as the empty extension), the batch rename rules (the three placeholders, keeping the
+extension, refusing a clash or an unusable name), the operation log rules (a
+delete is never undoable, what undo
 says it will do, the size limit and the newest-first order), the preview rules
 (which files can be shown in the app,
 and the size limits that keep a huge picture from being decoded), the tag rules
@@ -202,7 +209,7 @@ folder and largest file scans with their caps), and the archive layer (path trav
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 116 tests today.
+That is 125 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

@@ -20,6 +20,7 @@ import com.engemaa.fileflow.core.operations.FileSearchEngine
 import com.engemaa.fileflow.core.operations.FileTools
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
+import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.LoggedEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
@@ -859,6 +860,60 @@ class BrowserViewModel(
                 _state.update { it.copy(history = repository.all()) }
                 folderId?.let { loadNow(it) }
                 setMessage("Undone: " + operation.summary)
+            }
+        }
+    }
+
+    /** Opens the batch rename sheet for the current selection. */
+    fun openBatchRename() {
+        if (_state.value.selectedFiles.isEmpty()) {
+            setMessage("Select the files to rename first.")
+            return
+        }
+        _state.update { it.copy(batchRenameOpen = true) }
+    }
+
+    fun closeBatchRename() {
+        _state.update { it.copy(batchRenameOpen = false) }
+    }
+
+    /**
+     * Renames the selection by pattern.
+     *
+     * The plan is worked out first and every step is applied only when the whole
+     * plan is clean, so a clash cannot leave half the selection renamed.
+     */
+    fun applyBatchRename(pattern: String) {
+        val current = _state.value
+        val files = current.selectedFiles
+        val folderId = current.folderId ?: return
+        val steps = BatchRename.plan(files, pattern)
+        if (!BatchRename.canApply(steps)) {
+            setMessage("That pattern cannot be used for all of them.")
+            return
+        }
+        val changes = BatchRename.changes(steps)
+        if (changes.isEmpty()) {
+            _state.update { it.copy(batchRenameOpen = false) }
+            setMessage("Nothing would change.")
+            return
+        }
+        trackedLaunch {
+            runAction("Rename") {
+                val done = mutableListOf<LoggedEntry>()
+                changes.forEach { step ->
+                    val renamed = engine.rename(step.file, step.newName)
+                    done += LoggedEntry(
+                        fileId = renamed.id,
+                        name = renamed.name,
+                        originalParentId = step.file.parentId,
+                        originalName = step.file.name,
+                    )
+                }
+                record(LoggedOperationKind.RENAME, "Batch rename", done)
+                _state.update { it.copy(batchRenameOpen = false, selection = emptySet(), selectionMode = false) }
+                loadNow(folderId)
+                setMessage("Renamed " + done.size + " items")
             }
         }
     }

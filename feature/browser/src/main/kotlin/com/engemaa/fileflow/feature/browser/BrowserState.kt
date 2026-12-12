@@ -83,6 +83,7 @@ data class BrowserUiState(
     val preview: PreviewState? = null,
     val history: List<LoggedOperation> = emptyList(),
     val historyOpen: Boolean = false,
+    val batchRenameOpen: Boolean = false,
 ) {
     /**
      * What the list or grid shows.

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.Add
@@ -344,6 +345,14 @@ fun BrowserScreen(
         PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
     }
 
+    if (state.batchRenameOpen) {
+        BatchRenameDialog(
+            files = state.selectedFiles,
+            onApply = actions.applyBatchRename,
+            onDismiss = actions.closeBatchRename,
+        )
+    }
+
     if (state.historyOpen) {
         HistoryDialog(
             history = state.history,
@@ -539,6 +548,9 @@ private fun SelectionBar(state: BrowserUiState, actions: BrowserActions) {
             }
             IconButton(onClick = { actions.cut(state.selectedFiles) }) {
                 Icon(Icons.Default.ContentCut, contentDescription = "Cut")
+            }
+            IconButton(onClick = { actions.openBatchRename() }) {
+                Icon(Icons.Default.DriveFileRenameOutline, contentDescription = "Rename by pattern")
             }
             IconButton(onClick = { actions.zipSelection() }) {
                 Icon(Icons.Default.FolderZip, contentDescription = "Create ZIP")
