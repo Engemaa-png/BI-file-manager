@@ -379,6 +379,11 @@ uninstall first.
 - `keystore.properties.example` shows the four values the build reads. Copy it
   to `keystore.properties` and fill it in on a machine that has the key. With no
   `keystore.properties`, the build falls back to the standard debug key.
+- A locked copy of the key is committed as `signing/catfe-signing.jks.enc`, so
+  the key does not exist only on one machine. It is encrypted, and the
+  passphrase that opens it is held separately, outside this repository; the
+  keystore password is a second secret on top of that. `signing/README.md` says
+  what the file is and how to open it.
 - `versionCode` rises by one on every commit, and the last number of
   `versionName` rises with it: 0.1.1, 0.1.2, 0.1.3. Android refuses an update
   whose `versionCode` is not higher than the installed one, so this is what
