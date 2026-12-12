@@ -71,6 +71,7 @@ import com.engemaa.fileflow.feature.browser.rememberBrowserActions
 internal fun BrowserHost(
     root: StorageRoot,
     provider: StorageProvider,
+    bin: ProviderBinBridge? = null,
     rootOptions: List<StorageRoot> = emptyList(),
     onSelectRoot: (StorageRoot) -> Unit = {},
     onSwitchAccess: (() -> Unit)? = null,
@@ -96,6 +97,9 @@ internal fun BrowserHost(
     val context = LocalContext.current
     val engine = remember(provider) { FileOperationEngine(provider) }
     val bridge = remember(provider) { ProviderArchiveBridge(provider) }
+    // The bin keeps its index and files for the whole app, so it is handed this
+    // browser's provider rather than built for it.
+    remember(provider, bin) { bin?.attach(provider) }
     val shareSource = provider as? ShareUriSource
 
     val viewModel: BrowserViewModel = viewModel(
@@ -105,6 +109,7 @@ internal fun BrowserHost(
                 provider = provider,
                 engine = engine,
                 archiveBridge = bridge,
+                binBridge = bin,
                 shareUriSource = shareSource,
                 favouritesRepository = favourites,
                 manualOrderRepository = manualOrder,

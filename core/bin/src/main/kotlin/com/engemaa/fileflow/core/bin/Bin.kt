@@ -51,13 +51,18 @@ data class BinItem(
 }
 
 /**
- * What the user has chosen. The two switches start off and the period starts at
- * a week; the answers on what a cut and an edit should do are still open, so
- * both are off until they are set, which is the choice that cannot lose a file
+ * What the user has chosen. The period starts at a week and the two switches
+ * start off; the answers on what a cut and an edit should do are still open, so
+ * both stay off until they are set, which is the choice that cannot lose a file
  * the user expected to still be there.
+ *
+ * The bin itself starts off as well, and for a plain reason: until its screen
+ * exists, a file in the bin cannot be seen or got back, and a delete that fills
+ * storage with files nobody can reach is worse than a delete. The wiring is in
+ * place and tested; the default flips when the bin can be opened.
  */
 data class BinPolicy(
-    val enabled: Boolean = true,
+    val enabled: Boolean = false,
     val retentionDays: Int = 7,
     val cutCountsAsDelete: Boolean = false,
     val editCountsAsDelete: Boolean = false,

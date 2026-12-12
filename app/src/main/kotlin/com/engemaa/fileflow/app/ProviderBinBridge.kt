@@ -1,0 +1,94 @@
+package com.engemaa.fileflow.app
+
+import com.engemaa.fileflow.core.bin.BinItem
+import com.engemaa.fileflow.core.bin.BinKeeper
+import com.engemaa.fileflow.core.bin.BinKind
+import com.engemaa.fileflow.core.bin.BinOutcome
+import com.engemaa.fileflow.core.bin.BinPolicy
+import com.engemaa.fileflow.core.bin.BinTrigger
+import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.storage.StorageProvider
+import com.engemaa.fileflow.feature.browser.BinBridge
+import java.io.File
+
+/**
+ * Connects the browser's delete to the bin.
+ *
+ * The bin's policy is read on every call rather than held once, so changing the
+ * switch or the period in Settings takes effect on the next delete instead of
+ * after a restart.
+ *
+ * A provider hands over a stream once, and the bin may need the content twice:
+ * once through the deflating stream and, when that did not pay off, once plain.
+ * The file is copied to a temporary file first so both reads are the same bytes,
+ * and the copy is deleted whatever happens.
+ */
+class ProviderBinBridge(
+    private val store: BinStore,
+    private val policies: BinPolicyStore,
+) : BinBridge {
+
+    /**
+     * The provider of the browser that is on screen. One browser is composed at a
+     * time, and it hands its provider over when it appears, so the bin does not
+     * have to be rebuilt when the user switches between storage and a folder.
+     */
+    private var provider: StorageProvider? = null
+
+    fun attach(provider: StorageProvider) {
+        this.provider = provider
+    }
+
+    fun policy(): BinPolicy = policies.read()
+
+    fun keeper(): BinKeeper = BinKeeper(index = store, payloads = store, policy = policies.read())
+
+    override fun keeps(trigger: BinTrigger): Boolean = policies.read().keeps(trigger)
+
+    override suspend fun keep(
+        file: StorageFile,
+        folderId: String,
+        path: String,
+        trigger: BinTrigger,
+    ): Boolean {
+        val provider = this.provider ?: return false
+        if (file.isDirectory) return false
+        val copy = try {
+            File.createTempFile("catfe-bin-", ".tmp")
+        } catch (error: Exception) {
+            return false
+        }
+        return try {
+            provider.openRead(file.id).use { input ->
+                copy.outputStream().use { output -> input.copyTo(output) }
+            }
+            val outcome = keeper().keep(
+                name = file.name,
+                originalFolderId = folderId,
+                originalPath = path,
+                kind = BinKind.FILE,
+                originalBytes = copy.length(),
+                trigger = trigger,
+            ) { output -> copy.inputStream().use { input -> input.copyTo(output) } }
+            outcome is BinOutcome.Kept
+        } catch (error: Exception) {
+            false
+        } finally {
+            copy.delete()
+        }
+    }
+
+    /** Everything held, newest first. */
+    fun items(): List<BinItem> = keeper().items()
+
+    fun restore(id: String, writeTo: (java.io.InputStream) -> Unit): BinItem? =
+        keeper().restore(id, writeTo)
+
+    fun drop(id: String): Boolean = keeper().drop(id)
+
+    fun sweep(): List<String> {
+        val gone = keeper().sweep()
+        store.removeOrphans(store.all().map { it.id }.toSet())
+        return gone
+    }
+}

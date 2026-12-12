@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.engemaa.fileflow.core.archive.ZipArchiveReader
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
+import com.engemaa.fileflow.core.bin.BinTrigger
 import com.engemaa.fileflow.core.archive.SevenZExtractor
 import com.engemaa.fileflow.core.archive.ZipCreator
 import com.engemaa.fileflow.core.archive.ZipExtractor
@@ -67,6 +68,7 @@ class BrowserViewModel(
     private val provider: StorageProvider,
     private val engine: FileOperationEngine,
     private val archiveBridge: ArchiveBridge,
+    private val binBridge: BinBridge? = null,
     private val shareUriSource: ShareUriSource? = null,
     private val favouritesRepository: FavouritesRepository? = null,
     private val manualOrderRepository: ManualOrderRepository? = null,
@@ -377,32 +379,84 @@ class BrowserViewModel(
         }
     }
 
+    /**
+     * Deletes what was selected, through the bin when the user has it on.
+     *
+     * Every file is offered to the bin first, and only a file the bin is holding
+     * is removed: one that cannot be held is left where it is, and the message
+     * says so. A folder is not offered, because the bin holds files and copying a
+     * folder's contents one by one is a separate step.
+     */
     fun delete(files: List<StorageFile>) {
         if (files.isEmpty()) return
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             runAction("Delete") {
-                val report = journaledReport(
-                    operation = "Delete",
-                    source = files.joinToString(", ") { it.name },
-                    destination = null,
-                    total = files.size,
-                ) { checkpoint ->
-                    engine.delete(files) { progress ->
-                        _state.update { it.copy(progress = progress) }
-                        checkpoint(progress.itemIndex - 1, 0)
+                val keeping = binBridge?.keeps(BinTrigger.DELETE) == true
+                val path = _state.value.crumbs.joinToString("/") { it.name }
+                val held = mutableListOf<StorageFile>()
+                val refused = mutableListOf<StorageFile>()
+                val folders = files.filter { it.isDirectory }
+                if (keeping) {
+                    files.filterNot { it.isDirectory }.forEach { file ->
+                        val offered = binBridge?.keep(file, folderId, path + "/" + file.name, BinTrigger.DELETE) == true
+                        if (offered) held += file else refused += file
+                    }
+                } else {
+                    refused += files
+                }
+
+                val toDelete = refused.filterNot { it.isDirectory } + folders
+                val report = if (toDelete.isEmpty()) {
+                    null
+                } else {
+                    journaledReport(
+                        operation = "Delete",
+                        source = toDelete.joinToString(", ") { it.name },
+                        destination = null,
+                        total = toDelete.size,
+                    ) { checkpoint ->
+                        engine.delete(toDelete) { progress ->
+                            _state.update { it.copy(progress = progress) }
+                            checkpoint(progress.itemIndex - 1, 0)
+                        }
                     }
                 }
-                record(
-                    LoggedOperationKind.DELETE,
-                    "Delete " + files.joinToString(", ") { it.name },
-                    files.map { LoggedEntry(fileId = it.id, name = it.name) },
-                )
+                if (toDelete.isNotEmpty()) {
+                    record(
+                        LoggedOperationKind.DELETE,
+                        "Delete " + toDelete.joinToString(", ") { it.name },
+                        toDelete.map { LoggedEntry(fileId = it.id, name = it.name) },
+                    )
+                }
                 loadNow(folderId)
                 _state.update { it.copy(selection = emptySet(), selectionMode = false) }
-                setMessage(report.summary())
+                setMessage(deleteSummary(held, refused.filterNot { it.isDirectory }, folders, report?.summary()))
             }
         }
+    }
+
+    /** Says what went to the bin, what was removed for good, and what was left alone. */
+    private fun deleteSummary(
+        held: List<StorageFile>,
+        refused: List<StorageFile>,
+        folders: List<StorageFile>,
+        removed: String?,
+    ): String {
+        val parts = mutableListOf<String>()
+        if (held.isNotEmpty()) {
+            parts += held.size.toString() + (if (held.size == 1) " file in the bin" else " files in the bin")
+        }
+        if (folders.isNotEmpty()) {
+            parts += folders.size.toString() +
+                (if (folders.size == 1) " folder deleted without the bin" else " folders deleted without the bin")
+        }
+        if (refused.isNotEmpty()) {
+            parts += refused.size.toString() +
+                (if (refused.size == 1) " file could not be kept and was left alone" else " files could not be kept and were left alone")
+        }
+        if (parts.isEmpty()) return removed ?: "Nothing to delete"
+        return parts.joinToString(", ")
     }
 
     fun copyFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.COPY)

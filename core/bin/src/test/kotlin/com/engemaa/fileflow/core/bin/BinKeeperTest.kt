@@ -54,7 +54,9 @@ class BinKeeperTest {
     private val index = MemoryIndex()
     private var clock = 1_000L
 
-    private fun keeper(policy: BinPolicy = BinPolicy()) = BinKeeper(
+    // The bin starts off, so every test that expects it to hold something has to
+    // switch it on explicitly. That is the same thing the settings screen does.
+    private fun keeper(policy: BinPolicy = BinPolicy(enabled = true)) = BinKeeper(
         index = index,
         payloads = payloads,
         policy = policy,
@@ -138,7 +140,7 @@ class BinKeeperTest {
 
     @Test
     fun `a cut or an edit is refused while its switch is off`() {
-        val bin = keeper(BinPolicy(cutCountsAsDelete = false, editCountsAsDelete = false))
+        val bin = keeper(BinPolicy(enabled = true, cutCountsAsDelete = false, editCountsAsDelete = false))
 
         listOf(BinTrigger.CUT, BinTrigger.EDIT).forEach { trigger ->
             val outcome = bin.keep(
@@ -195,7 +197,7 @@ class BinKeeperTest {
 
     @Test
     fun `the sweep takes what is past the period and leaves the rest`() {
-        val bin = keeper(BinPolicy(retentionDays = 7))
+        val bin = keeper(BinPolicy(enabled = true, retentionDays = 7))
         val old = bin.keep(
             name = "old.txt",
             originalFolderId = "f",

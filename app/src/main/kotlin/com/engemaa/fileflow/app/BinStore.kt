@@ -234,7 +234,7 @@ class BinPolicyStore(context: Context) {
         context.applicationContext.getSharedPreferences("bin-policy", Context.MODE_PRIVATE)
 
     fun read(): BinPolicy = BinPolicy(
-        enabled = preferences.getBoolean(KEY_ENABLED, true),
+        enabled = preferences.getBoolean(KEY_ENABLED, false),
         retentionDays = preferences.getInt(KEY_RETENTION, 7),
         cutCountsAsDelete = preferences.getBoolean(KEY_CUT, false),
         editCountsAsDelete = preferences.getBoolean(KEY_EDIT, false),

@@ -280,6 +280,12 @@ everything else is listed as not built yet.
   LZMA coder it needs. 7z keeps its index at the end of the file, so it is
   opened through a temporary copy of the archive that is deleted afterwards;
   that copy needs as much free space as the archive itself.
+- The recycle bin is wired but switched off, and the README says so plainly: the
+  rules, the keeper, the index and the storage exist and are tested, and a delete
+  goes through them, but the switch defaults to off until the bin can be opened
+  and its files got back. A file held where nobody can reach it would be worse
+  than a delete. Folders are not offered to the bin yet either: it holds files,
+  and copying a folder's contents one by one is the next step.
 - Archive entry paths are checked before anything is written, so an archive
   cannot drop files outside the destination, and extraction stops at entry
   count, per-entry size and total size limits. Both formats go through the same
@@ -473,7 +479,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 205 tests today.
+That is 206 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

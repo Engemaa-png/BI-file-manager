@@ -30,6 +30,12 @@ class BinTest {
     )
 
     @Test
+    fun `the bin starts off, and a delete goes to it once it is on`() {
+        assertFalse(BinPolicy().keeps(BinTrigger.DELETE))
+        assertTrue(BinPolicy(enabled = true).keeps(BinTrigger.DELETE))
+    }
+
+    @Test
     fun `a delete goes to the bin when the bin is on`() {
         assertTrue(BinPolicy(enabled = true).keeps(BinTrigger.DELETE))
         assertFalse(BinPolicy(enabled = false).keeps(BinTrigger.DELETE))

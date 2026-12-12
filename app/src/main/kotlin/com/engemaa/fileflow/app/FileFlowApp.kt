@@ -54,6 +54,16 @@ fun FileFlowApp(
     val lastFolderStore = remember { LastFolderStore(context) }
     val viewModeStore = remember { ViewModeStore(context) }
     val journalStore = remember { JournalStore(context) }
+    // One bin for the whole app: the index in SQLite, the files under the app's
+    // own storage. The sweep runs on every launch, because a period that only
+    // takes effect while the app is open is not a period.
+    val binStore = remember { BinStore(context) }
+    val binPolicies = remember { BinPolicyStore(context) }
+    val binBridge = remember(binStore, binPolicies) { ProviderBinBridge(binStore, binPolicies) }
+    remember(binBridge) {
+        binBridge.sweep()
+        true
+    }
     // The startup scan: quiet when there is nothing to say, which is the usual
     // case. It reads the journal before any screen has drawn, so an interrupted
     // operation is explained at the first moment the app is open.
@@ -157,6 +167,7 @@ fun FileFlowApp(
 
         allFilesGranted && !folderModeChosen && deviceRoot != null -> BrowserHost(
             root = deviceRoot,
+            bin = binBridge,
             provider = FileSystemStorageProvider(
                 context = context,
                 shareAuthority = context.packageName + ".files",
@@ -190,6 +201,7 @@ fun FileFlowApp(
 
         savedRoot != null -> BrowserHost(
             root = savedRoot,
+            bin = binBridge,
             provider = SafStorageProvider(context, Uri.parse(savedRoot.id)),
             rootOptions = savedRoots,
             onSelectRoot = { root ->
