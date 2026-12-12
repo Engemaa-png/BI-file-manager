@@ -21,6 +21,8 @@ import com.engemaa.fileflow.core.operations.FileTools
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
+import com.engemaa.fileflow.core.model.TagAssignment
+import com.engemaa.fileflow.core.model.TagRules
 import com.engemaa.fileflow.core.operations.SearchHit
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +51,7 @@ class BrowserViewModel(
     private val favouritesRepository: FavouritesRepository? = null,
     private val manualOrderRepository: ManualOrderRepository? = null,
     private val iconRepository: IconRepository? = null,
+    private val tagRepository: TagRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -73,6 +76,7 @@ class BrowserViewModel(
                 crumbs = listOf(Crumb(rootFolderId, rootFolderName)),
                 favourites = favouritesRepository?.all() ?: emptyList(),
                 iconOverrides = iconRepository?.overrides() ?: IconOverrides(),
+                tags = tagRepository?.assignment() ?: TagAssignment(),
             )
         }
         load(rootFolderId)
@@ -474,6 +478,39 @@ class BrowserViewModel(
         val repository = iconRepository ?: return
         repository.setExtensionIcon(IconRules.extensionKey(target.name, target.isDirectory), key)
         _state.update { it.copy(iconOverrides = repository.overrides(), iconTarget = null) }
+    }
+
+    /** Opens the tag sheet for one item. */
+    fun openTagSheet(file: StorageFile) {
+        _state.update { it.copy(tagTarget = file) }
+    }
+
+    fun closeTagSheet() {
+        _state.update { it.copy(tagTarget = null) }
+    }
+
+    /** Adds or removes one tag on the item whose sheet is open. */
+    fun setTag(tag: String, present: Boolean) {
+        val target = _state.value.tagTarget ?: return
+        val repository = tagRepository ?: return
+        val clean = TagRules.normalize(tag)
+        if (!TagRules.isValid(clean)) return
+        repository.setTag(target.providerId, target.id, clean, present)
+        val assignment = repository.assignment()
+        _state.update {
+            it.copy(
+                tags = assignment,
+                // A filter that no longer matches anything would empty the list.
+                tagFilter = it.tagFilter?.takeIf { active ->
+                    assignment.allTags.any { used -> used.equals(active, ignoreCase = true) }
+                },
+            )
+        }
+    }
+
+    /** Narrows the list to one tag, or clears the filter with null. */
+    fun setTagFilter(tag: String?) {
+        _state.update { it.copy(tagFilter = tag) }
     }
 
     fun openTools() {

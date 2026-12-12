@@ -44,6 +44,7 @@ fun FileFlowApp(
     val manualOrderStore = remember { ManualOrderStore(context) }
     val accessHintStore = remember { AccessHintStore(context) }
     val iconStore = remember { IconStore(context) }
+    val tagStore = remember { TagStore(context) }
 
     var allFilesGranted by remember { mutableStateOf(AllFilesAccess.isGranted(context)) }
     var savedRoots by remember { mutableStateOf(rootStore.roots()) }
@@ -120,6 +121,7 @@ fun FileFlowApp(
             favourites = favouritesStore,
             manualOrder = manualOrderStore,
             icons = iconStore,
+            tags = tagStore,
             theme = theme,
             onThemeChange = onThemeChange,
         )
@@ -152,6 +154,7 @@ fun FileFlowApp(
             favourites = favouritesStore,
             manualOrder = manualOrderStore,
             icons = iconStore,
+            tags = tagStore,
             theme = theme,
             onThemeChange = onThemeChange,
         )

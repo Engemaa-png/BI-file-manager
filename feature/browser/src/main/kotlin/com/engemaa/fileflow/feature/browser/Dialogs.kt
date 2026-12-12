@@ -119,6 +119,7 @@ internal fun FileActionsDialog(
     onExtract: () -> Unit,
     onProperties: () -> Unit,
     onIcon: () -> Unit,
+    onTags: () -> Unit,
     onToggleFavourite: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
@@ -147,6 +148,7 @@ internal fun FileActionsDialog(
                         onClick = onToggleFavourite,
                     )
                 }
+                DialogAction("Tags", onTags)
                 DialogAction("Icon", onIcon)
                 DialogAction("Properties", onProperties)
                 DialogAction("Delete", onDelete, isDestructive = true)

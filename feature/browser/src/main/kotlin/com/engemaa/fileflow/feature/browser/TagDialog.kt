@@ -1,0 +1,152 @@
+package com.engemaa.fileflow.feature.browser
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.model.TagAssignment
+import com.engemaa.fileflow.core.model.TagRules
+
+/**
+ * The tags on one item: the ones it already has, the ones used elsewhere that
+ * can be added with one tap, and a field for a new one.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TagDialog(
+    file: StorageFile,
+    assignment: TagAssignment,
+    onToggleTag: (String, Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val onThisItem = assignment.tagsFor(file.providerId, file.id)
+    val usedElsewhere = assignment.allTags.filterNot { it in onThisItem }
+    var newTag by remember { mutableStateOf("") }
+    val valid = TagRules.isValid(newTag)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Tags for " + file.name) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (onThisItem.isEmpty()) {
+                    Text(
+                        text = "No tags on this item yet.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Text(text = "On this item", style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        onThisItem.sortedBy { it.lowercase() }.forEach { tag ->
+                            FilterChip(
+                                selected = true,
+                                onClick = { onToggleTag(tag, false) },
+                                label = { Text(tag) },
+                            )
+                        }
+                    }
+                }
+
+                if (usedElsewhere.isNotEmpty()) {
+                    Text(text = "Used elsewhere", style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        usedElsewhere.forEach { tag ->
+                            AssistChip(
+                                onClick = { onToggleTag(tag, true) },
+                                label = { Text(tag) },
+                            )
+                        }
+                    }
+                }
+
+                Text(text = "A new tag", style = MaterialTheme.typography.titleSmall)
+                OutlinedTextField(
+                    value = newTag,
+                    onValueChange = { newTag = it },
+                    singleLine = true,
+                    isError = newTag.isNotEmpty() && !valid,
+                    label = { Text("Tag") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        enabled = valid,
+                        onClick = {
+                            onToggleTag(TagRules.normalize(newTag), true)
+                            newTag = ""
+                        },
+                    ) {
+                        Text("Add")
+                    }
+                    Text(
+                        text = "Tags stay in the app; the file itself is not changed.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Close") }
+        },
+    )
+}
+
+/** The row of tags above the list, with an All chip to drop the filter. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TagFilterRow(
+    tags: List<String>,
+    active: String?,
+    onSelect: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = active == null,
+            onClick = { onSelect(null) },
+            label = { Text("All") },
+        )
+        tags.forEach { tag ->
+            FilterChip(
+                selected = active.equals(tag, ignoreCase = true),
+                onClick = { onSelect(tag) },
+                label = { Text(tag) },
+            )
+        }
+    }
+}

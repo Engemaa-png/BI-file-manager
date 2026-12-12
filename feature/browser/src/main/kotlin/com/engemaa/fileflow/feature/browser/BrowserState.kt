@@ -7,6 +7,8 @@ import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
+import com.engemaa.fileflow.core.model.TagAssignment
+import com.engemaa.fileflow.core.model.TagRules
 import com.engemaa.fileflow.core.model.ProviderCapabilities
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.SortSpec
@@ -63,6 +65,11 @@ data class BrowserUiState(
     val iconOverrides: IconOverrides = IconOverrides(),
     /** The item whose icon is being chosen, when the picker is open. */
     val iconTarget: StorageFile? = null,
+    val tags: TagAssignment = TagAssignment(),
+    /** The tag the list is narrowed to, or null for everything. */
+    val tagFilter: String? = null,
+    /** The item whose tags are being edited, when that sheet is open. */
+    val tagTarget: StorageFile? = null,
 ) {
     /**
      * What the list or grid shows.
@@ -75,7 +82,8 @@ data class BrowserUiState(
      */
     val visibleItems: List<StorageFile>
         get() {
-            if (sort.field != SortField.MANUAL) return FileSorter.sort(items, sort)
+            val filtered = tagFilter?.let { tag -> TagRules.withTag(items, tags, tag) } ?: items
+            if (sort.field != SortField.MANUAL) return FileSorter.sort(filtered, sort)
             val positions = manualOrder.withIndex().associate { (index, id) -> id to index }
             val withinGroup = compareBy<StorageFile>(
                 { positions[it.id] ?: Int.MAX_VALUE },
@@ -88,8 +96,13 @@ data class BrowserUiState(
                     else -> 1
                 }
             }
-            return items.sortedWith(foldersFirst.then(withinGroup))
+            return filtered.sortedWith(foldersFirst.then(withinGroup))
         }
+
+    /** The tags in use, for the filter row. */
+    val allTags: List<String> get() = tags.allTags
+
+    fun tagsFor(file: StorageFile): Set<String> = tags.tagsFor(file.providerId, file.id)
 
     val selectedFiles: List<StorageFile>
         get() = items.filter { it.id in selection }

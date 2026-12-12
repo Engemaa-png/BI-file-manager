@@ -237,6 +237,14 @@ fun BrowserScreen(
                 onToggleDirection = actions.toggleSortDirection,
             )
 
+            if (state.allTags.isNotEmpty()) {
+                TagFilterRow(
+                    tags = state.allTags,
+                    active = state.tagFilter,
+                    onSelect = actions.setTagFilter,
+                )
+            }
+
             if (state.isBusy) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     val fraction = state.progressFraction
@@ -323,6 +331,15 @@ fun BrowserScreen(
 
     state.properties?.let { properties ->
         PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
+    }
+
+    state.tagTarget?.let { target ->
+        TagDialog(
+            file = target,
+            assignment = state.tags,
+            onToggleTag = { tag, present -> actions.setTag(tag, present) },
+            onDismiss = actions.closeTagSheet,
+        )
     }
 
     state.iconTarget?.let { target ->
@@ -425,6 +442,10 @@ fun BrowserScreen(
             },
             onIcon = {
                 actions.openIconPicker(file)
+                actionsFor = null
+            },
+            onTags = {
+                actions.openTagSheet(file)
                 actionsFor = null
             },
             onToggleFavourite = {
