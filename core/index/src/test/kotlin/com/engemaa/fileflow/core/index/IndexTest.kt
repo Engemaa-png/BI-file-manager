@@ -193,6 +193,37 @@ class IndexTest {
     }
 
     @Test
+    fun `opening the app rebuilds the automatic groups that are due, and nothing else`() {
+        val now = 10L * 24L * 60L * 60L * 1000L
+        val day = IndexFrequency.DAILY.millis
+        val manual = IndexGroup(
+            id = "m",
+            name = "Manual",
+            updateMode = IndexUpdateMode.MANUAL,
+            state = IndexState(builtAt = now - 100 * day, entries = 1),
+        )
+        val onOpen = IndexGroup(
+            id = "o",
+            name = "On open",
+            updateMode = IndexUpdateMode.AUTOMATIC,
+            frequency = IndexFrequency.ON_OPEN,
+            state = IndexState(builtAt = now, entries = 1),
+        )
+        val stale = IndexGroup(
+            id = "s",
+            name = "Stale",
+            updateMode = IndexUpdateMode.AUTOMATIC,
+            frequency = IndexFrequency.DAILY,
+            state = IndexState(builtAt = now - 2 * day, entries = 1),
+        )
+        val fresh = stale.copy(id = "f", name = "Fresh", state = IndexState(builtAt = now, entries = 1))
+
+        val due = IndexRebuildRules.dueOnOpen(listOf(manual, onOpen, stale, fresh), now)
+
+        assertEquals(listOf("o", "s"), due.map { it.id })
+    }
+
+    @Test
     fun `a group needs a name that is not blank and not taken`() {
         val existing = listOf(IndexGroup(id = "a", name = "Python files"))
 

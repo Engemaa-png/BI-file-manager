@@ -231,8 +231,11 @@ everything else is listed as not built yet.
   row nobody can tell apart.
 - A build from that page walks for real and reports what it did: how many items it
   wrote, whether it stopped at the limit, and how many folders it could not read.
-- Not built yet: rebuilding by itself. A group set to automatic knows when it is
-  due, but nothing runs it yet, so a rebuild happens when he presses Rebuild.
+- A group set to automatic is rebuilt when the app opens, if its period has
+  passed or if it is set to every time the app opens. A manual group is never
+  rebuilt behind his back. There is no background scheduler: an automatic group
+  catches up at the next opening, which is when a search would have wanted it
+  anyway.
 
 **Operations that do not finish**
 
@@ -585,7 +588,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 241 tests today.
+That is 242 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. The index build is the exception: it
@@ -601,8 +604,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
-- Automatic rebuilds. A group set to rebuild every day knows when it is due; the
-  app does not yet run that build by itself.
+- Rebuilding on a clock while the app is open or closed. An automatic group
+  catches up when the app opens, not at the hour it names.
 - Choosing any folder for an index other than the one being browsed. The folder
   scope takes the folder you are standing in when you make the index.
 - A dry run that shows what an operation would do before it runs. Comparison of

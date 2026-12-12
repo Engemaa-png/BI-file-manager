@@ -81,35 +81,9 @@ internal fun IndexGroupsScreen(
         buildingId = group.id
         resultLine = ""
         scope.launch {
-            val built = withContext(Dispatchers.IO) {
-                // A folder group starts its walk at that folder, so the paths it
-                // writes down are the folder's own; everything else starts at the
-                // top of the place the app can reach.
-                val startId = when (group.scope.kind) {
-                    IndexScopeKind.FOLDER -> group.scope.folderId ?: rootFolderId
-                    else -> rootFolderId
-                }
-                val startName = when (group.scope.kind) {
-                    IndexScopeKind.FOLDER -> group.scope.folderPath
-                    else -> rootFolderName
-                }
-                val built = IndexBuilder(provider).build(startId, startName, group.scope)
-                store.replaceEntries(group.id, built.entries, System.currentTimeMillis())
-                built
-            }
+            val built = buildIndexGroup(store, provider, rootFolderId, rootFolderName, group)
             buildingId = null
-            resultLine = buildString {
-                append(group.name)
-                append(": ")
-                append(built.entries.size)
-                append(if (built.entries.size == 1) " item" else " items")
-                if (built.stoppedEarly) append(", stopped at the limit")
-                if (built.foldersSkipped > 0) {
-                    append(", ")
-                    append(built.foldersSkipped)
-                    append(if (built.foldersSkipped == 1) " folder could not be read" else " folders could not be read")
-                }
-            }
+            resultLine = buildReportLine(group, built)
             reload()
             onBuilt()
         }

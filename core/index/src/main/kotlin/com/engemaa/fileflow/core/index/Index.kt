@@ -154,6 +154,28 @@ data class IndexGroup(
     }
 }
 
+/**
+ * When the app opening should rebuild something.
+ *
+ * A manual group is never rebuilt behind his back. An automatic one is rebuilt
+ * when its period has passed, and one set to "every time the app opens" is due at
+ * every opening, which is what its label says. This is the one place that decides,
+ * so the answer cannot drift between screens.
+ */
+object IndexRebuildRules {
+
+    fun dueOnOpen(groups: List<IndexGroup>, now: Long): List<IndexGroup> = groups.filter { group ->
+        when (group.updateMode) {
+            IndexUpdateMode.MANUAL -> false
+            IndexUpdateMode.AUTOMATIC -> if (group.frequency == IndexFrequency.ON_OPEN) {
+                true
+            } else {
+                group.due(now)
+            }
+        }
+    }
+}
+
 /** Rules for the list of groups itself, kept here so every screen agrees. */
 object IndexGroupRules {
 

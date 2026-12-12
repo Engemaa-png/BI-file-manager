@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.engemaa.fileflow.core.model.OperationJournal
 import com.engemaa.fileflow.core.bin.BinPolicy
+import com.engemaa.fileflow.core.index.IndexRebuildRules
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeText
@@ -162,6 +163,17 @@ internal fun BrowserHost(
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     // The index groups page: a place, reached from the sheet and from Settings.
     var indexGroupsOpen by rememberSaveable { mutableStateOf(false) }
+
+    // An automatic group that is due is rebuilt when the app opens, so "every day"
+    // means something without a background scheduler. Manual groups are never
+    // touched here: that is what manual means.
+    LaunchedEffect(root.id, provider.providerId) {
+        val store = indexStore ?: return@LaunchedEffect
+        val due = IndexRebuildRules.dueOnOpen(store.groups(), System.currentTimeMillis())
+        if (due.isEmpty()) return@LaunchedEffect
+        due.forEach { group -> buildIndexGroup(store, provider, root.id, root.displayName, group) }
+        viewModel.refreshIndexes()
+    }
 
     if (settingsOpen && onThemeChange != null) {
         SettingsScreen(
