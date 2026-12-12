@@ -374,6 +374,19 @@ class BrowserViewModel(
                     ),
                 )
                 loadNow(folderId)
+                // A rename leaves the file on the device under a new name, so the
+                // bin keeps a note rather than a copy: the old name is what a
+                // restore puts back.
+                if (binBridge?.keeps(BinTrigger.EDIT) == true) {
+                    val here = _state.value.crumbs.joinToString("/") { it.name }
+                    binBridge?.note(
+                        file = renamed,
+                        folderId = folderId,
+                        pathBefore = here + "/" + file.name,
+                        pathNow = here + "/" + renamed.name,
+                        trigger = BinTrigger.EDIT,
+                    )
+                }
                 setMessage("Renamed to " + FileNames.normalize(newName))
             }
         }
@@ -513,6 +526,27 @@ class BrowserViewModel(
                     destinationParentId = folderId,
                 )
                 loadNow(folderId)
+                if (clipboard.mode == ClipboardMode.MOVE && binBridge?.keeps(BinTrigger.CUT) == true) {
+                    // The moved files are found again in the folder they landed in:
+                    // a note has to point at the file where it is now, and the
+                    // engine reports names rather than the new ids. The note keeps
+                    // the folder the file came from, so a restore puts it back
+                    // there and not in the folder it was moved into.
+                    val destination = _state.value.currentName
+                    val landed = _state.value.items.associateBy { it.name }
+                    report.items.forEach { moved ->
+                        val newName = moved.destinationName ?: return@forEach
+                        val now = landed[newName] ?: return@forEach
+                        val from = clipboard.files.firstOrNull { it.name == moved.name }
+                        binBridge?.note(
+                            file = now,
+                            folderId = from?.parentId ?: folderId,
+                            pathBefore = moved.name,
+                            pathNow = destination + "/" + newName,
+                            trigger = BinTrigger.CUT,
+                        )
+                    }
+                }
                 setMessage(report.summary())
             }
         }

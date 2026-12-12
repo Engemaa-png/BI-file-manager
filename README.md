@@ -284,7 +284,9 @@ everything else is listed as not built yet.
   where the file went, because it is still on the device and a copy would cost its
   size twice. A restore copies it back from where it is now. When the file has
   moved again or gone, the row says so instead of offering a restore that cannot
-  work. Nothing is wired to this yet either.
+  work. A rename makes such a note, and so does a cut that is pasted, each when
+  its switch in Settings is on; the note keeps the folder the file came from, so
+  a restore puts it back there rather than in the folder it was moved into.
 - The recycle bin is wired but switched off, and the README says so plainly: the
   rules, the keeper, the index and the storage exist and are tested, and a delete
   goes through them, but the switch defaults to off until the bin can be opened

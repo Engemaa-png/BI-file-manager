@@ -78,6 +78,29 @@ class ProviderBinBridge(
         }
     }
 
+    override suspend fun note(
+        file: StorageFile,
+        folderId: String,
+        pathBefore: String,
+        pathNow: String,
+        trigger: BinTrigger,
+    ): Boolean {
+        val provider = this.provider ?: return false
+        val outcome = runCatching {
+            keeper().keepReference(
+                name = file.name,
+                originalFolderId = folderId,
+                originalPath = pathBefore,
+                kind = if (file.isDirectory) BinKind.DIRECTORY else BinKind.FILE,
+                providerId = provider.providerId,
+                fileId = file.id,
+                pathNow = pathNow,
+                trigger = trigger,
+            )
+        }.getOrNull()
+        return outcome is BinOutcome.Kept
+    }
+
     /** Everything held, newest first. */
     fun items(): List<BinItem> = keeper().items()
 

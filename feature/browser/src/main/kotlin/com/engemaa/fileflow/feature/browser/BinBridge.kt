@@ -26,4 +26,19 @@ interface BinBridge {
         path: String,
         trigger: BinTrigger,
     ): Boolean
+
+    /**
+     * Records that a file was moved or renamed rather than removed.
+     *
+     * Nothing is copied: the file is still on the device. [pathBefore] is where it
+     * came from and [pathNow] where it is, so a restore can copy it back and the
+     * bin can say plainly when the file has moved again since.
+     */
+    suspend fun note(
+        file: StorageFile,
+        folderId: String,
+        pathBefore: String,
+        pathNow: String,
+        trigger: BinTrigger,
+    ): Boolean
 }
