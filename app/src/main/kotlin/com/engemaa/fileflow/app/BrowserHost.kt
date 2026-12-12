@@ -106,6 +106,10 @@ internal fun BrowserHost(
     // redraw or the switch would look stuck.
     var binPolicyVersion by remember { mutableStateOf(0) }
     val binPolicy = remember(binPolicyVersion, bin) { bin?.policy() ?: BinPolicy() }
+    // The types Settings leaves on, re-read when that section changes.
+    var archiveTypesVersion by remember { mutableStateOf(0) }
+    val archiveTypeStore = remember { ArchiveTypeStore(context) }
+    val archiveTypes = remember(archiveTypesVersion) { archiveTypeStore.enabled() }
     val shareSource = provider as? ShareUriSource
 
     val viewModel: BrowserViewModel = viewModel(
@@ -159,6 +163,11 @@ internal fun BrowserHost(
             overrides = state.iconOverrides,
             onExtensionIcon = { extension, choice -> actions.setKindIcon(extension, choice) },
             bin = binPolicy,
+            archiveTypes = archiveTypes,
+            onArchiveTypeChange = { type, enabled ->
+                archiveTypeStore.setEnabled(type, enabled)
+                archiveTypesVersion++
+            },
             onBinChange = { policy ->
                 bin?.savePolicy(policy)
                 binPolicyVersion++
@@ -169,6 +178,7 @@ internal fun BrowserHost(
     }
 
     BrowserScreen(
+        archiveTypes = archiveTypes,
         state = state,
         actions = actions,
         // With a picture behind the app the screen keeps its own background

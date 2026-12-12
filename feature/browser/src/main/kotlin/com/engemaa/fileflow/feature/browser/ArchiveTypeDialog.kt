@@ -1,0 +1,60 @@
+package com.engemaa.fileflow.feature.browser
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.archive.ArchiveType
+
+/**
+ * Which type to compress with, asked only when there is a choice.
+ *
+ * The list comes from Settings: a type switched off there never appears here, and
+ * when only one is left the app does not ask at all. That is his rule, and it is
+ * applied where the question is made rather than in the dialog.
+ */
+@Composable
+internal fun ArchiveTypeDialog(
+    types: List<ArchiveType>,
+    onPick: (ArchiveType) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Compress as") },
+        text = {
+            DialogBody {
+                types.forEach { type ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(type) }
+                            .padding(vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Text(text = type.label, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                text = "A file ending in ." + type.extension,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}

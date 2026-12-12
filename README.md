@@ -273,7 +273,9 @@ everything else is listed as not built yet.
 
 **Archives**
 
-- Create a ZIP from the current selection.
+- Compress the current selection. When more than one type is switched on in
+  Settings the app asks which to use, and it makes a ZIP or a 7z; when only one is
+  on it does not ask, it just uses that one.
 - Extract a ZIP into a new folder next to it, all entries or the ones you
   select.
 - Write a 7z archive as well as read one, in LZMA2. 7z keeps its index at the end
@@ -292,6 +294,8 @@ everything else is listed as not built yet.
   work. A rename makes such a note, and so does a cut that is pasted, each when
   its switch in Settings is on; the note keeps the folder the file came from, so
   a restore puts it back there rather than in the folder it was moved into.
+- An Archives section in Settings: each type with a switch. A type switched off
+  never appears in the Compress question, and the last one cannot be switched off.
 - A one-time introduction to the bin, shown once and never again, with a way to
   turn it on from the same card.
 - Settings has a Bin section: one switch for whether deletes are kept at all, the
@@ -528,9 +532,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Re-running an interrupted operation from the recovery notice.
 - SFTP and other remote storage.
 - A plugin system.
-- Creating a 7z archive, and the TAR, RAR and other formats: 7z is read, not
-  written, because where the choice between ZIP and 7z should live is still an
-  open question.
+- TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes
+  and reads.
 - Extracting a password-protected archive of either format.
 - Glass effects and saved sets of themes. The accent colour, the three modes, a
   background picture, a surface colour for the list and item icons from the

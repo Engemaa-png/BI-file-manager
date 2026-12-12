@@ -89,9 +89,10 @@ internal fun BrowserControls(
     searchOpen: Boolean,
     onSearchOpenChange: (Boolean) -> Unit,
     onOpenSheet: () -> Unit,
+    onCreateArchive: () -> Unit,
 ) {
     if (state.selectionMode) {
-        SelectionRow(state = state, actions = actions)
+        SelectionRow(state = state, actions = actions, onCreateArchive = onCreateArchive)
         return
     }
 
@@ -223,7 +224,11 @@ private fun MenuLines() {
 
 /** What can be done with the selection, at the end of the row away from search. */
 @Composable
-private fun SelectionRow(state: BrowserUiState, actions: BrowserActions) {
+private fun SelectionRow(
+    state: BrowserUiState,
+    actions: BrowserActions,
+    onCreateArchive: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -256,7 +261,7 @@ private fun SelectionRow(state: BrowserUiState, actions: BrowserActions) {
                 Icons.Default.DriveFileRenameOutline,
                 "Rename by pattern",
             ) { actions.openBatchRename() }
-            SelectionAction(Icons.Default.FolderZip, "Create ZIP") { actions.zipSelection() }
+            SelectionAction(Icons.Default.FolderZip, "Create archive") { onCreateArchive() }
             SelectionAction(Icons.Default.Share, "Share") { actions.share(state.selectedFiles) }
             SelectionAction(Icons.Default.Delete, "Delete") { actions.delete(state.selectedFiles) }
             SelectionAction(Icons.Default.Check, "Select all") { actions.selectAll() }

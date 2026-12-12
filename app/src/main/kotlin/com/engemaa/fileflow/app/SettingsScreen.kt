@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.feature.browser.DialogBody
+import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.AppTypeface
 import com.engemaa.fileflow.core.model.FileIconChoice
@@ -90,6 +91,7 @@ private enum class SettingsSection(val title: String, val summary: String) {
     THEME("Themes", "Mode, colours, letters and the background picture"),
     FILE_MENU("The file menu", "The colours of the sheet that opens on a long press"),
     BIN("Bin", "Whether deletes are kept, and for how long"),
+    ARCHIVES("Archives", "Which types the Compress question offers"),
 }
 
 @Composable
@@ -100,6 +102,8 @@ internal fun SettingsScreen(
     onExtensionIcon: (String, FileIconChoice?) -> Unit,
     bin: BinPolicy,
     onBinChange: (BinPolicy) -> Unit,
+    archiveTypes: List<ArchiveType>,
+    onArchiveTypeChange: (ArchiveType, Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     var openSection by rememberSaveable { mutableStateOf<String?>(null) }
@@ -165,6 +169,11 @@ internal fun SettingsScreen(
                     SettingsSection.BIN -> BinSection(
                         policy = bin,
                         onPolicyChange = onBinChange,
+                    )
+
+                    SettingsSection.ARCHIVES -> ArchiveSection(
+                        enabled = archiveTypes,
+                        onChange = onArchiveTypeChange,
                     )
                 }
             }
@@ -279,6 +288,45 @@ private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/**
+ * Which archive types the Compress question offers.
+ *
+ * A type switched off never appears in the question, and the last one cannot be
+ * switched off: a Create action with no format to create in is not a choice.
+ */
+@Composable
+private fun ArchiveSection(
+    enabled: List<ArchiveType>,
+    onChange: (ArchiveType, Boolean) -> Unit,
+) {
+    Text(
+        text = "When you compress something, Catfe asks which type to use. Switch a type off and " +
+            "it stops appearing in that question; leave only one on and the question is not asked.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    ArchiveType.entries.forEach { type ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = type.label, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = "Files ending in ." + type.extension,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = type in enabled,
+                onCheckedChange = { on -> onChange(type, on) },
+                enabled = !(type in enabled && enabled.size == 1),
+            )
+        }
+    }
 }
 
 /** The list of sections, one row each, with what the section is for underneath. */

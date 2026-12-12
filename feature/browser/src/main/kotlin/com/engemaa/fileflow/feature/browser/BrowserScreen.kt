@@ -78,6 +78,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.SortField
+import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.model.StorageFile
 
 private sealed interface BrowserDialog {
@@ -120,12 +121,17 @@ fun BrowserScreen(
     menuSurface: Color? = null,
     /** The file menu's own text colour, or null for the theme's. */
     menuText: Color? = null,
+    /** The archive types Settings leaves on, which is what the Create question offers. */
+    archiveTypes: List<ArchiveType> = ArchiveType.DEFAULT_ENABLED,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf<BrowserDialog?>(null) }
     var actionsFor by remember { mutableStateOf<StorageFile?>(null) }
     var searchOpen by remember { mutableStateOf(false) }
     var createMenuOpen by remember { mutableStateOf(false) }
+    // The archive type question, shown only when Settings leaves more than one
+    // type on: one type means the app does not ask.
+    var archiveChoice by remember { mutableStateOf(false) }
     var sheetOpen by remember { mutableStateOf(false) }
 
     BackHandler(
@@ -231,6 +237,14 @@ fun BrowserScreen(
                         if (!open) actions.closeSearch()
                     },
                     onOpenSheet = { sheetOpen = true },
+                    // One type left on means no question: the app uses it.
+                    onCreateArchive = {
+                        if (archiveTypes.size > 1) {
+                            archiveChoice = true
+                        } else {
+                            actions.createArchive(archiveTypes.first())
+                        }
+                    },
                 )
 
                 PathStrip(crumbs = state.crumbs, onCrumbClick = actions.openCrumb)
@@ -354,6 +368,17 @@ fun BrowserScreen(
                 onRestore = actions.restoreFromBin,
                 onDrop = actions.dropFromBin,
                 onEmpty = actions.emptyBin,
+            )
+        }
+
+        if (archiveChoice) {
+            ArchiveTypeDialog(
+                types = archiveTypes,
+                onPick = { type ->
+                    archiveChoice = false
+                    actions.createArchive(type)
+                },
+                onDismiss = { archiveChoice = false },
             )
         }
 

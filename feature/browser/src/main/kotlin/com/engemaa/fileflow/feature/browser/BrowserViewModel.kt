@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.engemaa.fileflow.core.archive.ZipArchiveReader
+import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
+import com.engemaa.fileflow.core.archive.SevenZCreator
 import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.bin.BinTrigger
 import com.engemaa.fileflow.core.archive.SevenZExtractor
@@ -87,6 +89,7 @@ class BrowserViewModel(
     private val sevenZReader: SevenZArchiveReader = SevenZArchiveReader(),
     private val sevenZExtractor: SevenZExtractor = SevenZExtractor(),
     private val zipCreator: ZipCreator = ZipCreator(),
+    private val sevenZCreator: SevenZCreator = SevenZCreator(),
     private val zipReader: ZipArchiveReader = ZipArchiveReader(),
 ) : ViewModel() {
 
@@ -621,34 +624,35 @@ class BrowserViewModel(
         _events.tryEmit(BrowserEvent.ShareFiles(uris))
     }
 
-    /** Zips the current selection into the folder being browsed. */
-    fun zipSelection(archiveName: String? = null) {
+    /** Packs the current selection into the folder being browsed, in the type asked for. */
+    fun createArchive(type: ArchiveType, archiveName: String? = null) {
         val selected = _state.value.selectedFiles
         val folderId = _state.value.folderId ?: return
         if (selected.isEmpty()) return
+        val label = "Create " + type.label
         trackedLaunch {
-            runAction("Create ZIP") {
+            runAction(label) {
                 val sources = archiveBridge.sources(selected)
                 val baseName = archiveName?.takeIf { it.isNotBlank() }
                     ?: if (selected.size == 1) selected.first().name else "archive"
                 val taken = provider.namesIn(folderId)
-                val targetName = FileNames.uniqueName(
-                    if (baseName.endsWith(".zip", ignoreCase = true)) baseName else baseName + ".zip",
-                    taken,
-                )
+                val targetName = FileNames.uniqueName(type.fileNameFor(baseName), taken)
                 journaledWork(
-                    operation = "Create ZIP",
+                    operation = label,
                     source = targetName,
                     destination = _state.value.currentName,
                     total = 1,
                 ) {
-                    provider.openWrite(folderId, targetName, "application/zip").use { output ->
-                        zipCreator.create(output, sources)
+                    provider.openWrite(folderId, targetName, type.mimeType).use { output ->
+                        when (type) {
+                            ArchiveType.ZIP -> zipCreator.create(output, sources)
+                            ArchiveType.SEVEN_Z -> sevenZCreator.create(output, sources)
+                        }
                     }
                 }
                 record(
                     LoggedOperationKind.ZIP,
-                    "ZIP " + targetName,
+                    type.label + " " + targetName,
                     provider.list(folderId)
                         .filter { it.name == targetName }
                         .map { LoggedEntry(fileId = it.id, name = it.name) },
