@@ -94,6 +94,9 @@ class BrowserViewModel(
     private val viewModeRepository: ViewModeRepository? = null,
     private val journal: OperationJournal? = null,
     private val indexBridge: IndexBridge? = null,
+    /** The folders the device already has, offered as favourites until he removes one. */
+    private val deviceFolders: List<StorageFile> = emptyList(),
+    private val autoFavourites: AutoFavouriteRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -133,6 +136,11 @@ class BrowserViewModel(
             it.copy(
                 crumbs = listOf(Crumb(rootFolderId, rootFolderName)),
                 favourites = favouritesRepository?.all() ?: emptyList(),
+                autoFavourites = AutoFavourites.visible(
+                    deviceFolders = deviceFolders,
+                    pinned = favouritesRepository?.all() ?: emptyList(),
+                    removed = autoFavourites?.removed() ?: emptySet(),
+                ),
                 iconOverrides = iconRepository?.overrides() ?: IconOverrides(),
                 tags = tagRepository?.assignment() ?: TagAssignment(),
                 collections = collectionRepository?.all() ?: emptyList(),
@@ -1138,6 +1146,26 @@ class BrowserViewModel(
         }
     }
 
+    /**
+     * Removes one of the folders the device already has from the favourites.
+     *
+     * It is remembered, so the row does not come back at the next launch: an
+     * automatic favourite he removed once is a decision, not a default.
+     */
+    fun removeAutoFavourite(file: StorageFile) {
+        autoFavourites?.remove(AutoFavourites.key(file))
+        _state.update {
+            it.copy(
+                autoFavourites = AutoFavourites.visible(
+                    deviceFolders = deviceFolders,
+                    pinned = it.favourites,
+                    removed = autoFavourites?.removed() ?: emptySet(),
+                ),
+                message = file.name + " removed from favourites",
+            )
+        }
+    }
+
     /** Pins or unpins a folder. Only folders are pinned, not files. */
     fun toggleFavourite(file: StorageFile) {
         val repository = favouritesRepository ?: return
@@ -1150,7 +1178,16 @@ class BrowserViewModel(
             repository.add(Favourite(id = file.id, name = file.name, providerId = file.providerId))
             _state.update { it.copy(message = "Added to favourites") }
         }
-        _state.update { it.copy(favourites = repository.all()) }
+        _state.update {
+            it.copy(
+                favourites = repository.all(),
+                autoFavourites = AutoFavourites.visible(
+                    deviceFolders = deviceFolders,
+                    pinned = repository.all(),
+                    removed = autoFavourites?.removed() ?: emptySet(),
+                ),
+            )
+        }
     }
 
     /** Opens the tools sheet: checksums, empty folders, largest files. */

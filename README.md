@@ -113,6 +113,12 @@ everything else is listed as not built yet.
   that waits.
 - Favourites: pin a folder from its menu and it appears in the side sheet, so it
   is one tap away from anywhere. They survive restarts.
+- The folders the device already has are favourites without being asked for:
+  Download, Documents, DCIM, Pictures, Music and Movies, as rows in the same
+  Favourites list, because those are where people actually go. Each has a small
+  cross that removes it, and a removal is remembered, so a folder he took away
+  does not come back at the next launch. A folder he pinned himself is not listed
+  twice: his own favourite wins.
 - Collections: named sets of shortcuts to files from different folders,
   opened from the side sheet. An item's menu has an Add to collection entry, one
   file can sit in several collections, and nothing is copied or moved.
@@ -607,7 +613,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 246 tests today.
+That is 250 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. The index build is the exception: it

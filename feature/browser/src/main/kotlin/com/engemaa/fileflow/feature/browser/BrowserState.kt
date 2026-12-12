@@ -69,6 +69,8 @@ data class BrowserUiState(
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
     val properties: FileProperties? = null,
     val favourites: List<Favourite> = emptyList(),
+    /** The folders the device already has, offered in the same list and removable. */
+    val autoFavourites: List<StorageFile> = emptyList(),
     val searchQuery: String = "",
     val searchOutcome: SearchOutcome? = null,
     val searching: Boolean = false,

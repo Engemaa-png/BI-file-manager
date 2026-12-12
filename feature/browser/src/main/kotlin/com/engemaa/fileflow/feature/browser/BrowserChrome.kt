@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Handyman
@@ -403,13 +404,27 @@ internal fun BrowserSideSheet(
                     actions.openTools()
                 }
 
-                if (state.favourites.isNotEmpty()) {
+                if (state.favourites.isNotEmpty() || state.autoFavourites.isNotEmpty()) {
                     SheetHeading("Favourites")
                     state.favourites.forEach { favourite ->
                         SheetEntry(Icons.Default.Star, favourite.name) {
                             onDismiss()
                             actions.openFolderById(favourite.id, favourite.name)
                         }
+                    }
+                    // The folders the device already has, as rows like his own
+                    // favourites, with one difference: a cross that removes one
+                    // for good, so the list stays his.
+                    state.autoFavourites.forEach { folder ->
+                        SheetEntry(
+                            icon = Icons.Default.Folder,
+                            label = folder.name,
+                            onClick = {
+                                onDismiss()
+                                actions.openFolderById(folder.id, folder.name)
+                            },
+                            onRemove = { actions.removeAutoFavourite(folder) },
+                        )
                     }
                 }
 
@@ -441,28 +456,60 @@ fun SheetHeading(text: String) {
  * name has to be cut.
  */
 @Composable
-fun SheetEntry(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+fun SheetEntry(
+    icon: ImageVector,
+    label: String,
+    onRemove: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val body: @Composable (Modifier) -> Unit = { modifier ->
+        Column(
+            modifier = modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    if (onRemove == null) {
+        body(
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick),
+        )
+        return
+    }
+    // A row he can take away as well as open: the entry itself goes there, and the
+    // small cross is the only part that removes it.
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(22.dp),
+        body(
+            Modifier
+                .weight(1f)
+                .clickable(onClick = onClick),
         )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        IconButton(onClick = onRemove) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Remove " + label + " from favourites",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 

@@ -87,6 +87,9 @@ class BrowserActions(
 
     /** Points "Scan in" at one index. */
     val setSearchGroup: (String) -> Unit,
+
+    /** Removes one of the folders the device already has from the favourites. */
+    val removeAutoFavourite: (StorageFile) -> Unit,
     val openHistory: () -> Unit,
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
@@ -171,6 +174,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         setSearchScope = viewModel::setSearchScope,
         setSearchMode = viewModel::setSearchMode,
         setSearchGroup = viewModel::setSearchGroup,
+        removeAutoFavourite = viewModel::removeAutoFavourite,
         openHistory = viewModel::openHistory,
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,

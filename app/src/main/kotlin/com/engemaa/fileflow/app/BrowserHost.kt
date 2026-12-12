@@ -104,6 +104,9 @@ internal fun BrowserHost(
     val context = LocalContext.current
     val engine = remember(provider) { FileOperationEngine(provider) }
     val bridge = remember(provider) { ProviderArchiveBridge(provider) }
+    // The folders the device already has are offered as favourites until he
+    // removes one, and a removal is remembered.
+    val autoFavourites = remember { AutoFavouriteStore(context) }
     // The bin keeps its index and files for the whole app, so it is handed this
     // browser's provider rather than built for it.
     remember(provider, bin) { bin?.attach(provider) }
@@ -126,6 +129,8 @@ internal fun BrowserHost(
                 archiveBridge = bridge,
                 binBridge = bin,
                 indexBridge = index,
+                deviceFolders = shortcuts,
+                autoFavourites = autoFavourites,
                 shareUriSource = shareSource,
                 favouritesRepository = favourites,
                 manualOrderRepository = manualOrder,
@@ -250,15 +255,8 @@ internal fun BrowserHost(
             )
         },
         sheetExtras = { close ->
-            if (state.crumbs.size == 1 && shortcuts.isNotEmpty()) {
-                SheetHeading("Places")
-                shortcuts.forEach { shortcut ->
-                    SheetEntry(Icons.Default.Folder, shortcut.name) {
-                        close()
-                        viewModel.openFolderById(shortcut.id, shortcut.name)
-                    }
-                }
-            }
+            // The device folders used to have a section of their own here. They are
+            // favourites now, in the Favourites list, where he can also remove one.
             SheetEntry(Icons.Default.Restore, "Bin") {
                 close()
                 viewModel.openBin()
