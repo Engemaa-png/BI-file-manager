@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Arrangement
+import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.SearchKind
@@ -44,16 +45,57 @@ internal fun SearchResults(
     onKindSelected: (SearchKind) -> Unit = {},
     scope: SearchScope = SearchScope.FOLDER,
     onScopeSelected: (SearchScope) -> Unit = {},
-    mode: SearchMode = SearchMode.LIVE,
-    indexAvailable: Boolean = false,
+    mode: SearchMode = SearchMode.SMART,
+    groups: List<IndexGroup> = emptyList(),
+    groupId: String? = null,
     onModeSelected: (SearchMode) -> Unit = {},
+    onGroupSelected: (String) -> Unit = {},
     note: String = "",
 ) {
+    val indexesAvailable = groups.any { it.state.exists }
     Column(modifier = modifier.fillMaxSize()) {
+        // Two ways to ask, side by side under the field. Smart scan is what runs
+        // when nobody touches them.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SearchMode.entries.forEach { option ->
+                FilterChip(
+                    selected = mode == option,
+                    onClick = { onModeSelected(option) },
+                    label = { Text(option.label) },
+                )
+            }
+        }
+        // Which index "Scan in" means. It only appears when there is one to point
+        // at, because a row of nothing is a row that explains nothing.
+        if (mode == SearchMode.IN_GROUP && indexesAvailable) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                groups.filter { it.state.exists }.forEach { group ->
+                    FilterChip(
+                        selected = groupId == group.id,
+                        onClick = { onGroupSelected(group.id) },
+                        label = { Text(group.name) },
+                    )
+                }
+            }
+        }
         // How far the search reaches only means something while it is walking the
         // folders: an index answers for what it was built to cover, and says so
         // in the line below the count.
-        if (mode == SearchMode.LIVE) {
+        if (mode == SearchMode.SMART) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -67,26 +109,6 @@ internal fun SearchResults(
                         selected = scope == option,
                         onClick = { onScopeSelected(option) },
                         label = { Text(option.label()) },
-                    )
-                }
-            }
-        }
-        // The choice between the two ways of answering is only offered once there
-        // is an index to read.
-        if (indexAvailable) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SearchMode.entries.forEach { option ->
-                    FilterChip(
-                        selected = mode == option,
-                        onClick = { onModeSelected(option) },
-                        label = { Text(option.label) },
                     )
                 }
             }
@@ -108,7 +130,7 @@ internal fun SearchResults(
         }
         if (searching) {
             Text(
-                text = if (mode == SearchMode.INDEX) {
+                text = if (mode == SearchMode.IN_GROUP) {
                     "Reading the index"
                 } else {
                     "Scanning this folder and what is inside it"

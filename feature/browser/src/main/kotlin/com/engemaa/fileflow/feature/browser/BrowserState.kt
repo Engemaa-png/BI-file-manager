@@ -2,7 +2,8 @@ package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.model.FileProperties
 import com.engemaa.fileflow.core.operations.SearchHit
-import com.engemaa.fileflow.core.index.IndexState
+import com.engemaa.fileflow.core.index.IndexGroup
+import com.engemaa.fileflow.core.index.IndexSearchRules
 import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.model.Collection
@@ -110,10 +111,16 @@ data class BrowserUiState(
     val searchKind: SearchKind = SearchKind.ALL,
     /** How far the current search reaches. */
     val searchScope: SearchScope = SearchScope.FOLDER,
-    /** Which way the search was answered: a live scan, or the stored index. */
-    val searchMode: SearchMode = SearchMode.LIVE,
-    /** What the stored index knows about itself; an empty state means there is none. */
-    val indexState: IndexState? = null,
+    /** Which way the search was asked: the indexes first, or one named index. */
+    val searchMode: SearchMode = SearchMode.SMART,
+    /** The named indexes, as they were when the screen last read them. */
+    val indexGroups: List<IndexGroup> = emptyList(),
+    /** The index "Scan in" is pointed at, when it is pointed at one. */
+    val searchGroupId: String? = null,
+    /** How many indexes the last search asked. Zero means it never asked any. */
+    val searchGroupsAsked: Int = 0,
+    /** Whether the indexes had nothing and the live scan ran instead. */
+    val searchFellBack: Boolean = false,
     /** The line under the results saying where they came from and how old they are. */
     val searchNote: String = "",
     val diff: DiffState? = null,
@@ -165,8 +172,12 @@ data class BrowserUiState(
     val searchHits: List<SearchHit>
         get() = (searchOutcome?.hits ?: emptyList()).filter { searchKind.matches(it.file) }
 
-    /** Whether there is a stored index to search, which is what offers the choice. */
-    val indexAvailable: Boolean get() = indexState?.exists == true
+    /** Whether any index has been built, which is what "Scan in" needs. */
+    val indexesAvailable: Boolean get() = indexGroups.any { it.state.exists }
+
+    /** The index "Scan in" is pointed at, if it still exists. */
+    val searchGroup: IndexGroup?
+        get() = searchGroupId?.let { id -> indexGroups.firstOrNull { it.id == id } }
 
     /**
      * The count line above the results.
@@ -178,12 +189,15 @@ data class BrowserUiState(
     val searchSummary: String
         get() {
             val outcome = searchOutcome ?: return ""
-            if (searchMode != SearchMode.INDEX) return outcome.summary()
             val count = outcome.hits.size
-            return when (count) {
-                0 -> "No matches in the index"
-                1 -> "1 match in the index"
-                else -> count.toString() + " matches in the index"
+            return when {
+                // A live scan, whether it was asked for or fell back to.
+                searchGroupsAsked == 0 -> outcome.summary()
+                searchMode == SearchMode.SMART ->
+                    IndexSearchRules.acrossGroups(count, searchGroupsAsked)
+
+                else -> searchGroup?.let { group -> IndexSearchRules.inGroup(count, group) }
+                    ?: IndexSearchRules.acrossGroups(count, searchGroupsAsked)
             }
         }
 

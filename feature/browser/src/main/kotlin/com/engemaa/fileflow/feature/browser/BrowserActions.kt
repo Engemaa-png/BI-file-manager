@@ -86,8 +86,11 @@ class BrowserActions(
     val setSearchKind: (SearchKind) -> Unit,
     val setSearchScope: (SearchScope) -> Unit,
 
-    /** Switches the search between the live scan and the stored index. */
+    /** Chooses how a search is answered: the indexes first, or one named index. */
     val setSearchMode: (SearchMode) -> Unit,
+
+    /** Points "Scan in" at one index. */
+    val setSearchGroup: (String) -> Unit,
     val openHistory: () -> Unit,
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
@@ -175,6 +178,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         setSearchKind = viewModel::setSearchKind,
         setSearchScope = viewModel::setSearchScope,
         setSearchMode = viewModel::setSearchMode,
+        setSearchGroup = viewModel::setSearchGroup,
         openHistory = viewModel::openHistory,
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,

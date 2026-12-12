@@ -32,7 +32,10 @@ import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.model.TextDiff
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.FileIconChoice
+import com.engemaa.fileflow.core.index.IndexEntry
+import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.index.IndexQuery
+import com.engemaa.fileflow.core.index.IndexSearchRules
 import com.engemaa.fileflow.core.index.IndexRevalidation
 import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.model.SearchKind
@@ -133,7 +136,7 @@ class BrowserViewModel(
                 history = historyRepository?.all() ?: emptyList(),
                 sort = sortRepository?.sort() ?: SortSpec(),
                 viewMode = viewModeRepository?.viewMode() ?: ViewMode.LIST,
-                indexState = indexBridge?.state(),
+                indexGroups = indexBridge?.groups() ?: emptyList(),
             )
         }
         openLastFolder()
@@ -828,35 +831,156 @@ class BrowserViewModel(
     }
 
     /**
-     * Switches the search between walking the folders now and reading the stored
-     * index.
+     * Chooses how a search is answered: the indexes first, or one named index.
      *
-     * The choice is only offered when an index exists, and this refuses it
-     * anyway rather than pretending: a search that says it read an index that is
-     * not there would be the worst of the two answers.
+     * Neither choice is a promise the app cannot keep: a smart scan falls back to
+     * the live scan when every index comes back empty, and "scan in" refuses
+     * rather than quietly searching somewhere else when no index is pointed at.
      */
     fun setSearchMode(mode: SearchMode) {
         if (_state.value.searchMode == mode) return
-        if (mode == SearchMode.INDEX && indexBridge?.state()?.exists != true) {
-            _state.update { it.copy(message = "No index yet: search scans the folders") }
-            return
-        }
-        _state.update { it.copy(searchMode = mode) }
+        _state.update { it.copy(searchMode = mode, searchGroupId = it.searchGroupId) }
         startSearch(_state.value.searchQuery.trim())
+    }
+
+    /** Points "Scan in" at one index, which is what makes that mode do anything. */
+    fun setSearchGroup(groupId: String) {
+        _state.update { it.copy(searchGroupId = groupId, searchMode = SearchMode.IN_GROUP) }
+        startSearch(_state.value.searchQuery.trim())
+    }
+
+    /** Re-reads the indexes, for a group that was just built or changed. */
+    fun refreshIndexes() {
+        _state.update { it.copy(indexGroups = indexBridge?.groups() ?: emptyList()) }
     }
 
     private fun startSearch(query: String) {
         searchJob?.cancel()
         if (query.isEmpty()) {
-            _state.update { it.copy(searchOutcome = null, searching = false, searchNote = "") }
+            _state.update {
+                it.copy(
+                    searchOutcome = null,
+                    searching = false,
+                    searchNote = "",
+                    searchGroupsAsked = 0,
+                    searchFellBack = false,
+                )
+            }
             return
         }
         val state = _state.value
         val index = indexBridge
-        if (state.searchMode == SearchMode.INDEX && index != null && index.state().exists) {
-            startIndexSearch(query, index)
-            return
+        if (index != null) {
+            val groups = index.groups()
+            val asked = when (state.searchMode) {
+                SearchMode.SMART -> IndexSearchRules.order(groups)
+                SearchMode.IN_GROUP -> listOfNotNull(
+                    groups.firstOrNull { it.id == state.searchGroupId && it.state.exists },
+                )
+            }
+            if (state.searchMode == SearchMode.IN_GROUP && asked.isEmpty()) {
+                _state.update {
+                    it.copy(
+                        indexGroups = groups,
+                        searchOutcome = null,
+                        searching = false,
+                        searchNote = "",
+                        searchGroupsAsked = 0,
+                        message = if (groups.any { group -> group.state.exists }) {
+                            "Choose an index to search in"
+                        } else {
+                            "No index yet: create one in Settings"
+                        },
+                    )
+                }
+                return
+            }
+            if (asked.isNotEmpty()) {
+                startIndexSearch(query, index, asked, state.searchMode)
+                return
+            }
+            // A smart scan with nothing built has nothing to ask: the live scan is
+            // the whole answer, and the count line says so.
         }
+        startLiveSearch(query, fellBack = false)
+    }
+
+    /**
+     * Answers the question from the named indexes.
+     *
+     * A smart scan asks every built index, newest build first, and only when all
+     * of them come back empty does it walk the folders instead. A scan inside one
+     * index asks that one and stops there, because "search in this index" means
+     * exactly that.
+     */
+    private fun startIndexSearch(
+        query: String,
+        index: IndexBridge,
+        asked: List<IndexGroup>,
+        mode: SearchMode,
+    ) {
+        _state.update { it.copy(searching = true, searchNote = "") }
+        searchJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MILLIS)
+            try {
+                // One index covers every place the app can reach, so the rows that
+                // belong to another place are left out: this browser can only open
+                // what its own provider can read.
+                val entries = withContext(Dispatchers.IO) {
+                    val found = LinkedHashMap<String, IndexEntry>()
+                    asked.forEach { group ->
+                        index.search(listOf(group.id), IndexQuery(text = query), INDEX_RESULT_LIMIT)
+                            .filter { it.providerId == provider.providerId }
+                            .forEach { entry ->
+                                found.putIfAbsent(entry.providerId + "|" + entry.fileId, entry)
+                            }
+                    }
+                    found.values.toList()
+                }
+                if (entries.isEmpty() && mode == SearchMode.SMART) {
+                    startLiveSearch(query, fellBack = true)
+                    return@launch
+                }
+                val now = System.currentTimeMillis()
+                val hits = entries.map { it.asSearchHit() }
+                _state.update {
+                    it.copy(
+                        indexGroups = index.groups(),
+                        searchOutcome = SearchOutcome(
+                            query = query,
+                            hits = hits,
+                            scanned = asked.sumOf { group -> group.state.entries },
+                            stoppedEarly = false,
+                        ),
+                        searching = false,
+                        searchGroupsAsked = asked.size,
+                        searchFellBack = false,
+                        searchNote = when (mode) {
+                            SearchMode.SMART -> IndexSearchRules.acrossGroupsNote(asked, now)
+                            SearchMode.IN_GROUP ->
+                                asked.firstOrNull()?.let { group ->
+                                    IndexSearchRules.inGroupNote(group, now)
+                                }.orEmpty()
+                        },
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(
+                        searching = false,
+                        searchNote = "",
+                        message = "Index: " + StorageErrors.messageFor(error),
+                    )
+                }
+            }
+        }
+    }
+
+    /** Walks the folders now, which is what a smart scan falls back to. */
+    private fun startLiveSearch(query: String, fellBack: Boolean) {
+        val state = _state.value
         val folderId = state.folderId ?: return
         // The whole storage means the root the user opened, not the folder they
         // happen to be standing in.
@@ -874,7 +998,13 @@ class BrowserViewModel(
                     it.copy(
                         searchOutcome = outcome,
                         searching = false,
-                        searchNote = "Live scan of the folders as they are now",
+                        searchGroupsAsked = 0,
+                        searchFellBack = fellBack,
+                        searchNote = if (fellBack) {
+                            IndexSearchRules.FELL_BACK
+                        } else {
+                            "Live scan of the folders as they are now"
+                        },
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -890,58 +1020,10 @@ class BrowserViewModel(
         }
     }
 
-    /**
-     * Answers the same question from the stored index.
-     *
-     * Nothing is walked: the table is read on a background thread, and the line
-     * under the results says how many items the index holds and when it was
-     * built, so an old index is visible as an old index instead of passing for
-     * the disk.
-     */
-    private fun startIndexSearch(query: String, index: IndexBridge) {
-        _state.update { it.copy(searching = true, searchNote = "") }
-        searchJob = viewModelScope.launch {
-            delay(SEARCH_DEBOUNCE_MILLIS)
-            try {
-                val indexState = index.state()
-                // One index covers every place the app can reach, so the rows
-                // that belong to another place are left out: this browser can
-                // only open what its own provider can read.
-                val hits = withContext(Dispatchers.IO) {
-                    index.search(IndexQuery(text = query), INDEX_RESULT_LIMIT)
-                }.filter { it.providerId == provider.providerId }
-                    .map { it.asSearchHit() }
-                _state.update {
-                    it.copy(
-                        indexState = indexState,
-                        searchOutcome = SearchOutcome(
-                            query = query,
-                            hits = hits,
-                            scanned = indexState.entries,
-                            stoppedEarly = false,
-                        ),
-                        searching = false,
-                        searchNote = "From the index: " +
-                            indexState.describe(System.currentTimeMillis()),
-                    )
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                _state.update {
-                    it.copy(
-                        searching = false,
-                        searchNote = "",
-                        message = "Index: " + StorageErrors.messageFor(error),
-                    )
-                }
-            }
-        }
-    }
-
     /** Opens a search result: folders are browsed, files are handed to an app. */
     fun openSearchHit(hit: SearchHit) {
-        if (_state.value.searchMode == SearchMode.INDEX) {
+        val state = _state.value
+        if (state.searchGroupsAsked > 0 && !state.searchFellBack) {
             openIndexHit(hit)
             return
         }

@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.index.IndexEntry
+import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.index.IndexState
 import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.model.StorageFile
@@ -34,37 +35,62 @@ class IndexSearchStateTest {
         folderPath = "Docs",
     )
 
+    private fun group(id: String, name: String, builtAt: Long = 1L) =
+        IndexGroup(id = id, name = name, state = IndexState(builtAt = builtAt, entries = 10))
+
     @Test
-    fun noIndexMeansNoChoice() {
-        assertFalse(BrowserUiState().indexAvailable)
-        assertFalse(BrowserUiState(indexState = IndexState()).indexAvailable)
-        assertTrue(BrowserUiState(indexState = IndexState(builtAt = 1L, entries = 3)).indexAvailable)
+    fun theChoiceNeedsAnIndexThatWasBuilt() {
+        assertFalse(BrowserUiState().indexesAvailable)
+        assertFalse(BrowserUiState(indexGroups = listOf(IndexGroup(id = "a", name = "Never"))).indexesAvailable)
+        assertTrue(BrowserUiState(indexGroups = listOf(group("a", "Python"))).indexesAvailable)
     }
 
     @Test
     fun aLiveScanStillCountsWhatItWalked() {
         val state = BrowserUiState(
-            searchMode = SearchMode.LIVE,
+            searchMode = SearchMode.SMART,
             searchOutcome = SearchOutcome("notes", listOf(hit("notes.txt")), 42, false),
         )
         assertEquals("1 match in 42 items", state.searchSummary)
     }
 
     @Test
-    fun anIndexOnlyCountsTheMatches() {
+    fun aSmartScanCountsMatchesAcrossTheIndexes() {
+        val groups = listOf(group("a", "Python"), group("b", "Folders"))
         val state = BrowserUiState(
-            searchMode = SearchMode.INDEX,
+            searchMode = SearchMode.SMART,
+            indexGroups = groups,
+            searchGroupsAsked = 2,
             searchOutcome = SearchOutcome("notes", listOf(hit("notes.txt")), 42_000, false),
         )
-        assertEquals("1 match in the index", state.searchSummary)
+        assertEquals("1 match in the 2 indexes", state.searchSummary)
 
         val none = state.copy(searchOutcome = SearchOutcome("x", emptyList(), 42_000, false))
-        assertEquals("No matches in the index", none.searchSummary)
+        assertEquals("No matches in the 2 indexes", none.searchSummary)
+    }
 
-        val two = state.copy(
+    @Test
+    fun aScanInsideOneIndexNamesIt() {
+        val groups = listOf(group("a", "Python"), group("b", "Folders"))
+        val state = BrowserUiState(
+            searchMode = SearchMode.IN_GROUP,
+            indexGroups = groups,
+            searchGroupId = "b",
+            searchGroupsAsked = 1,
             searchOutcome = SearchOutcome("x", listOf(hit("a"), hit("b")), 42_000, false),
         )
-        assertEquals("2 matches in the index", two.searchSummary)
+        assertEquals("2 matches in Folders", state.searchSummary)
+    }
+
+    @Test
+    fun aSmartScanThatFellBackCountsTheScan() {
+        val state = BrowserUiState(
+            searchMode = SearchMode.SMART,
+            indexGroups = listOf(group("a", "Python")),
+            searchFellBack = true,
+            searchOutcome = SearchOutcome("x", listOf(hit("a")), 42, false),
+        )
+        assertEquals("1 match in 42 items", state.searchSummary)
     }
 
     @Test

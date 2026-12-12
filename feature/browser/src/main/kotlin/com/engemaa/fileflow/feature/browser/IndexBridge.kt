@@ -1,33 +1,31 @@
 package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.index.IndexEntry
+import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.index.IndexQuery
-import com.engemaa.fileflow.core.index.IndexState
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.operations.SearchHit
 
 /**
- * The browser can search a stored index but does not own it: the app keeps the
- * table and the build, and hands them over through this.
+ * The browser can search stored indexes but does not own them: the app keeps the
+ * groups, their entries and their builds, and hands them over through this.
  *
- * Both calls are read-only, so searching can never change what the index holds.
- * [state] says whether there is an index at all and how old it is, which is what
- * the results need in order to say where they came from.
+ * Searching is read-only, so a search can never change what a group holds. The
+ * one write is [forget], for a result that turned out to be gone.
  */
 interface IndexBridge {
 
-    /** What the stored index knows about itself; an empty state means there is none. */
-    fun state(): IndexState
+    /** The named indexes, in the order they were made. */
+    fun groups(): List<IndexGroup>
 
-    /** The entries a query matches, capped at [limit]. */
-    fun search(query: IndexQuery, limit: Int = 400): List<IndexEntry>
+    /** The entries those groups hold that match [query], capped at [limit]. */
+    fun search(groupIds: List<String>, query: IndexQuery, limit: Int = 400): List<IndexEntry>
 
     /**
-     * Drops one entry, for a result that turned out to be gone.
+     * Drops one file everywhere, for a result that turned out to be gone.
      *
-     * This is the only write the browser makes to the index, and it only ever
-     * removes: an index that keeps pointing at a file that has gone would offer
-     * the same dead result every time.
+     * A group that keeps pointing at a file that has gone would offer the same
+     * dead result every time.
      */
     fun forget(providerId: String, fileId: String)
 }
@@ -36,7 +34,7 @@ interface IndexBridge {
  * An index row as a search result.
  *
  * The folder line is the row's own path with its name taken off, so a result from
- * the index reads the same way a live scan's result does.
+ * a group reads the same way a live scan's result does.
  */
 internal fun IndexEntry.asSearchHit(): SearchHit = SearchHit(
     file = StorageFile(

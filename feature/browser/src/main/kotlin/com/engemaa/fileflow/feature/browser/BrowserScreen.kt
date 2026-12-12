@@ -311,8 +311,10 @@ fun BrowserScreen(
                             scope = state.searchScope,
                             onScopeSelected = actions.setSearchScope,
                             mode = state.searchMode,
-                            indexAvailable = state.indexAvailable,
+                            groups = state.indexGroups,
+                            groupId = state.searchGroupId,
                             onModeSelected = actions.setSearchMode,
+                            onGroupSelected = actions.setSearchGroup,
                             note = state.searchNote,
                         )
 

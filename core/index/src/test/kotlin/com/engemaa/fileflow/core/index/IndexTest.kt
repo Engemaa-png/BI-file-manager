@@ -93,9 +93,14 @@ class IndexTest {
     }
 
     @Test
-    fun `an index with a clock frequency is due when its period has passed`() {
-        val daily = IndexState(builtAt = 0L, entries = 10, frequency = IndexFrequency.DAILY)
-        val built = daily.copy(builtAt = 1_000_000L)
+    fun `an automatic group is due when its period has passed`() {
+        val daily = IndexGroup(
+            id = "g1",
+            name = "Everything",
+            updateMode = IndexUpdateMode.AUTOMATIC,
+            frequency = IndexFrequency.DAILY,
+        )
+        val built = daily.copy(state = IndexState(builtAt = 1_000_000L, entries = 10))
 
         assertTrue("nothing built yet is always due", daily.due(1_000_000L))
         assertFalse(built.due(1_000_000L + 60_000L))
@@ -103,9 +108,15 @@ class IndexTest {
     }
 
     @Test
-    fun `an index that only runs when asked or on opening is never due by the clock`() {
-        val manual = IndexState(builtAt = 1L, frequency = IndexFrequency.MANUAL)
-        val onOpen = IndexState(builtAt = 1L, frequency = IndexFrequency.ON_OPEN)
+    fun `a manual group and one that rebuilds on opening are never due by the clock`() {
+        val manual = IndexGroup(id = "g1", name = "Manual", state = IndexState(builtAt = 1L))
+        val onOpen = IndexGroup(
+            id = "g2",
+            name = "On open",
+            updateMode = IndexUpdateMode.AUTOMATIC,
+            frequency = IndexFrequency.ON_OPEN,
+            state = IndexState(builtAt = 1L),
+        )
 
         assertFalse(manual.due(Long.MAX_VALUE / 2))
         assertFalse(onOpen.due(Long.MAX_VALUE / 2))
@@ -130,7 +141,94 @@ class IndexTest {
 
     @Test
     fun `each search mode names itself, because the results have to say which ran`() {
-        assertEquals("Live scan", SearchMode.LIVE.label)
-        assertEquals("Index", SearchMode.INDEX.label)
+        assertEquals("Smart scan", SearchMode.SMART.label)
+        assertEquals("Scan in", SearchMode.IN_GROUP.label)
+    }
+
+    @Test
+    fun `a smart scan asks the newest build first and skips groups never built`() {
+        val old = IndexGroup(id = "a", name = "Old", state = IndexState(builtAt = 100L, entries = 1))
+        val fresh = IndexGroup(id = "b", name = "Fresh", state = IndexState(builtAt = 900L, entries = 1))
+        val never = IndexGroup(id = "c", name = "Never")
+
+        assertEquals(listOf("b", "a"), IndexSearchRules.order(listOf(old, fresh, never)).map { it.id })
+    }
+
+    @Test
+    fun `a smart scan counts matches across the indexes`() {
+        assertEquals("1 match in the index", IndexSearchRules.acrossGroups(1, 1))
+        assertEquals("7 matches in the 2 indexes", IndexSearchRules.acrossGroups(7, 2))
+        assertEquals("No matches in the 2 indexes", IndexSearchRules.acrossGroups(0, 2))
+    }
+
+    @Test
+    fun `a search inside one group counts matches in that group by name`() {
+        val python = IndexGroup(id = "p", name = "Python files")
+
+        assertEquals("3 matches in Python files", IndexSearchRules.inGroup(3, python))
+        assertEquals("No matches in Python files", IndexSearchRules.inGroup(0, python))
+    }
+
+    @Test
+    fun `the note says which indexes answered and how old the newest is`() {
+        val now = 10L * 24L * 60L * 60L * 1000L
+        val hour = 60L * 60L * 1000L
+        val one = IndexGroup(
+            id = "a",
+            name = "Python files",
+            state = IndexState(builtAt = now - 2 * hour, entries = 120),
+        )
+        val two = one.copy(id = "b", name = "Folders", state = IndexState(builtAt = now - hour, entries = 9))
+
+        assertEquals("From Python files: 120 items, built 2 hours ago", IndexSearchRules.acrossGroupsNote(listOf(one), now))
+        assertEquals(
+            "From 2 indexes, the newest 9 items, built 1 hour ago",
+            IndexSearchRules.acrossGroupsNote(listOf(one, two), now),
+        )
+        assertEquals(
+            "From Python files: 120 items, built 2 hours ago",
+            IndexSearchRules.inGroupNote(one, now),
+        )
+        assertTrue(IndexSearchRules.FELL_BACK.contains("live scan"))
+    }
+
+    @Test
+    fun `a group needs a name that is not blank and not taken`() {
+        val existing = listOf(IndexGroup(id = "a", name = "Python files"))
+
+        assertEquals("Give the index a name", IndexGroupRules.nameProblem("   ", existing))
+        assertEquals(
+            "There is already an index called python files",
+            IndexGroupRules.nameProblem("python files", existing),
+        )
+        assertEquals(null, IndexGroupRules.nameProblem("python files", existing, ignoreId = "a"))
+        assertEquals(null, IndexGroupRules.nameProblem("Photos", existing))
+    }
+
+    @Test
+    fun `a new group gets the first free number`() {
+        assertEquals("Index 1", IndexGroupRules.nextName(emptyList()))
+        assertEquals(
+            "Index 3",
+            IndexGroupRules.nextName(
+                listOf(IndexGroup(id = "a", name = "Index 1"), IndexGroup(id = "b", name = "Index 2")),
+            ),
+        )
+    }
+
+    @Test
+    fun `a group says what it covers and when it rebuilds`() {
+        val manual = IndexGroup(
+            id = "a",
+            name = "Python files",
+            scope = IndexScope(kind = IndexScopeKind.EXTENSIONS, extensions = setOf("py")),
+        )
+        val automatic = manual.copy(
+            updateMode = IndexUpdateMode.AUTOMATIC,
+            frequency = IndexFrequency.WEEKLY,
+        )
+
+        assertEquals("Only .py, rebuilt only when I ask", manual.describe())
+        assertEquals("Only .py, rebuilt every week", automatic.describe())
     }
 }

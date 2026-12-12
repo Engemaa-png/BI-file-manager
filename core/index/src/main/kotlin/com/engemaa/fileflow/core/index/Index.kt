@@ -3,15 +3,19 @@ package com.engemaa.fileflow.core.index
 /**
  * The search index: what it holds, what it covers, and how a search asks it.
  *
- * The live scan stays exactly as it is. The index is the other way to search, for
- * when walking the storage again is the wrong answer: it is built once, kept on
- * the device, and queried. He was explicit about the honesty it needs, and it
- * shows up here in three places: an index records when it was built, it says what
- * it covers, and a result from it is checked again before it is opened, because a
- * file can move or go after the index was written.
+ * An index is not one thing but a list of named groups. He asked for that shape
+ * himself: one group for his .py files, rebuilt only when he says so, another for
+ * two folders, and each group with its own idea of when it rebuilds. So a group
+ * owns its scope, its update mode and its last build, and a search asks the
+ * groups rather than "the index".
+ *
+ * The live scan stays exactly as it is. Three things keep it honest: a build
+ * records when it happened, a group says what it covers, and a result from a
+ * group is checked again before it is opened, because a file can move or go after
+ * the group was built.
  */
 
-/** One file or folder as the index remembers it. */
+/** One file or folder as a group remembers it. */
 data class IndexEntry(
     val fileId: String,
     val providerId: String,
@@ -26,7 +30,7 @@ data class IndexEntry(
         get() = if (isDirectory) "" else name.substringAfterLast('.', "").lowercase()
 }
 
-/** What an index covers, which is what he chooses in Settings. */
+/** What a group covers, which is what he picks when he creates it. */
 enum class IndexScopeKind {
     /** Everything the app can reach. */
     EVERYTHING,
@@ -68,34 +72,35 @@ data class IndexScope(
     }
 }
 
-/** How often an automatic reindex should happen. */
+/** Whether a group waits to be told, or keeps itself up to date. */
+enum class IndexUpdateMode(val label: String) {
+    MANUAL("Only when I rebuild it"),
+    AUTOMATIC("Rebuild it for me"),
+}
+
+/**
+ * How often an automatic group rebuilds.
+ *
+ * There is no "never" here: that is [IndexUpdateMode.MANUAL], which is a
+ * different question from how often, and mixing the two made the setting read as
+ * one list where one entry was not a frequency at all.
+ */
 enum class IndexFrequency(val label: String, val millis: Long) {
-    /** Only when he presses Reindex. */
-    MANUAL("Only when I ask", 0L),
+    /** Rebuilt the next time the app opens, however long that takes. */
     ON_OPEN("Every time the app opens", 0L),
     HOURLY("Every hour", 60L * 60L * 1000L),
     DAILY("Every day", 24L * 60L * 60L * 1000L),
     WEEKLY("Every week", 7L * 24L * 60L * 60L * 1000L),
 }
 
-/** What a stored index knows about itself. */
+/** What a group knows about its last build. */
 data class IndexState(
     val builtAt: Long = 0L,
     val entries: Int = 0,
-    val scope: IndexScope = IndexScope(),
-    val frequency: IndexFrequency = IndexFrequency.MANUAL,
 ) {
     val exists: Boolean get() = builtAt > 0L
 
-    /** Whether it is time to build it again. */
-    fun due(now: Long): Boolean = when (frequency) {
-        IndexFrequency.MANUAL -> false
-        // "Every time the app opens" is decided by the app opening, not by a clock.
-        IndexFrequency.ON_OPEN -> false
-        else -> !exists || now - builtAt >= frequency.millis
-    }
-
-    /** The line under the search results, saying where they came from. */
+    /** The line saying how old this group's build is. */
     fun describe(now: Long): String {
         if (!exists) return "No index yet"
         val age = now - builtAt
@@ -115,13 +120,77 @@ data class IndexState(
     }
 }
 
-/** Which way a search was answered, which the results say out loud. */
-enum class SearchMode(val label: String) {
-    LIVE("Live scan"),
-    INDEX("Index"),
+/**
+ * One named index the user created.
+ *
+ * The name is his, so the app never invents a meaning for it: a group called
+ * "Python" is whatever he pointed at. Everything else is what a build needs.
+ */
+data class IndexGroup(
+    val id: String,
+    val name: String,
+    val scope: IndexScope = IndexScope(),
+    val updateMode: IndexUpdateMode = IndexUpdateMode.MANUAL,
+    val frequency: IndexFrequency = IndexFrequency.DAILY,
+    val state: IndexState = IndexState(),
+) {
+    /** Whether it is time to build this group again. */
+    fun due(now: Long): Boolean = when (updateMode) {
+        IndexUpdateMode.MANUAL -> false
+        // "Every time the app opens" is decided by the app opening, not a clock.
+        IndexUpdateMode.AUTOMATIC -> when (frequency) {
+            IndexFrequency.ON_OPEN -> false
+            else -> !state.exists || now - state.builtAt >= frequency.millis
+        }
+    }
+
+    /** One line for the row in the side sheet and in Settings. */
+    fun describe(): String {
+        val update = when (updateMode) {
+            IndexUpdateMode.MANUAL -> "rebuilt only when I ask"
+            IndexUpdateMode.AUTOMATIC -> "rebuilt " + frequency.label.lowercase()
+        }
+        return scope.describe() + ", " + update
+    }
 }
 
-/** What the index is asked for. */
+/** Rules for the list of groups itself, kept here so every screen agrees. */
+object IndexGroupRules {
+
+    /** The name a new group gets, counting up until it is not taken. */
+    fun nextName(existing: List<IndexGroup>): String {
+        val taken = existing.map { it.name.lowercase() }.toSet()
+        var number = 1
+        while (("index " + number) in taken) number++
+        return "Index " + number
+    }
+
+    /**
+     * Whether a name can be used, and why not when it cannot.
+     *
+     * Null means yes. A blank name leaves a row nobody can recognise, and a
+     * duplicate makes two groups look like one.
+     */
+    fun nameProblem(name: String, existing: List<IndexGroup>, ignoreId: String? = null): String? {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return "Give the index a name"
+        if (trimmed.length > 40) return "That name is too long"
+        val clash = existing.any { it.id != ignoreId && it.name.equals(trimmed, ignoreCase = true) }
+        if (clash) return "There is already an index called " + trimmed
+        return null
+    }
+}
+
+/** Which way a search was answered, which the results say out loud. */
+enum class SearchMode(val label: String) {
+    /** The indexes first, and the live scan only when they have nothing. */
+    SMART("Smart scan"),
+
+    /** One named group, and nothing else. */
+    IN_GROUP("Scan in"),
+}
+
+/** What a group is asked for. */
 data class IndexQuery(
     val text: String,
     val extensions: Set<String> = emptySet(),
@@ -139,7 +208,53 @@ data class IndexQuery(
 }
 
 /**
- * Revalidation: a result from an index is only a claim until the device agrees.
+ * What a search across groups does, and how it says so.
+ *
+ * The default is a smart scan: the groups are asked first, newest build first
+ * because it is the least stale, and the live scan runs only when every group
+ * comes back empty. A search inside one group is the other choice, and it never
+ * falls back, because "search in this index" means exactly that.
+ */
+object IndexSearchRules {
+
+    /** The groups a smart scan can ask at all, newest build first. */
+    fun order(groups: List<IndexGroup>): List<IndexGroup> =
+        groups.filter { it.state.exists }.sortedByDescending { it.state.builtAt }
+
+    /** "1 match" or "7 matches", so the count never reads like a machine wrote it. */
+    fun matches(count: Int): String = if (count == 1) "1 match" else count.toString() + " matches"
+
+    /** The count line for a smart scan that found [hits] across [asked] groups. */
+    fun acrossGroups(hits: Int, asked: Int): String = when {
+        hits == 0 -> "No matches in the " + (if (asked == 1) "index" else asked.toString() + " indexes")
+        else -> matches(hits) + " in the " + (if (asked == 1) "index" else asked.toString() + " indexes")
+    }
+
+    /** The count line for a search inside one group. */
+    fun inGroup(hits: Int, group: IndexGroup): String = when (hits) {
+        0 -> "No matches in " + group.name
+        else -> matches(hits) + " in " + group.name
+    }
+
+    /** The line saying which groups answered, and how old the newest of them is. */
+    fun acrossGroupsNote(asked: List<IndexGroup>, now: Long): String = when (asked.size) {
+        0 -> ""
+        1 -> "From " + asked[0].name + ": " + asked[0].state.describe(now)
+        else -> "From " + asked.size.toString() + " indexes, the newest " +
+            asked.maxByOrNull { it.state.builtAt }!!.state.describe(now)
+    }
+
+    /** The line saying which group answered. */
+    fun inGroupNote(group: IndexGroup, now: Long): String =
+        "From " + group.name + ": " + group.state.describe(now)
+
+    /** What a smart scan says when the indexes had nothing and the scan ran instead. */
+    const val FELL_BACK: String =
+        "Nothing in the indexes, so this is a live scan of the folders"
+}
+
+/**
+ * Revalidation: a result from a group is only a claim until the device agrees.
  *
  * Every hit is checked before it is opened, and one that is gone is reported as
  * gone rather than opened into an error.

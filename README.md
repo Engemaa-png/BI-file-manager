@@ -169,41 +169,59 @@ everything else is listed as not built yet.
   deleted since the index was built", leaves the list, and is dropped from the
   index so the same dead row cannot come back. That is the only change the
   browser ever makes to the index, and it only ever removes.
-- Once there is an index, a row of chips appears above the results to switch
-  between "Live scan" and "Index", and the same search is answered either way
-  without retyping it. An index search says which promise it is keeping: "From
-  the index: 12,345 items, built 2 hours ago". The choice is not offered at all
-  when there is no index, and asking for it anyway is refused with a sentence
-  rather than quietly answered by a scan that claims to be an index. How far the
-  search reaches is only offered for a live scan, because an index answers for
-  what it was built to cover.
+- Two small buttons under the search field choose how the question is answered:
+  "Smart scan" and "Scan in". Smart scan is what runs when nobody touches them.
+  Smart scan asks the indexes first, newest build first, and only when every one
+  of them comes back empty does it walk the folders, saying so: "Nothing in the
+  indexes, so this is a live scan of the folders". "Scan in" points at one named
+  index, shows its name as a chip, and answers from that index alone with no
+  falling back, because that is what it says. Pointing "Scan in" at nothing says
+  "Choose an index to search in" instead of searching somewhere else.
+- The count line says which promise it is keeping, in three cases: a live scan
+  ("7 matches in 412 items"), a smart scan across the indexes ("3 matches in the
+  2 indexes"), and a scan inside one ("2 matches in Python files"). The line
+  under it says which indexes answered and how old the newest is: "From 2
+  indexes, the newest 120 items, built 2 hours ago".
+- How far a search reaches is only offered for a smart scan, because an index
+  answers for what it was built to cover.
 
 
 **The search index**
 
-- The index is a table of what the storage holds, kept on the device, so a search
-  can answer without walking the folders again. Each row is one file or folder
-  with its name, its place, its parent, its size and when it changed.
-- A build replaces the whole table in one transaction. An index half written
-  would answer with half a device, so either the new build lands or the old one
-  stays.
+- Indexes are named groups, because one index of everything was the wrong shape.
+  A group has a name he gives it, a scope, its own update mode and its own last
+  build. One group can be his .py files rebuilt only when he asks; another can be
+  two folders rebuilding every week.
+- A group's scope is what he picks: everything the app can reach, one folder and
+  everything inside it, or files of chosen extensions.
+- A group's update mode is manual, where he rebuilds it himself, or automatic,
+  where he picks how often: every time the app opens, every hour, every day or
+  every week. "Never" is not a frequency; it is the manual mode, which is a
+  different question, and keeping them apart stops the setting reading as one
+  list where one entry is not a frequency at all.
+- A build replaces that group's rows in one transaction, and records when it ran
+  and how many items it holds. A group half written would answer with half a
+  device, so either the new build lands or the old one stays.
 - A build is a bounded walk, for the same reason the live scan is: 32 levels deep
   and fifty thousand items. When it stops at either limit it says it stopped
-  early instead of presenting a partial index as the whole storage.
+  early instead of presenting a partial group as a whole one.
 - A folder it cannot read is counted and skipped, and the walk carries on. One
-  refused folder does not cost the rest of the index.
-- What a build covers is the scope it is given: everything the app can reach, one
-  folder and everything inside it, or only files of chosen extensions. The walk
-  still visits every folder even when the scope is narrow, because a folder that
-  is not written down can hold one that is.
-- The stored index keeps its own record of when it was built, how many items it
-  holds, what it covered and how often it should be rebuilt, so a screen can say
-  where a result came from and how old it is.
-- A build can drop one entry, for a result that turned out to be gone.
-- The search screen reads it: the results can be answered from the index and say
-  how many items it holds and when it was built. Nothing builds one yet, because
-  the Settings section that chooses what it covers and when it is rebuilt is not
-  there, so the choice does not appear until it is.
+  refused folder does not cost the rest of the group.
+- The walk visits every folder even when the scope is narrow, because a folder
+  that is not written down can hold one that is.
+- One file can sit in several groups and is only ever offered once in the
+  results: two rows for one file would look like two files.
+- A result that came from a group is checked against the device before it is
+  opened, because a file can move or go after the group was built. A file that is
+  still there opens as usual; one that is not says "Gone: it has moved or been
+  deleted since the index was built", leaves the list, and is dropped from every
+  group that held it, so the same dead row cannot come back. That is the only
+  change the browser ever makes to an index, and it only ever removes.
+- The groups themselves are stored in a SQLite table beside their entries, so a
+  build, a rename of a group and a deletion are each one transaction.
+- Not built yet: the page that creates and changes groups, and the Settings
+  section that reaches it. Until those exist there are no groups to search, so
+  every search is a live scan.
 
 **Operations that do not finish**
 
@@ -514,7 +532,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP and 7z reading and extraction, ZIP creation, with path and size safety limits. |
 | `core:bin` | The recycle bin's rules and the keeper that writes an item in, gives it back and sweeps out what is past its period. |
-| `core:index` | The search index: what an entry is, what a build covers, how a query matches, when a rebuild is due, and the rule that a hit is checked again before it is opened. |
+| `core:index` | The search indexes: what an entry is, what a group covers, how a query matches, when a group is due to rebuild, the rules for naming a group, how a smart scan orders the groups and counts what it found, and the rule that a hit is checked again before it is opened. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
 | `feature:browser` | The Compose browser screen, its view model and its dialogs. |
@@ -556,7 +574,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 232 tests today.
+That is 241 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. The index build is the exception: it
@@ -572,9 +590,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
-- A way to build the index. The search can read one and says how old it is, but
-  nothing builds it yet: Settings cannot set what it covers, how often it is
-  rebuilt, or ask for a rebuild.
+- A way to create, change and rebuild an index group. The model, the store, the
+  build and the search are all there; the page that does it is not, so no group
+  can be made yet and every search is a live scan.
 - A dry run that shows what an operation would do before it runs. Comparison of
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.
