@@ -96,7 +96,10 @@ internal fun FileList(
                 onOpen = onOpen,
                 onMore = onMore,
                 manualMode = manualMode,
-                dragHandleModifier = Modifier.pointerInput(file.id) {
+                // Keyed on the position as well as the item: after a reorder the
+                // row sits somewhere else, and a drag must start from where it
+                // is now, not from where it was when the handler was built.
+                dragHandleModifier = Modifier.pointerInput(file.id, index) {
                     // The handle is a dedicated grab area, so the drag starts on
                     // touch instead of after a hold: the row follows the finger
                     // from the first movement.
@@ -110,12 +113,18 @@ internal fun FileList(
                             dragOffset += amount.y
                         },
                         onDragEnd = {
+                            // Read the drop position here rather than from the
+                            // value computed for drawing: this handler is built
+                            // once, when nothing is being dragged, so anything
+                            // derived at build time would still say "no drag".
                             val from = draggingIndex
-                            val to = targetIndex
+                            val offset = dragOffset
                             draggingIndex = null
                             dragOffset = 0f
-                            if (from != null && to != null && from != to) {
-                                onMove(from, to)
+                            if (from != null && items.isNotEmpty()) {
+                                val to = (from + (offset / rowHeightPx).roundToInt())
+                                    .coerceIn(0, items.lastIndex)
+                                if (to != from) onMove(from, to)
                             }
                         },
                         onDragCancel = {
