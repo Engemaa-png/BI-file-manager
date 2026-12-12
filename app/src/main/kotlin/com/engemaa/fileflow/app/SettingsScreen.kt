@@ -12,6 +12,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -267,13 +269,20 @@ private fun IconsSection(
 }
 
 /** Mode, colours, letters, the surface behind the list, the picture, transparency. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ThemeSection(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
 ) {
     Text(text = "Mode", style = MaterialTheme.typography.titleSmall)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Wraps rather than overflowing: three chips fit a phone at the normal text
+    // size, and at a large one the last of them, System, was pushed off the right
+    // edge where it could not be chosen.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         ThemeMode.entries.forEach { mode ->
             FilterChip(
                 selected = theme.mode == mode,

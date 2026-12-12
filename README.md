@@ -287,7 +287,8 @@ everything else is listed as not built yet.
   one long page of controls: File icons, Themes, and The file menu. Each line
   opens the section it names, and back goes up one level, so a setting is two
   taps away and the screen never has to be read from top to bottom to find it.
-- Themes holds the mode (follow the device, light or dark), the accent colour
+- Themes holds the mode (follow the device, light or dark; the three choices wrap
+  onto a second line rather than losing one off the edge at a large text size), the accent colour
   (six presets or your own from red, green and blue sliders, each slider sized to
   the row so its top end is not past the edge of the screen), the text colour, the
   letters, the surface behind the list, the background picture and the
