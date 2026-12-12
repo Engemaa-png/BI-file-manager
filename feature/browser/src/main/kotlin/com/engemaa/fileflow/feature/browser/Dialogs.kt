@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CollectionsBookmark
@@ -29,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +53,30 @@ import kotlinx.coroutines.launch
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
 
+/**
+ * The body of a dialog, kept inside the dialog whatever it holds.
+ *
+ * Material's dialog body does not scroll, and it cannot grow past the window: a
+ * body taller than the space left under the title runs off the bottom edge with
+ * nothing to scroll and no way to reach the rest. Every body that can grow goes
+ * through here, so a long path or a long explanation costs a scroll instead of
+ * hiding the last line and the buttons under the edge.
+ */
+@Composable
+fun DialogBody(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(max = 420.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        content = content,
+    )
+}
+
 /** Asks for a name, and says up front when the name cannot be used. */
 @Composable
 internal fun NameDialog(
@@ -67,7 +93,7 @@ internal fun NameDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DialogBody {
                 OutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
@@ -125,10 +151,12 @@ internal fun DeleteDialog(
         onDismissRequest = onDismiss,
         title = { Text("Delete " + subject + "?") },
         text = {
-            Text(
-                "This deletes them from the device straight away. Files deleted " +
-                    "from a folder the app manages cannot be recovered from inside Catfe.",
-            )
+            DialogBody {
+                Text(
+                    "This deletes them from the device straight away. Files deleted " +
+                        "from a folder the app manages cannot be recovered from inside Catfe.",
+                )
+            }
         },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text("Delete") }

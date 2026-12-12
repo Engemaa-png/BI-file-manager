@@ -23,7 +23,7 @@ internal fun PropertiesDialog(
         onDismissRequest = onDismiss,
         title = { Text(properties.name) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DialogBody {
                 PropertyRow("Type", properties.kind)
                 PropertyRow("Size", properties.sizeLabel)
                 properties.contentsLabel?.let { PropertyRow("Holds", it) }

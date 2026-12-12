@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.engemaa.fileflow.feature.browser.DialogBody
 import com.engemaa.fileflow.core.model.RecoveryChoice
 import com.engemaa.fileflow.core.model.RecoveryNotice
 
@@ -25,10 +26,12 @@ internal fun RecoveryDialog(
         onDismissRequest = { onChoice(RecoveryChoice.DISMISS) },
         title = { Text(notice.title) },
         text = {
-            Text(
-                text = notice.detail,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            DialogBody {
+                Text(
+                    text = notice.detail,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         },
         confirmButton = {
             val keep = notice.choices.contains(RecoveryChoice.KEEP_PARTIAL)

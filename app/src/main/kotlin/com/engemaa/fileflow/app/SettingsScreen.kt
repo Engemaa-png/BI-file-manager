@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.feature.browser.DialogBody
 import com.engemaa.fileflow.core.model.AppTypeface
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
@@ -162,11 +163,7 @@ internal fun SettingsScreen(
             onDismissRequest = { editingExtension = null },
             title = { Text(extensionLabel(extension)) },
             text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp),
-                ) {
+                DialogBody {
                     IconChoicePicker(
                         selected = overrides.byExtension[extension],
                         onPick = { choice ->

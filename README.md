@@ -211,7 +211,10 @@ everything else is listed as not built yet.
 - A details sheet for any item: type, size, modified date, location, MIME
   type, and whether it can be written to. For a folder it also says what the
   folder holds: how many files and folders inside it and how much they weigh,
-  counted by a bounded walk that says "at least" when it stopped early.
+  counted by a bounded walk that says "at least" when it stopped early. The body
+  of a dialog scrolls once it is taller than the room under its title, so a long
+  path or a long explanation costs a scroll instead of pushing the last line and
+  the buttons past the bottom edge.
 - Files stream in 64 KB chunks, so a large file is never loaded into memory
   and the interface stays responsive.
 - A running copy, move, ZIP or delete shows a percentage when the total size
