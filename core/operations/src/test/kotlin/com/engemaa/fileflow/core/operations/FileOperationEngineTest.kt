@@ -160,6 +160,42 @@ class FileOperationEngineTest {
     }
 
     @Test
+    fun `createFile makes an empty file with the name it was given`() = runTest {
+        val created = engine.createFile(root, "notes.txt")
+
+        assertEquals("notes.txt", created.name)
+        assertFalse(created.isDirectory)
+        assertEquals("", provider.contentOf(created.id))
+        assertEquals(listOf("notes.txt"), provider.childNames(root))
+    }
+
+    @Test
+    fun `createFile asks for the type that matches the extension`() = runTest {
+        engine.createFile(root, "notes.txt")
+        assertEquals("text/plain", provider.lastWriteMimeType)
+
+        engine.createFile(root, "data.json")
+        assertEquals("application/json", provider.lastWriteMimeType)
+    }
+
+    @Test
+    fun `createFile rejects a name with a separator`() {
+        val error = assertThrows(StorageException::class.java) {
+            runBlocking { engine.createFile(root, "a/b.txt") }
+        }
+        assertEquals(StorageErrorKind.INVALID_NAME, error.kind)
+    }
+
+    @Test
+    fun `createFile rejects a name that is taken`() {
+        provider.addFile(root, "notes.txt", "hello")
+        val error = assertThrows(StorageException::class.java) {
+            runBlocking { engine.createFile(root, "Notes.txt") }
+        }
+        assertEquals(StorageErrorKind.NAME_CONFLICT, error.kind)
+    }
+
+    @Test
     fun `rename rejects a name that is taken`() {
         provider.addFile(root, "a.txt", "a")
         val target = provider.addFile(root, "b.txt", "b")

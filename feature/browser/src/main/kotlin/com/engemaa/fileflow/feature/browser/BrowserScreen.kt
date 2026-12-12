@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.feature.browser
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.ContentPaste
@@ -22,18 +22,19 @@ import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -41,7 +42,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +59,8 @@ import com.engemaa.fileflow.core.model.StorageFile
 private sealed interface BrowserDialog {
     data object NewFolder : BrowserDialog
 
+    data object NewFile : BrowserDialog
+
     data class Rename(val file: StorageFile) : BrowserDialog
 
     data class ConfirmDelete(val files: List<StorageFile>) : BrowserDialog
@@ -75,12 +77,21 @@ fun BrowserScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf<BrowserDialog?>(null) }
     var actionsFor by remember { mutableStateOf<StorageFile?>(null) }
+    var barExpanded by remember { mutableStateOf(false) }
+    var createMenuOpen by remember { mutableStateOf(false) }
 
-    BackHandler(enabled = state.selectionMode || state.crumbs.size > 1) {
-        if (state.selectionMode) {
-            actions.clearSelection()
-        } else {
-            actions.navigateUp()
+    BackHandler(
+        enabled = state.selectionMode || state.searchQuery.isNotEmpty() || state.crumbs.size > 1,
+    ) {
+        when {
+            state.selectionMode -> actions.clearSelection()
+            // Back ends a search before it leaves the folder.
+            state.searchQuery.isNotEmpty() -> {
+                barExpanded = false
+                actions.closeSearch()
+            }
+
+            else -> actions.navigateUp()
         }
     }
 
@@ -154,11 +165,40 @@ fun BrowserScreen(
         },
         floatingActionButton = {
             if (!state.selectionMode && state.capabilities.canCreateDirectory) {
-                ExtendedFloatingActionButton(
-                    onClick = { dialog = BrowserDialog.NewFolder },
-                    icon = { Icon(Icons.Default.CreateNewFolder, contentDescription = null) },
-                    text = { Text("New folder") },
-                )
+                Box {
+                    ExtendedFloatingActionButton(
+                        onClick = { createMenuOpen = true },
+                        icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                        text = { Text("New") },
+                    )
+                    DropdownMenu(
+                        expanded = createMenuOpen,
+                        onDismissRequest = { createMenuOpen = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("New folder") },
+                            leadingIcon = {
+                                Icon(Icons.Default.CreateNewFolder, contentDescription = null)
+                            },
+                            onClick = {
+                                createMenuOpen = false
+                                dialog = BrowserDialog.NewFolder
+                            },
+                        )
+                        if (state.capabilities.canWrite) {
+                            DropdownMenuItem(
+                                text = { Text("New file") },
+                                leadingIcon = {
+                                    Icon(Icons.Default.NoteAdd, contentDescription = null)
+                                },
+                                onClick = {
+                                    createMenuOpen = false
+                                    dialog = BrowserDialog.NewFile
+                                },
+                            )
+                        }
+                    }
+                }
             }
         },
     ) { innerPadding ->
@@ -167,56 +207,31 @@ fun BrowserScreen(
                 .padding(innerPadding)
                 .fillMaxSize(),
         ) {
-            if (state.searchActive) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedTextField(
-                        value = state.searchQuery,
-                        onValueChange = actions.updateSearchQuery,
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        placeholder = { Text("Search in " + state.currentName) },
-                    )
-                    IconButton(onClick = actions.closeSearch) {
-                        Icon(Icons.Default.Close, contentDescription = "Close search")
-                    }
-                }
-            } else {
-                Breadcrumbs(crumbs = state.crumbs, onCrumbClick = actions.openCrumb)
-            }
+            Breadcrumbs(crumbs = state.crumbs, onCrumbClick = actions.openCrumb)
 
             if (header != null) {
                 header()
             }
 
-            // One compact bar above the list: search, favourites, sort. It
-            // scrolls sideways rather than wrapping or dropping controls.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                IconButton(onClick = actions.openSearch) {
-                    Icon(Icons.Default.Search, contentDescription = "Search")
-                }
-                state.favourites.forEach { favourite ->
-                    TextButton(onClick = { actions.openFolderById(favourite.id, favourite.name) }) {
-                        Text(favourite.name)
-                    }
-                }
-                SortMenu(
-                    sort = state.sort,
-                    onFieldSelected = actions.setSortField,
-                    onToggleDirection = actions.toggleSortDirection,
-                )
-            }
+            ControlBar(
+                expanded = barExpanded,
+                onExpandedChange = { expanded ->
+                    barExpanded = expanded
+                    // Collapsing puts the list back, so the search it was
+                    // holding goes with it.
+                    if (!expanded) actions.closeSearch()
+                },
+                query = state.searchQuery,
+                onQueryChange = actions.updateSearchQuery,
+                folderName = state.currentName,
+                favourites = state.favourites,
+                onOpenFavourite = { favourite ->
+                    actions.openFolderById(favourite.id, favourite.name)
+                },
+                sort = state.sort,
+                onFieldSelected = actions.setSortField,
+                onToggleDirection = actions.toggleSortDirection,
+            )
 
             if (state.isBusy) {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -254,7 +269,7 @@ fun BrowserScreen(
                     .weight(1f),
             ) {
                 when {
-                    state.searchActive && state.searchQuery.isNotBlank() -> SearchResults(
+                    state.searchQuery.isNotBlank() -> SearchResults(
                         hits = state.searchHits,
                         summary = state.searchOutcome?.summary() ?: "Scanning",
                         searching = state.searching,
@@ -274,7 +289,7 @@ fun BrowserScreen(
 
                     state.items.isEmpty() -> MessageState(
                         title = "This folder is empty",
-                        detail = "Create a folder or copy files here from another folder.",
+                        detail = "Use New to add a file or a folder, or paste something here.",
                         actionLabel = null,
                         onAction = {},
                     )
@@ -310,6 +325,19 @@ fun BrowserScreen(
             confirmLabel = "Create",
             onConfirm = {
                 actions.createFolder(it)
+                dialog = null
+            },
+            onDismiss = { dialog = null },
+        )
+
+        BrowserDialog.NewFile -> NameDialog(
+            title = "New file",
+            initialValue = "",
+            confirmLabel = "Create",
+            hint = "The file starts empty. Give it an extension such as .txt so apps " +
+                "know how to open it.",
+            onConfirm = {
+                actions.createFile(it)
                 dialog = null
             },
             onDismiss = { dialog = null },

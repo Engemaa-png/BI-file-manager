@@ -88,6 +88,8 @@ class BrowserViewModel(
 
     /** Opens a folder by id, used by the shortcut row above the list. */
     fun openFolderById(folderId: String, folderName: String) {
+        // Moving somewhere else ends a search that was running here.
+        if (_state.value.searchQuery.isNotEmpty()) closeSearch()
         val existing = _state.value.crumbs.indexOfFirst { it.id == folderId }
         val crumbs = if (existing >= 0) {
             _state.value.crumbs.take(existing + 1)
@@ -99,6 +101,7 @@ class BrowserViewModel(
     }
 
     fun openCrumb(crumb: Crumb) {
+        if (_state.value.searchQuery.isNotEmpty()) closeSearch()
         val index = _state.value.crumbs.indexOfFirst { it.id == crumb.id }
         if (index < 0) return
         _state.update {
@@ -214,6 +217,18 @@ class BrowserViewModel(
 
     fun toggleSortDirection() {
         _state.update { it.copy(sort = it.sort.toggled()) }
+    }
+
+    /** Creates an empty file in the folder being browsed. */
+    fun createFile(name: String) {
+        val folderId = _state.value.folderId ?: return
+        trackedLaunch {
+            runAction("Create file") {
+                val created = engine.createFile(folderId, name)
+                loadNow(folderId)
+                setMessage("Created " + created.name)
+            }
+        }
     }
 
     fun createFolder(name: String) {
@@ -363,15 +378,14 @@ class BrowserViewModel(
         _state.update { it.copy(properties = null) }
     }
 
-    /** Opens the search field. The scan runs on the folder being browsed. */
-    fun openSearch() {
-        _state.update { it.copy(searchActive = true, searchOutcome = null) }
-    }
-
+    /**
+     * Ends the search: the query goes, the scan stops, and the list of the
+     * folder comes back.
+     */
     fun closeSearch() {
         searchJob?.cancel()
         _state.update {
-            it.copy(searchActive = false, searchQuery = "", searchOutcome = null, searching = false)
+            it.copy(searchQuery = "", searchOutcome = null, searching = false)
         }
     }
 

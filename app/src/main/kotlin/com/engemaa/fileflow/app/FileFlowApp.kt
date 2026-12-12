@@ -42,11 +42,13 @@ fun FileFlowApp(
     val rootStore = remember { SafRootStore(context) }
     val favouritesStore = remember { FavouritesStore(context) }
     val manualOrderStore = remember { ManualOrderStore(context) }
+    val accessHintStore = remember { AccessHintStore(context) }
 
     var allFilesGranted by remember { mutableStateOf(AllFilesAccess.isGranted(context)) }
     var savedRoots by remember { mutableStateOf(rootStore.roots()) }
     var activeSavedRootId by remember { mutableStateOf(rootStore.lastUsedRootId()) }
     var folderModeChosen by remember { mutableStateOf(false) }
+    var offerAllFiles by remember { mutableStateOf(accessHintStore.shouldOffer()) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -101,10 +103,14 @@ fun FileFlowApp(
                 context = context,
                 shareAuthority = context.packageName + ".files",
             ),
-            accessLabel = "All files access",
             rootOptions = deviceRoots,
             onSelectRoot = { activeDeviceRootId = it.id },
-            onSwitchAccess = { folderModeChosen = true },
+            onSwitchAccess = if (savedRoots.isEmpty()) {
+                null
+            } else {
+                { folderModeChosen = true }
+            },
+            switchAccessLabel = "Use a single folder instead",
             shortcuts = if (deviceRoot.id == Environment.getExternalStorageDirectory()?.absolutePath) {
                 StorageLocations.shortcuts()
             } else {
@@ -119,16 +125,27 @@ fun FileFlowApp(
         savedRoot != null -> BrowserHost(
             root = savedRoot,
             provider = SafStorageProvider(context, Uri.parse(savedRoot.id)),
-            accessLabel = "Folder access",
             rootOptions = savedRoots,
             onSelectRoot = { root ->
                 rootStore.setLastUsedRootId(root.id)
                 activeSavedRootId = root.id
             },
-            onSwitchAccess = if (allFilesGranted) {
+            onSwitchAccess = if (allFilesGranted && deviceRoots.isNotEmpty()) {
                 { folderModeChosen = false }
             } else {
                 null
+            },
+            switchAccessLabel = "Use all files access",
+            onRequestAllFiles = if (allFilesGranted) null else askForAllFiles,
+            offerAllFiles = !allFilesGranted && offerAllFiles,
+            onOpenAccessSettings = {
+                accessHintStore.markOffered()
+                offerAllFiles = false
+                askForAllFiles()
+            },
+            onDismissAccessOffer = {
+                accessHintStore.markOffered()
+                offerAllFiles = false
             },
             favourites = favouritesStore,
             manualOrder = manualOrderStore,

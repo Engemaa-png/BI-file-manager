@@ -20,16 +20,21 @@ everything else is listed as not built yet.
 - **Folder access.** If All files access is refused, Catfe still works inside
   a single folder you pick in the system picker. The app can only see that
   folder, and it remembers it across restarts.
-- The screen always says which of the two modes is active, and you can switch
-  between them.
+- No access banner to live with. Once All files access is granted the screen
+  stops mentioning it. If it is refused, Catfe makes one offer that you can
+  dismiss, and then it stops asking.
+- Switching between the two modes is in the small menu above the list, next to
+  the theme control: there when you want it, out of the way when you do not.
 
 **Browsing**
 
 - List and grid layouts.
 - Breadcrumbs, up-one-level navigation, and the system back gesture.
-- One compact bar above the list holds search, your favourites and the sort
-  control. When the row is full it scrolls sideways rather than wrapping or
-  hiding a control.
+- One bar above the list, collapsed to a single line that says "Search in
+  <folder>". Tap that line and the bar opens: the search field stays at the top
+  of it, and your favourites and the sort control drop down underneath. That
+  row scrolls sideways when it runs out of width rather than wrapping or
+  hiding a control. Closing the bar clears the search.
 - Sorting by name, size, type or date, ascending or descending, and Manual,
   where you drag rows into the order you want. Every sort groups folders above
   files, in both directions, and each group follows the active criterion. In
@@ -39,8 +44,12 @@ everything else is listed as not built yet.
   Switching to name or date and back returns the order you left, untouched:
   changing the sort never rewrites or clears it. Files that appeared since are
   listed after the arranged ones until you drag them in.
-- Dragging works in the list layout. The grid shows the same manual order but
-  does not drag yet.
+- Dragging is real drag and drop, in the list layout, with Manual chosen in the
+  sort menu: pick a row up by the handle on its left, it lifts and follows your
+  finger, and the rows it passes slide aside to make room. Let go and it stays
+  where you dropped it, instead of swapping places with the row it landed on.
+  The arrangement is saved as you move things. The grid shows the same manual
+  order but does not drag yet.
 - Favourites: pin a folder from its menu and it appears in a row above the
   list, so it is one tap away. They survive restarts.
 - Search the current folder and everything under it. The scan runs live and is
@@ -49,8 +58,11 @@ everything else is listed as not built yet.
 
 **File operations**
 
-- Create a folder, rename, delete, open a file in another app, share through
-  the Android share sheet.
+- Create a folder, or an empty file, from the New button above the list. A new
+  file takes its type from its extension, and a name with no extension is made
+  as text.
+- Rename, delete, open a file in another app, share through the Android share
+  sheet.
 - Multi-select with select all, and a clipboard that survives navigating to
   another folder, so copy and move work between folders.
 - A details sheet for any item: type, size, modified date, location, MIME
@@ -123,7 +135,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | --- | --- |
 | `core:model` | Domain types, file name rules, sorting, operation result types. |
 | `core:storage` | The storage provider contract every source implements. |
-| `core:operations` | Copy, move, delete, rename and create folder, streamed, with per-item results. |
+| `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP reading, extraction and creation, with path and size safety limits. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
@@ -136,14 +148,15 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 ./gradlew test
 ```
 
-Unit tests cover the pure modules: file name rules, every sort field and
-direction, the provider contract defaults, the operation engine (streamed
-copy, conflict policies, folder recursion, move safety, partial failure, byte
-progress), and the archive layer (path traversal, entry and size limits, a
-create-then-extract round trip, the wording of the details sheet, and the live
-search scan with its depth, entry and result limits, and the rule that the
-manual order survives a sort change).
-That is 65 tests today.
+Unit tests cover the pure modules: file name rules, the extension-to-type
+table, every sort field and direction including the folders-first grouping, the
+provider contract defaults, the operation engine (streamed copy, conflict
+policies, folder recursion, move safety, partial failure, byte progress, and
+creating an empty file), and the archive layer (path traversal, entry and size
+limits, a create-then-extract round trip, the wording of the details sheet, and
+the live search scan with its depth, entry and result limits, and the rule that
+the manual order survives a sort change).
+That is 75 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

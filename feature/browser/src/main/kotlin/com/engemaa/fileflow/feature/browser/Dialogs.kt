@@ -26,6 +26,7 @@ internal fun NameDialog(
     confirmLabel: String,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
+    hint: String? = null,
 ) {
     var value by remember { mutableStateOf(initialValue) }
     val valid = FileNames.isValid(value)
@@ -47,6 +48,12 @@ internal fun NameDialog(
                         text = "Use a name with no slashes.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
+                    )
+                } else if (hint != null) {
+                    Text(
+                        text = hint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

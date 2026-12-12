@@ -35,6 +35,9 @@ class InMemoryStorageProvider : StorageProvider {
     /** When true every write throws. */
     var failWrites: Boolean = false
 
+    /** MIME type of the most recent write, so tests can check what was asked for. */
+    var lastWriteMimeType: String? = null
+
     override val providerId: String = "memory"
 
     init {
@@ -99,6 +102,7 @@ class InMemoryStorageProvider : StorageProvider {
         if (failWrites) {
             throw StorageException(StorageErrorKind.PERMISSION_DENIED, "Simulated write failure")
         }
+        lastWriteMimeType = mimeType
         val node = newNode(parentId, name, isDirectory = false, content = ByteArray(0))
         val buffer = ByteArrayOutputStream()
         return object : OutputStream() {

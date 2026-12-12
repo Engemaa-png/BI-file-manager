@@ -39,7 +39,6 @@ data class BrowserUiState(
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
     val properties: FileProperties? = null,
     val favourites: List<Favourite> = emptyList(),
-    val searchActive: Boolean = false,
     val searchQuery: String = "",
     val searchOutcome: SearchOutcome? = null,
     val searching: Boolean = false,

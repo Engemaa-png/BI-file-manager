@@ -11,9 +11,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.engemaa.fileflow.core.model.StorageFile
@@ -49,10 +55,14 @@ import com.engemaa.fileflow.feature.browser.rememberBrowserActions
 internal fun BrowserHost(
     root: StorageRoot,
     provider: StorageProvider,
-    accessLabel: String,
     rootOptions: List<StorageRoot> = emptyList(),
     onSelectRoot: (StorageRoot) -> Unit = {},
     onSwitchAccess: (() -> Unit)? = null,
+    switchAccessLabel: String? = null,
+    onRequestAllFiles: (() -> Unit)? = null,
+    offerAllFiles: Boolean = false,
+    onOpenAccessSettings: () -> Unit = {},
+    onDismissAccessOffer: () -> Unit = {},
     shortcuts: List<StorageFile> = emptyList(),
     favourites: FavouritesRepository? = null,
     manualOrder: ManualOrderRepository? = null,
@@ -97,10 +107,15 @@ internal fun BrowserHost(
         actions = actions,
         header = {
             BrowserHeader(
-                accessLabel = accessLabel,
                 rootOptions = rootOptions,
                 onSelectRoot = onSelectRoot,
                 onSwitchAccess = onSwitchAccess,
+                switchAccessLabel = switchAccessLabel,
+                onRequestAllFiles = onRequestAllFiles,
+                offerAllFiles = offerAllFiles,
+                folderName = root.displayName,
+                onOpenAccessSettings = onOpenAccessSettings,
+                onDismissAccessOffer = onDismissAccessOffer,
                 shortcuts = shortcuts,
                 showShortcuts = state.crumbs.size == 1,
                 onShortcut = viewModel::openFolderById,
@@ -112,16 +127,25 @@ internal fun BrowserHost(
 }
 
 /**
- * One line above the list that says which access mode is active, plus the
- * places the user can jump to. Naming the mode matters: the app behaves
- * differently with all files access and with a single granted folder.
+ * The row above the list.
+ *
+ * It holds the theme control and a small menu, plus the places the user can
+ * jump to. The access mode is not written on the screen any more: once All
+ * files access is granted there is nothing to say about it, and while it is
+ * refused the app makes one offer and then stops. Switching between the two
+ * modes lives in the menu, so it is reachable without being in the way.
  */
 @Composable
 private fun BrowserHeader(
-    accessLabel: String,
     rootOptions: List<StorageRoot>,
     onSelectRoot: (StorageRoot) -> Unit,
     onSwitchAccess: (() -> Unit)?,
+    switchAccessLabel: String?,
+    onRequestAllFiles: (() -> Unit)?,
+    offerAllFiles: Boolean,
+    folderName: String,
+    onOpenAccessSettings: () -> Unit,
+    onDismissAccessOffer: () -> Unit,
     shortcuts: List<StorageFile>,
     showShortcuts: Boolean,
     onShortcut: (String, String) -> Unit,
@@ -136,14 +160,6 @@ private fun BrowserHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = accessLabel,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (onSwitchAccess != null) {
-                TextButton(onClick = onSwitchAccess) { Text("Change") }
-            }
             if (onThemeModeChange != null) {
                 var themeMenuOpen by remember { mutableStateOf(false) }
                 Box {
@@ -163,6 +179,65 @@ private fun BrowserHeader(
                                 },
                             )
                         }
+                    }
+                }
+            }
+
+            if (onSwitchAccess != null || onRequestAllFiles != null) {
+                var menuOpen by remember { mutableStateOf(false) }
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "More")
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        if (onRequestAllFiles != null) {
+                            DropdownMenuItem(
+                                text = { Text("Allow all files access") },
+                                onClick = {
+                                    menuOpen = false
+                                    onRequestAllFiles()
+                                },
+                            )
+                        }
+                        if (onSwitchAccess != null && switchAccessLabel != null) {
+                            DropdownMenuItem(
+                                text = { Text(switchAccessLabel) },
+                                onClick = {
+                                    menuOpen = false
+                                    onSwitchAccess()
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (offerAllFiles) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(
+                        text = "Catfe can only see " + folderName,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = "All files access is off. Turning it on lets the app browse " +
+                            "the whole device, the way a file manager should.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TextButton(onClick = onDismissAccessOffer) { Text("Not now") }
+                        TextButton(onClick = onOpenAccessSettings) { Text("Open settings") }
                     }
                 }
             }

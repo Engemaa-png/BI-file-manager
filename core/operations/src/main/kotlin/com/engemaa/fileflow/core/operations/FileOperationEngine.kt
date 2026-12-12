@@ -4,6 +4,7 @@ import com.engemaa.fileflow.core.model.ConflictPolicy
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.ItemResult
 import com.engemaa.fileflow.core.model.ItemStatus
+import com.engemaa.fileflow.core.model.MimeTypes
 import com.engemaa.fileflow.core.model.OperationReport
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.TransferProgress
@@ -45,6 +46,30 @@ class FileOperationEngine(
                 throw StorageException(StorageErrorKind.NAME_CONFLICT, "An item with that name is already there.")
             }
             provider.createDirectory(parentId, clean)
+        }
+
+    /**
+     * Creates an empty file and returns the provider's own description of it.
+     *
+     * The file is created through the provider's write stream and closed at
+     * once, then read back from the folder, so what the caller gets is what is
+     * actually there rather than a guess assembled here.
+     */
+    suspend fun createFile(parentId: String, name: String): StorageFile =
+        withContext(ioDispatcher) {
+            val clean = FileNames.normalize(name)
+            if (!FileNames.isValid(clean)) {
+                throw StorageException(StorageErrorKind.INVALID_NAME, "That name cannot be used.")
+            }
+            if (provider.exists(parentId, clean)) {
+                throw StorageException(StorageErrorKind.NAME_CONFLICT, "An item with that name is already there.")
+            }
+            provider.openWrite(parentId, clean, MimeTypes.forFileName(clean)).close()
+            provider.list(parentId).firstOrNull { it.name.equals(clean, ignoreCase = true) }
+                ?: throw StorageException(
+                    StorageErrorKind.UNKNOWN,
+                    "The file was created but could not be read back.",
+                )
         }
 
     suspend fun rename(file: StorageFile, newName: String): StorageFile =

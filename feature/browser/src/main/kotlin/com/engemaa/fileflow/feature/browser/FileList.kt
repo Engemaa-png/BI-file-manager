@@ -1,8 +1,9 @@
 package com.engemaa.fileflow.feature.browser
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -23,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,9 +46,10 @@ private val RowHeight = 64.dp
 /**
  * The list layout: one row per item.
  *
- * When [manualMode] is on, a long press picks a row up and dragging moves it
- * through the list, reporting each move through [onMove] so the arrangement is
- * saved as it changes.
+ * With [manualMode] on, each row carries a drag handle. Dragging lifts that row
+ * and moves it with the finger, the rows it passes slide aside to make room,
+ * and the arrangement is saved once when the row is dropped where it was let
+ * go. Nothing is swapped.
  */
 @Composable
 internal fun FileList(
@@ -59,58 +63,85 @@ internal fun FileList(
 ) {
     val rowHeightPx = with(LocalDensity.current) { RowHeight.toPx() }
     var draggingIndex by remember { mutableStateOf<Int?>(null) }
-    var dragOffset by remember { mutableStateOf(0f) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+
+    val targetIndex = draggingIndex?.let { from ->
+        if (items.isEmpty()) {
+            null
+        } else {
+            (from + (dragOffset / rowHeightPx).roundToInt()).coerceIn(0, items.lastIndex)
+        }
+    }
 
     LazyColumn(modifier = modifier.fillMaxSize()) {
         itemsIndexed(items, key = { _, file -> file.id }) { index, file ->
             val dragging = draggingIndex == index
+            val activeFrom = draggingIndex
+            val activeTo = targetIndex
+            val shift = when {
+                activeFrom == null || activeTo == null -> 0f
+                dragging -> dragOffset
+                index in draggedRange(activeFrom, activeTo) ->
+                    if (index < activeFrom) rowHeightPx else -rowHeightPx
+                else -> 0f
+            }
+            val animatedShift by animateFloatAsState(
+                targetValue = shift,
+                label = "rowShift",
+            )
+
             FileRow(
                 file = file,
                 selected = file.id in selection,
                 onOpen = onOpen,
                 onMore = onMore,
+                manualMode = manualMode,
+                dragHandleModifier = Modifier.pointerInput(file.id) {
+                    // The handle is a dedicated grab area, so the drag starts on
+                    // touch instead of after a hold: the row follows the finger
+                    // from the first movement.
+                    detectDragGestures(
+                        onDragStart = {
+                            draggingIndex = index
+                            dragOffset = 0f
+                        },
+                        onDrag = { change, amount ->
+                            change.consume()
+                            dragOffset += amount.y
+                        },
+                        onDragEnd = {
+                            val from = draggingIndex
+                            val to = targetIndex
+                            draggingIndex = null
+                            dragOffset = 0f
+                            if (from != null && to != null && from != to) {
+                                onMove(from, to)
+                            }
+                        },
+                        onDragCancel = {
+                            draggingIndex = null
+                            dragOffset = 0f
+                        },
+                    )
+                },
                 modifier = Modifier
                     .zIndex(if (dragging) 1f else 0f)
-                    .graphicsLayer { translationY = if (dragging) dragOffset else 0f }
-                    .then(
-                        if (manualMode) {
-                            Modifier.pointerInput(file.id) {
-                                detectDragGesturesAfterLongPress(
-                                    onDragStart = {
-                                        draggingIndex = index
-                                        dragOffset = 0f
-                                    },
-                                    onDrag = { change, amount ->
-                                        change.consume()
-                                        dragOffset += amount.y
-                                        val shift = (dragOffset / rowHeightPx).roundToInt()
-                                        if (shift != 0) {
-                                            val target = (index + shift).coerceIn(items.indices)
-                                            if (target != index) {
-                                                onMove(index, target)
-                                                draggingIndex = target
-                                                dragOffset = 0f
-                                            }
-                                        }
-                                    },
-                                    onDragEnd = {
-                                        draggingIndex = null
-                                        dragOffset = 0f
-                                    },
-                                    onDragCancel = {
-                                        draggingIndex = null
-                                        dragOffset = 0f
-                                    },
-                                )
-                            }
-                        } else {
-                            Modifier
-                        },
-                    ),
+                    .graphicsLayer {
+                        translationY = if (dragging) dragOffset else animatedShift
+                        scaleX = if (dragging) 1.02f else 1f
+                        scaleY = if (dragging) 1.02f else 1f
+                    },
             )
             HorizontalDivider()
         }
     }
+}
+
+/** The rows that slide aside while [dragging] passes them on the way to [target]. */
+private fun draggedRange(dragging: Int, target: Int): IntRange = when {
+    target > dragging -> (dragging + 1)..target
+    target < dragging -> target until dragging
+    else -> IntRange.EMPTY
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -120,6 +151,8 @@ private fun FileRow(
     selected: Boolean,
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
+    manualMode: Boolean,
+    dragHandleModifier: Modifier,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -128,12 +161,22 @@ private fun FileRow(
             .height(RowHeight)
             .combinedClickable(
                 onClick = { onOpen(file) },
-                onLongClick = { onMore(file) },
+                // In manual mode a long press belongs to the drag handle, so the
+                // row does not open the action menu underneath it.
+                onLongClick = if (manualMode) null else ({ onMore(file) }),
             )
-            .padding(start = 16.dp, end = 4.dp),
+            .padding(start = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (manualMode) {
+            Icon(
+                imageVector = Icons.Default.DragHandle,
+                contentDescription = "Drag to reorder " + file.name,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = dragHandleModifier.size(28.dp),
+            )
+        }
         Icon(
             imageVector = FileIcons.forFile(file),
             contentDescription = null,
