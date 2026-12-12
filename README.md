@@ -44,7 +44,9 @@ everything else is listed as not built yet.
   something to paste, and refresh. Tapping the search button turns that row into
   the search field. Closing the field clears the search.
 - The way into the side sheet is two short lines at the far right of that row,
-  outside the part that scrolls sideways, so it can never scroll out of reach.
+  outside the part that scrolls sideways, so it can never scroll out of reach, and
+  it stays there while the search field is open, because a search is exactly when
+  a jump to another place is wanted.
   The sheet slides in from the right edge over about a fifth of a second and
   slides back out; it does not appear and vanish.
 - Directly above the list, one slim line for the path you are in. Each step is

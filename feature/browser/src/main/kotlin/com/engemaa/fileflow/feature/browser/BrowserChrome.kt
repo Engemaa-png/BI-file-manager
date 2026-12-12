@@ -117,6 +117,12 @@ internal fun BrowserControls(
             IconButton(onClick = { onSearchOpenChange(false) }) {
                 Icon(Icons.Default.Close, contentDescription = "Close search")
             }
+            // The way into the places and settings stays in the row while
+            // searching too: a search is exactly when a jump to another place is
+            // wanted, and a control that vanishes is a control that is missed.
+            IconButton(onClick = onOpenSheet) {
+                MenuLines()
+            }
         } else {
             FilledTonalIconButton(
                 onClick = { onSearchOpenChange(true) },
