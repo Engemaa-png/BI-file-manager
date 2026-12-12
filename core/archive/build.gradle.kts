@@ -8,5 +8,7 @@ kotlin {
 
 dependencies {
     api(project(":core:model"))
+    implementation(libs.commons.compress)
+    implementation(libs.xz)
     testImplementation(libs.junit)
 }

@@ -8,6 +8,8 @@ lifecycle = "2.8.7"
 navigationCompose = "2.8.5"
 coroutines = "1.9.0"
 junit = "4.13.2"
+commonsCompress = "1.27.1"
+xz = "1.10"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -25,6 +27,13 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+# Apache Commons Compress reads and writes 7z; Apache 2.0, so it is fine for an
+# open-source build.
+commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
+# The LZMA/LZMA2 coder that 7z archives are almost always packed with. Commons
+# Compress treats it as optional, so it has to be named here or a real archive
+# fails to open at runtime. Public domain, so no licence question.
+xz = { group = "org.tukaani", name = "xz", version.ref = "xz" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

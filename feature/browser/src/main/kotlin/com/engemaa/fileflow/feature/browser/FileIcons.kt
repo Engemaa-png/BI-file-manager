@@ -21,7 +21,7 @@ import com.engemaa.fileflow.core.model.StorageFile
 /** One place that decides which icon a file gets, so list and grid agree. */
 internal object FileIcons {
 
-    private val archives = setOf("zip")
+    private val archives = setOf("zip", "7z")
     private val images = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp", "heic", "heif")
     private val videos = setOf("mp4", "mkv", "mov", "webm", "avi", "3gp")
     private val audio = setOf("mp3", "wav", "m4a", "ogg", "flac", "aac")

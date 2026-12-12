@@ -248,7 +248,7 @@ internal fun FileActionsSheet(
                 SheetAction(Icons.Default.Share, "Share", textColour) { leave(onShare) }
             }
             if (canExtract) {
-                SheetAction(Icons.Default.Unarchive, "Extract ZIP here", textColour) { leave(onExtract) }
+                SheetAction(Icons.Default.Unarchive, "Extract here", textColour) { leave(onExtract) }
             }
             if (file.isDirectory) {
                 SheetAction(

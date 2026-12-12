@@ -2,7 +2,7 @@
 
 An Android file manager. Kotlin, Jetpack Compose, Material 3.
 
-Catfe browses your storage, moves and organises files, and handles ZIP
+Catfe browses your storage, moves and organises files, and handles ZIP and 7z
 archives. It works on the device only: no account, no server, and the app
 holds no internet permission at all.
 
@@ -276,9 +276,14 @@ everything else is listed as not built yet.
 - Create a ZIP from the current selection.
 - Extract a ZIP into a new folder next to it, all entries or the ones you
   select.
+- Extract a 7z archive the same way, through Apache Commons Compress with the
+  LZMA coder it needs. 7z keeps its index at the end of the file, so it is
+  opened through a temporary copy of the archive that is deleted afterwards;
+  that copy needs as much free space as the archive itself.
 - Archive entry paths are checked before anything is written, so an archive
   cannot drop files outside the destination, and extraction stops at entry
-  count, per-entry size and total size limits.
+  count, per-entry size and total size limits. Both formats go through the same
+  checks.
 
 **Appearance**
 
@@ -425,7 +430,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:model` | Domain types, file name rules, sorting, accent colour maths, operation result types. |
 | `core:storage` | The storage provider contract every source implements. |
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
-| `core:archive` | ZIP reading, extraction and creation, with path and size safety limits. |
+| `core:archive` | ZIP and 7z reading and extraction, ZIP creation, with path and size safety limits. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
 | `feature:browser` | The Compose browser screen, its view model and its dialogs. |
@@ -467,7 +472,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 182 tests today.
+That is 186 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
@@ -489,7 +494,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Re-running an interrupted operation from the recovery notice.
 - SFTP and other remote storage.
 - A plugin system.
-- Archive formats beyond ZIP (7z, TAR, RAR and friends).
+- Creating a 7z archive, and the TAR, RAR and other formats: 7z is read, not
+  written, because where the choice between ZIP and 7z should live is still an
+  open question.
+- Extracting a password-protected archive of either format.
 - Glass effects and saved sets of themes. The accent colour, the three modes, a
   background picture, a surface colour for the list and item icons from the
   built-in set or from your own pictures are there; nothing deeper is.

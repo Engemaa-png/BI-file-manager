@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.engemaa.fileflow.core.archive.ZipArchiveReader
+import com.engemaa.fileflow.core.archive.SevenZArchiveReader
+import com.engemaa.fileflow.core.archive.SevenZExtractor
 import com.engemaa.fileflow.core.archive.ZipCreator
 import com.engemaa.fileflow.core.archive.ZipExtractor
 import com.engemaa.fileflow.core.model.ConflictPolicy
@@ -79,6 +81,8 @@ class BrowserViewModel(
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
+    private val sevenZReader: SevenZArchiveReader = SevenZArchiveReader(),
+    private val sevenZExtractor: SevenZExtractor = SevenZExtractor(),
     private val zipCreator: ZipCreator = ZipCreator(),
     private val zipReader: ZipArchiveReader = ZipArchiveReader(),
 ) : ViewModel() {
@@ -513,12 +517,22 @@ class BrowserViewModel(
         }
     }
 
-    /** Extracts a ZIP into a new folder named after it, next to the archive. */
+    /**
+     * Extracts an archive into a new folder named after it, next to the archive.
+     *
+     * ZIP and 7z go through the same steps and the same safety rules; only the
+     * reader changes, because 7z keeps its index at the end of the file and has
+     * to be read through a seekable copy.
+     */
     fun extractArchive(archive: StorageFile) {
         val folderId = _state.value.folderId ?: return
+        val isSevenZ = archive.name.endsWith(".7z", ignoreCase = true)
+        val label = if (isSevenZ) "Extract 7z" else "Extract ZIP"
         trackedLaunch {
-            runAction("Extract ZIP") {
-                val entries = provider.openRead(archive.id).use { zipReader.list(it) }
+            runAction(label) {
+                val entries = provider.openRead(archive.id).use { input ->
+                    if (isSevenZ) sevenZReader.list(input) else zipReader.list(input)
+                }
                 if (entries.isEmpty()) {
                     setMessage("This archive is empty or unreadable.")
                     return@runAction
@@ -531,7 +545,7 @@ class BrowserViewModel(
                     isDirectory = true,
                 )
                 val report = journaledWork(
-                    operation = "Extract ZIP",
+                    operation = label,
                     source = archive.name,
                     destination = folderName,
                     total = entries.size,
@@ -539,10 +553,16 @@ class BrowserViewModel(
                     val created = provider.createDirectory(folderId, folderName)
                     var written = 0
                     provider.openRead(archive.id).use { input ->
-                        zipExtractor.extract(input, archiveBridge.sink(created.id)) { entry ->
+                        val sink = archiveBridge.sink(created.id)
+                        val progress = { entry: String ->
                             written++
                             _state.update { it.copy(message = "Extracting " + entry) }
                             checkpoint(written, 0)
+                        }
+                        if (isSevenZ) {
+                            sevenZExtractor.extract(input, sink, onProgress = progress)
+                        } else {
+                            zipExtractor.extract(input, sink, onProgress = progress)
                         }
                     }
                 }
