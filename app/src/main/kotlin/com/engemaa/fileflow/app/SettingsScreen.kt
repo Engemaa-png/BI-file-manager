@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
@@ -41,6 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -69,6 +71,20 @@ import kotlin.math.roundToInt
  * changed from one place instead of by finding a file of that kind, and the
  * theme, laid out as a page rather than squeezed into a dialog.
  */
+/**
+ * The sections of settings, each a place of its own.
+ *
+ * One long page of every control at once is hard to read and hard to come back
+ * to, so settings is a list of four lines and each line opens the section it
+ * names. Back goes up one level: from a section to the list, and from the list to
+ * the files.
+ */
+private enum class SettingsSection(val title: String, val summary: String) {
+    ICONS("File icons", "The icon for every kind of file"),
+    THEME("Themes", "Mode, colours, letters and the background picture"),
+    FILE_MENU("The file menu", "The colours of the sheet that opens on a long press"),
+}
+
 @Composable
 internal fun SettingsScreen(
     theme: ThemeSettings,
@@ -77,8 +93,13 @@ internal fun SettingsScreen(
     onExtensionIcon: (String, FileIconChoice?) -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler { onBack() }
+    var openSection by rememberSaveable { mutableStateOf<String?>(null) }
     var editingExtension by remember { mutableStateOf<String?>(null) }
+    val section = SettingsSection.entries.firstOrNull { it.name == openSection }
+
+    BackHandler {
+        if (section != null) openSection = null else onBack()
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -87,217 +108,52 @@ internal fun SettingsScreen(
                 .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(
+                onClick = { if (section != null) openSection = null else onBack() },
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back to the files",
+                    contentDescription = if (section != null) {
+                        "Back to settings"
+                    } else {
+                        "Back to the files"
+                    },
                 )
             }
-            Text(text = "Settings", style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = section?.title ?: "Settings",
+                style = MaterialTheme.typography.titleLarge,
+            )
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SectionTitle("Icons for a kind of file")
-            Text(
-                text = "An icon set here applies to every file of that kind, in every " +
-                    "folder. One file's own icon still wins over it.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (overrides.byExtension.isEmpty()) {
-                Text(
-                    text = "Nothing is set for a kind of file yet. Open a file's menu, " +
-                        "choose Icon, and the second half of that sheet sets the icon for " +
-                        "every file of its kind; it appears here afterwards.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            } else {
-                overrides.byExtension.toSortedMap().forEach { (extension, choice) ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        IconChoiceSwatch(choice = choice, size = 26.dp)
-                        Text(
-                            text = extensionLabel(extension),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                        TextButton(onClick = { editingExtension = extension }) { Text("Change") }
-                        IconButton(onClick = { onExtensionIcon(extension, null) }) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "Remove the icon for " +
-                                    extensionLabel(extension),
-                            )
-                        }
-                    }
-                    HorizontalDivider()
-                }
-            }
-
-            SectionTitle("Theme")
-            Text(text = "Mode", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = theme.mode == mode,
-                        onClick = { onThemeChange(theme.copy(mode = mode)) },
-                        label = { Text(themeModeLabel(mode)) },
-                    )
-                }
-            }
-
-            Text(text = "Accent", style = MaterialTheme.typography.titleSmall)
-            SwatchRow(
-                presets = ThemeAccents.presets.map { it.name to it.seed },
-                selected = theme.accentSeed,
-                onPick = { onThemeChange(theme.copy(accentSeed = it)) },
-            )
-            ColourSliders(
-                colour = theme.accentSeed,
-                onChange = { onThemeChange(theme.copy(accentSeed = it)) },
-            )
-
-            Text(text = "Text colour", style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = "The theme's own colour unless you pick one. A colour that cannot " +
-                    "be read on the background is moved until it can, rather than refused.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = theme.textColour == null,
-                    onClick = { onThemeChange(theme.copy(textColour = null)) },
-                    label = { Text("Theme's own") },
-                )
-            }
-            SwatchRow(
-                presets = ThemeText.presets.map { it.name to it.colour },
-                selected = theme.textColour,
-                onPick = { onThemeChange(theme.copy(textColour = it)) },
-            )
-            theme.textColour?.let { chosen ->
-                ColourSliders(
-                    colour = chosen,
-                    onChange = { onThemeChange(theme.copy(textColour = it)) },
-                )
-            }
-
-            Text(text = "Letters", style = MaterialTheme.typography.titleSmall)
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+        if (section == null) {
+            SettingsList(onOpen = { openSection = it.name })
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AppTypeface.entries.forEach { face ->
-                    FilterChip(
-                        selected = theme.typeface == face,
-                        onClick = { onThemeChange(theme.copy(typeface = face)) },
-                        label = { Text(typefaceLabel(face)) },
+                when (section) {
+                    SettingsSection.ICONS -> IconsSection(
+                        overrides = overrides,
+                        onEdit = { editingExtension = it },
+                        onRemove = { onExtensionIcon(it, null) },
+                    )
+
+                    SettingsSection.THEME -> ThemeSection(
+                        theme = theme,
+                        onThemeChange = onThemeChange,
+                    )
+
+                    SettingsSection.FILE_MENU -> FileMenuSection(
+                        theme = theme,
+                        onThemeChange = onThemeChange,
                     )
                 }
             }
-
-            Text(text = "Surface behind the list", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = theme.surfaceTint == null,
-                    onClick = { onThemeChange(theme.copy(surfaceTint = null)) },
-                    label = { Text("None") },
-                )
-            }
-            SwatchRow(
-                presets = SurfaceTint.presets.map { it.name to it.colour },
-                selected = theme.surfaceTint,
-                onPick = { onThemeChange(theme.copy(surfaceTint = it)) },
-            )
-            theme.surfaceTint?.let { chosen ->
-                ColourSliders(
-                    colour = chosen,
-                    onChange = { onThemeChange(theme.copy(surfaceTint = it)) },
-                )
-            }
-
-            Text(text = "Background picture", style = MaterialTheme.typography.titleSmall)
-            BackgroundPictureSection(settings = theme, onChange = onThemeChange)
-
-            SectionTitle("The file menu")
-            Text(
-                text = "The sheet that rises from the bottom when a file is held. It can " +
-                    "have a surface and a text colour of its own, apart from the rest of " +
-                    "the app.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(text = "Menu surface", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = theme.menuSurface == null,
-                    onClick = { onThemeChange(theme.copy(menuSurface = null)) },
-                    label = { Text("Theme's own") },
-                )
-            }
-            SwatchRow(
-                presets = SurfaceTint.presets.map { it.name to it.colour },
-                selected = theme.menuSurface,
-                onPick = { onThemeChange(theme.copy(menuSurface = it)) },
-            )
-            theme.menuSurface?.let { chosen ->
-                ColourSliders(
-                    colour = chosen,
-                    onChange = { onThemeChange(theme.copy(menuSurface = it)) },
-                )
-            }
-
-            Text(text = "Menu text", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = theme.menuText == null,
-                    onClick = { onThemeChange(theme.copy(menuText = null)) },
-                    label = { Text("Theme's own") },
-                )
-            }
-            SwatchRow(
-                presets = ThemeText.presets.map { it.name to it.colour },
-                selected = theme.menuText,
-                onPick = { onThemeChange(theme.copy(menuText = it)) },
-            )
-            theme.menuText?.let { chosen ->
-                ColourSliders(
-                    colour = chosen,
-                    onChange = { onThemeChange(theme.copy(menuText = it)) },
-                )
-            }
-
-            Text(text = "Transparency", style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = "How far the panels let a background picture through. It only " +
-                    "shows while a picture is set; the closer to solid, the easier the " +
-                    "text is to read over a busy one.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Slider(
-                value = theme.panelAlpha,
-                onValueChange = {
-                    onThemeChange(theme.copy(panelAlpha = it.coerceIn(0.5f, 1f)))
-                },
-                valueRange = 0.5f..1f,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = "Panels are " + ((theme.panelAlpha * 100).roundToInt()) + "% solid",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 
@@ -323,6 +179,256 @@ internal fun SettingsScreen(
             confirmButton = {
                 TextButton(onClick = { editingExtension = null }) { Text("Close") }
             },
+        )
+    }
+}
+
+/** The list of sections, one row each, with what the section is for underneath. */
+@Composable
+private fun SettingsList(onOpen: (SettingsSection) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+    ) {
+        SettingsSection.entries.forEach { section ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpen(section) }
+                    .padding(horizontal = 12.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = section.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        text = section.summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            HorizontalDivider()
+        }
+    }
+}
+
+/** The icons saved for a whole kind of file, with a way to change each one. */
+@Composable
+private fun IconsSection(
+    overrides: IconOverrides,
+    onEdit: (String) -> Unit,
+    onRemove: (String) -> Unit,
+) {
+    Text(
+        text = "An icon set here applies to every file of that kind, in every folder. " +
+            "One file's own icon still wins over it.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (overrides.byExtension.isEmpty()) {
+        Text(
+            text = "Nothing is set for a kind of file yet. Open a file's menu, choose " +
+                "Icon, and the second half of that sheet sets the icon for every file of " +
+                "its kind; it appears here afterwards.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    } else {
+        overrides.byExtension.toSortedMap().forEach { (extension, choice) ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                IconChoiceSwatch(choice = choice, size = 26.dp)
+                Text(
+                    text = extensionLabel(extension),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { onEdit(extension) }) { Text("Change") }
+                IconButton(onClick = { onRemove(extension) }) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Remove the icon for " + extensionLabel(extension),
+                    )
+                }
+            }
+            HorizontalDivider()
+        }
+    }
+}
+
+/** Mode, colours, letters, the surface behind the list, the picture, transparency. */
+@Composable
+private fun ThemeSection(
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
+) {
+    Text(text = "Mode", style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemeMode.entries.forEach { mode ->
+            FilterChip(
+                selected = theme.mode == mode,
+                onClick = { onThemeChange(theme.copy(mode = mode)) },
+                label = { Text(themeModeLabel(mode)) },
+            )
+        }
+    }
+
+    Text(text = "Accent", style = MaterialTheme.typography.titleSmall)
+    SwatchRow(
+        presets = ThemeAccents.presets.map { it.name to it.seed },
+        selected = theme.accentSeed,
+        onPick = { onThemeChange(theme.copy(accentSeed = it)) },
+    )
+    ColourSliders(
+        colour = theme.accentSeed,
+        onChange = { onThemeChange(theme.copy(accentSeed = it)) },
+    )
+
+    Text(text = "Text colour", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = "The theme's own colour unless you pick one. A colour that cannot be read " +
+            "on the background is moved until it can, rather than refused.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.textColour == null,
+            onClick = { onThemeChange(theme.copy(textColour = null)) },
+            label = { Text("Theme's own") },
+        )
+    }
+    SwatchRow(
+        presets = ThemeText.presets.map { it.name to it.colour },
+        selected = theme.textColour,
+        onPick = { onThemeChange(theme.copy(textColour = it)) },
+    )
+    theme.textColour?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(textColour = it)) },
+        )
+    }
+
+    Text(text = "Letters", style = MaterialTheme.typography.titleSmall)
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AppTypeface.entries.forEach { face ->
+            FilterChip(
+                selected = theme.typeface == face,
+                onClick = { onThemeChange(theme.copy(typeface = face)) },
+                label = { Text(typefaceLabel(face)) },
+            )
+        }
+    }
+
+    Text(text = "Surface behind the list", style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.surfaceTint == null,
+            onClick = { onThemeChange(theme.copy(surfaceTint = null)) },
+            label = { Text("None") },
+        )
+    }
+    SwatchRow(
+        presets = SurfaceTint.presets.map { it.name to it.colour },
+        selected = theme.surfaceTint,
+        onPick = { onThemeChange(theme.copy(surfaceTint = it)) },
+    )
+    theme.surfaceTint?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(surfaceTint = it)) },
+        )
+    }
+
+    Text(text = "Background picture", style = MaterialTheme.typography.titleSmall)
+    BackgroundPictureSection(settings = theme, onChange = onThemeChange)
+
+    Text(text = "Transparency", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = "How far the panels let a background picture through. It only shows while " +
+            "a picture is set; the closer to solid, the easier the text is to read over a " +
+            "busy one.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Slider(
+        value = theme.panelAlpha,
+        onValueChange = { onThemeChange(theme.copy(panelAlpha = it.coerceIn(0.5f, 1f))) },
+        valueRange = 0.5f..1f,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Text(
+        text = "Panels are " + ((theme.panelAlpha * 100).roundToInt()) + "% solid",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** The surface and text colours of the sheet that opens on a long press. */
+@Composable
+private fun FileMenuSection(
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
+) {
+    Text(
+        text = "The sheet that rises from the bottom when a file is held. It can have a " +
+            "surface and a text colour of its own, apart from the rest of the app.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(text = "Menu surface", style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.menuSurface == null,
+            onClick = { onThemeChange(theme.copy(menuSurface = null)) },
+            label = { Text("Theme's own") },
+        )
+    }
+    SwatchRow(
+        presets = SurfaceTint.presets.map { it.name to it.colour },
+        selected = theme.menuSurface,
+        onPick = { onThemeChange(theme.copy(menuSurface = it)) },
+    )
+    theme.menuSurface?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(menuSurface = it)) },
+        )
+    }
+
+    Text(text = "Menu text", style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.menuText == null,
+            onClick = { onThemeChange(theme.copy(menuText = null)) },
+            label = { Text("Theme's own") },
+        )
+    }
+    SwatchRow(
+        presets = ThemeText.presets.map { it.name to it.colour },
+        selected = theme.menuText,
+        onPick = { onThemeChange(theme.copy(menuText = it)) },
+    )
+    theme.menuText?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(menuText = it)) },
         )
     }
 }

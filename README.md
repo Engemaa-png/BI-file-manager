@@ -261,12 +261,15 @@ everything else is listed as not built yet.
   safe zone, and the black surround the artwork came with is gone. There is a
   separate round icon for launchers that ask for one, and the usual set of
   densities for launchers that do not use adaptive icons.
-- Settings, opened from the side sheet, holds the theme laid out as a page
-  rather than squeezed into a dialog: the mode (follow the device, light or
-  dark), the accent colour (six presets or your own from red, green and blue
-  sliders), the text colour, the letters, the surface behind the list, the
-  background picture and the transparency of the panels. Every choice is applied
-  as it is made and remembered.
+- Settings, opened from the side sheet, is a short list of sections rather than
+  one long page of controls: File icons, Themes, and The file menu. Each line
+  opens the section it names, and back goes up one level, so a setting is two
+  taps away and the screen never has to be read from top to bottom to find it.
+- Themes holds the mode (follow the device, light or dark), the accent colour
+  (six presets or your own from red, green and blue sliders), the text colour, the
+  letters, the surface behind the list, the background picture and the
+  transparency of the panels. Every choice is applied as it is made and
+  remembered.
 - The text colour is the one choice that can make an app unreadable, so it is
   never used as it is: it is checked against the background and moved towards
   black or white until it passes the contrast rule. A pale pick on a pale
