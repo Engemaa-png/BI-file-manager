@@ -23,6 +23,7 @@ import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.SearchKind
+import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.LoggedEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.LoggedOperationKind
@@ -64,6 +65,7 @@ class BrowserViewModel(
     private val tagRepository: TagRepository? = null,
     private val collectionRepository: CollectionRepository? = null,
     private val historyRepository: OperationHistoryRepository? = null,
+    private val sortRepository: SortRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -91,6 +93,7 @@ class BrowserViewModel(
                 tags = tagRepository?.assignment() ?: TagAssignment(),
                 collections = collectionRepository?.all() ?: emptyList(),
                 history = historyRepository?.all() ?: emptyList(),
+                sort = sortRepository?.sort() ?: SortSpec(),
             )
         }
         load(rootFolderId)
@@ -191,10 +194,19 @@ class BrowserViewModel(
             switchToManualOrder()
             return
         }
-        _state.update {
-            val direction = if (it.sort.field == field) it.sort.direction else SortDirection.ASCENDING
-            it.copy(sort = it.sort.copy(field = field, direction = direction))
+        val current = _state.value
+        val direction = if (current.sort.field == field) {
+            current.sort.direction
+        } else {
+            SortDirection.ASCENDING
         }
+        updateSort(current.sort.copy(field = field, direction = direction))
+    }
+
+    /** Applies a sort and remembers it, so the next launch opens the same way. */
+    private fun updateSort(sort: SortSpec) {
+        _state.update { it.copy(sort = sort) }
+        sortRepository?.save(sort)
     }
 
     /**
@@ -215,12 +227,8 @@ class BrowserViewModel(
         if (stored.isEmpty() && manualOrderRepository != null) {
             manualOrderRepository.saveOrder(providerId, folderId, startingOrder)
         }
-        _state.update {
-            it.copy(
-                sort = it.sort.copy(field = SortField.MANUAL),
-                manualOrder = startingOrder,
-            )
-        }
+        updateSort(current.sort.copy(field = SortField.MANUAL))
+        _state.update { it.copy(manualOrder = startingOrder) }
     }
 
     /**
@@ -241,7 +249,7 @@ class BrowserViewModel(
     }
 
     fun toggleSortDirection() {
-        _state.update { it.copy(sort = it.sort.toggled()) }
+        updateSort(_state.value.sort.toggled())
     }
 
     /** Creates an empty file in the folder being browsed. */

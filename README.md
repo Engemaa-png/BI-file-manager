@@ -40,6 +40,8 @@ everything else is listed as not built yet.
   files, in both directions, and each group follows the active criterion. In
   Manual the criterion is your own arrangement, so folders keep the order you
   gave them and files keep theirs.
+- The chosen sort itself is remembered too, one choice for the whole app: sort
+  by date once and every folder opens that way next time.
 - A manual arrangement is saved per folder, separately from the active sort.
   Switching to name or date and back returns the order you left, untouched:
   changing the sort never rewrites or clears it. Files that appeared since are

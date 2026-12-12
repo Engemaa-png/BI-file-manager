@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.IconOverrides
 
 /**
@@ -37,4 +38,15 @@ interface IconRepository {
 
     /** Sets, or clears with null, the icon for everything with one extension. */
     fun setExtensionIcon(extension: String, key: FileIconKey?)
+}
+
+/**
+ * Where the chosen sort is remembered. Manual order is stored per folder, but
+ * the sort itself is one choice for the whole app: somebody who sorts by date
+ * wants it by date in every folder.
+ */
+interface SortRepository {
+    fun sort(): SortSpec?
+
+    fun save(sort: SortSpec)
 }
