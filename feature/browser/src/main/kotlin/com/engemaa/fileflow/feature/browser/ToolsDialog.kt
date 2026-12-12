@@ -32,6 +32,7 @@ internal fun ToolsDialog(
     onEmptyFolders: () -> Unit,
     onLargestFiles: () -> Unit,
     onDuplicates: () -> Unit,
+    onSpace: () -> Unit,
     onDeleteEmptyFolders: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -56,6 +57,7 @@ internal fun ToolsDialog(
                     TextButton(onClick = onEmptyFolders) { Text("Empty folders") }
                     TextButton(onClick = onLargestFiles) { Text("Largest files") }
                     TextButton(onClick = onDuplicates) { Text("Duplicates") }
+                    TextButton(onClick = onSpace) { Text("Space") }
                 }
 
                 if (state.running != null) {

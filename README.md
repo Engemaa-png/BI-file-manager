@@ -125,7 +125,10 @@ everything else is listed as not built yet.
   be deleted through the normal confirmation), the biggest files, and files that
   hold the same bytes. Duplicates are found by size first and only hashed when
   two files share a size, so a folder is not read twice over for nothing; the
-  answer also says how much space the copies take.
+  answer also says how much space the copies take. Space shows what each folder
+  here takes, largest first, with a total for the whole folder. A folder's figure
+  includes everything inside it however deep, and files sitting in the folder
+  itself count towards the total without belonging to any of the folders.
 - Every scan is bounded and says when it stopped early, so a folder with
   thousands of entries cannot hang the app.
 
@@ -220,12 +223,12 @@ and the size limits that keep a huge picture from being decoded), the tag rules
 (what a tag may be called,
 filtering by tag, tags kept apart per provider), the collection rules (one entry
 in several collections, no duplicates, the same id under two providers), the file tools (SHA-256 against known digests, empty
-folder, largest file and duplicate scans with their caps and the rule that a
-shared size alone is not a duplicate), and the archive layer (path traversal, entry and size
+folder, largest file, duplicate and storage scans with their caps and the rule
+that a shared size alone is not a duplicate), and the archive layer (path traversal, entry and size
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 135 tests today.
+That is 138 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

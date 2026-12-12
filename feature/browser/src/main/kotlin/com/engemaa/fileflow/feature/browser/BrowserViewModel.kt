@@ -1044,6 +1044,34 @@ class BrowserViewModel(
         }
     }
 
+    /** Shows how much space each folder here takes, largest first. */
+    fun runStorageScan() {
+        val folderId = _state.value.folderId ?: return
+        trackedLaunch {
+            _state.update { it.copy(tools = it.tools?.copy(running = "Space", error = null)) }
+            try {
+                val scan = fileTools.folderSizes(folderId)
+                val lines = if (scan.folders.isEmpty()) {
+                    listOf("There are no folders here.")
+                } else {
+                    scan.folders.map { size ->
+                        size.folder.name + "  " +
+                            com.engemaa.fileflow.core.model.formatSize(size.bytes) + "  (" +
+                            size.files + " files)"
+                    } + listOf(
+                        "Total here: " + com.engemaa.fileflow.core.model.formatSize(scan.totalBytes) +
+                            if (scan.truncated) ", scan stopped early" else "",
+                    )
+                }
+                _state.update { it.copy(tools = it.tools?.copy(running = null, lines = lines)) }
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                }
+            }
+        }
+    }
+
     /** Deletes the folders the last empty-folder scan found. */
     fun deleteEmptyFolders() {
         val folders = _state.value.tools?.emptyFolders ?: return

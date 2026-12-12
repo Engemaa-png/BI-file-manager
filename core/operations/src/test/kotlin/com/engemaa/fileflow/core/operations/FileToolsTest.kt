@@ -137,6 +137,48 @@ class FileToolsTest {
     }
 
     @Test
+    fun `a folder's size includes everything inside it`() = runTest {
+        val photos = provider.addFolder(root, "Photos")
+        provider.addFile(photos.id, "one.bin", "x".repeat(100))
+        val nested = provider.addFolder(photos.id, "2024")
+        provider.addFile(nested.id, "two.bin", "x".repeat(50))
+        val notes = provider.addFolder(root, "Notes")
+        provider.addFile(notes.id, "note.txt", "y".repeat(10))
+
+        val scan = tools.folderSizes(root)
+
+        assertEquals(listOf("Photos", "Notes"), scan.folders.map { it.folder.name })
+        assertEquals(150L, scan.folders.first().bytes)
+        assertEquals(10L, scan.folders.last().bytes)
+        assertEquals(160L, scan.totalBytes)
+        assertFalse(scan.truncated)
+    }
+
+    @Test
+    fun `files sitting in the folder itself count in the total but not in a folder`() = runTest {
+        provider.addFile(root, "loose.bin", "x".repeat(40))
+        val folder = provider.addFolder(root, "kept")
+        provider.addFile(folder.id, "inside.bin", "x".repeat(60))
+
+        val scan = tools.folderSizes(root)
+
+        assertEquals(1, scan.folders.size)
+        assertEquals(60L, scan.folders.single().bytes)
+        assertEquals(100L, scan.totalBytes)
+    }
+
+    @Test
+    fun `the storage scan stops at its entry cap and says so`() = runTest {
+        val folder = provider.addFolder(root, "big")
+        repeat(4) { index -> provider.addFile(folder.id, "file-$index.bin", "x") }
+
+        val scan = tools.folderSizes(root, maxEntries = 2)
+
+        assertTrue(scan.truncated)
+        assertTrue(scan.entriesSeen >= 2)
+    }
+
+    @Test
     fun `the largest file scan reports when it ran out of budget`() = runTest {
         repeat(4) { index -> provider.addFile(root, "file-$index.txt", "x") }
 

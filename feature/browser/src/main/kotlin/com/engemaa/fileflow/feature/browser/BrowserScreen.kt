@@ -426,6 +426,7 @@ fun BrowserScreen(
             onEmptyFolders = actions.runEmptyFolderScan,
             onLargestFiles = actions.runLargestFileScan,
             onDuplicates = actions.runDuplicateScan,
+            onSpace = actions.runStorageScan,
             onDeleteEmptyFolders = actions.deleteEmptyFolders,
             onDismiss = actions.closeTools,
         )

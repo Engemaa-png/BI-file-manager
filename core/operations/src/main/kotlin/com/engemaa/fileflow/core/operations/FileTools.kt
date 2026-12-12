@@ -195,6 +195,72 @@ class FileTools(
         )
     }
 
+    /**
+     * How much space each folder directly under [rootId] takes, largest first.
+     *
+     * The walk adds up the size of every file it meets, so a folder's figure
+     * includes everything inside it however deep. Files sitting directly in
+     * [rootId] are counted in the total but have no folder of their own, and the
+     * scan stops at [maxEntries] like the others.
+     */
+    suspend fun folderSizes(
+        rootId: String,
+        maxEntries: Int = 5000,
+    ): StorageScan = withContext(ioDispatcher) {
+        val folders = mutableListOf<FolderSize>()
+        var total = 0L
+        var entriesSeen = 0
+        var truncated = false
+
+        suspend fun sizeOf(folderId: String): Long {
+            if (entriesSeen >= maxEntries) {
+                truncated = true
+                return 0L
+            }
+            var bytes = 0L
+            var files = 0
+            for (child in provider.list(folderId)) {
+                currentCoroutineContext().ensureActive()
+                entriesSeen++
+                if (entriesSeen > maxEntries) {
+                    truncated = true
+                    return bytes
+                }
+                if (child.isDirectory) {
+                    bytes += sizeOf(child.id)
+                } else {
+                    bytes += child.size ?: 0L
+                    files++
+                }
+            }
+            return bytes
+        }
+
+        for (child in provider.list(rootId)) {
+            currentCoroutineContext().ensureActive()
+            if (child.isDirectory) {
+                val before = entriesSeen
+                val bytes = sizeOf(child.id)
+                folders += FolderSize(
+                    folder = child,
+                    bytes = bytes,
+                    files = entriesSeen - before,
+                )
+                total += bytes
+            } else {
+                entriesSeen++
+                total += child.size ?: 0L
+            }
+        }
+
+        StorageScan(
+            folders = folders.sortedByDescending { it.bytes },
+            totalBytes = total,
+            entriesSeen = entriesSeen,
+            truncated = truncated,
+        )
+    }
+
     private fun ByteArray.toHex(): String {
         val builder = StringBuilder(size * 2)
         for (byte in this) {
@@ -214,6 +280,21 @@ class FileTools(
 data class EmptyFolderScan(
     val folders: List<StorageFile>,
     val foldersSeen: Int,
+    val truncated: Boolean,
+)
+
+/** One folder directly under the folder being browsed, with what it takes. */
+data class FolderSize(
+    val folder: StorageFile,
+    val bytes: Long,
+    val files: Int,
+)
+
+/** What one storage scan found. */
+data class StorageScan(
+    val folders: List<FolderSize>,
+    val totalBytes: Long,
+    val entriesSeen: Int,
     val truncated: Boolean,
 )
 
