@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.core.model
 
 /** What the app can show of a file without leaving itself. */
-enum class PreviewKind { IMAGE, TEXT, NONE }
+enum class PreviewKind { IMAGE, TEXT, ARCHIVE, NONE }
 
 /**
  * Which files can be previewed inside the app, and how much of them is read.
@@ -18,6 +18,15 @@ object PreviewRules {
     const val MAX_IMAGE_BYTES = 12L * 1024 * 1024
 
     private val images = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp")
+
+    /**
+     * Archives are listed rather than unpacked: looking inside should cost nothing
+     * on the device, so only the entry names and sizes are read.
+     */
+    private val archives = setOf("zip", "7z")
+
+    /** How many entries a preview lists before it says there are more. */
+    const val MAX_ARCHIVE_ENTRIES = 500
     private val texts = setOf(
         "txt", "md", "markdown", "log", "csv", "json", "xml", "html", "htm",
         "css", "js", "kt", "kts", "java", "py", "sh", "yml", "yaml", "ini", "cfg", "conf",
@@ -29,6 +38,7 @@ object PreviewRules {
         return when (extension) {
             in images -> PreviewKind.IMAGE
             in texts -> PreviewKind.TEXT
+            in archives -> PreviewKind.ARCHIVE
             else -> PreviewKind.NONE
         }
     }

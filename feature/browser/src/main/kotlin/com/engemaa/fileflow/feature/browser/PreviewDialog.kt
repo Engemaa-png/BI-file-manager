@@ -2,6 +2,7 @@ package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.PreviewKind
+import com.engemaa.fileflow.core.model.formatSize
 
 /**
  * What a file looks like without leaving the app.
@@ -74,6 +76,34 @@ internal fun PreviewDialog(
                         fontFamily = FontFamily.Monospace,
                     )
 
+                    state.entries.isNotEmpty() -> Column {
+                        Text(
+                            text = state.entries.size.toString() +
+                                (if (state.entries.size == 1) " entry" else " entries") +
+                                ". Looking inside does not unpack anything.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                        state.entries.forEach { entry ->
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = entry.path,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Text(
+                                    text = if (entry.isDirectory) "" else formatSize(entry.size),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+
                     else -> Text(
                         text = "There is nothing to show for this file.",
                         style = MaterialTheme.typography.bodyMedium,
@@ -89,6 +119,13 @@ internal fun PreviewDialog(
 }
 
 /** What the preview sheet is showing. */
+/** One line of an archive: what is inside it, and how big it is. */
+data class PreviewEntry(
+    val path: String,
+    val size: Long,
+    val isDirectory: Boolean,
+)
+
 data class PreviewState(
     val name: String,
     val kind: PreviewKind,
@@ -96,6 +133,8 @@ data class PreviewState(
     val bytes: ByteArray? = null,
     val text: String? = null,
     val note: String? = null,
+    /** What an archive holds, listed without unpacking it. */
+    val entries: List<PreviewEntry> = emptyList(),
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -105,6 +144,7 @@ data class PreviewState(
             loading == other.loading &&
             text == other.text &&
             note == other.note &&
+            entries == other.entries &&
             (bytes?.contentEquals(other.bytes) ?: (other.bytes == null))
     }
 

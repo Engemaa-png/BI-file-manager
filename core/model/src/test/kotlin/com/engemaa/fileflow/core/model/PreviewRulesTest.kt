@@ -11,6 +11,8 @@ class PreviewRulesTest {
     fun `pictures are pictures`() {
         assertEquals(PreviewKind.IMAGE, PreviewRules.kindFor("photo.jpg"))
         assertEquals(PreviewKind.IMAGE, PreviewRules.kindFor("SHOT.PNG"))
+        assertEquals(PreviewKind.ARCHIVE, PreviewRules.kindFor("backup.zip"))
+        assertEquals(PreviewKind.ARCHIVE, PreviewRules.kindFor("Photos.7Z"))
     }
 
     @Test
@@ -22,7 +24,6 @@ class PreviewRulesTest {
 
     @Test
     fun `everything else is not previewed in the app`() {
-        assertEquals(PreviewKind.NONE, PreviewRules.kindFor("archive.zip"))
         assertEquals(PreviewKind.NONE, PreviewRules.kindFor("video.mp4"))
         assertEquals(PreviewKind.NONE, PreviewRules.kindFor("Photos", isDirectory = true))
     }

@@ -369,6 +369,10 @@ everything else is listed as not built yet.
   text files from their start, in a monospaced font. Anything else says it cannot
   be drawn here and points at Open. A picture too large to decode, or text past
   64 KB, is refused with a reason instead of freezing the app.
+- A ZIP or a 7z can be looked into from the preview without unpacking it: the
+  entries and their sizes are listed, up to five hundred of them, and the line
+  above the list says that looking inside costs nothing on the device. Only the
+  entry names and sizes are read; nothing is written anywhere.
 - Tools, from the hammer in the top bar, all working on the current folder and
   everything under it: SHA-256 for the selection (or every file here when
   nothing is selected), a scan for folders with nothing in them (which can then

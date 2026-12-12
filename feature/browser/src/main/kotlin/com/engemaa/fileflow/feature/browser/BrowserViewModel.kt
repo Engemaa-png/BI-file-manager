@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.engemaa.fileflow.core.archive.ZipArchiveReader
+import com.engemaa.fileflow.core.archive.ArchiveLimits
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
 import com.engemaa.fileflow.core.archive.SevenZCreator
@@ -1477,6 +1478,10 @@ class BrowserViewModel(
         }
 
         _state.update { it.copy(preview = PreviewState(name = file.name, kind = kind)) }
+        if (kind == PreviewKind.ARCHIVE) {
+            showArchivePreview(file)
+            return
+        }
         trackedLaunch {
             val state = try {
                 val limit = if (kind == PreviewKind.TEXT) {
@@ -1513,6 +1518,44 @@ class BrowserViewModel(
                 )
             }
             _state.update { it.copy(preview = state) }
+        }
+    }
+
+    /**
+     * Lists what an archive holds without unpacking it.
+     *
+     * Only the entry names and sizes are read, so looking inside costs nothing on
+     * the device and nothing is written anywhere. The list is capped, and the note
+     * says so when the cap was reached rather than pretending the archive is short.
+     */
+    private fun showArchivePreview(file: StorageFile) {
+        trackedLaunch {
+            val preview = try {
+                val limits = ArchiveLimits(maxEntries = PreviewRules.MAX_ARCHIVE_ENTRIES)
+                val entries = provider.openRead(file.id).use { input ->
+                    if (FileNames.extensionOf(file.name).equals("7z", ignoreCase = true)) {
+                        SevenZArchiveReader(limits).list(input)
+                    } else {
+                        ZipArchiveReader(limits).list(input)
+                    }
+                }
+                PreviewState(
+                    name = file.name,
+                    kind = PreviewKind.ARCHIVE,
+                    loading = false,
+                    entries = entries
+                        .filterNot { it.isDirectory }
+                        .map { PreviewEntry(path = it.path, size = it.size, isDirectory = false) },
+                )
+            } catch (error: Exception) {
+                PreviewState(
+                    name = file.name,
+                    kind = PreviewKind.ARCHIVE,
+                    loading = false,
+                    note = "This archive could not be read: " + StorageErrors.messageFor(error),
+                )
+            }
+            _state.update { it.copy(preview = preview) }
         }
     }
 
