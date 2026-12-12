@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -130,7 +131,11 @@ internal fun BrowserHost(
         }
     }
 
-    var themeDialogOpen by remember { mutableStateOf(false) }
+    // Saveable, not just remembered: if Android rebuilds the screen while the
+    // picture picker is open, the dialog has to come back so the picker is
+    // registered again and the picture the user chose is handed over instead of
+    // being dropped on the floor.
+    var themeDialogOpen by rememberSaveable { mutableStateOf(false) }
 
     BrowserScreen(
         state = state,

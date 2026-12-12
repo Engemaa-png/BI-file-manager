@@ -1,6 +1,5 @@
 package com.engemaa.fileflow.app
 
-import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -230,13 +229,22 @@ private fun BackgroundSection(
     onChange: (ThemeSettings) -> Unit,
 ) {
     val context = LocalContext.current
+    val store = remember { BackgroundPictureStore(context) }
+    var problem by remember { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri: Uri? ->
         if (uri != null) {
-            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-            runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
-            onChange(settings.copy(backgroundUri = uri.toString()))
+            // The picture is copied into the app's own storage, because the
+            // address the picker returns is only readable while this screen is
+            // alive, which is why a chosen picture used to vanish.
+            val saved = store.save(uri)
+            if (saved == null) {
+                problem = "That picture could not be read. Try another one."
+            } else {
+                problem = null
+                onChange(settings.copy(backgroundUri = saved))
+            }
         }
     }
 
@@ -249,10 +257,24 @@ private fun BackgroundSection(
             Text(if (settings.backgroundUri == null) "Choose a picture" else "Change picture")
         }
         if (settings.backgroundUri != null) {
-            TextButton(onClick = { onChange(settings.copy(backgroundUri = null)) }) {
+            TextButton(
+                onClick = {
+                    store.clear()
+                    problem = null
+                    onChange(settings.copy(backgroundUri = null))
+                },
+            ) {
                 Text("Remove")
             }
         }
+    }
+
+    problem?.let { message ->
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
     }
 
     if (settings.backgroundUri != null) {

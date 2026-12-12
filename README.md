@@ -203,6 +203,14 @@ everything else is listed as not built yet.
   mixed into the theme background rather than painted as it is, so the list is a
   wash of it and the text on the list keeps the contrast it has in the plain
   theme, in light and dark alike.
+- The chosen picture is copied into the app's own storage. The address the
+  system picker hands out is only readable while the screen that asked for it is
+  alive, which is why a chosen picture used to disappear the moment the app was
+  left and reopened. A copy in private storage needs no permission and cannot be
+  revoked, moved or deleted from outside the app. A file that is not a picture
+  is refused with a sentence in the dialog instead of becoming a background that
+  silently draws nothing, and the dialog comes back with its picker intact if
+  Android rebuilds the screen while the picker is open.
 - A background picture, chosen with the system picker. It sits behind the
   interface with a dimming control: at 0 the picture is untouched, at 1 it is
   covered, and the slider is that scale, not a number that only moves the
