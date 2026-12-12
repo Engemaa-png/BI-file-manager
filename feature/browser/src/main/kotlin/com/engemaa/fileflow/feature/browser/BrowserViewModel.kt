@@ -33,6 +33,7 @@ import com.engemaa.fileflow.core.model.TextDiff
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.index.IndexQuery
+import com.engemaa.fileflow.core.index.IndexRevalidation
 import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SortSpec
@@ -940,7 +941,51 @@ class BrowserViewModel(
 
     /** Opens a search result: folders are browsed, files are handed to an app. */
     fun openSearchHit(hit: SearchHit) {
+        if (_state.value.searchMode == SearchMode.INDEX) {
+            openIndexHit(hit)
+            return
+        }
         closeSearch()
+        openHit(hit)
+    }
+
+    /**
+     * Opens a result that came from the index, after asking the device about it.
+     *
+     * An index is a picture with an age, and a file can move or go after the
+     * picture was taken. Opening one that has gone would show an error from deep
+     * inside the storage layer, so the row is checked first: a file that is still
+     * there opens as usual, and one that is not says so, leaves the list, and is
+     * forgotten by the index so it cannot come back.
+     */
+    private fun openIndexHit(hit: SearchHit) {
+        viewModelScope.launch {
+            val stillThere = try {
+                provider.get(hit.file.id) != null
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                false
+            }
+            if (stillThere) {
+                closeSearch()
+                openHit(hit)
+                return@launch
+            }
+            indexBridge?.forget(hit.file.providerId, hit.file.id)
+            _state.update { state ->
+                val outcome = state.searchOutcome
+                state.copy(
+                    searchOutcome = outcome?.copy(
+                        hits = outcome.hits.filterNot { it.file.id == hit.file.id },
+                    ),
+                    message = IndexRevalidation.verdict(false),
+                )
+            }
+        }
+    }
+
+    private fun openHit(hit: SearchHit) {
         if (hit.file.isDirectory) {
             openFolderById(hit.file.id, hit.file.name)
         } else {

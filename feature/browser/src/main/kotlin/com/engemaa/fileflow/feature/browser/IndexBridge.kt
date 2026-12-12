@@ -21,6 +21,15 @@ interface IndexBridge {
 
     /** The entries a query matches, capped at [limit]. */
     fun search(query: IndexQuery, limit: Int = 400): List<IndexEntry>
+
+    /**
+     * Drops one entry, for a result that turned out to be gone.
+     *
+     * This is the only write the browser makes to the index, and it only ever
+     * removes: an index that keeps pointing at a file that has gone would offer
+     * the same dead result every time.
+     */
+    fun forget(providerId: String, fileId: String)
 }
 
 /**

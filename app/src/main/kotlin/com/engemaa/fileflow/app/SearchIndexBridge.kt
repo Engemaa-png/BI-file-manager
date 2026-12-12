@@ -18,4 +18,6 @@ class SearchIndexBridge(private val store: SearchIndexStore) : IndexBridge {
 
     override fun search(query: IndexQuery, limit: Int): List<IndexEntry> =
         store.search(query, limit)
+
+    override fun forget(providerId: String, fileId: String) = store.forget(providerId, fileId)
 }

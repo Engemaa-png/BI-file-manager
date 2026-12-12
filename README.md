@@ -163,6 +163,12 @@ everything else is listed as not built yet.
   bounded: 8 levels deep, 5000 items, 200 results, and it stores nothing, so its
   results reflect the disk at the moment you ask. The line under the count says
   so: "Live scan of the folders as they are now".
+- A result that came from the index is checked against the device before it is
+  opened, because a file can move or go after the index was written. A file that
+  is still there opens as usual; one that is not says "Gone: it has moved or been
+  deleted since the index was built", leaves the list, and is dropped from the
+  index so the same dead row cannot come back. That is the only change the
+  browser ever makes to the index, and it only ever removes.
 - Once there is an index, a row of chips appears above the results to switch
   between "Live scan" and "Index", and the same search is answered either way
   without retyping it. An index search says which promise it is keeping: "From
@@ -569,7 +575,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A way to build the index. The search can read one and says how old it is, but
   nothing builds it yet: Settings cannot set what it covers, how often it is
   rebuilt, or ask for a rebuild.
-- Checking an index result against the device before opening it.
 - A dry run that shows what an operation would do before it runs. Comparison of
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.

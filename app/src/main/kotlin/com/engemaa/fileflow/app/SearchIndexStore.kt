@@ -160,8 +160,14 @@ class SearchIndexStore(context: Context) {
     }.getOrDefault(emptyList())
 
     /** Forgets one entry, for a result that turned out to be gone. */
-    fun forget(fileId: String) {
-        runCatching { helper.writableDatabase.delete(TABLE, "$COL_FILE = ?", arrayOf(fileId)) }
+    fun forget(providerId: String, fileId: String) {
+        runCatching {
+            helper.writableDatabase.delete(
+                TABLE,
+                "$COL_FILE = ? AND $COL_PROVIDER = ?",
+                arrayOf(fileId, providerId),
+            )
+        }
     }
 
     private fun saveStateIn(db: SQLiteDatabase, state: IndexState) {
