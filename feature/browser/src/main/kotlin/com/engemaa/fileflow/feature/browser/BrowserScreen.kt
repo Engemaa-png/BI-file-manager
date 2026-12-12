@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
@@ -150,6 +151,9 @@ fun BrowserScreen(
                         }
                         IconButton(onClick = actions.enterSelectionMode) {
                             Icon(Icons.Default.SelectAll, contentDescription = "Select files")
+                        }
+                        IconButton(onClick = actions.openTools) {
+                            Icon(Icons.Default.Handyman, contentDescription = "Tools")
                         }
                         IconButton(onClick = actions.refresh) {
                             Icon(Icons.Default.Refresh, contentDescription = "Refresh")
@@ -316,6 +320,17 @@ fun BrowserScreen(
 
     state.properties?.let { properties ->
         PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
+    }
+
+    state.tools?.let { tools ->
+        ToolsDialog(
+            state = tools,
+            onChecksums = actions.runChecksums,
+            onEmptyFolders = actions.runEmptyFolderScan,
+            onLargestFiles = actions.runLargestFileScan,
+            onDeleteEmptyFolders = actions.deleteEmptyFolders,
+            onDismiss = actions.closeTools,
+        )
     }
 
     when (val current = dialog) {

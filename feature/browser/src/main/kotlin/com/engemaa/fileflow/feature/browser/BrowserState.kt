@@ -20,6 +20,20 @@ data class Clipboard(val files: List<StorageFile>, val mode: ClipboardMode)
 /** One step of the path shown above the list. */
 data class Crumb(val id: String, val name: String)
 
+/**
+ * What the tools sheet is showing.
+ *
+ * [running] names the tool that is working; [lines] is its plain result text;
+ * [emptyFolders] is kept separately because those can be deleted from the
+ * sheet instead of only being read.
+ */
+data class ToolsState(
+    val running: String? = null,
+    val lines: List<String> = emptyList(),
+    val emptyFolders: List<StorageFile> = emptyList(),
+    val error: String? = null,
+)
+
 data class BrowserUiState(
     val folderId: String? = null,
     val crumbs: List<Crumb> = emptyList(),
@@ -42,6 +56,7 @@ data class BrowserUiState(
     val searchQuery: String = "",
     val searchOutcome: SearchOutcome? = null,
     val searching: Boolean = false,
+    val tools: ToolsState? = null,
 ) {
     /**
      * What the list or grid shows.

@@ -17,6 +17,7 @@ import com.engemaa.fileflow.core.storage.StorageErrors
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.operations.FileSearchEngine
+import com.engemaa.fileflow.core.operations.FileTools
 import com.engemaa.fileflow.core.operations.SearchHit
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +56,7 @@ class BrowserViewModel(
     val state: StateFlow<BrowserUiState> = _state.asStateFlow()
 
     private val searchEngine = FileSearchEngine(provider)
+    private val fileTools = FileTools(provider)
     private var searchJob: Job? = null
     private var operationJob: Job? = null
 
@@ -441,6 +443,100 @@ class BrowserViewModel(
             _state.update { it.copy(message = "Added to favourites") }
         }
         _state.update { it.copy(favourites = repository.all()) }
+    }
+
+    /** Opens the tools sheet: checksums, empty folders, largest files. */
+    fun openTools() {
+        _state.update { it.copy(tools = ToolsState()) }
+    }
+
+    fun closeTools() {
+        _state.update { it.copy(tools = null) }
+    }
+
+    /** SHA-256 for the selection, or for every file in the folder when nothing is selected. */
+    fun runChecksums() {
+        val current = _state.value
+        val files = current.selectedFiles.ifEmpty { current.items.filter { !it.isDirectory } }
+        if (files.isEmpty()) {
+            _state.update { it.copy(tools = it.tools?.copy(lines = listOf("There is no file here."))) }
+            return
+        }
+        trackedLaunch {
+            _state.update { it.copy(tools = it.tools?.copy(running = "Checksums", error = null)) }
+            try {
+                val lines = fileTools.checksums(files).map { it.file.name + "  " + it.sha256 }
+                _state.update { it.copy(tools = it.tools?.copy(running = null, lines = lines)) }
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                }
+            }
+        }
+    }
+
+    /** Finds folders with nothing in them under the folder being browsed. */
+    fun runEmptyFolderScan() {
+        val folderId = _state.value.folderId ?: return
+        trackedLaunch {
+            _state.update { it.copy(tools = it.tools?.copy(running = "Empty folders", error = null)) }
+            try {
+                val scan = fileTools.emptyFolders(folderId)
+                val lines = if (scan.folders.isEmpty()) {
+                    listOf("No empty folders here.")
+                } else {
+                    scan.folders.map { it.name } + listOf(
+                        scan.folders.size.toString() + " empty folders" +
+                            if (scan.truncated) ", scan stopped early" else "",
+                    )
+                }
+                _state.update {
+                    it.copy(
+                        tools = it.tools?.copy(
+                            running = null,
+                            lines = lines,
+                            emptyFolders = scan.folders,
+                        ),
+                    )
+                }
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                }
+            }
+        }
+    }
+
+    /** The biggest files under the folder being browsed. */
+    fun runLargestFileScan() {
+        val folderId = _state.value.folderId ?: return
+        trackedLaunch {
+            _state.update { it.copy(tools = it.tools?.copy(running = "Largest files", error = null)) }
+            try {
+                val scan = fileTools.largestFiles(folderId)
+                val lines = if (scan.files.isEmpty()) {
+                    listOf("No files here.")
+                } else {
+                    scan.files.map { it.name + "  " + it.displaySize } + listOf(
+                        scan.entriesSeen.toString() + " entries seen" +
+                            if (scan.truncated) ", stopped early" else "",
+                    )
+                }
+                _state.update { it.copy(tools = it.tools?.copy(running = null, lines = lines)) }
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                }
+            }
+        }
+    }
+
+    /** Deletes the folders the last empty-folder scan found. */
+    fun deleteEmptyFolders() {
+        val folders = _state.value.tools?.emptyFolders ?: return
+        if (folders.isEmpty()) return
+        _state.update { it.copy(tools = null) }
+        delete(folders)
     }
 
     fun dismissMessage() {

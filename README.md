@@ -79,6 +79,12 @@ everything else is listed as not built yet.
   ("report (1).pdf") instead of overwriting anything.
 - A batch reports per-item results, so a partly failed batch is shown as
   partly failed instead of as a success.
+- Tools, from the hammer in the top bar, all working on the current folder and
+  everything under it: SHA-256 for the selection (or every file here when
+  nothing is selected), a scan for folders with nothing in them (which can then
+  be deleted through the normal confirmation), and the biggest files.
+- Every scan is bounded and says when it stopped early, so a folder with
+  thousands of entries cannot hang the app.
 
 **Archives**
 
@@ -152,14 +158,15 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 ```
 
 Unit tests cover the pure modules: file name rules, the extension-to-type
-table, every sort field and direction including the folders-first grouping, the
+table, the accent colour maths, every sort field and direction including the folders-first grouping, the
 provider contract defaults, the operation engine (streamed copy, conflict
 policies, folder recursion, move safety, partial failure, byte progress, and
-creating an empty file), and the archive layer (path traversal, entry and size
+creating an empty file), the file tools (SHA-256 against known digests, empty
+folder and largest file scans with their caps), and the archive layer (path traversal, entry and size
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 75 tests today.
+That is 88 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
