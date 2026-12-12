@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,7 +54,11 @@ internal fun IconPickerDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 520.dp),
+                    .heightIn(max = 560.dp)
+                    // The dialog scrolls rather than clipping: two halves with a
+                    // grid and a button row each do not fit on a small screen,
+                    // and a control below the fold is a control that is missing.
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(text = "This item only", style = MaterialTheme.typography.titleSmall)

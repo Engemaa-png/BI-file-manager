@@ -123,7 +123,10 @@ everything else is listed as not built yet.
   life of the app. The sheet is in two
   halves, "This item only" and then the extension heading, "Every .txt file" or
   "Every folder", each with the same picture button, so the two choices are not
-  one list to be read twice. The picture in use is shown next to the button that
+  one list to be read twice. Each grid of built-in drawings is bounded in height
+  and the sheet scrolls: an unbounded grid took every pixel the dialog had, which
+  pushed the second half's picture button below the fold where it could not be
+  reached. The picture in use is shown next to the button that
   chose it. The app asks Android to
   keep read access to that picture, so the icon survives a restart instead of
   turning into a blank square; if the picture is gone anyway, the file shows its

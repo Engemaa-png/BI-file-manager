@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -94,7 +95,12 @@ fun IconChoicePicker(
 internal fun IconGrid(selected: FileIconChoice?, onPick: (FileIconKey) -> Unit) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 56.dp),
-        modifier = Modifier.fillMaxWidth(),
+        // Bounded on purpose: the picker is used twice in one dialog, and an
+        // unbounded grid takes every pixel left, which pushed the picture button
+        // of the second half out of the dialog where nobody could reach it.
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 180.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
