@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.core.operations
 
+import com.engemaa.fileflow.core.model.StorageFile
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -60,6 +61,20 @@ class FileSearchEngineTest {
         assertTrue(outcome.hits.isEmpty())
         assertEquals(7, outcome.scanned)
         assertTrue(outcome.summary().contains("No matches"))
+    }
+
+    @Test
+    fun `the count line is singular for one`() {
+        val one = SearchOutcome(
+            query = "a",
+            hits = listOf(SearchHit(StorageFile("1", "a.txt", "root", false, 1, 0, null, "test"), "root")),
+            scanned = 1,
+            stoppedEarly = false,
+        )
+        assertEquals("1 match in 1 item", one.summary())
+
+        val none = one.copy(hits = emptyList(), scanned = 2)
+        assertEquals("No matches in 2 items", none.summary())
     }
 
     @Test

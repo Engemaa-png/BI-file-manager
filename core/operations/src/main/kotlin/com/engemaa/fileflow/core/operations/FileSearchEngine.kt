@@ -27,11 +27,15 @@ data class SearchOutcome(
     val scanned: Int,
     val stoppedEarly: Boolean,
 ) {
-    fun summary(): String = when {
-        hits.isEmpty() && stoppedEarly -> "No matches in the first " + scanned + " items"
-        hits.isEmpty() -> "No matches in " + scanned + " items"
-        stoppedEarly -> hits.size.toString() + " matches, scan stopped after " + scanned + " items"
-        else -> hits.size.toString() + " matches in " + scanned + " items"
+    fun summary(): String {
+        val matches = if (hits.size == 1) "1 match" else hits.size.toString() + " matches"
+        val items = if (scanned == 1) "1 item" else scanned.toString() + " items"
+        return when {
+            hits.isEmpty() && stoppedEarly -> "No matches in the first " + items
+            hits.isEmpty() -> "No matches in " + items
+            stoppedEarly -> matches + ", scan stopped after " + items
+            else -> matches + " in " + items
+        }
     }
 }
 
