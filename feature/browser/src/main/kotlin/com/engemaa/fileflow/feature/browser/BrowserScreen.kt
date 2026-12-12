@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,6 +85,8 @@ fun BrowserScreen(
      * behind the whole app: a second opaque layer there would hide it.
      */
     containerColor: Color = MaterialTheme.colorScheme.background,
+    /** A colour for the surface under the list, or null to leave it to the theme. */
+    listTint: Color? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf<BrowserDialog?>(null) }
@@ -298,7 +301,14 @@ fun BrowserScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .then(
+                        if (listTint == null) {
+                            Modifier
+                        } else {
+                            Modifier.background(listTint)
+                        },
+                    ),
             ) {
                 when {
                     state.searchQuery.isNotBlank() -> SearchResults(

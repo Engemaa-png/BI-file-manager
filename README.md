@@ -173,6 +173,12 @@ everything else is listed as not built yet.
   and blue sliders, applied as you move them. Both choices are remembered.
 - The accent is checked for contrast, so a very pale or very dark pick is nudged
   until text on it and the accent itself stay readable instead of being refused.
+- The surface behind the list can be tinted on its own, apart from the picture
+  behind the whole app: six presets or your own colour from red, green and blue
+  sliders, or none to leave the list on the theme's own surface. The colour is
+  mixed into the theme background rather than painted as it is, so the list is a
+  wash of it and the text on the list keeps the contrast it has in the plain
+  theme, in light and dark alike.
 - A background picture, chosen with the system picker. It sits behind the
   interface with a dimming control: at 0 the picture is untouched, at 1 it is
   covered, and the slider is that scale, not a number that only moves the

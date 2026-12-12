@@ -14,6 +14,8 @@ data class ThemeSettings(
     val backgroundUri: String? = null,
     /** How far the picture is dimmed behind the text, 0 clear to 1 hidden. */
     val backgroundDim: Float = 0.65f,
+    /** A colour for the surface the file list sits on, or null for the theme's own. */
+    val surfaceTint: Int? = null,
 )
 
 /**
@@ -30,7 +32,14 @@ class ThemeStore(context: Context) {
         accentSeed = accentSeed(),
         backgroundUri = preferences.getString(KEY_BACKGROUND, null),
         backgroundDim = preferences.getFloat(KEY_BACKGROUND_DIM, 0.65f),
+        surfaceTint = surfaceTint(),
     )
+
+    /** Zero is the stored form of "no tint": a real colour always has its alpha set. */
+    private fun surfaceTint(): Int? {
+        val stored = preferences.getInt(KEY_SURFACE_TINT, 0)
+        return if (stored == 0) null else stored or 0xFF000000.toInt()
+    }
 
     fun mode(): ThemeMode {
         val stored = preferences.getString(KEY_MODE, null) ?: return ThemeMode.SYSTEM
@@ -49,6 +58,7 @@ class ThemeStore(context: Context) {
             .putInt(KEY_ACCENT, settings.accentSeed)
             .putString(KEY_BACKGROUND, settings.backgroundUri)
             .putFloat(KEY_BACKGROUND_DIM, settings.backgroundDim)
+            .putInt(KEY_SURFACE_TINT, settings.surfaceTint ?: 0)
             .apply()
     }
 
@@ -58,5 +68,6 @@ class ThemeStore(context: Context) {
         const val KEY_ACCENT = "accent"
         const val KEY_BACKGROUND = "background"
         const val KEY_BACKGROUND_DIM = "background_dim"
+        const val KEY_SURFACE_TINT = "surface_tint"
     }
 }

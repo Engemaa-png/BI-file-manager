@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeAccents
 import kotlin.math.roundToInt
 
@@ -130,6 +131,9 @@ internal fun ThemeDialog(
                     }
                 }
 
+                Text(text = "Surface behind the list", style = MaterialTheme.typography.titleSmall)
+                SurfaceTintSection(settings = settings, onChange = onChange)
+
                 Text(text = "Background picture", style = MaterialTheme.typography.titleSmall)
                 BackgroundSection(settings = settings, onChange = onChange)
             }
@@ -138,6 +142,80 @@ internal fun ThemeDialog(
             TextButton(onClick = onDismiss) { Text("Done") }
         },
     )
+}
+
+/**
+ * The colour of the surface the file list sits on, apart from the picture
+ * behind the whole app.
+ *
+ * What is stored is the colour that was picked; what is painted is that colour
+ * mixed into the theme background, so the list is a wash of it and the text on
+ * the list keeps the contrast it has in the plain theme. None leaves the list on
+ * the theme's own surface.
+ */
+@Composable
+private fun SurfaceTintSection(
+    settings: ThemeSettings,
+    onChange: (ThemeSettings) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FilterChip(
+            selected = settings.surfaceTint == null,
+            onClick = { onChange(settings.copy(surfaceTint = null)) },
+            label = { Text("None") },
+        )
+        SurfaceTint.presets.forEach { preset ->
+            AccentSwatch(
+                argb = preset.colour,
+                name = preset.name,
+                selected = settings.surfaceTint == preset.colour,
+                onClick = { onChange(settings.copy(surfaceTint = preset.colour)) },
+            )
+        }
+    }
+
+    val tint = settings.surfaceTint
+    if (tint != null) {
+        Text(
+            text = "Mixed into the theme colour so the text on the list stays readable.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val red = (tint shr 16) and 0xFF
+        val green = (tint shr 8) and 0xFF
+        val blue = tint and 0xFF
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(Color(tint)),
+            )
+            Column(modifier = Modifier.padding(start = 12.dp)) {
+                ColourSlider(
+                    label = "Red",
+                    value = red,
+                    onChange = { onChange(settings.copy(surfaceTint = seedOf(it, green, blue))) },
+                )
+                ColourSlider(
+                    label = "Green",
+                    value = green,
+                    onChange = { onChange(settings.copy(surfaceTint = seedOf(red, it, blue))) },
+                )
+                ColourSlider(
+                    label = "Blue",
+                    value = blue,
+                    onChange = { onChange(settings.copy(surfaceTint = seedOf(red, green, it))) },
+                )
+            }
+        }
+    }
 }
 
 /**

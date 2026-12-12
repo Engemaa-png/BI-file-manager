@@ -30,12 +30,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageProvider
@@ -134,6 +136,14 @@ internal fun BrowserHost(
             MaterialTheme.colorScheme.background
         } else {
             Color.Transparent
+        },
+        // A chosen surface colour is a wash of that colour over the theme's own
+        // background, so the list keeps its contrast in light and dark alike.
+        // With a picture behind the app the wash stays see-through, like the
+        // panels above it.
+        listTint = theme.surfaceTint?.let { chosen ->
+            val painted = Color(SurfaceTint.painted(chosen, plainBackground().toArgb()))
+            if (theme.backgroundUri == null) painted else painted.copy(alpha = SURFACE_ALPHA)
         },
         header = {
             BrowserHeader(
@@ -294,6 +304,13 @@ private fun BrowserHeader(
             }
         }
     }
+}
+
+/** The theme background with no alpha, for mixing a surface colour into. */
+@Composable
+private fun plainBackground(): Color {
+    val background = MaterialTheme.colorScheme.background
+    return Color(background.red, background.green, background.blue)
 }
 
 /** Puts a path on the clipboard and says so, because a clipboard is invisible. */
