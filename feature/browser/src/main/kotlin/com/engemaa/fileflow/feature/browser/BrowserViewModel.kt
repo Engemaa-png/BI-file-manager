@@ -68,6 +68,7 @@ class BrowserViewModel(
     private val collectionRepository: CollectionRepository? = null,
     private val historyRepository: OperationHistoryRepository? = null,
     private val sortRepository: SortRepository? = null,
+    private val lastFolderRepository: LastFolderRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -98,7 +99,49 @@ class BrowserViewModel(
                 sort = sortRepository?.sort() ?: SortSpec(),
             )
         }
-        load(rootFolderId)
+        openLastFolder()
+    }
+
+    /**
+     * Starts where the app was left, if that folder can still be read.
+     *
+     * A saved position is a convenience, never a trap: if the folder has gone,
+     * the app opens the root and says nothing about it.
+     */
+    private fun openLastFolder() {
+        val saved = lastFolderRepository?.last(provider.providerId, rootFolderId).orEmpty()
+        val lastId = saved.lastOrNull()?.first
+        if (lastId == null) {
+            load(rootFolderId)
+            return
+        }
+        viewModelScope.launch {
+            val reachable = try {
+                provider.get(lastId) != null
+            } catch (error: Exception) {
+                false
+            }
+            if (reachable) {
+                _state.update {
+                    it.copy(crumbs = saved.map { (id, name) -> Crumb(id, name) })
+                }
+                load(lastId)
+            } else {
+                lastFolderRepository?.save(provider.providerId, rootFolderId, emptyList())
+                load(rootFolderId)
+            }
+        }
+    }
+
+    /** Remembers where the user is, so the next launch starts there. */
+    private fun rememberPosition() {
+        val repository = lastFolderRepository ?: return
+        val crumbs = _state.value.crumbs
+        repository.save(
+            provider.providerId,
+            rootFolderId,
+            crumbs.map { it.id to it.name },
+        )
     }
 
     fun refresh() {
@@ -1176,6 +1219,7 @@ class BrowserViewModel(
 
     private suspend fun loadNow(folderId: String) {
         val items = provider.list(folderId)
+        rememberPosition()
         val capabilities = provider.capabilities(folderId)
         val manualOrder = manualOrderRepository?.order(provider.providerId, folderId) ?: emptyList()
         _state.update {

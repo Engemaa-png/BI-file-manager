@@ -34,6 +34,10 @@ everything else is listed as not built yet.
 
 - List and grid layouts.
 - Breadcrumbs, up-one-level navigation, and the system back gesture.
+- The app opens where you left it: the folder you were in is remembered for each
+  storage root, and the breadcrumbs above it come back with it. A saved position
+  is a convenience, never a trap: if that folder has gone, the app opens the root
+  and says nothing about it.
 - One bar above the list, collapsed to a single line that says "Search in
   <folder>". Tap that line and the bar opens: the search field stays at the top
   of it, and your favourites and the sort control drop down underneath. That

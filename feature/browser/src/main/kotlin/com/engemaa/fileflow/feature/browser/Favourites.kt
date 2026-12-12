@@ -50,3 +50,14 @@ interface SortRepository {
 
     fun save(sort: SortSpec)
 }
+
+/**
+ * Remembers where somebody was in each storage root, so opening the app again
+ * lands in the folder they left rather than at the top of the device.
+ */
+interface LastFolderRepository {
+    /** The chain of folders from the root down, as id to name. */
+    fun last(providerId: String, rootId: String): List<Pair<String, String>>
+
+    fun save(providerId: String, rootId: String, crumbs: List<Pair<String, String>>)
+}
