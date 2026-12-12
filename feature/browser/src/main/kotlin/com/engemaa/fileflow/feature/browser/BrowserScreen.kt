@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -78,6 +79,11 @@ fun BrowserScreen(
     actions: BrowserActions,
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
+    /**
+     * What the screen paints behind its content. Clear when a picture sits
+     * behind the whole app: a second opaque layer there would hide it.
+     */
+    containerColor: Color = MaterialTheme.colorScheme.background,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf<BrowserDialog?>(null) }
@@ -118,6 +124,7 @@ fun BrowserScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = containerColor,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             if (state.selectionMode) {

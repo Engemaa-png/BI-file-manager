@@ -21,7 +21,14 @@ internal object BackgroundImage {
 
     private const val TARGET_WIDTH = 1440
 
-    suspend fun load(context: Context, uriString: String): ImageBitmap? =
+    /** Small enough for a preview in a dialog, big enough to see the picture. */
+    const val THUMBNAIL_WIDTH = 160
+
+    suspend fun load(
+        context: Context,
+        uriString: String,
+        targetWidth: Int = TARGET_WIDTH,
+    ): ImageBitmap? =
         withContext(Dispatchers.IO) {
             try {
                 val uri = Uri.parse(uriString)
@@ -31,7 +38,7 @@ internal object BackgroundImage {
                 } ?: return@withContext null
 
                 val options = BitmapFactory.Options().apply {
-                    inSampleSize = sampleSizeFor(bounds.outWidth)
+                    inSampleSize = sampleSizeFor(bounds.outWidth, targetWidth)
                 }
                 val bitmap: Bitmap? = context.contentResolver.openInputStream(uri)?.use { stream ->
                     BitmapFactory.decodeStream(stream, null, options)
@@ -44,10 +51,10 @@ internal object BackgroundImage {
         }
 
     /** Power-of-two downsampling, the only values BitmapFactory honours cheaply. */
-    private fun sampleSizeFor(width: Int): Int {
-        if (width <= 0) return 1
+    private fun sampleSizeFor(width: Int, targetWidth: Int): Int {
+        if (width <= 0 || targetWidth <= 0) return 1
         var sample = 1
-        while (width / sample > TARGET_WIDTH) sample *= 2
+        while (width / sample > targetWidth) sample *= 2
         return sample
     }
 }

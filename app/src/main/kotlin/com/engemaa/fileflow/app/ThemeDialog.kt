@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,23 +13,35 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -150,6 +163,10 @@ private fun BackgroundSection(
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
+        val current = settings.backgroundUri
+        if (current != null) {
+            BackgroundPreview(uriString = current)
+        }
         TextButton(onClick = { picker.launch(arrayOf("image/*")) }) {
             Text(if (settings.backgroundUri == null) "Choose a picture" else "Change picture")
         }
@@ -173,6 +190,57 @@ private fun BackgroundSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/**
+ * A thumbnail of the picture that is in use.
+ *
+ * It is here so a picture that cannot be read shows up as a plain box with a
+ * sentence, in the place where the choice is made, instead of as an app that
+ * quietly looks exactly the same as before.
+ */
+@Composable
+private fun BackgroundPreview(uriString: String) {
+    val context = LocalContext.current
+    var image by remember(uriString) { mutableStateOf<ImageBitmap?>(null) }
+    var failed by remember(uriString) { mutableStateOf(false) }
+
+    LaunchedEffect(uriString) {
+        val loaded = BackgroundImage.load(
+            context = context,
+            uriString = uriString,
+            targetWidth = BackgroundImage.THUMBNAIL_WIDTH,
+        )
+        image = loaded
+        failed = loaded == null
+    }
+
+    val shape = RoundedCornerShape(8.dp)
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        val bitmap = image
+        when {
+            bitmap != null -> Image(
+                bitmap = bitmap,
+                contentDescription = "The chosen background picture",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            failed -> Icon(
+                imageVector = Icons.Default.BrokenImage,
+                contentDescription = "This picture cannot be read",
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }
 

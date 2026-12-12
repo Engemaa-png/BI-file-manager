@@ -168,10 +168,17 @@ everything else is listed as not built yet.
 - The accent is checked for contrast, so a very pale or very dark pick is nudged
   until text on it and the accent itself stay readable instead of being refused.
 - A background picture, chosen with the system picker. It sits behind the
-  interface with a dimming control, and the panels above it stay slightly
-  see-through so the picture reads through. The picture is dimmed towards the
-  theme colour so text keeps its contrast. This is a picture inside the app, not
-  a transparent window onto other apps.
+  interface with a dimming control: at 0 the picture is untouched, at 1 it is
+  covered, and the slider is that scale, not a number that only moves the
+  picture between two shades of invisible. One layer does the dimming, and the
+  screen above it leaves its own background out while a picture is set, so the
+  picture is dimmed once instead of twice. The panels above it stay slightly
+  see-through so the picture reads through them. This is a picture inside the
+  app, not a transparent window onto other apps.
+- The theme editor shows a thumbnail of the picture in use, so a choice that
+  cannot be read any more, because the file moved or the permission went away,
+  shows as a marked box in the place the choice was made instead of as an app
+  that quietly looks the same as before.
 
 ## Install the debug build
 
