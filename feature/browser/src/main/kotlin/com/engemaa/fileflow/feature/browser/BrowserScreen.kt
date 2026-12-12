@@ -337,6 +337,8 @@ fun BrowserScreen(
                         onOpen = actions.openItem,
                         onMore = { actionsFor = it },
                         iconFor = state::iconFor,
+                        manualMode = state.sort.field == SortField.MANUAL,
+                        onMove = actions.moveItem,
                     )
                 }
             }

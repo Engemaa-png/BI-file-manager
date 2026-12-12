@@ -48,8 +48,13 @@ everything else is listed as not built yet.
   sort menu: pick a row up by the handle on its left, it lifts and follows your
   finger, and the rows it passes slide aside to make room. Let go and it stays
   where you dropped it, instead of swapping places with the row it landed on.
-  The arrangement is saved as you move things. The grid shows the same manual
-  order but does not drag yet.
+  The arrangement is saved as you move things.
+- The grid drags too, with a long press instead of a handle. The tile follows
+  your finger and lands in the slot under it when you let go. The other tiles
+  stay where they are until then: the list slides its rows aside as you pass
+  them, the grid does not, because in a grid every tile would have to move on two
+  axes at once and a tile that jumps around under the finger is worse than one
+  that waits.
 - Favourites: pin a folder from its menu and it appears in a row above the
   list, so it is one tap away. They survive restarts.
 - Collections: named sets of shortcuts to files from different folders,

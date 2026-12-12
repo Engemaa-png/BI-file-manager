@@ -2,6 +2,7 @@ package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,7 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
@@ -22,15 +24,31 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.StorageFile
 
-/** The grid layout: tiles that wrap to the screen width. */
+/**
+ * The grid layout: tiles that wrap to the screen width.
+ *
+ * With [manualMode] on, a long press picks a tile up and it follows the finger;
+ * letting go puts it in the slot under it. The other tiles stay where they are
+ * while it moves, unlike the list, where the rows slide aside: in a grid every
+ * tile would have to move on two axes at once, and a tile that jumps around
+ * under the finger is worse than one that waits.
+ */
 @Composable
 internal fun FileGrid(
     items: List<StorageFile>,
@@ -39,21 +57,82 @@ internal fun FileGrid(
     onMore: (StorageFile) -> Unit,
     modifier: Modifier = Modifier,
     iconFor: (StorageFile) -> FileIconKey? = { null },
+    manualMode: Boolean = false,
+    onMove: (Int, Int) -> Unit = { _, _ -> },
 ) {
+    val gridState = rememberLazyGridState()
+    var draggingIndex by remember { mutableStateOf<Int?>(null) }
+    var dragDelta by remember { mutableStateOf(Offset.Zero) }
+    var dragOrigin by remember { mutableStateOf(Offset.Zero) }
+
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 104.dp),
         modifier = modifier.fillMaxSize(),
+        state = gridState,
         contentPadding = PaddingValues(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(items, key = { it.id }) { file ->
+        itemsIndexed(items, key = { _, file -> file.id }) { index, file ->
+            val dragging = draggingIndex == index
             FileTile(
                 file = file,
                 selected = file.id in selection,
                 onOpen = onOpen,
                 onMore = onMore,
                 chosenIcon = iconFor(file),
+                manualMode = manualMode,
+                modifier = Modifier
+                    .zIndex(if (dragging) 1f else 0f)
+                    .graphicsLayer {
+                        if (dragging) {
+                            translationX = dragDelta.x
+                            translationY = dragDelta.y
+                            scaleX = 1.05f
+                            scaleY = 1.05f
+                        }
+                    }
+                    .pointerInput(file.id, index, manualMode) {
+                        if (!manualMode) return@pointerInput
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { local ->
+                                draggingIndex = index
+                                dragDelta = Offset.Zero
+                                val info = gridState.layoutInfo.visibleItemsInfo
+                                    .firstOrNull { it.index == index }
+                                dragOrigin = if (info == null) {
+                                    local
+                                } else {
+                                    Offset(info.offset.x + local.x, info.offset.y + local.y)
+                                }
+                            },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                dragDelta += amount
+                            },
+                            onDragEnd = {
+                                val from = draggingIndex
+                                val point = dragOrigin + dragDelta
+                                val target = gridState.layoutInfo.visibleItemsInfo
+                                    .firstOrNull { item ->
+                                        point.x >= item.offset.x &&
+                                            point.x <= item.offset.x + item.size.width &&
+                                            point.y >= item.offset.y &&
+                                            point.y <= item.offset.y + item.size.height
+                                    }
+                                    ?.index
+                                draggingIndex = null
+                                dragDelta = Offset.Zero
+                                if (from != null && target != null && from != target) {
+                                    onMove(from, target)
+                                }
+                            },
+                            onDragCancel = {
+                                draggingIndex = null
+                                dragDelta = Offset.Zero
+                            },
+                        )
+                    },
             )
         }
     }
@@ -67,6 +146,8 @@ private fun FileTile(
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
     chosenIcon: FileIconKey?,
+    manualMode: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val colors = CardDefaults.cardColors(
         containerColor = if (selected) {
@@ -76,11 +157,12 @@ private fun FileTile(
         },
     )
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .combinedClickable(
                 onClick = { onOpen(file) },
-                onLongClick = { onMore(file) },
+                // In manual mode a long press belongs to the drag.
+                onLongClick = if (manualMode) null else ({ onMore(file) }),
             ),
         colors = colors,
     ) {
