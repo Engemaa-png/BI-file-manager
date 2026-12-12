@@ -92,6 +92,9 @@ class BrowserActions(
 
     /** Leaves a collection and goes back to the folder it was opened from. */
     val leaveCollection: () -> Unit,
+
+    /** Opens a favourite folder, from a collection or from a folder. */
+    val openFavourite: (String, String) -> Unit,
     val openHistory: () -> Unit,
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
@@ -178,6 +181,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         setSearchGroup = viewModel::setSearchGroup,
         removeAutoFavourite = viewModel::removeAutoFavourite,
         leaveCollection = viewModel::leaveCollectionPlace,
+        openFavourite = viewModel::openFavourite,
         openHistory = viewModel::openHistory,
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,

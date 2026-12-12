@@ -134,6 +134,10 @@ everything else is listed as not built yet.
 - While he is inside a collection, the side sheet carries an Internal storage row
   under Collections, so the way back is a row he can see rather than a gesture he
   has to find.
+- A favourite folder opens where it belongs: inside a collection, a folder the
+  collection holds opens there, under the collection in the breadcrumb, and one it
+  does not hold takes him back to the storage and opens it there, because opening a
+  folder inside a collection it is not part of would be a lie about where he is.
 - Not built yet: pasting into a collection, and moving items out of one. Those two
   need his answer about what a move means when there is no second copy to move.
 - Tags: an item's menu has a Tags entry. Add a new tag, or tap one that is

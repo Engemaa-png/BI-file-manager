@@ -224,6 +224,45 @@ class BrowserViewModel(
         load(folder.id)
     }
 
+    /**
+     * Opens a favourite folder, from wherever he is.
+     *
+     * Inside a collection the answer depends on the collection: a folder it holds
+     * is opened there, under the collection in the breadcrumb, and one it does not
+     * hold takes him back to the storage first. Opening a folder inside a
+     * collection it is not part of would be a lie about where he is.
+     */
+    fun openFavourite(id: String, name: String) {
+        val state = _state.value
+        val place = state.collectionPlace
+        if (place == null) {
+            openFolderById(id, name)
+            return
+        }
+        if (place.entries.any { entry -> entry.fileId == id && entry.isDirectory }) {
+            _state.update {
+                it.copy(
+                    collectionPlaceId = null,
+                    crumbs = it.crumbs + Crumb(id, name),
+                    selection = emptySet(),
+                    selectionMode = false,
+                )
+            }
+            load(id)
+            return
+        }
+        val (crumbs, _) = placeReturn ?: (state.crumbs to null)
+        placeReturn = null
+        _state.update {
+            it.copy(
+                collectionPlaceId = null,
+                crumbs = crumbs.ifEmpty { listOf(Crumb(rootFolderId, rootFolderName)) },
+                missingEntries = emptySet(),
+            )
+        }
+        openFolderById(id, name)
+    }
+
     /** Opens a folder by id, used by the shortcut row above the list. */
     fun openFolderById(folderId: String, folderName: String) {
         // Moving somewhere else ends a search that was running here.

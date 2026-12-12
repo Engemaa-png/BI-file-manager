@@ -418,7 +418,7 @@ internal fun BrowserSideSheet(
                     state.favourites.forEach { favourite ->
                         SheetEntry(Icons.Default.Star, favourite.name) {
                             onDismiss()
-                            actions.openFolderById(favourite.id, favourite.name)
+                            actions.openFavourite(favourite.id, favourite.name)
                         }
                     }
                     // The folders the device already has, as rows like his own
@@ -430,7 +430,7 @@ internal fun BrowserSideSheet(
                             label = folder.name,
                             onClick = {
                                 onDismiss()
-                                actions.openFolderById(folder.id, folder.name)
+                                actions.openFavourite(folder.id, folder.name)
                             },
                             onRemove = { actions.removeAutoFavourite(folder) },
                         )
