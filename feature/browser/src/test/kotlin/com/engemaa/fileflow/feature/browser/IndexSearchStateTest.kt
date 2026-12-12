@@ -47,7 +47,7 @@ class IndexSearchStateTest {
             searchMode = SearchMode.LIVE,
             searchOutcome = SearchOutcome("notes", listOf(hit("notes.txt")), 42, false),
         )
-        assertEquals("1 matches in 42 items", state.searchSummary)
+        assertEquals("1 match in 42 items", state.searchSummary)
     }
 
     @Test
