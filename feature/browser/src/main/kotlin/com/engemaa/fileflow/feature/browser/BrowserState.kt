@@ -2,6 +2,8 @@ package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.model.FileProperties
 import com.engemaa.fileflow.core.operations.SearchHit
+import com.engemaa.fileflow.core.index.IndexState
+import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.DiffLine
@@ -108,6 +110,12 @@ data class BrowserUiState(
     val searchKind: SearchKind = SearchKind.ALL,
     /** How far the current search reaches. */
     val searchScope: SearchScope = SearchScope.FOLDER,
+    /** Which way the search was answered: a live scan, or the stored index. */
+    val searchMode: SearchMode = SearchMode.LIVE,
+    /** What the stored index knows about itself; an empty state means there is none. */
+    val indexState: IndexState? = null,
+    /** The line under the results saying where they came from and how old they are. */
+    val searchNote: String = "",
     val diff: DiffState? = null,
 ) {
     /**
@@ -156,6 +164,28 @@ data class BrowserUiState(
 
     val searchHits: List<SearchHit>
         get() = (searchOutcome?.hits ?: emptyList()).filter { searchKind.matches(it.file) }
+
+    /** Whether there is a stored index to search, which is what offers the choice. */
+    val indexAvailable: Boolean get() = indexState?.exists == true
+
+    /**
+     * The count line above the results.
+     *
+     * A live scan says how much it walked, because that is the limit of what it
+     * can promise. An index already knows what it holds, so it only counts the
+     * matches.
+     */
+    val searchSummary: String
+        get() {
+            val outcome = searchOutcome ?: return ""
+            if (searchMode != SearchMode.INDEX) return outcome.summary()
+            val count = outcome.hits.size
+            return when (count) {
+                0 -> "No matches in the index"
+                1 -> "1 match in the index"
+                else -> count.toString() + " matches in the index"
+            }
+        }
 
     /** The icon chosen for a file, or null to use the built-in one. */
     fun iconFor(file: StorageFile): FileIconChoice? = IconRules.resolve(file, iconOverrides)

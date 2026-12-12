@@ -160,8 +160,18 @@ everything else is listed as not built yet.
   what the scan already found rather than searching again, so narrowing never
   starts a second walk of the folders.
 - Search the current folder and everything under it. The scan runs live and is
-  bounded: 8 levels deep, 5000 items, 200 results. Nothing is indexed and
-  nothing is stored, so results reflect the disk at the moment you ask.
+  bounded: 8 levels deep, 5000 items, 200 results, and it stores nothing, so its
+  results reflect the disk at the moment you ask. The line under the count says
+  so: "Live scan of the folders as they are now".
+- Once there is an index, a row of chips appears above the results to switch
+  between "Live scan" and "Index", and the same search is answered either way
+  without retyping it. An index search says which promise it is keeping: "From
+  the index: 12,345 items, built 2 hours ago". The choice is not offered at all
+  when there is no index, and asking for it anyway is refused with a sentence
+  rather than quietly answered by a scan that claims to be an index. How far the
+  search reaches is only offered for a live scan, because an index answers for
+  what it was built to cover.
+
 
 **The search index**
 
@@ -184,8 +194,10 @@ everything else is listed as not built yet.
   holds, what it covered and how often it should be rebuilt, so a screen can say
   where a result came from and how old it is.
 - A build can drop one entry, for a result that turned out to be gone.
-- This is the table and the build. The search screen still scans live and Settings
-  has no index section yet, so nothing reads the index so far.
+- The search screen reads it: the results can be answered from the index and say
+  how many items it holds and when it was built. Nothing builds one yet, because
+  the Settings section that chooses what it covers and when it is rebuilt is not
+  there, so the choice does not appear until it is.
 
 **Operations that do not finish**
 
@@ -500,7 +512,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
 | `feature:browser` | The Compose browser screen, its view model and its dialogs. |
-| `app` | Application shell, theme, access screens, Android intents and wiring, the bin's own store (an SQLite index and payload files under the app's files directory), and the search index's table and its build. |
+| `app` | Application shell, theme, access screens, Android intents and wiring, the bin's own store (an SQLite index and payload files under the app's files directory), the search index's table and its build, and the bridge that hands the index to the search screen. |
 
 ## Tests
 
@@ -538,7 +550,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 227 tests today.
+That is 231 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. The index build is the exception: it
@@ -554,9 +566,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
-- Search that reads the index. The index can be built and stored; the search
-  screen still scans on demand, and Settings cannot set its scope or its rebuild
-  yet.
+- A way to build the index. The search can read one and says how old it is, but
+  nothing builds it yet: Settings cannot set what it covers, how often it is
+  rebuilt, or ask for a rebuild.
+- Checking an index result against the device before opening it.
 - A dry run that shows what an operation would do before it runs. Comparison of
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.

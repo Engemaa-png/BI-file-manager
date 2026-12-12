@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.LoggedOperation
+import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.operations.SearchHit
@@ -84,6 +85,9 @@ class BrowserActions(
     val applyBatchRename: (String) -> Unit,
     val setSearchKind: (SearchKind) -> Unit,
     val setSearchScope: (SearchScope) -> Unit,
+
+    /** Switches the search between the live scan and the stored index. */
+    val setSearchMode: (SearchMode) -> Unit,
     val openHistory: () -> Unit,
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
@@ -170,6 +174,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         applyBatchRename = viewModel::applyBatchRename,
         setSearchKind = viewModel::setSearchKind,
         setSearchScope = viewModel::setSearchScope,
+        setSearchMode = viewModel::setSearchMode,
         openHistory = viewModel::openHistory,
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,

@@ -34,6 +34,7 @@ dependencies {
     api(project(":core:operations"))
     api(project(":core:archive"))
     api(project(":core:bin"))
+    api(project(":core:index"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

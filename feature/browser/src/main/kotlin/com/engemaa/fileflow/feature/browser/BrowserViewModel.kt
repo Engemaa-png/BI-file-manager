@@ -32,6 +32,8 @@ import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.model.TextDiff
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.FileIconChoice
+import com.engemaa.fileflow.core.index.IndexQuery
+import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.LoggedEntry
@@ -48,6 +50,7 @@ import com.engemaa.fileflow.core.model.OperationReport
 import com.engemaa.fileflow.core.model.TagAssignment
 import com.engemaa.fileflow.core.model.TagRules
 import com.engemaa.fileflow.core.operations.SearchHit
+import com.engemaa.fileflow.core.operations.SearchOutcome
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -55,10 +58,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Holds the state of one browser session: where the user is, what is there,
@@ -83,6 +88,7 @@ class BrowserViewModel(
     private val lastFolderRepository: LastFolderRepository? = null,
     private val viewModeRepository: ViewModeRepository? = null,
     private val journal: OperationJournal? = null,
+    private val indexBridge: IndexBridge? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -126,6 +132,7 @@ class BrowserViewModel(
                 history = historyRepository?.all() ?: emptyList(),
                 sort = sortRepository?.sort() ?: SortSpec(),
                 viewMode = viewModeRepository?.viewMode() ?: ViewMode.LIST,
+                indexState = indexBridge?.state(),
             )
         }
         openLastFolder()
@@ -819,13 +826,36 @@ class BrowserViewModel(
         startSearch(_state.value.searchQuery.trim())
     }
 
+    /**
+     * Switches the search between walking the folders now and reading the stored
+     * index.
+     *
+     * The choice is only offered when an index exists, and this refuses it
+     * anyway rather than pretending: a search that says it read an index that is
+     * not there would be the worst of the two answers.
+     */
+    fun setSearchMode(mode: SearchMode) {
+        if (_state.value.searchMode == mode) return
+        if (mode == SearchMode.INDEX && indexBridge?.state()?.exists != true) {
+            _state.update { it.copy(message = "No index yet: search scans the folders") }
+            return
+        }
+        _state.update { it.copy(searchMode = mode) }
+        startSearch(_state.value.searchQuery.trim())
+    }
+
     private fun startSearch(query: String) {
         searchJob?.cancel()
         if (query.isEmpty()) {
-            _state.update { it.copy(searchOutcome = null, searching = false) }
+            _state.update { it.copy(searchOutcome = null, searching = false, searchNote = "") }
             return
         }
         val state = _state.value
+        val index = indexBridge
+        if (state.searchMode == SearchMode.INDEX && index != null && index.state().exists) {
+            startIndexSearch(query, index)
+            return
+        }
         val folderId = state.folderId ?: return
         // The whole storage means the root the user opened, not the folder they
         // happen to be standing in.
@@ -839,7 +869,13 @@ class BrowserViewModel(
             delay(SEARCH_DEBOUNCE_MILLIS)
             try {
                 val outcome = engine.search(searchRoot, rootLabel, query)
-                _state.update { it.copy(searchOutcome = outcome, searching = false) }
+                _state.update {
+                    it.copy(
+                        searchOutcome = outcome,
+                        searching = false,
+                        searchNote = "Live scan of the folders as they are now",
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -847,6 +883,55 @@ class BrowserViewModel(
                     it.copy(
                         searching = false,
                         errorMessage = "Search: " + StorageErrors.messageFor(error),
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Answers the same question from the stored index.
+     *
+     * Nothing is walked: the table is read on a background thread, and the line
+     * under the results says how many items the index holds and when it was
+     * built, so an old index is visible as an old index instead of passing for
+     * the disk.
+     */
+    private fun startIndexSearch(query: String, index: IndexBridge) {
+        _state.update { it.copy(searching = true, searchNote = "") }
+        searchJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MILLIS)
+            try {
+                val indexState = index.state()
+                // One index covers every place the app can reach, so the rows
+                // that belong to another place are left out: this browser can
+                // only open what its own provider can read.
+                val hits = withContext(Dispatchers.IO) {
+                    index.search(IndexQuery(text = query), INDEX_RESULT_LIMIT)
+                }.filter { it.providerId == provider.providerId }
+                    .map { it.asSearchHit() }
+                _state.update {
+                    it.copy(
+                        indexState = indexState,
+                        searchOutcome = SearchOutcome(
+                            query = query,
+                            hits = hits,
+                            scanned = indexState.entries,
+                            stoppedEarly = false,
+                        ),
+                        searching = false,
+                        searchNote = "From the index: " +
+                            indexState.describe(System.currentTimeMillis()),
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(
+                        searching = false,
+                        searchNote = "",
+                        message = "Index: " + StorageErrors.messageFor(error),
                     )
                 }
             }
@@ -1781,6 +1866,9 @@ class BrowserViewModel(
 
     private companion object {
         const val SEARCH_DEBOUNCE_MILLIS = 250L
+
+        /** How many index rows one search may return. */
+        const val INDEX_RESULT_LIMIT = 400
     }
 
     class Factory(private val create: () -> BrowserViewModel) : ViewModelProvider.Factory {

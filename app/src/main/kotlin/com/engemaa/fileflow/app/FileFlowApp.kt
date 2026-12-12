@@ -60,6 +60,9 @@ fun FileFlowApp(
     val binStore = remember { BinStore(context) }
     val binPolicies = remember { BinPolicyStore(context) }
     val binBridge = remember(binStore, binPolicies) { ProviderBinBridge(binStore, binPolicies) }
+    // One search index for the whole app: the table and the build behind it.
+    val searchIndexStore = remember { SearchIndexStore(context) }
+    val indexBridge = remember(searchIndexStore) { SearchIndexBridge(searchIndexStore) }
     remember(binBridge) {
         binBridge.sweep()
         true
@@ -168,6 +171,7 @@ fun FileFlowApp(
         allFilesGranted && !folderModeChosen && deviceRoot != null -> BrowserHost(
             root = deviceRoot,
             bin = binBridge,
+            index = indexBridge,
             provider = FileSystemStorageProvider(
                 context = context,
                 shareAuthority = context.packageName + ".files",
@@ -202,6 +206,7 @@ fun FileFlowApp(
         savedRoot != null -> BrowserHost(
             root = savedRoot,
             bin = binBridge,
+            index = indexBridge,
             provider = SafStorageProvider(context, Uri.parse(savedRoot.id)),
             rootOptions = savedRoots,
             onSelectRoot = { root ->

@@ -302,7 +302,7 @@ fun BrowserScreen(
                     when {
                         state.searchQuery.isNotBlank() -> SearchResults(
                             hits = state.searchHits,
-                            summary = state.searchOutcome?.summary() ?: "Scanning",
+                            summary = state.searchSummary.ifEmpty { "Scanning" },
                             searching = state.searching,
                             onOpen = actions.openSearchHit,
                             iconFor = state::iconFor,
@@ -310,6 +310,10 @@ fun BrowserScreen(
                             onKindSelected = actions.setSearchKind,
                             scope = state.searchScope,
                             onScopeSelected = actions.setSearchScope,
+                            mode = state.searchMode,
+                            indexAvailable = state.indexAvailable,
+                            onModeSelected = actions.setSearchMode,
+                            note = state.searchNote,
                         )
 
                         state.isLoading -> CircularProgressIndicator(

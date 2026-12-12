@@ -52,6 +52,7 @@ import com.engemaa.fileflow.feature.browser.BrowserEvent
 import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
 import com.engemaa.fileflow.feature.browser.FavouritesRepository
+import com.engemaa.fileflow.feature.browser.IndexBridge
 import com.engemaa.fileflow.feature.browser.IconRepository
 import com.engemaa.fileflow.feature.browser.LastFolderRepository
 import com.engemaa.fileflow.feature.browser.ViewModeRepository
@@ -74,6 +75,7 @@ internal fun BrowserHost(
     root: StorageRoot,
     provider: StorageProvider,
     bin: ProviderBinBridge? = null,
+    index: IndexBridge? = null,
     rootOptions: List<StorageRoot> = emptyList(),
     onSelectRoot: (StorageRoot) -> Unit = {},
     onSwitchAccess: (() -> Unit)? = null,
@@ -120,6 +122,7 @@ internal fun BrowserHost(
                 engine = engine,
                 archiveBridge = bridge,
                 binBridge = bin,
+                indexBridge = index,
                 shareUriSource = shareSource,
                 favouritesRepository = favourites,
                 manualOrderRepository = manualOrder,
