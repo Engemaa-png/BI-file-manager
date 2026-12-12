@@ -80,6 +80,32 @@ class SevenZArchiveTest {
     }
 
     @Test
+    fun `what the creator writes is what the reader reads back`() {
+        val sources = listOf("docs/report.txt" to "the report", "notes.txt" to "some notes")
+            .map { (path, content) ->
+                object : ZipSource {
+                    override val path: String = path
+                    override fun open() = java.io.ByteArrayInputStream(content.toByteArray())
+                }
+            }
+        val bytes = java.io.ByteArrayOutputStream()
+
+        val written = SevenZCreator().create(bytes, sources)
+
+        assertEquals(listOf("docs/report.txt", "notes.txt"), written)
+        val archive = bytes.toByteArray()
+        assertTrue("a 7z archive starts with its signature", archive[0] == '7'.code.toByte())
+        val entries = SevenZArchiveReader().list(ByteArrayInputStream(archive))
+        assertEquals(listOf("docs/report.txt", "notes.txt"), entries.map { it.path })
+
+        val root = temporaryFolder.newFolder("round-trip")
+        val report = SevenZExtractor().extract(ByteArrayInputStream(archive), FileZipSink(root))
+        assertTrue(report.failed.isEmpty())
+        assertEquals("the report", File(root, "docs/report.txt").readText())
+        assertEquals("some notes", File(root, "notes.txt").readText())
+    }
+
+    @Test
     fun `the temporary copy is deleted after the work`() {
         val before = temporaryFolder.root.listFiles()?.count { it.name.startsWith("catfe-") } ?: 0
         val archive = sevenZOf(mapOf("one.txt" to "1"))

@@ -276,6 +276,11 @@ everything else is listed as not built yet.
 - Create a ZIP from the current selection.
 - Extract a ZIP into a new folder next to it, all entries or the ones you
   select.
+- Write a 7z archive as well as read one, in LZMA2. 7z keeps its index at the end
+  and seeks back to fill it in, so it is built in a temporary file and copied to
+  the destination at the end, which costs the archive's size in free space while
+  it is being made. The Create action still only offers ZIP: which type to use is
+  a question that belongs in the interface, and that comes with its settings.
 - Extract a 7z archive the same way, through Apache Commons Compress with the
   LZMA coder it needs. 7z keeps its index at the end of the file, so it is
   opened through a temporary copy of the archive that is deleted afterwards;
@@ -501,7 +506,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 208 tests today.
+That is 209 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
