@@ -349,8 +349,11 @@ internal fun BrowserSideSheet(
         Surface(
             modifier = Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(0.28f),
-            color = MaterialTheme.colorScheme.surface,
+                .fillMaxWidth(0.34f),
+            // Opaque on purpose. The theme makes the panels slightly see-through
+            // so a background picture reads through them, and a sheet over the
+            // list with the list showing through it is unreadable.
+            color = opaque(MaterialTheme.colorScheme.surface),
             tonalElevation = 3.dp,
             shadowElevation = 12.dp,
         ) {
@@ -358,7 +361,9 @@ internal fun BrowserSideSheet(
                 modifier = Modifier
                     .fillMaxHeight()
                     .verticalScroll(rememberScrollState())
-                    .padding(vertical = 8.dp),
+                    // Down from the top edge: the first entry used to sit against
+                    // it, where it read as part of the status bar.
+                    .padding(top = 40.dp, bottom = 12.dp),
             ) {
                 SheetEntry(Icons.Default.CollectionsBookmark, "Collections") {
                     onDismiss()
@@ -435,3 +440,6 @@ fun SheetEntry(icon: ImageVector, label: String, onClick: () -> Unit) {
         )
     }
 }
+
+/** The colour without its alpha, for a surface that has to hide what is behind it. */
+private fun opaque(colour: Color): Color = Color(colour.red, colour.green, colour.blue)
