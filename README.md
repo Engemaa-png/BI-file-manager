@@ -115,9 +115,18 @@ everything else is listed as not built yet.
   is one tap away from anywhere. They survive restarts.
 - Collections: named sets of shortcuts to files from different folders,
   opened from the side sheet. An item's menu has an Add to collection entry, one
-  file can sit in several collections, and nothing is copied or moved. When an
-  entry's file has gone, the entry says so and can be removed, on its own or all
-  at once with Remove missing.
+  file can sit in several collections, and nothing is copied or moved.
+- A collection opens as a place: its contents become the list, the breadcrumb
+  carries its name, and its items open and are selected the way files in a folder
+  are. The list is built when the place opens by asking the device for each file
+  the collection points at, so a pointer whose file has gone is counted and named
+  in a line instead of appearing as a row that opens into an error.
+- Deleting inside a collection takes the pointer away and leaves the file alone,
+  and the message says so: a collection is a set of shortcuts, not a place where
+  files disappear. The back arrow leaves the collection and returns to the folder
+  it was opened from.
+- Not built yet: pasting into a collection, and moving items out of one. Those two
+  need his answer about what a move means when there is no second copy to move.
 - Tags: an item's menu has a Tags entry. Add a new tag, or tap one that is
   already in use somewhere. When anything is tagged, a row of tag chips above
   the list narrows the folder to one tag; All drops the filter. Tags stay in the
@@ -598,7 +607,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 245 tests today.
+That is 246 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. The index build is the exception: it

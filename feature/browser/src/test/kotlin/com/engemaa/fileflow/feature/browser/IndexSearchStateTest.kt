@@ -94,6 +94,19 @@ class IndexSearchStateTest {
     }
 
     @Test
+    fun theListKnowsWhenItIsShowingACollection() {
+        val collection = com.engemaa.fileflow.core.model.Collection(id = "c1", name = "Reading")
+        val inPlace = BrowserUiState(
+            collections = listOf(collection),
+            collectionPlaceId = "c1",
+        )
+
+        assertTrue(inPlace.inCollectionPlace)
+        assertEquals("Reading", inPlace.collectionPlace?.name)
+        assertFalse(BrowserUiState(collections = listOf(collection)).inCollectionPlace)
+    }
+
+    @Test
     fun anIndexRowBecomesAResultWithItsFolder() {
         val entry = IndexEntry(
             fileId = "f1",

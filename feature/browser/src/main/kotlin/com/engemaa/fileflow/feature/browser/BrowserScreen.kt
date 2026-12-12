@@ -450,17 +450,6 @@ fun BrowserScreen(
         )
     }
 
-    state.openCollection?.let { collection ->
-        CollectionContentsDialog(
-            collection = collection,
-            staleKeys = state.missingEntries,
-            onOpenEntry = actions.openCollectionEntry,
-            onRemoveEntry = actions.removeFromCollection,
-            onRemoveMissing = actions.removeMissingEntries,
-            onDismiss = actions.closeCollection,
-        )
-    }
-
     state.addToCollectionTarget?.let { target ->
         AddToCollectionDialog(
             fileName = target.name,

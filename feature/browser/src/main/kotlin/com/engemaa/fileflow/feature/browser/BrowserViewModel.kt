@@ -14,6 +14,7 @@ import com.engemaa.fileflow.core.archive.ZipCreator
 import com.engemaa.fileflow.core.archive.ZipExtractor
 import com.engemaa.fileflow.core.model.ConflictPolicy
 import com.engemaa.fileflow.core.model.FileNames
+import com.engemaa.fileflow.core.model.ProviderCapabilities
 import com.engemaa.fileflow.core.model.FilePropertyBuilder
 import com.engemaa.fileflow.core.model.SortDirection
 import com.engemaa.fileflow.core.model.SortField
@@ -120,6 +121,8 @@ class BrowserViewModel(
     )
     private val fileTools = FileTools(provider)
     private var searchJob: Job? = null
+    /** Where a collection place was opened from, so back returns there. */
+    private var placeReturn: Pair<List<Crumb>, String?>? = null
     private var operationJob: Job? = null
 
     private val _events = MutableSharedFlow<BrowserEvent>(extraBufferCapacity = 8)
@@ -185,17 +188,31 @@ class BrowserViewModel(
     }
 
     fun refresh() {
-        _state.value.folderId?.let { load(it) }
+        val state = _state.value
+        val collection = state.collectionPlace
+        if (collection != null) {
+            trackedLaunch { loadCollectionPlace(collection) }
+            return
+        }
+        state.folderId?.let { load(it) }
     }
 
     fun openFolder(folder: StorageFile) {
+        placeReturn = null
         val existing = _state.value.crumbs.indexOfFirst { it.id == folder.id }
         val crumbs = if (existing >= 0) {
             _state.value.crumbs.take(existing + 1)
         } else {
             _state.value.crumbs + Crumb(folder.id, folder.name)
         }
-        _state.update { it.copy(crumbs = crumbs, selection = emptySet(), selectionMode = false) }
+        _state.update {
+            it.copy(
+                crumbs = crumbs,
+                selection = emptySet(),
+                selectionMode = false,
+                collectionPlaceId = null,
+            )
+        }
         load(folder.id)
     }
 
@@ -215,6 +232,10 @@ class BrowserViewModel(
 
     fun openCrumb(crumb: Crumb) {
         if (_state.value.searchQuery.isNotEmpty()) closeSearch()
+        // The collection is the whole of its own place: there is nothing above it
+        // to list, so tapping its crumb does nothing rather than asking a folder
+        // provider about a name that is not a folder.
+        if (_state.value.inCollectionPlace) return
         val index = _state.value.crumbs.indexOfFirst { it.id == crumb.id }
         if (index < 0) return
         _state.update {
@@ -225,6 +246,10 @@ class BrowserViewModel(
 
     /** Back arrow: up one level, or null when already at the granted folder. */
     fun navigateUp(): Boolean {
+        if (_state.value.inCollectionPlace) {
+            leaveCollectionPlace()
+            return true
+        }
         val crumbs = _state.value.crumbs
         if (crumbs.size <= 1) return false
         val target = crumbs[crumbs.size - 2]
@@ -416,6 +441,11 @@ class BrowserViewModel(
      */
     fun delete(files: List<StorageFile>) {
         if (files.isEmpty()) return
+        val collectionId = _state.value.collectionPlaceId
+        if (collectionId != null) {
+            removePointers(collectionId, files)
+            return
+        }
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             runAction("Delete") {
@@ -460,6 +490,39 @@ class BrowserViewModel(
                 setMessage(deleteSummary(held, refused, report?.summary()))
             }
         }
+    }
+
+    /**
+     * Takes items out of a collection, and leaves the files where they are.
+     *
+     * A collection holds pointers, so removing one is not a delete: the file stays
+     * on the device and only the reference goes. Anything else would make a
+     * collection a place where files disappear, which is the opposite of what it
+     * is for.
+     */
+    private fun removePointers(collectionId: String, files: List<StorageFile>) {
+        val repository = collectionRepository ?: return
+        files.forEach { file -> repository.removeEntry(collectionId, file.providerId, file.id) }
+        val collection = repository.all().firstOrNull { it.id == collectionId }
+        _state.update {
+            it.copy(
+                collections = repository.all(),
+                selection = emptySet(),
+                selectionMode = false,
+            )
+        }
+        if (collection == null) {
+            leaveCollectionPlace()
+        } else {
+            trackedLaunch { loadCollectionPlace(collection) }
+        }
+        setMessage(
+            if (files.size == 1) {
+                "Removed from the collection. The file is still where it was."
+            } else {
+                files.size.toString() + " removed from the collection. The files are still where they were."
+            },
+        )
     }
 
     /** Says what went to the bin and what was left alone. */
@@ -1186,21 +1249,81 @@ class BrowserViewModel(
         }
     }
 
-    /** Opens one collection and checks which of its entries still exist. */
+    /**
+     * Opens a collection as a place: its contents are the list.
+     *
+     * A collection is a set of pointers, so what the list shows is the files they
+     * point at, looked up when the place is opened. A pointer whose file has gone
+     * is counted and named rather than shown as a row that opens into an error.
+     */
     fun viewCollection(id: String) {
-        _state.update { it.copy(openCollectionId = id, missingEntries = emptySet()) }
         val collection = _state.value.collections.firstOrNull { it.id == id } ?: return
-        trackedLaunch {
-            val missing = collection.entries.mapNotNull { entry ->
-                val file = try {
-                    provider.get(entry.fileId)
-                } catch (error: Exception) {
-                    null
-                }
-                if (file == null) entryKey(entry) else null
-            }.toSet()
-            _state.update { it.copy(missingEntries = missing) }
+        placeReturn = _state.value.crumbs to _state.value.folderId
+        _state.update {
+            it.copy(
+                collectionsOpen = false,
+                openCollectionId = null,
+                collectionPlaceId = id,
+                crumbs = listOf(Crumb(id, collection.name)),
+                selection = emptySet(),
+                selectionMode = false,
+                isLoading = true,
+                errorMessage = null,
+            )
         }
+        trackedLaunch { loadCollectionPlace(collection) }
+    }
+
+    /** Reads the files a collection points at, and says what has gone. */
+    private suspend fun loadCollectionPlace(collection: Collection) {
+        val items = mutableListOf<StorageFile>()
+        val missing = mutableSetOf<String>()
+        collection.entries.forEach { entry ->
+            val file = try {
+                provider.get(entry.fileId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                null
+            }
+            if (file == null) missing += entryKey(entry) else items += file
+        }
+        _state.update {
+            it.copy(
+                collectionPlaceId = collection.id,
+                items = items,
+                missingEntries = missing,
+                folderId = null,
+                capabilities = ProviderCapabilities(),
+                manualOrder = emptyList(),
+                isLoading = false,
+                selection = emptySet(),
+                message = if (missing.isEmpty()) {
+                    null
+                } else {
+                    missing.size.toString() + if (missing.size == 1) {
+                        " item has gone from its folder"
+                    } else {
+                        " items have gone from their folders"
+                    }
+                },
+            )
+        }
+    }
+
+    /** Leaves the collection place and goes back to the folder it was opened from. */
+    fun leaveCollectionPlace() {
+        val (crumbs, folderId) = placeReturn ?: (_state.value.crumbs to null)
+        placeReturn = null
+        _state.update {
+            it.copy(
+                collectionPlaceId = null,
+                crumbs = crumbs.ifEmpty { listOf(Crumb(rootFolderId, rootFolderName)) },
+                missingEntries = emptySet(),
+            )
+        }
+        val target = folderId ?: crumbs.lastOrNull()?.id ?: rootFolderId
+        load(target)
     }
 
     fun closeCollection() {
