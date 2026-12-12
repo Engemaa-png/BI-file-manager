@@ -1,6 +1,31 @@
 package com.engemaa.fileflow.feature.browser
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CollectionsBookmark
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Label
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Unarchive
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -13,7 +38,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
@@ -106,9 +135,18 @@ internal fun DeleteDialog(
     )
 }
 
-/** Actions for one file, opened from its row menu or a long press. */
+/**
+ * Actions for one file, opened from its row menu or a long press.
+ *
+ * A sheet that rises from the bottom of the screen rather than a dialog in the
+ * middle of it: the actions belong to the row the finger is on, and a sheet
+ * that slides up from the edge the thumb is nearest keeps that connection. Its
+ * own colours are passed in, so the menu can be given a surface and a text
+ * colour of its own in Settings.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FileActionsDialog(
+internal fun FileActionsSheet(
     file: StorageFile,
     canExtract: Boolean,
     isFavourite: Boolean,
@@ -126,62 +164,86 @@ internal fun FileActionsDialog(
     onToggleFavourite: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
+    containerColour: Color = MaterialTheme.colorScheme.surface,
+    textColour: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    AlertDialog(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text(file.name) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                DialogAction("Rename", onRename)
-                DialogAction("Copy", onCopy)
-                DialogAction("Cut", onCut)
-                if (!file.isDirectory) {
-                    DialogAction("Share", onShare)
-                }
-                if (canExtract) {
-                    DialogAction("Extract ZIP here", onExtract)
-                }
-                if (file.isDirectory) {
-                    DialogAction(
-                        label = if (isFavourite) {
-                            "Remove from favourites"
-                        } else {
-                            "Add to favourites"
-                        },
-                        onClick = onToggleFavourite,
-                    )
-                }
-                if (!file.isDirectory) {
-                    DialogAction("Preview", onPreview)
-                }
-                DialogAction("Add to collection", onAddToCollection)
-                DialogAction("Tags", onTags)
-                DialogAction("Copy path", onCopyPath)
-                DialogAction("Icon", onIcon)
-                DialogAction("Properties", onProperties)
-                DialogAction("Delete", onDelete, isDestructive = true)
+        sheetState = sheetState,
+        containerColor = containerColour,
+        contentColor = textColour,
+        dragHandle = { BottomSheetDefaults.DragHandle() },
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = file.name,
+                style = MaterialTheme.typography.titleMedium,
+                color = textColour,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+            HorizontalDivider()
+            SheetAction(Icons.Default.DriveFileRenameOutline, "Rename", textColour, onRename)
+            SheetAction(Icons.Default.ContentCopy, "Copy", textColour, onCopy)
+            SheetAction(Icons.Default.ContentCut, "Cut", textColour, onCut)
+            if (!file.isDirectory) {
+                SheetAction(Icons.Default.Share, "Share", textColour, onShare)
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
-        },
-    )
-}
-
-@Composable
-private fun DialogAction(
-    label: String,
-    onClick: () -> Unit,
-    isDestructive: Boolean = false,
-) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            color = if (isDestructive) {
-                MaterialTheme.colorScheme.error
-            } else {
-                MaterialTheme.colorScheme.primary
-            },
-        )
+            if (canExtract) {
+                SheetAction(Icons.Default.Unarchive, "Extract ZIP here", textColour, onExtract)
+            }
+            if (file.isDirectory) {
+                SheetAction(
+                    icon = Icons.Default.Star,
+                    label = if (isFavourite) "Remove from favourites" else "Add to favourites",
+                    colour = textColour,
+                    onClick = onToggleFavourite,
+                )
+            }
+            if (!file.isDirectory) {
+                SheetAction(Icons.Default.Visibility, "Preview", textColour, onPreview)
+            }
+            SheetAction(
+                Icons.Default.CollectionsBookmark,
+                "Add to collection",
+                textColour,
+                onAddToCollection,
+            )
+            SheetAction(Icons.Default.Label, "Tags", textColour, onTags)
+            SheetAction(Icons.Default.Link, "Copy path", textColour, onCopyPath)
+            SheetAction(Icons.Default.Image, "Icon", textColour, onIcon)
+            SheetAction(Icons.Default.Info, "Properties", textColour, onProperties)
+            SheetAction(
+                icon = Icons.Default.Delete,
+                label = "Delete",
+                colour = MaterialTheme.colorScheme.error,
+                onClick = onDelete,
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+        }
     }
 }
+
+/** One line of the file sheet: a picture, a word, and the whole row tappable. */
+@Composable
+private fun SheetAction(
+    icon: ImageVector,
+    label: String,
+    colour: Color,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(imageVector = icon, contentDescription = null, tint = colour)
+        Text(text = label, style = MaterialTheme.typography.bodyLarge, color = colour)
+    }
+}
+

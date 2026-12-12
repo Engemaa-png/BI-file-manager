@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.SurfaceTint
+import com.engemaa.fileflow.core.model.ThemeText
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageProvider
@@ -165,6 +166,12 @@ internal fun BrowserHost(
         listTint = theme.surfaceTint?.let { chosen ->
             val painted = Color(SurfaceTint.painted(chosen, plainBackground().toArgb()))
             if (theme.backgroundUri == null) painted else painted.copy(alpha = SURFACE_ALPHA)
+        },
+        menuSurface = theme.menuSurface?.let { Color(it) },
+        menuText = theme.menuText?.let { chosen ->
+            // Readable against whatever surface the menu ends up on.
+            val surface = theme.menuSurface ?: plainBackground().toArgb()
+            Color(ThemeText.readable(chosen, surface))
         },
         header = {
             AccessOfferBanner(

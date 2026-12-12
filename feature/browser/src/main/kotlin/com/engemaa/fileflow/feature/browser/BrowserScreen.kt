@@ -114,6 +114,10 @@ fun BrowserScreen(
     listTint: Color? = null,
     /** Extra destinations for the side sheet, supplied by whoever owns them. */
     sheetExtras: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
+    /** The file menu's own surface colour, or null for the theme's. */
+    menuSurface: Color? = null,
+    /** The file menu's own text colour, or null for the theme's. */
+    menuText: Color? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf<BrowserDialog?>(null) }
@@ -490,7 +494,7 @@ fun BrowserScreen(
     }
 
     actionsFor?.let { file ->
-        FileActionsDialog(
+        FileActionsSheet(
             file = file,
             canExtract = FileIcons.isArchive(file),
             isFavourite = state.favourites.any { it.id == file.id },
@@ -547,8 +551,17 @@ fun BrowserScreen(
                 actionsFor = null
             },
             onDismiss = { actionsFor = null },
+            containerColour = menuSurface ?: opaqueSurface(),
+            textColour = menuText ?: MaterialTheme.colorScheme.onSurface,
         )
     }
+}
+
+/** The sheet surface with no alpha, so a background picture cannot read through it. */
+@Composable
+private fun opaqueSurface(): Color {
+    val surface = MaterialTheme.colorScheme.surface
+    return Color(surface.red, surface.green, surface.blue)
 }
 
 @Composable

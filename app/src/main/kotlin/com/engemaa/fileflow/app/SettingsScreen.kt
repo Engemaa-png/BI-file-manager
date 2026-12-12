@@ -229,6 +229,54 @@ internal fun SettingsScreen(
             Text(text = "Background picture", style = MaterialTheme.typography.titleSmall)
             BackgroundPictureSection(settings = theme, onChange = onThemeChange)
 
+            SectionTitle("The file menu")
+            Text(
+                text = "The sheet that rises from the bottom when a file is held. It can " +
+                    "have a surface and a text colour of its own, apart from the rest of " +
+                    "the app.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(text = "Menu surface", style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = theme.menuSurface == null,
+                    onClick = { onThemeChange(theme.copy(menuSurface = null)) },
+                    label = { Text("Theme's own") },
+                )
+            }
+            SwatchRow(
+                presets = SurfaceTint.presets.map { it.name to it.colour },
+                selected = theme.menuSurface,
+                onPick = { onThemeChange(theme.copy(menuSurface = it)) },
+            )
+            theme.menuSurface?.let { chosen ->
+                ColourSliders(
+                    colour = chosen,
+                    onChange = { onThemeChange(theme.copy(menuSurface = it)) },
+                )
+            }
+
+            Text(text = "Menu text", style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = theme.menuText == null,
+                    onClick = { onThemeChange(theme.copy(menuText = null)) },
+                    label = { Text("Theme's own") },
+                )
+            }
+            SwatchRow(
+                presets = ThemeText.presets.map { it.name to it.colour },
+                selected = theme.menuText,
+                onPick = { onThemeChange(theme.copy(menuText = it)) },
+            )
+            theme.menuText?.let { chosen ->
+                ColourSliders(
+                    colour = chosen,
+                    onChange = { onThemeChange(theme.copy(menuText = it)) },
+                )
+            }
+
             Text(text = "Transparency", style = MaterialTheme.typography.titleSmall)
             Text(
                 text = "How far the panels let a background picture through. It only " +

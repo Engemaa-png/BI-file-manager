@@ -56,7 +56,12 @@ everything else is listed as not built yet.
 - The side sheet: the two-line control opens a sheet over the list, a third of
   the screen wide, on the side the control sits on, and it is opaque so the list
   behind it does not read through the names. Its entries start below the top
-  edge instead of against it. It holds the
+  edge instead of against it.
+- The menu for one file rises from the bottom edge as a sheet with its animation,
+  instead of appearing as a dialog in the middle of the screen: the actions
+  belong to the row the finger is on, and the sheet comes up from the edge the
+  thumb is nearest. It has its own surface and text colours in Settings, separate
+  from the rest of the app. It holds the
   places that are not about this folder: Places (Downloads, Documents, DCIM and
   the rest), the storage roots when there is more than one, Favourites,
   Collections, History, Tools, the theme, and the access-mode switch. It covers

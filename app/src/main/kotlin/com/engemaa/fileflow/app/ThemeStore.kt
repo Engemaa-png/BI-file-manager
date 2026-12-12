@@ -23,6 +23,10 @@ data class ThemeSettings(
     val typeface: AppTypeface = AppTypeface.DEFAULT,
     /** How see-through the panels are over a picture, 0.5 solid enough to read to 1 clear. */
     val panelAlpha: Float = 0.78f,
+    /** The file menu's own surface colour, or null for the theme's. */
+    val menuSurface: Int? = null,
+    /** The file menu's own text colour, or null for the theme's. */
+    val menuText: Int? = null,
 )
 
 /**
@@ -43,7 +47,14 @@ class ThemeStore(context: Context) {
         textColour = textColour(),
         typeface = AppTypeface.fromName(preferences.getString(KEY_TYPEFACE, null)),
         panelAlpha = preferences.getFloat(KEY_PANEL_ALPHA, 0.78f).coerceIn(0.5f, 1f),
+        menuSurface = storedColour(KEY_MENU_SURFACE),
+        menuText = storedColour(KEY_MENU_TEXT),
     )
+
+    private fun storedColour(key: String): Int? {
+        val stored = preferences.getInt(key, 0)
+        return if (stored == 0) null else stored or 0xFF000000.toInt()
+    }
 
     private fun textColour(): Int? {
         val stored = preferences.getInt(KEY_TEXT_COLOUR, 0)
@@ -77,6 +88,8 @@ class ThemeStore(context: Context) {
             .putInt(KEY_TEXT_COLOUR, settings.textColour ?: 0)
             .putString(KEY_TYPEFACE, settings.typeface.name)
             .putFloat(KEY_PANEL_ALPHA, settings.panelAlpha)
+            .putInt(KEY_MENU_SURFACE, settings.menuSurface ?: 0)
+            .putInt(KEY_MENU_TEXT, settings.menuText ?: 0)
             .apply()
     }
 
@@ -90,5 +103,7 @@ class ThemeStore(context: Context) {
         const val KEY_TEXT_COLOUR = "text_colour"
         const val KEY_TYPEFACE = "typeface"
         const val KEY_PANEL_ALPHA = "panel_alpha"
+        const val KEY_MENU_SURFACE = "menu_surface"
+        const val KEY_MENU_TEXT = "menu_text"
     }
 }
