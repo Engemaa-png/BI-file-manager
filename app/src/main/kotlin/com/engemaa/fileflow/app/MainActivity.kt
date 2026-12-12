@@ -16,18 +16,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val themeStore = remember { ThemeStore(this) }
-            var themeMode by remember { mutableStateOf(themeStore.mode()) }
-            val darkTheme = when (themeMode) {
+            var theme by remember { mutableStateOf(themeStore.settings()) }
+            val darkTheme = when (theme.mode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            FileFlowTheme(darkTheme = darkTheme) {
+            FileFlowTheme(darkTheme = darkTheme, accentSeed = theme.accentSeed) {
                 FileFlowApp(
-                    themeMode = themeMode,
-                    onThemeModeChange = { chosen ->
-                        themeStore.setMode(chosen)
-                        themeMode = chosen
+                    theme = theme,
+                    onThemeChange = { chosen ->
+                        themeStore.save(chosen)
+                        theme = chosen
                     },
                 )
             }

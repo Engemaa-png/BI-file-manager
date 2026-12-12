@@ -6,20 +6,13 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.engemaa.fileflow.core.model.ThemeAccents
 
 /**
- * The one theme this release ships. It follows the system light/dark setting
- * and uses a green accent; the theme editor comes in a later release.
+ * The base surfaces. Only the accent family comes from the user's choice; the
+ * neutrals stay fixed so a picked colour cannot make the app unreadable.
  */
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF2F6B4F),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFB2F0CB),
-    onPrimaryContainer = Color(0xFF002114),
-    secondary = Color(0xFF4E6355),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD1E8D7),
-    onSecondaryContainer = Color(0xFF0B1F14),
+private val LightBase = lightColorScheme(
     background = Color(0xFFFBFDF8),
     onBackground = Color(0xFF191C1A),
     surface = Color(0xFFFBFDF8),
@@ -30,15 +23,7 @@ private val LightColors = lightColorScheme(
     onError = Color(0xFFFFFFFF),
 )
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF96D5B0),
-    onPrimary = Color(0xFF003824),
-    primaryContainer = Color(0xFF14513A),
-    onPrimaryContainer = Color(0xFFB2F0CB),
-    secondary = Color(0xFFB5CCBB),
-    onSecondary = Color(0xFF213528),
-    secondaryContainer = Color(0xFF374B3E),
-    onSecondaryContainer = Color(0xFFD1E8D7),
+private val DarkBase = darkColorScheme(
     background = Color(0xFF191C1A),
     onBackground = Color(0xFFE1E3DF),
     surface = Color(0xFF191C1A),
@@ -49,13 +34,39 @@ private val DarkColors = darkColorScheme(
     onError = Color(0xFF690005),
 )
 
+/**
+ * Applies the chosen accent on top of the base surfaces.
+ *
+ * The accent colours are checked for contrast in ThemeAccents, so a pale or
+ * very dark pick still leaves readable text on the accent and the accent
+ * visible against the background.
+ */
 @Composable
 fun FileFlowTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    accentSeed: Int = ThemeAccents.DEFAULT_SEED,
     content: @Composable () -> Unit,
 ) {
+    val base = if (darkTheme) DarkBase else LightBase
+    val accent = ThemeAccents.colors(accentSeed, darkTheme)
+    val background = if (darkTheme) {
+        ThemeAccents.DARK_BACKGROUND
+    } else {
+        ThemeAccents.LIGHT_BACKGROUND
+    }
+    val secondary = ThemeAccents.mix(accent.primary, background, 0.45)
+
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = base.copy(
+            primary = Color(accent.primary),
+            onPrimary = Color(accent.onPrimary),
+            primaryContainer = Color(accent.primaryContainer),
+            onPrimaryContainer = Color(accent.onPrimaryContainer),
+            secondary = Color(secondary),
+            onSecondary = Color(ThemeAccents.readableOn(secondary)),
+            secondaryContainer = Color(accent.primaryContainer),
+            onSecondaryContainer = Color(accent.onPrimaryContainer),
+        ),
         content = content,
     )
 }

@@ -91,8 +91,11 @@ everything else is listed as not built yet.
 
 **Appearance**
 
-- One Material 3 theme, with a Theme menu above the list to follow the device
-  setting or force light or dark. The choice is remembered.
+- A theme editor above the list. Choose the mode (follow the device, light or
+  dark) and the accent colour: six presets, or your own colour from red, green
+  and blue sliders, applied as you move them. Both choices are remembered.
+- The accent is checked for contrast, so a very pale or very dark pick is nudged
+  until text on it and the accent itself stay readable instead of being refused.
 
 ## Install the debug build
 
@@ -133,7 +136,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 
 | Module | What it owns |
 | --- | --- |
-| `core:model` | Domain types, file name rules, sorting, operation result types. |
+| `core:model` | Domain types, file name rules, sorting, accent colour maths, operation result types. |
 | `core:storage` | The storage provider contract every source implements. |
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP reading, extraction and creation, with path and size safety limits. |
@@ -176,8 +179,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - SFTP and other remote storage.
 - A plugin system.
 - Archive formats beyond ZIP (7z, TAR, RAR and friends).
-- A theme editor with custom colours and backgrounds, and custom icons.
-  Light, dark and follow-the-device are there; nothing deeper is.
+- Background images, transparency and glass effects, saved sets of themes, and
+  custom icons. The accent colour and the three modes are there; nothing deeper
+  is.
 - Localisation. The interface is English only for now.
 
 ## All files access and Google Play

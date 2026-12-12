@@ -34,8 +34,8 @@ import com.engemaa.fileflow.core.storage.filesystem.StorageLocations
  */
 @Composable
 fun FileFlowApp(
-    themeMode: ThemeMode,
-    onThemeModeChange: (ThemeMode) -> Unit,
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -118,8 +118,8 @@ fun FileFlowApp(
             },
             favourites = favouritesStore,
             manualOrder = manualOrderStore,
-            themeMode = themeMode,
-            onThemeModeChange = onThemeModeChange,
+            theme = theme,
+            onThemeChange = onThemeChange,
         )
 
         savedRoot != null -> BrowserHost(
@@ -149,8 +149,8 @@ fun FileFlowApp(
             },
             favourites = favouritesStore,
             manualOrder = manualOrderStore,
-            themeMode = themeMode,
-            onThemeModeChange = onThemeModeChange,
+            theme = theme,
+            onThemeChange = onThemeChange,
         )
 
         else -> AccessScreen(

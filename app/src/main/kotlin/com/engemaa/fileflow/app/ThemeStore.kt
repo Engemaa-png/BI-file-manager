@@ -1,9 +1,16 @@
 package com.engemaa.fileflow.app
 
 import android.content.Context
+import com.engemaa.fileflow.core.model.ThemeAccents
 
 /** Which theme the app uses. */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+/** Everything the theme needs: the mode and the accent colour. */
+data class ThemeSettings(
+    val mode: ThemeMode = ThemeMode.SYSTEM,
+    val accentSeed: Int = ThemeAccents.DEFAULT_SEED,
+)
 
 /**
  * Remembers the theme choice. System means follow the device setting, which is
@@ -14,17 +21,29 @@ class ThemeStore(context: Context) {
     private val preferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
+    fun settings(): ThemeSettings = ThemeSettings(mode = mode(), accentSeed = accentSeed())
+
     fun mode(): ThemeMode {
         val stored = preferences.getString(KEY_MODE, null) ?: return ThemeMode.SYSTEM
         return ThemeMode.entries.firstOrNull { it.name == stored } ?: ThemeMode.SYSTEM
     }
 
-    fun setMode(mode: ThemeMode) {
-        preferences.edit().putString(KEY_MODE, mode.name).apply()
+    fun accentSeed(): Int {
+        val stored = preferences.getInt(KEY_ACCENT, ThemeAccents.DEFAULT_SEED)
+        // A stored colour without full alpha would draw as transparent.
+        return stored or 0xFF000000.toInt()
+    }
+
+    fun save(settings: ThemeSettings) {
+        preferences.edit()
+            .putString(KEY_MODE, settings.mode.name)
+            .putInt(KEY_ACCENT, settings.accentSeed)
+            .apply()
     }
 
     private companion object {
         const val PREFERENCES_NAME = "catfe_theme"
         const val KEY_MODE = "mode"
+        const val KEY_ACCENT = "accent"
     }
 }

@@ -66,8 +66,8 @@ internal fun BrowserHost(
     shortcuts: List<StorageFile> = emptyList(),
     favourites: FavouritesRepository? = null,
     manualOrder: ManualOrderRepository? = null,
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
-    onThemeModeChange: ((ThemeMode) -> Unit)? = null,
+    theme: ThemeSettings = ThemeSettings(),
+    onThemeChange: ((ThemeSettings) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val engine = remember(provider) { FileOperationEngine(provider) }
@@ -119,8 +119,8 @@ internal fun BrowserHost(
                 shortcuts = shortcuts,
                 showShortcuts = state.crumbs.size == 1,
                 onShortcut = viewModel::openFolderById,
-                themeMode = themeMode,
-                onThemeModeChange = onThemeModeChange,
+                theme = theme,
+                onThemeChange = onThemeChange,
             )
         },
     )
@@ -149,8 +149,8 @@ private fun BrowserHeader(
     shortcuts: List<StorageFile>,
     showShortcuts: Boolean,
     onShortcut: (String, String) -> Unit,
-    themeMode: ThemeMode,
-    onThemeModeChange: ((ThemeMode) -> Unit)?,
+    theme: ThemeSettings,
+    onThemeChange: ((ThemeSettings) -> Unit)?,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -160,26 +160,15 @@ private fun BrowserHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (onThemeModeChange != null) {
-                var themeMenuOpen by remember { mutableStateOf(false) }
-                Box {
-                    TextButton(onClick = { themeMenuOpen = true }) { Text("Theme") }
-                    DropdownMenu(
-                        expanded = themeMenuOpen,
-                        onDismissRequest = { themeMenuOpen = false },
-                    ) {
-                        ThemeMode.entries.forEach { option ->
-                            val label = themeLabel(option) +
-                                if (option == themeMode) "  (current)" else ""
-                            DropdownMenuItem(
-                                text = { Text(label) },
-                                onClick = {
-                                    onThemeModeChange(option)
-                                    themeMenuOpen = false
-                                },
-                            )
-                        }
-                    }
+            if (onThemeChange != null) {
+                var themeDialogOpen by remember { mutableStateOf(false) }
+                TextButton(onClick = { themeDialogOpen = true }) { Text("Theme") }
+                if (themeDialogOpen) {
+                    ThemeDialog(
+                        settings = theme,
+                        onChange = onThemeChange,
+                        onDismiss = { themeDialogOpen = false },
+                    )
                 }
             }
 
@@ -310,8 +299,3 @@ private fun shareFiles(context: Context, uriStrings: List<String>) {
     context.startActivity(Intent.createChooser(intent, "Share with"))
 }
 
-private fun themeLabel(mode: ThemeMode): String = when (mode) {
-    ThemeMode.SYSTEM -> "Follow the device"
-    ThemeMode.LIGHT -> "Light"
-    ThemeMode.DARK -> "Dark"
-}
