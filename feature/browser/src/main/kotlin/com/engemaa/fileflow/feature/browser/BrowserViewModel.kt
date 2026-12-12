@@ -21,6 +21,8 @@ import com.engemaa.fileflow.core.operations.FileTools
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.PreviewKind
+import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
 import com.engemaa.fileflow.core.model.TagAssignment
@@ -638,6 +640,87 @@ class BrowserViewModel(
                 }
             }
         }
+    }
+
+    /**
+     * Shows a file inside the app when it is a picture or text.
+     *
+     * The read is capped: text from the start of the file, a picture only when
+     * it is small enough to decode. Everything else gets a line saying so, which
+     * is more useful than a spinner that never finishes.
+     */
+    fun showPreview(file: StorageFile) {
+        val kind = PreviewRules.kindFor(file.name, file.isDirectory)
+        if (kind == PreviewKind.NONE) {
+            _state.update {
+                it.copy(
+                    preview = PreviewState(
+                        name = file.name,
+                        kind = kind,
+                        loading = false,
+                        note = "This app cannot draw this kind of file. Use Open to hand it to " +
+                            "another app.",
+                    ),
+                )
+            }
+            return
+        }
+        if (kind == PreviewKind.IMAGE && !PreviewRules.fitsImageLimit(file.size)) {
+            _state.update {
+                it.copy(
+                    preview = PreviewState(
+                        name = file.name,
+                        kind = kind,
+                        loading = false,
+                        note = "This picture is too large to show here. Use Open instead.",
+                    ),
+                )
+            }
+            return
+        }
+
+        _state.update { it.copy(preview = PreviewState(name = file.name, kind = kind)) }
+        trackedLaunch {
+            val state = try {
+                val limit = if (kind == PreviewKind.TEXT) {
+                    PreviewRules.MAX_TEXT_BYTES
+                } else {
+                    PreviewRules.MAX_IMAGE_BYTES.toInt()
+                }
+                val bytes = provider.openRead(file.id).use { input ->
+                    val buffer = ByteArray(limit)
+                    var read = 0
+                    while (read < limit) {
+                        val step = input.read(buffer, read, limit - read)
+                        if (step <= 0) break
+                        read += step
+                    }
+                    buffer.copyOf(read)
+                }
+                if (kind == PreviewKind.TEXT) {
+                    PreviewState(
+                        name = file.name,
+                        kind = kind,
+                        loading = false,
+                        text = String(bytes, Charsets.UTF_8),
+                    )
+                } else {
+                    PreviewState(name = file.name, kind = kind, loading = false, bytes = bytes)
+                }
+            } catch (error: Exception) {
+                PreviewState(
+                    name = file.name,
+                    kind = kind,
+                    loading = false,
+                    note = StorageErrors.messageFor(error),
+                )
+            }
+            _state.update { it.copy(preview = state) }
+        }
+    }
+
+    fun dismissPreview() {
+        _state.update { it.copy(preview = null) }
     }
 
     fun openTools() {

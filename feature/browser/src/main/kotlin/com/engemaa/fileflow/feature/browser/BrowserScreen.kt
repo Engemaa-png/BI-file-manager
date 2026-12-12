@@ -340,6 +340,10 @@ fun BrowserScreen(
         PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
     }
 
+    state.preview?.let { preview ->
+        PreviewDialog(state = preview, onDismiss = actions.dismissPreview)
+    }
+
     if (state.collectionsOpen) {
         CollectionsDialog(
             collections = state.collections,
@@ -487,6 +491,10 @@ fun BrowserScreen(
             },
             onAddToCollection = {
                 actions.startAddToCollection(file)
+                actionsFor = null
+            },
+            onPreview = {
+                actions.showPreview(file)
                 actionsFor = null
             },
             onToggleFavourite = {

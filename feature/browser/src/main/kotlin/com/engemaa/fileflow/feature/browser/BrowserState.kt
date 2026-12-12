@@ -79,6 +79,7 @@ data class BrowserUiState(
     val missingEntries: Set<String> = emptySet(),
     /** The item being added to a collection, when that picker is open. */
     val addToCollectionTarget: StorageFile? = null,
+    val preview: PreviewState? = null,
 ) {
     /**
      * What the list or grid shows.

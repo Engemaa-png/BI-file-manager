@@ -1,0 +1,118 @@
+package com.engemaa.fileflow.feature.browser
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.model.PreviewKind
+
+/**
+ * What a file looks like without leaving the app.
+ *
+ * A picture is decoded once per open and scaled to fit; a text file is shown from
+ * its start, in a monospaced font so lines stay aligned. Anything else says so
+ * and points at opening the file in another app, which is the honest answer for
+ * a format this app cannot draw.
+ */
+@Composable
+internal fun PreviewDialog(
+    state: PreviewState,
+    onDismiss: () -> Unit,
+) {
+    val bitmap = remember(state.bytes) {
+        val bytes = state.bytes
+        if (state.kind == PreviewKind.IMAGE && bytes != null) {
+            android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+        } else {
+            null
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(state.name) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 460.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                when {
+                    state.loading -> CircularProgressIndicator()
+                    state.note != null -> Text(
+                        text = state.note,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    bitmap != null -> Image(
+                        bitmap = bitmap,
+                        contentDescription = "Preview of " + state.name,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    state.text != null -> Text(
+                        text = state.text,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                    )
+
+                    else -> Text(
+                        text = "There is nothing to show for this file.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Close") }
+        },
+    )
+}
+
+/** What the preview sheet is showing. */
+data class PreviewState(
+    val name: String,
+    val kind: PreviewKind,
+    val loading: Boolean = true,
+    val bytes: ByteArray? = null,
+    val text: String? = null,
+    val note: String? = null,
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PreviewState) return false
+        return name == other.name &&
+            kind == other.kind &&
+            loading == other.loading &&
+            text == other.text &&
+            note == other.note &&
+            (bytes?.contentEquals(other.bytes) ?: (other.bytes == null))
+    }
+
+    override fun hashCode(): Int {
+        var result = name.hashCode()
+        result = 31 * result + kind.hashCode()
+        result = 31 * result + loading.hashCode()
+        result = 31 * result + (bytes?.contentHashCode() ?: 0)
+        return result
+    }
+}

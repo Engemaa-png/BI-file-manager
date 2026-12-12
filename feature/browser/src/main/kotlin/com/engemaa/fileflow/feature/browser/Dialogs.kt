@@ -121,6 +121,7 @@ internal fun FileActionsDialog(
     onIcon: () -> Unit,
     onTags: () -> Unit,
     onAddToCollection: () -> Unit,
+    onPreview: () -> Unit,
     onToggleFavourite: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
@@ -148,6 +149,9 @@ internal fun FileActionsDialog(
                         },
                         onClick = onToggleFavourite,
                     )
+                }
+                if (!file.isDirectory) {
+                    DialogAction("Preview", onPreview)
                 }
                 DialogAction("Add to collection", onAddToCollection)
                 DialogAction("Tags", onTags)

@@ -93,6 +93,10 @@ everything else is listed as not built yet.
   ("report (1).pdf") instead of overwriting anything.
 - A batch reports per-item results, so a partly failed batch is shown as
   partly failed instead of as a success.
+- Preview: a file's menu has a Preview entry. Pictures are shown in place, and
+  text files from their start, in a monospaced font. Anything else says it cannot
+  be drawn here and points at Open. A picture too large to decode, or text past
+  64 KB, is refused with a reason instead of freezing the app.
 - Tools, from the hammer in the top bar, all working on the current folder and
   everything under it: SHA-256 for the selection (or every file here when
   nothing is selected), a scan for folders with nothing in them (which can then
@@ -181,14 +185,16 @@ table, the accent colour maths, every sort field and direction including the fol
 provider contract defaults, the operation engine (streamed copy, conflict
 policies, folder recursion, move safety, partial failure, byte progress, and
 creating an empty file), the icon rules (item over an extension, providers kept
-apart, folders as the empty extension), the tag rules (what a tag may be called,
+apart, folders as the empty extension), the preview rules (which files can be shown in the app,
+and the size limits that keep a huge picture from being decoded), the tag rules
+(what a tag may be called,
 filtering by tag, tags kept apart per provider), the collection rules (one entry
 in several collections, no duplicates, the same id under two providers), the file tools (SHA-256 against known digests, empty
 folder and largest file scans with their caps), and the archive layer (path traversal, entry and size
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 106 tests today.
+That is 110 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
@@ -202,7 +208,7 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
 - Persistent search indexes. Search itself works, by scanning on demand.
-- File properties, hashes, dry-run previews.
+- Dry-run previews of an operation before it runs, and file comparison.
 - Tabs and dual-pane browsing.
 - Automation rules.
 - SFTP and other remote storage.
