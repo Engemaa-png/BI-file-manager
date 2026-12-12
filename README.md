@@ -305,9 +305,9 @@ everything else is listed as not built yet.
   and a delete goes through them, but the switch starts off, which is what he
   asked for. So instead of switching itself on, the app says once, the first time
   a folder is open, that the bin exists and offers to turn it on; the answer is
-  remembered either way, so it never asks twice. Folders are not offered to the
-  bin yet: it holds files, and copying a folder's contents one by one is the next
-  step.
+  remembered either way, so it never asks twice. A folder is held as one archive
+  of its contents, so deleting a folder is recoverable in the same way a file is,
+  and a restore unpacks it into a new folder of the same name.
 - Archive entry paths are checked before anything is written, so an archive
   cannot drop files outside the destination, and extraction stops at entry
   count, per-entry size and total size limits. Both formats go through the same

@@ -396,10 +396,9 @@ class BrowserViewModel(
     /**
      * Deletes what was selected, through the bin when the user has it on.
      *
-     * Every file is offered to the bin first, and only a file the bin is holding
-     * is removed: one that cannot be held is left where it is, and the message
-     * says so. A folder is not offered, because the bin holds files and copying a
-     * folder's contents one by one is a separate step.
+     * Every item is offered to the bin first, and only what the bin is holding is
+     * removed: an item that cannot be held is left where it is, and the message
+     * says so. A folder is held as one archive of its contents.
      */
     fun delete(files: List<StorageFile>) {
         if (files.isEmpty()) return
@@ -410,9 +409,8 @@ class BrowserViewModel(
                 val path = _state.value.crumbs.joinToString("/") { it.name }
                 val held = mutableListOf<StorageFile>()
                 val refused = mutableListOf<StorageFile>()
-                val folders = files.filter { it.isDirectory }
                 if (keeping) {
-                    files.filterNot { it.isDirectory }.forEach { file ->
+                    files.forEach { file ->
                         val offered = binBridge?.keep(file, folderId, path + "/" + file.name, BinTrigger.DELETE) == true
                         if (offered) held += file else refused += file
                     }
@@ -420,7 +418,7 @@ class BrowserViewModel(
                     refused += files
                 }
 
-                val toDelete = refused.filterNot { it.isDirectory } + folders
+                val toDelete = refused
                 val report = if (toDelete.isEmpty()) {
                     null
                 } else {
@@ -445,29 +443,24 @@ class BrowserViewModel(
                 }
                 loadNow(folderId)
                 _state.update { it.copy(selection = emptySet(), selectionMode = false) }
-                setMessage(deleteSummary(held, refused.filterNot { it.isDirectory }, folders, report?.summary()))
+                setMessage(deleteSummary(held, refused, report?.summary()))
             }
         }
     }
 
-    /** Says what went to the bin, what was removed for good, and what was left alone. */
+    /** Says what went to the bin and what was left alone. */
     private fun deleteSummary(
         held: List<StorageFile>,
         refused: List<StorageFile>,
-        folders: List<StorageFile>,
         removed: String?,
     ): String {
         val parts = mutableListOf<String>()
         if (held.isNotEmpty()) {
-            parts += held.size.toString() + (if (held.size == 1) " file in the bin" else " files in the bin")
-        }
-        if (folders.isNotEmpty()) {
-            parts += folders.size.toString() +
-                (if (folders.size == 1) " folder deleted without the bin" else " folders deleted without the bin")
+            parts += held.size.toString() + (if (held.size == 1) " item in the bin" else " items in the bin")
         }
         if (refused.isNotEmpty()) {
             parts += refused.size.toString() +
-                (if (refused.size == 1) " file could not be kept and was left alone" else " files could not be kept and were left alone")
+                (if (refused.size == 1) " item could not be kept and was left alone" else " items could not be kept and were left alone")
         }
         if (parts.isEmpty()) return removed ?: "Nothing to delete"
         return parts.joinToString(", ")

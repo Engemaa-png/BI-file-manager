@@ -18,8 +18,8 @@ interface BinBridge {
     /**
      * Offers one file to the bin and says whether it is held there now.
      *
-     * A folder is not offered: the bin holds files, and a folder's contents would
-     * have to be copied one by one, which is the next step rather than this one.
+     * A folder is held as one archive of its contents, so a delete of a folder is
+     * recoverable in the same way a file is.
      */
     suspend fun keep(
         file: StorageFile,

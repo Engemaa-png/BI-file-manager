@@ -6,6 +6,10 @@ import com.engemaa.fileflow.core.bin.BinKind
 import com.engemaa.fileflow.core.bin.BinOutcome
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.bin.BinTrigger
+import com.engemaa.fileflow.core.archive.ZipCreator
+import com.engemaa.fileflow.core.archive.ZipExtractor
+import com.engemaa.fileflow.core.storage.android.ProviderZipSink
+import com.engemaa.fileflow.core.storage.android.collectZipSources
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageProvider
@@ -58,21 +62,32 @@ class ProviderBinBridge(
         trigger: BinTrigger,
     ): Boolean {
         val provider = this.provider ?: return false
-        if (file.isDirectory) return false
         val copy = try {
-            File.createTempFile("catfe-bin-", ".tmp")
+            File.createTempFile("catfe-bin-", if (file.isDirectory) ".zip" else ".tmp")
         } catch (error: Exception) {
             return false
         }
         return try {
-            provider.openRead(file.id).use { input ->
-                copy.outputStream().use { output -> input.copyTo(output) }
+            if (file.isDirectory) {
+                // A folder is held as one archive of its contents: the bin keeps
+                // files, and a folder is only a shape around them. Restoring it
+                // unpacks the archive into a new folder of the same name.
+                copy.outputStream().use { output ->
+                    ZipCreator().create(
+                        output,
+                        collectZipSources(provider, provider.list(file.id)),
+                    )
+                }
+            } else {
+                provider.openRead(file.id).use { input ->
+                    copy.outputStream().use { output -> input.copyTo(output) }
+                }
             }
             val outcome = keeper().keep(
                 name = file.name,
                 originalFolderId = folderId,
                 originalPath = path,
-                kind = BinKind.FILE,
+                kind = if (file.isDirectory) BinKind.DIRECTORY else BinKind.FILE,
                 originalBytes = copy.length(),
                 trigger = trigger,
             ) { output -> copy.inputStream().use { input -> input.copyTo(output) } }
@@ -124,12 +139,19 @@ class ProviderBinBridge(
         val item = keeper().items().firstOrNull { it.id == id } ?: return false
         val name = FileNames.uniqueName(item.name, provider.namesIn(intoFolderId))
         return try {
-            provider.openWrite(intoFolderId, name, null).use { output ->
-                if (item.isReference) {
-                    val fileId = item.referenceFileId ?: return false
-                    provider.openRead(fileId).use { input -> input.copyTo(output) }
-                } else {
-                    keeper().restore(id) { input -> input.copyTo(output) } ?: return false
+            if (item.kind == BinKind.DIRECTORY) {
+                val created = provider.createDirectory(intoFolderId, name)
+                keeper().restore(id) { input ->
+                    ZipExtractor().extract(input, ProviderZipSink(provider, created.id))
+                } ?: return false
+            } else {
+                provider.openWrite(intoFolderId, name, null).use { output ->
+                    if (item.isReference) {
+                        val fileId = item.referenceFileId ?: return false
+                        provider.openRead(fileId).use { input -> input.copyTo(output) }
+                    } else {
+                        keeper().restore(id) { input -> input.copyTo(output) } ?: return false
+                    }
                 }
             }
             keeper().drop(id)

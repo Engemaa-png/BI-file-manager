@@ -159,21 +159,29 @@ class BinKeeperTest {
     }
 
     @Test
-    fun `a folder is held as a placeholder without reading its contents`() {
+    fun `a folder is held as the archive of its contents the app hands over`() {
         val bin = keeper()
+        // The app packs a folder into one archive before offering it, so the
+        // keeper sees a folder as bytes like any other payload.
+        val packed = "PK\u0003\u0004 pretend this is a zip".toByteArray()
 
         val outcome = bin.keep(
             name = "Photos",
             originalFolderId = "folder",
             originalPath = "DCIM/Photos",
             kind = BinKind.DIRECTORY,
-            originalBytes = 0L,
+            originalBytes = packed.size.toLong(),
             trigger = BinTrigger.DELETE,
-        ) { }
+        ) { output -> output.write(packed) }
 
         val item = (outcome as BinOutcome.Kept).item
         assertEquals(BinKind.DIRECTORY, item.kind)
         assertEquals(BinStorage.STORED, item.storage)
+        assertEquals(packed.size.toLong(), item.storedBytes)
+
+        val restored = ByteArrayOutputStream()
+        bin.restore(item.id) { input -> input.copyTo(restored) }
+        assertTrue(restored.toByteArray().contentEquals(packed))
     }
 
     @Test
