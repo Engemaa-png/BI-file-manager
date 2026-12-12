@@ -345,6 +345,18 @@ fun BrowserScreen(
             }
         }
 
+        if (state.binOpen) {
+            BinScreen(
+                items = state.binItems,
+                summary = state.binSummary,
+                gone = state.binGone,
+                onBack = actions.closeBin,
+                onRestore = actions.restoreFromBin,
+                onDrop = actions.dropFromBin,
+                onEmpty = actions.emptyBin,
+            )
+        }
+
         BrowserSideSheet(
             open = sheetOpen,
             onDismiss = { sheetOpen = false },

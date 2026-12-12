@@ -287,6 +287,12 @@ everything else is listed as not built yet.
   work. A rename makes such a note, and so does a cut that is pasted, each when
   its switch in Settings is on; the note keeps the folder the file came from, so
   a restore puts it back there rather than in the folder it was moved into.
+- The bin has its own place, opened from the side sheet: a screen rather than a
+  dialog, so the folder behind it does not move, with the way back in the corner
+  every other screen uses. Each row says what the item is, whether it is held or
+  only noted, and whether it can come back: a note whose file has moved again or
+  gone says so and shows no restore button. Emptying the bin is one press, and it
+  says how many went.
 - The recycle bin is wired but switched off, and the README says so plainly: the
   rules, the keeper, the index and the storage exist and are tested, and a delete
   goes through them, but the switch defaults to off until the bin can be opened

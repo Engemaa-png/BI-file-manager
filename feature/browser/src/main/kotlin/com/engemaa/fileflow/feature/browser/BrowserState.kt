@@ -17,6 +17,7 @@ import com.engemaa.fileflow.core.model.TagRules
 import com.engemaa.fileflow.core.model.ProviderCapabilities
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.SortSpec
+import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.TransferProgress
 
@@ -90,6 +91,12 @@ data class BrowserUiState(
     /** Operations the journal knows about that did not simply succeed. */
     val unfinishedOperations: List<JournalEntry> = emptyList(),
     val historyOpen: Boolean = false,
+    /** The bin's own screen: a place, opened from the side sheet. */
+    val binOpen: Boolean = false,
+    val binItems: List<BinItem> = emptyList(),
+    val binSummary: String = "Nothing in the bin.",
+    /** Notes whose file is gone: those rows say so and offer no restore. */
+    val binGone: Set<String> = emptySet(),
     val batchRenameOpen: Boolean = false,
     /** What the search results are narrowed to. */
     val searchKind: SearchKind = SearchKind.ALL,

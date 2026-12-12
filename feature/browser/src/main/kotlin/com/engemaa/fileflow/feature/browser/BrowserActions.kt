@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.operations.SearchHit
+import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.model.StorageFile
 
 /**
@@ -34,6 +35,11 @@ class BrowserActions(
     val paste: () -> Unit,
     val share: (List<StorageFile>) -> Unit,
     val zipSelection: () -> Unit,
+    val openBin: () -> Unit,
+    val closeBin: () -> Unit,
+    val restoreFromBin: (BinItem) -> Unit,
+    val dropFromBin: (BinItem) -> Unit,
+    val emptyBin: () -> Unit,
     val extract: (StorageFile) -> Unit,
     val showProperties: (StorageFile) -> Unit,
     val dismissProperties: () -> Unit,
@@ -113,6 +119,11 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         paste = viewModel::paste,
         share = viewModel::share,
         zipSelection = { viewModel.zipSelection() },
+        openBin = viewModel::openBin,
+        closeBin = viewModel::closeBin,
+        restoreFromBin = viewModel::restoreFromBin,
+        dropFromBin = viewModel::dropFromBin,
+        emptyBin = viewModel::emptyBin,
         extract = viewModel::extractArchive,
         showProperties = viewModel::showProperties,
         dismissProperties = viewModel::dismissProperties,

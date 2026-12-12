@@ -6,6 +6,7 @@ import com.engemaa.fileflow.core.bin.BinKind
 import com.engemaa.fileflow.core.bin.BinOutcome
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.bin.BinTrigger
+import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.feature.browser.BinBridge
@@ -102,12 +103,43 @@ class ProviderBinBridge(
     }
 
     /** Everything held, newest first. */
-    fun items(): List<BinItem> = keeper().items()
+    override suspend fun stillThere(item: BinItem): Boolean {
+        if (!item.isReference) return true
+        val provider = this.provider ?: return false
+        val fileId = item.referenceFileId ?: return false
+        return runCatching { provider.get(fileId) != null }.getOrDefault(false)
+    }
+
+    override fun items(): List<BinItem> = keeper().items()
+
+    override fun summary(): String = keeper().summary()
+
+    override suspend fun restore(id: String, intoFolderId: String): Boolean {
+        val provider = this.provider ?: return false
+        val item = keeper().items().firstOrNull { it.id == id } ?: return false
+        val name = FileNames.uniqueName(item.name, provider.namesIn(intoFolderId))
+        return try {
+            provider.openWrite(intoFolderId, name, null).use { output ->
+                if (item.isReference) {
+                    val fileId = item.referenceFileId ?: return false
+                    provider.openRead(fileId).use { input -> input.copyTo(output) }
+                } else {
+                    keeper().restore(id) { input -> input.copyTo(output) } ?: return false
+                }
+            }
+            keeper().drop(id)
+            true
+        } catch (error: Exception) {
+            false
+        }
+    }
+
+    override fun empty(): Int = keeper().items().count { keeper().drop(it.id) }
 
     fun restore(id: String, writeTo: (java.io.InputStream) -> Unit): BinItem? =
         keeper().restore(id, writeTo)
 
-    fun drop(id: String): Boolean = keeper().drop(id)
+    override fun drop(id: String): Boolean = keeper().drop(id)
 
     fun sweep(): List<String> {
         val gone = keeper().sweep()

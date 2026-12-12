@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.feature.browser
 
+import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.bin.BinTrigger
 import com.engemaa.fileflow.core.model.StorageFile
 
@@ -41,4 +42,28 @@ interface BinBridge {
         pathNow: String,
         trigger: BinTrigger,
     ): Boolean
+
+    /** Whether the file a note points at is still where the note says it is. */
+    suspend fun stillThere(item: BinItem): Boolean
+
+    /** Everything the bin is holding or pointing at, newest first. */
+    fun items(): List<BinItem>
+
+    /** The line above the list: how much, how many, for how long. */
+    fun summary(): String
+
+    /**
+     * Puts one item back into the folder the user is looking at.
+     *
+     * A held file is written out of the bin; a note is copied from where the file
+     * lives now. False means it could not be done, and the message says why
+     * rather than leaving a row that looks restored.
+     */
+    suspend fun restore(id: String, intoFolderId: String): Boolean
+
+    /** Forgets one item. For a note that only means dropping the row. */
+    fun drop(id: String): Boolean
+
+    /** Empties the bin, and says how many went. */
+    fun empty(): Int
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.engemaa.fileflow.core.archive.ZipArchiveReader
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
+import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.bin.BinTrigger
 import com.engemaa.fileflow.core.archive.SevenZExtractor
 import com.engemaa.fileflow.core.archive.ZipCreator
@@ -470,6 +471,67 @@ class BrowserViewModel(
         }
         if (parts.isEmpty()) return removed ?: "Nothing to delete"
         return parts.joinToString(", ")
+    }
+
+    /** Opens the bin: a place of its own, so the list behind it does not move. */
+    fun openBin() {
+        refreshBin()
+        _state.update { it.copy(binOpen = true) }
+    }
+
+    fun closeBin() {
+        _state.update { it.copy(binOpen = false) }
+    }
+
+    private fun refreshBin() {
+        val bridge = binBridge ?: return
+        val items = bridge.items()
+        _state.update { it.copy(binItems = items, binSummary = bridge.summary()) }
+        // A note is only as good as the file it points at, so each one is checked
+        // against the device before the row is drawn.
+        trackedLaunch {
+            val gone = items
+                .filter { it.isReference }
+                .filterNot { bridge.stillThere(it) }
+                .map { it.id }
+                .toSet()
+            _state.update { it.copy(binGone = gone) }
+        }
+    }
+
+    /** Puts one item back into the folder being browsed. */
+    fun restoreFromBin(item: BinItem) {
+        val bridge = binBridge ?: return
+        val folderId = _state.value.folderId ?: return
+        trackedLaunch {
+            runAction("Restore") {
+                val done = bridge.restore(item.id, folderId)
+                refreshBin()
+                if (done) loadNow(folderId)
+                setMessage(
+                    if (done) {
+                        "Put " + item.name + " back"
+                    } else {
+                        item.name + " could not be put back: the file is not where it was"
+                    },
+                )
+            }
+        }
+    }
+
+    /** Forgets one item for good. */
+    fun dropFromBin(item: BinItem) {
+        val bridge = binBridge ?: return
+        bridge.drop(item.id)
+        refreshBin()
+        setMessage("Removed " + item.name + " from the bin")
+    }
+
+    fun emptyBin() {
+        val bridge = binBridge ?: return
+        val gone = bridge.empty()
+        refreshBin()
+        setMessage(if (gone == 1) "Emptied the bin: 1 item" else "Emptied the bin: " + gone + " items")
     }
 
     fun copyFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.COPY)

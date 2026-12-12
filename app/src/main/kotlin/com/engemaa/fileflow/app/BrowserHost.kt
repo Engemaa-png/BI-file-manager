@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderShared
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Icon
@@ -198,6 +199,10 @@ internal fun BrowserHost(
                         viewModel.openFolderById(shortcut.id, shortcut.name)
                     }
                 }
+            }
+            SheetEntry(Icons.Default.Restore, "Bin") {
+                close()
+                viewModel.openBin()
             }
             if (rootOptions.size > 1) {
                 SheetHeading("Storage")
