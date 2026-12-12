@@ -27,8 +27,8 @@ everything else is listed as not built yet.
 - No access banner to live with. Once All files access is granted the screen
   stops mentioning it. If it is refused, Catfe makes one offer that you can
   dismiss, and then it stops asking.
-- Switching between the two modes is in the side sheet behind the three-dot
-  control, next to the theme: there when you want it, out of the way when you do
+- Switching between the two modes is in the side sheet behind the two-line
+  control, next to Settings: there when you want it, out of the way when you do
   not.
 
 **Browsing**
@@ -298,10 +298,10 @@ everything else is listed as not built yet.
   picture is dimmed once instead of twice. The panels above it stay slightly
   see-through so the picture reads through them. This is a picture inside the
   app, not a transparent window onto other apps.
-- The theme editor shows a thumbnail of the picture in use, so a choice that
-  cannot be read any more, because the file moved or the permission went away,
-  shows as a marked box in the place the choice was made instead of as an app
-  that quietly looks the same as before.
+- The background picture section in Settings shows a thumbnail of the picture in
+  use, so a choice that cannot be read any more shows as a marked box in the
+  place the choice was made instead of as an app that quietly looks the same as
+  before.
 
 ## Install the debug build
 
