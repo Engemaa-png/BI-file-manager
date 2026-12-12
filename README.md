@@ -380,7 +380,13 @@ limits, a create-then-extract round trip, the wording of the details sheet inclu
 wording of a partial count, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 147 tests today.
+the surface colour (every preset keeping AA contrast for text on it, and an
+extreme pick never flooding the list), the text colour (the same contrast rule,
+so a pale pick on a pale background still reads), and the operation journal with
+its recovery rules (an interrupted operation is never described as finished, a
+choice the app cannot carry out is never offered, the counts it keeps, and the
+retention rule that never drops an entry whose outcome is unknown).
+That is 169 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
