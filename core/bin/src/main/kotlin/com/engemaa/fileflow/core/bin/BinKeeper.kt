@@ -133,6 +133,43 @@ class BinKeeper(
         return BinOutcome.Kept(item)
     }
 
+    /**
+     * Notes that a file was moved or renamed rather than removed.
+     *
+     * Nothing is copied: the file is still on the device, and a copy in the bin
+     * would cost its size twice for the length of the period. The note says where
+     * it is, so a restore can copy it back from there.
+     */
+    fun keepReference(
+        name: String,
+        originalFolderId: String,
+        originalPath: String,
+        kind: BinKind,
+        providerId: String,
+        fileId: String,
+        pathNow: String,
+        trigger: BinTrigger,
+    ): BinOutcome {
+        if (!policy.keeps(trigger)) return BinOutcome.NotKept
+        val item = BinItem(
+            id = newId(),
+            name = name,
+            originalFolderId = originalFolderId,
+            originalPath = originalPath,
+            kind = kind,
+            deletedAt = now(),
+            originalBytes = 0L,
+            storedBytes = 0L,
+            storage = BinStorage.REFERENCE,
+            trigger = trigger,
+            referenceProviderId = providerId,
+            referenceFileId = fileId,
+            referencePath = pathNow,
+        )
+        index.add(item)
+        return BinOutcome.Kept(item)
+    }
+
     /** Everything in the bin, newest first. */
     fun items(): List<BinItem> = index.all().sortedByDescending { it.deletedAt }
 
@@ -142,6 +179,9 @@ class BinKeeper(
      */
     fun restore(id: String, writeTo: (InputStream) -> Unit): BinItem? {
         val item = index.all().firstOrNull { it.id == id } ?: return null
+        // A reference holds no bytes: the app copies the file back from wherever
+        // it lives now, which needs the provider rather than this module.
+        if (item.isReference) return null
         payloads.read(id).use { raw ->
             if (item.storage == BinStorage.COMPRESSED) {
                 // The payload was written as a raw deflate stream, without the

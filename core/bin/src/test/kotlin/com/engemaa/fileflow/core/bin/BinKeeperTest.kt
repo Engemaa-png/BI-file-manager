@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -221,6 +222,55 @@ class BinKeeperTest {
 
         assertEquals(listOf(old.item.id), swept)
         assertEquals(listOf(fresh.item.id), bin.items().map { it.id })
+    }
+
+    @Test
+    fun `a move or a rename keeps a note instead of a copy`() {
+        val bin = keeper(BinPolicy(enabled = true, cutCountsAsDelete = true, editCountsAsDelete = true))
+        val scratchesBefore = payloads.scratchCount
+
+        val outcome = bin.keepReference(
+            name = "report.txt",
+            originalFolderId = "folder",
+            originalPath = "Documents/report.txt",
+            kind = BinKind.FILE,
+            providerId = "filesystem",
+            fileId = "file-7",
+            pathNow = "Downloads/report.txt",
+            trigger = BinTrigger.EDIT,
+        )
+
+        val item = (outcome as BinOutcome.Kept).item
+        assertEquals(BinStorage.REFERENCE, item.storage)
+        assertTrue(item.isReference)
+        assertEquals(0L, item.storedBytes)
+        assertEquals("file-7", item.referenceFileId)
+        assertEquals("Downloads/report.txt", item.referencePath)
+        assertEquals("nothing was copied", scratchesBefore, payloads.scratchCount)
+        assertTrue("a note holds no bytes to restore", bin.restore(item.id) { } == null)
+    }
+
+    @Test
+    fun `a note whose file is still there offers a restore, and one whose file is gone says so`() {
+        val bin = keeper(BinPolicy(enabled = true, cutCountsAsDelete = true))
+        val kept = bin.keepReference(
+            name = "report.txt",
+            originalFolderId = "folder",
+            originalPath = "Documents/report.txt",
+            kind = BinKind.FILE,
+            providerId = "filesystem",
+            fileId = "file-7",
+            pathNow = "Downloads/report.txt",
+            trigger = BinTrigger.CUT,
+        ) as BinOutcome.Kept
+
+        val there = BinRows.describe(kept.item, fileStillThere = true)
+        assertTrue(there.canRestore)
+        assertTrue(there.text.contains("still on the device at Downloads/report.txt"))
+
+        val gone = BinRows.describe(kept.item, fileStillThere = false)
+        assertFalse(gone.canRestore)
+        assertTrue(gone.text.contains("no longer there"))
     }
 
     @Test

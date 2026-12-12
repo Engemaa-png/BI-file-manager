@@ -280,6 +280,11 @@ everything else is listed as not built yet.
   LZMA coder it needs. 7z keeps its index at the end of the file, so it is
   opened through a temporary copy of the archive that is deleted afterwards;
   that copy needs as much free space as the archive itself.
+- A move and a rename do not copy anything into the bin: they leave a note saying
+  where the file went, because it is still on the device and a copy would cost its
+  size twice. A restore copies it back from where it is now. When the file has
+  moved again or gone, the row says so instead of offering a restore that cannot
+  work. Nothing is wired to this yet either.
 - The recycle bin is wired but switched off, and the README says so plainly: the
   rules, the keeper, the index and the storage exist and are tested, and a delete
   goes through them, but the switch defaults to off until the bin can be opened
@@ -479,7 +484,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 206 tests today.
+That is 208 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

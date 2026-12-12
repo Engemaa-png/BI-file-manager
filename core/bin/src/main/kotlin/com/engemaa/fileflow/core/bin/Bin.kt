@@ -27,6 +27,17 @@ enum class BinStorage {
 
     /** Kept as it was: either the kind does not shrink or compressing made it bigger. */
     STORED,
+
+    /**
+     * Not held at all: a note saying where the file went.
+     *
+     * A move and a rename leave the file on the device, only somewhere else, and
+     * copying it into the bin would double the space it takes for no gain. The
+     * bin keeps a pointer instead, and a restore copies it back from where it is
+     * now. If it has moved again or gone, the row says so rather than offering a
+     * restore that cannot work.
+     */
+    REFERENCE,
 }
 
 enum class BinKind { FILE, DIRECTORY }
@@ -45,7 +56,14 @@ data class BinItem(
     val storedBytes: Long,
     val storage: BinStorage,
     val trigger: BinTrigger,
+    /** For a reference: the provider the file lives in now. */
+    val referenceProviderId: String? = null,
+    /** For a reference: the file's id there, which is how it is found again. */
+    val referenceFileId: String? = null,
+    /** For a reference: the path it was seen at when the note was made. */
+    val referencePath: String? = null,
 ) {
+    val isReference: Boolean get() = storage == BinStorage.REFERENCE
     /** Bytes the bin is holding that the user would get back by emptying it. */
     val heldBytes: Long get() = storedBytes
 }
@@ -127,12 +145,46 @@ object BinCompression {
             bytes(item.originalBytes) + " to " + bytes(item.storedBytes)
 
         BinStorage.STORED -> "Stored as it was: this kind does not shrink"
+
+        // A note holds no bytes, so there is no saving to describe.
+        BinStorage.REFERENCE -> "Still on the device"
     }
 
     private fun bytes(value: Long): String = when {
         value >= 1024L * 1024L -> String.format("%.1f MB", value / (1024.0 * 1024.0))
         value >= 1024L -> String.format("%.0f KB", value / 1024.0)
         else -> value.toString() + " B"
+    }
+}
+
+/**
+ * What a row in the bin says, and whether it can be restored.
+ *
+ * A reference is only restorable while the file it points at is still there, so
+ * the row has to be able to say "it is gone" instead of showing a button that
+ * would fail.
+ */
+object BinRows {
+
+    data class Row(val text: String, val canRestore: Boolean)
+
+    fun describe(item: BinItem, fileStillThere: Boolean): Row = when {
+        !item.isReference -> Row(
+            text = item.name + " - " + BinCompression.describe(item),
+            canRestore = true,
+        )
+
+        fileStillThere -> Row(
+            text = item.name + " - still on the device at " +
+                (item.referencePath ?: "the folder it was moved to"),
+            canRestore = true,
+        )
+
+        else -> Row(
+            text = item.name + " - no longer there: it has moved again or been deleted, " +
+                "so there is nothing to put back",
+            canRestore = false,
+        )
     }
 }
 
