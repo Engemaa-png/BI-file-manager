@@ -311,15 +311,20 @@ fun BrowserScreen(
                     state.errorMessage != null && state.items.isEmpty() -> MessageState(
                         title = "This folder cannot be opened",
                         detail = state.errorMessage,
-                        actionLabel = "Try again",
-                        onAction = actions.refresh,
+                        actions = listOf(MessageAction("Try again", actions.refresh)),
                     )
 
                     state.items.isEmpty() -> MessageState(
                         title = "This folder is empty",
-                        detail = "Use New to add a file or a folder, or paste something here.",
-                        actionLabel = null,
-                        onAction = {},
+                        detail = "Make something here, or paste what you copied.",
+                        actions = buildList {
+                            if (state.capabilities.canCreateDirectory) {
+                                add(MessageAction("New folder") { dialog = BrowserDialog.NewFolder })
+                            }
+                            if (state.capabilities.canWrite) {
+                                add(MessageAction("New file") { dialog = BrowserDialog.NewFile })
+                            }
+                        },
                     )
 
                     state.viewMode == ViewMode.LIST -> FileList(
@@ -591,8 +596,7 @@ private fun SelectionBar(state: BrowserUiState, actions: BrowserActions) {
 private fun MessageState(
     title: String,
     detail: String,
-    actionLabel: String?,
-    onAction: () -> Unit,
+    actions: List<MessageAction>,
 ) {
     Column(
         modifier = Modifier
@@ -618,8 +622,13 @@ private fun MessageState(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        if (actionLabel != null) {
-            TextButton(onClick = onAction) { Text(actionLabel) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            actions.forEach { action ->
+                TextButton(onClick = action.onClick) { Text(action.label) }
+            }
         }
     }
 }
+
+/** One thing the empty or failed state offers to do. */
+internal data class MessageAction(val label: String, val onClick: () -> Unit)

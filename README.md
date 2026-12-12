@@ -91,7 +91,8 @@ everything else is listed as not built yet.
 
 **File operations**
 
-- Create a folder, or an empty file, from the New button above the list. A new
+- Create a folder, or an empty file, from the New button above the list. An empty
+  folder also offers both directly, so the first thing in it is one tap away. A new
   file takes its type from its extension, and a name with no extension is made
   as text.
 - Rename, delete, open a file in another app, share through the Android share
