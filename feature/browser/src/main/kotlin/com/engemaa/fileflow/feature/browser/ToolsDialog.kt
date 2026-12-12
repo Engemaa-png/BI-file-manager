@@ -1,11 +1,13 @@
 package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +15,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import com.engemaa.fileflow.core.model.Treemap
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,6 +82,16 @@ internal fun ToolsDialog(
                     }
                 }
 
+                if (state.treemap.isNotEmpty()) {
+                    TreemapChart(
+                        items = state.treemap,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp)
+                            .padding(top = 8.dp),
+                    )
+                }
+
                 state.error?.let { message ->
                     Text(
                         text = message,
@@ -96,4 +115,52 @@ internal fun ToolsDialog(
             TextButton(onClick = onDismiss) { Text("Close") }
         },
     )
+}
+
+/**
+ * The folders of this place drawn by how much room they take.
+ *
+ * Every block's area is its share of the space, and the blocks together are the
+ * whole box, so a folder that is half the space looks like half the box. Only a
+ * block with room for a name gets one: a label squeezed into a sliver would be
+ * unreadable and would say less than the shape already does.
+ */
+@Composable
+private fun TreemapChart(items: List<Pair<String, Long>>, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    val primary = MaterialTheme.colorScheme.primary
+    val onBlock = MaterialTheme.colorScheme.onPrimary
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = onBlock)
+    Canvas(modifier = modifier) {
+        val slices = Treemap.layout(
+            items = items,
+            width = size.width,
+            height = size.height,
+        )
+        slices.forEachIndexed { index, slice ->
+            val share = if (slices.isEmpty()) 1f else index.toFloat() / slices.size
+            val colour = lerp(primary, primary.copy(alpha = 0.35f), share)
+            val rect = slice.rect
+            drawRect(
+                color = colour,
+                topLeft = Offset(rect.left, rect.top),
+                size = Size(
+                    width = (rect.width - 2f).coerceAtLeast(0f),
+                    height = (rect.height - 2f).coerceAtLeast(0f),
+                ),
+            )
+            val hasRoom = rect.width > 84f && rect.height > 30f
+            if (hasRoom) {
+                drawText(
+                    textMeasurer = measurer,
+                    text = slice.label,
+                    topLeft = Offset(rect.left + 6f, rect.top + 6f),
+                    style = labelStyle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    size = Size(rect.width - 12f, rect.height - 12f),
+                )
+            }
+        }
+    }
 }

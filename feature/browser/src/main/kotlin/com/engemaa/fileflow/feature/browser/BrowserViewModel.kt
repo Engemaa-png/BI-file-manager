@@ -1267,7 +1267,12 @@ class BrowserViewModel(
                             if (scan.truncated) ", scan stopped early" else "",
                     )
                 }
-                _state.update { it.copy(tools = it.tools?.copy(running = null, lines = lines)) }
+                // The same numbers as a picture: a treemap is what makes a
+                // folder that is most of the space obvious at a glance.
+                val treemap = scan.folders.map { it.folder.name to it.bytes }
+                _state.update {
+                    it.copy(tools = it.tools?.copy(running = null, lines = lines, treemap = treemap))
+                }
             } catch (error: Exception) {
                 _state.update {
                     it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))

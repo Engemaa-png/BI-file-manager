@@ -42,6 +42,8 @@ data class ToolsState(
     val lines: List<String> = emptyList(),
     val emptyFolders: List<StorageFile> = emptyList(),
     val error: String? = null,
+    /** Folders by size, ready for the treemap. Empty when there is nothing to draw. */
+    val treemap: List<Pair<String, Long>> = emptyList(),
 )
 
 data class BrowserUiState(

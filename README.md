@@ -294,6 +294,13 @@ everything else is listed as not built yet.
   and stays readable. The dialog and sheet containers are part of the palette too,
   not only the page: without them every dialog would keep Material's own
   grey-violet and the app would stop looking like one thing.
+- The Space tool draws its answer as well as listing it: a treemap of this
+  folder's folders, each block's area being its share of the space, so the folder
+  that is most of the size is obvious before any number is read. Blocks are laid
+  out by the squarified method, which keeps them close to square instead of
+  leaving slivers, and only a block with room for a name gets one. The layout is
+  plain arithmetic in the model module with tests of its own: every block is
+  proportional to its weight, the blocks fill the box, and no two overlap.
 - The surface behind the list can be tinted on its own, apart from the picture
   behind the whole app: six presets or your own colour from red, green and blue
   sliders, or none to leave the list on the theme's own surface. The colour is
