@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderShared
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Icon
@@ -76,6 +77,7 @@ internal fun BrowserHost(
     provider: StorageProvider,
     bin: ProviderBinBridge? = null,
     index: IndexBridge? = null,
+    indexStore: SearchIndexStore? = null,
     rootOptions: List<StorageRoot> = emptyList(),
     onSelectRoot: (StorageRoot) -> Unit = {},
     onSwitchAccess: (() -> Unit)? = null,
@@ -158,6 +160,8 @@ internal fun BrowserHost(
     // registered again and the picture the user chose is handed over instead of
     // being dropped on the floor.
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    // The index groups page: a place, reached from the sheet and from Settings.
+    var indexGroupsOpen by rememberSaveable { mutableStateOf(false) }
 
     if (settingsOpen && onThemeChange != null) {
         SettingsScreen(
@@ -175,7 +179,27 @@ internal fun BrowserHost(
                 bin?.savePolicy(policy)
                 binPolicyVersion++
             },
+            onOpenIndexGroups = {
+                settingsOpen = false
+                indexGroupsOpen = true
+            },
             onBack = { settingsOpen = false },
+        )
+        return
+    }
+
+    if (indexGroupsOpen && indexStore != null) {
+        IndexGroupsScreen(
+            store = indexStore,
+            provider = provider,
+            rootFolderId = root.id,
+            rootFolderName = root.displayName,
+            currentFolderId = state.folderId,
+            currentFolderPath = state.crumbs.joinToString(" / ") { it.name },
+            // A group that was just built or changed is what the search chips
+            // read, so the browser is told rather than left showing the old list.
+            onBuilt = { viewModel.refreshIndexes() },
+            onBack = { indexGroupsOpen = false },
         )
         return
     }

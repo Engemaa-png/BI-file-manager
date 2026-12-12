@@ -172,6 +172,7 @@ fun FileFlowApp(
             root = deviceRoot,
             bin = binBridge,
             index = indexBridge,
+            indexStore = searchIndexStore,
             provider = FileSystemStorageProvider(
                 context = context,
                 shareAuthority = context.packageName + ".files",
@@ -207,6 +208,7 @@ fun FileFlowApp(
             root = savedRoot,
             bin = binBridge,
             index = indexBridge,
+            indexStore = searchIndexStore,
             provider = SafStorageProvider(context, Uri.parse(savedRoot.id)),
             rootOptions = savedRoots,
             onSelectRoot = { root ->

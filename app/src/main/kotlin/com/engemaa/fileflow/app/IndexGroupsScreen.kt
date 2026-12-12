@@ -1,0 +1,398 @@
+package com.engemaa.fileflow.app
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.index.IndexFrequency
+import com.engemaa.fileflow.core.index.IndexGroup
+import com.engemaa.fileflow.core.index.IndexGroupRules
+import com.engemaa.fileflow.core.index.IndexScope
+import com.engemaa.fileflow.core.index.IndexScopeKind
+import com.engemaa.fileflow.core.index.IndexUpdateMode
+import com.engemaa.fileflow.core.storage.StorageProvider
+import com.engemaa.fileflow.feature.browser.DialogBody
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * The index groups: one page, reached from the side sheet and from Settings.
+ *
+ * It is a page and not a sheet because it is a place he comes back to: he adds an
+ * index, changes what it covers, and rebuilds it. The same composable is used by
+ * both routes so the two can never drift into two different screens.
+ */
+@Composable
+internal fun IndexGroupsScreen(
+    store: SearchIndexStore,
+    provider: StorageProvider,
+    rootFolderId: String,
+    rootFolderName: String,
+    currentFolderId: String?,
+    currentFolderPath: String,
+    onBuilt: () -> Unit = {},
+    onBack: () -> Unit,
+) {
+    var groups by remember { mutableStateOf(store.groups()) }
+    var editing by remember { mutableStateOf<IndexGroup?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    var buildingId by remember { mutableStateOf<String?>(null) }
+    var resultLine by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val now = System.currentTimeMillis()
+
+    BackHandler { onBack() }
+
+    fun reload() {
+        groups = store.groups()
+    }
+
+    fun rebuild(group: IndexGroup) {
+        buildingId = group.id
+        resultLine = ""
+        scope.launch {
+            val built = withContext(Dispatchers.IO) {
+                // A folder group starts its walk at that folder, so the paths it
+                // writes down are the folder's own; everything else starts at the
+                // top of the place the app can reach.
+                val startId = when (group.scope.kind) {
+                    IndexScopeKind.FOLDER -> group.scope.folderId ?: rootFolderId
+                    else -> rootFolderId
+                }
+                val startName = when (group.scope.kind) {
+                    IndexScopeKind.FOLDER -> group.scope.folderPath
+                    else -> rootFolderName
+                }
+                val built = IndexBuilder(provider).build(startId, startName, group.scope)
+                store.replaceEntries(group.id, built.entries, System.currentTimeMillis())
+                built
+            }
+            buildingId = null
+            resultLine = buildString {
+                append(group.name)
+                append(": ")
+                append(built.entries.size)
+                append(if (built.entries.size == 1) " item" else " items")
+                if (built.stoppedEarly) append(", stopped at the limit")
+                if (built.foldersSkipped > 0) {
+                    append(", ")
+                    append(built.foldersSkipped)
+                    append(if (built.foldersSkipped == 1) " folder could not be read" else " folders could not be read")
+                }
+            }
+            reload()
+            onBuilt()
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                )
+            }
+            Text(text = "Index groups", style = MaterialTheme.typography.titleLarge)
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = "An index is a picture of some of your files, kept on the device so " +
+                    "a search can answer without walking every folder. A smart scan asks " +
+                    "the indexes first and only walks the folders when they have nothing.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            if (groups.isEmpty()) {
+                Text(
+                    text = "No index yet. Make one, choose what it covers, and build it.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
+            groups.forEach { group ->
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(text = group.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = group.describe(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = group.state.describe(now),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (buildingId == group.id) {
+                        Text(
+                            text = "Building " + group.name + "...",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(
+                            onClick = { rebuild(group) },
+                            enabled = buildingId == null,
+                        ) { Text("Rebuild") }
+                        TextButton(
+                            onClick = { editing = group },
+                            enabled = buildingId == null,
+                        ) { Text("Change") }
+                        TextButton(
+                            onClick = {
+                                store.deleteGroup(group.id)
+                                reload()
+                                onBuilt()
+                            },
+                            enabled = buildingId == null,
+                        ) { Text("Delete") }
+                    }
+                }
+                HorizontalDivider()
+            }
+
+            if (resultLine.isNotEmpty()) {
+                Text(
+                    text = resultLine,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
+            Button(
+                onClick = { creating = true },
+                enabled = buildingId == null,
+            ) { Text("New index") }
+        }
+    }
+
+    if (creating || editing != null) {
+        val editingGroup = editing
+        IndexGroupDialog(
+            group = editingGroup,
+            existing = groups,
+            currentFolderId = currentFolderId,
+            currentFolderPath = currentFolderPath,
+            onDismiss = {
+                creating = false
+                editing = null
+            },
+            onSave = { group ->
+                store.saveGroup(group)
+                reload()
+                onBuilt()
+                creating = false
+                editing = null
+            },
+        )
+    }
+}
+
+/** The form for one index: its name, what it covers, and when it rebuilds. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IndexGroupDialog(
+    group: IndexGroup?,
+    existing: List<IndexGroup>,
+    currentFolderId: String?,
+    currentFolderPath: String,
+    onDismiss: () -> Unit,
+    onSave: (IndexGroup) -> Unit,
+) {
+    val others = existing.filter { it.id != group?.id }
+    var name by remember { mutableStateOf(group?.name ?: IndexGroupRules.nextName(existing)) }
+    var kind by remember { mutableStateOf(group?.scope?.kind ?: IndexScopeKind.EVERYTHING) }
+    var extensions by remember {
+        mutableStateOf(group?.scope?.extensions?.sorted()?.joinToString(", ").orEmpty())
+    }
+    var updateMode by remember { mutableStateOf(group?.updateMode ?: IndexUpdateMode.MANUAL) }
+    var frequency by remember { mutableStateOf(group?.frequency ?: IndexFrequency.DAILY) }
+    val problem = IndexGroupRules.nameProblem(name, others, ignoreId = group?.id)
+
+    val scope = when (kind) {
+        IndexScopeKind.EVERYTHING -> IndexScope(kind = IndexScopeKind.EVERYTHING)
+        IndexScopeKind.FOLDER -> IndexScope(
+            kind = IndexScopeKind.FOLDER,
+            folderId = group?.scope?.folderId ?: currentFolderId,
+            folderPath = group?.scope?.folderPath?.takeIf { it.isNotEmpty() } ?: currentFolderPath,
+        )
+
+        IndexScopeKind.EXTENSIONS -> IndexScope(
+            kind = IndexScopeKind.EXTENSIONS,
+            extensions = extensions.split(",", " ")
+                .map { it.trim().removePrefix(".").lowercase() }
+                .filter { it.isNotEmpty() }
+                .toSet(),
+        )
+    }
+    val canSave = problem == null &&
+        !(kind == IndexScopeKind.FOLDER && scope.folderId == null) &&
+        !(kind == IndexScopeKind.EXTENSIONS && scope.extensions.isEmpty())
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (group == null) "New index" else "Change the index") },
+        text = {
+            DialogBody {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Name") },
+                    singleLine = true,
+                    isError = problem != null,
+                    supportingText = problem?.let { { Text(it) } },
+                )
+
+                SectionTitle("What it covers")
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    FilterChip(
+                        selected = kind == IndexScopeKind.EVERYTHING,
+                        onClick = { kind = IndexScopeKind.EVERYTHING },
+                        label = { Text("Everything") },
+                    )
+                    FilterChip(
+                        selected = kind == IndexScopeKind.FOLDER,
+                        onClick = { kind = IndexScopeKind.FOLDER },
+                        enabled = currentFolderId != null,
+                        label = { Text("This folder") },
+                    )
+                    FilterChip(
+                        selected = kind == IndexScopeKind.EXTENSIONS,
+                        onClick = { kind = IndexScopeKind.EXTENSIONS },
+                        label = { Text("These types") },
+                    )
+                }
+                when (kind) {
+                    IndexScopeKind.FOLDER -> Text(
+                        text = "The folder you are in: " +
+                            (currentFolderPath.ifEmpty { "the top of the storage" }),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    IndexScopeKind.EXTENSIONS -> OutlinedTextField(
+                        value = extensions,
+                        onValueChange = { extensions = it },
+                        label = { Text("Types, e.g. py, txt") },
+                        singleLine = true,
+                        isError = scope.extensions.isEmpty(),
+                    )
+
+                    IndexScopeKind.EVERYTHING -> Text(
+                        text = "Every folder the app can reach.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                SectionTitle("When it rebuilds")
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    IndexUpdateMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = updateMode == mode,
+                            onClick = { updateMode = mode },
+                            label = { Text(mode.label) },
+                        )
+                    }
+                }
+                if (updateMode == IndexUpdateMode.AUTOMATIC) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        IndexFrequency.entries.forEach { option ->
+                            FilterChip(
+                                selected = frequency == option,
+                                onClick = { frequency = option },
+                                label = { Text(option.label) },
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onSave(
+                        IndexGroup(
+                            id = group?.id ?: "idx-" + System.currentTimeMillis(),
+                            name = name.trim(),
+                            scope = scope,
+                            updateMode = updateMode,
+                            frequency = frequency,
+                            state = group?.state ?: com.engemaa.fileflow.core.index.IndexState(),
+                        ),
+                    )
+                },
+                enabled = canSave,
+            ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+}

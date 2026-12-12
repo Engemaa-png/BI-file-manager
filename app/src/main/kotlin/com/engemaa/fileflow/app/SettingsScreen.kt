@@ -92,6 +92,7 @@ private enum class SettingsSection(val title: String, val summary: String) {
     FILE_MENU("The file menu", "The colours of the sheet that opens on a long press"),
     BIN("Bin", "Whether deletes are kept, and for how long"),
     ARCHIVES("Archives", "Which types the Compress question offers"),
+    INDEXES("Index groups", "What each index covers, and when it rebuilds"),
 }
 
 @Composable
@@ -104,6 +105,7 @@ internal fun SettingsScreen(
     onBinChange: (BinPolicy) -> Unit,
     archiveTypes: List<ArchiveType>,
     onArchiveTypeChange: (ArchiveType, Boolean) -> Unit,
+    onOpenIndexGroups: () -> Unit,
     onBack: () -> Unit,
 ) {
     var openSection by rememberSaveable { mutableStateOf<String?>(null) }
@@ -140,7 +142,10 @@ internal fun SettingsScreen(
         }
 
         if (section == null) {
-            SettingsList(onOpen = { openSection = it.name })
+            SettingsList(
+                onOpen = { openSection = it.name },
+                onOpenIndexGroups = onOpenIndexGroups,
+            )
         } else {
             Column(
                 modifier = Modifier
@@ -175,6 +180,10 @@ internal fun SettingsScreen(
                         enabled = archiveTypes,
                         onChange = onArchiveTypeChange,
                     )
+
+                    // Not a section of its own: it opens the index groups page, so
+                    // there is one place to change them and two ways to reach it.
+                    SettingsSection.INDEXES -> Unit
                 }
             }
         }
@@ -331,7 +340,10 @@ private fun ArchiveSection(
 
 /** The list of sections, one row each, with what the section is for underneath. */
 @Composable
-private fun SettingsList(onOpen: (SettingsSection) -> Unit) {
+private fun SettingsList(
+    onOpen: (SettingsSection) -> Unit,
+    onOpenIndexGroups: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -342,7 +354,13 @@ private fun SettingsList(onOpen: (SettingsSection) -> Unit) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onOpen(section) }
+                    .clickable {
+                        if (section == SettingsSection.INDEXES) {
+                            onOpenIndexGroups()
+                        } else {
+                            onOpen(section)
+                        }
+                    }
                     .padding(horizontal = 12.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -219,9 +219,20 @@ everything else is listed as not built yet.
   change the browser ever makes to an index, and it only ever removes.
 - The groups themselves are stored in a SQLite table beside their entries, so a
   build, a rename of a group and a deletion are each one transaction.
-- Not built yet: the page that creates and changes groups, and the Settings
-  section that reaches it. Until those exist there are no groups to search, so
-  every search is a live scan.
+- Index groups are a page of their own, not a sheet: one row in the side sheet
+  opens it, and the Index groups row in Settings opens the same page, so there is
+  one place to change them and two ways to reach it. A back arrow returns to
+  wherever it was opened from.
+- The page lists each index with what it covers, when it rebuilds and how old its
+  build is, and offers Rebuild, Change and Delete on each row. A new index takes a
+  name, a scope and an update mode: everything, the folder you are standing in, or
+  a list of types; then either "only when I rebuild it" or a frequency. A name
+  that is blank or already taken is refused with the reason instead of saving a
+  row nobody can tell apart.
+- A build from that page walks for real and reports what it did: how many items it
+  wrote, whether it stopped at the limit, and how many folders it could not read.
+- Not built yet: rebuilding by itself. A group set to automatic knows when it is
+  due, but nothing runs it yet, so a rebuild happens when he presses Rebuild.
 
 **Operations that do not finish**
 
@@ -590,9 +601,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
-- A way to create, change and rebuild an index group. The model, the store, the
-  build and the search are all there; the page that does it is not, so no group
-  can be made yet and every search is a live scan.
+- Automatic rebuilds. A group set to rebuild every day knows when it is due; the
+  app does not yet run that build by itself.
+- Choosing any folder for an index other than the one being browsed. The folder
+  scope takes the folder you are standing in when you make the index.
 - A dry run that shows what an operation would do before it runs. Comparison of
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.
