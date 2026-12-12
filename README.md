@@ -56,7 +56,10 @@ everything else is listed as not built yet.
   instead of wrapping onto a second line.
 - The list takes the full width and the full height under those two bands,
   nothing wasted around it. The New button floats over the bottom, so the last
-  row or tile can always scroll clear of it.
+  row or tile can always scroll clear of it. A row is two lines of text, so its
+  height follows the phone's text size rather than a fixed 64dp that cut the
+  second line in half at a large font, and dragging a row to reorder it reads the
+  same height, so the row still lands where the finger let go.
 - The side sheet: the two-line control opens a sheet over the list, a third of
   the screen wide, on the side the control sits on, and it is opaque so the list
   behind it does not read through the names. Its entries start below the top

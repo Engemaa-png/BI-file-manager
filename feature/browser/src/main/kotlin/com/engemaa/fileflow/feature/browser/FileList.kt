@@ -36,13 +36,21 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.StorageFile
 import kotlin.math.roundToInt
 
-/** Fixed row height keeps the drag arithmetic honest. */
+/**
+ * Row height at the default font size.
+ *
+ * The row is two lines of text, so it has to be as tall as the font makes those
+ * two lines; a row pinned to 64dp cut the second line in half once the phone's
+ * text size went up. The drag arithmetic reads the same scaled height, so a
+ * reorder still lands where the finger let go.
+ */
 private val RowHeight = 64.dp
 
 /**
@@ -64,7 +72,9 @@ internal fun FileList(
     onMove: (Int, Int) -> Unit = { _, _ -> },
     iconFor: (StorageFile) -> FileIconChoice? = { null },
 ) {
-    val rowHeightPx = with(LocalDensity.current) { RowHeight.toPx() }
+    val density = LocalDensity.current
+    val rowHeight = RowHeight * density.fontScale
+    val rowHeightPx = with(density) { rowHeight.toPx() }
     var draggingIndex by remember { mutableStateOf<Int?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
 
@@ -100,6 +110,7 @@ internal fun FileList(
 
             FileRow(
                 file = file,
+                rowHeight = rowHeight,
                 selected = file.id in selection,
                 onOpen = onOpen,
                 onMore = onMore,
@@ -166,6 +177,7 @@ private fun draggedRange(dragging: Int, target: Int): IntRange = when {
 @Composable
 private fun FileRow(
     file: StorageFile,
+    rowHeight: Dp,
     selected: Boolean,
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
@@ -177,7 +189,7 @@ private fun FileRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(RowHeight)
+            .height(rowHeight)
             .combinedClickable(
                 onClick = { onOpen(file) },
                 // In manual mode a long press belongs to the drag handle, so the
