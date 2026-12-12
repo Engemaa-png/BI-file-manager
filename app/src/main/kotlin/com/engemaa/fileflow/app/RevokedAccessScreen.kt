@@ -2,6 +2,8 @@ package com.engemaa.fileflow.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,41 +44,52 @@ internal fun RevokedAccessScreen(
     Scaffold(
         topBar = { TopAppBar(title = { Text("Catfe") }) },
     ) { innerPadding ->
+        // Two columns: the outer one centres what is inside it when there is room,
+        // and the inner one scrolls when there is not. On one column the screen
+        // either centred and lost its last button off the bottom edge at a large
+        // font, or scrolled and gave up the centring.
         Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
                 .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                imageVector = Icons.Default.Lock,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(48.dp),
-            )
-            Text(
-                text = "Android no longer lets Catfe into this folder",
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = "The permission for \"" + folderName + "\" was taken away, either in " +
-                    "the system settings or when the device restarted. Nothing was deleted.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            Button(onClick = onChooseAgain, modifier = Modifier.fillMaxWidth()) {
-                Text("Pick the folder again")
-            }
-            if (onUseAllFiles != null) {
-                OutlinedButton(onClick = onUseAllFiles, modifier = Modifier.fillMaxWidth()) {
-                    Text("Use all files access instead")
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(48.dp),
+                )
+                Text(
+                    text = "Android no longer lets Catfe into this folder",
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = "The permission for \"" + folderName + "\" was taken away, either in " +
+                        "the system settings or when the device restarted. Nothing was deleted.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Button(onClick = onChooseAgain, modifier = Modifier.fillMaxWidth()) {
+                    Text("Pick the folder again")
                 }
+                if (onUseAllFiles != null) {
+                    OutlinedButton(onClick = onUseAllFiles, modifier = Modifier.fillMaxWidth()) {
+                        Text("Use all files access instead")
+                    }
+                }
+                TextButton(onClick = onForget) { Text("Forget this folder") }
             }
-            TextButton(onClick = onForget) { Text("Forget this folder") }
         }
     }
 }

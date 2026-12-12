@@ -27,6 +27,9 @@ everything else is listed as not built yet.
 - No access banner to live with. Once All files access is granted the screen
   stops mentioning it. If it is refused, Catfe makes one offer that you can
   dismiss, and then it stops asking.
+- Both access screens scroll. They carry several paragraphs and the buttons that
+  grant or restore access, so at a large text size on a short screen the content
+  scrolls instead of pushing the one button that matters past the bottom edge.
 - Switching between the two modes is in the side sheet behind the two-line
   control, next to Settings: there when you want it, out of the way when you do
   not.

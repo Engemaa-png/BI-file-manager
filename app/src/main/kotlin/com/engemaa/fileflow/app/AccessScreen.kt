@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.Button
@@ -51,6 +51,11 @@ internal fun AccessScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
+                // The screen holds two paragraphs, a hint, two buttons and the
+                // folders already added. Without this, a large text size on a
+                // short phone pushed the buttons, the way to grant access among
+                // them, off the bottom edge where nothing could scroll to them.
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -109,8 +114,13 @@ internal fun AccessScreen(
                     text = "Folders you added",
                     style = MaterialTheme.typography.titleMedium,
                 )
-                LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                    items(savedRoots, key = { it.id }) { root ->
+                // Laid out inside the scrolling column rather than in a lazy
+                // list: a lazy list needs a height of its own, and inside a
+                // scrolling parent it either takes none and shows nothing or
+                // fights the parent for the gesture. A handful of saved folders
+                // does not need recycling.
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    savedRoots.forEach { root ->
                         Column {
                             Row(
                                 modifier = Modifier
