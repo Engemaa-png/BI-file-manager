@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -8,6 +10,18 @@ plugins {
 val appId = providers.gradleProperty("fileflow.appId").get()
 val appName = providers.gradleProperty("fileflow.appName").get()
 
+// One fixed key signs every build, so Android takes each new build as an
+// update of the installed one instead of demanding an uninstall first. The key
+// and its passwords stay off the repository: the key is a file on the machine
+// that signs, and keystore.properties (ignored by git) holds its path and
+// passwords. Without that file the build falls back to the standard debug key,
+// which is what CI uses, since CI holds no key.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val signingKeyPath = keystoreProperties.getProperty("storeFile")
+
 android {
     namespace = "com.engemaa.fileflow.app"
     compileSdk = 35
@@ -16,18 +30,31 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         resValue("string", "app_name", appName)
+    }
+
+    signingConfigs {
+        if (signingKeyPath != null) {
+            create("stable") {
+                storeFile = rootProject.file(signingKeyPath)
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            if (signingKeyPath != null) signingConfig = signingConfigs.getByName("stable")
         }
         release {
             isMinifyEnabled = false
+            if (signingKeyPath != null) signingConfig = signingConfigs.getByName("stable")
         }
     }
 

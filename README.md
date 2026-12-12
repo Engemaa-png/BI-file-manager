@@ -345,8 +345,8 @@ everything else is listed as not built yet.
 
 Notes:
 
-- The build is debug-signed. Fine for trying it, not suitable for
-  distributing.
+- The build is signed with the app's own key, so a newer build installs over an
+  older one. See "Signing and versions" below.
 - It needs Android 8.0 (API 26) or newer.
 - The package is `com.filemanager.catfe.debug`. The `.debug` suffix means this
   build can sit next to a future release build instead of replacing it.
@@ -363,8 +363,29 @@ Gradle 8.9, so no local Gradle install is needed.
 ./gradlew assembleDebug  # debug APK in app/build/outputs/apk/debug/
 ```
 
-The debug APK is signed with the standard debug key. A release build needs a
-keystore you create and keep.
+The debug APK is signed with the app's own key when `keystore.properties` is
+present, and with the standard debug key when it is not.
+
+## Signing and versions
+
+Every build published on the release carries the same signature, so Android
+accepts it as an update of the build already installed instead of asking for an
+uninstall first.
+
+- The key is a keystore file on the machine that signs builds. Its path and its
+  passwords live in `keystore.properties` next to the project. Git ignores that
+  file, and the key file too, so neither the key nor its passwords are in this
+  repository, in the README or in a build log.
+- `keystore.properties.example` shows the four values the build reads. Copy it
+  to `keystore.properties` and fill it in on a machine that has the key. With no
+  `keystore.properties`, the build falls back to the standard debug key.
+- `versionCode` rises by one on every commit, and the last number of
+  `versionName` rises with it: 0.1.1, 0.1.2, 0.1.3. Android refuses an update
+  whose `versionCode` is not higher than the installed one, so this is what
+  makes an update install in place. The first two numbers stay put.
+- The first build signed with this key needed one uninstall of an earlier build,
+  because those were signed with a throwaway key that no longer exists. Every
+  build after that installs over the last one.
 
 ## Module layout
 
