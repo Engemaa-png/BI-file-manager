@@ -71,6 +71,7 @@ internal fun FileList(
     manualMode: Boolean = false,
     onMove: (Int, Int) -> Unit = { _, _ -> },
     iconFor: (StorageFile) -> FileIconChoice? = { null },
+    folderCounts: Map<String, Int> = emptyMap(),
 ) {
     val density = LocalDensity.current
     val rowHeight = RowHeight * density.fontScale
@@ -119,6 +120,7 @@ internal fun FileList(
                 // row sits somewhere else, and a drag must start from where it
                 // is now, not from where it was when the handler was built.
                 chosenIcon = iconFor(file),
+                folderCount = if (file.isDirectory) folderCounts[file.id] else null,
                 dragHandleModifier = Modifier.pointerInput(file.id, index) {
                     // The handle is a dedicated grab area, so the drag starts on
                     // touch instead of after a hold: the row follows the finger
@@ -184,6 +186,7 @@ private fun FileRow(
     manualMode: Boolean,
     chosenIcon: FileIconChoice?,
     dragHandleModifier: Modifier,
+    folderCount: Int? = null,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -217,12 +220,30 @@ private fun FileRow(
                 overflow = TextOverflow.Ellipsis,
             )
             val detail = itemDetail(file)
-            if (detail.isNotEmpty()) {
-                Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            val inside = folderCount
+            if (detail.isNotEmpty() || inside != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    // How many folders sit directly inside it, at the far end of
+                    // the same line, so a parent can be read without opening it.
+                    if (inside != null) {
+                        Text(
+                            text = if (inside == 1) "1 folder" else inside.toString() + " folders",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         }
         if (selected) {

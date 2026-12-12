@@ -349,6 +349,7 @@ fun BrowserScreen(
                             manualMode = state.sort.field == SortField.MANUAL,
                             onMove = actions.moveItem,
                             iconFor = state::iconFor,
+                            folderCounts = state.folderCounts,
                         )
 
                         else -> FileGrid(

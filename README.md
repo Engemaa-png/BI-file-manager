@@ -323,6 +323,10 @@ everything else is listed as not built yet.
   sheet.
 - Multi-select with select all, and a clipboard that survives navigating to
   another folder, so copy and move work between folders.
+- Under each folder, at the far end of the line that carries its date, the number
+  of folders directly inside it: "3 folders". The count is read after the list is
+  on screen and fills in as it arrives, so opening a folder never waits for it, and
+  a count that belongs to a folder he has already left is dropped.
 - A details sheet for any item: type, size, modified date, location, MIME
   type, and whether it can be written to. For a folder it also says what the
   folder holds: how many files and folders inside it and how much they weigh,

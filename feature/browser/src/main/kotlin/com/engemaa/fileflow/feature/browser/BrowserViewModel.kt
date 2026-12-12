@@ -127,6 +127,8 @@ class BrowserViewModel(
     /** Where a collection place was opened from, so back returns there. */
     private var placeReturn: Pair<List<Crumb>, String?>? = null
     private var operationJob: Job? = null
+    /** Counting the folders inside each folder in the list. */
+    private var countJob: Job? = null
 
     private val _events = MutableSharedFlow<BrowserEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<BrowserEvent> = _events.asSharedFlow()
@@ -1940,6 +1942,40 @@ class BrowserViewModel(
                 errorMessage = null,
                 selection = it.selection.filter { id -> items.any { item -> item.id == id } }.toSet(),
             )
+        }
+        countFolders(items)
+    }
+
+    /**
+     * Counts the folders directly inside each folder in the list.
+     *
+     * It runs after the list is on screen and fills in as it goes, because a
+     * folder count is a second read of every subfolder and making the list wait
+     * for it would make every folder open slower for a detail. A count that
+     * belongs to a folder he has already left is dropped: the list has moved on.
+     */
+    private fun countFolders(items: List<StorageFile>) {
+        countJob?.cancel()
+        val folders = items.filter { it.isDirectory }
+        _state.update { it.copy(folderCounts = emptyMap()) }
+        if (folders.isEmpty()) return
+        countJob = viewModelScope.launch {
+            folders.forEach { folder ->
+                val count = try {
+                    provider.list(folder.id).count { it.isDirectory }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    return@forEach
+                }
+                _state.update { state ->
+                    if (state.items.none { it.id == folder.id }) {
+                        state
+                    } else {
+                        state.copy(folderCounts = state.folderCounts + (folder.id to count))
+                    }
+                }
+            }
         }
     }
 
