@@ -40,6 +40,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.engemaa.fileflow.core.model.OperationJournal
+import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeText
@@ -101,6 +102,10 @@ internal fun BrowserHost(
     // The bin keeps its index and files for the whole app, so it is handed this
     // browser's provider rather than built for it.
     remember(provider, bin) { bin?.attach(provider) }
+    // The bin's settings are read from the store, so a change has to ask for a
+    // redraw or the switch would look stuck.
+    var binPolicyVersion by remember { mutableStateOf(0) }
+    val binPolicy = remember(binPolicyVersion, bin) { bin?.policy() ?: BinPolicy() }
     val shareSource = provider as? ShareUriSource
 
     val viewModel: BrowserViewModel = viewModel(
@@ -153,6 +158,11 @@ internal fun BrowserHost(
             onThemeChange = onThemeChange,
             overrides = state.iconOverrides,
             onExtensionIcon = { extension, choice -> actions.setKindIcon(extension, choice) },
+            bin = binPolicy,
+            onBinChange = { policy ->
+                bin?.savePolicy(policy)
+                binPolicyVersion++
+            },
             onBack = { settingsOpen = false },
         )
         return

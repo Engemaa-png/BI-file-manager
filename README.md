@@ -287,6 +287,11 @@ everything else is listed as not built yet.
   work. A rename makes such a note, and so does a cut that is pasted, each when
   its switch in Settings is on; the note keeps the folder the file came from, so
   a restore puts it back there rather than in the folder it was moved into.
+- Settings has a Bin section: one switch for whether deletes are kept at all, the
+  period as chips (1, 3, 7, 14 or 30 days, or until it is emptied), and the two
+  cases he named as their own switches, a move and a rename, each explaining that
+  the bin keeps a note rather than a copy. It also says in one line that already
+  compressed kinds are stored as they are.
 - The bin has its own place, opened from the side sheet: a screen rather than a
   dialog, so the folder behind it does not move, with the way back in the corner
   every other screen uses. Each row says what the item is, whether it is held or

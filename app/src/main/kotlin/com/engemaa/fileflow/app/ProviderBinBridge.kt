@@ -42,6 +42,11 @@ class ProviderBinBridge(
 
     fun policy(): BinPolicy = policies.read()
 
+    /** Saves what the settings screen chose. */
+    fun savePolicy(policy: BinPolicy) {
+        policies.write(policy)
+    }
+
     fun keeper(): BinKeeper = BinKeeper(index = store, payloads = store, policy = policies.read())
 
     override fun keeps(trigger: BinTrigger): Boolean = policies.read().keeps(trigger)

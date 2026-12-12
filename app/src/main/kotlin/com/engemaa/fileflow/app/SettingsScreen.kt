@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,6 +59,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.feature.browser.DialogBody
+import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.AppTypeface
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
@@ -87,6 +89,7 @@ private enum class SettingsSection(val title: String, val summary: String) {
     ICONS("File icons", "The icon for every kind of file"),
     THEME("Themes", "Mode, colours, letters and the background picture"),
     FILE_MENU("The file menu", "The colours of the sheet that opens on a long press"),
+    BIN("Bin", "Whether deletes are kept, and for how long"),
 }
 
 @Composable
@@ -95,6 +98,8 @@ internal fun SettingsScreen(
     onThemeChange: (ThemeSettings) -> Unit,
     overrides: IconOverrides,
     onExtensionIcon: (String, FileIconChoice?) -> Unit,
+    bin: BinPolicy,
+    onBinChange: (BinPolicy) -> Unit,
     onBack: () -> Unit,
 ) {
     var openSection by rememberSaveable { mutableStateOf<String?>(null) }
@@ -156,6 +161,11 @@ internal fun SettingsScreen(
                         theme = theme,
                         onThemeChange = onThemeChange,
                     )
+
+                    SettingsSection.BIN -> BinSection(
+                        policy = bin,
+                        onPolicyChange = onBinChange,
+                    )
                 }
             }
         }
@@ -181,6 +191,94 @@ internal fun SettingsScreen(
             },
         )
     }
+}
+
+/**
+ * The bin's own settings: whether it is used at all, how long it keeps things,
+ * and the two cases he named, each behind its own switch.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = "Keep deleted files", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = "A delete moves the file into the bin instead of removing it.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = policy.enabled, onCheckedChange = { onPolicyChange(policy.copy(enabled = it)) })
+    }
+
+    SectionTitle("How long to keep them")
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        BinPolicy.RETENTION_CHOICES.forEach { days ->
+            FilterChip(
+                selected = policy.retentionDays == days,
+                onClick = { onPolicyChange(policy.copy(retentionDays = days)) },
+                label = {
+                    Text(
+                        when (days) {
+                            0 -> "Until emptied"
+                            1 -> "1 day"
+                            else -> days.toString() + " days"
+                        },
+                    )
+                },
+            )
+        }
+    }
+
+    SectionTitle("What else counts as a delete")
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = "A move", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = "A cut that is pasted keeps a note pointing at the file where it went, " +
+                    "not a copy of it.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = policy.cutCountsAsDelete,
+            onCheckedChange = { onPolicyChange(policy.copy(cutCountsAsDelete = it)) },
+        )
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = "A rename", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = "A rename keeps a note under the old name, so the old name can come back.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = policy.editCountsAsDelete,
+            onCheckedChange = { onPolicyChange(policy.copy(editCountsAsDelete = it)) },
+        )
+    }
+    Text(
+        text = "Compressed kinds such as pictures and videos are stored as they are; the bin only " +
+            "compresses what actually gets smaller, and says on the row which happened.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** The list of sections, one row each, with what the section is for underneath. */
