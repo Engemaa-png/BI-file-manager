@@ -264,7 +264,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
 - Persistent search indexes. Search itself works, by scanning on demand.
-- Dry-run previews of an operation before it runs, and file comparison.
+- A dry run that shows what an operation would do before it runs. Comparison of
+  two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.
 - Automation rules.
 - SFTP and other remote storage.
