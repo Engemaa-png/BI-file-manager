@@ -106,7 +106,11 @@ everything else is listed as not built yet.
   written into the file.
 - A picture of your own can be the icon, not only the built-in set: the icon
   sheet offers "Use a picture" for the item and for its extension, and the
-  picture is drawn where the built-in icon would be. The app asks Android to
+  picture is drawn where the built-in icon would be. The sheet is in two halves,
+  "This item only" and then the extension heading, "Every .txt file" or "Every
+  folder", each with the same picture button, so the two choices are not one
+  list to be read twice. The picture in use is shown next to the button that
+  chose it. The app asks Android to
   keep read access to that picture, so the icon survives a restart instead of
   turning into a blank square; if the picture is gone anyway, the file shows its
   usual icon again.

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -20,15 +21,26 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -61,12 +73,14 @@ internal fun IconPickerDialog(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri: Uri? -> uri?.let { onExtensionIcon(FileIconChoice.Picture(keepPicture(context, it))) } }
     val extension = IconRules.extensionKey(file.name, file.isDirectory)
+    // Read as the start of a sentence, so the heading says "Every .txt file"
+    // rather than "All every .txt file".
     val extensionLabel = if (file.isDirectory) {
-        "every folder"
+        "Every folder"
     } else if (extension.isEmpty()) {
-        "files with no extension"
+        "Every file with no extension"
     } else {
-        "every ." + extension + " file"
+        "Every ." + extension + " file"
     }
     val itemChoice = overrides.byItem[IconRules.itemKey(file.providerId, file.id)]
     val extensionChoice = overrides.byExtension[extension]
@@ -85,25 +99,62 @@ internal fun IconPickerDialog(
                     text = "This item only",
                     style = MaterialTheme.typography.titleSmall,
                 )
+                Text(
+                    text = "One file, whatever kind it is.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 IconGrid(selected = itemChoice, onPick = { onItemIcon(FileIconChoice.Builtin(it)) })
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { pickPictureForItem.launch(arrayOf("image/*")) }) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedButton(onClick = { pickPictureForItem.launch(arrayOf("image/*")) }) {
+                        Icon(
+                            imageVector = Icons.Default.Image,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.size(6.dp))
                         Text("Use a picture")
+                    }
+                    if (itemChoice is FileIconChoice.Picture) {
+                        PictureSwatch(uriString = itemChoice.uri, label = "The picture in use")
                     }
                     TextButton(onClick = { onItemIcon(null) }) { Text("Use the default") }
                 }
 
+                HorizontalDivider()
+
                 Text(
-                    text = "All " + extensionLabel,
+                    text = extensionLabel,
                     style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = "Every file of this kind, in every folder. The item's own " +
+                        "icon wins over this one.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 IconGrid(
                     selected = extensionChoice,
                     onPick = { onExtensionIcon(FileIconChoice.Builtin(it)) },
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { pickPictureForExtension.launch(arrayOf("image/*")) }) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedButton(onClick = { pickPictureForExtension.launch(arrayOf("image/*")) }) {
+                        Icon(
+                            imageVector = Icons.Default.Image,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.size(6.dp))
                         Text("Use a picture")
+                    }
+                    if (extensionChoice is FileIconChoice.Picture) {
+                        PictureSwatch(uriString = extensionChoice.uri, label = "The picture in use")
                     }
                     TextButton(onClick = { onExtensionIcon(null) }) { Text("Use the default") }
                 }
@@ -113,6 +164,35 @@ internal fun IconPickerDialog(
             TextButton(onClick = onDismiss) { Text("Close") }
         },
     )
+}
+
+/** The chosen picture, shown where the choice was made so it is not a blind pick. */
+@Composable
+private fun PictureSwatch(uriString: String, label: String) {
+    val context = LocalContext.current
+    val image by produceState<ImageBitmap?>(initialValue = null, uriString) {
+        value = IconPictures.load(context, uriString)
+    }
+    val shape = RoundedCornerShape(8.dp)
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(2.dp, MaterialTheme.colorScheme.primary, shape)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        val bitmap = image
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
 }
 
 @Composable
