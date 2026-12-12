@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -513,13 +514,20 @@ private fun ColourSlider(label: String, value: Int, onChange: (Int) -> Unit) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.width(48.dp),
+            // A minimum width, not a fixed one: "Green" needs more than 48dp at a
+            // large text size, and a fixed width cut the word instead of moving.
+            modifier = Modifier.widthIn(min = 48.dp),
         )
         Slider(
             value = value.toFloat(),
             onValueChange = { onChange(it.roundToInt().coerceIn(0, 255)) },
             valueRange = 0f..255f,
-            modifier = Modifier.fillMaxWidth(),
+            // Weight, not fillMaxWidth: a slider told to fill the whole width next
+            // to a label made the row wider than the screen, which put the top of
+            // the range, 255, past the right edge where no finger reaches.
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 8.dp),
         )
     }
 }
