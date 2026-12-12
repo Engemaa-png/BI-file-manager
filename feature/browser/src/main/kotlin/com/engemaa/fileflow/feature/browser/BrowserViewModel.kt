@@ -1229,7 +1229,7 @@ class BrowserViewModel(
     }
 
     fun closeCollections() {
-        _state.update { it.copy(collectionsOpen = false, openCollectionId = null) }
+        _state.update { it.copy(collectionsOpen = false) }
     }
 
     fun createCollection(name: String) {
@@ -1244,7 +1244,6 @@ class BrowserViewModel(
         _state.update {
             it.copy(
                 collections = repository.all(),
-                openCollectionId = it.openCollectionId?.takeIf { open -> open != id },
             )
         }
     }
@@ -1262,7 +1261,6 @@ class BrowserViewModel(
         _state.update {
             it.copy(
                 collectionsOpen = false,
-                openCollectionId = null,
                 collectionPlaceId = id,
                 crumbs = listOf(Crumb(id, collection.name)),
                 selection = emptySet(),
@@ -1326,11 +1324,7 @@ class BrowserViewModel(
         load(target)
     }
 
-    fun closeCollection() {
-        _state.update { it.copy(openCollectionId = null, missingEntries = emptySet()) }
-    }
-
-    /** Opens the picker for adding an item to a collection. */
+        /** Opens the picker for adding an item to a collection. */
     fun startAddToCollection(file: StorageFile) {
         _state.update {
             it.copy(
@@ -1365,47 +1359,9 @@ class BrowserViewModel(
         }
     }
 
-    fun removeFromCollection(entry: CollectionEntry) {
-        val collectionId = _state.value.openCollectionId ?: return
-        val repository = collectionRepository ?: return
-        repository.removeEntry(collectionId, entry.providerId, entry.fileId)
-        _state.update {
-            it.copy(
-                collections = repository.all(),
-                missingEntries = it.missingEntries - entryKey(entry),
-            )
-        }
-    }
-
-    /** Removes every entry whose file has gone. */
-    fun removeMissingEntries() {
-        val current = _state.value
-        val collection = current.openCollection ?: return
-        val repository = collectionRepository ?: return
-        collection.entries.filter { entryKey(it) in current.missingEntries }.forEach { entry ->
-            repository.removeEntry(collection.id, entry.providerId, entry.fileId)
-        }
-        _state.update { it.copy(collections = repository.all(), missingEntries = emptySet()) }
-    }
-
-    /** Opens an entry: a folder is browsed, a file is handed to an app. */
-    fun openCollectionEntry(entry: CollectionEntry) {
-        closeCollections()
-        if (entry.isDirectory) {
-            openFolderById(entry.fileId, entry.name)
-        } else {
-            trackedLaunch {
-                val file = provider.get(entry.fileId)
-                if (file == null) {
-                    setMessage("That file is gone from its folder.")
-                } else {
-                    _events.tryEmit(BrowserEvent.OpenFile(file))
-                }
-            }
-        }
-    }
-
-    /**
+        /** Removes every entry whose file has gone. */
+        /** Opens an entry: a folder is browsed, a file is handed to an app. */
+        /**
      * Shows a file inside the app when it is a picture or text.
      *
      * The read is capped: text from the start of the file, a picture only when

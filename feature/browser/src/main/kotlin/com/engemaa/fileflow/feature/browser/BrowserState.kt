@@ -83,8 +83,6 @@ data class BrowserUiState(
     val tagTarget: StorageFile? = null,
     val collections: List<Collection> = emptyList(),
     val collectionsOpen: Boolean = false,
-    /** The collection being read, when its sheet is open. */
-    val openCollectionId: String? = null,
     /** The collection the list is showing, when the list is a collection, not a folder. */
     val collectionPlaceId: String? = null,
     /** Entries whose file is no longer there, keyed by provider and id. */
@@ -159,10 +157,6 @@ data class BrowserUiState(
     val allTags: List<String> get() = tags.allTags
 
     fun tagsFor(file: StorageFile): Set<String> = tags.tagsFor(file.providerId, file.id)
-
-    /** The collection whose sheet is open, if any. */
-    val openCollection: Collection?
-        get() = openCollectionId?.let { id -> collections.firstOrNull { it.id == id } }
 
     /** The collection the list is showing, if it is showing one. */
     val collectionPlace: Collection?
