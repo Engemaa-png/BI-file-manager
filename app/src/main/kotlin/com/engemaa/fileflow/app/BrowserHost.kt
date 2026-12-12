@@ -165,8 +165,10 @@ internal fun BrowserHost(
     // registered again and the picture the user chose is handed over instead of
     // being dropped on the floor.
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
-    // The index groups page: a place, reached from the sheet and from Settings.
+    // The index groups have two ways in: a quick sheet from the side sheet, the way
+    // Tools opens, and the full page from Settings. Both edit the same groups.
     var indexGroupsOpen by rememberSaveable { mutableStateOf(false) }
+    var indexGroupsSheetOpen by rememberSaveable { mutableStateOf(false) }
 
     // An automatic group that is due is rebuilt when the app opens, so "every day"
     // means something without a background scheduler. Manual groups are never
@@ -202,6 +204,20 @@ internal fun BrowserHost(
             onBack = { settingsOpen = false },
         )
         return
+    }
+
+    if (indexGroupsSheetOpen && indexStore != null) {
+        IndexGroupsSheet(
+            store = indexStore,
+            provider = provider,
+            rootFolderId = root.id,
+            rootFolderName = root.displayName,
+            currentFolderId = state.folderId,
+            currentFolderPath = state.crumbs.joinToString(" / ") { it.name },
+            onBuilt = { viewModel.refreshIndexes() },
+            onOpenFullPage = { indexGroupsOpen = true },
+            onDismiss = { indexGroupsSheetOpen = false },
+        )
     }
 
     if (indexGroupsOpen && indexStore != null) {

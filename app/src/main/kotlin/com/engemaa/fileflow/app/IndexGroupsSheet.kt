@@ -1,0 +1,222 @@
+package com.engemaa.fileflow.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.index.IndexGroup
+import com.engemaa.fileflow.core.storage.StorageProvider
+import kotlinx.coroutines.launch
+
+/**
+ * The quick way into the index groups: a sheet from the side sheet, the way Tools
+ * opens.
+ *
+ * It is the same groups as the page Settings reaches, and the same form edits
+ * them, so the two routes cannot disagree; this one is just shorter to get to for
+ * the thing he does most, which is rebuilding one or changing what it covers.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun IndexGroupsSheet(
+    store: SearchIndexStore,
+    provider: StorageProvider,
+    rootFolderId: String,
+    rootFolderName: String,
+    currentFolderId: String?,
+    currentFolderPath: String,
+    onBuilt: () -> Unit = {},
+    onOpenFullPage: () -> Unit = {},
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    var groups by remember { mutableStateOf(store.groups()) }
+    var creating by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<IndexGroup?>(null) }
+    var buildingId by remember { mutableStateOf<String?>(null) }
+    var resultLine by remember { mutableStateOf("") }
+    val now = System.currentTimeMillis()
+    // A sheet cannot grow past the window, so it is given the room it needs and
+    // scrolls inside: a little more than half the screen, which is enough for
+    // three or four indexes without covering the whole list behind it.
+    val sheetHeight = (LocalConfiguration.current.screenHeightDp * 0.62f).dp
+
+    fun leave(action: () -> Unit) {
+        scope.launch { sheetState.hide() }.invokeOnCompletion {
+            onDismiss()
+            action()
+        }
+    }
+
+    fun reload() {
+        groups = store.groups()
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = { leave {} },
+        sheetState = sheetState,
+        dragHandle = { BottomSheetDefaults.DragHandle() },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(sheetHeight)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 16.dp),
+        ) {
+            Text(
+                text = "Index groups",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+            HorizontalDivider()
+
+            if (groups.isEmpty()) {
+                Text(
+                    text = "No index yet. Make one, choose what it covers, and build it.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                )
+            }
+
+            groups.forEach { group ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                ) {
+                    Text(text = group.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = group.describe(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = group.state.describe(now),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (buildingId == group.id) {
+                        Text(
+                            text = "Building " + group.name + "...",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(
+                            onClick = {
+                                buildingId = group.id
+                                resultLine = ""
+                                scope.launch {
+                                    val built = buildIndexGroup(
+                                        store = store,
+                                        provider = provider,
+                                        rootFolderId = rootFolderId,
+                                        rootFolderName = rootFolderName,
+                                        group = group,
+                                    )
+                                    buildingId = null
+                                    resultLine = buildReportLine(group, built)
+                                    reload()
+                                    onBuilt()
+                                }
+                            },
+                            enabled = buildingId == null,
+                        ) { Text("Rebuild") }
+                        TextButton(
+                            onClick = { editing = group },
+                            enabled = buildingId == null,
+                        ) { Text("Change") }
+                        TextButton(
+                            onClick = {
+                                store.deleteGroup(group.id)
+                                reload()
+                                onBuilt()
+                            },
+                            enabled = buildingId == null,
+                        ) { Text("Delete") }
+                    }
+                }
+                HorizontalDivider()
+            }
+
+            if (resultLine.isNotEmpty()) {
+                Text(
+                    text = resultLine,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    onClick = { creating = true },
+                    enabled = buildingId == null,
+                ) { Text("New index") }
+                TextButton(onClick = { leave(onOpenFullPage) }) {
+                    Text("Open the full page")
+                }
+            }
+        }
+    }
+
+    if (creating || editing != null) {
+        val editingGroup = editing
+        IndexGroupDialog(
+            group = editingGroup,
+            existing = groups,
+            provider = provider,
+            rootFolderId = rootFolderId,
+            rootFolderName = rootFolderName,
+            currentFolderId = currentFolderId,
+            currentFolderPath = currentFolderPath,
+            onDismiss = {
+                creating = false
+                editing = null
+            },
+            onSave = { group ->
+                store.saveGroup(group)
+                reload()
+                onBuilt()
+                creating = false
+                editing = null
+            },
+        )
+    }
+}

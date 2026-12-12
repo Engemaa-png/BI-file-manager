@@ -245,10 +245,11 @@ everything else is listed as not built yet.
   change the browser ever makes to an index, and it only ever removes.
 - The groups themselves are stored in a SQLite table beside their entries, so a
   build, a rename of a group and a deletion are each one transaction.
-- Index groups are a page of their own, not a sheet: one row in the side sheet
-  opens it, and the Index groups row in Settings opens the same page, so there is
-  one place to change them and two ways to reach it. A back arrow returns to
-  wherever it was opened from.
+- Index groups are reached two ways, and both edit the same groups. The Index
+  groups row in the side sheet opens a sheet the way Tools does, a little taller
+  than half the screen, with each index and Rebuild, Change and Delete, and a way
+  on to the full page. The Index groups row in Settings opens that full page,
+  which is where the longer explanations live. Neither replaces the other.
 - The page lists each index with what it covers, when it rebuilds and how old its
   build is, and offers Rebuild, Change and Delete on each row. A new index takes a
   name, a scope and an update mode: everything, a list of folders, or a list of

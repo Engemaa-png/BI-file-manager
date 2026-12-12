@@ -220,7 +220,7 @@ internal fun IndexGroupsScreen(
 /** The form for one index: its name, what it covers, and when it rebuilds. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun IndexGroupDialog(
+internal fun IndexGroupDialog(
     group: IndexGroup?,
     existing: List<IndexGroup>,
     provider: StorageProvider,
