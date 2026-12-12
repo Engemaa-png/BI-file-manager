@@ -371,8 +371,11 @@ class BrowserViewModel(
                     source = files.joinToString(", ") { it.name },
                     destination = null,
                     total = files.size,
-                ) {
-                    engine.delete(files)
+                ) { checkpoint ->
+                    engine.delete(files) { progress ->
+                        _state.update { it.copy(progress = progress) }
+                        checkpoint(progress.itemIndex - 1, 0)
+                    }
                 }
                 record(
                     LoggedOperationKind.DELETE,
@@ -401,13 +404,15 @@ class BrowserViewModel(
                     source = clipboard.files.joinToString(", ") { it.name },
                     destination = _state.value.currentName,
                     total = clipboard.files.size,
-                ) {
+                ) { checkpoint ->
                     when (clipboard.mode) {
                         ClipboardMode.COPY -> engine.copy(clipboard.files, folderId, conflict) { progress ->
                             _state.update { it.copy(progress = progress) }
+                            checkpoint(progress.itemIndex - 1, 0)
                         }
                         ClipboardMode.MOVE -> engine.move(clipboard.files, folderId, conflict) { progress ->
                             _state.update { it.copy(progress = progress) }
+                            checkpoint(progress.itemIndex - 1, 0)
                         }
                     }
                 }
@@ -1430,11 +1435,16 @@ class BrowserViewModel(
         source: String,
         destination: String?,
         total: Int,
-        block: suspend () -> OperationReport,
+        block: suspend (checkpoint: (Int, Int) -> Unit) -> OperationReport,
     ): OperationReport {
         val id = journalStart(operation, source, destination, total)
+        // Progress is written down as it happens, so an operation that stops
+        // halfway is described as halfway instead of as never started.
+        val checkpoint: (Int, Int) -> Unit = { completed, failed ->
+            if (id != null) journal?.checkpoint(id, completed, failed)
+        }
         val report = try {
-            block()
+            block(checkpoint)
         } catch (cancellation: CancellationException) {
             if (id != null) {
                 journal?.finish(id, JournalState.CANCELLED, 0, 0, "Stopped")

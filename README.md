@@ -158,6 +158,11 @@ everything else is listed as not built yet.
   Friday. Running the operation again from the
   notice is not offered yet, because the request behind it is not stored, and an
   offer the app cannot keep would be worse than no offer.
+- Progress is written down as it happens, not only at the end. Without that, an
+  operation that stopped in the middle would be recorded as having done nothing,
+  and the next launch would say "nothing had been changed yet" about a folder
+  that had already lost half its files. The notice now says how many items were
+  reached and calls the rest unknown.
 - An entry is closed however the work ends, including when the storage layer
   throws: an operation that failed outright is recorded as failed, not left
   looking interrupted, because "we do not know what happened" is a worse answer
