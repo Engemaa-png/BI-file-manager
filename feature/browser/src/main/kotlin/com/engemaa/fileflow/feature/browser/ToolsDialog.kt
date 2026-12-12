@@ -2,6 +2,8 @@ package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -25,6 +27,7 @@ import androidx.compose.ui.unit.dp
  * changes anything is deleting the empty folders a scan found, and that goes
  * through the normal delete confirmation.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ToolsDialog(
     state: ToolsState,
@@ -52,7 +55,10 @@ internal fun ToolsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                // Wraps instead of running off the side of the dialog: five
+                // labels do not fit one line on a narrow screen, and a tool that
+                // cannot be reached is a tool that is not there.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = onChecksums) { Text("SHA-256") }
                     TextButton(onClick = onEmptyFolders) { Text("Empty folders") }
                     TextButton(onClick = onLargestFiles) { Text("Largest files") }

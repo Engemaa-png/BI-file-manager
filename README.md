@@ -112,6 +112,9 @@ everything else is listed as not built yet.
   the item is a folder). The item's own icon wins over the extension one, and
   both can be reset to the default. The choice is kept in the app and never
   written into the file.
+- Rows of buttons wrap instead of running off the side of a dialog. Five tool
+  names and the three icon choices are wider than a phone, and a control that has
+  been pushed past the edge is a control that is not there.
 - A picture of your own can be the icon, not only the built-in set: the icon
   sheet offers "Use a picture" for the item and for its extension, and the
   picture is drawn where the built-in icon would be. The picture is copied into

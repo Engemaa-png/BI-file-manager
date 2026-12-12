@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,6 +55,7 @@ import com.engemaa.fileflow.core.model.FileIconKey
  * The item sheet and the settings screen both offer the same three ways to
  * choose, so they share this rather than growing two versions that drift apart.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IconChoicePicker(
     selected: FileIconChoice?,
@@ -69,9 +72,11 @@ fun IconChoicePicker(
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         IconGrid(selected = selected, onPick = { onPick(FileIconChoice.Builtin(it)) })
-        Row(
+        // Wraps: with a picture chosen the swatch joins this row, and three
+        // controls do not fit one line inside a dialog on a narrow screen.
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }) {
                 Icon(
