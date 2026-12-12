@@ -56,8 +56,9 @@ everything else is listed as not built yet.
   outside the part that scrolls sideways, so it can never scroll out of reach, and
   it stays there while the search field is open, because a search is exactly when
   a jump to another place is wanted.
-  The sheet slides in from the right edge over about a fifth of a second and
-  slides back out; it does not appear and vanish.
+  The sheet slides in from the edge it sits on over about a fifth of a second and
+  slides back out; it does not appear and vanish. On a right-to-left phone that
+  edge is the left one, and the slide comes from there too.
 - Directly above the list, one slim line for the path you are in. Each step is
   tappable, the folder you are in is marked, and a deep path scrolls sideways
   instead of wrapping onto a second line.

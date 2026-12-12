@@ -59,12 +59,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /** Height of the one row of controls above the path, kept small on purpose. */
@@ -325,6 +327,12 @@ internal fun BrowserSideSheet(
     extras: (@Composable ColumnScope.(close: () -> Unit) -> Unit)?,
 ) {
     val dismissInteraction = remember { MutableInteractionSource() }
+    // The sheet sits at the end edge, which is the left one in a right-to-left
+    // layout. The slide has to start on that same side: with a fixed positive
+    // offset the sheet sat on the left and slid in from the right, crossing the
+    // screen it was not coming from.
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val offscreen = { width: Int -> if (mirrored) -width else width }
 
     Box(modifier = Modifier.fillMaxSize()) {
         AnimatedVisibility(
@@ -347,11 +355,11 @@ internal fun BrowserSideSheet(
         AnimatedVisibility(
             visible = open,
             enter = slideInHorizontally(
-                initialOffsetX = { width -> width },
+                initialOffsetX = { width -> offscreen(width) },
                 animationSpec = tween(durationMillis = 220),
             ),
             exit = slideOutHorizontally(
-                targetOffsetX = { width -> width },
+                targetOffsetX = { width -> offscreen(width) },
                 animationSpec = tween(durationMillis = 180),
             ),
             modifier = Modifier.align(Alignment.CenterEnd),
