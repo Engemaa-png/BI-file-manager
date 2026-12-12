@@ -52,6 +52,11 @@ everything else is listed as not built yet.
   order but does not drag yet.
 - Favourites: pin a folder from its menu and it appears in a row above the
   list, so it is one tap away. They survive restarts.
+- Custom icons: an item's menu has an Icon entry. Choose one for that item
+  alone, or for every file with the same extension (and for every folder, when
+  the item is a folder). The item's own icon wins over the extension one, and
+  both can be reset to the default. The choice is kept in the app and never
+  written into the file.
 - Search the current folder and everything under it. The scan runs live and is
   bounded: 8 levels deep, 5000 items, 200 results. Nothing is indexed and
   nothing is stored, so results reflect the disk at the moment you ask.
@@ -166,12 +171,13 @@ Unit tests cover the pure modules: file name rules, the extension-to-type
 table, the accent colour maths, every sort field and direction including the folders-first grouping, the
 provider contract defaults, the operation engine (streamed copy, conflict
 policies, folder recursion, move safety, partial failure, byte progress, and
-creating an empty file), the file tools (SHA-256 against known digests, empty
+creating an empty file), the icon rules (item over an extension, providers kept
+apart, folders as the empty extension), the file tools (SHA-256 against known digests, empty
 folder and largest file scans with their caps), and the archive layer (path traversal, entry and size
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 88 tests today.
+That is 94 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
@@ -191,8 +197,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - SFTP and other remote storage.
 - A plugin system.
 - Archive formats beyond ZIP (7z, TAR, RAR and friends).
-- Glass effects, saved sets of themes, and custom icons. The accent colour, the
-  three modes and a background picture are there; nothing deeper is.
+- Glass effects and saved sets of themes. The accent colour, the three modes, a
+  background picture and a built-in set of item icons are there; nothing deeper
+  is.
+- Choosing a picture from the gallery as an icon. The icon set is built in.
 - Localisation. The interface is English only for now.
 
 ## All files access and Google Play

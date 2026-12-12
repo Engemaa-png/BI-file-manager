@@ -43,6 +43,7 @@ import com.engemaa.fileflow.feature.browser.BrowserEvent
 import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
 import com.engemaa.fileflow.feature.browser.FavouritesRepository
+import com.engemaa.fileflow.feature.browser.IconRepository
 import com.engemaa.fileflow.feature.browser.ManualOrderRepository
 import com.engemaa.fileflow.feature.browser.rememberBrowserActions
 
@@ -66,6 +67,7 @@ internal fun BrowserHost(
     shortcuts: List<StorageFile> = emptyList(),
     favourites: FavouritesRepository? = null,
     manualOrder: ManualOrderRepository? = null,
+    icons: IconRepository? = null,
     theme: ThemeSettings = ThemeSettings(),
     onThemeChange: ((ThemeSettings) -> Unit)? = null,
 ) {
@@ -84,6 +86,7 @@ internal fun BrowserHost(
                 shareUriSource = shareSource,
                 favouritesRepository = favourites,
                 manualOrderRepository = manualOrder,
+                iconRepository = icons,
                 rootFolderId = root.id,
                 rootFolderName = root.displayName,
             )

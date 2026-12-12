@@ -278,6 +278,7 @@ fun BrowserScreen(
                         summary = state.searchOutcome?.summary() ?: "Scanning",
                         searching = state.searching,
                         onOpen = actions.openSearchHit,
+                        iconFor = state::iconFor,
                     )
 
                     state.isLoading -> CircularProgressIndicator(
@@ -305,6 +306,7 @@ fun BrowserScreen(
                         onMore = { actionsFor = it },
                         manualMode = state.sort.field == SortField.MANUAL,
                         onMove = actions.moveItem,
+                        iconFor = state::iconFor,
                     )
 
                     else -> FileGrid(
@@ -312,6 +314,7 @@ fun BrowserScreen(
                         selection = state.selection,
                         onOpen = actions.openItem,
                         onMore = { actionsFor = it },
+                        iconFor = state::iconFor,
                     )
                 }
             }
@@ -320,6 +323,16 @@ fun BrowserScreen(
 
     state.properties?.let { properties ->
         PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
+    }
+
+    state.iconTarget?.let { target ->
+        IconPickerDialog(
+            file = target,
+            overrides = state.iconOverrides,
+            onItemIcon = actions.setItemIcon,
+            onExtensionIcon = actions.setExtensionIcon,
+            onDismiss = actions.closeIconPicker,
+        )
     }
 
     state.tools?.let { tools ->
@@ -408,6 +421,10 @@ fun BrowserScreen(
             },
             onProperties = {
                 actions.showProperties(file)
+                actionsFor = null
+            },
+            onIcon = {
+                actions.openIconPicker(file)
                 actionsFor = null
             },
             onToggleFavourite = {

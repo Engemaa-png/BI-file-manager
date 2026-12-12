@@ -18,6 +18,9 @@ import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.operations.FileSearchEngine
 import com.engemaa.fileflow.core.operations.FileTools
+import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.IconOverrides
+import com.engemaa.fileflow.core.model.IconRules
 import com.engemaa.fileflow.core.operations.SearchHit
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +48,7 @@ class BrowserViewModel(
     private val shareUriSource: ShareUriSource? = null,
     private val favouritesRepository: FavouritesRepository? = null,
     private val manualOrderRepository: ManualOrderRepository? = null,
+    private val iconRepository: IconRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -68,6 +72,7 @@ class BrowserViewModel(
             it.copy(
                 crumbs = listOf(Crumb(rootFolderId, rootFolderName)),
                 favourites = favouritesRepository?.all() ?: emptyList(),
+                iconOverrides = iconRepository?.overrides() ?: IconOverrides(),
             )
         }
         load(rootFolderId)
@@ -446,6 +451,31 @@ class BrowserViewModel(
     }
 
     /** Opens the tools sheet: checksums, empty folders, largest files. */
+    /** Opens the icon picker for one file or folder. */
+    fun openIconPicker(file: StorageFile) {
+        _state.update { it.copy(iconTarget = file) }
+    }
+
+    fun closeIconPicker() {
+        _state.update { it.copy(iconTarget = null) }
+    }
+
+    /** Sets the icon of the item the picker is open for, or clears it. */
+    fun setItemIcon(key: FileIconKey?) {
+        val target = _state.value.iconTarget ?: return
+        val repository = iconRepository ?: return
+        repository.setItemIcon(target.providerId, target.id, key)
+        _state.update { it.copy(iconOverrides = repository.overrides(), iconTarget = null) }
+    }
+
+    /** Sets the icon for every file with the same extension, or clears it. */
+    fun setExtensionIcon(key: FileIconKey?) {
+        val target = _state.value.iconTarget ?: return
+        val repository = iconRepository ?: return
+        repository.setExtensionIcon(IconRules.extensionKey(target.name, target.isDirectory), key)
+        _state.update { it.copy(iconOverrides = repository.overrides(), iconTarget = null) }
+    }
+
     fun openTools() {
         _state.update { it.copy(tools = ToolsState()) }
     }

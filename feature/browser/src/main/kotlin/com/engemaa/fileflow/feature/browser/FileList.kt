@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.StorageFile
 import kotlin.math.roundToInt
 
@@ -60,6 +61,7 @@ internal fun FileList(
     modifier: Modifier = Modifier,
     manualMode: Boolean = false,
     onMove: (Int, Int) -> Unit = { _, _ -> },
+    iconFor: (StorageFile) -> FileIconKey? = { null },
 ) {
     val rowHeightPx = with(LocalDensity.current) { RowHeight.toPx() }
     var draggingIndex by remember { mutableStateOf<Int?>(null) }
@@ -99,6 +101,7 @@ internal fun FileList(
                 // Keyed on the position as well as the item: after a reorder the
                 // row sits somewhere else, and a drag must start from where it
                 // is now, not from where it was when the handler was built.
+                chosenIcon = iconFor(file),
                 dragHandleModifier = Modifier.pointerInput(file.id, index) {
                     // The handle is a dedicated grab area, so the drag starts on
                     // touch instead of after a hold: the row follows the finger
@@ -161,6 +164,7 @@ private fun FileRow(
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
     manualMode: Boolean,
+    chosenIcon: FileIconKey?,
     dragHandleModifier: Modifier,
     modifier: Modifier = Modifier,
 ) {
@@ -187,7 +191,7 @@ private fun FileRow(
             )
         }
         Icon(
-            imageVector = FileIcons.forFile(file),
+            imageVector = FileIcons.forFile(file, chosenIcon),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(28.dp),

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.StorageFile
 
 /** The grid layout: tiles that wrap to the screen width. */
@@ -37,6 +38,7 @@ internal fun FileGrid(
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
     modifier: Modifier = Modifier,
+    iconFor: (StorageFile) -> FileIconKey? = { null },
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 104.dp),
@@ -51,6 +53,7 @@ internal fun FileGrid(
                 selected = file.id in selection,
                 onOpen = onOpen,
                 onMore = onMore,
+                chosenIcon = iconFor(file),
             )
         }
     }
@@ -63,6 +66,7 @@ private fun FileTile(
     selected: Boolean,
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
+    chosenIcon: FileIconKey?,
 ) {
     val colors = CardDefaults.cardColors(
         containerColor = if (selected) {
@@ -87,7 +91,7 @@ private fun FileTile(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(
-                imageVector = FileIcons.forFile(file),
+                imageVector = FileIcons.forFile(file, chosenIcon),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(40.dp),

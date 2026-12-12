@@ -3,7 +3,10 @@ package com.engemaa.fileflow.feature.browser
 import com.engemaa.fileflow.core.model.FileProperties
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.operations.SearchOutcome
+import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.FileSorter
+import com.engemaa.fileflow.core.model.IconOverrides
+import com.engemaa.fileflow.core.model.IconRules
 import com.engemaa.fileflow.core.model.ProviderCapabilities
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.SortSpec
@@ -57,6 +60,9 @@ data class BrowserUiState(
     val searchOutcome: SearchOutcome? = null,
     val searching: Boolean = false,
     val tools: ToolsState? = null,
+    val iconOverrides: IconOverrides = IconOverrides(),
+    /** The item whose icon is being chosen, when the picker is open. */
+    val iconTarget: StorageFile? = null,
 ) {
     /**
      * What the list or grid shows.
@@ -93,6 +99,9 @@ data class BrowserUiState(
     val currentName: String get() = crumbs.lastOrNull()?.name ?: ""
 
     val searchHits: List<SearchHit> get() = searchOutcome?.hits ?: emptyList()
+
+    /** The icon chosen for a file, or null to use the built-in one. */
+    fun iconFor(file: StorageFile): FileIconKey? = IconRules.resolve(file, iconOverrides)
 
     /** 0..1 while bytes are known, null when the work cannot be measured. */
     val progressFraction: Float?

@@ -2,6 +2,7 @@ package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.model.StorageFile
@@ -40,6 +41,10 @@ class BrowserActions(
     val closeSearch: () -> Unit,
     val updateSearchQuery: (String) -> Unit,
     val openSearchHit: (SearchHit) -> Unit,
+    val openIconPicker: (StorageFile) -> Unit,
+    val closeIconPicker: () -> Unit,
+    val setItemIcon: (FileIconKey?) -> Unit,
+    val setExtensionIcon: (FileIconKey?) -> Unit,
     val openTools: () -> Unit,
     val closeTools: () -> Unit,
     val runChecksums: () -> Unit,
@@ -82,6 +87,10 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         closeSearch = viewModel::closeSearch,
         updateSearchQuery = viewModel::updateSearchQuery,
         openSearchHit = viewModel::openSearchHit,
+        openIconPicker = viewModel::openIconPicker,
+        closeIconPicker = viewModel::closeIconPicker,
+        setItemIcon = viewModel::setItemIcon,
+        setExtensionIcon = viewModel::setExtensionIcon,
         openTools = viewModel::openTools,
         closeTools = viewModel::closeTools,
         runChecksums = viewModel::runChecksums,

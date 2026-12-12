@@ -3,6 +3,11 @@ package com.engemaa.fileflow.feature.browser
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.AudioFile
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
@@ -10,6 +15,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.StorageFile
 
 /** One place that decides which icon a file gets, so list and grid agree. */
@@ -24,7 +30,40 @@ internal object FileIcons {
     fun isArchive(file: StorageFile): Boolean =
         !file.isDirectory && file.extension.lowercase() in archives
 
-    fun forFile(file: StorageFile): ImageVector {
+    /** The picture for a chosen icon. */
+    fun vectorFor(key: FileIconKey): ImageVector = when (key) {
+        FileIconKey.FOLDER -> Icons.Default.Folder
+        FileIconKey.DOCUMENT -> Icons.Default.Description
+        FileIconKey.IMAGE -> Icons.Default.Image
+        FileIconKey.MUSIC -> Icons.Default.AudioFile
+        FileIconKey.VIDEO -> Icons.Default.Movie
+        FileIconKey.ARCHIVE -> Icons.Default.FolderZip
+        FileIconKey.PDF -> Icons.Default.PictureAsPdf
+        FileIconKey.CODE -> Icons.Default.Code
+        FileIconKey.STAR -> Icons.Default.Star
+        FileIconKey.HEART -> Icons.Default.Favorite
+        FileIconKey.BOOK -> Icons.Default.MenuBook
+        FileIconKey.LOCK -> Icons.Default.Lock
+    }
+
+    /** The name shown in the icon picker. */
+    fun label(key: FileIconKey): String = when (key) {
+        FileIconKey.FOLDER -> "Folder"
+        FileIconKey.DOCUMENT -> "Document"
+        FileIconKey.IMAGE -> "Image"
+        FileIconKey.MUSIC -> "Music"
+        FileIconKey.VIDEO -> "Video"
+        FileIconKey.ARCHIVE -> "Archive"
+        FileIconKey.PDF -> "PDF"
+        FileIconKey.CODE -> "Code"
+        FileIconKey.STAR -> "Star"
+        FileIconKey.HEART -> "Heart"
+        FileIconKey.BOOK -> "Book"
+        FileIconKey.LOCK -> "Lock"
+    }
+
+    fun forFile(file: StorageFile, chosen: FileIconKey? = null): ImageVector {
+        if (chosen != null) return vectorFor(chosen)
         if (file.isDirectory) return Icons.Default.Folder
         val extension = file.extension.lowercase()
         return when {

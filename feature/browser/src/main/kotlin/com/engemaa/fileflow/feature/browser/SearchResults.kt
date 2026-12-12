@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.operations.SearchHit
 
 /**
@@ -32,6 +34,7 @@ internal fun SearchResults(
     searching: Boolean,
     onOpen: (SearchHit) -> Unit,
     modifier: Modifier = Modifier,
+    iconFor: (StorageFile) -> FileIconKey? = { null },
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         Text(
@@ -59,7 +62,7 @@ internal fun SearchResults(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Icon(
-                        imageVector = FileIcons.forFile(hit.file),
+                        imageVector = FileIcons.forFile(hit.file, iconFor(hit.file)),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp),
