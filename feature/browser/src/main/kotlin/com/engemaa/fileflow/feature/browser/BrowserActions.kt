@@ -89,6 +89,9 @@ class BrowserActions(
 
     /** Removes one of the folders the device already has from the favourites. */
     val removeAutoFavourite: (StorageFile) -> Unit,
+
+    /** Leaves a collection and goes back to the folder it was opened from. */
+    val leaveCollection: () -> Unit,
     val openHistory: () -> Unit,
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
@@ -174,6 +177,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         setSearchMode = viewModel::setSearchMode,
         setSearchGroup = viewModel::setSearchGroup,
         removeAutoFavourite = viewModel::removeAutoFavourite,
+        leaveCollection = viewModel::leaveCollectionPlace,
         openHistory = viewModel::openHistory,
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,

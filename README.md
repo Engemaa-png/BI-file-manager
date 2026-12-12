@@ -131,6 +131,9 @@ everything else is listed as not built yet.
   and the message says so: a collection is a set of shortcuts, not a place where
   files disappear. The back arrow leaves the collection and returns to the folder
   it was opened from.
+- While he is inside a collection, the side sheet carries an Internal storage row
+  under Collections, so the way back is a row he can see rather than a gesture he
+  has to find.
 - Not built yet: pasting into a collection, and moving items out of one. Those two
   need his answer about what a move means when there is no second copy to move.
 - Tags: an item's menu has a Tags entry. Add a new tag, or tap one that is

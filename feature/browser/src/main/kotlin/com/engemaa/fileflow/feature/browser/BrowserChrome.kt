@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -394,6 +395,14 @@ internal fun BrowserSideSheet(
                 SheetEntry(Icons.Default.CollectionsBookmark, "Collections") {
                     onDismiss()
                     actions.openCollections()
+                }
+                // A collection is a place of its own, so the way back has to be a
+                // row he can see rather than a gesture he has to find.
+                if (state.inCollectionPlace) {
+                    SheetEntry(Icons.Default.Storage, "Internal storage") {
+                        onDismiss()
+                        actions.leaveCollection()
+                    }
                 }
                 SheetEntry(Icons.Default.History, "History") {
                     onDismiss()
