@@ -5,6 +5,7 @@ import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
@@ -80,6 +81,8 @@ data class BrowserUiState(
     /** The item being added to a collection, when that picker is open. */
     val addToCollectionTarget: StorageFile? = null,
     val preview: PreviewState? = null,
+    val history: List<LoggedOperation> = emptyList(),
+    val historyOpen: Boolean = false,
 ) {
     /**
      * What the list or grid shows.

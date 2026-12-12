@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.model.StorageFile
@@ -64,6 +65,10 @@ class BrowserActions(
     val openCollectionEntry: (CollectionEntry) -> Unit,
     val showPreview: (StorageFile) -> Unit,
     val dismissPreview: () -> Unit,
+    val openHistory: () -> Unit,
+    val closeHistory: () -> Unit,
+    val clearHistory: () -> Unit,
+    val undoOperation: (LoggedOperation) -> Unit,
     val openTools: () -> Unit,
     val closeTools: () -> Unit,
     val runChecksums: () -> Unit,
@@ -128,6 +133,10 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         openCollectionEntry = viewModel::openCollectionEntry,
         showPreview = viewModel::showPreview,
         dismissPreview = viewModel::dismissPreview,
+        openHistory = viewModel::openHistory,
+        closeHistory = viewModel::closeHistory,
+        clearHistory = viewModel::clearHistory,
+        undoOperation = viewModel::undoOperation,
         openTools = viewModel::openTools,
         closeTools = viewModel::closeTools,
         runChecksums = viewModel::runChecksums,

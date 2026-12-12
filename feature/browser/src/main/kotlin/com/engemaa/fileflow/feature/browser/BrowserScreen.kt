@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SelectAll
@@ -152,6 +153,9 @@ fun BrowserScreen(
                         }
                         IconButton(onClick = actions.enterSelectionMode) {
                             Icon(Icons.Default.SelectAll, contentDescription = "Select files")
+                        }
+                        IconButton(onClick = actions.openHistory) {
+                            Icon(Icons.Default.History, contentDescription = "History")
                         }
                         IconButton(onClick = actions.openCollections) {
                             Icon(
@@ -338,6 +342,15 @@ fun BrowserScreen(
 
     state.properties?.let { properties ->
         PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
+    }
+
+    if (state.historyOpen) {
+        HistoryDialog(
+            history = state.history,
+            onUndo = actions.undoOperation,
+            onClear = actions.clearHistory,
+            onDismiss = actions.closeHistory,
+        )
     }
 
     state.preview?.let { preview ->

@@ -21,6 +21,10 @@ import com.engemaa.fileflow.core.operations.FileTools
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.LoggedEntry
+import com.engemaa.fileflow.core.model.LoggedOperation
+import com.engemaa.fileflow.core.model.LoggedOperationKind
+import com.engemaa.fileflow.core.model.OperationLogRules
 import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.model.IconOverrides
@@ -57,6 +61,7 @@ class BrowserViewModel(
     private val iconRepository: IconRepository? = null,
     private val tagRepository: TagRepository? = null,
     private val collectionRepository: CollectionRepository? = null,
+    private val historyRepository: OperationHistoryRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -83,6 +88,7 @@ class BrowserViewModel(
                 iconOverrides = iconRepository?.overrides() ?: IconOverrides(),
                 tags = tagRepository?.assignment() ?: TagAssignment(),
                 collections = collectionRepository?.all() ?: emptyList(),
+                history = historyRepository?.all() ?: emptyList(),
             )
         }
         load(rootFolderId)
@@ -242,6 +248,11 @@ class BrowserViewModel(
         trackedLaunch {
             runAction("Create file") {
                 val created = engine.createFile(folderId, name)
+                record(
+                    LoggedOperationKind.CREATE,
+                    "New file " + created.name,
+                    listOf(LoggedEntry(fileId = created.id, name = created.name)),
+                )
                 loadNow(folderId)
                 setMessage("Created " + created.name)
             }
@@ -252,7 +263,12 @@ class BrowserViewModel(
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             runAction("Create folder") {
-                engine.createFolder(folderId, name)
+                val created = engine.createFolder(folderId, name)
+                record(
+                    LoggedOperationKind.CREATE,
+                    "New folder " + created.name,
+                    listOf(LoggedEntry(fileId = created.id, name = created.name)),
+                )
                 loadNow(folderId)
                 setMessage("Folder created")
             }
@@ -263,7 +279,19 @@ class BrowserViewModel(
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             runAction("Rename") {
-                engine.rename(file, newName)
+                val renamed = engine.rename(file, newName)
+                record(
+                    LoggedOperationKind.RENAME,
+                    "Rename " + file.name + " to " + renamed.name,
+                    listOf(
+                        LoggedEntry(
+                            fileId = renamed.id,
+                            name = renamed.name,
+                            originalParentId = file.parentId,
+                            originalName = file.name,
+                        ),
+                    ),
+                )
                 loadNow(folderId)
                 setMessage("Renamed to " + FileNames.normalize(newName))
             }
@@ -276,6 +304,11 @@ class BrowserViewModel(
         trackedLaunch {
             runAction("Delete") {
                 val report = engine.delete(files)
+                record(
+                    LoggedOperationKind.DELETE,
+                    "Delete " + files.joinToString(", ") { it.name },
+                    files.map { LoggedEntry(fileId = it.id, name = it.name) },
+                )
                 loadNow(folderId)
                 _state.update { it.copy(selection = emptySet(), selectionMode = false) }
                 setMessage(report.summary())
@@ -304,6 +337,29 @@ class BrowserViewModel(
                 if (clipboard.mode == ClipboardMode.MOVE && report.failed == 0) {
                     _state.update { it.copy(clipboard = null) }
                 }
+                record(
+                    kind = if (clipboard.mode == ClipboardMode.COPY) {
+                        LoggedOperationKind.COPY
+                    } else {
+                        LoggedOperationKind.MOVE
+                    },
+                    summary = if (clipboard.mode == ClipboardMode.COPY) {
+                        "Copy into " + _state.value.currentName
+                    } else {
+                        "Move into " + _state.value.currentName
+                    },
+                    entries = report.items
+                        .filter { it.destinationName != null }
+                        .map { item ->
+                            LoggedEntry(
+                                name = item.destinationName ?: item.name,
+                                originalParentId = clipboard.files
+                                    .firstOrNull { it.name == item.name }?.parentId,
+                                originalName = item.name,
+                            )
+                        },
+                    destinationParentId = folderId,
+                )
                 loadNow(folderId)
                 setMessage(report.summary())
             }
@@ -342,6 +398,13 @@ class BrowserViewModel(
                 provider.openWrite(folderId, targetName, "application/zip").use { output ->
                     zipCreator.create(output, sources)
                 }
+                record(
+                    LoggedOperationKind.ZIP,
+                    "ZIP " + targetName,
+                    provider.list(folderId)
+                        .filter { it.name == targetName }
+                        .map { LoggedEntry(fileId = it.id, name = it.name) },
+                )
                 loadNow(folderId)
                 _state.update { it.copy(selection = emptySet()) }
                 setMessage("Created " + targetName)
@@ -723,6 +786,83 @@ class BrowserViewModel(
         _state.update { it.copy(preview = null) }
     }
 
+    fun openHistory() {
+        _state.update {
+            it.copy(history = historyRepository?.all() ?: it.history, historyOpen = true)
+        }
+    }
+
+    fun closeHistory() {
+        _state.update { it.copy(historyOpen = false) }
+    }
+
+    fun clearHistory() {
+        val repository = historyRepository ?: return
+        repository.all().forEach { repository.remove(it.id) }
+        _state.update { it.copy(history = emptyList()) }
+    }
+
+    /**
+     * Reverses one finished operation, as far as that can be done honestly.
+     *
+     * The entry is removed from the history once it is undone, so the same undo
+     * cannot be pressed twice and delete something that was made since.
+     */
+    fun undoOperation(operation: LoggedOperation) {
+        val repository = historyRepository ?: return
+        if (!operation.undoable) {
+            setMessage("A delete cannot be undone: those files are gone from the device.")
+            return
+        }
+        val folderId = _state.value.folderId
+        trackedLaunch {
+            runAction("Undo") {
+                when (operation.kind) {
+                    LoggedOperationKind.RENAME -> {
+                        operation.entries.forEach { entry ->
+                            val id = entry.fileId ?: return@forEach
+                            val name = entry.originalName ?: return@forEach
+                            val file = provider.get(id) ?: return@forEach
+                            engine.rename(file, name)
+                        }
+                    }
+
+                    LoggedOperationKind.CREATE, LoggedOperationKind.ZIP -> {
+                        operation.entries.forEach { entry ->
+                            val id = entry.fileId ?: return@forEach
+                            val file = provider.get(id) ?: return@forEach
+                            engine.delete(listOf(file))
+                        }
+                    }
+
+                    LoggedOperationKind.COPY -> {
+                        val parentId = operation.destinationParentId ?: return@runAction
+                        val names = operation.entries.map { it.name }.toSet()
+                        val copies = provider.list(parentId).filter { it.name in names }
+                        if (copies.isNotEmpty()) engine.delete(copies)
+                    }
+
+                    LoggedOperationKind.MOVE -> {
+                        val parentId = operation.destinationParentId ?: return@runAction
+                        val names = operation.entries.map { it.name }.toSet()
+                        val moved = provider.list(parentId).filter { it.name in names }
+                        moved.forEach { file ->
+                            val back = operation.entries.firstOrNull { it.name == file.name }
+                                ?.originalParentId ?: return@forEach
+                            engine.move(listOf(file), back)
+                        }
+                    }
+
+                    LoggedOperationKind.DELETE -> Unit
+                }
+                repository.remove(operation.id)
+                _state.update { it.copy(history = repository.all()) }
+                folderId?.let { loadNow(it) }
+                setMessage("Undone: " + operation.summary)
+            }
+        }
+    }
+
     fun openTools() {
         _state.update { it.copy(tools = ToolsState()) }
     }
@@ -874,6 +1014,28 @@ class BrowserViewModel(
     }
 
     /** Runs one long action, replacing any earlier one. */
+    /** Adds one finished operation to the history, when a history is configured. */
+    private fun record(
+        kind: LoggedOperationKind,
+        summary: String,
+        entries: List<LoggedEntry>,
+        destinationParentId: String? = null,
+    ) {
+        val repository = historyRepository ?: return
+        if (entries.isEmpty()) return
+        repository.record(
+            LoggedOperation(
+                id = kind.name + "-" + System.currentTimeMillis() + "-" + entries.size,
+                kind = kind,
+                summary = summary,
+                atMillis = System.currentTimeMillis(),
+                destinationParentId = destinationParentId,
+                entries = entries,
+            ),
+        )
+        _state.update { it.copy(history = repository.all()) }
+    }
+
     private fun trackedLaunch(block: suspend () -> Unit) {
         operationJob?.cancel()
         operationJob = viewModelScope.launch { block() }

@@ -93,6 +93,12 @@ everything else is listed as not built yet.
   ("report (1).pdf") instead of overwriting anything.
 - A batch reports per-item results, so a partly failed batch is shown as
   partly failed instead of as a success.
+- History: a button in the top bar lists what the app has done lately, newest
+  first, with Undo where undo is honest. A rename goes back to its old name, a
+  move goes back where it came from, a copy has its copies deleted, and a file or
+  folder the app created is deleted again. A delete is listed and says plainly
+  that it cannot be undone, because there is no recycle bin and those files have
+  left the device.
 - Preview: a file's menu has a Preview entry. Pictures are shown in place, and
   text files from their start, in a monospaced font. Anything else says it cannot
   be drawn here and points at Open. A picture too large to decode, or text past
@@ -185,7 +191,9 @@ table, the accent colour maths, every sort field and direction including the fol
 provider contract defaults, the operation engine (streamed copy, conflict
 policies, folder recursion, move safety, partial failure, byte progress, and
 creating an empty file), the icon rules (item over an extension, providers kept
-apart, folders as the empty extension), the preview rules (which files can be shown in the app,
+apart, folders as the empty extension), the operation log rules (a delete is never undoable, what undo
+says it will do, the size limit and the newest-first order), the preview rules
+(which files can be shown in the app,
 and the size limits that keep a huge picture from being decoded), the tag rules
 (what a tag may be called,
 filtering by tag, tags kept apart per provider), the collection rules (one entry
@@ -194,7 +202,7 @@ folder and largest file scans with their caps), and the archive layer (path trav
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 110 tests today.
+That is 116 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
@@ -203,7 +211,8 @@ yet; they are checked by hand on a device.
 
 Deliberately absent, so nothing here is mistaken for a promise:
 
-- Operation journal and crash recovery, and undo for finished operations.
+- A journal that could recover an operation interrupted by a crash, and a
+  recycle bin for deletes. History and undo for finished operations exist.
 - A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
