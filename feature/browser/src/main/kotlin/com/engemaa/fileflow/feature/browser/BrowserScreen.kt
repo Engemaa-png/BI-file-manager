@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.ContentCopy
@@ -151,6 +152,12 @@ fun BrowserScreen(
                         }
                         IconButton(onClick = actions.enterSelectionMode) {
                             Icon(Icons.Default.SelectAll, contentDescription = "Select files")
+                        }
+                        IconButton(onClick = actions.openCollections) {
+                            Icon(
+                                Icons.Default.CollectionsBookmark,
+                                contentDescription = "Collections",
+                            )
                         }
                         IconButton(onClick = actions.openTools) {
                             Icon(Icons.Default.Handyman, contentDescription = "Tools")
@@ -333,6 +340,36 @@ fun BrowserScreen(
         PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
     }
 
+    if (state.collectionsOpen) {
+        CollectionsDialog(
+            collections = state.collections,
+            onOpen = actions.viewCollection,
+            onCreate = actions.createCollection,
+            onDelete = actions.deleteCollection,
+            onDismiss = actions.closeCollections,
+        )
+    }
+
+    state.openCollection?.let { collection ->
+        CollectionContentsDialog(
+            collection = collection,
+            staleKeys = state.missingEntries,
+            onOpenEntry = actions.openCollectionEntry,
+            onRemoveEntry = actions.removeFromCollection,
+            onRemoveMissing = actions.removeMissingEntries,
+            onDismiss = actions.closeCollection,
+        )
+    }
+
+    state.addToCollectionTarget?.let { target ->
+        AddToCollectionDialog(
+            fileName = target.name,
+            collections = state.collections,
+            onPick = actions.addToCollection,
+            onDismiss = actions.cancelAddToCollection,
+        )
+    }
+
     state.tagTarget?.let { target ->
         TagDialog(
             file = target,
@@ -446,6 +483,10 @@ fun BrowserScreen(
             },
             onTags = {
                 actions.openTagSheet(file)
+                actionsFor = null
+            },
+            onAddToCollection = {
+                actions.startAddToCollection(file)
                 actionsFor = null
             },
             onToggleFavourite = {

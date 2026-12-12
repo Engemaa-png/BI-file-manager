@@ -2,6 +2,7 @@ package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.operations.SearchHit
@@ -49,6 +50,18 @@ class BrowserActions(
     val closeTagSheet: () -> Unit,
     val setTag: (String, Boolean) -> Unit,
     val setTagFilter: (String?) -> Unit,
+    val openCollections: () -> Unit,
+    val closeCollections: () -> Unit,
+    val createCollection: (String) -> Unit,
+    val deleteCollection: (String) -> Unit,
+    val viewCollection: (String) -> Unit,
+    val closeCollection: () -> Unit,
+    val startAddToCollection: (StorageFile) -> Unit,
+    val cancelAddToCollection: () -> Unit,
+    val addToCollection: (String) -> Unit,
+    val removeFromCollection: (CollectionEntry) -> Unit,
+    val removeMissingEntries: () -> Unit,
+    val openCollectionEntry: (CollectionEntry) -> Unit,
     val openTools: () -> Unit,
     val closeTools: () -> Unit,
     val runChecksums: () -> Unit,
@@ -99,6 +112,18 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         closeTagSheet = viewModel::closeTagSheet,
         setTag = viewModel::setTag,
         setTagFilter = viewModel::setTagFilter,
+        openCollections = viewModel::openCollections,
+        closeCollections = viewModel::closeCollections,
+        createCollection = viewModel::createCollection,
+        deleteCollection = viewModel::deleteCollection,
+        viewCollection = viewModel::viewCollection,
+        closeCollection = viewModel::closeCollection,
+        startAddToCollection = viewModel::startAddToCollection,
+        cancelAddToCollection = viewModel::cancelAddToCollection,
+        addToCollection = viewModel::addToCollection,
+        removeFromCollection = viewModel::removeFromCollection,
+        removeMissingEntries = viewModel::removeMissingEntries,
+        openCollectionEntry = viewModel::openCollectionEntry,
         openTools = viewModel::openTools,
         closeTools = viewModel::closeTools,
         runChecksums = viewModel::runChecksums,

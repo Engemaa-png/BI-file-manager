@@ -3,6 +3,7 @@ package com.engemaa.fileflow.feature.browser
 import com.engemaa.fileflow.core.model.FileProperties
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.operations.SearchOutcome
+import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.IconOverrides
@@ -70,6 +71,14 @@ data class BrowserUiState(
     val tagFilter: String? = null,
     /** The item whose tags are being edited, when that sheet is open. */
     val tagTarget: StorageFile? = null,
+    val collections: List<Collection> = emptyList(),
+    val collectionsOpen: Boolean = false,
+    /** The collection being read, when its sheet is open. */
+    val openCollectionId: String? = null,
+    /** Entries whose file is no longer there, keyed by provider and id. */
+    val missingEntries: Set<String> = emptySet(),
+    /** The item being added to a collection, when that picker is open. */
+    val addToCollectionTarget: StorageFile? = null,
 ) {
     /**
      * What the list or grid shows.
@@ -103,6 +112,10 @@ data class BrowserUiState(
     val allTags: List<String> get() = tags.allTags
 
     fun tagsFor(file: StorageFile): Set<String> = tags.tagsFor(file.providerId, file.id)
+
+    /** The collection whose sheet is open, if any. */
+    val openCollection: Collection?
+        get() = openCollectionId?.let { id -> collections.firstOrNull { it.id == id } }
 
     val selectedFiles: List<StorageFile>
         get() = items.filter { it.id in selection }

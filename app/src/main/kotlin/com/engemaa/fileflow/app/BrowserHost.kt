@@ -44,6 +44,7 @@ import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
 import com.engemaa.fileflow.feature.browser.FavouritesRepository
 import com.engemaa.fileflow.feature.browser.IconRepository
+import com.engemaa.fileflow.feature.browser.CollectionRepository
 import com.engemaa.fileflow.feature.browser.TagRepository
 import com.engemaa.fileflow.feature.browser.ManualOrderRepository
 import com.engemaa.fileflow.feature.browser.rememberBrowserActions
@@ -70,6 +71,7 @@ internal fun BrowserHost(
     manualOrder: ManualOrderRepository? = null,
     icons: IconRepository? = null,
     tags: TagRepository? = null,
+    collections: CollectionRepository? = null,
     theme: ThemeSettings = ThemeSettings(),
     onThemeChange: ((ThemeSettings) -> Unit)? = null,
 ) {
@@ -90,6 +92,7 @@ internal fun BrowserHost(
                 manualOrderRepository = manualOrder,
                 iconRepository = icons,
                 tagRepository = tags,
+                collectionRepository = collections,
                 rootFolderId = root.id,
                 rootFolderName = root.displayName,
             )

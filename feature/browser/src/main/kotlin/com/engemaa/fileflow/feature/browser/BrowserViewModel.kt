@@ -18,6 +18,8 @@ import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.operations.FileSearchEngine
 import com.engemaa.fileflow.core.operations.FileTools
+import com.engemaa.fileflow.core.model.Collection
+import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
@@ -52,6 +54,7 @@ class BrowserViewModel(
     private val manualOrderRepository: ManualOrderRepository? = null,
     private val iconRepository: IconRepository? = null,
     private val tagRepository: TagRepository? = null,
+    private val collectionRepository: CollectionRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -77,6 +80,7 @@ class BrowserViewModel(
                 favourites = favouritesRepository?.all() ?: emptyList(),
                 iconOverrides = iconRepository?.overrides() ?: IconOverrides(),
                 tags = tagRepository?.assignment() ?: TagAssignment(),
+                collections = collectionRepository?.all() ?: emptyList(),
             )
         }
         load(rootFolderId)
@@ -511,6 +515,129 @@ class BrowserViewModel(
     /** Narrows the list to one tag, or clears the filter with null. */
     fun setTagFilter(tag: String?) {
         _state.update { it.copy(tagFilter = tag) }
+    }
+
+    fun openCollections() {
+        _state.update {
+            it.copy(collections = collectionRepository?.all() ?: it.collections, collectionsOpen = true)
+        }
+    }
+
+    fun closeCollections() {
+        _state.update { it.copy(collectionsOpen = false, openCollectionId = null) }
+    }
+
+    fun createCollection(name: String) {
+        val repository = collectionRepository ?: return
+        repository.create(name)
+        _state.update { it.copy(collections = repository.all()) }
+    }
+
+    fun deleteCollection(id: String) {
+        val repository = collectionRepository ?: return
+        repository.delete(id)
+        _state.update {
+            it.copy(
+                collections = repository.all(),
+                openCollectionId = it.openCollectionId?.takeIf { open -> open != id },
+            )
+        }
+    }
+
+    /** Opens one collection and checks which of its entries still exist. */
+    fun viewCollection(id: String) {
+        _state.update { it.copy(openCollectionId = id, missingEntries = emptySet()) }
+        val collection = _state.value.collections.firstOrNull { it.id == id } ?: return
+        trackedLaunch {
+            val missing = collection.entries.mapNotNull { entry ->
+                val file = try {
+                    provider.get(entry.fileId)
+                } catch (error: Exception) {
+                    null
+                }
+                if (file == null) entryKey(entry) else null
+            }.toSet()
+            _state.update { it.copy(missingEntries = missing) }
+        }
+    }
+
+    fun closeCollection() {
+        _state.update { it.copy(openCollectionId = null, missingEntries = emptySet()) }
+    }
+
+    /** Opens the picker for adding an item to a collection. */
+    fun startAddToCollection(file: StorageFile) {
+        _state.update {
+            it.copy(
+                addToCollectionTarget = file,
+                collections = collectionRepository?.all() ?: it.collections,
+            )
+        }
+    }
+
+    fun cancelAddToCollection() {
+        _state.update { it.copy(addToCollectionTarget = null) }
+    }
+
+    fun addToCollection(collectionId: String) {
+        val file = _state.value.addToCollectionTarget ?: return
+        val repository = collectionRepository ?: return
+        repository.addEntry(
+            collectionId,
+            CollectionEntry(
+                providerId = file.providerId,
+                fileId = file.id,
+                name = file.name,
+                isDirectory = file.isDirectory,
+            ),
+        )
+        _state.update {
+            it.copy(
+                collections = repository.all(),
+                addToCollectionTarget = null,
+                message = "Added to the collection",
+            )
+        }
+    }
+
+    fun removeFromCollection(entry: CollectionEntry) {
+        val collectionId = _state.value.openCollectionId ?: return
+        val repository = collectionRepository ?: return
+        repository.removeEntry(collectionId, entry.providerId, entry.fileId)
+        _state.update {
+            it.copy(
+                collections = repository.all(),
+                missingEntries = it.missingEntries - entryKey(entry),
+            )
+        }
+    }
+
+    /** Removes every entry whose file has gone. */
+    fun removeMissingEntries() {
+        val current = _state.value
+        val collection = current.openCollection ?: return
+        val repository = collectionRepository ?: return
+        collection.entries.filter { entryKey(it) in current.missingEntries }.forEach { entry ->
+            repository.removeEntry(collection.id, entry.providerId, entry.fileId)
+        }
+        _state.update { it.copy(collections = repository.all(), missingEntries = emptySet()) }
+    }
+
+    /** Opens an entry: a folder is browsed, a file is handed to an app. */
+    fun openCollectionEntry(entry: CollectionEntry) {
+        closeCollections()
+        if (entry.isDirectory) {
+            openFolderById(entry.fileId, entry.name)
+        } else {
+            trackedLaunch {
+                val file = provider.get(entry.fileId)
+                if (file == null) {
+                    setMessage("That file is gone from its folder.")
+                } else {
+                    _events.tryEmit(BrowserEvent.OpenFile(file))
+                }
+            }
+        }
     }
 
     fun openTools() {

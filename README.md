@@ -52,6 +52,11 @@ everything else is listed as not built yet.
   order but does not drag yet.
 - Favourites: pin a folder from its menu and it appears in a row above the
   list, so it is one tap away. They survive restarts.
+- Collections: named sets of shortcuts to files from different folders,
+  opened from the top bar. An item's menu has an Add to collection entry, one
+  file can sit in several collections, and nothing is copied or moved. When an
+  entry's file has gone, the entry says so and can be removed, on its own or all
+  at once with Remove missing.
 - Tags: an item's menu has a Tags entry. Add a new tag, or tap one that is
   already in use somewhere. When anything is tagged, a row of tag chips above
   the list narrows the folder to one tag; All drops the filter. Tags stay in the
@@ -177,12 +182,13 @@ provider contract defaults, the operation engine (streamed copy, conflict
 policies, folder recursion, move safety, partial failure, byte progress, and
 creating an empty file), the icon rules (item over an extension, providers kept
 apart, folders as the empty extension), the tag rules (what a tag may be called,
-filtering by tag, tags kept apart per provider), the file tools (SHA-256 against known digests, empty
+filtering by tag, tags kept apart per provider), the collection rules (one entry
+in several collections, no duplicates, the same id under two providers), the file tools (SHA-256 against known digests, empty
 folder and largest file scans with their caps), and the archive layer (path traversal, entry and size
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 100 tests today.
+That is 106 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.
@@ -193,8 +199,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
 
 - Operation journal and crash recovery, and undo for finished operations.
 - A foreground service and notification for very long operations.
-- Collections that gather items from different folders, and bookmarks of
-  individual files. Tags exist on items, and favourites cover folders.
+- Bookmarks of individual files outside a collection. Collections, tags and
+  folder favourites all exist.
 - Persistent search indexes. Search itself works, by scanning on demand.
 - File properties, hashes, dry-run previews.
 - Tabs and dual-pane browsing.
