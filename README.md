@@ -104,6 +104,11 @@ everything else is listed as not built yet.
   ("report (1).pdf") instead of overwriting anything.
 - A batch reports per-item results, so a partly failed batch is shown as
   partly failed instead of as a success.
+- Compare: with exactly two text files selected, the compare button shows them
+  as one column with a sign on every line that only exists in one of them. A
+  folder, a picture, or any other number of files is refused with a sentence
+  saying why, because comparing those would need a decision this app should not
+  make on its own.
 - Batch rename: with files selected, the rename-by-pattern button opens a sheet
   with a pattern field and a preview of every new name. {name} is the name
   without its extension, {ext} the extension, {n} a counter from 1. A clash, a
@@ -214,7 +219,8 @@ provider contract defaults, the operation engine (streamed copy, conflict
 policies, folder recursion, move safety, partial failure, byte progress, and
 creating an empty file), the icon rules (item over an extension, providers kept
 apart, folders as the empty extension), the search kind rules (folders apart from files, kinds by
-extension whatever its case), the batch rename rules (the three placeholders, keeping the
+extension whatever its case), the text comparison (added, removed and unchanged lines, an
+empty file, the line limit), the batch rename rules (the three placeholders, keeping the
 extension, refusing a clash or an unusable name), the operation log rules (a
 delete is never undoable, what undo
 says it will do, the size limit and the newest-first order), the preview rules
@@ -228,7 +234,7 @@ that a shared size alone is not a duplicate), and the archive layer (path traver
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 138 tests today.
+That is 145 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

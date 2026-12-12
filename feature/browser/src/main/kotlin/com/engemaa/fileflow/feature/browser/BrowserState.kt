@@ -4,6 +4,7 @@ import com.engemaa.fileflow.core.model.FileProperties
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.model.Collection
+import com.engemaa.fileflow.core.model.DiffLine
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.LoggedOperation
@@ -87,6 +88,7 @@ data class BrowserUiState(
     val batchRenameOpen: Boolean = false,
     /** What the search results are narrowed to. */
     val searchKind: SearchKind = SearchKind.ALL,
+    val diff: DiffState? = null,
 ) {
     /**
      * What the list or grid shows.
@@ -163,3 +165,11 @@ sealed interface BrowserEvent {
 
     data class ShareFiles(val uris: List<String>) : BrowserEvent
 }
+
+/** Two text files being compared. */
+data class DiffState(
+    val firstName: String,
+    val secondName: String,
+    val lines: List<DiffLine>,
+    val note: String? = null,
+)

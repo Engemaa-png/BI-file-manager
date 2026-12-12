@@ -21,6 +21,8 @@ import com.engemaa.fileflow.core.operations.FileTools
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.BatchRename
+import com.engemaa.fileflow.core.model.PreviewRules
+import com.engemaa.fileflow.core.model.TextDiff
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SortSpec
@@ -29,7 +31,6 @@ import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.OperationLogRules
 import com.engemaa.fileflow.core.model.PreviewKind
-import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
 import com.engemaa.fileflow.core.model.TagAssignment
@@ -932,6 +933,62 @@ class BrowserViewModel(
         _state.update { it.copy(searchKind = kind) }
     }
 
+    /**
+     * Compares the two selected text files.
+     *
+     * Exactly two text files, because comparing anything else would need a
+     * decision this app should not make for the user: a folder, a picture, or
+     * five files at once are refused with a sentence saying why.
+     */
+    fun compareSelection() {
+        val files = _state.value.selectedFiles
+        if (files.size != 2) {
+            setMessage("Select exactly two files to compare.")
+            return
+        }
+        if (files.any { it.isDirectory }) {
+            setMessage("Only files can be compared, not folders.")
+            return
+        }
+        if (files.any { PreviewRules.kindFor(it.name) != com.engemaa.fileflow.core.model.PreviewKind.TEXT }) {
+            setMessage("Only text files can be compared.")
+            return
+        }
+        val first = files[0]
+        val second = files[1]
+        trackedLaunch {
+            runAction("Compare") {
+                val read: suspend (StorageFile) -> String = { file ->
+                    provider.openRead(file.id).use { input ->
+                        val buffer = ByteArray(PreviewRules.MAX_TEXT_BYTES)
+                        var read = 0
+                        while (read < buffer.size) {
+                            val step = input.read(buffer, read, buffer.size - read)
+                            if (step <= 0) break
+                            read += step
+                        }
+                        String(buffer, 0, read, Charsets.UTF_8)
+                    }
+                }
+                val before = read(first)
+                val after = read(second)
+                _state.update {
+                    it.copy(
+                        diff = DiffState(
+                            firstName = first.name,
+                            secondName = second.name,
+                            lines = TextDiff.compare(before, after),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    fun dismissDiff() {
+        _state.update { it.copy(diff = null) }
+    }
+
     fun openTools() {
         _state.update { it.copy(tools = ToolsState()) }
     }
@@ -1029,9 +1086,9 @@ class BrowserViewModel(
                 } else {
                     scan.groups.map { group ->
                         group.files.size.toString() + " copies of " + group.files.first().name +
-                            "  " + com.engemaa.fileflow.core.model.formatSize(group.size)
+                            "  " + sizeLabel(group.size)
                     } + listOf(
-                        "Wasted space: " + com.engemaa.fileflow.core.model.formatSize(scan.wastedBytes) +
+                        "Wasted space: " + sizeLabel(scan.wastedBytes) +
                             if (scan.truncated) ", scan stopped early" else "",
                     )
                 }
@@ -1056,10 +1113,10 @@ class BrowserViewModel(
                 } else {
                     scan.folders.map { size ->
                         size.folder.name + "  " +
-                            com.engemaa.fileflow.core.model.formatSize(size.bytes) + "  (" +
+                            sizeLabel(size.bytes) + "  (" +
                             size.files + " files)"
                     } + listOf(
-                        "Total here: " + com.engemaa.fileflow.core.model.formatSize(scan.totalBytes) +
+                        "Total here: " + sizeLabel(scan.totalBytes) +
                             if (scan.truncated) ", scan stopped early" else "",
                     )
                 }
@@ -1138,6 +1195,20 @@ class BrowserViewModel(
     }
 
     /** Runs one long action, replacing any earlier one. */
+    /** A byte count the way a person reads it, e.g. "1.4 MB". */
+    private fun sizeLabel(bytes: Long): String {
+        if (bytes < 1024) return bytes.toString() + " B"
+        val units = listOf("KB", "MB", "GB", "TB")
+        var value = bytes.toDouble() / 1024.0
+        var unit = 0
+        while (value >= 1024.0 && unit < units.lastIndex) {
+            value /= 1024.0
+            unit++
+        }
+        val rounded = if (value >= 100) value.toInt().toString() else String.format(java.util.Locale.US, "%.1f", value)
+        return rounded + " " + units[unit]
+    }
+
     /** Adds one finished operation to the history, when a history is configured. */
     private fun record(
         kind: LoggedOperationKind,

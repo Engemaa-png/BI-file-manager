@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CollectionsBookmark
+import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.ContentCopy
@@ -349,6 +350,15 @@ fun BrowserScreen(
         PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
     }
 
+    state.diff?.let { diff ->
+        DiffDialog(
+            firstName = diff.firstName,
+            secondName = diff.secondName,
+            lines = diff.lines,
+            onDismiss = actions.dismissDiff,
+        )
+    }
+
     if (state.batchRenameOpen) {
         BatchRenameDialog(
             files = state.selectedFiles,
@@ -554,6 +564,9 @@ private fun SelectionBar(state: BrowserUiState, actions: BrowserActions) {
             }
             IconButton(onClick = { actions.cut(state.selectedFiles) }) {
                 Icon(Icons.Default.ContentCut, contentDescription = "Cut")
+            }
+            IconButton(onClick = { actions.compareSelection() }) {
+                Icon(Icons.Default.CompareArrows, contentDescription = "Compare two text files")
             }
             IconButton(onClick = { actions.openBatchRename() }) {
                 Icon(Icons.Default.DriveFileRenameOutline, contentDescription = "Rename by pattern")
