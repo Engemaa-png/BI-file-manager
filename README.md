@@ -201,9 +201,23 @@ everything else is listed as not built yet.
   safe zone, and the black surround the artwork came with is gone. There is a
   separate round icon for launchers that ask for one, and the usual set of
   densities for launchers that do not use adaptive icons.
-- A theme editor in the side sheet. Choose the mode (follow the device, light or
-  dark) and the accent colour: six presets, or your own colour from red, green
-  and blue sliders, applied as you move them. Both choices are remembered.
+- Settings, opened from the side sheet, holds the theme laid out as a page
+  rather than squeezed into a dialog: the mode (follow the device, light or
+  dark), the accent colour (six presets or your own from red, green and blue
+  sliders), the text colour, the letters, the surface behind the list, the
+  background picture and the transparency of the panels. Every choice is applied
+  as it is made and remembered.
+- The text colour is the one choice that can make an app unreadable, so it is
+  never used as it is: it is checked against the background and moved towards
+  black or white until it passes the contrast rule. A pale pick on a pale
+  background still reads, and the test suite holds every preset to that.
+- The letters can be the app's own, sans, serif or monospace. Only the family
+  changes, so no size or weight moves and nothing stops fitting.
+- Transparency sets how far the panels let a background picture through, from
+  half see-through to solid. It only has an effect while a picture is set.
+- Icons for a whole kind of file are listed in Settings, with the icon in use,
+  a Change button and a way to remove it, so a kind does not have to be found as
+  a file first. One file's own icon still wins over its kind.
 - The accent is checked for contrast, so a very pale or very dark pick is nudged
   until text on it and the accent itself stay readable instead of being refused.
 - The surface behind the list can be tinted on its own, apart from the picture

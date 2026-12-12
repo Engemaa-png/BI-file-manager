@@ -630,6 +630,16 @@ class BrowserViewModel(
         _state.update { it.copy(iconOverrides = repository.overrides(), iconTarget = null) }
     }
 
+    /**
+     * Sets the icon for a whole kind of file from anywhere, not only from the
+     * sheet that is tied to one item, so settings can change it too.
+     */
+    fun setKindIcon(extension: String, choice: FileIconChoice?) {
+        val repository = iconRepository ?: return
+        repository.setExtensionIcon(extension, choice)
+        _state.update { it.copy(iconOverrides = repository.overrides()) }
+    }
+
     /** Opens the tag sheet for one item. */
     fun openTagSheet(file: StorageFile) {
         _state.update { it.copy(tagTarget = file) }

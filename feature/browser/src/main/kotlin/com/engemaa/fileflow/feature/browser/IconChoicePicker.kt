@@ -1,0 +1,212 @@
+package com.engemaa.fileflow.feature.browser
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.model.FileIconChoice
+import com.engemaa.fileflow.core.model.FileIconKey
+
+/**
+ * One place to choose an icon: the built-in drawings, a picture of your own, or
+ * back to the default.
+ *
+ * The item sheet and the settings screen both offer the same three ways to
+ * choose, so they share this rather than growing two versions that drift apart.
+ */
+@Composable
+fun IconChoicePicker(
+    selected: FileIconChoice?,
+    onPick: (FileIconChoice?) -> Unit,
+    modifier: Modifier = Modifier,
+    pictureLabel: String = "Use a picture",
+) {
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? ->
+        uri?.let { onPick(FileIconChoice.Picture(keepPicture(context, it))) }
+    }
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        IconGrid(selected = selected, onPick = { onPick(FileIconChoice.Builtin(it)) })
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }) {
+                Icon(
+                    imageVector = Icons.Default.Image,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.size(6.dp))
+                Text(pictureLabel)
+            }
+            if (selected is FileIconChoice.Picture) {
+                PictureSwatch(uriString = selected.uri, label = "The picture in use")
+            }
+            TextButton(onClick = { onPick(null) }) { Text("Use the default") }
+        }
+    }
+}
+
+/** The built-in drawings, one tap each. */
+@Composable
+internal fun IconGrid(selected: FileIconChoice?, onPick: (FileIconKey) -> Unit) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 56.dp),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(FileIconKey.entries) { key ->
+            val isSelected = selected == FileIconChoice.Builtin(key)
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
+                    )
+                    .border(
+                        width = if (isSelected) 2.dp else 1.dp,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
+                        shape = CircleShape,
+                    )
+                    .clickable { onPick(key) }
+                    .semantics { contentDescription = FileIcons.label(key) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = FileIcons.vectorFor(key),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .padding(4.dp)
+                        .size(24.dp),
+                )
+            }
+        }
+    }
+}
+
+/** The chosen picture, shown where the choice was made so it is not a blind pick. */
+@Composable
+internal fun PictureSwatch(uriString: String, label: String) {
+    val context = LocalContext.current
+    val image by produceState<ImageBitmap?>(initialValue = null, uriString) {
+        value = IconPictures.load(context, uriString)
+    }
+    val shape = RoundedCornerShape(8.dp)
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(2.dp, MaterialTheme.colorScheme.primary, shape)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        val bitmap = image
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+/**
+ * Keeps the chosen picture readable after a restart.
+ *
+ * The picker hands out a read permission that lasts as long as the app would
+ * otherwise need it, so it is taken as a lasting one here: an icon that turns
+ * into a blank square the next morning would be worse than no picture at all.
+ * If the provider refuses, the address is still stored and the icon shows the
+ * file's own drawing instead.
+ */
+internal fun keepPicture(context: Context, uri: Uri): String {
+    runCatching {
+        context.contentResolver.takePersistableUriPermission(
+            uri,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+        )
+    }
+    return uri.toString()
+}
+
+/**
+ * One chosen icon on its own: the drawing, or the picture, at a small size.
+ *
+ * Settings lists what has been chosen per kind of file, so it needs the same
+ * thing the list draws without a file to hang it on.
+ */
+@Composable
+fun IconChoiceSwatch(choice: FileIconChoice?, size: androidx.compose.ui.unit.Dp = 28.dp) {
+    when (choice) {
+        is FileIconChoice.Picture -> PictureSwatch(uriString = choice.uri, label = "Chosen picture")
+        is FileIconChoice.Builtin -> Icon(
+            imageVector = FileIcons.vectorFor(choice.key),
+            contentDescription = FileIcons.label(choice.key),
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(size),
+        )
+
+        null -> Icon(
+            imageVector = Icons.Default.Image,
+            contentDescription = "No icon chosen",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(size),
+        )
+    }
+}

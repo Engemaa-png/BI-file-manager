@@ -102,7 +102,7 @@ object ThemeAccents {
      * is, so a picked colour is not silently repainted when it does not need to
      * be.
      */
-    private fun pushUntilReadable(seed: Int, background: Int, towardLight: Boolean): Int {
+    fun pushUntilReadable(seed: Int, background: Int, towardLight: Boolean): Int {
         if (contrastRatio(seed, background) >= MIN_CONTRAST) return seed
         val target = if (towardLight) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
         var step = 1

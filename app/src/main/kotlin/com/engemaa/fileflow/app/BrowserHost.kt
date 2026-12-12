@@ -15,7 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderShared
 import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -135,7 +135,18 @@ internal fun BrowserHost(
     // picture picker is open, the dialog has to come back so the picker is
     // registered again and the picture the user chose is handed over instead of
     // being dropped on the floor.
-    var themeDialogOpen by rememberSaveable { mutableStateOf(false) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+
+    if (settingsOpen && onThemeChange != null) {
+        SettingsScreen(
+            theme = theme,
+            onThemeChange = onThemeChange,
+            overrides = state.iconOverrides,
+            onExtensionIcon = { extension, choice -> actions.setKindIcon(extension, choice) },
+            onBack = { settingsOpen = false },
+        )
+        return
+    }
 
     BrowserScreen(
         state = state,
@@ -184,9 +195,9 @@ internal fun BrowserHost(
             }
             SheetHeading("Settings")
             if (onThemeChange != null) {
-                SheetEntry(Icons.Default.Palette, "Theme") {
+                SheetEntry(Icons.Default.Settings, "Settings") {
                     close()
-                    themeDialogOpen = true
+                    settingsOpen = true
                 }
             }
             if (onSwitchAccess != null && switchAccessLabel != null) {
@@ -204,13 +215,6 @@ internal fun BrowserHost(
         },
     )
 
-    if (themeDialogOpen && onThemeChange != null) {
-        ThemeDialog(
-            settings = theme,
-            onChange = onThemeChange,
-            onDismiss = { themeDialogOpen = false },
-        )
-    }
 }
 
 /**

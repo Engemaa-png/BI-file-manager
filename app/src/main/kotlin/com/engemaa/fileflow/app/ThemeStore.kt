@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.app
 
 import android.content.Context
+import com.engemaa.fileflow.core.model.AppTypeface
 import com.engemaa.fileflow.core.model.ThemeAccents
 
 /** Which theme the app uses. */
@@ -16,6 +17,12 @@ data class ThemeSettings(
     val backgroundDim: Float = 0.65f,
     /** A colour for the surface the file list sits on, or null for the theme's own. */
     val surfaceTint: Int? = null,
+    /** The colour of the text, or null to keep the theme's own. */
+    val textColour: Int? = null,
+    /** The shape of the letters. */
+    val typeface: AppTypeface = AppTypeface.DEFAULT,
+    /** How see-through the panels are over a picture, 0.5 solid enough to read to 1 clear. */
+    val panelAlpha: Float = 0.78f,
 )
 
 /**
@@ -33,7 +40,15 @@ class ThemeStore(context: Context) {
         backgroundUri = preferences.getString(KEY_BACKGROUND, null),
         backgroundDim = preferences.getFloat(KEY_BACKGROUND_DIM, 0.65f),
         surfaceTint = surfaceTint(),
+        textColour = textColour(),
+        typeface = AppTypeface.fromName(preferences.getString(KEY_TYPEFACE, null)),
+        panelAlpha = preferences.getFloat(KEY_PANEL_ALPHA, 0.78f).coerceIn(0.5f, 1f),
     )
+
+    private fun textColour(): Int? {
+        val stored = preferences.getInt(KEY_TEXT_COLOUR, 0)
+        return if (stored == 0) null else stored or 0xFF000000.toInt()
+    }
 
     /** Zero is the stored form of "no tint": a real colour always has its alpha set. */
     private fun surfaceTint(): Int? {
@@ -59,6 +74,9 @@ class ThemeStore(context: Context) {
             .putString(KEY_BACKGROUND, settings.backgroundUri)
             .putFloat(KEY_BACKGROUND_DIM, settings.backgroundDim)
             .putInt(KEY_SURFACE_TINT, settings.surfaceTint ?: 0)
+            .putInt(KEY_TEXT_COLOUR, settings.textColour ?: 0)
+            .putString(KEY_TYPEFACE, settings.typeface.name)
+            .putFloat(KEY_PANEL_ALPHA, settings.panelAlpha)
             .apply()
     }
 
@@ -69,5 +87,8 @@ class ThemeStore(context: Context) {
         const val KEY_BACKGROUND = "background"
         const val KEY_BACKGROUND_DIM = "background_dim"
         const val KEY_SURFACE_TINT = "surface_tint"
+        const val KEY_TEXT_COLOUR = "text_colour"
+        const val KEY_TYPEFACE = "typeface"
+        const val KEY_PANEL_ALPHA = "panel_alpha"
     }
 }

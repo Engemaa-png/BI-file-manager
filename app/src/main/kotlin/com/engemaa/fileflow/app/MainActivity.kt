@@ -27,6 +27,9 @@ class MainActivity : ComponentActivity() {
                 accentSeed = theme.accentSeed,
                 backgroundUri = theme.backgroundUri,
                 backgroundDim = theme.backgroundDim,
+                textColour = theme.textColour,
+                typeface = theme.typeface,
+                panelAlpha = theme.panelAlpha,
             ) {
                 FileFlowApp(
                     theme = theme,

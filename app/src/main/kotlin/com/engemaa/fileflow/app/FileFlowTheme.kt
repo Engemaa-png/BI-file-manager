@@ -2,11 +2,15 @@ package com.engemaa.fileflow.app
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import com.engemaa.fileflow.core.model.AppTypeface
 import com.engemaa.fileflow.core.model.ThemeAccents
+import com.engemaa.fileflow.core.model.ThemeText
 
 /**
  * The base surfaces. Only the accent family comes from the user's choice; the
@@ -47,6 +51,9 @@ fun FileFlowTheme(
     accentSeed: Int = ThemeAccents.DEFAULT_SEED,
     backgroundUri: String? = null,
     backgroundDim: Float = 0.65f,
+    textColour: Int? = null,
+    typeface: AppTypeface = AppTypeface.DEFAULT,
+    panelAlpha: Float = SURFACE_ALPHA,
     content: @Composable () -> Unit,
 ) {
     val base = if (darkTheme) DarkBase else LightBase
@@ -60,6 +67,9 @@ fun FileFlowTheme(
     // With a picture behind the interface the surfaces have to let it through a
     // little, or the first screen drawn on top would hide the picture entirely.
     val seeThrough = backgroundUri != null
+    // A text colour the user picked is checked against the background it will sit
+    // on, so it can be any colour without ever being unreadable.
+    val text = textColour?.let { Color(ThemeText.readable(it, background)) }
 
     val scheme = base.copy(
         primary = Color(accent.primary),
@@ -71,22 +81,57 @@ fun FileFlowTheme(
         secondaryContainer = Color(accent.primaryContainer),
         onSecondaryContainer = Color(accent.onPrimaryContainer),
         background = if (seeThrough) {
-            Color(background).copy(alpha = SURFACE_ALPHA)
+            Color(background).copy(alpha = panelAlpha)
         } else {
             Color(background)
         },
         surface = if (seeThrough) {
-            Color(background).copy(alpha = SURFACE_ALPHA)
+            Color(background).copy(alpha = panelAlpha)
         } else {
             Color(background)
         },
+        onBackground = text ?: base.onBackground,
+        onSurface = text ?: base.onSurface,
     )
 
-    MaterialTheme(colorScheme = scheme) {
+    MaterialTheme(colorScheme = scheme, typography = typographyFor(typeface)) {
         if (backgroundUri == null) {
             content()
         } else {
             BackgroundLayer(uriString = backgroundUri, dim = backgroundDim, content = content)
         }
     }
+}
+
+/**
+ * The typography for one typeface choice.
+ *
+ * Only the family changes; every size and weight stays as the theme has it, so
+ * a different face cannot make a screen stop fitting.
+ */
+private fun typographyFor(face: AppTypeface): Typography {
+    val family = when (face) {
+        AppTypeface.DEFAULT -> return Typography()
+        AppTypeface.SANS -> FontFamily.SansSerif
+        AppTypeface.SERIF -> FontFamily.Serif
+        AppTypeface.MONO -> FontFamily.Monospace
+    }
+    val base = Typography()
+    return Typography(
+        displayLarge = base.displayLarge.copy(fontFamily = family),
+        displayMedium = base.displayMedium.copy(fontFamily = family),
+        displaySmall = base.displaySmall.copy(fontFamily = family),
+        headlineLarge = base.headlineLarge.copy(fontFamily = family),
+        headlineMedium = base.headlineMedium.copy(fontFamily = family),
+        headlineSmall = base.headlineSmall.copy(fontFamily = family),
+        titleLarge = base.titleLarge.copy(fontFamily = family),
+        titleMedium = base.titleMedium.copy(fontFamily = family),
+        titleSmall = base.titleSmall.copy(fontFamily = family),
+        bodyLarge = base.bodyLarge.copy(fontFamily = family),
+        bodyMedium = base.bodyMedium.copy(fontFamily = family),
+        bodySmall = base.bodySmall.copy(fontFamily = family),
+        labelLarge = base.labelLarge.copy(fontFamily = family),
+        labelMedium = base.labelMedium.copy(fontFamily = family),
+        labelSmall = base.labelSmall.copy(fontFamily = family),
+    )
 }
