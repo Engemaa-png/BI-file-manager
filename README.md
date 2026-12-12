@@ -32,7 +32,7 @@ everything else is listed as not built yet.
 
 **Browsing**
 
-- List and grid layouts.
+- List and grid layouts. Whichever you used last is what opens next time.
 - Breadcrumbs, up-one-level navigation, and the system back gesture.
 - The app opens where you left it: the folder you were in is remembered for each
   storage root, and the breadcrumbs above it come back with it. A saved position

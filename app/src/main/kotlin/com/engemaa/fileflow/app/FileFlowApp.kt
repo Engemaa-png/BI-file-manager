@@ -49,6 +49,7 @@ fun FileFlowApp(
     val historyStore = remember { OperationHistoryStore(context) }
     val sortStore = remember { SortStore(context) }
     val lastFolderStore = remember { LastFolderStore(context) }
+    val viewModeStore = remember { ViewModeStore(context) }
 
     var allFilesGranted by remember { mutableStateOf(AllFilesAccess.isGranted(context)) }
     var savedRoots by remember { mutableStateOf(rootStore.roots()) }
@@ -157,6 +158,7 @@ fun FileFlowApp(
             history = historyStore,
             sort = sortStore,
             lastFolder = lastFolderStore,
+            viewMode = viewModeStore,
             theme = theme,
             onThemeChange = onThemeChange,
         )
@@ -194,6 +196,7 @@ fun FileFlowApp(
             history = historyStore,
             sort = sortStore,
             lastFolder = lastFolderStore,
+            viewMode = viewModeStore,
             theme = theme,
             onThemeChange = onThemeChange,
         )

@@ -69,6 +69,7 @@ class BrowserViewModel(
     private val historyRepository: OperationHistoryRepository? = null,
     private val sortRepository: SortRepository? = null,
     private val lastFolderRepository: LastFolderRepository? = null,
+    private val viewModeRepository: ViewModeRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -97,6 +98,7 @@ class BrowserViewModel(
                 collections = collectionRepository?.all() ?: emptyList(),
                 history = historyRepository?.all() ?: emptyList(),
                 sort = sortRepository?.sort() ?: SortSpec(),
+                viewMode = viewModeRepository?.viewMode() ?: ViewMode.LIST,
             )
         }
         openLastFolder()
@@ -232,6 +234,7 @@ class BrowserViewModel(
 
     fun setViewMode(mode: ViewMode) {
         _state.update { it.copy(viewMode = mode) }
+        viewModeRepository?.save(mode)
     }
 
     fun setSortField(field: SortField) {

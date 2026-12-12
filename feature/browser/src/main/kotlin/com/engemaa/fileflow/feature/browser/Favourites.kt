@@ -61,3 +61,10 @@ interface LastFolderRepository {
 
     fun save(providerId: String, rootId: String, crumbs: List<Pair<String, String>>)
 }
+
+/** Where the chosen layout is remembered, so the list does not come back as a grid. */
+interface ViewModeRepository {
+    fun viewMode(): ViewMode?
+
+    fun save(mode: ViewMode)
+}
