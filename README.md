@@ -484,10 +484,15 @@ target API compliance.
 `.github/workflows/android.yml` runs on every push:
 
 1. unit tests,
-2. a debug APK build,
-3. the APK uploaded as the `catfe-debug-apk` artifact on the run page,
-4. on `main`, a rolling `latest` release refreshed with the same APK, which is
-   the download link above.
+2. a debug APK build, which proves the app still assembles,
+3. the APK uploaded as the `catfe-debug-apk` artifact on the run page.
+
+CI holds no signing key and only reads the repository, so the APK on the run
+page is signed with a throwaway key and is not the one to install. The APK on
+the `latest` release is built from the same commit on the machine that holds
+the key, signed by that key through the Gradle signing config, checked, and
+uploaded to the release. The release and its download link stay where they
+are; only the APK inside it is replaced.
 
 ## App identity
 
