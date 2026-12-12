@@ -36,4 +36,24 @@ object CatPalette {
 
     /** The darker panel tone for dark mode. */
     const val DARK_SAND = 0xFF4A362A.toInt()
+
+    /** The palest step, for the sheets that sit on top of the page. */
+    const val CREAM_LOW = 0xFFFDF5EC.toInt()
+
+    /** One step down from the page, for raised panels. */
+    const val SAND_LIGHT = 0xFFF2E4D4.toInt()
+
+    /** The deepest light panel, for the sheet that carries the most weight. */
+    const val SAND_DEEP = 0xFFE3D0BB.toInt()
+
+    /** The highest dark panel. */
+    const val DEEP_BROWN_HIGH = 0xFF33231A.toInt()
+
+    /** Lines and borders on the cream. */
+    const val OUTLINE = 0xFF8A7263.toInt()
+    const val OUTLINE_VARIANT = 0xFFD9C6B2.toInt()
+
+    /** Lines and borders on the dark page. */
+    const val OUTLINE_DARK = 0xFFA08A78.toInt()
+    const val OUTLINE_VARIANT_DARK = 0xFF57443A.toInt()
 }

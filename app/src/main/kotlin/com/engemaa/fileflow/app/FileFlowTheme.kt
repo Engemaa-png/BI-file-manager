@@ -28,6 +28,17 @@ private val LightBase = lightColorScheme(
     onSurface = Color(CatPalette.INK),
     surfaceVariant = Color(CatPalette.SAND),
     onSurfaceVariant = Color(0xFF5C4433),
+    // The containers are set too, or every dialog and sheet keeps Material's own
+    // grey-violet and the app stops looking like one thing.
+    surfaceDim = Color(CatPalette.SAND),
+    surfaceBright = Color(CatPalette.CREAM_LOW),
+    surfaceContainerLowest = Color(CatPalette.CREAM_LOW),
+    surfaceContainerLow = Color(CatPalette.SAND_LIGHT),
+    surfaceContainer = Color(CatPalette.SAND_LIGHT),
+    surfaceContainerHigh = Color(CatPalette.SAND),
+    surfaceContainerHighest = Color(CatPalette.SAND_DEEP),
+    outline = Color(CatPalette.OUTLINE),
+    outlineVariant = Color(CatPalette.OUTLINE_VARIANT),
     error = Color(0xFFBA1A1A),
     onError = Color(0xFFFFFFFF),
 )
@@ -39,6 +50,15 @@ private val DarkBase = darkColorScheme(
     onSurface = Color(CatPalette.CREAM),
     surfaceVariant = Color(CatPalette.DARK_SAND),
     onSurfaceVariant = Color(0xFFD8C6B6),
+    surfaceDim = Color(CatPalette.DEEP_BROWN),
+    surfaceBright = Color(CatPalette.DARK_SAND),
+    surfaceContainerLowest = Color(0xFF1B100A),
+    surfaceContainerLow = Color(0xFF24160E),
+    surfaceContainer = Color(CatPalette.DEEP_BROWN_HIGH),
+    surfaceContainerHigh = Color(CatPalette.DARK_SAND),
+    surfaceContainerHighest = Color(0xFF57443A),
+    outline = Color(CatPalette.OUTLINE_DARK),
+    outlineVariant = Color(CatPalette.OUTLINE_VARIANT_DARK),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
 )

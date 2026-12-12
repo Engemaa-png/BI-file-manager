@@ -291,7 +291,9 @@ everything else is listed as not built yet.
   surface behind the list, the cat's fur is the page in light mode, and the ink
   and the dark page are that same brown mixed down. Every default pair is held to
   the contrast rule by the tests, so the app looks like its icon out of the box
-  and stays readable.
+  and stays readable. The dialog and sheet containers are part of the palette too,
+  not only the page: without them every dialog would keep Material's own
+  grey-violet and the app would stop looking like one thing.
 - The surface behind the list can be tinted on its own, apart from the picture
   behind the whole app: six presets or your own colour from red, green and blue
   sliders, or none to leave the list on the theme's own surface. The colour is

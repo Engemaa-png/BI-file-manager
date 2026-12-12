@@ -62,6 +62,33 @@ class CatPaletteTest {
     }
 
     @Test
+    fun `every panel step carries readable text`() {
+        val lightSteps = listOf(
+            CatPalette.CREAM_LOW,
+            CatPalette.SAND_LIGHT,
+            CatPalette.SAND,
+            CatPalette.SAND_DEEP,
+        )
+        lightSteps.forEach { step ->
+            assertTrue(
+                "ink on " + Integer.toHexString(step),
+                ThemeAccents.contrastRatio(CatPalette.INK, step) >= ThemeAccents.MIN_CONTRAST,
+            )
+        }
+        val darkSteps = listOf(
+            CatPalette.DEEP_BROWN,
+            CatPalette.DEEP_BROWN_HIGH,
+            CatPalette.DARK_SAND,
+        )
+        darkSteps.forEach { step ->
+            assertTrue(
+                "cream on " + Integer.toHexString(step),
+                ThemeAccents.contrastRatio(CatPalette.CREAM, step) >= ThemeAccents.MIN_CONTRAST,
+            )
+        }
+    }
+
+    @Test
     fun `the default seed is the cat brown`() {
         assertTrue(ThemeAccents.DEFAULT_SEED == CatPalette.BROWN)
         assertTrue(ThemeAccents.presets.first().name == "Catfe")
