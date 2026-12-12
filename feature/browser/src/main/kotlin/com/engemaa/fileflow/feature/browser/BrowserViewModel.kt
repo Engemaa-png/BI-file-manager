@@ -34,6 +34,10 @@ import com.engemaa.fileflow.core.model.OperationLogRules
 import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
+import com.engemaa.fileflow.core.model.JournalEntry
+import com.engemaa.fileflow.core.model.JournalState
+import com.engemaa.fileflow.core.model.OperationJournal
+import com.engemaa.fileflow.core.model.OperationReport
 import com.engemaa.fileflow.core.model.TagAssignment
 import com.engemaa.fileflow.core.model.TagRules
 import com.engemaa.fileflow.core.operations.SearchHit
@@ -70,6 +74,7 @@ class BrowserViewModel(
     private val sortRepository: SortRepository? = null,
     private val lastFolderRepository: LastFolderRepository? = null,
     private val viewModeRepository: ViewModeRepository? = null,
+    private val journal: OperationJournal? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -361,7 +366,14 @@ class BrowserViewModel(
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             runAction("Delete") {
+                val journalId = journalStart(
+                    operation = "Delete",
+                    source = files.joinToString(", ") { it.name },
+                    destination = null,
+                    total = files.size,
+                )
                 val report = engine.delete(files)
+                journalFinish(journalId, report)
                 record(
                     LoggedOperationKind.DELETE,
                     "Delete " + files.joinToString(", ") { it.name },
@@ -384,6 +396,12 @@ class BrowserViewModel(
         trackedLaunch {
             runAction("Paste") {
                 val conflict = ConflictPolicy.RENAME
+                val journalId = journalStart(
+                    operation = if (clipboard.mode == ClipboardMode.COPY) "Copy" else "Move",
+                    source = clipboard.files.joinToString(", ") { it.name },
+                    destination = _state.value.currentName,
+                    total = clipboard.files.size,
+                )
                 val report = when (clipboard.mode) {
                     ClipboardMode.COPY -> engine.copy(clipboard.files, folderId, conflict) { progress ->
                         _state.update { it.copy(progress = progress) }
@@ -392,6 +410,7 @@ class BrowserViewModel(
                         _state.update { it.copy(progress = progress) }
                     }
                 }
+                journalFinish(journalId, report)
                 if (clipboard.mode == ClipboardMode.MOVE && report.failed == 0) {
                     _state.update { it.copy(clipboard = null) }
                 }
@@ -1318,6 +1337,57 @@ class BrowserViewModel(
     /** Stops the running copy, move, ZIP or delete after the current chunk. */
     fun cancelOperation() {
         operationJob?.cancel()
+    }
+
+    /**
+     * Writes down what is about to happen, before it happens.
+     *
+     * The journal is what makes an interrupted operation explainable: without
+     * this line there is nothing to find on the next launch but a folder that
+     * is not quite what it was.
+     */
+    private fun journalStart(
+        operation: String,
+        source: String,
+        destination: String?,
+        total: Int,
+    ): String? {
+        val journal = journal ?: return null
+        val now = System.currentTimeMillis()
+        val id = "op-" + java.util.UUID.randomUUID().toString()
+        journal.begin(
+            JournalEntry(
+                id = id,
+                operation = operation,
+                source = source,
+                destination = destination,
+                startedAt = now,
+                updatedAt = now,
+                total = total,
+                completed = 0,
+                failed = 0,
+                state = JournalState.QUEUED,
+            ),
+        )
+        return id
+    }
+
+    /** Closes the journal entry with what actually happened, never with a guess. */
+    private fun journalFinish(id: String?, report: OperationReport) {
+        val journal = journal ?: return
+        val entryId = id ?: return
+        val state = when {
+            report.failed == 0 -> JournalState.SUCCEEDED
+            report.succeeded > 0 -> JournalState.PARTIALLY_SUCCEEDED
+            else -> JournalState.FAILED
+        }
+        journal.finish(
+            id = entryId,
+            state = state,
+            completed = report.succeeded,
+            failed = report.failed,
+            lastMessage = report.firstFailureMessage,
+        )
     }
 
     private suspend fun runAction(label: String, block: suspend () -> Unit) {

@@ -127,6 +127,27 @@ everything else is listed as not built yet.
   bounded: 8 levels deep, 5000 items, 200 results. Nothing is indexed and
   nothing is stored, so results reflect the disk at the moment you ask.
 
+**Operations that do not finish**
+
+- Every copy, move and delete is written into an operation journal before it
+  touches a file, and closed with what actually happened. The journal is a
+  SQLite table in the app's own storage, one small transaction per write, and it
+  holds no file contents and no credentials: the operation, the names involved,
+  how many items were meant, how many finished, how many failed, and when.
+- On startup the app reads the journal quietly. If nothing was left unfinished
+  it says nothing at all. If an operation was interrupted, it says what was being
+  done, how far it got, and what it cannot prove: an operation whose worker
+  stopped without an error is never reported as done, the items it never reported
+  on are called unknown rather than finished.
+- The notice offers only what the app can carry out: keep what finished, or
+  dismiss it. Closing it records the operation as partly done, or as failed when
+  nothing had finished, so it is explained once and then stays in the history
+  rather than coming back every launch. Running the operation again from the
+  notice is not offered yet, because the request behind it is not stored, and an
+  offer the app cannot keep would be worse than no offer.
+- Archive creation and extraction are not journaled yet; they are one file or one
+  folder at a time and report their own failure.
+
 **File operations**
 
 - Create a folder, or an empty file, from the New button above the list. An empty
@@ -347,6 +368,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.
 - Automation rules.
+- Re-running an interrupted operation from the recovery notice, and a journal
+  entry for archive work.
 - SFTP and other remote storage.
 - A plugin system.
 - Archive formats beyond ZIP (7z, TAR, RAR and friends).

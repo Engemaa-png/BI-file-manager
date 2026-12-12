@@ -14,6 +14,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.engemaa.fileflow.core.model.JournalState
+import com.engemaa.fileflow.core.model.RecoveryChoice
+import com.engemaa.fileflow.core.model.RecoveryRules
 import com.engemaa.fileflow.core.storage.StorageRoot
 import com.engemaa.fileflow.core.storage.android.SafRootStore
 import com.engemaa.fileflow.core.storage.android.SafStorageProvider
@@ -50,6 +53,17 @@ fun FileFlowApp(
     val sortStore = remember { SortStore(context) }
     val lastFolderStore = remember { LastFolderStore(context) }
     val viewModeStore = remember { ViewModeStore(context) }
+    val journalStore = remember { JournalStore(context) }
+    // The startup scan: quiet when there is nothing to say, which is the usual
+    // case. It reads the journal before any screen has drawn, so an interrupted
+    // operation is explained at the first moment the app is open.
+    var openOperations by remember {
+        mutableStateOf(journalStore.open())
+    }
+    val recoveryNotices = remember(openOperations) {
+        val now = System.currentTimeMillis()
+        openOperations.mapNotNull { RecoveryRules.noticeFor(it, now) }
+    }
 
     var allFilesGranted by remember { mutableStateOf(AllFilesAccess.isGranted(context)) }
     var savedRoots by remember { mutableStateOf(rootStore.roots()) }
@@ -159,6 +173,7 @@ fun FileFlowApp(
             sort = sortStore,
             lastFolder = lastFolderStore,
             viewMode = viewModeStore,
+            journal = journalStore,
             theme = theme,
             onThemeChange = onThemeChange,
         )
@@ -197,6 +212,7 @@ fun FileFlowApp(
             sort = sortStore,
             lastFolder = lastFolderStore,
             viewMode = viewModeStore,
+            journal = journalStore,
             theme = theme,
             onThemeChange = onThemeChange,
         )
@@ -213,6 +229,35 @@ fun FileFlowApp(
             onForgetRoot = { root: StorageRoot ->
                 rootStore.forget(root)
                 savedRoots = rootStore.roots()
+            },
+        )
+    }
+
+    recoveryNotices.firstOrNull()?.let { notice ->
+        RecoveryDialog(
+            notice = notice,
+            onChoice = { choice ->
+                val entry = openOperations.firstOrNull { it.id == notice.entryId }
+                if (entry != null) {
+                    // Closing the notice does not claim success: an operation
+                    // that stopped halfway is recorded as partly done, and a
+                    // dismissed one stays in the history.
+                    val state = when {
+                        entry.completed > 0 -> JournalState.PARTIALLY_SUCCEEDED
+                        else -> JournalState.FAILED
+                    }
+                    journalStore.finish(
+                        id = entry.id,
+                        state = state,
+                        completed = entry.completed,
+                        failed = entry.failed,
+                        lastMessage = when (choice) {
+                            RecoveryChoice.KEEP_PARTIAL -> "Kept what finished"
+                            else -> "Dismissed"
+                        },
+                    )
+                }
+                openOperations = journalStore.open()
             },
         )
     }

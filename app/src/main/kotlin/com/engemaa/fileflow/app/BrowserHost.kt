@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.engemaa.fileflow.core.model.OperationJournal
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeText
@@ -88,6 +89,7 @@ internal fun BrowserHost(
     sort: SortRepository? = null,
     lastFolder: LastFolderRepository? = null,
     viewMode: ViewModeRepository? = null,
+    journal: OperationJournal? = null,
     theme: ThemeSettings = ThemeSettings(),
     onThemeChange: ((ThemeSettings) -> Unit)? = null,
 ) {
@@ -113,6 +115,7 @@ internal fun BrowserHost(
                 sortRepository = sort,
                 lastFolderRepository = lastFolder,
                 viewModeRepository = viewMode,
+                journal = journal,
                 rootFolderId = root.id,
                 rootFolderName = root.displayName,
             )
