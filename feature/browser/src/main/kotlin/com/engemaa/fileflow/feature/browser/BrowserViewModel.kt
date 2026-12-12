@@ -510,6 +510,29 @@ class BrowserViewModel(
             modifiedFormatter = { millis -> ItemFormatting.date(millis) },
         )
         _state.update { it.copy(properties = properties) }
+        if (file.isDirectory) {
+            // Counting what a folder holds is a walk, so it lands in the sheet
+            // after it finishes instead of holding the sheet shut.
+            trackedLaunch {
+                try {
+                    val summary = fileTools.summarize(file.id)
+                    val label = FilePropertyBuilder.contentsLabel(
+                        bytes = summary.bytes,
+                        files = summary.files,
+                        folders = summary.folders,
+                        truncated = summary.truncated,
+                    )
+                    _state.update { current ->
+                        current.properties
+                            ?.takeIf { open -> open.name == file.name }
+                            ?.let { open -> current.copy(properties = open.copy(contentsLabel = label)) }
+                            ?: current
+                    }
+                } catch (error: Exception) {
+                    // A folder that cannot be walked simply has no contents line.
+                }
+            }
+        }
     }
 
     fun dismissProperties() {

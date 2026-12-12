@@ -100,4 +100,29 @@ class FilePropertiesTest {
 
         assertNull(properties.mimeLabel)
     }
+
+    @Test
+    fun `a folder's contents are worded with nouns and a size`() {
+        assertEquals(
+            "3 files in 1 folder, 1.5 MB",
+            FilePropertyBuilder.contentsLabel(
+                bytes = 1536L * 1024L,
+                files = 3,
+                folders = 1,
+                truncated = false,
+            ),
+        )
+    }
+
+    @Test
+    fun `a partial walk says at least`() {
+        val label = FilePropertyBuilder.contentsLabel(
+            bytes = 0,
+            files = 1,
+            folders = 0,
+            truncated = true,
+        )
+
+        assertTrue(label.startsWith("At least 1 file in 0 folders"))
+    }
 }

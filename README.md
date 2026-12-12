@@ -99,7 +99,9 @@ everything else is listed as not built yet.
 - Multi-select with select all, and a clipboard that survives navigating to
   another folder, so copy and move work between folders.
 - A details sheet for any item: type, size, modified date, location, MIME
-  type, and whether it can be written to.
+  type, and whether it can be written to. For a folder it also says what the
+  folder holds: how many files and folders inside it and how much they weigh,
+  counted by a bounded walk that says "at least" when it stopped early.
 - Files stream in 64 KB chunks, so a large file is never loaded into memory
   and the interface stays responsive.
 - A running copy, move, ZIP or delete shows a percentage when the total size
@@ -239,10 +241,11 @@ filtering by tag, tags kept apart per provider), the collection rules (one entry
 in several collections, no duplicates, the same id under two providers), the file tools (SHA-256 against known digests, empty
 folder, largest file, duplicate and storage scans with their caps and the rule
 that a shared size alone is not a duplicate), and the archive layer (path traversal, entry and size
-limits, a create-then-extract round trip, the wording of the details sheet, and
+limits, a create-then-extract round trip, the wording of the details sheet including a folder's contents and the "at least"
+wording of a partial count, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 145 tests today.
+That is 147 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

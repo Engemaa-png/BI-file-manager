@@ -15,6 +15,8 @@ data class FileProperties(
     val mimeLabel: String?,
     val readable: Boolean,
     val writable: Boolean,
+    /** What a folder holds, once the walk that counts it has finished. */
+    val contentsLabel: String? = null,
 )
 
 object FilePropertyBuilder {
@@ -28,6 +30,7 @@ object FilePropertyBuilder {
         location: String,
         capabilities: ProviderCapabilities,
         modifiedFormatter: (Long) -> String,
+        contentsLabel: String? = null,
     ): FileProperties = FileProperties(
         name = file.name,
         kind = kindOf(file),
@@ -37,7 +40,21 @@ object FilePropertyBuilder {
         mimeLabel = file.mimeType?.takeIf { it.isNotBlank() && it != "application/octet-stream" },
         readable = capabilities.canRead,
         writable = capabilities.canWrite,
+        contentsLabel = contentsLabel,
     )
+
+    /**
+     * The wording for what a folder holds.
+     *
+     * Counts are worded rather than dumped as numbers with no noun, and a partial
+     * walk says so: "at least" is the honest word for a figure that stopped early.
+     */
+    fun contentsLabel(bytes: Long, files: Int, folders: Int, truncated: Boolean): String {
+        val prefix = if (truncated) "At least " else ""
+        val items = if (files == 1) "1 file" else files.toString() + " files"
+        val subfolders = if (folders == 1) "1 folder" else folders.toString() + " folders"
+        return prefix + items + " in " + subfolders + ", " + formatSize(bytes)
+    }
 
     fun kindOf(file: StorageFile): String {
         if (file.isDirectory) return "Folder"

@@ -26,6 +26,7 @@ internal fun PropertiesDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PropertyRow("Type", properties.kind)
                 PropertyRow("Size", properties.sizeLabel)
+                properties.contentsLabel?.let { PropertyRow("Holds", it) }
                 properties.modifiedLabel?.let { PropertyRow("Modified", it) }
                 PropertyRow("Location", properties.location)
                 properties.mimeLabel?.let { PropertyRow("MIME type", it) }

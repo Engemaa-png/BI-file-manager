@@ -261,6 +261,49 @@ class FileTools(
         )
     }
 
+    /**
+     * How much a folder holds: total bytes, files and folders inside it.
+     *
+     * One walk, the same entry cap as the other tools, and an honest flag when it
+     * stopped early, because a size that quietly leaves out half a folder is worse
+     * than one that admits it is partial.
+     */
+    suspend fun summarize(
+        folderId: String,
+        maxEntries: Int = 5000,
+    ): FolderSummary = withContext(ioDispatcher) {
+        var bytes = 0L
+        var files = 0
+        var folders = 0
+        var entriesSeen = 0
+        var truncated = false
+
+        suspend fun walk(current: String) {
+            if (entriesSeen >= maxEntries) {
+                truncated = true
+                return
+            }
+            for (child in provider.list(current)) {
+                currentCoroutineContext().ensureActive()
+                entriesSeen++
+                if (entriesSeen > maxEntries) {
+                    truncated = true
+                    return
+                }
+                if (child.isDirectory) {
+                    folders++
+                    walk(child.id)
+                } else {
+                    files++
+                    bytes += child.size ?: 0L
+                }
+            }
+        }
+
+        walk(folderId)
+        FolderSummary(bytes = bytes, files = files, folders = folders, truncated = truncated)
+    }
+
     private fun ByteArray.toHex(): String {
         val builder = StringBuilder(size * 2)
         for (byte in this) {
@@ -280,6 +323,14 @@ class FileTools(
 data class EmptyFolderScan(
     val folders: List<StorageFile>,
     val foldersSeen: Int,
+    val truncated: Boolean,
+)
+
+/** What a folder holds. */
+data class FolderSummary(
+    val bytes: Long,
+    val files: Int,
+    val folders: Int,
     val truncated: Boolean,
 )
 
