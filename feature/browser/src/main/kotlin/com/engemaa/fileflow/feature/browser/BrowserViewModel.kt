@@ -912,7 +912,11 @@ class BrowserViewModel(
 
     fun openHistory() {
         _state.update {
-            it.copy(history = historyRepository?.all() ?: it.history, historyOpen = true)
+            it.copy(
+                history = historyRepository?.all() ?: it.history,
+                unfinishedOperations = unfinishedFromJournal(),
+                historyOpen = true,
+            )
         }
     }
 
@@ -1448,6 +1452,15 @@ class BrowserViewModel(
             throw error
         }
     }
+
+    /**
+     * Journal entries that are not a plain success, newest first.
+     *
+     * A recovery notice that was dismissed must not vanish with the dialog it
+     * was shown in, so the history reads them back from the journal.
+     */
+    private fun unfinishedFromJournal(): List<JournalEntry> =
+        journal?.recent(20)?.filter { it.state != JournalState.SUCCEEDED } ?: emptyList()
 
     private suspend fun runAction(label: String, block: suspend () -> Unit) {
         _state.update {

@@ -142,7 +142,11 @@ everything else is listed as not built yet.
 - The notice offers only what the app can carry out: keep what finished, or
   dismiss it. Closing it records the operation as partly done, or as failed when
   nothing had finished, so it is explained once and then stays in the history
-  rather than coming back every launch. Running the operation again from the
+  rather than coming back every launch.
+- Dismissing the notice does not lose it: the operation history lists every
+  journal entry that was not a plain success, with its state in words and how far
+  it got, so an operation that was interrupted on Tuesday is still readable on
+  Friday. Running the operation again from the
   notice is not offered yet, because the request behind it is not stored, and an
   offer the app cannot keep would be worse than no offer.
 - Archive work is journaled too: creating a ZIP and extracting one are written

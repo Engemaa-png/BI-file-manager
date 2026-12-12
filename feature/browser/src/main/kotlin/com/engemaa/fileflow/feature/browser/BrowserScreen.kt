@@ -373,6 +373,7 @@ fun BrowserScreen(
     if (state.historyOpen) {
         HistoryDialog(
             history = state.history,
+            unfinished = state.unfinishedOperations,
             onUndo = actions.undoOperation,
             onClear = actions.clearHistory,
             onDismiss = actions.closeHistory,

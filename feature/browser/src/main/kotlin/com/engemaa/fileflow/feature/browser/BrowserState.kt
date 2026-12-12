@@ -7,6 +7,7 @@ import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.DiffLine
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.SearchKind
+import com.engemaa.fileflow.core.model.JournalEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.IconOverrides
@@ -84,6 +85,8 @@ data class BrowserUiState(
     val addToCollectionTarget: StorageFile? = null,
     val preview: PreviewState? = null,
     val history: List<LoggedOperation> = emptyList(),
+    /** Operations the journal knows about that did not simply succeed. */
+    val unfinishedOperations: List<JournalEntry> = emptyList(),
     val historyOpen: Boolean = false,
     val batchRenameOpen: Boolean = false,
     /** What the search results are narrowed to. */
