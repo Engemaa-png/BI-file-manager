@@ -35,7 +35,7 @@ class ManualOrderStateTest {
     private val arranged = listOf("id-delta.txt", "id-alpha.txt", "id-charlie.txt", "id-Bravo")
 
     @Test
-    fun `manual mode shows the arrangement exactly, folders are not forced up`() {
+    fun `manual mode keeps folders grouped on top and the arrangement inside each group`() {
         val state = BrowserUiState(
             items = items,
             sort = SortSpec(SortField.MANUAL),
@@ -43,7 +43,7 @@ class ManualOrderStateTest {
         )
 
         assertEquals(
-            listOf("delta.txt", "alpha.txt", "charlie.txt", "Bravo"),
+            listOf("Bravo", "delta.txt", "alpha.txt", "charlie.txt"),
             state.visibleItems.map { it.name },
         )
     }
@@ -65,7 +65,7 @@ class ManualOrderStateTest {
 
         val backToManual = byName.copy(sort = SortSpec(SortField.MANUAL))
         assertEquals(
-            listOf("delta.txt", "alpha.txt", "charlie.txt", "Bravo"),
+            listOf("Bravo", "delta.txt", "alpha.txt", "charlie.txt"),
             backToManual.visibleItems.map { it.name },
         )
         assertEquals(arranged, backToManual.manualOrder)
@@ -80,7 +80,7 @@ class ManualOrderStateTest {
         )
 
         assertEquals(
-            listOf("delta.txt", "alpha.txt", "charlie.txt", "Bravo", "echo.txt", "foxtrot.txt"),
+            listOf("Bravo", "delta.txt", "alpha.txt", "charlie.txt", "echo.txt", "foxtrot.txt"),
             state.visibleItems.map { it.name },
         )
     }

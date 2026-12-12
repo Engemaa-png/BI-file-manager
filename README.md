@@ -31,8 +31,10 @@ everything else is listed as not built yet.
   control. When the row is full it scrolls sideways rather than wrapping or
   hiding a control.
 - Sorting by name, size, type or date, ascending or descending, and Manual,
-  where you drag rows into the order you want. With the other sorts folders
-  stay on top in both directions; Manual keeps exactly the order you set.
+  where you drag rows into the order you want. Every sort groups folders above
+  files, in both directions, and each group follows the active criterion. In
+  Manual the criterion is your own arrangement, so folders keep the order you
+  gave them and files keep theirs.
 - A manual arrangement is saved per folder, separately from the active sort.
   Switching to name or date and back returns the order you left, untouched:
   changing the sort never rewrites or clears it. Files that appeared since are

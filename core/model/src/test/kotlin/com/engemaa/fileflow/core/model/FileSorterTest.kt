@@ -81,6 +81,36 @@ class FileSorterTest {
     }
 
     @Test
+    fun `size sort groups folders first, then files by size`() {
+        val mixed = listOf(
+            file("b.txt", size = 200),
+            file("a.txt", size = 100),
+            file("Zeta", directory = true),
+            file("Alpha", directory = true),
+        )
+
+        assertEquals(
+            listOf("Alpha", "Zeta", "a.txt", "b.txt"),
+            FileSorter.sort(mixed, SortSpec(SortField.SIZE, SortDirection.ASCENDING)).map { it.name },
+        )
+    }
+
+    @Test
+    fun `date sort groups folders first, then files by date`() {
+        val mixed = listOf(
+            file("old.txt", modified = 10),
+            file("new.txt", modified = 30),
+            file("Second", directory = true, modified = 20),
+            file("First", directory = true, modified = 5),
+        )
+
+        assertEquals(
+            listOf("First", "Second", "old.txt", "new.txt"),
+            FileSorter.sort(mixed, SortSpec(SortField.MODIFIED, SortDirection.ASCENDING)).map { it.name },
+        )
+    }
+
+    @Test
     fun `toggling flips the direction only`() {
         val spec = SortSpec(SortField.SIZE, SortDirection.ASCENDING)
         assertEquals(SortDirection.DESCENDING, spec.toggled().direction)

@@ -47,19 +47,28 @@ data class BrowserUiState(
     /**
      * What the list or grid shows.
      *
-     * In manual mode the saved arrangement is used exactly as it was left:
-     * items it does not mention yet come after the arranged ones, in name
-     * order, and folders are not forced to the top, because that would change
-     * the order the user chose.
+     * Every sort groups folders first and files below, and each group follows
+     * the active criterion. In manual mode that criterion is the saved
+     * arrangement, so folders keep the order the user gave them and files keep
+     * theirs, with the two groups always apart. Items the arrangement does not
+     * mention yet come after the arranged ones in their group, in name order.
      */
     val visibleItems: List<StorageFile>
         get() {
             if (sort.field != SortField.MANUAL) return FileSorter.sort(items, sort)
-            if (manualOrder.isEmpty()) return FileSorter.sort(items, SortSpec(SortField.NAME))
             val positions = manualOrder.withIndex().associate { (index, id) -> id to index }
-            return items.sortedWith(
-                compareBy({ positions[it.id] ?: Int.MAX_VALUE }, { it.name.lowercase() }),
+            val withinGroup = compareBy<StorageFile>(
+                { positions[it.id] ?: Int.MAX_VALUE },
+                { it.name.lowercase() },
             )
+            val foldersFirst = Comparator<StorageFile> { a, b ->
+                when {
+                    a.isDirectory == b.isDirectory -> 0
+                    a.isDirectory -> -1
+                    else -> 1
+                }
+            }
+            return items.sortedWith(foldersFirst.then(withinGroup))
         }
 
     val selectedFiles: List<StorageFile>
