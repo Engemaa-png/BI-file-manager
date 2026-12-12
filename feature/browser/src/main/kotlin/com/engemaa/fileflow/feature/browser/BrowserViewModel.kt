@@ -1028,14 +1028,24 @@ class BrowserViewModel(
         trackedLaunch {
             runAction("Rename") {
                 val done = mutableListOf<LoggedEntry>()
-                changes.forEach { step ->
-                    val renamed = engine.rename(step.file, step.newName)
-                    done += LoggedEntry(
-                        fileId = renamed.id,
-                        name = renamed.name,
-                        originalParentId = step.file.parentId,
-                        originalName = step.file.name,
-                    )
+                // A rename by pattern is a list of renames, so it can stop
+                // halfway with some of them applied. That is exactly what the
+                // journal is for.
+                journaledWork(
+                    operation = "Rename by pattern",
+                    source = changes.size.toString() + " items",
+                    destination = _state.value.currentName,
+                    total = changes.size,
+                ) {
+                    changes.forEach { step ->
+                        val renamed = engine.rename(step.file, step.newName)
+                        done += LoggedEntry(
+                            fileId = renamed.id,
+                            name = renamed.name,
+                            originalParentId = step.file.parentId,
+                            originalName = step.file.name,
+                        )
+                    }
                 }
                 record(LoggedOperationKind.RENAME, "Batch rename", done)
                 _state.update { it.copy(batchRenameOpen = false, selection = emptySet(), selectionMode = false) }
