@@ -1,0 +1,133 @@
+package com.engemaa.fileflow.core.bin
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BinTest {
+
+    private fun item(
+        id: String = "one",
+        name: String = "photo.jpg",
+        deletedAt: Long = 1_000_000L,
+        originalBytes: Long = 2_000L,
+        storedBytes: Long = 1_000L,
+        storage: BinStorage = BinStorage.STORED,
+        trigger: BinTrigger = BinTrigger.DELETE,
+    ) = BinItem(
+        id = id,
+        name = name,
+        originalFolderId = "folder",
+        originalPath = "Downloads/" + name,
+        kind = BinKind.FILE,
+        deletedAt = deletedAt,
+        originalBytes = originalBytes,
+        storedBytes = storedBytes,
+        storage = storage,
+        trigger = trigger,
+    )
+
+    @Test
+    fun `a delete goes to the bin when the bin is on`() {
+        assertTrue(BinPolicy(enabled = true).keeps(BinTrigger.DELETE))
+        assertFalse(BinPolicy(enabled = false).keeps(BinTrigger.DELETE))
+    }
+
+    @Test
+    fun `a cut and an edit only count when their switches are on`() {
+        val plain = BinPolicy(enabled = true)
+        assertFalse(plain.keeps(BinTrigger.CUT))
+        assertFalse(plain.keeps(BinTrigger.EDIT))
+
+        val both = plain.copy(cutCountsAsDelete = true, editCountsAsDelete = true)
+        assertTrue(both.keeps(BinTrigger.CUT))
+        assertTrue(both.keeps(BinTrigger.EDIT))
+    }
+
+    @Test
+    fun `switching the bin off switches every kind off, whatever the other switches say`() {
+        val off = BinPolicy(enabled = false, cutCountsAsDelete = true, editCountsAsDelete = true)
+
+        BinTrigger.entries.forEach { trigger -> assertFalse(off.keeps(trigger)) }
+    }
+
+    @Test
+    fun `already compressed kinds are not worth deflating`() {
+        listOf("photo.jpg", "clip.mp4", "bundle.zip", "app.apk", "book.pdf").forEach { name ->
+            val extension = name.substringAfterLast('.')
+            assertFalse(name, BinCompression.worthTrying(extension, 10L * 1024L * 1024L))
+        }
+    }
+
+    @Test
+    fun `a text file is worth trying, and a tiny file is not`() {
+        assertTrue(BinCompression.worthTrying("txt", 100_000L))
+        assertTrue(BinCompression.worthTrying("csv", 100_000L))
+        assertFalse(BinCompression.worthTrying("txt", BinCompression.SMALL_FILE_BYTES - 1))
+    }
+
+    @Test
+    fun `a compression that did not shrink the file is thrown away`() {
+        assertEquals(BinStorage.COMPRESSED, BinCompression.result(600L, 1_000L))
+        assertEquals(BinStorage.STORED, BinCompression.result(1_000L, 1_000L))
+        assertEquals(BinStorage.STORED, BinCompression.result(1_400L, 1_000L))
+        assertEquals(BinStorage.STORED, BinCompression.result(0L, 1_000L))
+    }
+
+    @Test
+    fun `the row says which of the two happened instead of implying a saving`() {
+        val stored = item(storage = BinStorage.STORED)
+        val compressed = item(storage = BinStorage.COMPRESSED, originalBytes = 2_000_000L, storedBytes = 500_000L)
+
+        assertTrue(BinCompression.describe(stored).contains("does not shrink"))
+        val line = BinCompression.describe(compressed)
+        assertTrue(line.contains("1.9 MB"))
+        assertTrue(line.contains("488 KB"))
+    }
+
+    @Test
+    fun `items older than the period expire and newer ones stay`() {
+        val policy = BinPolicy(retentionDays = 7)
+        val old = item(id = "old", deletedAt = 0L)
+        val fresh = item(id = "fresh", deletedAt = 6L * BinPolicy.MILLIS_PER_DAY)
+        val now = 8L * BinPolicy.MILLIS_PER_DAY
+
+        val expired = BinRetention.expired(listOf(old, fresh), now, policy)
+
+        assertEquals(listOf("old"), expired.map { it.id })
+    }
+
+    @Test
+    fun `a period of zero keeps everything until it is emptied`() {
+        val policy = BinPolicy(retentionDays = 0)
+        val ancient = item(deletedAt = 0L)
+
+        assertNull(BinRetention.expiryOf(ancient, policy))
+        assertTrue(BinRetention.expired(listOf(ancient), Long.MAX_VALUE / 2, policy).isEmpty())
+    }
+
+    @Test
+    fun `the bin line counts what is held and says the period`() {
+        val policy = BinPolicy(retentionDays = 3)
+        val items = listOf(
+            item(id = "a", storedBytes = 1_500_000L),
+            item(id = "b", storedBytes = 500_000L),
+        )
+
+        val line = BinRetention.describe(items, policy)
+
+        assertTrue(line.contains("2 items"))
+        assertTrue(line.contains("1.9 MB"))
+        assertTrue(line.contains("3 days"))
+        assertEquals("Nothing in the bin.", BinRetention.describe(emptyList(), policy))
+    }
+
+    @Test
+    fun `one day reads as a day, not as days`() {
+        val line = BinRetention.describe(listOf(item()), BinPolicy(retentionDays = 1))
+
+        assertTrue(line.contains("1 day."))
+    }
+}
