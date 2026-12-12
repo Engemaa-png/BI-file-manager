@@ -117,7 +117,9 @@ everything else is listed as not built yet.
   the app's own storage rather than kept as the address the picker handed over,
   for the same reason the background picture is: an address is only readable
   while the screen that asked for it is alive, and an icon that turns into a blank
-  square the next morning is worse than no picture at all. The sheet is in two
+  square the next morning is worse than no picture at all. Changing an icon
+  removes the copy it no longer points at, so the copies cannot pile up for the
+  life of the app. The sheet is in two
   halves, "This item only" and then the extension heading, "Every .txt file" or
   "Every folder", each with the same picture button, so the two choices are not
   one list to be read twice. The picture in use is shown next to the button that

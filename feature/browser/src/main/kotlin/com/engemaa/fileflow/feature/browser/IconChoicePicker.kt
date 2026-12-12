@@ -178,7 +178,7 @@ internal fun PictureSwatch(uriString: String, label: String) {
  */
 internal fun keepPicture(context: Context, uri: Uri): String {
     val copied = runCatching {
-        val directory = java.io.File(context.applicationContext.filesDir, "icon-pictures")
+        val directory = java.io.File(context.applicationContext.filesDir, ICON_PICTURE_DIRECTORY)
         directory.mkdirs()
         val target = java.io.File(directory, "icon-" + System.currentTimeMillis() + ".img")
         val opened = context.contentResolver.openInputStream(uri) ?: return@runCatching null
@@ -215,3 +215,11 @@ fun IconChoiceSwatch(choice: FileIconChoice?, size: androidx.compose.ui.unit.Dp 
         )
     }
 }
+
+/**
+ * Where icon pictures are copied to, under the app's own files directory.
+ *
+ * Named here so the code that cleans up unreferenced pictures does not have to
+ * repeat the name and drift away from it.
+ */
+const val ICON_PICTURE_DIRECTORY = "icon-pictures"

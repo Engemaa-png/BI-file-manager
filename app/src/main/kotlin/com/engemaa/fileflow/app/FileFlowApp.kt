@@ -62,6 +62,9 @@ fun FileFlowApp(
     // is the only record of what happened.
     remember {
         journalStore.prune(keep = 50)
+        // Icon pictures nobody points at any more are copies the app made and
+        // can remove; without this they would pile up for the life of the app.
+        IconPictureFiles.prune(context, iconStore.overrides())
         true
     }
     var openOperations by remember {
