@@ -283,6 +283,12 @@ everything else is listed as not built yet.
   a file first. One file's own icon still wins over its kind.
 - The accent is checked for contrast, so a very pale or very dark pick is nudged
   until text on it and the accent itself stay readable instead of being refused.
+- The colours a fresh install starts with are the launcher icon's own, not a
+  guess at them: the icon's edge brown is the accent, the folder's peach is the
+  surface behind the list, the cat's fur is the page in light mode, and the ink
+  and the dark page are that same brown mixed down. Every default pair is held to
+  the contrast rule by the tests, so the app looks like its icon out of the box
+  and stays readable.
 - The surface behind the list can be tinted on its own, apart from the picture
   behind the whole app: six presets or your own colour from red, green and blue
   sliders, or none to leave the list on the theme's own surface. The colour is

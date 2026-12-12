@@ -2,6 +2,7 @@ package com.engemaa.fileflow.app
 
 import android.content.Context
 import com.engemaa.fileflow.core.model.AppTypeface
+import com.engemaa.fileflow.core.model.CatPalette
 import com.engemaa.fileflow.core.model.ThemeAccents
 
 /** Which theme the app uses. */
@@ -16,7 +17,7 @@ data class ThemeSettings(
     /** How far the picture is dimmed behind the text, 0 clear to 1 hidden. */
     val backgroundDim: Float = 0.65f,
     /** A colour for the surface the file list sits on, or null for the theme's own. */
-    val surfaceTint: Int? = null,
+    val surfaceTint: Int? = CatPalette.PEACH,
     /** The colour of the text, or null to keep the theme's own. */
     val textColour: Int? = null,
     /** The shape of the letters. */
@@ -61,8 +62,13 @@ class ThemeStore(context: Context) {
         return if (stored == 0) null else stored or 0xFF000000.toInt()
     }
 
-    /** Zero is the stored form of "no tint": a real colour always has its alpha set. */
+    /**
+     * Zero is the stored form of "no tint": a real colour always has its alpha
+     * set. A fresh install starts on the folder's peach, which is what makes the
+     * app look like its icon before anything is chosen.
+     */
     private fun surfaceTint(): Int? {
+        if (!preferences.contains(KEY_SURFACE_TINT)) return CatPalette.PEACH
         val stored = preferences.getInt(KEY_SURFACE_TINT, 0)
         return if (stored == 0) null else stored or 0xFF000000.toInt()
     }

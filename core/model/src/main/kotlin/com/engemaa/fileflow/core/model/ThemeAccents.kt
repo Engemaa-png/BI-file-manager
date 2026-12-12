@@ -21,11 +21,12 @@ object ThemeAccents {
     /** A named starting colour. */
     data class Preset(val name: String, val seed: Int)
 
-    /** The green the app shipped with, kept as the default. */
-    const val DEFAULT_SEED = 0xFF2F6B4F.toInt()
+    /** The cat's own brown, so a fresh install looks like its icon. */
+    const val DEFAULT_SEED = CatPalette.BROWN
 
     val presets: List<Preset> = listOf(
-        Preset("Forest", DEFAULT_SEED),
+        Preset("Catfe", DEFAULT_SEED),
+        Preset("Forest", 0xFF2F6B4F.toInt()),
         Preset("Ocean", 0xFF00629E.toInt()),
         Preset("Violet", 0xFF6A4BB5.toInt()),
         Preset("Amber", 0xFF8A5300.toInt()),
@@ -34,8 +35,8 @@ object ThemeAccents {
     )
 
     /** Backgrounds the two modes sit on. Kept here so the maths and the theme agree. */
-    const val LIGHT_BACKGROUND = 0xFFFBFDF8.toInt()
-    const val DARK_BACKGROUND = 0xFF191C1A.toInt()
+    const val LIGHT_BACKGROUND = CatPalette.CREAM
+    const val DARK_BACKGROUND = CatPalette.DEEP_BROWN
 
     /** WCAG AA for normal text. */
     const val MIN_CONTRAST = 4.5

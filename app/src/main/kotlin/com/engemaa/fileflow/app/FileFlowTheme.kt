@@ -9,31 +9,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import com.engemaa.fileflow.core.model.AppTypeface
+import com.engemaa.fileflow.core.model.CatPalette
 import com.engemaa.fileflow.core.model.ThemeAccents
 import com.engemaa.fileflow.core.model.ThemeText
 
 /**
- * The base surfaces. Only the accent family comes from the user's choice; the
- * neutrals stay fixed so a picked colour cannot make the app unreadable.
+ * The base surfaces, which are the cat's own colours.
+ *
+ * Only the accent family comes from the user's choice; the neutrals stay as the
+ * artwork has them so the app looks like its icon out of the box, and so a picked
+ * colour cannot make it unreadable. Every pair here is held to the contrast rule
+ * by CatPaletteTest.
  */
 private val LightBase = lightColorScheme(
-    background = Color(0xFFFBFDF8),
-    onBackground = Color(0xFF191C1A),
-    surface = Color(0xFFFBFDF8),
-    onSurface = Color(0xFF191C1A),
-    surfaceVariant = Color(0xFFDCE5DC),
-    onSurfaceVariant = Color(0xFF404943),
+    background = Color(CatPalette.CREAM),
+    onBackground = Color(CatPalette.INK),
+    surface = Color(CatPalette.CREAM),
+    onSurface = Color(CatPalette.INK),
+    surfaceVariant = Color(CatPalette.SAND),
+    onSurfaceVariant = Color(0xFF5C4433),
     error = Color(0xFFBA1A1A),
     onError = Color(0xFFFFFFFF),
 )
 
 private val DarkBase = darkColorScheme(
-    background = Color(0xFF191C1A),
-    onBackground = Color(0xFFE1E3DF),
-    surface = Color(0xFF191C1A),
-    onSurface = Color(0xFFE1E3DF),
-    surfaceVariant = Color(0xFF404943),
-    onSurfaceVariant = Color(0xFFC0C9C1),
+    background = Color(CatPalette.DEEP_BROWN),
+    onBackground = Color(CatPalette.CREAM),
+    surface = Color(CatPalette.DEEP_BROWN),
+    onSurface = Color(CatPalette.CREAM),
+    surfaceVariant = Color(CatPalette.DARK_SAND),
+    onSurfaceVariant = Color(0xFFD8C6B6),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
 )
