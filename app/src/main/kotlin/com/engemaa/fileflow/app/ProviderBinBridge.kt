@@ -46,6 +46,11 @@ class ProviderBinBridge(
 
     fun policy(): BinPolicy = policies.read()
 
+    /** Whether the bin has already introduced itself. */
+    fun introSeen(): Boolean = policies.introSeen()
+
+    fun markIntroSeen() = policies.markIntroSeen()
+
     /** Saves what the settings screen chose. */
     fun savePolicy(policy: BinPolicy) {
         policies.write(policy)

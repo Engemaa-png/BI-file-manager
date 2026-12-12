@@ -407,8 +407,11 @@ everything else is listed as not built yet.
   a restore puts it back there rather than in the folder it was moved into.
 - An Archives section in Settings: each type with a switch. A type switched off
   never appears in the Compress question, and the last one cannot be switched off.
-- A one-time introduction to the bin, shown once and never again, with a way to
-  turn it on from the same card.
+- The bin introduces itself the first time he opens it while it is off: the screen
+  dims, a light with an arrow comes up over the bin, and a card says what the bin
+  would do for him and offers to turn it on. It is shown once and never comes back,
+  whether he takes the offer or not. Afterwards the bin still says plainly that it
+  is off, as a line, because that is the truth.
 - Settings has a Bin section: one switch for whether deletes are kept at all, the
   period as chips (1, 3, 7, 14 or 30 days, or until it is emptied), and the two
   cases he named as their own switches, a move and a rename, each explaining that

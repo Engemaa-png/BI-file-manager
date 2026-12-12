@@ -43,6 +43,7 @@ import com.engemaa.fileflow.core.bin.BinRows
 internal fun BinScreen(
     items: List<BinItem>,
     summary: String,
+    enabled: Boolean = true,
     gone: Set<String>,
     onBack: () -> Unit,
     onRestore: (BinItem) -> Unit,
@@ -119,7 +120,16 @@ internal fun BinScreen(
                     )
                 }
             } else {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                if (!enabled) {
+                Text(
+                    text = "The bin is off, so a delete removes the file for good. " +
+                        "Turning it on is a switch in Settings, under Bin.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(items, key = { it.id }) { item ->
                         BinRow(
                             item = item,

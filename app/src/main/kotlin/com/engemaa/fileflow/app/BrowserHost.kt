@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -112,6 +113,8 @@ internal fun BrowserHost(
     // The bin's settings are read from the store, so a change has to ask for a
     // redraw or the switch would look stuck.
     var binPolicyVersion by remember { mutableStateOf(0) }
+    // The bin introduces itself the first time he opens it while it is off.
+    var binIntroSeen by remember(bin) { mutableStateOf(bin?.introSeen() ?: true) }
     val binPolicy = remember(binPolicyVersion, bin) { bin?.policy() ?: BinPolicy() }
     // The types Settings leaves on, re-read when that section changes.
     var archiveTypesVersion by remember { mutableStateOf(0) }
@@ -236,6 +239,7 @@ internal fun BrowserHost(
         return
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     BrowserScreen(
         archiveTypes = archiveTypes,
         state = state,
@@ -307,6 +311,24 @@ internal fun BrowserHost(
         },
     )
 
+    // The bin's first meeting: a light and an arrow over the bin itself, once.
+    // After that the bin says plainly that it is off, as a line, and this never
+    // comes back.
+    if (state.binOpen && !binPolicy.enabled && !binIntroSeen) {
+        BinIntroOverlay(
+            onTurnOn = {
+                bin?.savePolicy(binPolicy.copy(enabled = true))
+                bin?.markIntroSeen()
+                binIntroSeen = true
+                binPolicyVersion++
+            },
+            onDismiss = {
+                bin?.markIntroSeen()
+                binIntroSeen = true
+            },
+        )
+    }
+    }
 }
 
 /**

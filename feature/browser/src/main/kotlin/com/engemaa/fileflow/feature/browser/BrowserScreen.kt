@@ -123,6 +123,8 @@ fun BrowserScreen(
     menuText: Color? = null,
     /** The archive types Settings leaves on, which is what the Create question offers. */
     archiveTypes: List<ArchiveType> = ArchiveType.DEFAULT_ENABLED,
+    /** Whether the bin is switched on, so its screen can say plainly that it is off. */
+    binEnabled: Boolean = true,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf<BrowserDialog?>(null) }
@@ -370,6 +372,7 @@ fun BrowserScreen(
             BinScreen(
                 items = state.binItems,
                 summary = state.binSummary,
+                enabled = binEnabled,
                 gone = state.binGone,
                 onBack = actions.closeBin,
                 onRestore = actions.restoreFromBin,
