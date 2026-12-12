@@ -167,22 +167,27 @@ internal fun PictureSwatch(uriString: String, label: String) {
 }
 
 /**
- * Keeps the chosen picture readable after a restart.
+ * Keeps the chosen picture where the app can always read it.
  *
- * The picker hands out a read permission that lasts as long as the app would
- * otherwise need it, so it is taken as a lasting one here: an icon that turns
- * into a blank square the next morning would be worse than no picture at all.
- * If the provider refuses, the address is still stored and the icon shows the
- * file's own drawing instead.
+ * The address the picker hands over is only readable while the screen that asked
+ * for it is alive, so an icon stored as an address turns into a blank square the
+ * next time the app opens. The picture is copied into the app's own storage
+ * instead, which needs no permission and cannot be revoked. If the copy cannot be
+ * made the address is stored as a fallback, so the choice is no worse than it was
+ * before the copy existed.
  */
 internal fun keepPicture(context: Context, uri: Uri): String {
-    runCatching {
-        context.contentResolver.takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION,
-        )
-    }
-    return uri.toString()
+    val copied = runCatching {
+        val directory = java.io.File(context.applicationContext.filesDir, "icon-pictures")
+        directory.mkdirs()
+        val target = java.io.File(directory, "icon-" + System.currentTimeMillis() + ".img")
+        val opened = context.contentResolver.openInputStream(uri) ?: return@runCatching null
+        opened.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(target.absolutePath, bounds)
+        if (bounds.outWidth > 0 && bounds.outHeight > 0) target.absolutePath else null
+    }.getOrNull()
+    return copied ?: uri.toString()
 }
 
 /**

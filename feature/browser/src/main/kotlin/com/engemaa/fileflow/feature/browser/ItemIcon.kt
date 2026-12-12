@@ -87,20 +87,34 @@ internal object IconPictures {
     }
 
     private fun decode(context: Context, uriString: String): ImageBitmap? = try {
-        val uri = Uri.parse(uriString)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, bounds)
-        }
+        open(context, uriString, bounds)
         val options = BitmapFactory.Options().apply {
             inSampleSize = sampleSize(bounds.outWidth)
         }
-        context.contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, options)
-        }?.asImageBitmap()
+        open(context, uriString, options)?.asImageBitmap()
     } catch (error: Exception) {
         // A picture that moved or lost its permission must not break the list.
         null
+    }
+
+    /**
+     * A picture is either a file the app copied into its own storage or, for a
+     * choice made before that copy existed, an address from the picker.
+     */
+    private fun open(
+        context: Context,
+        uriString: String,
+        options: BitmapFactory.Options,
+    ): android.graphics.Bitmap? = if (
+        uriString.startsWith("content:") || uriString.startsWith("file:")
+    ) {
+        context.contentResolver.openInputStream(Uri.parse(uriString))?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, options)
+        }
+    } else {
+        val file = java.io.File(uriString)
+        if (!file.isFile) null else BitmapFactory.decodeFile(file.absolutePath, options)
     }
 
     private fun sampleSize(width: Int): Int {
