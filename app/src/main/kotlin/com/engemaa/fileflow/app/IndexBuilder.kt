@@ -2,6 +2,7 @@ package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.index.IndexEntry
 import com.engemaa.fileflow.core.index.IndexScope
+import com.engemaa.fileflow.core.index.IndexScopeKind
 import com.engemaa.fileflow.core.storage.StorageErrorKind
 import com.engemaa.fileflow.core.storage.StorageException
 import com.engemaa.fileflow.core.storage.StorageProvider
@@ -92,7 +93,16 @@ class IndexBuilder(
             }
         }
 
-        walk(rootId, rootName, 0)
+        // A folder group covers the folders he picked, so the walk starts at each
+        // of them rather than at the top of the storage: two folders chosen means
+        // two walks, and nothing else is even visited.
+        val starts = when {
+            scope.kind == IndexScopeKind.FOLDER && scope.folders.isNotEmpty() ->
+                scope.folders.map { folder -> folder.id to folder.path }
+
+            else -> listOf(rootId to rootName)
+        }
+        starts.forEach { (startId, startPath) -> walk(startId, startPath, 0) }
         IndexBuildResult(
             entries = entries,
             stoppedEarly = stoppedEarly,

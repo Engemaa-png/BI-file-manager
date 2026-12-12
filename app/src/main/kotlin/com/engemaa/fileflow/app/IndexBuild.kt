@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.index.IndexGroup
-import com.engemaa.fileflow.core.index.IndexScopeKind
 import com.engemaa.fileflow.core.storage.StorageProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,15 +19,7 @@ internal suspend fun buildIndexGroup(
     rootFolderName: String,
     group: IndexGroup,
 ): IndexBuildResult = withContext(Dispatchers.IO) {
-    val startId = when (group.scope.kind) {
-        IndexScopeKind.FOLDER -> group.scope.folderId ?: rootFolderId
-        else -> rootFolderId
-    }
-    val startName = when (group.scope.kind) {
-        IndexScopeKind.FOLDER -> group.scope.folderPath
-        else -> rootFolderName
-    }
-    val built = IndexBuilder(provider).build(startId, startName, group.scope)
+    val built = IndexBuilder(provider).build(rootFolderId, rootFolderName, group.scope)
     store.replaceEntries(group.id, built.entries, System.currentTimeMillis())
     built
 }

@@ -224,6 +224,7 @@ private fun IndexGroupDialog(
     val others = existing.filter { it.id != group?.id }
     var name by remember { mutableStateOf(group?.name ?: IndexGroupRules.nextName(existing)) }
     var kind by remember { mutableStateOf(group?.scope?.kind ?: IndexScopeKind.EVERYTHING) }
+    var folders by remember { mutableStateOf(group?.scope?.folders ?: emptyList()) }
     var extensions by remember {
         mutableStateOf(group?.scope?.extensions?.sorted()?.joinToString(", ").orEmpty())
     }
@@ -233,11 +234,7 @@ private fun IndexGroupDialog(
 
     val scope = when (kind) {
         IndexScopeKind.EVERYTHING -> IndexScope(kind = IndexScopeKind.EVERYTHING)
-        IndexScopeKind.FOLDER -> IndexScope(
-            kind = IndexScopeKind.FOLDER,
-            folderId = group?.scope?.folderId ?: currentFolderId,
-            folderPath = group?.scope?.folderPath?.takeIf { it.isNotEmpty() } ?: currentFolderPath,
-        )
+        IndexScopeKind.FOLDER -> IndexScope(kind = IndexScopeKind.FOLDER, folders = folders)
 
         IndexScopeKind.EXTENSIONS -> IndexScope(
             kind = IndexScopeKind.EXTENSIONS,
@@ -248,7 +245,7 @@ private fun IndexGroupDialog(
         )
     }
     val canSave = problem == null &&
-        !(kind == IndexScopeKind.FOLDER && scope.folderId == null) &&
+        !(kind == IndexScopeKind.FOLDER && folders.isEmpty()) &&
         !(kind == IndexScopeKind.EXTENSIONS && scope.extensions.isEmpty())
 
     AlertDialog(
@@ -288,12 +285,51 @@ private fun IndexGroupDialog(
                     )
                 }
                 when (kind) {
-                    IndexScopeKind.FOLDER -> Text(
-                        text = "The folder you are in: " +
-                            (currentFolderPath.ifEmpty { "the top of the storage" }),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    IndexScopeKind.FOLDER -> Column {
+                        if (folders.isEmpty()) {
+                            Text(
+                                text = "No folder yet. Add the one you are in, then go to " +
+                                    "another folder and add that too.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        folders.forEach { folder ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = folder.path.ifEmpty { folder.name },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(
+                                    onClick = { folders = folders.filterNot { it.id == folder.id } },
+                                ) { Text("Remove") }
+                            }
+                        }
+                        TextButton(
+                            onClick = {
+                                if (currentFolderId != null &&
+                                    folders.none { it.id == currentFolderId }
+                                ) {
+                                    folders = folders + com.engemaa.fileflow.core.index.IndexFolder(
+                                        id = currentFolderId,
+                                        path = currentFolderPath,
+                                        name = currentFolderPath.substringAfterLast('/')
+                                            .ifEmpty { "The top of the storage" },
+                                    )
+                                }
+                            },
+                            enabled = currentFolderId != null,
+                        ) {
+                            Text(
+                                "Add the folder I am in (" +
+                                    currentFolderPath.ifEmpty { "the top" } + ")",
+                            )
+                        }
+                    }
 
                     IndexScopeKind.EXTENSIONS -> OutlinedTextField(
                         value = extensions,

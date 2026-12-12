@@ -62,13 +62,48 @@ class IndexTest {
     fun `a folder covers itself and what is under it, and nothing else`() {
         val scope = IndexScope(
             kind = IndexScopeKind.FOLDER,
-            folderId = "folder-a",
-            folderPath = "Documents",
+            folders = listOf(IndexFolder(id = "folder-a", path = "Documents")),
         )
 
         assertTrue(scope.covers(entry(name = "here.txt", folderId = "folder-a")))
         assertTrue(scope.covers(entry(name = "deeper.txt", folderId = "other", path = "Documents/sub/deeper.txt")))
         assertFalse(scope.covers(entry(name = "elsewhere.txt", folderId = "other", path = "Pictures/elsewhere.txt")))
+    }
+
+    @Test
+    fun `a group can cover more than one folder, which is the case he described`() {
+        val scope = IndexScope(
+            kind = IndexScopeKind.FOLDER,
+            folders = listOf(
+                IndexFolder(id = "one", path = "Folder 1"),
+                IndexFolder(id = "two", path = "Folder 2"),
+            ),
+        )
+
+        assertTrue(scope.covers(entry(name = "a.txt", folderId = "one", path = "Folder 1/a.txt")))
+        assertTrue(scope.covers(entry(name = "b.txt", folderId = "x", path = "Folder 2/deep/b.txt")))
+        assertFalse(scope.covers(entry(name = "c.txt", folderId = "three", path = "Folder 3/c.txt")))
+        assertEquals("2 folders", scope.describe())
+        assertEquals("Documents", IndexScope(
+            kind = IndexScopeKind.FOLDER,
+            folders = listOf(IndexFolder(id = "d", path = "Docs/Documents")),
+        ).describe())
+        assertEquals("No folder chosen yet", IndexScope(kind = IndexScopeKind.FOLDER).describe())
+    }
+
+    @Test
+    fun `the folders a group covers survive being written down and read back`() {
+        val scope = IndexScope(
+            kind = IndexScopeKind.FOLDER,
+            folders = listOf(
+                IndexFolder(id = "content://tree/1", path = "Folder 1", name = "Folder 1"),
+                IndexFolder(id = "content://tree/2", path = "Folder 2/inner", name = "inner"),
+            ),
+        )
+
+        assertEquals(scope.folders, IndexScope.decodeFolders(scope.encodeFolders()))
+        assertEquals(emptyList<IndexFolder>(), IndexScope.decodeFolders(null))
+        assertEquals(emptyList<IndexFolder>(), IndexScope.decodeFolders(""))
     }
 
     @Test

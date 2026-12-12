@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.app
 
+import com.engemaa.fileflow.core.index.IndexFolder
 import com.engemaa.fileflow.core.index.IndexScope
 import com.engemaa.fileflow.core.index.IndexScopeKind
 import com.engemaa.fileflow.core.model.ProviderCapabilities
@@ -77,10 +78,37 @@ class IndexBuilderTest {
             ),
         )
 
-        val scope = IndexScope(kind = IndexScopeKind.FOLDER, folderId = "keep", folderPath = "Keep")
+        val scope = IndexScope(
+            kind = IndexScopeKind.FOLDER,
+            folders = listOf(IndexFolder(id = "keep", path = "Keep")),
+        )
         val result = IndexBuilder(provider).build("root", "", scope)
 
         assertEquals(listOf("Keep/in.txt"), result.entries.map { it.path })
+    }
+
+    @Test
+    fun aGroupOverTwoFoldersWalksBothAndNothingElse() = runTest {
+        val provider = FakeProvider(
+            children = mapOf(
+                "root" to listOf(
+                    file("one", "One", "root", isDirectory = true),
+                    file("two", "Two", "root", isDirectory = true),
+                    file("three", "Three", "root", isDirectory = true),
+                ),
+                "one" to listOf(file("a", "a.txt", "one")),
+                "two" to listOf(file("b", "b.txt", "two")),
+                "three" to listOf(file("c", "c.txt", "three")),
+            ),
+        )
+        val scope = IndexScope(
+            kind = IndexScopeKind.FOLDER,
+            folders = listOf(IndexFolder("one", "One"), IndexFolder("two", "Two")),
+        )
+
+        val result = IndexBuilder(provider).build("root", "", scope)
+
+        assertEquals(listOf("One/a.txt", "Two/b.txt"), result.entries.map { it.path })
     }
 
     @Test

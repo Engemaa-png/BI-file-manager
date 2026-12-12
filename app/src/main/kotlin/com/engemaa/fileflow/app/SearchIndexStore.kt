@@ -36,8 +36,7 @@ class SearchIndexStore(context: Context) {
                     $COL_GROUP TEXT PRIMARY KEY,
                     $COL_NAME TEXT NOT NULL,
                     $COL_SCOPE_KIND TEXT NOT NULL,
-                    $COL_SCOPE_FOLDER TEXT,
-                    $COL_SCOPE_PATH TEXT NOT NULL,
+                    $COL_SCOPE_FOLDERS TEXT NOT NULL,
                     $COL_SCOPE_EXTENSIONS TEXT NOT NULL,
                     $COL_UPDATE_MODE TEXT NOT NULL,
                     $COL_FREQUENCY TEXT NOT NULL,
@@ -236,8 +235,9 @@ class SearchIndexStore(context: Context) {
                     cursor.getString(cursor.getColumnIndexOrThrow(COL_SCOPE_KIND)),
                     IndexScopeKind.EVERYTHING,
                 ),
-                folderId = cursor.getString(cursor.getColumnIndexOrThrow(COL_SCOPE_FOLDER)),
-                folderPath = cursor.getString(cursor.getColumnIndexOrThrow(COL_SCOPE_PATH)) ?: "",
+                folders = IndexScope.decodeFolders(
+                    cursor.getString(cursor.getColumnIndexOrThrow(COL_SCOPE_FOLDERS)),
+                ),
                 extensions = extensions,
             ),
             updateMode = enumOf(
@@ -270,8 +270,7 @@ class SearchIndexStore(context: Context) {
         put(COL_GROUP, group.id)
         put(COL_NAME, group.name)
         put(COL_SCOPE_KIND, group.scope.kind.name)
-        put(COL_SCOPE_FOLDER, group.scope.folderId)
-        put(COL_SCOPE_PATH, group.scope.folderPath)
+        put(COL_SCOPE_FOLDERS, group.scope.encodeFolders())
         put(COL_SCOPE_EXTENSIONS, group.scope.extensions.joinToString(","))
         put(COL_UPDATE_MODE, group.updateMode.name)
         put(COL_FREQUENCY, group.frequency.name)
@@ -289,14 +288,13 @@ class SearchIndexStore(context: Context) {
 
     private companion object {
         const val DATABASE_NAME = "search-index.db"
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 3
         const val GROUP_TABLE = "index_groups"
         const val TABLE = "index_entries"
         const val COL_GROUP = "group_id"
         const val COL_NAME = "name"
         const val COL_SCOPE_KIND = "scope_kind"
-        const val COL_SCOPE_FOLDER = "scope_folder"
-        const val COL_SCOPE_PATH = "scope_path"
+        const val COL_SCOPE_FOLDERS = "scope_folders"
         const val COL_SCOPE_EXTENSIONS = "scope_extensions"
         const val COL_UPDATE_MODE = "update_mode"
         const val COL_FREQUENCY = "frequency"

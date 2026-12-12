@@ -192,8 +192,12 @@ everything else is listed as not built yet.
   A group has a name he gives it, a scope, its own update mode and its own last
   build. One group can be his .py files rebuilt only when he asks; another can be
   two folders rebuilding every week.
-- A group's scope is what he picks: everything the app can reach, one folder and
-  everything inside it, or files of chosen extensions.
+- A group's scope is what he picks: everything the app can reach, one or more
+  folders and everything inside them, or files of chosen extensions. A folder
+  group covers as many folders as he adds, because the case he described was
+  exactly that: one group over folder 1 and folder 2. A build starts its walk at
+  each of those folders rather than at the top of the storage, so choosing two
+  folders walks two trees and nothing else.
 - A group's update mode is manual, where he rebuilds it himself, or automatic,
   where he picks how often: every time the app opens, every hour, every day or
   every week. "Never" is not a frequency; it is the manual mode, which is a
@@ -588,7 +592,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 242 tests today.
+That is 245 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. The index build is the exception: it
@@ -606,8 +610,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
   folder favourites all exist.
 - Rebuilding on a clock while the app is open or closed. An automatic group
   catches up when the app opens, not at the hour it names.
-- Choosing any folder for an index other than the one being browsed. The folder
-  scope takes the folder you are standing in when you make the index.
+- Browsing to a folder inside the index form. A folder group takes the folders
+  added with "Add the folder I am in", so a folder is added by standing in it and
+  adding it; a picker that browses from the form is not there yet.
 - A dry run that shows what an operation would do before it runs. Comparison of
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.

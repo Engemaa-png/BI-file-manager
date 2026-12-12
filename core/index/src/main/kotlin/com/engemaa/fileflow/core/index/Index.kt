@@ -42,33 +42,83 @@ enum class IndexScopeKind {
     EXTENSIONS,
 }
 
+/** One folder a group covers, with the path a build writes its children under. */
+data class IndexFolder(
+    val id: String,
+    val path: String,
+    /** What the folder is called, for the row that lists it. */
+    val name: String = path.substringAfterLast('/'),
+)
+
+/**
+ * What a group covers.
+ *
+ * A folder group covers as many folders as he adds, because the case he described
+ * was exactly that: one group over folder 1 and folder 2. Each folder keeps its
+ * own id, for walking from it, and its own path, for recognising what is under it
+ * when the walk started somewhere else.
+ */
 data class IndexScope(
     val kind: IndexScopeKind = IndexScopeKind.EVERYTHING,
-    /** The folder for [IndexScopeKind.FOLDER]. */
-    val folderId: String? = null,
-    /** The folder's own path, so anything under it can be recognised. */
-    val folderPath: String = "",
+    /** The folders for [IndexScopeKind.FOLDER], in the order he added them. */
+    val folders: List<IndexFolder> = emptyList(),
     /** The extensions for [IndexScopeKind.EXTENSIONS], without dots. */
     val extensions: Set<String> = emptySet(),
 ) {
     /** Whether this scope covers [entry] at all. */
     fun covers(entry: IndexEntry): Boolean = when (kind) {
         IndexScopeKind.EVERYTHING -> true
-        IndexScopeKind.FOLDER -> entry.folderId == folderId ||
-            (folderPath.isNotEmpty() && entry.path.startsWith(folderPath + "/"))
+        IndexScopeKind.FOLDER -> folders.any { folder ->
+            entry.folderId == folder.id ||
+                (folder.path.isNotEmpty() && entry.path.startsWith(folder.path + "/"))
+        }
 
         IndexScopeKind.EXTENSIONS -> !entry.isDirectory && entry.extension in extensions
     }
 
     fun describe(): String = when (kind) {
         IndexScopeKind.EVERYTHING -> "Everything the app can reach"
-        IndexScopeKind.FOLDER -> "One folder and everything inside it"
+        IndexScopeKind.FOLDER -> when (folders.size) {
+            0 -> "No folder chosen yet"
+            1 -> folders[0].name
+            else -> folders.size.toString() + " folders"
+        }
+
         IndexScopeKind.EXTENSIONS ->
             if (extensions.isEmpty()) {
                 "No extensions chosen yet"
             } else {
                 "Only " + extensions.sorted().joinToString(", ") { "." + it }
             }
+    }
+
+    /**
+     * The folders as one line, for the column that stores them.
+     *
+     * A path cannot hold a newline and a tab is not used in one either, so those
+     * two characters separate the folders from each other and an id from its path.
+     */
+    fun encodeFolders(): String = folders.joinToString(FOLDER_SEPARATOR) { folder ->
+        folder.id + FIELD_SEPARATOR + folder.path + FIELD_SEPARATOR + folder.name
+    }
+
+    companion object {
+        private const val FOLDER_SEPARATOR = "\n"
+        private const val FIELD_SEPARATOR = "\t"
+
+        /** Reads back what [encodeFolders] wrote, dropping anything unreadable. */
+        fun decodeFolders(encoded: String?): List<IndexFolder> {
+            if (encoded.isNullOrEmpty()) return emptyList()
+            return encoded.split(FOLDER_SEPARATOR).mapNotNull { row ->
+                val parts = row.split(FIELD_SEPARATOR)
+                if (parts.size < 2 || parts[0].isEmpty()) return@mapNotNull null
+                IndexFolder(
+                    id = parts[0],
+                    path = parts[1],
+                    name = parts.getOrNull(2)?.takeIf { it.isNotEmpty() } ?: parts[1].substringAfterLast('/'),
+                )
+            }
+        }
     }
 }
 
