@@ -80,9 +80,9 @@ everything else is listed as not built yet.
   scrolls inside the sheet, so the last of them stay reachable on a short screen
   or at a large font. It has its own surface and
   text colours in Settings, separate from the rest of the app. It holds the
-  places that are not about this folder: Places (Downloads, Documents, DCIM and
-  the rest), the storage roots when there is more than one, Favourites,
-  Collections, History, Tools, the theme, and the access-mode switch. It covers
+  places that are not about this folder: Favourites (his own, and the device's
+  own folders), Collections, Index groups, History, Tools, Bin, the storage roots
+  when there is more than one, the theme, and the access-mode switch. It covers
   part of the list instead of pushing it aside, so opening it never moves the
   files, and tapping anywhere else closes it.
 - With something selected, the same row turns into the selection: the count and
@@ -184,7 +184,7 @@ everything else is listed as not built yet.
   deleted since the index was built", leaves the list, and is dropped from the
   index so the same dead row cannot come back. That is the only change the
   browser ever makes to the index, and it only ever removes.
-- Two small buttons under the search field choose how the question is answered:
+- Two small buttons above the results choose how the question is answered:
   "Smart scan" and "Scan in". Smart scan is what runs when nobody touches them.
   Smart scan asks the indexes first, newest build first, and only when every one
   of them comes back empty does it walk the folders, saying so: "Nothing in the
@@ -624,8 +624,8 @@ including the scope it honours, a folder it cannot read, and both limits.
 
 Deliberately absent, so nothing here is mistaken for a promise:
 
-- A journal that could recover an operation interrupted by a crash, and a
-  recycle bin for deletes. History and undo for finished operations exist.
+- A journal that could recover an operation interrupted by a crash. History and
+  undo for finished operations exist, and the bin holds deletes.
 - A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.

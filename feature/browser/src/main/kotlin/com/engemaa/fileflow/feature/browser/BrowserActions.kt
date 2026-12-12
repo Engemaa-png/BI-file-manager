@@ -2,7 +2,6 @@ package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.index.SearchMode
