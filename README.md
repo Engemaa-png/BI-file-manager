@@ -143,6 +143,9 @@ everything else is listed as not built yet.
   dismiss it. Closing it records the operation as partly done, or as failed when
   nothing had finished, so it is explained once and then stays in the history
   rather than coming back every launch.
+- The journal is bounded: finished entries are trimmed to the newest fifty on
+  every launch, and an entry whose outcome is unknown is never trimmed, because
+  it is the only record of what happened.
 - Dismissing the notice does not lose it: the operation history lists every
   journal entry that was not a plain success, with its state in words and how far
   it got, so an operation that was interrupted on Tuesday is still readable on

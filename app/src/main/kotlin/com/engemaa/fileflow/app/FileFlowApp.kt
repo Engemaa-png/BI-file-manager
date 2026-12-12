@@ -57,6 +57,13 @@ fun FileFlowApp(
     // The startup scan: quiet when there is nothing to say, which is the usual
     // case. It reads the journal before any screen has drawn, so an interrupted
     // operation is explained at the first moment the app is open.
+    // Retention: finished entries are trimmed to the newest fifty on every
+    // launch, and an entry whose outcome is unknown is never trimmed, because it
+    // is the only record of what happened.
+    remember {
+        journalStore.prune(keep = 50)
+        true
+    }
     var openOperations by remember {
         mutableStateOf(journalStore.open())
     }
