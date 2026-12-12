@@ -9,6 +9,9 @@ build/
 .cxx
 *.hprof
 
+# Kotlin's own session folder, written by the in-process compiler.
+/.kotlin/
+
 # The signing key and its passwords stay off the repository.
 /keystore.properties
 *.jks
