@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.LoggedOperation
+import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.model.StorageFile
@@ -68,6 +69,7 @@ class BrowserActions(
     val openBatchRename: () -> Unit,
     val closeBatchRename: () -> Unit,
     val applyBatchRename: (String) -> Unit,
+    val setSearchKind: (SearchKind) -> Unit,
     val openHistory: () -> Unit,
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
@@ -139,6 +141,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         openBatchRename = viewModel::openBatchRename,
         closeBatchRename = viewModel::closeBatchRename,
         applyBatchRename = viewModel::applyBatchRename,
+        setSearchKind = viewModel::setSearchKind,
         openHistory = viewModel::openHistory,
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,

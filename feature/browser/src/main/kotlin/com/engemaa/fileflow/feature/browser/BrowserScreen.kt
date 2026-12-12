@@ -299,6 +299,8 @@ fun BrowserScreen(
                         searching = state.searching,
                         onOpen = actions.openSearchHit,
                         iconFor = state::iconFor,
+                        kind = state.searchKind,
+                        onKindSelected = actions.setSearchKind,
                     )
 
                     state.isLoading -> CircularProgressIndicator(

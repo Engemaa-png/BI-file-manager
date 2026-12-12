@@ -5,6 +5,7 @@ import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.IconOverrides
@@ -84,6 +85,8 @@ data class BrowserUiState(
     val history: List<LoggedOperation> = emptyList(),
     val historyOpen: Boolean = false,
     val batchRenameOpen: Boolean = false,
+    /** What the search results are narrowed to. */
+    val searchKind: SearchKind = SearchKind.ALL,
 ) {
     /**
      * What the list or grid shows.
@@ -129,7 +132,8 @@ data class BrowserUiState(
 
     val currentName: String get() = crumbs.lastOrNull()?.name ?: ""
 
-    val searchHits: List<SearchHit> get() = searchOutcome?.hits ?: emptyList()
+    val searchHits: List<SearchHit>
+        get() = (searchOutcome?.hits ?: emptyList()).filter { searchKind.matches(it.file) }
 
     /** The icon chosen for a file, or null to use the built-in one. */
     fun iconFor(file: StorageFile): FileIconKey? = IconRules.resolve(file, iconOverrides)

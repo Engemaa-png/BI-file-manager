@@ -22,6 +22,7 @@ import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.LoggedEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.LoggedOperationKind
@@ -916,6 +917,11 @@ class BrowserViewModel(
                 setMessage("Renamed " + done.size + " items")
             }
         }
+    }
+
+    /** Narrows the search results to one kind of file. */
+    fun setSearchKind(kind: SearchKind) {
+        _state.update { it.copy(searchKind = kind) }
     }
 
     fun openTools() {

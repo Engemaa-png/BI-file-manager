@@ -66,6 +66,10 @@ everything else is listed as not built yet.
   the item is a folder). The item's own icon wins over the extension one, and
   both can be reset to the default. The choice is kept in the app and never
   written into the file.
+- Search results can be narrowed to one kind of thing with a row of chips:
+  All, Folders, Files, Pictures, Text, Audio, Video, Archives. The chips filter
+  what the scan already found rather than searching again, so narrowing never
+  starts a second walk of the folders.
 - Search the current folder and everything under it. The scan runs live and is
   bounded: 8 levels deep, 5000 items, 200 results. Nothing is indexed and
   nothing is stored, so results reflect the disk at the moment you ask.
@@ -196,7 +200,8 @@ table, the accent colour maths, every sort field and direction including the fol
 provider contract defaults, the operation engine (streamed copy, conflict
 policies, folder recursion, move safety, partial failure, byte progress, and
 creating an empty file), the icon rules (item over an extension, providers kept
-apart, folders as the empty extension), the batch rename rules (the three placeholders, keeping the
+apart, folders as the empty extension), the search kind rules (folders apart from files, kinds by
+extension whatever its case), the batch rename rules (the three placeholders, keeping the
 extension, refusing a clash or an unusable name), the operation log rules (a
 delete is never undoable, what undo
 says it will do, the size limit and the newest-first order), the preview rules
@@ -209,7 +214,7 @@ folder and largest file scans with their caps), and the archive layer (path trav
 limits, a create-then-extract round trip, the wording of the details sheet, and
 the live search scan with its depth, entry and result limits, and the rule that
 the manual order survives a sort change).
-That is 125 tests today.
+That is 131 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device.

@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.feature.browser
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Arrangement
 import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.operations.SearchHit
 
@@ -35,8 +36,11 @@ internal fun SearchResults(
     onOpen: (SearchHit) -> Unit,
     modifier: Modifier = Modifier,
     iconFor: (StorageFile) -> FileIconKey? = { null },
+    kind: SearchKind = SearchKind.ALL,
+    onKindSelected: (SearchKind) -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize()) {
+        SearchKindRow(active = kind, onSelect = onKindSelected)
         Text(
             text = summary,
             style = MaterialTheme.typography.bodySmall,
