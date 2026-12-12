@@ -3,7 +3,7 @@ package com.engemaa.fileflow.feature.browser
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.engemaa.fileflow.core.model.CollectionEntry
-import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SortField
@@ -46,8 +46,8 @@ class BrowserActions(
     val openSearchHit: (SearchHit) -> Unit,
     val openIconPicker: (StorageFile) -> Unit,
     val closeIconPicker: () -> Unit,
-    val setItemIcon: (FileIconKey?) -> Unit,
-    val setExtensionIcon: (FileIconKey?) -> Unit,
+    val setItemIcon: (FileIconChoice?) -> Unit,
+    val setExtensionIcon: (FileIconChoice?) -> Unit,
     val openTagSheet: (StorageFile) -> Unit,
     val closeTagSheet: () -> Unit,
     val setTag: (String, Boolean) -> Unit,

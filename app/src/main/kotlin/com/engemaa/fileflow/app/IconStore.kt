@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.app
 
 import android.content.Context
-import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
 import com.engemaa.fileflow.feature.browser.IconRepository
@@ -25,20 +25,20 @@ class IconStore(context: Context) : IconRepository {
         byExtension = readMap(KEY_EXTENSION_ICONS),
     )
 
-    override fun setItemIcon(providerId: String, fileId: String, key: FileIconKey?) {
-        writeMap(KEY_ITEM_ICONS, IconRules.itemKey(providerId, fileId), key)
+    override fun setItemIcon(providerId: String, fileId: String, choice: FileIconChoice?) {
+        writeMap(KEY_ITEM_ICONS, IconRules.itemKey(providerId, fileId), choice)
     }
 
-    override fun setExtensionIcon(extension: String, key: FileIconKey?) {
-        writeMap(KEY_EXTENSION_ICONS, extension.lowercase(), key)
+    override fun setExtensionIcon(extension: String, choice: FileIconChoice?) {
+        writeMap(KEY_EXTENSION_ICONS, extension.lowercase(), choice)
     }
 
-    private fun readMap(key: String): Map<String, FileIconKey> {
+    private fun readMap(key: String): Map<String, FileIconChoice> {
         val raw = preferences.getString(key, null) ?: return emptyMap()
         return try {
             val json = JSONObject(raw)
             json.keys().asSequence().mapNotNull { name ->
-                FileIconKey.fromName(json.optString(name))?.let { icon -> name to icon }
+                FileIconChoice.decode(json.optString(name))?.let { icon -> name to icon }
             }.toMap()
         } catch (broken: Exception) {
             // A stored map that cannot be read is dropped rather than crashing
@@ -47,15 +47,15 @@ class IconStore(context: Context) : IconRepository {
         }
     }
 
-    private fun writeMap(key: String, entry: String, icon: FileIconKey?) {
+    private fun writeMap(key: String, entry: String, choice: FileIconChoice?) {
         val current = readMap(key).toMutableMap()
-        if (icon == null) {
+        if (choice == null) {
             current.remove(entry)
         } else {
-            current[entry] = icon
+            current[entry] = choice
         }
         val json = JSONObject()
-        current.forEach { (name, value) -> json.put(name, value.name) }
+        current.forEach { (name, value) -> json.put(name, value.encode()) }
         preferences.edit().putString(key, json.toString()).apply()
     }
 

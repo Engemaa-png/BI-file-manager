@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.StorageFile
 
 /**
@@ -56,7 +56,7 @@ internal fun FileGrid(
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
     modifier: Modifier = Modifier,
-    iconFor: (StorageFile) -> FileIconKey? = { null },
+    iconFor: (StorageFile) -> FileIconChoice? = { null },
     manualMode: Boolean = false,
     onMove: (Int, Int) -> Unit = { _, _ -> },
 ) {
@@ -145,7 +145,7 @@ private fun FileTile(
     selected: Boolean,
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
-    chosenIcon: FileIconKey?,
+    chosenIcon: FileIconChoice?,
     manualMode: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -172,12 +172,7 @@ private fun FileTile(
                 .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                imageVector = FileIcons.forFile(file, chosenIcon),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(40.dp),
-            )
+            ItemIcon(file = file, choice = chosenIcon, size = 40.dp)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = file.name,

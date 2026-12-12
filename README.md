@@ -81,6 +81,12 @@ everything else is listed as not built yet.
   the item is a folder). The item's own icon wins over the extension one, and
   both can be reset to the default. The choice is kept in the app and never
   written into the file.
+- A picture of your own can be the icon, not only the built-in set: the icon
+  sheet offers "Use a picture" for the item and for its extension, and the
+  picture is drawn where the built-in icon would be. The app asks Android to
+  keep read access to that picture, so the icon survives a restart instead of
+  turning into a blank square; if the picture is gone anyway, the file shows its
+  usual icon again.
 - Search results can be narrowed to one kind of thing with a row of chips:
   All, Folders, Files, Pictures, Text, Audio, Video, Archives. The chips filter
   what the scan already found rather than searching again, so narrowing never
@@ -291,9 +297,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A plugin system.
 - Archive formats beyond ZIP (7z, TAR, RAR and friends).
 - Glass effects and saved sets of themes. The accent colour, the three modes, a
-  background picture and a built-in set of item icons are there; nothing deeper
-  is.
-- Choosing a picture from the gallery as an icon. The icon set is built in.
+  background picture, a surface colour for the list and item icons from the
+  built-in set or from your own pictures are there; nothing deeper is.
 - Localisation. The interface is English only for now.
 
 ## All files access and Google Play

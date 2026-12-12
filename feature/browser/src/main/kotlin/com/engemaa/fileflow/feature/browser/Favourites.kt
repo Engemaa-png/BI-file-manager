@@ -1,6 +1,6 @@
 package com.engemaa.fileflow.feature.browser
 
-import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.IconOverrides
 
@@ -34,10 +34,10 @@ interface IconRepository {
     fun overrides(): IconOverrides
 
     /** Sets, or clears with null, the icon for one file or folder. */
-    fun setItemIcon(providerId: String, fileId: String, key: FileIconKey?)
+    fun setItemIcon(providerId: String, fileId: String, choice: FileIconChoice?)
 
     /** Sets, or clears with null, the icon for everything with one extension. */
-    fun setExtensionIcon(extension: String, key: FileIconKey?)
+    fun setExtensionIcon(extension: String, choice: FileIconChoice?)
 }
 
 /**

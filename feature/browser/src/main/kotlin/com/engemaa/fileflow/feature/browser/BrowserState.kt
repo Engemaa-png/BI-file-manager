@@ -5,7 +5,7 @@ import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.DiffLine
-import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.FileSorter
@@ -138,7 +138,7 @@ data class BrowserUiState(
         get() = (searchOutcome?.hits ?: emptyList()).filter { searchKind.matches(it.file) }
 
     /** The icon chosen for a file, or null to use the built-in one. */
-    fun iconFor(file: StorageFile): FileIconKey? = IconRules.resolve(file, iconOverrides)
+    fun iconFor(file: StorageFile): FileIconChoice? = IconRules.resolve(file, iconOverrides)
 
     /** 0..1 while bytes are known, null when the work cannot be measured. */
     val progressFraction: Float?

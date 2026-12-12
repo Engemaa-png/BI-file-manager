@@ -25,39 +25,39 @@ class IconRulesTest {
     @Test
     fun `an item icon wins over the extension icon`() {
         val overrides = IconOverrides(
-            byItem = mapOf(IconRules.itemKey("filesystem", "id-notes.txt") to FileIconKey.STAR),
-            byExtension = mapOf("txt" to FileIconKey.BOOK),
+            byItem = mapOf(IconRules.itemKey("filesystem", "id-notes.txt") to FileIconChoice.Builtin(FileIconKey.STAR)),
+            byExtension = mapOf("txt" to FileIconChoice.Builtin(FileIconKey.BOOK)),
         )
 
-        assertEquals(FileIconKey.STAR, IconRules.resolve(file("notes.txt"), overrides))
+        assertEquals(FileIconChoice.Builtin(FileIconKey.STAR), IconRules.resolve(file("notes.txt"), overrides))
     }
 
     @Test
     fun `the extension icon applies to every file with that extension`() {
-        val overrides = IconOverrides(byExtension = mapOf("txt" to FileIconKey.BOOK))
+        val overrides = IconOverrides(byExtension = mapOf("txt" to FileIconChoice.Builtin(FileIconKey.BOOK)))
 
-        assertEquals(FileIconKey.BOOK, IconRules.resolve(file("notes.txt"), overrides))
-        assertEquals(FileIconKey.BOOK, IconRules.resolve(file("NOTES.TXT"), overrides))
+        assertEquals(FileIconChoice.Builtin(FileIconKey.BOOK), IconRules.resolve(file("notes.txt"), overrides))
+        assertEquals(FileIconChoice.Builtin(FileIconKey.BOOK), IconRules.resolve(file("NOTES.TXT"), overrides))
         assertNull(IconRules.resolve(file("notes.md"), overrides))
     }
 
     @Test
     fun `a folder icon is stored under the empty extension`() {
-        val overrides = IconOverrides(byExtension = mapOf("" to FileIconKey.HEART))
+        val overrides = IconOverrides(byExtension = mapOf("" to FileIconChoice.Builtin(FileIconKey.HEART)))
 
-        assertEquals(FileIconKey.HEART, IconRules.resolve(file("Photos", directory = true), overrides))
+        assertEquals(FileIconChoice.Builtin(FileIconKey.HEART), IconRules.resolve(file("Photos", directory = true), overrides))
         assertEquals("", IconRules.extensionKey("Photos", isDirectory = true))
     }
 
     @Test
     fun `an id from another provider does not pick up the icon`() {
         val overrides = IconOverrides(
-            byItem = mapOf(IconRules.itemKey("saf", "id-notes.txt") to FileIconKey.LOCK),
+            byItem = mapOf(IconRules.itemKey("saf", "id-notes.txt") to FileIconChoice.Builtin(FileIconKey.LOCK)),
         )
 
         assertNull(IconRules.resolve(file("notes.txt"), overrides))
         assertEquals(
-            FileIconKey.LOCK,
+            FileIconChoice.Builtin(FileIconKey.LOCK),
             IconRules.resolve(file("notes.txt", provider = "saf"), overrides),
         )
     }
@@ -65,6 +65,30 @@ class IconRulesTest {
     @Test
     fun `no choice at all leaves the built-in icon`() {
         assertNull(IconRules.resolve(file("notes.txt"), IconOverrides()))
+    }
+
+    @Test
+    fun `a picture can be an icon`() {
+        val picture = FileIconChoice.Picture("content://media/picked/42")
+        val overrides = IconOverrides(
+            byItem = mapOf(IconRules.itemKey("filesystem", "id-notes.txt") to picture),
+        )
+
+        assertEquals(picture, IconRules.resolve(file("notes.txt"), overrides))
+    }
+
+    @Test
+    fun `a choice survives a round trip through text`() {
+        val choices = FileIconKey.entries.map { FileIconChoice.Builtin(it) } +
+            FileIconChoice.Picture("content://media/picked/42")
+        choices.forEach { choice ->
+            assertEquals(choice, FileIconChoice.decode(choice.encode()))
+        }
+        // What older versions stored: a bare icon name.
+        assertEquals(FileIconChoice.Builtin(FileIconKey.STAR), FileIconChoice.decode("STAR"))
+        assertNull(FileIconChoice.decode("nonsense"))
+        assertNull(FileIconChoice.decode(null))
+        assertNull(FileIconChoice.decode("picture:"))
     }
 
     @Test

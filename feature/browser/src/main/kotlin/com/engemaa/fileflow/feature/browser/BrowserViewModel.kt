@@ -24,7 +24,7 @@ import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.model.TextDiff
 import com.engemaa.fileflow.core.model.SizeFormat
-import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.LoggedEntry
@@ -615,18 +615,18 @@ class BrowserViewModel(
     }
 
     /** Sets the icon of the item the picker is open for, or clears it. */
-    fun setItemIcon(key: FileIconKey?) {
+    fun setItemIcon(choice: FileIconChoice?) {
         val target = _state.value.iconTarget ?: return
         val repository = iconRepository ?: return
-        repository.setItemIcon(target.providerId, target.id, key)
+        repository.setItemIcon(target.providerId, target.id, choice)
         _state.update { it.copy(iconOverrides = repository.overrides(), iconTarget = null) }
     }
 
     /** Sets the icon for every file with the same extension, or clears it. */
-    fun setExtensionIcon(key: FileIconKey?) {
+    fun setExtensionIcon(choice: FileIconChoice?) {
         val target = _state.value.iconTarget ?: return
         val repository = iconRepository ?: return
-        repository.setExtensionIcon(IconRules.extensionKey(target.name, target.isDirectory), key)
+        repository.setExtensionIcon(IconRules.extensionKey(target.name, target.isDirectory), choice)
         _state.update { it.copy(iconOverrides = repository.overrides(), iconTarget = null) }
     }
 

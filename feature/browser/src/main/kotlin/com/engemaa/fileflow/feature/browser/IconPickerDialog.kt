@@ -1,5 +1,10 @@
 package com.engemaa.fileflow.feature.browser
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,9 +29,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.IconRules
 import com.engemaa.fileflow.core.model.StorageFile
@@ -42,10 +49,17 @@ import com.engemaa.fileflow.core.model.StorageFile
 internal fun IconPickerDialog(
     file: StorageFile,
     overrides: com.engemaa.fileflow.core.model.IconOverrides,
-    onItemIcon: (FileIconKey?) -> Unit,
-    onExtensionIcon: (FileIconKey?) -> Unit,
+    onItemIcon: (FileIconChoice?) -> Unit,
+    onExtensionIcon: (FileIconChoice?) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val pickPictureForItem = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? -> uri?.let { onItemIcon(FileIconChoice.Picture(keepPicture(context, it))) } }
+    val pickPictureForExtension = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? -> uri?.let { onExtensionIcon(FileIconChoice.Picture(keepPicture(context, it))) } }
     val extension = IconRules.extensionKey(file.name, file.isDirectory)
     val extensionLabel = if (file.isDirectory) {
         "every folder"
@@ -71,8 +85,11 @@ internal fun IconPickerDialog(
                     text = "This item only",
                     style = MaterialTheme.typography.titleSmall,
                 )
-                IconGrid(selected = itemChoice, onPick = onItemIcon)
+                IconGrid(selected = itemChoice, onPick = { onItemIcon(FileIconChoice.Builtin(it)) })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { pickPictureForItem.launch(arrayOf("image/*")) }) {
+                        Text("Use a picture")
+                    }
                     TextButton(onClick = { onItemIcon(null) }) { Text("Use the default") }
                 }
 
@@ -80,8 +97,14 @@ internal fun IconPickerDialog(
                     text = "All " + extensionLabel,
                     style = MaterialTheme.typography.titleSmall,
                 )
-                IconGrid(selected = extensionChoice, onPick = onExtensionIcon)
+                IconGrid(
+                    selected = extensionChoice,
+                    onPick = { onExtensionIcon(FileIconChoice.Builtin(it)) },
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { pickPictureForExtension.launch(arrayOf("image/*")) }) {
+                        Text("Use a picture")
+                    }
                     TextButton(onClick = { onExtensionIcon(null) }) { Text("Use the default") }
                 }
             }
@@ -93,7 +116,7 @@ internal fun IconPickerDialog(
 }
 
 @Composable
-private fun IconGrid(selected: FileIconKey?, onPick: (FileIconKey) -> Unit) {
+private fun IconGrid(selected: FileIconChoice?, onPick: (FileIconKey) -> Unit) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 56.dp),
         modifier = Modifier.fillMaxWidth(),
@@ -101,7 +124,7 @@ private fun IconGrid(selected: FileIconKey?, onPick: (FileIconKey) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(FileIconKey.entries) { key ->
-            val isSelected = selected == key
+            val isSelected = selected == FileIconChoice.Builtin(key)
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -137,4 +160,23 @@ private fun IconGrid(selected: FileIconKey?, onPick: (FileIconKey) -> Unit) {
             }
         }
     }
+}
+
+/**
+ * Keeps the chosen picture readable after a restart.
+ *
+ * The picker hands out a read permission that lasts as long as the app would
+ * otherwise need it, so it is taken as a lasting one here: an icon that turns
+ * into a blank square the next morning would be worse than no picture at all.
+ * If the provider refuses, the address is still stored and the icon shows the
+ * file's own drawing instead.
+ */
+private fun keepPicture(context: Context, uri: Uri): String {
+    runCatching {
+        context.contentResolver.takePersistableUriPermission(
+            uri,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+        )
+    }
+    return uri.toString()
 }

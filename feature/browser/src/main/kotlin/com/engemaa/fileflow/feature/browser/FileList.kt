@@ -37,7 +37,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.StorageFile
 import kotlin.math.roundToInt
 
@@ -61,7 +61,7 @@ internal fun FileList(
     modifier: Modifier = Modifier,
     manualMode: Boolean = false,
     onMove: (Int, Int) -> Unit = { _, _ -> },
-    iconFor: (StorageFile) -> FileIconKey? = { null },
+    iconFor: (StorageFile) -> FileIconChoice? = { null },
 ) {
     val rowHeightPx = with(LocalDensity.current) { RowHeight.toPx() }
     var draggingIndex by remember { mutableStateOf<Int?>(null) }
@@ -164,7 +164,7 @@ private fun FileRow(
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
     manualMode: Boolean,
-    chosenIcon: FileIconKey?,
+    chosenIcon: FileIconChoice?,
     dragHandleModifier: Modifier,
     modifier: Modifier = Modifier,
 ) {
@@ -190,12 +190,7 @@ private fun FileRow(
                 modifier = dragHandleModifier.size(28.dp),
             )
         }
-        Icon(
-            imageVector = FileIcons.forFile(file, chosenIcon),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(28.dp),
-        )
+        ItemIcon(file = file, choice = chosenIcon, size = 28.dp)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = file.name,
