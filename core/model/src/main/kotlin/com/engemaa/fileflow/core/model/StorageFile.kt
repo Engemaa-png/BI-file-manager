@@ -24,6 +24,11 @@ data class StorageFile(
         get() = if (isDirectory) "" else formatSize(size)
 }
 
+/** The same wording, reachable as an object, which is what other modules can call. */
+object SizeFormat {
+    fun of(bytes: Long?): String = formatSize(bytes)
+}
+
 /** Human readable byte size, e.g. "1.4 MB". Kept here so every screen agrees. */
 fun formatSize(bytes: Long?): String {
     if (bytes == null || bytes < 0) return ""
