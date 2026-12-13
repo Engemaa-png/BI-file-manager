@@ -418,6 +418,12 @@ everything else is listed as not built yet.
   What it cannot do, said here and in Settings: a force-stop stops it until the app
   is opened again, Android can kill it when memory is short, and a folder reached
   only through the single-folder picker cannot be watched at all.
+- Behind the watch there is a periodic reconciliation pass through WorkManager, for
+  a change the watch missed: the app was force-stopped, the service was killed, or
+  a folder was added after the watch started. Fifteen minutes is the shortest
+  interval Android allows, the pass only runs when the battery is not low, and the
+  system decides when it actually happens, so it can be much later than that. The
+  pass is cancelled when no rule needs it, so nothing wakes the phone for nothing.
 - Pictures and videos show the picture itself in the list and in the grid, not a
   generic icon: the image scaled down, or one frame of the video. Low resolution
   on purpose, since the row is small, and decoded off the main thread so the list
@@ -746,8 +752,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
   come back at all, which the entry says.
 - A rule running on a time or an interval. The change trigger does work now (see
   below), but "a time" and "every N hours" are saved and never fire.
-- A reconciliation pass. Nothing checks later for a change the folder watch
-  missed; the watch is the only automatic path so far.
 - Re-running an interrupted operation from the recovery notice.
 - SFTP and other remote storage.
 - A plugin system.

@@ -165,6 +165,7 @@ fun FileFlowApp(
             rule.enabled && rule.trigger == com.engemaa.fileflow.core.automation.AutomationTrigger.OnFolderChange
         }
         if (wanted) AutomationWatchService.start(context) else AutomationWatchService.stop(context)
+        AutomationReconcile.sync(context, automationRules)
     }
 
     // An archive opened from another app: the app is registered for zip and 7z, so

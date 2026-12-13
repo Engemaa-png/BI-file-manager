@@ -149,7 +149,10 @@ internal fun AutomationsSection(
                 "watch is running, and says so with one quiet notification. A force-stop of " +
                 "the app stops the watch until the app is opened again, and Android can stop " +
                 "it when memory is short. A folder reached only through the single-folder " +
-                "picker cannot be watched at all.",
+                "picker cannot be watched at all. Behind the watch there is a periodic check " +
+                "the system runs, at best every 15 minutes and only when the battery is not " +
+                "low: the system decides when it really happens, and on a sleeping phone it " +
+                "can be much later.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
