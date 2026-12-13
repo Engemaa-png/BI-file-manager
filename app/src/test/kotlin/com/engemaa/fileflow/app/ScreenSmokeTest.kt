@@ -260,4 +260,26 @@ class ScreenSmokeTest {
         compose.onNodeWithText("refused: a file with that name is already there").assertIsDisplayed()
         compose.onNodeWithText("done: in the bin").assertIsDisplayed()
     }
+
+    @Test
+    fun `the templates are offered inside the scrolling column settings gives it`() {
+        compose.setContent {
+            MaterialTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    AutomationsSection(
+                        rules = emptyList(),
+                        onRulesChange = {},
+                        startFolder = "/storage/emulated/0/Download",
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Start from a template").assertIsDisplayed()
+        compose.onNodeWithText("Old APKs").assertIsDisplayed()
+        compose.onNodeWithText("Organize by date").assertIsDisplayed()
+    }
 }

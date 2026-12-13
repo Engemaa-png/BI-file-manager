@@ -340,4 +340,27 @@ class AutomationRunnerTest {
         assertEquals(0, result.changed)
         assertTrue(result.changes.single().outcome.contains("already in that folder"))
     }
+
+    @Test
+    fun `a destination with the date in it uses the file's own date`() = runBlocking {
+        val source = folder.newFolder("source")
+        val file = File(source, "photo.jpg").apply { writeText("picture") }
+        // March 2021, so the test can tell the file's date from today's.
+        val march = java.time.LocalDateTime.of(2021, 3, 9, 12, 0)
+            .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        file.setLastModified(march)
+        val pictures = folder.newFolder("pictures")
+
+        val result = AutomationRunner(Memory()).run(
+            rule(
+                source,
+                listOf(Actions.moveTo(pictures.absolutePath + "/{year}/{month}")),
+                conditions = listOf(Condition.Extension(TextComparison.IS, "jpg")),
+            ),
+        )
+
+        assertEquals(1, result.changed)
+        assertTrue(File(pictures, "2021/03/photo.jpg").isFile)
+        assertFalse(file.exists())
+    }
 }

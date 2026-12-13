@@ -51,6 +51,7 @@ import com.engemaa.fileflow.core.automation.AgeUnit
 import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationRun
+import com.engemaa.fileflow.core.automation.AutomationTemplates
 import com.engemaa.fileflow.core.automation.AutomationRules
 import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.automation.Condition
@@ -242,6 +243,30 @@ internal fun AutomationsSection(
                     showingRuns = true
                 },
             ) { Text("What the rules did") }
+        }
+
+        Text("Start from a template", style = MaterialTheme.typography.titleSmall)
+        Text(
+            text = "A template opens in the builder with its conditions and actions " +
+                "already set. Nothing runs until you save it and press Run, and the " +
+                "builder says what is still missing.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AutomationTemplates.all.forEach { template ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(template.name, style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = template.summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedButton(onClick = { editing = template.build(startFolder) }) {
+                        Text("Use this one")
+                    }
+                }
+            }
         }
     }
 

@@ -427,6 +427,15 @@ everything else is listed as not built yet.
   each one opens its own page: every file it touched or refused, in the order it
   happened, with the reason for a refusal and the path. A run that started and never
   finished says so in as many words, and says that some files may have been done.
+- Three templates are offered under the rules: Old APKs (APKs unchanged for a week, into
+  the bin, where they can be given back), Screenshots (name contains "screenshot", moved
+  into a folder he picks, because a template that guessed where his screenshots go would
+  be deciding something only he knows), and Organize by date (pictures into
+  Pictures/By date/{year}/{month}). A template opens in the builder with everything set
+  and nothing running: he still has to save it, and the builder says what is missing.
+- A move or a copy can put the date in the destination: {year} and {month} are filled in
+  from the file's own date, not from today's, so a photo taken in March lands in March
+  even when the rule runs in December.
 - A rule can mark a file as well as move it: add a tag, add it to the favourites, or add
   it to a collection. These go through the app's own stores under the filesystem
   provider, so a tag a rule adds is the tag the file shows when it is opened, and a
@@ -822,7 +831,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 473 tests today, counted from one run of the whole suite.
+That is 480 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

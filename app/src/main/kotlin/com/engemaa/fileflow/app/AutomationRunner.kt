@@ -359,7 +359,9 @@ internal class AutomationRunner(
     private fun move(file: File, action: AutomationAction): RunChange {
         val entry = file.toAutomationFile()
         val source = entry.folderPath + "/" + entry.name
-        val destination = AutomationMatcher.normalise(action.value(ActionIds.DESTINATION))
+        val destination = AutomationMatcher.normalise(
+            dated(action.value(ActionIds.DESTINATION), file),
+        )
         if (!destination.startsWith("/")) {
             return refused(entry, action, "the folder to move into has to be a full path")
         }
@@ -434,6 +436,25 @@ internal class AutomationRunner(
         }
     }
 
+    /**
+     * A destination with the date in it, filled in from the file's own date.
+     *
+     * "Pictures/{year}/{month}" is how a rule sorts by date, and the date it uses is
+     * the file's, not today's: a photo taken in March belongs in March even when the
+     * rule runs in December.
+     */
+    private fun dated(destination: String, file: File): String {
+        if (!destination.contains("{year}") && !destination.contains("{month}")) {
+            return destination
+        }
+        val at = Instant.ofEpochMilli(
+            file.lastModified().takeIf { it > 0L } ?: System.currentTimeMillis(),
+        ).atZone(ZoneId.systemDefault())
+        return destination
+            .replace("{year}", DateTimeFormatter.ofPattern("yyyy").format(at))
+            .replace("{month}", DateTimeFormatter.ofPattern("MM").format(at))
+    }
+
     private fun moved(entry: AutomationFile, action: AutomationAction, target: File) = RunChange(
         path = target.absolutePath,
         action = action.id,
@@ -453,7 +474,7 @@ internal class AutomationRunner(
         memory: CopyMemory,
     ): Pair<RunChange, String?> {
         val entry = file.toAutomationFile()
-        val destination = action.value(ActionIds.DESTINATION)
+        val destination = dated(action.value(ActionIds.DESTINATION), file)
         AutomationCopyGuard.problem(rule, destination)?.let { problem ->
             return refused(entry, action, problem) to null
         }
