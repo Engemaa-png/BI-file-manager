@@ -831,6 +831,12 @@ same key is accepted afterwards, and a different key stops the connection with a
 message saying what changed and why it is not being trusted. A key that changed is
 never accepted automatically.
 
+Nothing that talks to a server runs on the thread drawing the screen. Every call into
+the transport moves to a background dispatcher, and a file carried between the phone and
+a server is streamed on one too, so a large listing or a slow read cannot freeze the
+browser while it waits. That was a real fault in an earlier build: the transport ran on
+whatever thread called it, which for a folder being opened is the main one.
+
 Every wait has an end, because a spinner that never stops tells nobody anything. Opening
 a connection is allowed twelve seconds, the password or key exchange twenty, and a
 session that sits idle for forty-five seconds is treated as gone. A connection that never

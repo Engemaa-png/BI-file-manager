@@ -9,8 +9,11 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.formatSize
 import com.engemaa.fileflow.core.storage.StorageException
 import com.engemaa.fileflow.core.storage.StorageProvider
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 /** What happened to one file carried between the phone and a server. */
 data class TransferOutcome(
@@ -38,6 +41,25 @@ object CrossTransfer {
         intoFolderId: String,
         conflict: ConflictPolicy = ConflictPolicy.RENAME,
         onProgress: ((copied: Long, total: Long?) -> Unit)? = null,
+        ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    ): TransferOutcome = withContext(ioDispatcher) {
+        carryHere(file, from, to, intoFolderId, conflict, onProgress)
+    }
+
+    /**
+     * The work itself, on the thread the caller chose.
+     *
+     * Reading and writing a stream is blocking, so it must never happen on the
+     * thread that draws the screen: the caller reaches this through [carry], which
+     * moves it off that thread.
+     */
+    private suspend fun carryHere(
+        file: StorageFile,
+        from: StorageProvider,
+        to: StorageProvider,
+        intoFolderId: String,
+        conflict: ConflictPolicy,
+        onProgress: ((copied: Long, total: Long?) -> Unit)?,
     ): TransferOutcome {
         if (file.isDirectory) {
             return TransferOutcome(

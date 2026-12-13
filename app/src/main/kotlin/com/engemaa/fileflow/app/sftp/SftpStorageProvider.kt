@@ -8,6 +8,9 @@ import com.engemaa.fileflow.core.storage.StorageProvider
 import java.io.InputStream
 import java.io.OutputStream
 import org.apache.sshd.client.SshClient
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.apache.sshd.client.session.ClientSession
 import org.apache.sshd.sftp.client.SftpClient
 import org.apache.sshd.sftp.client.SftpClientFactory
@@ -57,6 +60,7 @@ class SftpStorageProvider(
     private val user: String,
     private val credentials: SftpCredentials,
     private val trust: HostKeyTrust,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : StorageProvider, AutoCloseable {
 
     private var client: SshClient? = null
@@ -79,7 +83,10 @@ class SftpStorageProvider(
             supportsResume = false,
         )
 
-    override suspend fun list(parentId: String): List<StorageFile> {
+    override suspend fun list(parentId: String): List<StorageFile> =
+        withContext(ioDispatcher) { listNow(parentId) }
+
+    private fun listNow(parentId: String): List<StorageFile> {
         val path = SftpPaths.normalise(parentId)
         val entries = try {
             sftp().readDir(path)
@@ -107,7 +114,10 @@ class SftpStorageProvider(
             .sortedWith(compareByDescending<StorageFile> { it.isDirectory }.thenBy { it.name.lowercase() })
     }
 
-    override suspend fun get(fileId: String): StorageFile? {
+    override suspend fun get(fileId: String): StorageFile? =
+        withContext(ioDispatcher) { getNow(fileId) }
+
+    private fun getNow(fileId: String): StorageFile? {
         val path = SftpPaths.normalise(fileId)
         val attributes = try {
             sftp().stat(path)
@@ -127,14 +137,20 @@ class SftpStorageProvider(
         )
     }
 
-    override suspend fun openRead(fileId: String): InputStream = try {
-        sftp().read(SftpPaths.normalise(fileId))
-    } catch (error: Exception) {
-        dropIfBroken(error)
-        throw SftpErrors.map(error)
-    }
+    override suspend fun openRead(fileId: String): InputStream =
+        withContext(ioDispatcher) {
+            try {
+                sftp().read(SftpPaths.normalise(fileId))
+            } catch (error: Exception) {
+                dropIfBroken(error)
+                throw SftpErrors.map(error)
+            }
+        }
 
-    override suspend fun createDirectory(parentId: String, name: String): StorageFile {
+    override suspend fun createDirectory(parentId: String, name: String): StorageFile =
+        withContext(ioDispatcher) { createDirectoryNow(parentId, name) }
+
+    private fun createDirectoryNow(parentId: String, name: String): StorageFile {
         val path = SftpPaths.join(parentId, name)
         try {
             sftp().mkdir(path)
@@ -142,7 +158,7 @@ class SftpStorageProvider(
             dropIfBroken(error)
             throw SftpErrors.map(error)
         }
-        return get(path) ?: StorageFile(
+        return getNow(path) ?: StorageFile(
             id = path,
             name = name,
             parentId = SftpPaths.normalise(parentId),
@@ -154,7 +170,10 @@ class SftpStorageProvider(
         )
     }
 
-    override suspend fun rename(fileId: String, newName: String): StorageFile {
+    override suspend fun rename(fileId: String, newName: String): StorageFile =
+        withContext(ioDispatcher) { renameNow(fileId, newName) }
+
+    private fun renameNow(fileId: String, newName: String): StorageFile {
         val from = SftpPaths.normalise(fileId)
         val to = SftpPaths.join(SftpPaths.parentOf(from), newName)
         try {
@@ -163,7 +182,7 @@ class SftpStorageProvider(
             dropIfBroken(error)
             throw SftpErrors.map(error)
         }
-        return get(to) ?: StorageFile(
+        return getNow(to) ?: StorageFile(
             id = to,
             name = newName,
             parentId = SftpPaths.parentOf(to),
@@ -175,7 +194,10 @@ class SftpStorageProvider(
         )
     }
 
-    override suspend fun delete(fileId: String) {
+    override suspend fun delete(fileId: String) =
+        withContext(ioDispatcher) { deleteNow(fileId) }
+
+    private fun deleteNow(fileId: String) {
         val path = SftpPaths.normalise(fileId)
         try {
             // A folder is emptied first: SFTP's remove is for files, and rmdir only
@@ -203,9 +225,9 @@ class SftpStorageProvider(
         parentId: String,
         name: String,
         mimeType: String?,
-    ): OutputStream {
+    ): OutputStream = withContext(ioDispatcher) {
         val path = SftpPaths.join(parentId, name)
-        return try {
+        try {
             sftp().write(path)
         } catch (error: Exception) {
             dropIfBroken(error)
