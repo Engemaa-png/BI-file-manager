@@ -13,6 +13,7 @@ import com.engemaa.fileflow.core.bin.BinTrigger
 import com.engemaa.fileflow.core.archive.SevenZExtractor
 import com.engemaa.fileflow.core.archive.ZipCreator
 import com.engemaa.fileflow.core.archive.ZipExtractor
+import com.engemaa.fileflow.core.archive.ZipSource
 import com.engemaa.fileflow.core.model.ConflictPolicy
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.ProviderCapabilities
@@ -98,6 +99,7 @@ class BrowserViewModel(
     /** The folders the device already has, offered as favourites until he removes one. */
     private val deviceFolders: List<StorageFile> = emptyList(),
     private val autoFavourites: AutoFavouriteRepository? = null,
+    private val archiveOptions: ArchiveOptionsRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -112,6 +114,9 @@ class BrowserViewModel(
     val state: StateFlow<BrowserUiState> = _state.asStateFlow()
 
     private val searchEngine = FileSearchEngine(provider)
+
+    /** The two folder choices, read when they are used so a change applies at once. */
+    private fun options(): ArchiveOptions = archiveOptions?.read() ?: ArchiveOptions()
 
     /**
      * The same scan with more room, for a search that reaches the whole storage:
@@ -761,6 +766,19 @@ class BrowserViewModel(
                     ?: if (selected.size == 1) selected.first().name else "archive"
                 val taken = provider.namesIn(folderId)
                 val targetName = FileNames.uniqueName(type.fileNameFor(baseName), taken)
+                // Wrapping is what makes an archive open as one folder rather than
+                // as a scatter of files; the setting decides, and the folder is
+                // named after the archive itself.
+                val wrapName = if (options().wrapOnCreate) {
+                    FileNames.baseName(targetName).ifBlank { "archive" }
+                } else {
+                    null
+                }
+                val packed = if (wrapName == null) {
+                    sources
+                } else {
+                    sources.map { source -> WrappedZipSource(source, wrapName) }
+                }
                 journaledWork(
                     operation = label,
                     source = targetName,
@@ -769,8 +787,8 @@ class BrowserViewModel(
                 ) {
                     provider.openWrite(folderId, targetName, type.mimeType).use { output ->
                         when (type) {
-                            ArchiveType.ZIP -> zipCreator.create(output, sources)
-                            ArchiveType.SEVEN_Z -> sevenZCreator.create(output, sources)
+                            ArchiveType.ZIP -> zipCreator.create(output, packed)
+                            ArchiveType.SEVEN_Z -> sevenZCreator.create(output, packed)
                         }
                     }
                 }
@@ -847,21 +865,32 @@ class BrowserViewModel(
                 }
                 val baseName = FileNames.baseName(archive.name)
                 val taken = provider.namesIn(folderId)
-                val folderName = FileNames.uniqueName(
-                    baseName.ifBlank { "extracted" },
-                    taken,
-                    isDirectory = true,
-                )
+                // Straight out means straight into the folder he is standing in,
+                // with the usual clash handling for each name that lands there.
+                val wrap = options().wrapOnExtract
+                val folderName = if (wrap) {
+                    FileNames.uniqueName(
+                        baseName.ifBlank { "extracted" },
+                        taken,
+                        isDirectory = true,
+                    )
+                } else {
+                    ""
+                }
                 val report = journaledWork(
                     operation = label,
                     source = archive.name,
-                    destination = folderName,
+                    destination = folderName.ifEmpty { _state.value.currentName },
                     total = entries.size,
                 ) { checkpoint ->
-                    val created = provider.createDirectory(folderId, folderName)
+                    val destinationId = if (wrap) {
+                        provider.createDirectory(folderId, folderName).id
+                    } else {
+                        folderId
+                    }
                     var written = 0
                     provider.openRead(archive.id).use { input ->
-                        val sink = archiveBridge.sink(created.id)
+                        val sink = archiveBridge.sink(destinationId)
                         val progress = { entry: String ->
                             written++
                             _state.update { it.copy(message = "Extracting " + entry) }
@@ -2223,6 +2252,21 @@ class BrowserViewModel(
         } finally {
             _state.update { it.copy(isBusy = false, operationLabel = null, progress = null) }
         }
+    }
+
+    /**
+     * One thing to pack, written under a folder named after the archive.
+     *
+     * The wrapper exists so wrapping is a decision about names and nothing else:
+     * the bytes are read exactly as they were.
+     */
+    private class WrappedZipSource(
+        private val source: ZipSource,
+        private val folder: String,
+    ) : ZipSource {
+        override val path: String get() = folder + "/" + source.path
+
+        override fun open() = source.open()
     }
 
     private companion object {

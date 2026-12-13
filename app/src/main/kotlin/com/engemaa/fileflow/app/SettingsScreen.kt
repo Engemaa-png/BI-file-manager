@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.feature.browser.ArchiveOptions
 import com.engemaa.fileflow.feature.browser.DialogBody
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinPolicy
@@ -105,6 +106,8 @@ internal fun SettingsScreen(
     onBinChange: (BinPolicy) -> Unit,
     archiveTypes: List<ArchiveType>,
     onArchiveTypeChange: (ArchiveType, Boolean) -> Unit,
+    archiveOptions: ArchiveOptions = ArchiveOptions(),
+    onArchiveOptionsChange: (ArchiveOptions) -> Unit = {},
     onOpenIndexGroups: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -179,6 +182,8 @@ internal fun SettingsScreen(
                     SettingsSection.ARCHIVES -> ArchiveSection(
                         enabled = archiveTypes,
                         onChange = onArchiveTypeChange,
+                        options = archiveOptions,
+                        onOptionsChange = onArchiveOptionsChange,
                     )
 
                     // Not a section of its own: it opens the index groups page, so
@@ -305,10 +310,13 @@ private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
  * A type switched off never appears in the question, and the last one cannot be
  * switched off: a Create action with no format to create in is not a choice.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ArchiveSection(
     enabled: List<ArchiveType>,
     onChange: (ArchiveType, Boolean) -> Unit,
+    options: ArchiveOptions,
+    onOptionsChange: (ArchiveOptions) -> Unit,
 ) {
     Text(
         text = "When you compress something, Catfe asks which type to use. Switch a type off and " +
@@ -335,6 +343,52 @@ private fun ArchiveSection(
                 enabled = !(type in enabled && enabled.size == 1),
             )
         }
+    }
+
+    SectionTitle("When compressing")
+    Text(
+        text = "Put the files inside a folder named after the archive, or compress them as " +
+            "they are.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        FilterChip(
+            selected = options.wrapOnCreate,
+            onClick = { onOptionsChange(options.copy(wrapOnCreate = true)) },
+            label = { Text("Inside a folder") },
+        )
+        FilterChip(
+            selected = !options.wrapOnCreate,
+            onClick = { onOptionsChange(options.copy(wrapOnCreate = false)) },
+            label = { Text("As they are") },
+        )
+    }
+
+    SectionTitle("When extracting")
+    Text(
+        text = "Take the contents out into a folder named after the archive, or straight into " +
+            "the folder you are in.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        FilterChip(
+            selected = options.wrapOnExtract,
+            onClick = { onOptionsChange(options.copy(wrapOnExtract = true)) },
+            label = { Text("Inside a folder") },
+        )
+        FilterChip(
+            selected = !options.wrapOnExtract,
+            onClick = { onOptionsChange(options.copy(wrapOnExtract = false)) },
+            label = { Text("Straight out") },
+        )
     }
 }
 

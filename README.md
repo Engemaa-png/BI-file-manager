@@ -411,6 +411,11 @@ everything else is listed as not built yet.
   a restore puts it back there rather than in the folder it was moved into.
 - An Archives section in Settings: each type with a switch. A type switched off
   never appears in the Compress question, and the last one cannot be switched off.
+  Two more choices live there: when compressing, whether the files go inside a
+  folder named after the archive or are compressed as they are; and when
+  extracting, whether the contents come out inside a folder named after the archive
+  or straight into the folder being browsed. Both default to the folder, because
+  that is what makes an archive open as one tidy folder.
 - The bin introduces itself the first time he opens it while it is off: the screen
   dims, a light with an arrow comes up over the bin, and a card says what the bin
   would do for him and offers to turn it on. It is shown once and never comes back,

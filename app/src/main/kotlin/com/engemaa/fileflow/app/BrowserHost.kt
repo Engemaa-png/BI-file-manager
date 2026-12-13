@@ -107,6 +107,10 @@ internal fun BrowserHost(
     // The folders the device already has are offered as favourites until he
     // removes one, and a removal is remembered.
     val autoFavourites = remember { AutoFavouriteStore(context) }
+    // The two folder choices around archives, read by the view model when used.
+    val archiveOptionsStore = remember { ArchiveOptionsStore(context) }
+    var archiveOptionsVersion by remember { mutableStateOf(0) }
+    val archiveOptions = remember(archiveOptionsVersion) { archiveOptionsStore.read() }
     // The bin keeps its index and files for the whole app, so it is handed this
     // browser's provider rather than built for it.
     remember(provider, bin) { bin?.attach(provider) }
@@ -133,6 +137,7 @@ internal fun BrowserHost(
                 indexBridge = index,
                 deviceFolders = shortcuts,
                 autoFavourites = autoFavourites,
+                archiveOptions = archiveOptionsStore,
                 shareUriSource = shareSource,
                 favouritesRepository = favourites,
                 manualOrderRepository = manualOrder,
@@ -195,6 +200,11 @@ internal fun BrowserHost(
             onArchiveTypeChange = { type, enabled ->
                 archiveTypeStore.setEnabled(type, enabled)
                 archiveTypesVersion++
+            },
+            archiveOptions = archiveOptions,
+            onArchiveOptionsChange = { options ->
+                archiveOptionsStore.write(options)
+                archiveOptionsVersion++
             },
             onBinChange = { policy ->
                 bin?.savePolicy(policy)
