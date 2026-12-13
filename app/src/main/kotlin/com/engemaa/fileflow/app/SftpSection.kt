@@ -1,7 +1,12 @@
 package com.engemaa.fileflow.app
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.engemaa.fileflow.app.sftp.SftpKeys
+import android.provider.OpenableColumns
 import android.app.Activity
 import com.engemaa.fileflow.app.sftp.HostKeyTrust
+import com.engemaa.fileflow.app.sftp.SftpCredentials
 import com.engemaa.fileflow.app.sftp.SftpErrors
 import com.engemaa.fileflow.app.sftp.SftpPaths
 import com.engemaa.fileflow.app.sftp.SftpStorageProvider
@@ -104,10 +109,17 @@ internal fun SftpSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = if (store.hasPassword(connection.id)) {
-                            "A password is kept for it."
-                        } else {
-                            "No password is kept for it."
+                        text = when {
+                            connection.auth == SftpAuth.KEY && store.hasKey(connection.id) ->
+                                "A key is kept for it" +
+                                    if (store.hasKeyPassphrase(connection.id)) {
+                                        ", with its passphrase."
+                                    } else {
+                                        "."
+                                    }
+                            connection.auth == SftpAuth.KEY -> "No key is kept for it yet."
+                            store.hasPassword(connection.id) -> "A password is kept for it."
+                            else -> "No password is kept for it."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -115,17 +127,33 @@ internal fun SftpSection(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = { onBrowse(connection) },
-                            enabled = store.hasPassword(connection.id),
+                            enabled = if (connection.auth == SftpAuth.KEY) {
+                                store.hasKey(connection.id)
+                            } else {
+                                store.hasPassword(connection.id)
+                            },
                         ) { Text("Open") }
                         OutlinedButton(onClick = { editing = connection }) { Text("Change") }
                         OutlinedButton(
                             onClick = {
-                                val password = store.password(connection.id)
-                                if (password == null) {
+                                val credentials = if (connection.auth == SftpAuth.KEY) {
+                                    SftpCredentials(
+                                        keyText = store.keyText(connection.id),
+                                        keyPassphrase = store.keyPassphrase(connection.id),
+                                    )
+                                } else {
+                                    SftpCredentials(password = store.password(connection.id))
+                                }
+                                if (!credentials.usable) {
                                     testResult = connection.id to LoginTest(
                                         false,
-                                        "There is no password kept for this server, so there " +
-                                            "is nothing to sign in with.",
+                                        if (connection.auth == SftpAuth.KEY) {
+                                            "There is no key kept for this server, so there is " +
+                                                "nothing to sign in with."
+                                        } else {
+                                            "There is no password kept for this server, so there " +
+                                                "is nothing to sign in with."
+                                        },
                                     )
                                     return@OutlinedButton
                                 }
@@ -134,7 +162,7 @@ internal fun SftpSection(
                                 scope.launch {
                                     val result = testLogin(
                                         connection = connection,
-                                        password = password,
+                                        credentials = credentials,
                                         remembered = { store.find(connection.id)?.fingerprint },
                                         acceptKey = { fingerprint ->
                                             store.rememberFingerprint(connection.id, fingerprint)
@@ -203,8 +231,16 @@ internal fun SftpSection(
                     checking = false
                 }
             },
-            onSave = { saved, password ->
+            hasKeptKey = store.hasKey(connection.id),
+            onSave = { saved, password, keyText, keyPassphrase ->
                 store.save(saved, password)
+                if (keyText != null) {
+                    store.saveKey(saved.id, keyText, keyPassphrase)
+                    val updated = store.find(saved.id)
+                    if (updated != null) {
+                        store.save(updated.copy(keyHasPassphrase = !keyPassphrase.isNullOrEmpty()))
+                    }
+                }
                 connections = store.all()
                 editing = null
                 check = null
@@ -284,15 +320,52 @@ private fun SftpEditor(
     checking: Boolean,
     check: ServerCheck?,
     onCheck: (SftpConnection) -> Unit,
-    onSave: (SftpConnection, String?) -> Unit,
+    hasKeptKey: Boolean,
+    onSave: (SftpConnection, String?, String?, String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var draft by remember { mutableStateOf(connection) }
     var password by remember { mutableStateOf("") }
     var portText by remember { mutableStateOf(connection.port.toString()) }
+    var keyText by remember { mutableStateOf("") }
+    var keyLabel by remember { mutableStateOf(connection.keyLabel.orEmpty()) }
+    var keyPassphrase by remember { mutableStateOf("") }
+    var keyProblem by remember { mutableStateOf<String?>(null) }
+    var readingKey by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
+    val keyReady = draft.auth == SftpAuth.PASSWORD ||
+        keyText.isNotEmpty() || hasKeptKey
     val usable = draft.name.isNotBlank() && draft.host.isNotBlank() && draft.user.isNotBlank() &&
-        (draft.port in 1..65535)
+        (draft.port in 1..65535) && keyReady
+
+    // The system picker is the only way in: the app never browses for a key itself.
+    val keyPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        readingKey = true
+        scope.launch {
+            val read = runCatching {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        stream.readBytes().toString(Charsets.UTF_8)
+                    }
+                }
+            }.getOrNull()
+            readingKey = false
+            val text = read?.trim().orEmpty()
+            if (!SftpKeys.looksLikePrivateKey(text)) {
+                keyProblem = "That file does not look like an OpenSSH private key."
+                keyText = ""
+                return@launch
+            }
+            keyProblem = null
+            keyText = text
+            keyLabel = SftpKeys.labelFor(displayNameOf(context, uri), text)
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -338,17 +411,93 @@ private fun SftpEditor(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = {
-                        Text(if (existing) "Password (leave empty to keep the one kept)" else "Password")
-                    },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
+                Text(
+                    "Sign in with",
+                    style = MaterialTheme.typography.labelLarge,
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val passwordChosen = draft.auth == SftpAuth.PASSWORD
+                    if (passwordChosen) {
+                        Button(onClick = {}) { Text("Password") }
+                    } else {
+                        OutlinedButton(
+                            onClick = { draft = draft.copy(auth = SftpAuth.PASSWORD) },
+                        ) { Text("Password") }
+                    }
+                    if (passwordChosen) {
+                        OutlinedButton(
+                            onClick = { draft = draft.copy(auth = SftpAuth.KEY) },
+                        ) { Text("Key file") }
+                    } else {
+                        Button(onClick = {}) { Text("Key file") }
+                    }
+                }
+                if (draft.auth == SftpAuth.PASSWORD) {
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = {
+                            Text(
+                                if (existing) {
+                                    "Password (leave empty to keep the one kept)"
+                                } else {
+                                    "Password"
+                                },
+                            )
+                        },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(
+                            onClick = { keyPicker.launch(arrayOf("*/*")) },
+                            enabled = !readingKey,
+                        ) {
+                            Text(
+                                when {
+                                    readingKey -> "Reading the file…"
+                                    keyText.isNotEmpty() -> "Choose another key"
+                                    else -> "Choose a key file"
+                                },
+                            )
+                        }
+                        Text(
+                            text = when {
+                                keyLabel.isNotEmpty() -> " " + keyLabel
+                                hasKeptKey -> " A key is kept for this server."
+                                else -> " No key yet."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    keyProblem?.let { problem ->
+                        Text(
+                            text = problem,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    OutlinedTextField(
+                        value = keyPassphrase,
+                        onValueChange = { keyPassphrase = it },
+                        label = { Text("Key passphrase, if it has one") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        "An OpenSSH key file is read only through the system picker. It is " +
+                            "sealed with the same key as a password, and a passphrase is kept " +
+                            "as a second sealed secret.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(
                         onClick = { onCheck(draft) },
@@ -375,7 +524,14 @@ private fun SftpEditor(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(draft, password.takeIf { it.isNotEmpty() }) },
+                onClick = {
+                    onSave(
+                        draft,
+                        password.takeIf { it.isNotEmpty() && draft.auth == SftpAuth.PASSWORD },
+                        keyText.takeIf { it.isNotEmpty() },
+                        keyPassphrase.takeIf { it.isNotEmpty() },
+                    )
+                },
                 enabled = usable,
             ) { Text("Save") }
         },
@@ -397,7 +553,7 @@ internal data class LoginTest(val signedIn: Boolean, val message: String)
  */
 internal suspend fun testLogin(
     connection: SftpConnection,
-    password: String,
+    credentials: SftpCredentials,
     remembered: () -> String?,
     acceptKey: (String) -> Unit,
 ): LoginTest = withContext(Dispatchers.IO) {
@@ -405,7 +561,7 @@ internal suspend fun testLogin(
         host = connection.host,
         port = connection.port,
         user = connection.user,
-        password = password,
+        credentials = credentials,
         trust = object : HostKeyTrust {
             override fun remembered(): String? = remembered()
             override fun accept(fingerprint: String) = acceptKey(fingerprint)
@@ -489,12 +645,23 @@ internal fun SftpNoPasswordScreen(name: String, onBack: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("No password for " + name, style = MaterialTheme.typography.titleMedium)
+        Text("Nothing to sign in with for " + name, style = MaterialTheme.typography.titleMedium)
         Text(
-            "This server was saved without a password, so it cannot be opened. Add one " +
-                "in Settings, SFTP servers.",
+            "This server was saved without a password or a key, or the one it had could not " +
+                "be opened, so it cannot be opened. Add one in Settings, SFTP servers.",
             style = MaterialTheme.typography.bodyMedium,
         )
         Button(onClick = onBack) { Text("Back") }
     }
 }
+
+/** What the picked file is called, for naming the kept key after it. */
+private fun displayNameOf(context: Context, uri: android.net.Uri): String? = runCatching {
+    context.contentResolver.query(
+        uri,
+        arrayOf(OpenableColumns.DISPLAY_NAME),
+        null,
+        null,
+        null,
+    )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+}.getOrNull()

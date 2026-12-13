@@ -36,11 +36,26 @@ interface HostKeyTrust {
  * through one session, because opening an SSH session per folder would be slow and
  * would hammer the server with logins.
  */
+/**
+ * What a connection signs in with: a password, or a private key and the passphrase
+ * that opens it. Exactly one of the two is used, so a refusal has one cause.
+ */
+data class SftpCredentials(
+    val password: String? = null,
+    val keyText: String? = null,
+    val keyPassphrase: String? = null,
+) {
+    val usable: Boolean get() = password != null || keyText != null
+
+    /** Deliberately says nothing about what it holds. */
+    override fun toString(): String = "SftpCredentials(usable=$usable)"
+}
+
 class SftpStorageProvider(
     private val host: String,
     private val port: Int,
     private val user: String,
-    private val password: String,
+    private val credentials: SftpCredentials,
     private val trust: HostKeyTrust,
 ) : StorageProvider, AutoCloseable {
 
@@ -244,7 +259,32 @@ class SftpStorageProvider(
             runCatching { sshClient.stop() }
             throw SftpErrors.unreachable(error)
         }
-        newSession.addPasswordIdentity(password)
+        when {
+            credentials.keyText != null -> {
+                val pairs = try {
+                    readKeyPairs(credentials.keyText, credentials.keyPassphrase)
+                } catch (error: Exception) {
+                    runCatching { newSession.close() }
+                    runCatching { sshClient.stop() }
+                    throw StorageException(
+                        StorageErrorKind.UNKNOWN,
+                        "The kept key could not be read. If it has a passphrase, the " +
+                            "passphrase may be wrong.",
+                        error,
+                    )
+                }
+                pairs.forEach { newSession.addPublicKeyIdentity(it) }
+            }
+            credentials.password != null -> newSession.addPasswordIdentity(credentials.password)
+            else -> {
+                runCatching { newSession.close() }
+                runCatching { sshClient.stop() }
+                throw StorageException(
+                    StorageErrorKind.NOT_SUPPORTED,
+                    "This server has nothing kept to sign in with.",
+                )
+            }
+        }
         try {
             newSession.auth().verify(AUTH_TIMEOUT_MILLIS)
         } catch (error: Exception) {
@@ -258,6 +298,22 @@ class SftpStorageProvider(
         sftp = channel
         return channel
     }
+
+    /**
+     * Reads a private key out of the text the user imported, using the passphrase
+     * when the key carries one. Nothing here writes the key or the passphrase
+     * anywhere: both stay in memory for the length of the connection.
+     */
+    private fun readKeyPairs(keyText: String, passphrase: String?): Collection<java.security.KeyPair> =
+        org.apache.sshd.common.config.keys.loader.openssh.OpenSSHKeyPairResourceParser.INSTANCE
+            .loadKeyPairs(
+                null,
+                null,
+                org.apache.sshd.common.config.keys.FilePasswordProvider { _, _, _ ->
+                    passphrase.orEmpty()
+                },
+                java.io.StringReader(keyText),
+            )
 
     override fun close() {
         runCatching { sftp?.close() }

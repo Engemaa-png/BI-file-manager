@@ -800,8 +800,19 @@ and its IV are written down.
   this app can ask the Keystore to decrypt, because the app itself does. The
   protection is for the password at rest, not against the phone's own owner.
 
-Key files (an imported private key) are not built: password authentication comes
-first, and a key would need the same storage and its own import flow.
+A private key is kept the same way, as a second sealed entry for that connection, and
+a passphrase-protected key keeps its passphrase as a third. A connection signs in with
+one method at a time, password or key, chosen on its own screen, so a refusal has one
+cause instead of two.
+
+The key itself is read only through the system file picker: the app never browses the
+device for one. The file's own header is checked at import, so a file that is not an
+OpenSSH private key is refused before anything is saved, and a key this app cannot read
+says so. Whether the key actually opens is proved when a connection uses it, not at
+import. An encrypted PEM key says it needs a passphrase; the OpenSSH format keeps the
+cipher inside the block, so the app says it does not know and takes a passphrase if one
+is typed. A wrong passphrase is reported as the key not being readable, not as a wrong
+password.
 
 ## SFTP transport
 

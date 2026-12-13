@@ -187,14 +187,25 @@ fun FileFlowApp(
 
     val sftpConnection = browsingSftp
     if (sftpConnection != null) {
-        val password = remember(sftpConnection.id) { sftpStore.password(sftpConnection.id) }
-        val provider = remember(sftpConnection.id, password) {
-            password?.let {
+        val credentials = remember(sftpConnection.id) {
+            if (sftpConnection.auth == com.engemaa.fileflow.app.SftpAuth.KEY) {
+                com.engemaa.fileflow.app.sftp.SftpCredentials(
+                    keyText = sftpStore.keyText(sftpConnection.id),
+                    keyPassphrase = sftpStore.keyPassphrase(sftpConnection.id),
+                )
+            } else {
+                com.engemaa.fileflow.app.sftp.SftpCredentials(
+                    password = sftpStore.password(sftpConnection.id),
+                )
+            }
+        }
+        val provider = remember(sftpConnection.id, credentials) {
+            if (credentials.usable) {
                 com.engemaa.fileflow.app.sftp.SftpStorageProvider(
                     host = sftpConnection.host,
                     port = sftpConnection.port,
                     user = sftpConnection.user,
-                    password = it,
+                    credentials = credentials,
                     trust = object : com.engemaa.fileflow.app.sftp.HostKeyTrust {
                         override fun remembered(): String? =
                             sftpStore.find(sftpConnection.id)?.fingerprint
@@ -203,6 +214,8 @@ fun FileFlowApp(
                         }
                     },
                 )
+            } else {
+                null
             }
         }
         DisposableEffect(provider) {

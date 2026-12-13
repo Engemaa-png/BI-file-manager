@@ -132,12 +132,20 @@ class PreferencesKeyValue(
 }
 
 /** One saved connection. Never holds the password: that lives sealed, by id. */
+/** How a connection signs in. One method at a time, so a failure has one cause. */
+enum class SftpAuth { PASSWORD, KEY }
+
 data class SftpConnection(
     val id: String,
     val name: String,
     val host: String,
     val port: Int = 22,
     val user: String,
+    val auth: SftpAuth = SftpAuth.PASSWORD,
+    /** What the imported key is called, so the screen can name it without showing it. */
+    val keyLabel: String? = null,
+    /** Whether the imported key was saved with a passphrase of its own. */
+    val keyHasPassphrase: Boolean = false,
     /** The host key fingerprint this connection first saw, if it has connected. */
     val fingerprint: String? = null,
     val lastUsedAt: Long? = null,
@@ -193,6 +201,36 @@ class SftpConnectionStore(
     /** Whether a connection has a password kept for it. Never returns the password. */
     fun hasPassword(id: String): Boolean = secrets.getString(id) != null
 
+    /** Whether a private key is kept for a connection. */
+    fun hasKey(id: String): Boolean = secrets.getString(KEY_PREFIX + id) != null
+
+    /** The key itself, read only when a connection is opened with it. */
+    fun keyText(id: String): String? {
+        val sealed = secrets.getString(KEY_PREFIX + id) ?: return null
+        return box.open(sealed)
+    }
+
+    /** Whether the kept key was saved with a passphrase of its own. */
+    fun hasKeyPassphrase(id: String): Boolean = secrets.getString(PASS_PREFIX + id) != null
+
+    fun keyPassphrase(id: String): String? {
+        val sealed = secrets.getString(PASS_PREFIX + id) ?: return null
+        return box.open(sealed)
+    }
+
+    /**
+     * Keeps a private key, sealed the same way a password is, and its passphrase
+     * as a second secret. An empty passphrase removes any passphrase kept before.
+     */
+    fun saveKey(id: String, keyText: String, passphrase: String?) {
+        secrets.putString(KEY_PREFIX + id, box.seal(keyText))
+        if (passphrase.isNullOrEmpty()) {
+            secrets.remove(PASS_PREFIX + id)
+        } else {
+            secrets.putString(PASS_PREFIX + id, box.seal(passphrase))
+        }
+    }
+
     /** The password, read at the moment a connection is opened. */
     fun password(id: String): String? {
         val sealed = secrets.getString(id) ?: return null
@@ -210,10 +248,12 @@ class SftpConnectionStore(
         save(connection.copy(lastUsedAt = at))
     }
 
-    /** Deletes a connection and its password. The last one takes the key with it. */
+    /** Deletes a connection, its password and its key. The last one takes the key with it. */
     fun delete(id: String) {
         writeList(all().filterNot { it.id == id })
         secrets.remove(id)
+        secrets.remove(KEY_PREFIX + id)
+        secrets.remove(PASS_PREFIX + id)
         if (secrets.keys().isEmpty()) box.destroy()
     }
 
@@ -236,6 +276,9 @@ class SftpConnectionStore(
         put("host", connection.host)
         put("port", connection.port)
         put("user", connection.user)
+        put("auth", connection.auth.name)
+        connection.keyLabel?.let { put("keyLabel", it) }
+        if (connection.keyHasPassphrase) put("keyHasPassphrase", true)
         connection.fingerprint?.let { put("fingerprint", it) }
         connection.lastUsedAt?.let { put("lastUsedAt", it) }
     }
@@ -248,6 +291,10 @@ class SftpConnectionStore(
             host = json.optString("host"),
             port = json.optInt("port", 22),
             user = json.optString("user"),
+            auth = runCatching { SftpAuth.valueOf(json.optString("auth")) }
+                .getOrDefault(SftpAuth.PASSWORD),
+            keyLabel = json.optString("keyLabel").takeIf { it.isNotEmpty() },
+            keyHasPassphrase = json.optBoolean("keyHasPassphrase", false),
             fingerprint = json.optString("fingerprint").takeIf { it.isNotEmpty() },
             lastUsedAt = json.optLong("lastUsedAt", 0L).takeIf { it > 0L },
         )
@@ -255,5 +302,9 @@ class SftpConnectionStore(
 
     private companion object {
         const val KEY_LIST = "connections"
+
+        /** Prefixes keep the three kinds of secret apart inside one sealed store. */
+        const val KEY_PREFIX = "key:"
+        const val PASS_PREFIX = "keypass:"
     }
 }
