@@ -57,3 +57,67 @@ class AutomationCopyGuardTest {
         assertTrue(problems.first().contains("next run"))
     }
 }
+
+class CopyOnceTest {
+
+    private val rule = AutomationRule(
+        id = "rule-1",
+        name = "Copy once",
+        folders = listOf("/storage/emulated/0/Download"),
+        blocks = listOf(ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "zip")))),
+        actions = listOf(AutomationAction.CopyTo("/storage/emulated/0/Documents")),
+        copyOnce = true,
+    )
+
+    @Test
+    fun `a file this rule already copied is refused`() {
+        val memory = CopyMemory().record("rule-1", "abc")
+        assertNotNull(AutomationCopyGuard.alreadyCopied(rule, "abc", memory))
+    }
+
+    @Test
+    fun `a file it has not copied is allowed`() {
+        val memory = CopyMemory().record("rule-1", "abc")
+        assertNull(AutomationCopyGuard.alreadyCopied(rule, "def", memory))
+    }
+
+    @Test
+    fun `another rule's memory does not count`() {
+        val memory = CopyMemory().record("rule-2", "abc")
+        assertNull(AutomationCopyGuard.alreadyCopied(rule, "abc", memory))
+    }
+
+    @Test
+    fun `when the rule allows repeats there is no check at all`() {
+        val memory = CopyMemory().record("rule-1", "abc")
+        assertNull(AutomationCopyGuard.alreadyCopied(rule.copy(copyOnce = false), "abc", memory))
+    }
+
+    @Test
+    fun `a file whose hash nobody knows is copied`() {
+        assertNull(AutomationCopyGuard.alreadyCopied(rule, null, CopyMemory()))
+    }
+
+    @Test
+    fun `recording the same hash twice keeps one entry`() {
+        val memory = CopyMemory().record("rule-1", "abc").record("rule-1", "abc")
+        assertTrue(memory.entries["rule-1"]?.size == 1)
+    }
+
+    @Test
+    fun `the memory keeps the newest entries and drops the oldest past the cap`() {
+        var memory = CopyMemory()
+        repeat(CopyMemory.MAX_PER_RULE + 5) { index -> memory = memory.record("rule-1", "h" + index) }
+        val kept = memory.entries.getValue("rule-1")
+        assertTrue(kept.size == CopyMemory.MAX_PER_RULE)
+        assertTrue(kept.first() == "h5")
+        assertTrue(kept.last() == "h" + (CopyMemory.MAX_PER_RULE + 4))
+    }
+
+    @Test
+    fun `forgetting a rule clears only that rule`() {
+        val memory = CopyMemory().record("rule-1", "a").record("rule-2", "b").forget("rule-1")
+        assertTrue(memory.entries.containsKey("rule-2"))
+        assertTrue(!memory.entries.containsKey("rule-1"))
+    }
+}

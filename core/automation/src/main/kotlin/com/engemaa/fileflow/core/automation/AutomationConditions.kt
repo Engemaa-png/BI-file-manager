@@ -36,7 +36,33 @@ sealed interface Condition {
         val amount: Int,
         val unit: AgeUnit,
     ) : Condition
+
+    /**
+     * Where the file is: in the bin, or deleted for good.
+     *
+     * He asked for both, so both are here and both can be selected. Only the bin
+     * one can drive an action, and [canDriveAction] says so in code rather than
+     * leaving the screen to remember it: a file deleted for good no longer
+     * exists, so nothing can be done to it afterwards. The permanent case is
+     * kept as a record of what he asked for, never as a claim that it does
+     * something.
+     */
+    data class Deletion(
+        val kind: DeletionKind,
+        /** How long it has been there, when he wants to narrow it down. */
+        val olderThan: Int? = null,
+        val unit: AgeUnit = AgeUnit.DAYS,
+    ) : Condition
 }
+
+enum class DeletionKind {
+    IN_BIN,
+    PERMANENT,
+}
+
+/** False for the one condition that cannot act on anything. */
+val Condition.canDriveAction: Boolean
+    get() = !(this is Condition.Deletion && kind == DeletionKind.PERMANENT)
 
 enum class TextComparison {
     IS,
@@ -78,6 +104,19 @@ internal fun Condition.holdsFor(file: AutomationFile, now: Instant): Boolean = w
         NumberComparison.GREATER -> file.size > bytes
         NumberComparison.LESS -> file.size < bytes
         NumberComparison.EQUALS -> file.size == bytes
+    }
+    is Condition.Deletion -> when (kind) {
+        DeletionKind.PERMANENT -> false
+        DeletionKind.IN_BIN -> {
+            if (!file.inBin) {
+                false
+            } else if (olderThan == null || olderThan < 0) {
+                true
+            } else {
+                val since = file.inBinSince
+                since != null && since < cutoffBefore(now, olderThan, unit).toEpochMilli()
+            }
+        }
     }
     is Condition.Modified -> {
         val modified = file.modifiedAt

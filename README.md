@@ -622,7 +622,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP and 7z reading and extraction, ZIP creation, with path and size safety limits. |
 | `core:bin` | The recycle bin's rules and the keeper that writes an item in, gives it back and sweeps out what is past its period. |
-| `core:automation` | Automation rules without a screen: the rule and its condition blocks, the matching, the copy guard that stops a copy rule feeding itself, and the checks that keep an unusable rule from being saved. |
+| `core:automation` | Automation rules without a screen: the rule and its condition blocks, the four triggers (run by hand, a time once, every so many hours, when a folder changes), the matching, the bin and permanent-delete conditions, the copy guard that stops a copy rule feeding itself, the copy-once memory, and the checks that keep an unusable rule from being saved. |
 | `core:index` | The search indexes: what an entry is, what a group covers, how a query matches, when a group is due to rebuild, the rules for naming a group, how a smart scan orders the groups and counts what it found, and the rule that a hit is checked again before it is opened. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
@@ -661,8 +661,12 @@ watched folder and not one beside it, subfolders only when the rule allows them,
 conditions joined by AND inside a block and blocks joined by OR, a negated block,
 a rule with no conditions or no actions matching nothing, dates counted in days
 and calendar months with a file of unknown age never matching, the copy guard
-refusing a destination inside a watched folder, and every problem a rule can
-have being listed at once).
+refusing a destination inside a watched folder, the four triggers with a time
+that does not exist or a zero interval refused, the bin condition matching only
+files in the bin and the permanent-delete condition never matching because such
+a file is gone, the copy-once memory that refuses a file this rule already
+copied and keeps only its newest entries, and every problem a rule can have being
+listed at once).
 the surface colour (every preset keeping AA contrast for text on it, and an
 extreme pick never flooding the list), the text colour (the same contrast rule,
 so a pale pick on a pale background still reads), and the operation journal with
@@ -671,7 +675,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 298 tests today.
+That is 312 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

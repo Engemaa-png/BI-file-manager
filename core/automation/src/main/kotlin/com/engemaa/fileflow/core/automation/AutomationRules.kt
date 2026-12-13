@@ -29,6 +29,7 @@ object AutomationRules {
                 problemOf(condition)?.let { problems += it }
             }
         }
+        problemOfTrigger(rule.trigger)?.let { problems += it }
         if (rule.actions.isEmpty()) {
             problems += "Add at least one action for the rule to take."
         }
@@ -57,6 +58,18 @@ object AutomationRules {
         return trimmed.isNotEmpty() && !trimmed.contains('/') && !trimmed.contains('\\')
     }
 
+    private fun problemOfTrigger(trigger: AutomationTrigger): String? = when (trigger) {
+        is AutomationTrigger.AtTime ->
+            if (trigger.hour !in 0..23 || trigger.minute !in 0..59) {
+                "Pick a time of day that exists."
+            } else {
+                null
+            }
+        is AutomationTrigger.EveryHours ->
+            if (trigger.hours < 1) "Run it at least once an hour." else null
+        AutomationTrigger.OnDemand, AutomationTrigger.OnFolderChange -> null
+    }
+
     private fun problemOf(condition: Condition): String? = when (condition) {
         is Condition.Name -> if (condition.text.isBlank()) "A name condition needs a value." else null
         is Condition.Extension -> if (condition.text.isBlank()) "A type condition needs a value." else null
@@ -68,5 +81,11 @@ object AutomationRules {
         } else {
             null
         }
+        is Condition.Deletion ->
+            if (condition.olderThan != null && condition.olderThan < 0) {
+                "A date condition cannot be negative."
+            } else {
+                null
+            }
     }
 }

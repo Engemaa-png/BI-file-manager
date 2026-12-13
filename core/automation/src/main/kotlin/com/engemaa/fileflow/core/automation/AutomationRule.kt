@@ -11,15 +11,16 @@ package com.engemaa.fileflow.core.automation
  * negative (is not, smaller than, does not contain), so the usual cases need no
  * second level of nesting.
  *
- * Two things are deliberately left open here until his answers arrive:
+ * Three answers shape the fields below, all of them his:
  *
- * 1. [trigger]. He named one if-option as the trigger, "when he presses run",
- *    so the only trigger for now is [AutomationTrigger.ON_DEMAND]. Scheduled
- *    runs would add cases here, not change anything else.
- * 2. [confirmPermanentDelete]. He lists "delete" and "move to bin" as separate
- *    actions, so delete means permanent. Whether a rule that deletes asks first
- *    is his call; until he makes it, the default asks, because a rule that
- *    deletes without a word is the one mistake a file manager must not make.
+ * 1. [trigger] is his to choose per rule: pressing run, one specific time, every
+ *    so many hours, or when something in the folder changes.
+ * 2. "Move to bin" is the safe action and [AutomationAction.Delete] is permanent.
+ *    A permanent delete warns before it runs unless he ticked "do not warn me
+ *    again", which clears [warnBeforePermanentDelete].
+ * 3. [copyOnce] is his per rule: when it is on, a file the rule already copied is
+ *    never copied again, recognised by a hash kept for that rule. That memory is
+ *    a guard, not a step: it stops a copy, it never adds one.
  */
 data class AutomationRule(
     val id: String,
@@ -31,13 +32,27 @@ data class AutomationRule(
     val includeSubfolders: Boolean = true,
     val blocks: List<ConditionBlock> = emptyList(),
     val actions: List<AutomationAction> = emptyList(),
-    val trigger: AutomationTrigger = AutomationTrigger.ON_DEMAND,
-    val confirmPermanentDelete: Boolean = true,
+    val trigger: AutomationTrigger = AutomationTrigger.OnDemand,
+    /** Warn before a permanent delete; "do not warn me again" turns this off. */
+    val warnBeforePermanentDelete: Boolean = true,
+    /** When on, a file this rule already copied is never copied again. */
+    val copyOnce: Boolean = true,
 )
 
-/** When a rule runs. Only one answer exists so far: he presses run. */
-enum class AutomationTrigger {
-    ON_DEMAND,
+/** When a rule runs. He chooses one of these per rule. */
+sealed interface AutomationTrigger {
+
+    /** He presses Run. Nothing runs on its own. */
+    data object OnDemand : AutomationTrigger
+
+    /** Once, at a time of day he picks. */
+    data class AtTime(val hour: Int, val minute: Int) : AutomationTrigger
+
+    /** Every so many hours, counted from when the rule was saved or last ran. */
+    data class EveryHours(val hours: Int) : AutomationTrigger
+
+    /** When something in a watched folder is added or changed. */
+    data object OnFolderChange : AutomationTrigger
 }
 
 /** Conditions joined by AND. [negate] flips the whole block. */
@@ -52,7 +67,7 @@ sealed interface AutomationAction {
     /** The safe one: the file goes to the app's bin, as a normal delete does. */
     data object MoveToBin : AutomationAction
 
-    /** Permanent. Whether it asks first is [AutomationRule.confirmPermanentDelete]. */
+    /** Permanent. It warns first unless [AutomationRule.warnBeforePermanentDelete] is off. */
     data object Delete : AutomationAction
 
     /** The same pattern language as a rename in the browser: {name}, {ext}, {n}. */
@@ -78,4 +93,8 @@ data class AutomationFile(
     val size: Long = 0L,
     /** Epoch millis, or null when the provider does not report a date. */
     val modifiedAt: Long? = null,
+    /** Whether this file sits in the app's bin, which is what a bin condition reads. */
+    val inBin: Boolean = false,
+    /** Epoch millis of when it went into the bin, when that is known. */
+    val inBinSince: Long? = null,
 )
