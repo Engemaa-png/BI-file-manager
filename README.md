@@ -427,6 +427,10 @@ everything else is listed as not built yet.
   each one opens its own page: every file it touched or refused, in the order it
   happened, with the reason for a refusal and the path. A run that started and never
   finished says so in as many words, and says that some files may have been done.
+- A run the app was killed in the middle of is closed the next time the app opens: it is
+  marked as needing a look, it keeps the files it did reach, and it keeps saying it never
+  finished rather than inventing an end time. Nothing claims a clean run that may not have
+  been one, and nothing calls it a failure that may not have been one either.
 - When a move finds the name already taken in the destination, the rule decides what
   happens: leave the file where it is, which is the default, or rename the one moving in
   in the "(1)" way a file manager uses, so both files are kept. There is no replace in
@@ -844,7 +848,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 485 tests today, counted from one run of the whole suite.
+That is 487 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

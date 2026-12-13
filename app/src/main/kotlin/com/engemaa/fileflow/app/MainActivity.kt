@@ -20,6 +20,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // An archive opened from another app arrives as a view intent.
         incomingArchive = archiveFrom(intent)
+        // A run the app was killed in the middle of is closed here, once, rather than
+        // left saying it is still going.
+        AutomationRunStore(this).closeOpenRuns()
         setContent {
             val themeStore = remember { ThemeStore(this) }
             var theme by remember { mutableStateOf(themeStore.settings()) }

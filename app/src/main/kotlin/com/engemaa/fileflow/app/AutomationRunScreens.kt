@@ -121,7 +121,7 @@ internal fun AutomationRunDetail(run: AutomationRun, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.error,
             )
         }
-        if (run.state == RunState.RUNNING) {
+        if (run.finishedAt == null) {
             Text(
                 text = "This run started and never finished. The app was most likely closed " +
                     "while it was going, so some of the files may have been done and some not.",

@@ -50,6 +50,29 @@ internal class AutomationRunStore(context: Context) : RunRecorder {
         preferences.edit().putString(KEY_RUNS, array.toString()).apply()
     }
 
+    /**
+     * Closes the runs that were still going when the app stopped.
+     *
+     * A run writes itself down twice, at the start and at the end. One that never
+     * got its second write was cut short by the app being killed, and the files it
+     * reached are exactly the ones in its record: the rest were never touched. It
+     * is marked as needing a look rather than left saying it is still running,
+     * because nothing is running any more, and rather than called a failure,
+     * because some of it may well have happened.
+     */
+    fun closeOpenRuns(): Int {
+        val runs = read()
+        val open = runs.filter { it.finishedAt == null && it.state == RunState.RUNNING }
+        if (open.isEmpty()) return 0
+        val closed = runs.map { run ->
+            if (open.any { it.id == run.id }) run.copy(state = RunState.NEEDS_REVIEW) else run
+        }
+        val array = JSONArray()
+        closed.sortedByDescending { it.startedAt }.forEach { array.put(encode(it)) }
+        preferences.edit().putString(KEY_RUNS, array.toString()).apply()
+        return open.size
+    }
+
     /** The newest runs first, with everything each one did. */
     fun runs(limit: Int = LIST_LIMIT): List<AutomationRun> = read().take(limit)
 
