@@ -391,6 +391,11 @@ everything else is listed as not built yet.
   nothing is copied into the app or unpacked. Extracting from that hand-over is
   not offered: it would need a folder to write into, and the other app never
   supplies one.
+- Pictures and videos show the picture itself in the list and in the grid, not a
+  generic icon: the image scaled down, or one frame of the video. Low resolution
+  on purpose, since the row is small, and decoded off the main thread so the list
+  keeps moving. A file whose picture cannot be read keeps its icon rather than an
+  empty box, and a row that scrolls away stops asking for its picture.
 - Tools, from the hammer in the top bar, all working on the current folder and
   everything under it: SHA-256 for the selection (or every file here when
   nothing is selected), a scan for folders with nothing in them (which can then

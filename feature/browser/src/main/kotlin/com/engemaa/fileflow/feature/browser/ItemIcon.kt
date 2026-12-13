@@ -49,14 +49,19 @@ internal fun ItemIcon(
         }
         val bitmap = image
         if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = modifier
-                    .size(size)
-                    .clip(RoundedCornerShape(size / 5)),
-            )
+            Picture(bitmap, size, modifier)
+            return
+        }
+    } else if (Thumbnails.wants(file)) {
+        // The real picture of an image or a video frame, in place of the icon.
+        // produceState stops the request when the row scrolls away.
+        val context = LocalContext.current
+        val image by produceState<ImageBitmap?>(initialValue = null, file.id, size) {
+            value = Thumbnails.load(context, file)
+        }
+        val bitmap = image
+        if (bitmap != null) {
+            Picture(bitmap, size, modifier)
             return
         }
     }
@@ -65,6 +70,19 @@ internal fun ItemIcon(
         contentDescription = null,
         tint = tint,
         modifier = modifier.size(size),
+    )
+}
+
+/** One small picture in a row or a tile, cropped to a rounded square. */
+@Composable
+private fun Picture(bitmap: ImageBitmap, size: Dp, modifier: Modifier) {
+    Image(
+        bitmap = bitmap,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(size / 5)),
     )
 }
 
