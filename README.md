@@ -391,6 +391,14 @@ everything else is listed as not built yet.
   nothing is copied into the app or unpacked. Extracting from that hand-over is
   not offered: it would need a folder to write into, and the other app never
   supplies one.
+- SFTP connections, in Settings: a list of saved servers with their name,
+  `user@host:port`, and whether a password is kept for each; Add, Change and Delete,
+  and a "Forget everything" that removes every connection and destroys the key that
+  sealed their passwords. The password field is masked and the screen refuses
+  screenshots while it is open. "Check the server" opens a connection and reads what
+  the server answers, which proves the address is reachable and speaks SSH; it does
+  not test the password, and the screen says so. Browsing a server and moving files
+  over it is not built yet.
 - Automations also have a row in the side sheet: the rules with their switch and a
   last-run line ("Ran 5 minutes ago: 12 changes, 2 refused", or "Never run"), and
   a way into Settings for the full builder.
@@ -726,7 +734,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 373 tests today.
+That is 375 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -757,7 +765,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
   a rule moved to the bin come back from the bin, and a permanent delete cannot
   come back at all, which the entry says.
 - Re-running an interrupted operation from the recovery notice.
-- SFTP and other remote storage.
+- Browsing an SFTP server and transferring files over it. Connections can be saved,
+  and the server can be checked, but no folder opens over SFTP yet.
 - A plugin system.
 - TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes
   and reads.

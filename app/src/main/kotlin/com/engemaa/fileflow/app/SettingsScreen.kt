@@ -102,6 +102,7 @@ private enum class SettingsSection(val title: String, val summary: String) {
     INDEXES("Index groups", "What each index covers, and when it rebuilds"),
     ROWS("What a row shows", "Which details appear under a file name"),
     AUTOMATIONS("Automations", "Rules that watch folders and act on what matches"),
+    SFTP("SFTP servers", "Saved connections, and where their passwords are kept"),
 }
 
 @Composable
@@ -119,6 +120,7 @@ internal fun SettingsScreen(
     detailSettings: DetailSettings = DetailSettings(),
     onDetailField: (DetailField, Boolean) -> Unit = { _, _ -> },
     automationRules: List<AutomationRule> = emptyList(),
+    sftpConnections: SftpConnectionStore? = null,
     openSection: String? = null,
     onAutomationRules: (List<AutomationRule>) -> Unit = {},
     automationStartFolder: String = "",
@@ -204,6 +206,9 @@ internal fun SettingsScreen(
                         onOptionsChange = onArchiveOptionsChange,
                     )
 
+                    SettingsSection.SFTP -> sftpConnections?.let { store ->
+                        SftpSection(store = store)
+                    }
                     SettingsSection.AUTOMATIONS -> AutomationsSection(
                         rules = automationRules,
                         onRulesChange = onAutomationRules,

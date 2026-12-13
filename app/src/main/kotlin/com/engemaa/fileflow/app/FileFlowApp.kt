@@ -124,6 +124,7 @@ fun FileFlowApp(
 
     // The automation rules live in one place and both hosts edit the same list.
     val automationStore = remember { AutomationRuleStore(context) }
+    val sftpStore = remember { SftpConnectionStore(context) }
     var automationRules by remember { mutableStateOf(automationStore.read()) }
 
     val pickFolder = rememberLauncherForActivityResult(
@@ -201,6 +202,7 @@ fun FileFlowApp(
             onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
             automationCopyMemory = automationStore,
             automationLastRun = automationStore,
+            sftpConnections = sftpStore,
             bin = binBridge,
             index = indexBridge,
             indexStore = searchIndexStore,
@@ -241,6 +243,7 @@ fun FileFlowApp(
             onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
             automationCopyMemory = automationStore,
             automationLastRun = automationStore,
+            sftpConnections = sftpStore,
             bin = binBridge,
             index = indexBridge,
             indexStore = searchIndexStore,
