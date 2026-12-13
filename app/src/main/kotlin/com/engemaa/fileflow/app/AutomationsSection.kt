@@ -50,6 +50,7 @@ import com.engemaa.fileflow.core.automation.ActionSpec
 import com.engemaa.fileflow.core.automation.AgeUnit
 import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationRules
 import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.automation.Condition
@@ -114,6 +115,27 @@ internal fun AutomationsSection(
     }
     var editing by remember { mutableStateOf<AutomationRule?>(null) }
     var deleting by remember { mutableStateOf<AutomationRule?>(null) }
+    // The runs screen replaces the list in place, so Settings stays underneath it.
+    var showingRuns by remember { mutableStateOf(false) }
+    var openRun by remember { mutableStateOf<AutomationRun?>(null) }
+    var runs by remember { mutableStateOf<List<AutomationRun>>(emptyList()) }
+
+    val run = openRun
+    if (run != null) {
+        AutomationRunDetail(run = run, onBack = { openRun = null })
+        return
+    }
+    if (showingRuns) {
+        AutomationRunsSection(
+            runs = runs,
+            onOpen = { chosen ->
+                // Read the run again so its files are there: the list holds only headers.
+                openRun = runStore.run(chosen.id) ?: chosen
+            },
+            onBack = { showingRuns = false },
+        )
+        return
+    }
 
     val rule = editing
     if (rule != null) {
@@ -203,15 +225,23 @@ internal fun AutomationsSection(
             )
         }
 
-        Button(
-            onClick = {
-                editing = AutomationRule(
-                    id = UUID.randomUUID().toString(),
-                    name = "",
-                    folders = if (startFolder.isBlank()) emptyList() else listOf(startFolder),
-                )
-            },
-        ) { Text("New automation") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = {
+                    editing = AutomationRule(
+                        id = UUID.randomUUID().toString(),
+                        name = "",
+                        folders = if (startFolder.isBlank()) emptyList() else listOf(startFolder),
+                    )
+                },
+            ) { Text("New automation") }
+            OutlinedButton(
+                onClick = {
+                    runs = runStore.runs()
+                    showingRuns = true
+                },
+            ) { Text("What the rules did") }
+        }
     }
 
     lastRun?.let { (rule, result) ->

@@ -12,6 +12,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationRun
+import com.engemaa.fileflow.core.automation.RunItem
+import com.engemaa.fileflow.core.automation.RunState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -197,5 +200,64 @@ class ScreenSmokeTest {
         compose.onNodeWithText("Save your changes first?").assertIsDisplayed()
         compose.onNodeWithText("Leave without saving").performClick()
         assert(closed)
+    }
+
+    private fun finishedRun() = AutomationRun(
+        id = "run-1",
+        ruleId = "rule-1",
+        ruleName = "Tidy the downloads",
+        ruleSchemaVersion = 1,
+        startedAt = 1_800_000_000_000L,
+        finishedAt = 1_800_000_001_000L,
+        state = RunState.PARTIALLY_SUCCEEDED,
+        looked = 7,
+        items = listOf(
+            RunItem("/storage/emulated/0/Download/a.apk", "moveToBin", "in the bin", true),
+            RunItem(
+                "/storage/emulated/0/Download/b.apk",
+                "rename",
+                "a file with that name is already there",
+                false,
+            ),
+        ),
+    )
+
+    @Test
+    fun `the runs list opens inside the scrolling column settings gives it`() {
+        compose.setContent {
+            MaterialTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    AutomationRunsSection(
+                        runs = listOf(finishedRun()),
+                        onOpen = {},
+                        onBack = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Tidy the downloads").assertIsDisplayed()
+        compose.onNodeWithText("What the rules did", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a run's page shows the file it refused and why`() {
+        compose.setContent {
+            MaterialTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    AutomationRunDetail(run = finishedRun(), onBack = {})
+                }
+            }
+        }
+        compose.onNodeWithText("b.apk").assertIsDisplayed()
+        compose.onNodeWithText("refused: a file with that name is already there").assertIsDisplayed()
+        compose.onNodeWithText("done: in the bin").assertIsDisplayed()
     }
 }
