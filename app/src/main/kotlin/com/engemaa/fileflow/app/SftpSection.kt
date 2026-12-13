@@ -63,8 +63,8 @@ import kotlinx.coroutines.withContext
  *
  * "Check the server" is deliberately not called "Test connection": it opens a TCP
  * connection and reads the SSH banner, which says the server is reachable and speaks
- * SSH. It does not test the password, because the transport that would is not built
- * yet, and a button that claims more than it did is worse than no button.
+ * SSH. It does not test the password; "Test the login" on a saved server does that, and
+ * a button that claims more than it did is worse than no button.
  */
 @Composable
 internal fun SftpSection(

@@ -31,9 +31,9 @@ interface HostKeyTrust {
 /**
  * A server, seen through the same contract as the phone's own storage.
  *
- * Read-only for now, and it says so through [capabilities] rather than throwing at
- * the moment he tries to write: the browser reads that before it offers an action,
- * so nothing here pretends to be able to upload, rename or delete yet.
+ * It says what it can do through [capabilities] rather than throwing at the moment he
+ * tries: the browser reads that before it offers an action, so a place that cannot
+ * rename or delete does not offer those actions at all.
  *
  * The connection is opened on first use and kept until [close]. Every call goes
  * through one session, because opening an SSH session per folder would be slow and
