@@ -1877,7 +1877,13 @@ class BrowserViewModel(
                             val id = entry.fileId ?: return@forEach
                             val name = entry.originalName ?: return@forEach
                             val file = provider.get(id) ?: return@forEach
-                            engine.rename(file, name)
+                            val back = engine.rename(file, name)
+                            collectionRepository?.followFile(
+                                providerId = file.providerId,
+                                fileId = file.id,
+                                newFileId = back.id,
+                                newName = back.name,
+                            )
                         }
                     }
 
@@ -1904,6 +1910,15 @@ class BrowserViewModel(
                             val back = operation.entries.firstOrNull { it.name == file.name }
                                 ?.originalParentId ?: return@forEach
                             engine.move(listOf(file), back)
+                            // The file is back where it came from, under the id the
+                            // journal recorded, so every pointer follows it home.
+                            collectionRepository?.followFile(
+                                providerId = file.providerId,
+                                fileId = file.id,
+                                newFileId = operation.entries.firstOrNull { it.name == file.name }
+                                    ?.fileId ?: file.id,
+                                newName = file.name,
+                            )
                         }
                     }
 
@@ -1965,6 +1980,14 @@ class BrowserViewModel(
                 ) {
                     changes.forEach { step ->
                         val renamed = engine.rename(step.file, step.newName)
+                        // A pointer follows the file under its new name here too: a
+                        // rename by pattern is still a rename.
+                        collectionRepository?.followFile(
+                            providerId = step.file.providerId,
+                            fileId = step.file.id,
+                            newFileId = renamed.id,
+                            newName = renamed.name,
+                        )
                         done += LoggedEntry(
                             fileId = renamed.id,
                             name = renamed.name,
