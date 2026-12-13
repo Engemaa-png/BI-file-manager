@@ -100,6 +100,8 @@ class BrowserViewModel(
     private val lastFolderRepository: LastFolderRepository? = null,
     private val viewModeRepository: ViewModeRepository? = null,
     private val journal: OperationJournal? = null,
+    /** The last reading of each folder, kept so a server folder opens instantly. */
+    private val listingCache: ListingCache? = null,
     private val indexBridge: IndexBridge? = null,
     /** The folders the device already has, offered as favourites until he removes one. */
     private val deviceFolders: List<StorageFile> = emptyList(),
@@ -2356,27 +2358,72 @@ class BrowserViewModel(
         rememberPosition()
         val capabilities = provider.capabilities(folderId)
         val manualOrder = manualOrderRepository?.order(provider.providerId, folderId) ?: emptyList()
+        // What the folder held last time is shown at once, labelled with when it was
+        // read, so a slow server costs a notice instead of a blank screen.
+        val kept = listingCache?.read(provider.providerId, folderId)
+        if (kept != null) {
+            _state.update { state ->
+                state.copy(
+                    folderId = folderId,
+                    items = kept.files,
+                    capabilities = capabilities,
+                    manualOrder = manualOrder,
+                    isLoading = false,
+                    listingReadAt = kept.readAt,
+                    listingFromCache = true,
+                    errorMessage = null,
+                    selection = state.selection.filter { id ->
+                        kept.files.any { item -> item.id == id }
+                    }.toSet(),
+                )
+            }
+        }
         // A folder with thousands of files is read in pieces, and the screen shows
         // each piece as it arrives: waiting for the last entry would leave him
         // looking at a spinner that says nothing about how long it will be.
         var collected = emptyList<StorageFile>()
-        provider.listInBatches(folderId) { batch, last ->
-            if (batch.isNotEmpty()) collected = collected + batch
-            val shown = collected
-            _state.update { state ->
-                state.copy(
-                    folderId = folderId,
-                    items = shown,
-                    capabilities = capabilities,
-                    manualOrder = manualOrder,
-                    isLoading = !last,
-                    errorMessage = null,
-                    selection = state.selection.filter { id ->
-                        shown.any { item -> item.id == id }
-                    }.toSet(),
-                )
+        val readAt = System.currentTimeMillis()
+        try {
+            provider.listInBatches(folderId) { batch, last ->
+                if (batch.isNotEmpty()) collected = collected + batch
+                val shown = collected
+                _state.update { state ->
+                    state.copy(
+                        folderId = folderId,
+                        items = shown,
+                        capabilities = capabilities,
+                        manualOrder = manualOrder,
+                        isLoading = !last,
+                        listingReadAt = null,
+                        listingFromCache = false,
+                        listingReadFailed = false,
+                        errorMessage = null,
+                        selection = state.selection.filter { id ->
+                            shown.any { item -> item.id == id }
+                        }.toSet(),
+                    )
+                }
+                if (last) {
+                    countFolders(shown)
+                    listingCache?.write(provider.providerId, folderId, shown)
+                }
             }
-            if (last) countFolders(shown)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            // A folder that cannot be read now is not the same as a folder that is
+            // empty: when a snapshot is on screen it stays, saying it is one.
+            val snapshot = _state.value
+            if (snapshot.listingFromCache && snapshot.items.isNotEmpty()) {
+                _state.update {
+                    it.copy(isLoading = false, errorMessage = null, listingReadFailed = true)
+                }
+                setMessage(StorageErrors.messageFor(error))
+            } else {
+                _state.update {
+                    it.copy(isLoading = false, errorMessage = StorageErrors.messageFor(error))
+                }
+            }
         }
     }
 

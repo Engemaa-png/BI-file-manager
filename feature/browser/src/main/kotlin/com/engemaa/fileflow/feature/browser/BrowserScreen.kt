@@ -289,6 +289,30 @@ fun BrowserScreen(
                     }
                 }
 
+                // What is on screen came from a kept snapshot, so it says so and
+                // says when it was read: an old list that looks fresh is a lie.
+                state.listingReadAt?.let { readAt ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = ListingAge.notice(
+                                readAt = readAt,
+                                now = System.currentTimeMillis(),
+                                reading = state.isLoading,
+                                failed = state.listingReadFailed,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = actions.refresh) { Text("Read again") }
+                    }
+                }
+
                 // A folder still being read keeps its list on screen and says so
                 // above it: the first batch is the answer, the rest is on its way.
                 if (state.isLoading && state.items.isNotEmpty()) {

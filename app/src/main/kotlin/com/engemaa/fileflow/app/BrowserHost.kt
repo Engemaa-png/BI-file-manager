@@ -148,6 +148,10 @@ internal fun BrowserHost(
     val archiveTypes = remember(archiveTypesVersion) { archiveTypeStore.enabled() }
     val shareSource = provider as? ShareUriSource
 
+    // The last reading of each folder, kept so a server folder opens with what it
+    // held last time, labelled with when that was.
+    val listingCache = remember(provider) { PreferencesListingCache(context) }
+
     val viewModel: BrowserViewModel = viewModel(
         key = root.id + "|" + provider.providerId,
         factory = BrowserViewModel.Factory {
@@ -172,6 +176,7 @@ internal fun BrowserHost(
                 lastFolderRepository = lastFolder,
                 viewModeRepository = viewMode,
                 journal = journal,
+                listingCache = listingCache,
                 rootFolderId = root.id,
                 rootFolderName = root.displayName,
             )

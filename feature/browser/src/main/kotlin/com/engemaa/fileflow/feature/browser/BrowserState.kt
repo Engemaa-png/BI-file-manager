@@ -63,6 +63,12 @@ data class BrowserUiState(
     val manualOrder: List<String> = emptyList(),
     val viewMode: ViewMode = ViewMode.LIST,
     val isLoading: Boolean = false,
+    /** When what is on screen was read, if it came from a kept snapshot. */
+    val listingReadAt: Long? = null,
+    /** Whether the list on screen is that snapshot rather than a fresh reading. */
+    val listingFromCache: Boolean = false,
+    /** Whether reading the folder again failed while the snapshot stayed on screen. */
+    val listingReadFailed: Boolean = false,
     val isBusy: Boolean = false,
     val operationLabel: String? = null,
     val progress: TransferProgress? = null,

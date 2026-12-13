@@ -839,6 +839,15 @@ The count of subfolders under each folder name is also bounded: it costs one lis
 folder, which on a server is one round trip each, so only the first thirty folders in a
 view are counted rather than hundreds.
 
+The last reading of each folder is kept, so a folder opens with what it held last time
+instead of an empty screen while a server answers. Anything shown from that snapshot
+carries a line above the list saying when it was read ("Showing what was read 12 minutes
+ago. Reading the folder again.") and a "Read again" button; a fresh reading replaces it,
+and if the folder cannot be read again the snapshot stays with the line saying so rather
+than the list being emptied. The snapshots are capped at thirty folders and two thousand
+entries each, because this is a memory of what was seen, not a copy of the folder, and a
+folder that could not be read at all is never written down as empty.
+
 Nothing that talks to a server runs on the thread drawing the screen. Every call into
 the transport moves to a background dispatcher, and a file carried between the phone and
 a server is streamed on one too, so a large listing or a slow read cannot freeze the
