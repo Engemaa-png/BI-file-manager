@@ -767,6 +767,15 @@ Deliberately absent, so nothing here is mistaken for a promise:
   built-in set or from your own pictures are there; nothing deeper is.
 - Localisation. The interface is English only for now.
 
+## Backups
+
+Android's automatic backup is switched off for this app, and the extraction rules
+exclude the files that would matter even if it were on: the saved SFTP connections
+and the passwords encrypted beside them, the bin's payloads and the search index.
+The reason is the credentials: an encrypted password is only as private as the
+keystore key it was encrypted with, and a copy that leaves the device takes the
+ciphertext away from that key.
+
 ## All files access and Google Play
 
 `MANAGE_EXTERNAL_STORAGE` is a sensitive permission. This repository builds a

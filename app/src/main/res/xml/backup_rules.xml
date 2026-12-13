@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nothing of this app's private data is backed up or transferred off the device.
+
+  Backups are switched off in the manifest; this file is the second line, for the
+  parts Android would still consider copying: the saved SFTP connections and the
+  encrypted passwords beside them, the bin's payloads, and the search index. The
+  credentials are the reason: an encrypted password is only as private as the
+  keystore key it was encrypted with, and a copy that leaves the device takes the
+  ciphertext away from that key.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="sftp-connections.xml" />
+    <exclude domain="sharedpref" path="sftp-secrets.xml" />
+    <exclude domain="database" path="bin.db" />
+    <exclude domain="database" path="search-index.db" />
+    <exclude domain="file" path="bin/" />
+</full-backup-content>
