@@ -412,6 +412,10 @@ everything else is listed as not built yet.
   actually worked, whether that was opening it or testing it: an attempt that never got
   in is not a use. Browsing a server, moving files over it, renaming and deleting there
   and signing in with a key are all built.
+- Neither the Automations screen nor its side sheet scrolls itself: Settings scrolls
+  the section, and a scroll inside a scroll in the same direction is measured with an
+  unbounded height, which Compose refuses by throwing. That threw the moment the screen
+  was opened, which took the app down with it.
 - Automations also have a row in the side sheet: the rules with their switch and a
   last-run line ("Ran 5 minutes ago: 12 changes, 2 refused", or "Never run"), and
   a way into Settings for the full builder.

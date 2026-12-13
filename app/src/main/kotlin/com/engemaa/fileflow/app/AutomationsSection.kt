@@ -136,10 +136,13 @@ internal fun AutomationsSection(
         return
     }
 
+    // No scroll of its own: Settings already puts this section inside a scrolling
+    // column, and a scroll inside a scroll in the same direction is measured with
+    // an unbounded height, which Compose refuses by throwing. That took the whole
+    // app down when the section was opened.
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

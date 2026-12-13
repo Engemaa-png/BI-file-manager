@@ -86,10 +86,12 @@ internal fun SftpSection(
 
     KeepScreenPrivate()
 
+    // The same rule as every other Settings section: Settings scrolls, this does
+    // not. Two scrolls in one direction would be measured with an unbounded height
+    // and throw.
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

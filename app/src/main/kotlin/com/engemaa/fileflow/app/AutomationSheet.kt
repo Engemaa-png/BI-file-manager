@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.automation.AutomationRule
-import kotlinx.coroutines.launch
 
 /**
  * The automations, from the side sheet.
@@ -40,8 +39,10 @@ internal fun AutomationSheet(
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // The sheet opens fully expanded on its own. Asking it to expand from the
+    // composable body ran before the sheet had been laid out, and a sheet state with
+    // no anchors throws: that closed the app the moment this row was tapped.
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val configuration = LocalConfiguration.current
 
     ModalBottomSheet(
@@ -97,7 +98,6 @@ internal fun AutomationSheet(
             Button(onClick = onOpenSettings) { Text("Everything in Settings") }
         }
     }
-    scope.launch { sheetState.expand() }
 }
 
 /**
