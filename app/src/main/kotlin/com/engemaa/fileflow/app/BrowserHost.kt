@@ -49,6 +49,7 @@ import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.model.OperationJournal
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.index.IndexRebuildRules
+import com.engemaa.fileflow.app.sftp.DownloadsStorageProvider
 import com.engemaa.fileflow.app.sftp.PickedDocument
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.SurfaceTint
@@ -410,7 +411,26 @@ internal fun BrowserHost(
                     close()
                     uploadPicker.launch(arrayOf("*/*"))
                 }
-                SheetEntry(Icons.Default.Download, "Save a copy to the phone") {
+                if (DownloadsStorageProvider.available()) {
+                    // Downloads is the target he reaches for most often, so it is
+                    // the action itself rather than a folder picker every time.
+                    SheetEntry(Icons.Default.Download, "Save to Downloads") {
+                        close()
+                        val downloads = DownloadsStorageProvider(context)
+                        val chosen = state.selectedFiles.ifEmpty {
+                            state.items.filterNot { it.isDirectory }
+                        }
+                        viewModel.carryAcross(
+                            files = chosen,
+                            other = downloads,
+                            intoFolderId = downloads.folderId,
+                            label = "Save to Downloads",
+                            where = "Downloads",
+                            fromThisPlace = true,
+                        )
+                    }
+                }
+                SheetEntry(Icons.Default.FolderShared, "Save to a folder on the phone") {
                     close()
                     savePicker.launch(null)
                 }

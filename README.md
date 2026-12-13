@@ -825,13 +825,20 @@ the browser's menus follow that declaration.
 
 Files also travel between the phone and a server as one action. Inside a server
 session the sheet offers "Upload a file from the phone", which picks a file with the
-system picker and writes it into the folder being browsed, and "Save a copy to the
-phone", which copies what is selected (or every file in the folder) into a folder
-picked on the phone. Both go through the same transfer code as a copy inside one
-place: the file is streamed rather than held in memory, a name already taken is kept
-and the newcomer gets a new one, and the same per-item report and history line come
-out at the end. A folder is not carried between the two yet, and says so instead of
-half-copying.
+system picker and writes it into the folder being browsed, and two ways to bring a
+file back: "Save to Downloads", the default, and "Save to a folder on the phone",
+which asks where. Both directions go through the same transfer code as a copy inside
+one place: the file is streamed rather than held in memory, a name already taken is
+kept and the newcomer gets a new one, and the same per-item report and history line
+come out at the end. A folder is not carried between the two yet, and says so instead
+of half-copying.
+
+Downloads is written through MediaStore, so it needs no storage permission of its
+own, and a file stays hidden until it is finished: the entry is marked pending while
+it is written and only becomes visible when the writing closes. That route needs
+Android 10 or newer; below that the sheet offers the folder picker only, because
+writing into Downloads there would mean asking for a storage permission the app
+otherwise does not use.
 
 ## Backups
 
