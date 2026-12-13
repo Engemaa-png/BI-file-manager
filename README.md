@@ -913,7 +913,9 @@ file.
 
 Downloads is written through MediaStore, so it needs no storage permission of its
 own, and a file stays hidden until it is finished: the entry is marked pending while
-it is written and only becomes visible when the writing closes. That route needs
+it is written and only becomes visible when the writing closes. If that last step does
+not go through, the copy is reported as not kept and the half-written entry is removed,
+rather than the screen saying a file arrived that Downloads never took. That route needs
 Android 10 or newer; below that the sheet offers the folder picker only, because
 writing into Downloads there would mean asking for a storage permission the app
 otherwise does not use.

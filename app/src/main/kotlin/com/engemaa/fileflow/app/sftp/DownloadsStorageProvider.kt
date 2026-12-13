@@ -131,15 +131,27 @@ class DownloadsStorageProvider(
         )
         object : FilterOutputStream(stream) {
             override fun close() {
+                var writing: Throwable? = null
                 try {
                     super.close()
-                } finally {
-                    // Pending is what keeps a half-written file out of Downloads:
-                    // clearing it is the moment the file becomes real.
-                    val finished = ContentValues().apply {
-                        put(MediaStore.Downloads.IS_PENDING, 0)
-                    }
-                    runCatching { resolver.update(target, finished, null, null) }
+                } catch (error: Throwable) {
+                    writing = error
+                }
+                // Pending is what keeps a half-written file out of Downloads:
+                // clearing it is the moment the file becomes real. If that cannot be
+                // done the file never appears, so the copy did not happen and saying
+                // otherwise would be a file he is told he has and cannot find.
+                val finished = ContentValues().apply {
+                    put(MediaStore.Downloads.IS_PENDING, 0)
+                }
+                val cleared = runCatching { resolver.update(target, finished, null, null) }
+                    .getOrNull()
+                writing?.let { throw it }
+                if (cleared == null || cleared < 1) {
+                    throw java.io.IOException(
+                        "The file was written but Downloads would not take it, so it " +
+                            "was not kept.",
+                    )
                 }
             }
         }
