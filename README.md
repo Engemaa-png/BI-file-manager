@@ -734,7 +734,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 375 tests today.
+That is 381 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -765,8 +765,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
   a rule moved to the bin come back from the bin, and a permanent delete cannot
   come back at all, which the entry says.
 - Re-running an interrupted operation from the recovery notice.
-- Browsing an SFTP server and transferring files over it. Connections can be saved,
-  and the server can be checked, but no folder opens over SFTP yet.
+- Opening an SFTP server in the browser. The transport exists and is tested where it
+  can be, but no screen opens a server yet, and nothing can be written to one.
 - A plugin system.
 - TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes
   and reads.
@@ -797,6 +797,24 @@ and its IV are written down.
 
 Key files (an imported private key) are not built: password authentication comes
 first, and a key would need the same storage and its own import flow.
+
+## SFTP transport
+
+An SFTP server is read through the same storage contract as the phone's own
+folders, so a remote folder can be listed and its files read with the code the
+browser already uses. Apache MINA SSHD does the transport, and the connection is
+opened once and kept for the session.
+
+The host key is checked before the password is used: the first connection to a
+server accepts its key and remembers the fingerprint against that connection, the
+same key is accepted afterwards, and a different key stops the connection with a
+message saying what changed and why it is not being trusted. A key that changed is
+never accepted automatically.
+
+It is read-only for now and says so through the provider's capabilities, so the
+browser will not offer to write, rename or delete on a server until that exists.
+The provider is not yet connected to a screen: the next piece opens a server from
+the connections list.
 
 ## Backups
 
