@@ -121,6 +121,10 @@ fun FileFlowApp(
         mutableStateOf(deviceRoots.firstOrNull()?.id)
     }
 
+    // The automation rules live in one place and both hosts edit the same list.
+    val automationStore = remember { AutomationRuleStore(context) }
+    var automationRules by remember { mutableStateOf(automationStore.read()) }
+
     val pickFolder = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
@@ -172,6 +176,8 @@ fun FileFlowApp(
 
         allFilesGranted && !folderModeChosen && deviceRoot != null -> BrowserHost(
             root = deviceRoot,
+            automationRules = automationRules,
+            onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
             bin = binBridge,
             index = indexBridge,
             indexStore = searchIndexStore,
@@ -208,6 +214,8 @@ fun FileFlowApp(
 
         savedRoot != null -> BrowserHost(
             root = savedRoot,
+            automationRules = automationRules,
+            onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
             bin = binBridge,
             index = indexBridge,
             indexStore = searchIndexStore,

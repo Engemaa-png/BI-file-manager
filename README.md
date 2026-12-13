@@ -391,6 +391,18 @@ everything else is listed as not built yet.
   nothing is copied into the app or unpacked. Extracting from that hand-over is
   not offered: it would need a folder to write into, and the other app never
   supplies one.
+- Automations, in Settings: a rule with a name, the folders it works in, whether
+  subfolders count, the conditions it matches and the actions it takes. The
+  conditions are blocks: conditions inside a block all have to hold, a file
+  matches when any one block holds, and a block can be negated. A condition is a
+  field (name, type, folder, size, modified, in the bin, deleted for good), a
+  comparison and a value; the permanent-delete one says plainly that it cannot
+  act, because such a file no longer exists. Actions come from one open list, so
+  each action brings its own fields: move to the bin, delete permanently, rename
+  by pattern, copy to a folder, send a notification, write a report. A rule
+  cannot be saved while anything about it is wrong, and everything wrong is
+  listed at once. Nothing runs yet: the rules are written and kept, and the run
+  comes next.
 - Pictures and videos show the picture itself in the list and in the grid, not a
   generic icon: the image scaled down, or one frame of the video. Low resolution
   on purpose, since the row is small, and decoded off the main thread so the list
@@ -709,7 +721,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A dry run that shows what an operation would do before it runs. Comparison of
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.
-- Automation rules.
+- Running an automation. Rules can be written, saved and switched on, but nothing
+  runs them yet: there is no Run button, no history entry and no notification
+  from a rule.
 - Re-running an interrupted operation from the recovery notice.
 - SFTP and other remote storage.
 - A plugin system.

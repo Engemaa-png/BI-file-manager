@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.model.OperationJournal
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.index.IndexRebuildRules
@@ -94,6 +95,8 @@ internal fun BrowserHost(
     tags: TagRepository? = null,
     collections: CollectionRepository? = null,
     history: OperationHistoryRepository? = null,
+    automationRules: List<AutomationRule> = emptyList(),
+    onAutomationRules: (List<AutomationRule>) -> Unit = {},
     sort: SortRepository? = null,
     lastFolder: LastFolderRepository? = null,
     viewMode: ViewModeRepository? = null,
@@ -205,6 +208,9 @@ internal fun BrowserHost(
             },
             archiveOptions = archiveOptions,
             detailSettings = state.detailSettings,
+            automationRules = automationRules,
+            onAutomationRules = onAutomationRules,
+            automationStartFolder = root.id,
             onDetailField = { field, on -> actions.setDetailField(field, on) },
             onArchiveOptionsChange = { options ->
                 archiveOptionsStore.write(options)

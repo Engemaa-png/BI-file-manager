@@ -1,0 +1,885 @@
+package com.engemaa.fileflow.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.automation.ActionField
+import com.engemaa.fileflow.core.automation.ActionFieldKind
+import com.engemaa.fileflow.core.automation.ActionIds
+import com.engemaa.fileflow.core.automation.ActionRegistry
+import com.engemaa.fileflow.core.automation.ActionSpec
+import com.engemaa.fileflow.core.automation.AgeUnit
+import com.engemaa.fileflow.core.automation.AutomationAction
+import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationRules
+import com.engemaa.fileflow.core.automation.AutomationTrigger
+import com.engemaa.fileflow.core.automation.Condition
+import com.engemaa.fileflow.core.automation.ConditionBlock
+import com.engemaa.fileflow.core.automation.DeletionKind
+import com.engemaa.fileflow.core.automation.NumberComparison
+import com.engemaa.fileflow.core.automation.TextComparison
+import com.engemaa.fileflow.core.automation.TimeComparison
+import java.io.File
+import java.util.UUID
+
+/**
+ * The automation rules: the list, and the builder for one rule.
+ *
+ * Everything the builder shows comes from the model, and every action's fields
+ * come from the action registry, so a new action appears here without this file
+ * changing. The rule cannot be saved while anything about it is wrong, and the
+ * list of what is wrong is shown in full rather than one item per attempt.
+ */
+@Composable
+internal fun AutomationsSection(
+    rules: List<AutomationRule>,
+    onRulesChange: (List<AutomationRule>) -> Unit,
+    startFolder: String,
+) {
+    var editing by remember { mutableStateOf<AutomationRule?>(null) }
+    var deleting by remember { mutableStateOf<AutomationRule?>(null) }
+
+    val rule = editing
+    if (rule != null) {
+        RuleBuilder(
+            rule = rule,
+            startFolder = startFolder,
+            onSave = { saved ->
+                val existing = rules.indexOfFirst { it.id == saved.id }
+                onRulesChange(
+                    if (existing >= 0) {
+                        rules.toMutableList().also { it[existing] = saved }
+                    } else {
+                        rules + saved
+                    },
+                )
+                editing = null
+            },
+            onCancel = { editing = null },
+        )
+        return
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = "A rule watches folders and does something to what matches. Nothing runs " +
+                "until you press Run, unless the rule says otherwise.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        rules.forEach { entry ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(entry.name, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                text = ruleSummary(entry),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = entry.enabled,
+                            onCheckedChange = { on ->
+                                onRulesChange(
+                                    rules.map { if (it.id == entry.id) it.copy(enabled = on) else it },
+                                )
+                            },
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { editing = entry }) { Text("Open") }
+                        TextButton(onClick = { deleting = entry }) { Text("Delete") }
+                    }
+                }
+            }
+        }
+
+        if (rules.isEmpty()) {
+            Text(
+                text = "No automations yet.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Button(
+            onClick = {
+                editing = AutomationRule(
+                    id = UUID.randomUUID().toString(),
+                    name = "",
+                    folders = if (startFolder.isBlank()) emptyList() else listOf(startFolder),
+                )
+            },
+        ) { Text("New automation") }
+    }
+
+    deleting?.let { entry ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("Delete this automation?") },
+            text = {
+                Text(
+                    "The rule and its settings go; the files it already touched stay as they are.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onRulesChange(rules.filterNot { it.id == entry.id })
+                        deleting = null
+                    },
+                ) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleting = null }) { Text("Keep") }
+            },
+        )
+    }
+}
+
+/** One line for the list: when it runs, what it matches and what it does. */
+internal fun ruleSummary(rule: AutomationRule): String {
+    val conditions = rule.blocks.sumOf { it.conditions.size }
+    val actions = rule.actions.size
+    return listOf(
+        triggerSummary(rule.trigger),
+        if (conditions == 1) "1 condition" else conditions.toString() + " conditions",
+        if (actions == 1) "1 action" else actions.toString() + " actions",
+        if (rule.folders.size == 1) "1 folder" else rule.folders.size.toString() + " folders",
+    ).joinToString(" · ")
+}
+
+internal fun triggerSummary(trigger: AutomationTrigger): String = when (trigger) {
+    AutomationTrigger.OnDemand -> "Runs when you press Run"
+    AutomationTrigger.OnFolderChange -> "Runs when a folder changes"
+    is AutomationTrigger.AtTime -> "Runs once at " + two(trigger.hour) + ":" + two(trigger.minute)
+    is AutomationTrigger.EveryHours -> "Runs every " + trigger.hours + " hours"
+}
+
+private fun two(value: Int): String = value.toString().padStart(2, '0')
+
+@Composable
+private fun RuleBuilder(
+    rule: AutomationRule,
+    startFolder: String,
+    onSave: (AutomationRule) -> Unit,
+    onCancel: () -> Unit,
+) {
+    var draft by remember { mutableStateOf(rule) }
+    var picking by remember { mutableStateOf<FolderTarget?>(null) }
+    var addingAction by remember { mutableStateOf(false) }
+    val problems = remember(draft) { AutomationRules.problems(draft) }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            IconButton(onClick = onCancel) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Back to the list")
+            }
+            Text(
+                text = if (rule.name.isBlank()) "New automation" else rule.name,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(
+                onClick = { onSave(draft) },
+                enabled = problems.isEmpty(),
+            ) { Text("Save") }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 520.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OutlinedTextField(
+                value = draft.name,
+                onValueChange = { draft = draft.copy(name = it) },
+                label = { Text("Name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Text("When it runs", style = MaterialTheme.typography.titleSmall)
+            TriggerEditor(trigger = draft.trigger) { draft = draft.copy(trigger = it) }
+
+            Text("Folders it works in", style = MaterialTheme.typography.titleSmall)
+            draft.folders.forEach { folder ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(folder, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    IconButton(
+                        onClick = { draft = draft.copy(folders = draft.folders - folder) },
+                    ) { Icon(Icons.Default.Delete, contentDescription = "Remove this folder") }
+                }
+            }
+            OutlinedButton(onClick = { picking = FolderTarget.RuleFolder }) { Text("Add a folder") }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Include what is inside subfolders",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = draft.includeSubfolders,
+                    onCheckedChange = { draft = draft.copy(includeSubfolders = it) },
+                )
+            }
+
+            HorizontalDivider()
+            Text("What it matches", style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = "Conditions in a block all have to hold. A file matches when any one " +
+                    "block holds.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            draft.blocks.forEachIndexed { blockIndex, block ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Block " + (blockIndex + 1),
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text("Not", style = MaterialTheme.typography.bodySmall)
+                            Switch(
+                                checked = block.negate,
+                                onCheckedChange = { on ->
+                                    draft = draft.copy(
+                                        blocks = draft.blocks.toMutableList().also {
+                                            it[blockIndex] = block.copy(negate = on)
+                                        },
+                                    )
+                                },
+                            )
+                            IconButton(
+                                onClick = {
+                                    draft = draft.copy(blocks = draft.blocks - block)
+                                },
+                            ) { Icon(Icons.Default.Delete, contentDescription = "Remove this block") }
+                        }
+                        block.conditions.forEachIndexed { conditionIndex, condition ->
+                            ConditionEditor(
+                                condition = condition,
+                                onChange = { updated ->
+                                    draft = draft.copy(
+                                        blocks = draft.blocks.toMutableList().also {
+                                            it[blockIndex] = block.copy(
+                                                conditions = block.conditions.toMutableList()
+                                                    .also { list -> list[conditionIndex] = updated },
+                                            )
+                                        },
+                                    )
+                                },
+                                onRemove = {
+                                    draft = draft.copy(
+                                        blocks = draft.blocks.toMutableList().also {
+                                            it[blockIndex] = block.copy(
+                                                conditions = block.conditions - condition,
+                                            )
+                                        },
+                                    )
+                                },
+                            )
+                        }
+                        TextButton(
+                            onClick = {
+                                draft = draft.copy(
+                                    blocks = draft.blocks.toMutableList().also {
+                                        it[blockIndex] = block.copy(
+                                            conditions = block.conditions + defaultCondition(),
+                                        )
+                                    },
+                                )
+                            },
+                        ) { Text("Add a condition") }
+                    }
+                }
+            }
+            OutlinedButton(
+                onClick = { draft = draft.copy(blocks = draft.blocks + ConditionBlock()) },
+            ) { Text("Add a block") }
+
+            HorizontalDivider()
+            Text("What it does", style = MaterialTheme.typography.titleSmall)
+            draft.actions.forEachIndexed { index, action ->
+                ActionEditor(
+                    action = action,
+                    onChange = { updated ->
+                        draft = draft.copy(
+                            actions = draft.actions.toMutableList().also { it[index] = updated },
+                        )
+                    },
+                    onRemove = { draft = draft.copy(actions = draft.actions - action) },
+                    onPickFolder = { picking = FolderTarget.ForAction(action, it) },
+                )
+            }
+            OutlinedButton(onClick = { addingAction = true }) { Text("Add an action") }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Warn me before this rule deletes something for good",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = draft.warnBeforePermanentDelete,
+                    onCheckedChange = { draft = draft.copy(warnBeforePermanentDelete = it) },
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Copy each file only once",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = draft.copyOnce,
+                    onCheckedChange = { draft = draft.copy(copyOnce = it) },
+                )
+            }
+
+            if (problems.isNotEmpty()) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(10.dp)) {
+                        Text("Before this can be saved", style = MaterialTheme.typography.titleSmall)
+                        problems.forEach { problem ->
+                            Text(
+                                text = "· " + problem,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    picking?.let { target ->
+        FolderPickerDialog(
+            startFolder = startFolder,
+            onDismiss = { picking = null },
+            onPick = { folder ->
+                draft = when (target) {
+                    FolderTarget.RuleFolder -> draft.copy(folders = (draft.folders + folder).distinct())
+                    is FolderTarget.ForAction -> {
+                        val index = draft.actions.indexOf(target.action)
+                        if (index < 0) {
+                            draft
+                        } else {
+                            draft.copy(
+                                actions = draft.actions.toMutableList().also { list ->
+                                    val action = list[index]
+                                    list[index] = action.copy(
+                                        values = action.values + (target.field.key to folder),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+                picking = null
+            },
+        )
+    }
+
+    if (addingAction) {
+        AlertDialog(
+            onDismissRequest = { addingAction = false },
+            title = { Text("Add an action") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 400.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    ActionRegistry.all.forEach { spec ->
+                        TextButton(
+                            onClick = {
+                                draft = draft.copy(
+                                    actions = draft.actions + AutomationAction(spec.id, defaultsOf(spec)),
+                                )
+                                addingAction = false
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(spec.title, style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    spec.summary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { addingAction = false }) { Text("Close") }
+            },
+        )
+    }
+}
+
+/** The folder a pick is for: the rule's own list, or one action's field. */
+private sealed interface FolderTarget {
+    data object RuleFolder : FolderTarget
+    data class ForAction(val action: AutomationAction, val field: ActionField) : FolderTarget
+}
+
+private fun defaultsOf(spec: ActionSpec): Map<String, String> =
+    spec.fields.filter { it.default.isNotEmpty() }.associate { it.key to it.default }
+
+@Composable
+private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigger) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(
+            selected = trigger == AutomationTrigger.OnDemand,
+            onClick = { onChange(AutomationTrigger.OnDemand) },
+            label = { Text("Run") },
+        )
+        FilterChip(
+            selected = trigger is AutomationTrigger.AtTime,
+            onClick = { onChange(AutomationTrigger.AtTime(7, 0)) },
+            label = { Text("A time") },
+        )
+        FilterChip(
+            selected = trigger is AutomationTrigger.EveryHours,
+            onClick = { onChange(AutomationTrigger.EveryHours(24)) },
+            label = { Text("Every N hours") },
+        )
+        FilterChip(
+            selected = trigger == AutomationTrigger.OnFolderChange,
+            onClick = { onChange(AutomationTrigger.OnFolderChange) },
+            label = { Text("On change") },
+        )
+    }
+    when (trigger) {
+        is AutomationTrigger.AtTime -> Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NumberField("Hour", trigger.hour.toString()) { value ->
+                onChange(trigger.copy(hour = value))
+            }
+            NumberField("Minute", trigger.minute.toString()) { value ->
+                onChange(trigger.copy(minute = value))
+            }
+            Text("once, at that time", style = MaterialTheme.typography.bodySmall)
+        }
+        is AutomationTrigger.EveryHours -> Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NumberField("Hours", trigger.hours.toString()) { value ->
+                onChange(trigger.copy(hours = value))
+            }
+            Text("hours apart", style = MaterialTheme.typography.bodySmall)
+        }
+        else -> Unit
+    }
+}
+
+@Composable
+private fun NumberField(label: String, value: String, onChange: (Int) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { text -> onChange(text.filter { it.isDigit() }.take(4).toIntOrNull() ?: 0) },
+        label = { Text(label) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(0.4f),
+    )
+}
+
+@Composable
+private fun ConditionEditor(
+    condition: Condition,
+    onChange: (Condition) -> Unit,
+    onRemove: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Picker(
+                    label = "Field",
+                    selected = fieldOf(condition),
+                    options = ConditionField.entries,
+                    labelOf = { it.title },
+                    onPick = { field -> onChange(defaultCondition(field)) },
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onRemove) {
+                    Icon(Icons.Default.Delete, contentDescription = "Remove this condition")
+                }
+            }
+            when (condition) {
+                is Condition.Name -> TextValue(
+                    label = "Name",
+                    value = condition.text,
+                    onChange = { onChange(condition.copy(text = it)) },
+                )
+                is Condition.Extension -> TextValue(
+                    label = "Type",
+                    value = condition.text,
+                    onChange = { onChange(condition.copy(text = it)) },
+                )
+                is Condition.FolderPath -> TextValue(
+                    label = "Folder path",
+                    value = condition.text,
+                    onChange = { onChange(condition.copy(text = it)) },
+                )
+                is Condition.Size -> {
+                    Picker(
+                        label = "Comparison",
+                        selected = condition.comparison,
+                        options = NumberComparison.entries,
+                        labelOf = { numberLabel(it) },
+                        onPick = { onChange(condition.copy(comparison = it)) },
+                    )
+                    NumberField("Size in MB", (condition.bytes / (1024 * 1024)).toString()) { value ->
+                        onChange(condition.copy(bytes = value.toLong() * 1024 * 1024))
+                    }
+                }
+                is Condition.Modified -> {
+                    Picker(
+                        label = "Comparison",
+                        selected = condition.comparison,
+                        options = TimeComparison.entries,
+                        labelOf = { timeLabel(it) },
+                        onPick = { onChange(condition.copy(comparison = it)) },
+                    )
+                    NumberField("Amount", condition.amount.toString()) { value ->
+                        onChange(condition.copy(amount = value))
+                    }
+                    Picker(
+                        label = "Unit",
+                        selected = condition.unit,
+                        options = AgeUnit.entries,
+                        labelOf = { if (it == AgeUnit.DAYS) "days" else "months" },
+                        onPick = { onChange(condition.copy(unit = it)) },
+                    )
+                }
+                is Condition.Deletion -> {
+                    Picker(
+                        label = "Where",
+                        selected = condition.kind,
+                        options = DeletionKind.entries,
+                        labelOf = { if (it == DeletionKind.IN_BIN) "In the bin" else "Deleted for good" },
+                        onPick = { onChange(condition.copy(kind = it)) },
+                    )
+                    if (condition.kind == DeletionKind.PERMANENT) {
+                        Text(
+                            text = "A file deleted for good no longer exists, so this condition " +
+                                "cannot act on anything. It is kept as a record of what you asked " +
+                                "for; use the bin condition to act on a deleted file.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+            if (condition !is Condition.Deletion) {
+                Picker(
+                    label = "Comparison",
+                    selected = textComparisonOf(condition),
+                    options = TextComparison.entries,
+                    labelOf = { textLabel(it) },
+                    onPick = { comparison ->
+                        onChange(withComparison(condition, comparison))
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** Which field a condition is about, for the picker. */
+private enum class ConditionField(val title: String) {
+    NAME("Name"),
+    EXTENSION("Type"),
+    FOLDER("Folder"),
+    SIZE("Size"),
+    MODIFIED("Modified"),
+    IN_BIN("In the bin"),
+    PERMANENT("Deleted for good"),
+}
+
+private fun fieldOf(condition: Condition): ConditionField = when (condition) {
+    is Condition.Name -> ConditionField.NAME
+    is Condition.Extension -> ConditionField.EXTENSION
+    is Condition.FolderPath -> ConditionField.FOLDER
+    is Condition.Size -> ConditionField.SIZE
+    is Condition.Modified -> ConditionField.MODIFIED
+    is Condition.Deletion ->
+        if (condition.kind == DeletionKind.IN_BIN) ConditionField.IN_BIN else ConditionField.PERMANENT
+}
+
+private fun defaultCondition(field: ConditionField = ConditionField.EXTENSION): Condition =
+    when (field) {
+        ConditionField.NAME -> Condition.Name(TextComparison.CONTAINS, "")
+        ConditionField.EXTENSION -> Condition.Extension(TextComparison.IS, "")
+        ConditionField.FOLDER -> Condition.FolderPath(TextComparison.CONTAINS, "")
+        ConditionField.SIZE -> Condition.Size(NumberComparison.GREATER, 0L)
+        ConditionField.MODIFIED -> Condition.Modified(TimeComparison.OLDER_THAN, 30, AgeUnit.DAYS)
+        ConditionField.IN_BIN -> Condition.Deletion(DeletionKind.IN_BIN)
+        ConditionField.PERMANENT -> Condition.Deletion(DeletionKind.PERMANENT)
+    }
+
+private fun textComparisonOf(condition: Condition): TextComparison = when (condition) {
+    is Condition.Name -> condition.comparison
+    is Condition.Extension -> condition.comparison
+    is Condition.FolderPath -> condition.comparison
+    else -> TextComparison.IS
+}
+
+private fun withComparison(condition: Condition, comparison: TextComparison): Condition =
+    when (condition) {
+        is Condition.Name -> condition.copy(comparison = comparison)
+        is Condition.Extension -> condition.copy(comparison = comparison)
+        is Condition.FolderPath -> condition.copy(comparison = comparison)
+        else -> condition
+    }
+
+private fun textLabel(comparison: TextComparison): String = when (comparison) {
+    TextComparison.IS -> "is"
+    TextComparison.IS_NOT -> "is not"
+    TextComparison.CONTAINS -> "contains"
+    TextComparison.DOES_NOT_CONTAIN -> "does not contain"
+    TextComparison.STARTS_WITH -> "starts with"
+    TextComparison.ENDS_WITH -> "ends with"
+}
+
+private fun numberLabel(comparison: NumberComparison): String = when (comparison) {
+    NumberComparison.GREATER -> "bigger than"
+    NumberComparison.LESS -> "smaller than"
+    NumberComparison.EQUALS -> "exactly"
+}
+
+private fun timeLabel(comparison: TimeComparison): String = when (comparison) {
+    TimeComparison.OLDER_THAN -> "older than"
+    TimeComparison.NEWER_THAN -> "newer than"
+}
+
+@Composable
+private fun TextValue(label: String, value: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** One action's card: its title, its own fields, and the way out. */
+@Composable
+private fun ActionEditor(
+    action: AutomationAction,
+    onChange: (AutomationAction) -> Unit,
+    onRemove: () -> Unit,
+    onPickFolder: (ActionField) -> Unit,
+) {
+    val spec = ActionRegistry.specOf(action.id)
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = spec?.title ?: "An action this version does not know",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onRemove) {
+                    Icon(Icons.Default.Delete, contentDescription = "Remove this action")
+                }
+            }
+            if (spec != null) {
+                Text(
+                    spec.summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                spec.fields.forEach { field ->
+                    when (field.kind) {
+                        ActionFieldKind.FOLDER -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = action.value(field.key).ifBlank { field.placeholder },
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            OutlinedButton(onClick = { onPickFolder(field) }) { Text("Pick") }
+                        }
+                        ActionFieldKind.NUMBER -> NumberField(
+                            label = field.label,
+                            value = action.value(field.key).ifBlank { field.default },
+                        ) { number ->
+                            onChange(action.copy(values = action.values + (field.key to number.toString())))
+                        }
+                        else -> OutlinedTextField(
+                            value = action.value(field.key),
+                            onValueChange = { text ->
+                                onChange(action.copy(values = action.values + (field.key to text)))
+                            },
+                            label = { Text(field.label) },
+                            placeholder = if (field.placeholder.isBlank()) {
+                                null
+                            } else {
+                                { Text(field.placeholder) }
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+                if (spec.warns && action.id == ActionIds.DELETE) {
+                    Text(
+                        "This deletes for good. The warning above decides whether the run asks first.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A labelled list of choices, drawn as a button and a menu. */
+@Composable
+private fun <T> Picker(
+    label: String,
+    selected: T,
+    options: List<T>,
+    labelOf: (T) -> String,
+    onPick: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var open by remember { mutableStateOf(false) }
+    Column(modifier = modifier) {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(label + ": " + labelOf(selected), style = MaterialTheme.typography.bodySmall)
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { option ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(labelOf(option)) },
+                    onClick = {
+                        open = false
+                        onPick(option)
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * A folder, chosen by walking the storage.
+ *
+ * The app works on readable paths, so this walks real folders. Without All files
+ * access there is nothing to walk, and the dialog says so instead of showing an
+ * empty list.
+ */
+@Composable
+private fun FolderPickerDialog(
+    startFolder: String,
+    onDismiss: () -> Unit,
+    onPick: (String) -> Unit,
+) {
+    val start = startFolder.takeIf { it.startsWith("/") && File(it).isDirectory }
+        ?: "/storage/emulated/0"
+    var current by remember { mutableStateOf(start) }
+    val folders = remember(current) {
+        File(current).listFiles()
+            ?.filter { it.isDirectory && it.canRead() }
+            ?.sortedBy { it.name.lowercase() }
+            ?.map { it.absolutePath }
+            .orEmpty()
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(current) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (folders.isEmpty()) {
+                    Text(
+                        "No folder inside this one can be opened. If the app is working " +
+                            "inside one folder you picked in the system picker, automations " +
+                            "cannot reach it by path.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                folders.forEach { path ->
+                    TextButton(
+                        onClick = { current = path },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(File(path).name) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onPick(current) }) { Text("Use this folder") }
+        },
+        dismissButton = {
+            Row {
+                TextButton(
+                    onClick = {
+                        val parent = File(current).parent
+                        if (parent != null) current = parent
+                    },
+                ) { Text("Up") }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
+    )
+}

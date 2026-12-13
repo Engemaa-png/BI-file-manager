@@ -66,6 +66,7 @@ import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.AppTypeface
+import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.SurfaceTint
@@ -98,6 +99,7 @@ private enum class SettingsSection(val title: String, val summary: String) {
     ARCHIVES("Archives", "Which types the Compress question offers"),
     INDEXES("Index groups", "What each index covers, and when it rebuilds"),
     ROWS("What a row shows", "Which details appear under a file name"),
+    AUTOMATIONS("Automations", "Rules that watch folders and act on what matches"),
 }
 
 @Composable
@@ -114,6 +116,9 @@ internal fun SettingsScreen(
     onArchiveOptionsChange: (ArchiveOptions) -> Unit = {},
     detailSettings: DetailSettings = DetailSettings(),
     onDetailField: (DetailField, Boolean) -> Unit = { _, _ -> },
+    automationRules: List<AutomationRule> = emptyList(),
+    onAutomationRules: (List<AutomationRule>) -> Unit = {},
+    automationStartFolder: String = "",
     onOpenIndexGroups: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -192,6 +197,11 @@ internal fun SettingsScreen(
                         onOptionsChange = onArchiveOptionsChange,
                     )
 
+                    SettingsSection.AUTOMATIONS -> AutomationsSection(
+                        rules = automationRules,
+                        onRulesChange = onAutomationRules,
+                        startFolder = automationStartFolder,
+                    )
                     SettingsSection.ROWS -> RowsSection(
                         settings = detailSettings,
                         onChange = onDetailField,
