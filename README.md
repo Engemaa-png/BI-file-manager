@@ -430,6 +430,10 @@ everything else is listed as not built yet.
   now, parts the file does not hold are left alone so a backup taken before a setting
   existed cannot wipe it, and nothing on the user's files is touched. The screen then asks
   for the app to be reopened, because every screen reads these settings when it starts.
+- The round trip is tested against real preferences on a real Android runtime: save,
+  clear everything the way an uninstall does, restore, and check that the rules, the bin
+  settings and the theme are back, that a setting the file never held survives, and that
+  an empty file or one from a later version changes nothing.
 - Automations also have a row in the side sheet: the rules with their switch and a
   last-run line ("Ran 5 minutes ago: 12 changes, 2 refused", or "Never run"), and
   a way into Settings for the full builder.
