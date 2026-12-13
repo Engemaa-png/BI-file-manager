@@ -30,8 +30,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 78
-        versionName = "0.1.77"
+        versionCode = 79
+        versionName = "0.1.78"
         resValue("string", "app_name", appName)
     }
 
@@ -100,5 +100,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    // The real org.json for unit tests: Android's is a stub that throws.
+    testImplementation(libs.json)
     testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -726,7 +726,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 363 tests today.
+That is 373 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -766,6 +766,28 @@ Deliberately absent, so nothing here is mistaken for a promise:
   background picture, a surface colour for the list and item icons from the
   built-in set or from your own pictures are there; nothing deeper is.
 - Localisation. The interface is English only for now.
+
+## SFTP credentials
+
+A saved SFTP connection keeps its host, port, user and name as ordinary settings.
+The password is kept apart, sealed with AES-GCM under a key that is generated on
+the device and lives in the Android Keystore, where it cannot be read out: not by
+the app, not by a backup, not by anyone with the phone's files. Only the ciphertext
+and its IV are written down.
+
+- Deleting a connection deletes its ciphertext. Deleting the last one also deletes
+  the key, so nothing sealed survives with nothing left to open it. There is also a
+  "forget everything" that does both at once.
+- The password is never written to a log, never put in an exception message, never
+  in an Intent, never on the clipboard, and never returned by the list of
+  connections; a connection prints as its name and `user@host:port` and nothing
+  else. A connection screen is marked so the system refuses screenshots of it.
+- What this does not cover: on a rooted phone that is unlocked, code running as
+  this app can ask the Keystore to decrypt, because the app itself does. The
+  protection is for the password at rest, not against the phone's own owner.
+
+Key files (an imported private key) are not built: password authentication comes
+first, and a key would need the same storage and its own import flow.
 
 ## Backups
 
