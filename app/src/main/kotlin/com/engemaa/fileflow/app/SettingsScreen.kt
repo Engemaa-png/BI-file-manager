@@ -119,15 +119,17 @@ internal fun SettingsScreen(
     detailSettings: DetailSettings = DetailSettings(),
     onDetailField: (DetailField, Boolean) -> Unit = { _, _ -> },
     automationRules: List<AutomationRule> = emptyList(),
+    openSection: String? = null,
     onAutomationRules: (List<AutomationRule>) -> Unit = {},
     automationStartFolder: String = "",
     automationCopyMemory: CopyMemoryStore? = null,
     automationBinKeeper: () -> BinKeeper? = { null },
     onAutomationHistory: (List<LoggedOperation>) -> Unit = {},
+    onAutomationRan: (String, Int, Int) -> Unit = { _, _, _ -> },
     onOpenIndexGroups: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var openSection by rememberSaveable { mutableStateOf<String?>(null) }
+    var openSection by rememberSaveable { mutableStateOf(openSection) }
     var editingExtension by remember { mutableStateOf<String?>(null) }
     val section = SettingsSection.entries.firstOrNull { it.name == openSection }
 
@@ -209,6 +211,7 @@ internal fun SettingsScreen(
                         copyMemory = automationCopyMemory,
                         binKeeper = automationBinKeeper,
                         onHistory = onAutomationHistory,
+                        onRan = onAutomationRan,
                     )
                     SettingsSection.ROWS -> RowsSection(
                         settings = detailSettings,

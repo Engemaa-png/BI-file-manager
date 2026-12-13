@@ -391,6 +391,9 @@ everything else is listed as not built yet.
   nothing is copied into the app or unpacked. Extracting from that hand-over is
   not offered: it would need a folder to write into, and the other app never
   supplies one.
+- Automations also have a row in the side sheet: the rules with their switch and a
+  last-run line ("Ran 5 minutes ago: 12 changes, 2 refused", or "Never run"), and
+  a way into Settings for the full builder.
 - Automations, in Settings: a rule with a name, the folders it works in, whether
   subfolders count, the conditions it matches and the actions it takes. The
   conditions are blocks: conditions inside a block all have to hold, a file
@@ -701,7 +704,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 350 tests today.
+That is 355 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

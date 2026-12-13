@@ -77,6 +77,7 @@ internal fun AutomationsSection(
     copyMemory: CopyMemoryStore? = null,
     binKeeper: () -> BinKeeper? = { null },
     onHistory: (List<LoggedOperation>) -> Unit = {},
+    onRan: (String, Int, Int) -> Unit = { _, _, _ -> },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -103,6 +104,7 @@ internal fun AutomationsSection(
                 )
                 val result = runner.run(rule)
                 if (result.history.isNotEmpty()) onHistory(result.history)
+                onRan(rule.id, result.changed, result.refused)
                 lastRun = rule to result
                 running = null
             }

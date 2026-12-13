@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -98,6 +99,7 @@ internal fun BrowserHost(
     automationRules: List<AutomationRule> = emptyList(),
     onAutomationRules: (List<AutomationRule>) -> Unit = {},
     automationCopyMemory: CopyMemoryStore? = null,
+    automationLastRun: AutomationRuleStore? = null,
     sort: SortRepository? = null,
     lastFolder: LastFolderRepository? = null,
     viewMode: ViewModeRepository? = null,
@@ -183,6 +185,9 @@ internal fun BrowserHost(
     // Tools opens, and the full page from Settings. Both edit the same groups.
     var indexGroupsOpen by rememberSaveable { mutableStateOf(false) }
     var indexGroupsSheetOpen by rememberSaveable { mutableStateOf(false) }
+    // Automations: a glance from the side sheet, the builder in Settings.
+    var automationSheetOpen by rememberSaveable { mutableStateOf(false) }
+    var settingsSection by rememberSaveable { mutableStateOf<String?>(null) }
 
     // An automatic group that is due is rebuilt when the app opens, so "every day"
     // means something without a background scheduler. Manual groups are never
@@ -224,6 +229,13 @@ internal fun BrowserHost(
                 bin?.savePolicy(policy)
                 binPolicyVersion++
             },
+            openSection = settingsSection,
+            onAutomationRan = { ruleId, changed, refused ->
+                automationLastRun?.saveLastRun(
+                    ruleId,
+                    LastRun(System.currentTimeMillis(), changed, refused),
+                )
+            },
             onOpenIndexGroups = {
                 settingsOpen = false
                 indexGroupsOpen = true
@@ -231,6 +243,27 @@ internal fun BrowserHost(
             onBack = { settingsOpen = false },
         )
         return
+    }
+
+    if (automationSheetOpen) {
+        AutomationSheet(
+            rules = automationRules,
+            lastRun = { ruleId -> automationLastRun?.lastRun(ruleId) },
+            onEnabled = { rule, on ->
+                onAutomationRules(automationRules.map { if (it.id == rule.id) it.copy(enabled = on) else it })
+            },
+            onOpenRule = { rule ->
+                automationSheetOpen = false
+                settingsSection = "AUTOMATIONS"
+                settingsOpen = true
+            },
+            onOpenSettings = {
+                automationSheetOpen = false
+                settingsSection = "AUTOMATIONS"
+                settingsOpen = true
+            },
+            onDismiss = { automationSheetOpen = false },
+        )
     }
 
     if (indexGroupsSheetOpen && indexStore != null) {
@@ -312,6 +345,10 @@ internal fun BrowserHost(
                         onSelectRoot(option)
                     }
                 }
+            }
+            SheetEntry(Icons.Default.PlayCircle, "Automations") {
+                close()
+                automationSheetOpen = true
             }
             SheetHeading("Settings")
             if (onThemeChange != null) {

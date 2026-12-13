@@ -23,6 +23,9 @@ import org.json.JSONObject
  * slow save. A rule that cannot be read back is dropped rather than guessed at:
  * a rule the app only half understands is one that could act on the wrong files.
  */
+/** What the last run of one rule did. */
+data class LastRun(val atMillis: Long, val changed: Int, val refused: Int)
+
 class AutomationRuleStore(context: Context) : CopyMemoryStore {
 
     private val preferences =
@@ -244,7 +247,32 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
     private fun ageUnitOf(name: String): AgeUnit =
         AgeUnit.entries.firstOrNull { it.name == name } ?: AgeUnit.DAYS
 
+    /** When a rule last ran and how much it changed, for the side sheet's line. */
+    fun lastRun(ruleId: String): LastRun? {
+        val stored = preferences.getString(KEY_LAST_RUNS, null) ?: return null
+        val all = runCatching { JSONObject(stored) }.getOrNull() ?: return null
+        val entry = all.optJSONObject(ruleId) ?: return null
+        return LastRun(
+            atMillis = entry.optLong("at", 0L),
+            changed = entry.optInt("changed", 0),
+            refused = entry.optInt("refused", 0),
+        )
+    }
+
+    fun saveLastRun(ruleId: String, run: LastRun) {
+        val stored = preferences.getString(KEY_LAST_RUNS, null)
+        val all = runCatching { JSONObject(stored.orEmpty()) }.getOrElse { JSONObject() }
+        all.put(
+            ruleId,
+            JSONObject().put("at", run.atMillis).put("changed", run.changed)
+                .put("refused", run.refused),
+        )
+        preferences.edit().putString(KEY_LAST_RUNS, all.toString()).apply()
+    }
+
     private companion object {
+        const val KEY_LAST_RUNS = "last-runs"
+
         const val KEY_RULES = "rules"
         const val KEY_COPY_MEMORY = "copy-memory"
     }
