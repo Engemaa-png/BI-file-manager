@@ -43,6 +43,7 @@ class AutomationReconcileWorker(
         }
         if (wanted.isEmpty()) return Result.success()
 
+        val runStore = AutomationRunStore(applicationContext)
         val binStore = BinStore(applicationContext)
         val keeper = BinKeeper(
             index = binStore,
@@ -56,6 +57,7 @@ class AutomationReconcileWorker(
                 notify = { title, text ->
                     AutomationNotifications.show(applicationContext, title, text)
                 },
+                recorder = runStore,
             )
             val result = runner.run(rule)
             store.saveLastRun(

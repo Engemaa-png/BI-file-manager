@@ -6,7 +6,9 @@ import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
+import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.automation.RunState
 import com.engemaa.fileflow.core.automation.TextComparison
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -223,5 +225,44 @@ class AutomationRunnerTest {
         )
         assertFalse(file.exists())
         assertEquals(1, result.changed)
+    }
+
+    @Test
+    fun `a run that refuses some files is recorded as partly succeeded, with the reason`() = runBlocking {
+        val source = folder.newFolder("source")
+        File(source, "a.txt").writeText("one")
+        File(source, "b.txt").writeText("two")
+        // The destination is an ordinary file, so every copy into it is refused while
+        // the rename on the same file still happens. That is a partial failure.
+        val blocker = File(source, "blocker").apply { writeText("not a folder") }
+
+        val kept = mutableListOf<AutomationRun>()
+        val recorder = object : RunRecorder {
+            override fun started(run: AutomationRun) {
+                kept += run
+            }
+
+            override fun finished(run: AutomationRun) {
+                kept += run
+            }
+        }
+
+        AutomationRunner(Memory(), recorder = recorder).run(
+            rule(
+                source,
+                listOf(
+                    Actions.copyTo(blocker.absolutePath + "/inside"),
+                    Actions.rename("{name}-x"),
+                ),
+            ),
+        )
+
+        val finished = kept.last()
+        assertEquals(RunState.PARTIALLY_SUCCEEDED, finished.state)
+        assertEquals(2, finished.matched)
+        assertEquals(2, finished.succeeded)
+        assertEquals(2, finished.failed)
+        assertTrue(finished.items.any { !it.ok && it.action == "copyTo" })
+        assertEquals(RunState.RUNNING, kept.first().state)
     }
 }

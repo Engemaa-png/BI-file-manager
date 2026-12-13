@@ -31,18 +31,38 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
     private val preferences =
         context.applicationContext.getSharedPreferences("automation-rules", Context.MODE_PRIVATE)
 
+    /**
+     * The rules as stored.
+     *
+     * Two shapes are read: the current one, an object holding a format number and
+     * the rules, and the older one, a bare array. Reading the older shape is what
+     * lets a phone that has been through earlier builds keep its rules instead of
+     * finding an empty list.
+     */
     fun read(): List<AutomationRule> {
         val stored = preferences.getString(KEY_RULES, null) ?: return emptyList()
-        val array = runCatching { JSONArray(stored) }.getOrNull() ?: return emptyList()
-        return (0 until array.length()).mapNotNull { index ->
-            array.optJSONObject(index)?.let { runCatching { decodeRule(it) }.getOrNull() }
+        val rules = runCatching {
+            val whole = JSONObject(stored)
+            whole.optJSONArray(KEY_RULES)
+        }.getOrNull() ?: runCatching { JSONArray(stored) }.getOrNull() ?: return emptyList()
+        return (0 until rules.length()).mapNotNull { index ->
+            rules.optJSONObject(index)?.let { runCatching { decodeRule(it) }.getOrNull() }
         }
     }
 
     fun write(rules: List<AutomationRule>) {
         val array = JSONArray()
         rules.forEach { array.put(encodeRule(it)) }
-        preferences.edit().putString(KEY_RULES, array.toString()).apply()
+        val whole = JSONObject()
+            .put(KEY_FORMAT, FORMAT)
+            .put(KEY_RULES, array)
+        preferences.edit().putString(KEY_RULES, whole.toString()).apply()
+    }
+
+    /** The format the stored list is written in, for the record and for a later migration. */
+    fun format(): Int {
+        val stored = preferences.getString(KEY_RULES, null) ?: return 0
+        return runCatching { JSONObject(stored).optInt(KEY_FORMAT, 1) }.getOrDefault(1)
     }
 
     override fun memory(): CopyMemory {
@@ -73,6 +93,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         put("includeSubfolders", rule.includeSubfolders)
         put("warnBeforePermanentDelete", rule.warnBeforePermanentDelete)
         put("copyOnce", rule.copyOnce)
+        put(KEY_SCHEMA, rule.schemaVersion)
         put("trigger", encodeTrigger(rule.trigger))
         put("blocks", JSONArray().apply { rule.blocks.forEach { put(encodeBlock(it)) } })
         put("actions", JSONArray().apply { rule.actions.forEach { put(encodeAction(it)) } })
@@ -168,6 +189,10 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
             trigger = decodeTrigger(json.optJSONObject("trigger")),
             warnBeforePermanentDelete = json.optBoolean("warnBeforePermanentDelete", true),
             copyOnce = json.optBoolean("copyOnce", true),
+            // A rule written before there was a version is version 1: that is the
+            // only shape those builds wrote.
+            schemaVersion = json.optInt(KEY_SCHEMA, AutomationRule.SCHEMA_VERSION)
+                .coerceAtLeast(1),
         )
     }
 
@@ -272,6 +297,11 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
 
     private companion object {
         const val KEY_LAST_RUNS = "last-runs"
+
+        /** The shape of the stored list itself, separate from a rule's own version. */
+        const val FORMAT = 2
+        const val KEY_FORMAT = "format"
+        const val KEY_SCHEMA = "schemaVersion"
 
         const val KEY_RULES = "rules"
         const val KEY_COPY_MEMORY = "copy-memory"

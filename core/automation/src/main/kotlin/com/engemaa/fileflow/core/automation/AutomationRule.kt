@@ -37,7 +37,17 @@ data class AutomationRule(
     val warnBeforePermanentDelete: Boolean = true,
     /** When on, a file this rule already copied is never copied again. */
     val copyOnce: Boolean = true,
-)
+    /**
+     * Which shape of rule this is, so a rule written by an older build can be read
+     * and moved forward instead of being guessed at or dropped.
+     */
+    val schemaVersion: Int = SCHEMA_VERSION,
+) {
+    companion object {
+        /** Bumped when a stored rule needs a migration to be read. */
+        const val SCHEMA_VERSION = 1
+    }
+}
 
 /** When a rule runs. He chooses one of these per rule. */
 sealed interface AutomationTrigger {

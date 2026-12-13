@@ -812,6 +812,18 @@ Deliberately absent, so nothing here is mistaken for a promise:
   entries, and the copies and renames it made can be undone from there; the files
   a rule moved to the bin come back from the bin, and a permanent delete cannot
   come back at all, which the entry says.
+- Every automation run is written down, not only shown once: a run record holds the
+  rule's name and schema version as they were when it started, when it started and
+  ended, how many files the walk looked at, and one row per file saying what was done
+  to it or why it was refused. A run that refused some files and did others is recorded
+  as partly succeeded rather than folded into either answer. A run the app was killed
+  in the middle of is kept as still running, which is what the screen will show, and
+  the newest 200 runs are kept with the oldest dropped.
+- A rule carries a schema version and the stored list carries its own format number, so
+  a list written by an earlier build is read as it is instead of being found empty. A
+  rule written before there was a version is read as version 1, which is the only shape
+  those builds wrote.
+
 - Re-running an interrupted operation from the recovery notice.
 - Copying a file from the phone to a server, or the other way round, as one action.
   A server can be browsed and changed, but a file is not carried between the phone and

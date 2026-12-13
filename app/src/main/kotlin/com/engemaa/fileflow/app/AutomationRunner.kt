@@ -8,7 +8,11 @@ import com.engemaa.fileflow.core.automation.AutomationCopyGuard
 import com.engemaa.fileflow.core.automation.AutomationFile
 import com.engemaa.fileflow.core.automation.AutomationMatcher
 import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationRun
+import com.engemaa.fileflow.core.automation.AutomationRuns
 import com.engemaa.fileflow.core.automation.AutomationScan
+import com.engemaa.fileflow.core.automation.RunItem
+import com.engemaa.fileflow.core.automation.RunState
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.bin.BinKind
@@ -43,6 +47,8 @@ internal data class RunChange(
     val originalName: String? = null,
     val newName: String? = null,
     val destination: String? = null,
+    /** The file as the run first saw it, which a rename does not change. */
+    val filePath: String = "",
 )
 
 internal data class RunResult(
@@ -125,12 +131,32 @@ internal class AutomationRunner(
     private val copyMemory: CopyMemoryStore,
     private val keeper: BinKeeper? = null,
     private val notify: (String, String) -> Unit = { _, _ -> },
+    /** Where the run is written down, or null when nothing keeps a record. */
+    private val recorder: RunRecorder? = null,
 ) {
 
     suspend fun run(rule: AutomationRule): RunResult = withContext(Dispatchers.IO) {
+        val startedAt = System.currentTimeMillis()
+        val run = AutomationRun(
+            id = java.util.UUID.randomUUID().toString(),
+            ruleId = rule.id,
+            ruleName = rule.name,
+            ruleSchemaVersion = rule.schemaVersion,
+            startedAt = startedAt,
+        )
+        recorder?.started(run)
+
         val scan = try {
             AutomationScan.collect(rule, FileFolderSource())
         } catch (error: Exception) {
+            // The run happened and failed, so it is written down as a failure rather
+            // than leaving a record that says it is still going.
+            recorder?.finished(
+                run.copy(
+                    finishedAt = System.currentTimeMillis(),
+                    state = RunState.FAILED,
+                ),
+            )
             return@withContext RunResult(
                 problem = "The folders could not be read: " + error.message.orEmpty(),
             )
@@ -179,6 +205,23 @@ internal class AutomationRunner(
         rule.actions.filter { it.id == ActionIds.REPORT }.forEach { action ->
             changes += writeReport(action, rule, changes.toList(), scan.files.size, scan.truncated)
         }
+
+        val items = changes.map { change ->
+            RunItem(
+                path = change.filePath.ifEmpty { change.path },
+                action = change.action,
+                outcome = change.outcome,
+                ok = change.ok,
+            )
+        }
+        recorder?.finished(
+            run.copy(
+                finishedAt = System.currentTimeMillis(),
+                state = AutomationRuns.stateOf(matched.size, items),
+                looked = scan.files.size,
+                items = items,
+            ),
+        )
 
         RunResult(
             changes = changes,
@@ -257,8 +300,9 @@ internal class AutomationRunner(
             RunChange(
                 path = entry.folderPath + "/" + newName,
                 action = action.id,
-                outcome = "renamed from " + file.name,
+                outcome = "renamed to " + newName,
                 ok = true,
+                filePath = entry.folderPath + "/" + file.name,
                 kind = LoggedOperationKind.RENAME,
                 originalName = file.name,
                 newName = newName,
@@ -352,10 +396,22 @@ internal class AutomationRunner(
     }
 
     private fun done(entry: AutomationFile, action: AutomationAction, outcome: String) =
-        RunChange(entry.folderPath + "/" + entry.name, action.id, outcome, true)
+        RunChange(
+            path = entry.folderPath + "/" + entry.name,
+            action = action.id,
+            outcome = outcome,
+            ok = true,
+            filePath = entry.folderPath + "/" + entry.name,
+        )
 
     private fun refused(entry: AutomationFile, action: AutomationAction, outcome: String) =
-        RunChange(entry.folderPath + "/" + entry.name, action.id, outcome, false)
+        RunChange(
+            path = entry.folderPath + "/" + entry.name,
+            action = action.id,
+            outcome = outcome,
+            ok = false,
+            filePath = entry.folderPath + "/" + entry.name,
+        )
 
     private fun hashOf(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")

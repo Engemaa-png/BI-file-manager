@@ -84,6 +84,7 @@ internal fun AutomationsSection(
     val notifications = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
+    val runStore = remember { AutomationRunStore(context) }
     var running by remember { mutableStateOf<String?>(null) }
     var lastRun by remember { mutableStateOf<Pair<AutomationRule, RunResult>?>(null) }
 
@@ -101,6 +102,7 @@ internal fun AutomationsSection(
                     },
                     keeper = binKeeper(),
                     notify = { title, text -> AutomationNotifications.show(context, title, text) },
+                    recorder = runStore,
                 )
                 val result = runner.run(rule)
                 if (result.history.isNotEmpty()) onHistory(result.history)
