@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
+import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
+
 /**
  * The two choices about folders around an archive.
  *
@@ -12,6 +14,8 @@ package com.engemaa.fileflow.feature.browser
 data class ArchiveOptions(
     val wrapOnCreate: Boolean = true,
     val wrapOnExtract: Boolean = true,
+    /** What happens when two files would share one name inside an archive. */
+    val conflictDefault: ArchiveConflictDefault = ArchiveConflictDefault.ASK,
 )
 
 /** Where the two choices live. The app supplies a store; the browser only reads. */

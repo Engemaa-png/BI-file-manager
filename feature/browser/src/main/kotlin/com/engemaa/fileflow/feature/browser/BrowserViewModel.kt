@@ -787,7 +787,32 @@ class BrowserViewModel(
                 }
                 // Two files with one name inside the archive is a question for him,
                 // asked now, while he can still answer it.
-                val duplicates = ArchiveConflictRules.duplicates(packed.map { it.path })
+                var duplicates = ArchiveConflictRules.duplicates(packed.map { it.path })
+                var settledSources = packed
+                // A default he chose answers for him; "ask me" and renaming keep the
+                // question, because renaming needs a name only he can give.
+                val automatic = options().conflictDefault.automatic
+                if (duplicates.isNotEmpty() && automatic != null) {
+                    while (duplicates.isNotEmpty()) {
+                        val plan = ArchiveConflictRules.plan(
+                            settledSources.map { it.path },
+                            duplicates.first(),
+                            automatic,
+                        )
+                        settledSources = settledSources.mapIndexedNotNull { index, source ->
+                            when {
+                                index in plan.dropped -> null
+                                plan.renames[index] != null ->
+                                    RenamedZipSource(source, plan.renames.getValue(index))
+
+                                else -> source
+                            }
+                        }
+                        duplicates = ArchiveConflictRules.duplicates(settledSources.map { it.path })
+                    }
+                    writeArchive(type, folderId, targetName, settledSources)
+                    return@runAction
+                }
                 if (duplicates.isNotEmpty()) {
                     pendingArchive = PendingArchive(
                         type = type,

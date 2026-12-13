@@ -420,6 +420,9 @@ everything else is listed as not built yet.
   becomes "notes (1).txt". The first of the two keeps its name. If another clash
   is left after that answer, he is asked again rather than having a rule chosen for
   him, and cancelling leaves the archive unmade.
+  One of those three can be made the default there: Ask me, Overwrite or Add a
+  number. "Ask me" is what it is until he chooses. Renaming cannot be a default,
+  because the new name has to come from him, so choosing it still asks.
   Two more choices live there: when compressing, whether the files go inside a
   folder named after the archive or are compressed as they are; and when
   extracting, whether the contents come out inside a folder named after the archive

@@ -62,6 +62,7 @@ import com.engemaa.fileflow.feature.browser.ArchiveOptions
 import com.engemaa.fileflow.feature.browser.DetailField
 import com.engemaa.fileflow.feature.browser.DetailSettings
 import com.engemaa.fileflow.feature.browser.DialogBody
+import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.AppTypeface
@@ -376,6 +377,26 @@ private fun ArchiveSection(
             onClick = { onOptionsChange(options.copy(wrapOnCreate = false)) },
             label = { Text("As they are") },
         )
+    }
+
+    SectionTitle("When two files have the same name")
+    Text(
+        text = "Inside the archive, two files can end up with one name. This is what happens " +
+            "without asking; renaming always asks, because the new name has to come from you.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        ArchiveConflictDefault.entries.forEach { option ->
+            FilterChip(
+                selected = options.conflictDefault == option,
+                onClick = { onOptionsChange(options.copy(conflictDefault = option)) },
+                label = { Text(option.label) },
+            )
+        }
     }
 
     SectionTitle("When extracting")

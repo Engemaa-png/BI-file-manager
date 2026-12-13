@@ -20,6 +20,29 @@ enum class ArchiveConflictChoice {
 }
 
 /**
+ * What should happen by itself, set in Settings.
+ *
+ * "Ask me" is the default and the honest starting point: he has not said, so the
+ * app does not decide for him. Renaming cannot be a default, because the new name
+ * has to come from him, so choosing it as the default still asks the question.
+ */
+enum class ArchiveConflictDefault(val label: String) {
+    ASK("Ask me"),
+    RENAME("Rename one of them"),
+    OVERWRITE("Overwrite"),
+    SUFFIX("Add a number"),
+    ;
+
+    /** The answer this default applies without asking, or null when it has to ask. */
+    val automatic: ArchiveConflictChoice?
+        get() = when (this) {
+            ASK, RENAME -> null
+            OVERWRITE -> ArchiveConflictChoice.OVERWRITE
+            SUFFIX -> ArchiveConflictChoice.SUFFIX
+        }
+}
+
+/**
  * The answer applied to one duplicated name.
  *
  * [renames] carries the new path for a position, [dropped] the positions left out
