@@ -83,6 +83,27 @@ internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis:
             )
         }
 
+    done.filter { it.kind == LoggedOperationKind.MOVE }
+        .groupBy { it.destination.orEmpty() }
+        .forEach { (destination, moves) ->
+            entries += LoggedOperation(
+                id = java.util.UUID.randomUUID().toString(),
+                kind = LoggedOperationKind.MOVE,
+                summary = rule.name + ": moved " + moves.size +
+                    (if (moves.size == 1) " file" else " files"),
+                atMillis = atMillis,
+                destinationParentId = destination,
+                entries = moves.map { move ->
+                    LoggedEntry(
+                        fileId = move.path,
+                        name = move.newName.orEmpty(),
+                        originalParentId = move.filePath.substringBeforeLast('/'),
+                        originalName = move.originalName,
+                    )
+                },
+            )
+        }
+
     val renames = done.filter { it.kind == LoggedOperationKind.RENAME }
     if (renames.isNotEmpty()) {
         entries += LoggedOperation(
@@ -252,6 +273,7 @@ internal class AutomationRunner(
         ActionIds.DELETE -> delete(file, action) to null
         ActionIds.RENAME -> rename(file, action, index) to null
         ActionIds.COPY_TO -> copy(file, rule, action, memory)
+        ActionIds.MOVE_TO -> move(file, action) to null
         else -> null to null
     }
 
@@ -320,6 +342,67 @@ internal class AutomationRunner(
             refused(entry, action, "the file could not be renamed")
         }
     }
+
+    /**
+     * The file leaves where it is.
+     *
+     * A name already taken in the destination is a refusal, never a replacement:
+     * quietly writing over a file is the one outcome he could not see coming. A
+     * move across storage cannot be a rename, so it is a copy, a check that the
+     * copy is the right size, and only then the removal of the original.
+     */
+    private fun move(file: File, action: AutomationAction): RunChange {
+        val entry = file.toAutomationFile()
+        val source = entry.folderPath + "/" + entry.name
+        val destination = AutomationMatcher.normalise(action.value(ActionIds.DESTINATION))
+        if (!destination.startsWith("/")) {
+            return refused(entry, action, "the folder to move into has to be a full path")
+        }
+        if (destination == AutomationMatcher.normalise(entry.folderPath)) {
+            return refused(entry, action, "it is already in that folder")
+        }
+        val folder = File(destination)
+        if (!folder.isDirectory && !folder.mkdirs()) {
+            return refused(entry, action, "the destination folder could not be made")
+        }
+        val target = File(folder, file.name)
+        if (target.exists()) {
+            return refused(entry, action, "a file with that name is already there")
+        }
+        if (file.renameTo(target)) {
+            return moved(entry, action, target)
+        }
+        // Different storage: copy, check the copy, and only then remove the original.
+        return try {
+            file.copyTo(target, overwrite = false)
+            if (target.length() != file.length()) {
+                target.delete()
+                return refused(entry, action, "the copy did not come out the same size, so nothing moved")
+            }
+            if (!file.delete()) {
+                return refused(
+                    entry,
+                    action,
+                    "the copy was made but the original could not be removed, so both are there",
+                )
+            }
+            moved(entry, action, target)
+        } catch (error: Exception) {
+            refused(entry, action, "the move failed: " + error.message.orEmpty())
+        }
+    }
+
+    private fun moved(entry: AutomationFile, action: AutomationAction, target: File) = RunChange(
+        path = target.absolutePath,
+        action = action.id,
+        outcome = "moved to " + target.absolutePath,
+        ok = true,
+        kind = LoggedOperationKind.MOVE,
+        originalName = entry.name,
+        newName = target.name,
+        destination = target.parentFile?.absolutePath,
+        filePath = entry.folderPath + "/" + entry.name,
+    )
 
     private fun copy(
         file: File,

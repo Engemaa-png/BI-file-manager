@@ -22,6 +22,7 @@ object ActionIds {
     const val DELETE = "delete"
     const val RENAME = "rename"
     const val COPY_TO = "copyTo"
+    const val MOVE_TO = "moveTo"
     const val NOTIFY = "notify"
     const val REPORT = "report"
 
@@ -125,6 +126,28 @@ object ActionRegistry {
             },
         ),
         ActionSpec(
+            id = ActionIds.MOVE_TO,
+            title = "Move to a folder",
+            summary = "The file leaves where it is and lands in the folder you pick.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.DESTINATION,
+                    label = "Move into",
+                    kind = ActionFieldKind.FOLDER,
+                    placeholder = "/storage/emulated/0/Pictures",
+                ),
+            ),
+            validate = { action ->
+                val destination = action.value(ActionIds.DESTINATION)
+                when {
+                    destination.isBlank() -> listOf("Choose a folder to move into.")
+                    !AutomationMatcher.normalise(destination).startsWith("/") ->
+                        listOf("The folder to move into has to be a full folder path.")
+                    else -> emptyList()
+                }
+            },
+        ),
+        ActionSpec(
             id = ActionIds.NOTIFY,
             title = "Send a notification",
             summary = "Tells him what the run did, which is what makes a deleted file worth watching.",
@@ -211,6 +234,9 @@ object Actions {
 
     fun copyTo(destination: String) =
         AutomationAction(ActionIds.COPY_TO, mapOf(ActionIds.DESTINATION to destination))
+
+    fun moveTo(destination: String) =
+        AutomationAction(ActionIds.MOVE_TO, mapOf(ActionIds.DESTINATION to destination))
 
     fun notify(title: String = "Catfe", message: String = "") =
         AutomationAction(ActionIds.NOTIFY, mapOf(ActionIds.TITLE to title, ActionIds.MESSAGE to message))

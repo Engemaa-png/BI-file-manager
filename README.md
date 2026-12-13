@@ -427,6 +427,13 @@ everything else is listed as not built yet.
   each one opens its own page: every file it touched or refused, in the order it
   happened, with the reason for a refusal and the path. A run that started and never
   finished says so in as many words, and says that some files may have been done.
+- A rule can move a file into a folder as well as copy it: the file leaves where it is
+  and lands in the folder chosen. A name already taken in the destination is refused with
+  the reason, never replaced, and a file already in that folder is refused too. A move
+  across storage cannot be a rename, so it is a copy, a check that the copy is the same
+  size, and only then the removal of the original; if the original cannot be removed the
+  run says both are there rather than claiming a clean move. The history keeps the move,
+  so it can be undone.
 - A folder a rule cannot read is refused by name, never read as empty. The preview and
   the run both say which folders were not looked inside, and the run record keeps them.
   A run that could not look inside any of its folders is recorded as needing a look

@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.automation.RunState
 import com.engemaa.fileflow.core.automation.TextComparison
 import java.io.File
@@ -288,5 +289,55 @@ class AutomationRunnerTest {
         val finished = kept.last()
         assertEquals(listOf(watched.absolutePath), finished.unreadable)
         assertEquals(RunState.NEEDS_REVIEW, finished.state)
+    }
+
+    @Test
+    fun `a move lands the file in the destination and leaves the source empty`() = runBlocking {
+        val source = folder.newFolder("source")
+        val destination = folder.newFolder("archive")
+        File(source, "note.txt").writeText("hello")
+
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.moveTo(destination.absolutePath))),
+        )
+
+        assertTrue(File(destination, "note.txt").isFile)
+        assertFalse(File(source, "note.txt").exists())
+        assertEquals(1, result.changed)
+        // The history keeps it as a move, so undo can put it back where it was.
+        val entry = result.history.single { it.kind == LoggedOperationKind.MOVE }
+        assertTrue(entry.undoable)
+        assertEquals(source.absolutePath, entry.entries.single().originalParentId)
+    }
+
+    @Test
+    fun `a move onto a name already taken is refused rather than replacing it`() = runBlocking {
+        val source = folder.newFolder("source")
+        val destination = folder.newFolder("archive")
+        File(source, "note.txt").writeText("mine")
+        File(destination, "note.txt").writeText("already here")
+
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.moveTo(destination.absolutePath))),
+        )
+
+        assertEquals(0, result.changed)
+        assertEquals(1, result.refused)
+        assertEquals("already here", File(destination, "note.txt").readText())
+        assertTrue(File(source, "note.txt").isFile)
+        assertTrue(result.changes.single().outcome.contains("already there"))
+    }
+
+    @Test
+    fun `moving a file into the folder it is already in is refused`() = runBlocking {
+        val source = folder.newFolder("source")
+        File(source, "note.txt").writeText("hello")
+
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.moveTo(source.absolutePath))),
+        )
+
+        assertEquals(0, result.changed)
+        assertTrue(result.changes.single().outcome.contains("already in that folder"))
     }
 }
