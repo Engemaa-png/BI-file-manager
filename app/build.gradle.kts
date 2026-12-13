@@ -45,8 +45,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 102
-        versionName = "0.1.101"
+        versionCode = 103
+        versionName = "0.1.102"
         resValue("string", "app_name", appName)
     }
 
@@ -75,6 +75,14 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // The screen smoke tests below render real composables, which needs the app's
+    // resources and a real Android runtime on the JVM.
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
     }
 
     compileOptions {
@@ -117,6 +125,13 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    // A JVM Android runtime and a Compose test rule: enough to open a screen and see
+    // whether it comes up, which is the class of fault a unit test cannot see.
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     // The real org.json for unit tests: Android's is a stub that throws.
     testImplementation(libs.json)
     testImplementation(libs.kotlinx.coroutines.test)

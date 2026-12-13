@@ -945,6 +945,20 @@ is possible with that declaration, but it is a review step, not a formality.
 A Play release would also need release signing, a privacy policy and current
 target API compliance.
 
+## Screen smoke tests
+
+Compiling and passing unit tests does not prove a screen opens: a scroll inside a
+scroll, and a sheet asked to expand before it existed, both compiled cleanly, passed
+every test, and closed the app the moment they were opened on a phone. A small set of
+tests now renders those screens for real on the JVM, with Robolectric as the Android
+runtime and the Compose test rule driving them, and fails if the screen does not come
+up.
+
+They are deliberately few and shallow: open the screen, look for one piece of text,
+stop. They are not a substitute for using the app. They also cannot run on the machine
+this app is built on, which has too little memory for the Android runtime, so the
+continuous integration run is what proves them.
+
 ## Continuous integration
 
 `.github/workflows/android.yml` runs on every push:
