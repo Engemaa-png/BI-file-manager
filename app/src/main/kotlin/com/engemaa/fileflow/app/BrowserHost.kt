@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +43,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -151,6 +155,34 @@ internal fun BrowserHost(
     // The last reading of each folder, kept so a server folder opens with what it
     // held last time, labelled with when that was.
     val listingCache = remember(provider) { PreferencesListingCache(context) }
+
+    // A copy of the rules and settings, written wherever the system dialog points.
+    var backupMessage by remember { mutableStateOf<String?>(null) }
+    val backupScope = rememberCoroutineScope()
+    val backupSaver = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        backupScope.launch {
+            val written = runCatching {
+                val text = AppBackup.write(context)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { stream ->
+                        stream.write(text.toByteArray())
+                    } ?: error("The phone would not open the file it was given.")
+                }
+                AppBackup.labels(text).size
+            }
+            backupMessage = written.fold(
+                onSuccess = { count ->
+                    "Saved " + count + " parts of your settings. It holds no passwords or keys."
+                },
+                onFailure = { error ->
+                    "The backup was not saved: " + (error.message ?: "unknown reason") + "."
+                },
+            )
+        }
+    }
 
     val viewModel: BrowserViewModel = viewModel(
         key = root.id + "|" + provider.providerId,
@@ -299,6 +331,11 @@ internal fun BrowserHost(
                 settingsOpen = false
                 indexGroupsOpen = true
             },
+            onBackup = {
+                backupMessage = null
+                backupSaver.launch("catfe-backup.json")
+            },
+            backupMessage = backupMessage,
             onBack = { settingsOpen = false },
         )
         return

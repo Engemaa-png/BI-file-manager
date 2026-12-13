@@ -416,6 +416,15 @@ everything else is listed as not built yet.
   the section, and a scroll inside a scroll in the same direction is measured with an
   unbounded height, which Compose refuses by throwing. That threw the moment the screen
   was opened, which took the app down with it.
+- A Backup section in Settings saves a copy of the rules and settings a wiped phone
+  would take with it: automation rules, saved servers, bin settings, archive types and
+  options, what a row shows, favourites, collections and theme. The file goes wherever
+  the system save dialog is pointed, and it never holds a password, a private key or a
+  key passphrase: those are sealed to this phone and cannot leave it, so a saved server
+  needs its secret typed once on a new phone. The copy is the app's own saved text for
+  each part rather than a second description of every setting, so a setting added later
+  is carried without this code changing, and a file written by a later version of the app
+  is refused rather than half read. Bringing one back is not built yet.
 - Automations also have a row in the side sheet: the rules with their switch and a
   last-run line ("Ran 5 minutes ago: 12 changes, 2 refused", or "Never run"), and
   a way into Settings for the full builder.
@@ -955,9 +964,10 @@ runtime and the Compose test rule driving them, and fails if the screen does not
 up.
 
 They are deliberately few and shallow: open the screen, look for one piece of text,
-stop. They are not a substitute for using the app. They also cannot run on the machine
-this app is built on, which has too little memory for the Android runtime, so the
-continuous integration run is what proves them.
+stop. They are not a substitute for using the app. They need the Android runtime, which
+is heavy: on the small machine this app is built on the Gradle daemon has been killed
+while they ran, so a local run can fail for memory rather than for the code, and the
+continuous integration run is the one to trust.
 
 ## Continuous integration
 

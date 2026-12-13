@@ -36,6 +36,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -103,6 +104,7 @@ private enum class SettingsSection(val title: String, val summary: String) {
     ROWS("What a row shows", "Which details appear under a file name"),
     AUTOMATIONS("Automations", "Rules that watch folders and act on what matches"),
     SFTP("SFTP servers", "Saved connections, and where their passwords are kept"),
+    BACKUP("Backup", "Save a copy of your rules and settings, or bring one back"),
 }
 
 @Composable
@@ -130,6 +132,8 @@ internal fun SettingsScreen(
     onAutomationHistory: (List<LoggedOperation>) -> Unit = {},
     onAutomationRan: (String, Int, Int) -> Unit = { _, _, _ -> },
     onOpenIndexGroups: () -> Unit,
+    onBackup: () -> Unit = {},
+    backupMessage: String? = null,
     onBack: () -> Unit,
 ) {
     var openSection by rememberSaveable { mutableStateOf(openSection) }
@@ -227,6 +231,11 @@ internal fun SettingsScreen(
                     // Not a section of its own: it opens the index groups page, so
                     // there is one place to change them and two ways to reach it.
                     SettingsSection.INDEXES -> Unit
+
+                    SettingsSection.BACKUP -> BackupSection(
+                        message = backupMessage,
+                        onBackup = onBackup,
+                    )
                 }
             }
         }
@@ -996,4 +1005,39 @@ internal fun themeModeLabel(mode: ThemeMode): String = when (mode) {
     ThemeMode.SYSTEM -> "Follow the device"
     ThemeMode.LIGHT -> "Light"
     ThemeMode.DARK -> "Dark"
+}
+
+/**
+ * Saving a copy of what a wiped phone would take with it, and bringing one back.
+ *
+ * The two buttons open the system's own save and open dialogs, so the file goes
+ * wherever the user points it: this screen never writes to a folder of its own.
+ */
+@Composable
+private fun BackupSection(
+    message: String?,
+    onBackup: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = "A backup holds your automation rules, saved servers, bin settings, " +
+                "archive types, what a row shows, favourites, collections and theme. It " +
+                "never holds a password, a private key or a key passphrase: those are " +
+                "sealed to this phone and cannot leave it, so a server you keep needs its " +
+                "secret typed once on the new phone.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(onClick = onBackup) { Text("Save a copy of my rules and settings") }
+        message?.let { said ->
+            Text(
+                text = said,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
