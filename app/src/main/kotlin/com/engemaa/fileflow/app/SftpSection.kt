@@ -6,6 +6,7 @@ import com.engemaa.fileflow.app.sftp.SftpKeys
 import android.provider.OpenableColumns
 import android.app.Activity
 import com.engemaa.fileflow.app.sftp.HostKeyTrust
+import com.engemaa.fileflow.app.sftp.PassphraseNeed
 import com.engemaa.fileflow.app.sftp.SftpCredentials
 import com.engemaa.fileflow.app.sftp.SftpErrors
 import com.engemaa.fileflow.app.sftp.SftpPaths
@@ -331,6 +332,7 @@ private fun SftpEditor(
     var keyLabel by remember { mutableStateOf(connection.keyLabel.orEmpty()) }
     var keyPassphrase by remember { mutableStateOf("") }
     var keyProblem by remember { mutableStateOf<String?>(null) }
+    var keyHint by remember { mutableStateOf<String?>(null) }
     var readingKey by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -364,6 +366,14 @@ private fun SftpEditor(
             keyProblem = null
             keyText = text
             keyLabel = SftpKeys.labelFor(displayNameOf(context, uri), text)
+            // What the file itself says about a passphrase, said as what it is:
+            // a statement about the file, not a guess about whether one is needed.
+            keyHint = when (SftpKeys.passphraseNeed(text)) {
+                PassphraseNeed.REQUIRED -> "This key says it is encrypted, so its passphrase is needed."
+                PassphraseNeed.UNKNOWN ->
+                    "This key does not say whether it has a passphrase. Type one if it does."
+                PassphraseNeed.NONE -> "This key says it has no passphrase."
+            }
         }
     }
 
@@ -490,6 +500,13 @@ private fun SftpEditor(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    keyHint?.let { hint ->
+                        Text(
+                            text = hint,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Text(
                         "An OpenSSH key file is read only through the system picker. It is " +
                             "sealed with the same key as a password, and a passphrase is kept " +

@@ -230,6 +230,11 @@ everything else is listed as not built yet.
   exactly that: one group over folder 1 and folder 2. A build starts its walk at
   each of those folders rather than at the top of the storage, so choosing two
   folders walks two trees and nothing else.
+- Changing a group's scope empties what it holds as it is saved, because those entries
+  were found in folders the group no longer covers: keeping them would answer a search
+  with files the group does not include. Changing its name or its rebuild schedule keeps
+  the entries, since it still describes the same folders, and a group that is emptied
+  says so and is built again on its next build.
 - A group's update mode is manual, where he rebuilds it himself, or automatic,
   where he picks how often: every time the app opens, every hour, every day or
   every week. "Never" is not a frequency; it is the manual mode, which is a
@@ -806,7 +811,9 @@ one method at a time, password or key, chosen on its own screen, so a refusal ha
 cause instead of two.
 
 The key itself is read only through the system file picker: the app never browses the
-device for one. The file's own header is checked at import, so a file that is not an
+device for one, and once a key is picked the screen says what the file itself claims
+about a passphrase, whether that is "it is encrypted", "it does not say", or "it has
+none". The file's own header is checked at import, so a file that is not an
 OpenSSH private key is refused before anything is saved, and a key this app cannot read
 says so. Whether the key actually opens is proved when a connection uses it, not at
 import. An encrypted PEM key says it needs a passphrase; the OpenSSH format keeps the

@@ -83,14 +83,24 @@ class SearchIndexStore(context: Context) {
 
     fun group(id: String): IndexGroup? = groups().firstOrNull { it.id == id }
 
-    /** Adds a group or replaces its settings. Its entries are left alone. */
+    /**
+     * Adds a group or replaces its settings.
+     *
+     * A group whose scope changed no longer describes what it holds: its entries
+     * were found in folders it does not cover any more, so they are emptied and
+     * the next build fills it again. Keeping them would answer a search with files
+     * the group no longer includes, which is worse than an index that has to be
+     * built once more.
+     */
     fun saveGroup(group: IndexGroup) {
+        val before = groups().firstOrNull { it.id == group.id }
         helper.writableDatabase.insertWithOnConflict(
             GROUP_TABLE,
             null,
             groupValues(group),
             SQLiteDatabase.CONFLICT_REPLACE,
         )
+        if (IndexGroupScope.needsClearing(before, group)) clearGroup(group.id)
     }
 
     /** Removes a group and everything it holds. */
@@ -310,4 +320,17 @@ class SearchIndexStore(context: Context) {
         const val COL_MODIFIED = "modified_at"
         const val ROW_ID = "rowid"
     }
+}
+
+/** When an index group's stored entries stop describing the group. */
+internal object IndexGroupScope {
+
+    /**
+     * Whether the entries of [before] belong to a different scope than [after].
+     *
+     * A new group has nothing to clear, and a group whose name or rebuild schedule
+     * changed still describes the same folders, so its entries stay.
+     */
+    fun needsClearing(before: IndexGroup?, after: IndexGroup): Boolean =
+        before != null && before.scope != after.scope
 }
