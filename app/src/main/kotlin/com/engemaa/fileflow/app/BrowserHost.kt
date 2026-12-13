@@ -346,6 +346,12 @@ internal fun BrowserHost(
                     }
                 }
             }
+            if (indexStore != null) {
+                SheetEntry(Icons.Default.Search, "Index groups") {
+                    close()
+                    indexGroupsSheetOpen = true
+                }
+            }
             SheetEntry(Icons.Default.PlayCircle, "Automations") {
                 close()
                 automationSheetOpen = true
