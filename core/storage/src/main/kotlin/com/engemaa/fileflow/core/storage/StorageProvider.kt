@@ -45,6 +45,22 @@ interface StorageProvider {
 
     suspend fun list(parentId: String): List<StorageFile>
 
+    /**
+     * Lists a folder in batches as they are read, for a folder too large to wait for.
+     *
+     * [onBatch] is called with each batch and whether it is the last one, so a screen
+     * can show what has arrived while the rest is still being read. The default keeps
+     * the simple contract: one listing, delivered as a single last batch. A provider
+     * that reads over a network overrides this so a huge folder fills in instead of
+     * holding everything until the end.
+     */
+    suspend fun listInBatches(
+        parentId: String,
+        onBatch: suspend (items: List<StorageFile>, last: Boolean) -> Unit,
+    ) {
+        onBatch(list(parentId), true)
+    }
+
     suspend fun get(fileId: String): StorageFile?
 
     suspend fun createDirectory(parentId: String, name: String): StorageFile

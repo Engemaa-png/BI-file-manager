@@ -114,6 +114,47 @@ class SftpStorageProvider(
             .sortedWith(compareByDescending<StorageFile> { it.isDirectory }.thenBy { it.name.lowercase() })
     }
 
+    /**
+     * Reads a folder as it arrives, so a directory with thousands of files fills the
+     * screen in pieces instead of waiting for the last entry.
+     *
+     * MINA hands the entries over lazily, so this walks them and passes on a batch
+     * every [BATCH_SIZE] entries rather than collecting the whole folder first.
+     */
+    override suspend fun listInBatches(
+        parentId: String,
+        onBatch: suspend (items: List<StorageFile>, last: Boolean) -> Unit,
+    ) = withContext(ioDispatcher) {
+        val path = SftpPaths.normalise(parentId)
+        val pending = ArrayList<StorageFile>(BATCH_SIZE)
+        try {
+            for (entry in sftp().readDir(path)) {
+                val name = entry.filename
+                if (name == "." || name == "..") continue
+                val attributes = entry.attributes
+                val directory = attributes.isDirectory
+                pending += StorageFile(
+                    id = SftpPaths.join(path, name),
+                    name = name,
+                    parentId = path,
+                    isDirectory = directory,
+                    size = if (directory) null else attributes.size,
+                    modifiedAt = attributes.modifyTime?.toMillis()?.takeIf { it > 0L },
+                    mimeType = null,
+                    providerId = PROVIDER_ID,
+                )
+                if (pending.size >= BATCH_SIZE) {
+                    onBatch(pending.toList(), false)
+                    pending.clear()
+                }
+            }
+        } catch (error: Exception) {
+            dropIfBroken(error)
+            throw SftpErrors.map(error)
+        }
+        onBatch(pending.toList(), true)
+    }
+
     override suspend fun get(fileId: String): StorageFile? =
         withContext(ioDispatcher) { getNow(fileId) }
 
@@ -374,5 +415,8 @@ class SftpStorageProvider(
 
     companion object {
         const val PROVIDER_ID = "sftp"
+
+        /** How many entries are handed on at a time while a folder is being read. */
+        private const val BATCH_SIZE = 200
     }
 }

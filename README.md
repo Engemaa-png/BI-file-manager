@@ -831,6 +831,14 @@ same key is accepted afterwards, and a different key stops the connection with a
 message saying what changed and why it is not being trusted. A key that changed is
 never accepted automatically.
 
+A folder is read in batches and shown as it arrives. The first two hundred entries
+appear while the rest of the directory is still being read, with a thin line above the
+list saying how many are shown so far, instead of an empty screen and a spinner until
+the last entry. The spinner now only appears for a folder that has nothing to show yet.
+The count of subfolders under each folder name is also bounded: it costs one listing per
+folder, which on a server is one round trip each, so only the first thirty folders in a
+view are counted rather than hundreds.
+
 Nothing that talks to a server runs on the thread drawing the screen. Every call into
 the transport moves to a background dispatcher, and a file carried between the phone and
 a server is streamed on one too, so a large listing or a slow read cannot freeze the

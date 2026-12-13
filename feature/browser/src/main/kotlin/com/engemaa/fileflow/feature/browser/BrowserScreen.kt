@@ -289,6 +289,21 @@ fun BrowserScreen(
                     }
                 }
 
+                // A folder still being read keeps its list on screen and says so
+                // above it: the first batch is the answer, the rest is on its way.
+                if (state.isLoading && state.items.isNotEmpty()) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Text(
+                            text = "Reading the rest of this folder. " +
+                                state.items.size + " shown so far.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -320,7 +335,8 @@ fun BrowserScreen(
                             note = state.searchNote,
                         )
 
-                        state.isLoading -> CircularProgressIndicator(
+                        // The spinner is only for a folder with nothing to show yet.
+                        state.isLoading && state.items.isEmpty() -> CircularProgressIndicator(
                             modifier = Modifier.align(Alignment.Center),
                         )
 

@@ -78,4 +78,12 @@ class StorageProviderDefaultsTest {
         )
         assertTrue(message.contains("permission"))
     }
+
+    @Test
+    fun `a provider that reads in one go still delivers one last batch`() = runTest {
+        val provider = ListOnlyProvider(listOf(file("a.txt"), file("b.txt")))
+        val batches = mutableListOf<Pair<Int, Boolean>>()
+        provider.listInBatches("root") { items, last -> batches += items.size to last }
+        assertEquals(listOf(2 to true), batches)
+    }
 }

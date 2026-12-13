@@ -2353,22 +2353,31 @@ class BrowserViewModel(
     }
 
     private suspend fun loadNow(folderId: String) {
-        val items = provider.list(folderId)
         rememberPosition()
         val capabilities = provider.capabilities(folderId)
         val manualOrder = manualOrderRepository?.order(provider.providerId, folderId) ?: emptyList()
-        _state.update {
-            it.copy(
-                folderId = folderId,
-                items = items,
-                capabilities = capabilities,
-                manualOrder = manualOrder,
-                isLoading = false,
-                errorMessage = null,
-                selection = it.selection.filter { id -> items.any { item -> item.id == id } }.toSet(),
-            )
+        // A folder with thousands of files is read in pieces, and the screen shows
+        // each piece as it arrives: waiting for the last entry would leave him
+        // looking at a spinner that says nothing about how long it will be.
+        var collected = emptyList<StorageFile>()
+        provider.listInBatches(folderId) { batch, last ->
+            if (batch.isNotEmpty()) collected = collected + batch
+            val shown = collected
+            _state.update { state ->
+                state.copy(
+                    folderId = folderId,
+                    items = shown,
+                    capabilities = capabilities,
+                    manualOrder = manualOrder,
+                    isLoading = !last,
+                    errorMessage = null,
+                    selection = state.selection.filter { id ->
+                        shown.any { item -> item.id == id }
+                    }.toSet(),
+                )
+            }
+            if (last) countFolders(shown)
         }
-        countFolders(items)
     }
 
     /**
@@ -2384,8 +2393,12 @@ class BrowserViewModel(
         val folders = items.filter { it.isDirectory }
         _state.update { it.copy(folderCounts = emptyMap()) }
         if (folders.isEmpty()) return
+        // A count per folder is a listing per folder. On a server that is a round
+        // trip each, so a folder holding hundreds of subfolders would ask the
+        // server hundreds of questions to put a small number under each name.
+        val worthCounting = folders.take(COUNT_LIMIT)
         countJob = viewModelScope.launch {
-            folders.forEach { folder ->
+            worthCounting.forEach { folder ->
                 val count = try {
                     provider.list(folder.id).count { it.isDirectory }
                 } catch (cancelled: CancellationException) {
@@ -2652,6 +2665,9 @@ class BrowserViewModel(
 
         /** How many index rows one search may return. */
         const val INDEX_RESULT_LIMIT = 400
+
+        /** How many subfolders are worth a separate listing just to count them. */
+        const val COUNT_LIMIT = 30
     }
 
     class Factory(private val create: () -> BrowserViewModel) : ViewModelProvider.Factory {
