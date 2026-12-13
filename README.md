@@ -418,6 +418,12 @@ everything else is listed as not built yet.
   What it cannot do, said here and in Settings: a force-stop stops it until the app
   is opened again, Android can kill it when memory is short, and a folder reached
   only through the single-folder picker cannot be watched at all.
+- A rule can also run on its own clock: every so many hours, or once at a time he
+  picks. Both are WorkManager work, so Android decides when they really happen. The
+  interval is never shorter than fifteen minutes, the pass only runs when the
+  battery is not low, and a one-off time can wake later than the time he set. That
+  is said on the field itself, not only here. A rule that is switched off has its
+  work cancelled, so nothing fires for a rule that no longer asks for it.
 - Behind the watch there is a periodic reconciliation pass through WorkManager, for
   a change the watch missed: the app was force-stopped, the service was killed, or
   a folder was added after the watch started. Fifteen minutes is the shortest
@@ -720,7 +726,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 356 tests today.
+That is 362 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -750,8 +756,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
   entries, and the copies and renames it made can be undone from there; the files
   a rule moved to the bin come back from the bin, and a permanent delete cannot
   come back at all, which the entry says.
-- A rule running on a time or an interval. The change trigger does work now (see
-  below), but "a time" and "every N hours" are saved and never fire.
 - Re-running an interrupted operation from the recovery notice.
 - SFTP and other remote storage.
 - A plugin system.

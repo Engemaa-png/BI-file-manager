@@ -586,26 +586,42 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
         )
     }
     when (trigger) {
-        is AutomationTrigger.AtTime -> Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            NumberField("Hour", trigger.hour.toString()) { value ->
-                onChange(trigger.copy(hour = value))
+        is AutomationTrigger.AtTime -> {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                NumberField("Hour", trigger.hour.toString()) { value ->
+                    onChange(trigger.copy(hour = value))
+                }
+                NumberField("Minute", trigger.minute.toString()) { value ->
+                    onChange(trigger.copy(minute = value))
+                }
+                Text("once, at that time", style = MaterialTheme.typography.bodySmall)
             }
-            NumberField("Minute", trigger.minute.toString()) { value ->
-                onChange(trigger.copy(minute = value))
-            }
-            Text("once, at that time", style = MaterialTheme.typography.bodySmall)
+            Text(
+                text = "Android decides when it really wakes up, so it can be later than " +
+                    "the time you set, and a sleeping phone can put it off much longer.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        is AutomationTrigger.EveryHours -> Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            NumberField("Hours", trigger.hours.toString()) { value ->
-                onChange(trigger.copy(hours = value))
+        is AutomationTrigger.EveryHours -> {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                NumberField("Hours", trigger.hours.toString()) { value ->
+                    onChange(trigger.copy(hours = value))
+                }
+                Text("hours apart", style = MaterialTheme.typography.bodySmall)
             }
-            Text("hours apart", style = MaterialTheme.typography.bodySmall)
+            Text(
+                text = "Android will not run it more often than every 15 minutes, and it " +
+                    "decides when it really happens, so it can be later than the interval.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         else -> Unit
     }
