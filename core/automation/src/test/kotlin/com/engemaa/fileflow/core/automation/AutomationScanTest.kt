@@ -1,0 +1,118 @@
+package com.engemaa.fileflow.core.automation
+
+import java.time.Instant
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AutomationScanTest {
+
+    private val now: Instant = Instant.parse("2026-12-13T00:00:00Z")
+    private val downloads = "/storage/emulated/0/Download"
+
+    /** A folder tree written down once, so the tests read as the tree they are. */
+    private class Tree(private val folders: Map<String, List<AutomationFile>>) : FolderSource {
+        override fun list(folder: String): List<AutomationFile> = folders[folder].orEmpty()
+    }
+
+    private fun file(name: String, folder: String, size: Long = 10L) = AutomationFile(
+        id = folder + "/" + name,
+        name = name,
+        folderPath = folder,
+        size = size,
+        modifiedAt = now.toEpochMilli(),
+    )
+
+    private fun folder(name: String, parent: String) = AutomationFile(
+        id = parent + "/" + name,
+        name = name,
+        folderPath = parent,
+        isDirectory = true,
+    )
+
+    private fun rule(
+        folders: List<String> = listOf(downloads),
+        includeSubfolders: Boolean = true,
+        conditions: List<Condition> = listOf(Condition.Extension(TextComparison.IS, "zip")),
+    ) = AutomationRule(
+        id = "r",
+        name = "Scan",
+        folders = folders,
+        includeSubfolders = includeSubfolders,
+        blocks = listOf(ConditionBlock(conditions)),
+        actions = listOf(Actions.moveToBin()),
+    )
+
+    private val tree = Tree(
+        mapOf(
+            downloads to listOf(
+                file("a.zip", downloads),
+                file("b.txt", downloads),
+                folder("Inner", downloads),
+            ),
+            downloads + "/Inner" to listOf(
+                file("c.zip", downloads + "/Inner"),
+                folder("Deeper", downloads + "/Inner"),
+            ),
+            downloads + "/Inner/Deeper" to listOf(file("d.zip", downloads + "/Inner/Deeper")),
+        ),
+    )
+
+    @Test
+    fun `the walk finds files in the folder and in subfolders`() {
+        val scan = AutomationScan.collect(rule(), tree)
+        assertEquals(listOf("a.zip", "b.txt", "c.zip", "d.zip"), scan.files.map { it.name })
+        assertFalse(scan.truncated)
+    }
+
+    @Test
+    fun `without subfolders only the folder itself is read`() {
+        val scan = AutomationScan.collect(rule(includeSubfolders = false), tree)
+        assertEquals(listOf("a.zip", "b.txt"), scan.files.map { it.name })
+    }
+
+    @Test
+    fun `a depth limit stops the walk and does not pretend it finished`() {
+        val scan = AutomationScan.collect(rule(), tree, ScanLimits(maxDepth = 1))
+        assertEquals(listOf("a.zip", "b.txt", "c.zip"), scan.files.map { it.name })
+    }
+
+    @Test
+    fun `a file limit marks the result as cut short`() {
+        val scan = AutomationScan.collect(rule(), tree, ScanLimits(maxFiles = 2))
+        assertTrue(scan.truncated)
+        assertEquals(2, scan.files.size)
+    }
+
+    @Test
+    fun `folders are never returned as files to act on`() {
+        val scan = AutomationScan.collect(rule(conditions = listOf(Condition.Size(NumberComparison.GREATER, -1L))), tree)
+        assertTrue(scan.files.none { it.isDirectory })
+    }
+
+    @Test
+    fun `a folder that cannot be read is skipped rather than failing the walk`() {
+        val broken = object : FolderSource {
+            override fun list(folder: String): List<AutomationFile> =
+                if (folder == downloads) throw IllegalStateException("no access") else emptyList()
+        }
+        val scan = AutomationScan.collect(rule(), broken)
+        assertTrue(scan.files.isEmpty())
+        assertEquals(1, scan.foldersVisited)
+    }
+
+    @Test
+    fun `matching walks first and then asks the conditions`() {
+        val (scan, matched) = AutomationScan.matching(rule(), tree, now = now)
+        assertEquals(4, scan.files.size)
+        assertEquals(listOf("a.zip", "c.zip", "d.zip"), matched.map { it.name })
+    }
+
+    @Test
+    fun `two folders that are the same path are walked once`() {
+        val scan = AutomationScan.collect(rule(folders = listOf(downloads, downloads + "/")), tree)
+        assertEquals(4, scan.files.size)
+        assertEquals(3, scan.foldersVisited)
+    }
+}

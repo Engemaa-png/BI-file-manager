@@ -401,7 +401,10 @@ everything else is listed as not built yet.
   each action brings its own fields: move to the bin, delete permanently, rename
   by pattern, copy to a folder, send a notification, write a report. A rule
   cannot be saved while anything about it is wrong, and everything wrong is
-  listed at once. Nothing runs yet: the rules are written and kept, and the run
+  listed at once. A rule can be looked at before it is trusted: "Show what it
+  would match" walks the folders, applies the conditions and lists the files it
+  would touch, with the actions in the order they would happen, and changes
+  nothing at all. Nothing runs yet: the rules are written and kept, and the run
   comes next.
 - Pictures and videos show the picture itself in the list and in the grid, not a
   generic icon: the image scaled down, or one frame of the video. Low resolution
@@ -639,7 +642,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP and 7z reading and extraction, ZIP creation, with path and size safety limits. |
 | `core:bin` | The recycle bin's rules and the keeper that writes an item in, gives it back and sweeps out what is past its period. |
-| `core:automation` | Automation rules without a screen: the rule and its condition blocks, the four triggers (run by hand, a time once, every so many hours, when a folder changes), the matching, the bin and permanent-delete conditions, the copy guard that stops a copy rule feeding itself, the copy-once memory, the open action list each action declares its own fields and checks for, and the checks that keep an unusable rule from being saved. |
+| `core:automation` | Automation rules without a screen: the rule and its condition blocks, the four triggers (run by hand, a time once, every so many hours, when a folder changes), the matching, the bin and permanent-delete conditions, the copy guard that stops a copy rule feeding itself, the copy-once memory, the open action list each action declares its own fields and checks for, the bounded walk over a rule's folders, and the checks that keep an unusable rule from being saved. |
 | `core:index` | The search indexes: what an entry is, what a group covers, how a query matches, when a group is due to rebuild, the rules for naming a group, how a smart scan orders the groups and counts what it found, and the rule that a hit is checked again before it is opened. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
@@ -683,7 +686,10 @@ that does not exist or a zero interval refused, the bin condition matching only
 files in the bin and the permanent-delete condition never matching because such
 a file is gone, the copy-once memory that refuses a file this rule already
 copied and keeps only its newest entries, and every problem a rule can have being
-listed at once), the action list (six actions, only the permanent delete asking
+listed at once), the walk over a rule's folders (subfolders only when allowed,
+a depth limit that stops short without pretending it finished, a file limit that
+says the result was cut short, a folder that cannot be read skipped rather than
+failing the walk, and two spellings of one path walked once), the action list (six actions, only the permanent delete asking
 for a warning, a copy that needs a full folder path, a rename that needs a
 usable pattern, a report that needs a folder and a name, and an action from a
 later version reported rather than dropped).
@@ -695,7 +701,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 323 tests today.
+That is 331 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

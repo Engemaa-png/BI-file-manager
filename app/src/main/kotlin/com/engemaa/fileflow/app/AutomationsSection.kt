@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -207,7 +208,15 @@ private fun RuleBuilder(
     var draft by remember { mutableStateOf(rule) }
     var picking by remember { mutableStateOf<FolderTarget?>(null) }
     var addingAction by remember { mutableStateOf(false) }
+    var preview by remember { mutableStateOf<PreviewResult?>(null) }
+    var previewing by remember { mutableStateOf(false) }
     val problems = remember(draft) { AutomationRules.problems(draft) }
+
+    LaunchedEffect(previewing, draft) {
+        if (!previewing) return@LaunchedEffect
+        preview = previewRule(draft)
+        previewing = false
+    }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -384,6 +393,11 @@ private fun RuleBuilder(
                 )
             }
 
+            OutlinedButton(
+                onClick = { previewing = true },
+                enabled = draft.folders.isNotEmpty() && draft.blocks.isNotEmpty() && !previewing,
+            ) { Text(if (previewing) "Looking…" else "Show what it would match") }
+
             if (problems.isNotEmpty()) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(10.dp)) {
@@ -399,6 +413,10 @@ private fun RuleBuilder(
                 }
             }
         }
+    }
+
+    preview?.let { result ->
+        PreviewDialog(result = result, rule = draft, onDismiss = { preview = null })
     }
 
     picking?.let { target ->
@@ -881,5 +899,74 @@ private fun FolderPickerDialog(
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
         },
+    )
+}
+
+/**
+ * What the rule would match, before anything is touched.
+ *
+ * The list is the point: a rule with a delete in it should be read once as a list
+ * of files before it is allowed to run. The actions are named under it, in the
+ * order they would happen, so the last look before a run is the whole rule.
+ */
+@Composable
+private fun PreviewDialog(result: PreviewResult, rule: AutomationRule, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("What this rule would match") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                when {
+                    result.problem != null -> Text(result.problem)
+                    result.matched.isEmpty() -> Text(
+                        "Nothing matches right now. " + result.looked + " files were looked at.",
+                    )
+                    else -> {
+                        Text(
+                            text = result.matched.size.toString() +
+                                (if (result.matched.size == 1) " file matches" else " files match") +
+                                ", out of " + result.looked + " looked at." +
+                                if (result.truncated) " The folder is bigger than the walk goes." else "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        result.matched.take(200).forEach { file ->
+                            Text(
+                                text = file.folderPath + "/" + file.name,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (result.matched.size > 200) {
+                            Text(
+                                "…and " + (result.matched.size - 200) + " more.",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                Text("What it would do", style = MaterialTheme.typography.titleSmall)
+                rule.actions.forEach { action ->
+                    Text(
+                        text = "· " + ActionRegistry.describe(action),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                if (rule.actions.any { it.id == ActionIds.DELETE } && rule.warnBeforePermanentDelete) {
+                    Text(
+                        "The permanent delete will ask before it runs.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
 }
