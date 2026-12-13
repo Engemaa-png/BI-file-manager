@@ -1,0 +1,233 @@
+package com.engemaa.fileflow.core.operations
+
+import com.engemaa.fileflow.core.model.ConflictPolicy
+import com.engemaa.fileflow.core.model.ProviderCapabilities
+import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.storage.StorageException
+import com.engemaa.fileflow.core.storage.StorageProvider
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** A place that keeps its files in memory, so a transfer can be watched end to end. */
+private class MapProvider(
+    override val providerId: String = "map",
+    private val files: MutableMap<String, ByteArray> = LinkedHashMap(),
+    private val failRead: Boolean = false,
+) : StorageProvider {
+
+    override suspend fun capabilities(fileId: String?) = ProviderCapabilities(
+        canRead = true,
+        canWrite = true,
+        canCreateDirectory = true,
+        canRename = true,
+        canDelete = true,
+        canSearch = false,
+        supportsStreaming = true,
+    )
+
+    override suspend fun list(parentId: String): List<StorageFile> = files.keys.map { id ->
+        val name = id.substringAfterLast('/')
+        StorageFile(
+            id = id,
+            name = name,
+            parentId = parentId,
+            isDirectory = false,
+            size = files[id]?.size?.toLong(),
+            modifiedAt = null,
+            mimeType = "text/plain",
+            providerId = providerId,
+        )
+    }
+
+    override suspend fun get(fileId: String): StorageFile? =
+        list("root").firstOrNull { it.id == fileId }
+
+    override suspend fun createDirectory(parentId: String, name: String): StorageFile =
+        throw StorageException(com.engemaa.fileflow.core.storage.StorageErrorKind.NOT_SUPPORTED, "no")
+
+    override suspend fun rename(fileId: String, newName: String): StorageFile =
+        throw StorageException(com.engemaa.fileflow.core.storage.StorageErrorKind.NOT_SUPPORTED, "no")
+
+    override suspend fun delete(fileId: String) {
+        files.remove(fileId)
+    }
+
+    override suspend fun openRead(fileId: String): InputStream {
+        if (failRead) throw IOException("The connection dropped.")
+        val body = files[fileId] ?: throw StorageException(
+            com.engemaa.fileflow.core.storage.StorageErrorKind.NOT_FOUND,
+            "There is no such file on the server.",
+        )
+        return ByteArrayInputStream(body)
+    }
+
+    override suspend fun openWrite(parentId: String, name: String, mimeType: String?): OutputStream =
+        object : ByteArrayOutputStream() {
+            override fun close() {
+                files["$parentId/$name"] = toByteArray()
+            }
+        }
+
+    fun put(name: String, body: String) {
+        files["root/$name"] = body.toByteArray()
+    }
+
+    fun body(name: String): String? = files["root/$name"]?.toString(Charsets.UTF_8)
+
+    fun names(): Set<String> = files.keys.mapTo(LinkedHashSet()) { it.substringAfterLast('/') }
+}
+
+private fun file(name: String, size: Long? = null, isDirectory: Boolean = false) = StorageFile(
+    id = "root/$name",
+    name = name,
+    parentId = "root",
+    isDirectory = isDirectory,
+    size = size,
+    modifiedAt = null,
+    mimeType = null,
+    providerId = "map",
+)
+
+class CrossTransferTest {
+
+    @Test
+    fun `a file is carried across and arrives whole`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        phone.put("notes.txt", "hello there")
+
+        val outcome = CrossTransfer.carry(
+            file = file("notes.txt", 11),
+            from = phone,
+            to = server,
+            intoFolderId = "root",
+        )
+
+        assertTrue(outcome.copied)
+        assertEquals("notes.txt", outcome.landedAs)
+        assertEquals("hello there", server.body("notes.txt"))
+        assertEquals("Copied 11 B.", outcome.note)
+    }
+
+    @Test
+    fun `a name already there is kept and the newcomer is renamed`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        phone.put("notes.txt", "new")
+        server.put("notes.txt", "old")
+
+        val outcome = CrossTransfer.carry(file("notes.txt", 3), phone, server, "root")
+
+        assertTrue(outcome.copied)
+        assertEquals("notes (1).txt", outcome.landedAs)
+        assertEquals("old", server.body("notes.txt"))
+        assertEquals("new", server.body("notes (1).txt"))
+        assertTrue(outcome.note.contains("was already there"))
+    }
+
+    @Test
+    fun `skipping leaves the file where it was`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        phone.put("notes.txt", "new")
+        server.put("notes.txt", "old")
+
+        val outcome = CrossTransfer.carry(
+            file("notes.txt", 3),
+            phone,
+            server,
+            "root",
+            ConflictPolicy.SKIP,
+        )
+
+        assertFalse(outcome.copied)
+        assertNull(outcome.landedAs)
+        assertEquals("old", server.body("notes.txt"))
+        assertTrue(outcome.note.contains("left out"))
+    }
+
+    @Test
+    fun `replacing overwrites what was there`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        phone.put("notes.txt", "new")
+        server.put("notes.txt", "old")
+
+        val outcome = CrossTransfer.carry(
+            file("notes.txt", 3),
+            phone,
+            server,
+            "root",
+            ConflictPolicy.REPLACE,
+        )
+
+        assertTrue(outcome.copied)
+        assertEquals("new", server.body("notes.txt"))
+        assertEquals(1, server.names().size)
+        assertTrue(outcome.note.contains("Replaced"))
+    }
+
+    @Test
+    fun `a folder is refused in plain words instead of copied halfway`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+
+        val outcome = CrossTransfer.carry(
+            file("photos", isDirectory = true),
+            phone,
+            server,
+            "root",
+        )
+
+        assertFalse(outcome.copied)
+        assertEquals("Folders are not carried between the phone and a server yet.", outcome.note)
+        assertTrue(server.names().isEmpty())
+    }
+
+    @Test
+    fun `a broken read says the file did not arrive`() = runBlocking {
+        val phone = MapProvider(failRead = true)
+        val server = MapProvider("sftp")
+        phone.put("notes.txt", "hello")
+
+        val outcome = CrossTransfer.carry(file("notes.txt", 5), phone, server, "root")
+
+        assertFalse(outcome.copied)
+        assertNull(outcome.landedAs)
+        assertTrue(outcome.note.startsWith("notes.txt did not arrive."))
+    }
+
+    @Test
+    fun `a short arrival is reported as short and not counted as copied`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        phone.put("notes.txt", "hi")
+
+        val outcome = CrossTransfer.carry(file("notes.txt", 500), phone, server, "root")
+
+        assertFalse(outcome.copied)
+        assertNull(outcome.landedAs)
+        assertTrue(outcome.note.contains("Only"))
+        assertNotNull(server.body("notes.txt"))
+    }
+
+    @Test
+    fun `the sheet says how many arrived`() {
+        val arrived = TransferOutcome("a", "a", 3, true, "Copied 3 B.")
+        val left = TransferOutcome("b", null, null, false, "b did not arrive.")
+        assertEquals("1 file arrived. 1 did not.", transferSummary(listOf(arrived, left)))
+        assertEquals("2 files arrived.", transferSummary(listOf(arrived, arrived)))
+        assertEquals("Nothing arrived.", transferSummary(listOf(left)))
+        assertEquals("Nothing was picked, so nothing was carried.", transferSummary(emptyList()))
+    }
+}

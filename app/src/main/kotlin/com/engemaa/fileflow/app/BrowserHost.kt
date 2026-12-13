@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.horizontalScroll
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderShared
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Restore
@@ -45,6 +49,7 @@ import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.model.OperationJournal
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.index.IndexRebuildRules
+import com.engemaa.fileflow.app.sftp.PickedDocument
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeText
@@ -52,6 +57,7 @@ import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.storage.StorageRoot
+import com.engemaa.fileflow.core.storage.android.SafStorageProvider
 import com.engemaa.fileflow.feature.browser.BrowserEvent
 import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
@@ -101,6 +107,12 @@ internal fun BrowserHost(
     automationCopyMemory: CopyMemoryStore? = null,
     sftpConnections: SftpConnectionStore? = null,
     onBrowseSftp: (SftpConnection) -> Unit = {},
+    /**
+     * Offers carrying files between the phone and this place, for a place that
+     * lives somewhere else. A folder on the phone leaves it off: there, a copy
+     * inside the browser already stays on the phone.
+     */
+    phoneTransfer: Boolean = false,
     automationLastRun: AutomationRuleStore? = null,
     sort: SortRepository? = null,
     lastFolder: LastFolderRepository? = null,
@@ -166,6 +178,43 @@ internal fun BrowserHost(
     )
 
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Carrying files between the phone and a server: the one direction the
+    // browser cannot do on its own, because a phone folder and a server are two
+    // different places. Everything else about it matches a copy in place.
+    val uploadPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val folderId = state.folderId
+        if (uri == null) return@rememberLauncherForActivityResult
+        if (folderId == null) {
+            viewModel.showMessage("This place has no folder to put it in.")
+            return@rememberLauncherForActivityResult
+        }
+        val picked = PickedDocument(context, uri)
+        viewModel.carryAcross(
+            files = listOf(picked.entry),
+            other = picked,
+            intoFolderId = folderId,
+            label = "Upload",
+            where = root.displayName,
+            fromThisPlace = false,
+        )
+    }
+    val savePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val folder = SafStorageProvider(context, uri)
+        val chosen = state.selectedFiles.ifEmpty { state.items.filterNot { it.isDirectory } }
+        viewModel.carryAcross(
+            files = chosen,
+            other = folder,
+            intoFolderId = folder.rootDocumentId,
+            label = "Save to the phone",
+            where = "the folder you picked",
+            fromThisPlace = true,
+        )
+    }
     val actions = rememberBrowserActions(viewModel)
 
     LaunchedEffect(viewModel, provider) {
@@ -354,6 +403,16 @@ internal fun BrowserHost(
                 SheetEntry(Icons.Default.Search, "Index groups") {
                     close()
                     indexGroupsSheetOpen = true
+                }
+            }
+            if (phoneTransfer) {
+                SheetEntry(Icons.Default.Add, "Upload a file from the phone") {
+                    close()
+                    uploadPicker.launch(arrayOf("*/*"))
+                }
+                SheetEntry(Icons.Default.Download, "Save a copy to the phone") {
+                    close()
+                    savePicker.launch(null)
                 }
             }
             SheetEntry(Icons.Default.PlayCircle, "Automations") {

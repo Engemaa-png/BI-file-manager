@@ -26,6 +26,7 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageErrors
 import com.engemaa.fileflow.core.storage.StorageProvider
+import com.engemaa.fileflow.core.operations.CrossTransfer
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.operations.FileSearchEngine
 import com.engemaa.fileflow.core.operations.SearchLimits
@@ -60,6 +61,7 @@ import com.engemaa.fileflow.core.model.TagAssignment
 import com.engemaa.fileflow.core.model.TagRules
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.operations.SearchOutcome
+import com.engemaa.fileflow.core.operations.transferReport
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -674,6 +676,63 @@ class BrowserViewModel(
         val gone = bridge.empty()
         refreshBin()
         setMessage(if (gone == 1) "Emptied the bin: 1 item" else "Emptied the bin: " + gone + " items")
+    }
+
+    /**
+     * Carries files between this place and another provider: the phone and a
+     * server, in either direction.
+     *
+     * It streams each file, settles clashes the way a copy next to it would,
+     * and ends with the same per-item report and history line, so a file
+     * carried across is described no differently from one copied in place.
+     */
+    fun carryAcross(
+        files: List<StorageFile>,
+        other: StorageProvider,
+        intoFolderId: String,
+        label: String,
+        where: String,
+        fromThisPlace: Boolean,
+    ) {
+        if (files.isEmpty()) {
+            setMessage("Nothing was picked, so nothing was carried.")
+            return
+        }
+        trackedLaunch {
+            runAction(label) {
+                val report = journaledReport(
+                    operation = label,
+                    source = files.joinToString(", ") { it.name },
+                    destination = where,
+                    total = files.size,
+                ) { checkpoint ->
+                    val outcomes = files.mapIndexed { index, file ->
+                        val outcome = if (fromThisPlace) {
+                            CrossTransfer.carry(file, provider, other, intoFolderId)
+                        } else {
+                            CrossTransfer.carry(file, other, provider, intoFolderId)
+                        }
+                        checkpoint(index + 1, if (outcome.copied) 0 else 1)
+                        outcome
+                    }
+                    transferReport(label, outcomes)
+                }
+                record(
+                    kind = LoggedOperationKind.COPY,
+                    summary = label + ": " + where,
+                    entries = report.items
+                        .filter { it.destinationName != null }
+                        .map { item ->
+                            LoggedEntry(
+                                name = item.destinationName ?: item.name,
+                                originalName = item.name,
+                            )
+                        },
+                )
+                if (fromThisPlace) loadNow(_state.value.folderId ?: return@runAction)
+                setMessage(report.summary())
+            }
+        }
     }
 
     fun copyFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.COPY)
@@ -2316,6 +2375,11 @@ class BrowserViewModel(
                 }
             }
         }
+    }
+
+    /** A line for the screen, from whoever is driving the provider from outside. */
+    fun showMessage(text: String) {
+        setMessage(text)
     }
 
     private fun setMessage(text: String) {

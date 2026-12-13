@@ -823,6 +823,16 @@ a server is emptied first, because SFTP removes only empty folders and a half-de
 tree would be worse than a refusal. The provider declares exactly what it can do, and
 the browser's menus follow that declaration.
 
+Files also travel between the phone and a server as one action. Inside a server
+session the sheet offers "Upload a file from the phone", which picks a file with the
+system picker and writes it into the folder being browsed, and "Save a copy to the
+phone", which copies what is selected (or every file in the folder) into a folder
+picked on the phone. Both go through the same transfer code as a copy inside one
+place: the file is streamed rather than held in memory, a name already taken is kept
+and the newcomer gets a new one, and the same per-item report and history line come
+out at the end. A folder is not carried between the two yet, and says so instead of
+half-copying.
+
 ## Backups
 
 Android's automatic backup is switched off for this app, and the extraction rules

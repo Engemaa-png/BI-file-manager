@@ -222,6 +222,7 @@ fun FileFlowApp(
                 ),
                 provider = provider,
                 theme = theme,
+                phoneTransfer = true,
             )
         }
         return

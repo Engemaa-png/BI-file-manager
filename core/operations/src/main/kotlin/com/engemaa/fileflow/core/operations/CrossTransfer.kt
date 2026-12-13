@@ -1,0 +1,156 @@
+package com.engemaa.fileflow.core.operations
+
+import com.engemaa.fileflow.core.model.ConflictPolicy
+import com.engemaa.fileflow.core.model.ItemResult
+import com.engemaa.fileflow.core.model.ItemStatus
+import com.engemaa.fileflow.core.model.OperationReport
+import com.engemaa.fileflow.core.model.FileNames
+import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.model.formatSize
+import com.engemaa.fileflow.core.storage.StorageException
+import com.engemaa.fileflow.core.storage.StorageProvider
+
+/** What happened to one file carried between the phone and a server. */
+data class TransferOutcome(
+    val source: String,
+    val landedAs: String?,
+    val bytes: Long?,
+    val copied: Boolean,
+    val note: String,
+)
+
+/**
+ * Carries one file between two providers: a server and a folder on the phone,
+ * or the other way round.
+ *
+ * It streams, so a large file is never held in memory, and it decides clashes
+ * the same way the copy inside one place does, so a file carried across does
+ * not behave differently from a file copied next to it.
+ */
+object CrossTransfer {
+
+    suspend fun carry(
+        file: StorageFile,
+        from: StorageProvider,
+        to: StorageProvider,
+        intoFolderId: String,
+        conflict: ConflictPolicy = ConflictPolicy.RENAME,
+    ): TransferOutcome {
+        if (file.isDirectory) {
+            return TransferOutcome(
+                source = file.name,
+                landedAs = null,
+                bytes = null,
+                copied = false,
+                note = "Folders are not carried between the phone and a server yet.",
+            )
+        }
+        val existing = runCatching { to.list(intoFolderId) }.getOrElse {
+            return failed(file.name, it)
+        }
+        val taken = existing.mapTo(LinkedHashSet()) { it.name }
+        val alreadyThere = taken.firstOrNull { it.equals(file.name, ignoreCase = true) }
+        val target = when {
+            alreadyThere == null -> file.name
+            conflict == ConflictPolicy.SKIP -> {
+                return TransferOutcome(
+                    source = file.name,
+                    landedAs = null,
+                    bytes = null,
+                    copied = false,
+                    note = "A file called " + file.name + " was already there, so this one was left out.",
+                )
+            }
+            conflict == ConflictPolicy.RENAME ->
+                FileNames.uniqueName(file.name, taken, file.isDirectory)
+            else -> file.name
+        }
+        val replaced = if (conflict == ConflictPolicy.REPLACE && alreadyThere != null) {
+            existing.firstOrNull { it.name.equals(file.name, ignoreCase = true) }
+        } else {
+            null
+        }
+        return try {
+            if (replaced != null) to.delete(replaced.id)
+            val written = from.openRead(file.id).use { input ->
+                to.openWrite(intoFolderId, target, file.mimeType).use { output ->
+                    input.copyTo(output)
+                }
+            }
+            val expected = file.size
+            val short = expected != null && expected > 0 && written != expected
+            val note = when {
+                short -> "Only " + formatSize(written) + " of " + formatSize(expected) + " arrived."
+                target != file.name ->
+                    "Saved as " + target + " because " + file.name + " was already there."
+                replaced != null -> "Replaced the " + file.name + " that was already there."
+                else -> "Copied " + formatSize(written) + "."
+            }
+            TransferOutcome(
+                source = file.name,
+                landedAs = if (short) null else target,
+                bytes = written,
+                copied = !short,
+                note = note,
+            )
+        } catch (error: StorageException) {
+            failed(file.name, error)
+        } catch (error: Exception) {
+            failed(file.name, error)
+        }
+    }
+
+    /** One plain sentence for the result sheet, and whether anything arrived. */
+    suspend fun carryAll(
+        files: List<StorageFile>,
+        from: StorageProvider,
+        to: StorageProvider,
+        intoFolderId: String,
+        conflict: ConflictPolicy = ConflictPolicy.RENAME,
+    ): List<TransferOutcome> = files.map { carry(it, from, to, intoFolderId, conflict) }
+
+    private fun failed(name: String, error: Throwable): TransferOutcome {
+        val said = (error as? StorageException)?.message
+            ?: error.message
+            ?: "The copy stopped for no stated reason."
+        return TransferOutcome(
+            source = name,
+            landedAs = null,
+            bytes = null,
+            copied = false,
+            note = name + " did not arrive. " + said,
+        )
+    }
+}
+
+/** The same per-item report the copy inside one place produces, so one sheet shows both. */
+fun TransferOutcome.toItemResult(): ItemResult = ItemResult(
+    name = source,
+    destinationName = landedAs,
+    status = when {
+        copied && landedAs != null && landedAs != source -> ItemStatus.RENAMED
+        copied -> ItemStatus.SUCCEEDED
+        else -> ItemStatus.FAILED
+    },
+    message = if (copied) null else note,
+)
+
+fun transferReport(operation: String, outcomes: List<TransferOutcome>): OperationReport =
+    OperationReport(operation = operation, items = outcomes.map { it.toItemResult() })
+
+/** One sentence for the whole sheet: what arrived, what did not, and why. */
+fun transferSummary(outcomes: List<TransferOutcome>): String {
+    if (outcomes.isEmpty()) return "Nothing was picked, so nothing was carried."
+    val arrived = outcomes.count { it.copied }
+    val left = outcomes.size - arrived
+    val head = when {
+        arrived == 0 -> "Nothing arrived."
+        arrived == 1 -> "1 file arrived."
+        else -> arrived.toString() + " files arrived."
+    }
+    return when {
+        arrived == 0 -> head
+        left == 0 -> head
+        else -> head + " " + left + " did not."
+    }
+}
