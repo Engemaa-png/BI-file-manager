@@ -58,6 +58,7 @@ class AutomationReconcileWorker(
                     AutomationNotifications.show(applicationContext, title, text)
                 },
                 recorder = runStore,
+                catalog = AppCatalog(applicationContext),
             )
             val result = runner.run(rule)
             store.saveLastRun(

@@ -104,6 +104,7 @@ internal fun AutomationsSection(
                     keeper = binKeeper(),
                     notify = { title, text -> AutomationNotifications.show(context, title, text) },
                     recorder = runStore,
+                    catalog = AppCatalog(context),
                 )
                 val result = runner.run(rule)
                 if (result.history.isNotEmpty()) onHistory(result.history)

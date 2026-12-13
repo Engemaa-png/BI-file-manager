@@ -427,6 +427,12 @@ everything else is listed as not built yet.
   each one opens its own page: every file it touched or refused, in the order it
   happened, with the reason for a refusal and the path. A run that started and never
   finished says so in as many words, and says that some files may have been done.
+- A rule can mark a file as well as move it: add a tag, add it to the favourites, or add
+  it to a collection. These go through the app's own stores under the filesystem
+  provider, so a tag a rule adds is the tag the file shows when it is opened, and a
+  collection is made if it is not there yet. They only ever add: there is no action that
+  removes a tag, a favourite or a collection entry, because a rule that could clear a list
+  he built by hand could undo his own work without being asked.
 - The first stage of the plan has its proof as a test rather than as a claim: twenty
   files in a folder, a rule that moves them into another folder, and one of them already
   taken in the destination so its move has to be refused. Nineteen move, the twentieth
@@ -816,7 +822,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 432 tests today.
+That is 473 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

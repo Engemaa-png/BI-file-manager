@@ -156,6 +156,8 @@ internal class AutomationRunner(
     private val notify: (String, String) -> Unit = { _, _ -> },
     /** Where the run is written down, or null when nothing keeps a record. */
     private val recorder: RunRecorder? = null,
+    /** The app's tags, favourites and collections, or null where there are none. */
+    private val catalog: CatalogActions? = null,
 ) {
 
     suspend fun run(rule: AutomationRule): RunResult = withContext(Dispatchers.IO) {
@@ -274,6 +276,9 @@ internal class AutomationRunner(
         ActionIds.RENAME -> rename(file, action, index) to null
         ActionIds.COPY_TO -> copy(file, rule, action, memory)
         ActionIds.MOVE_TO -> move(file, action) to null
+        ActionIds.ADD_TAG -> tag(entry, action) to null
+        ActionIds.ADD_TO_FAVOURITES -> favourite(entry, action) to null
+        ActionIds.ADD_TO_COLLECTION -> collect(entry, action) to null
         else -> null to null
     }
 
@@ -389,6 +394,43 @@ internal class AutomationRunner(
             moved(entry, action, target)
         } catch (error: Exception) {
             refused(entry, action, "the move failed: " + error.message.orEmpty())
+        }
+    }
+
+    private fun tag(entry: AutomationFile, action: AutomationAction): RunChange {
+        val name = action.value(ActionIds.TAG).trim()
+        if (name.isEmpty()) return refused(entry, action, "the tag has no name")
+        val catalog = catalog
+            ?: return refused(entry, action, "tags cannot be reached from this part of the app")
+        val added = catalog.addTag(entry.folderPath + "/" + entry.name, name)
+        return if (added) {
+            done(entry, action, "tagged " + name)
+        } else {
+            refused(entry, action, "the tag could not be added")
+        }
+    }
+
+    private fun favourite(entry: AutomationFile, action: AutomationAction): RunChange {
+        val catalog = catalog
+            ?: return refused(entry, action, "favourites cannot be reached from this part of the app")
+        val added = catalog.addToFavourites(entry.folderPath + "/" + entry.name)
+        return if (added) {
+            done(entry, action, "in the favourites")
+        } else {
+            refused(entry, action, "it could not be added to the favourites")
+        }
+    }
+
+    private fun collect(entry: AutomationFile, action: AutomationAction): RunChange {
+        val name = action.value(ActionIds.COLLECTION).trim()
+        if (name.isEmpty()) return refused(entry, action, "the collection has no name")
+        val catalog = catalog
+            ?: return refused(entry, action, "collections cannot be reached from this part of the app")
+        val added = catalog.addToCollection(entry.folderPath + "/" + entry.name, name)
+        return if (added) {
+            done(entry, action, "in the collection " + name)
+        } else {
+            refused(entry, action, "it could not be added to the collection")
         }
     }
 

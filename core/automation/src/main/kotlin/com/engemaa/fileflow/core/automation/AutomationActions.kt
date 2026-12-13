@@ -23,6 +23,9 @@ object ActionIds {
     const val RENAME = "rename"
     const val COPY_TO = "copyTo"
     const val MOVE_TO = "moveTo"
+    const val ADD_TAG = "addTag"
+    const val ADD_TO_FAVOURITES = "addToFavourites"
+    const val ADD_TO_COLLECTION = "addToCollection"
     const val NOTIFY = "notify"
     const val REPORT = "report"
 
@@ -32,6 +35,8 @@ object ActionIds {
     const val NAME = "name"
     const val TITLE = "title"
     const val MESSAGE = "message"
+    const val TAG = "tag"
+    const val COLLECTION = "collection"
 }
 
 /** What kind of control a field gets in the builder. */
@@ -148,6 +153,51 @@ object ActionRegistry {
             },
         ),
         ActionSpec(
+            id = ActionIds.ADD_TAG,
+            title = "Add a tag",
+            summary = "Marks the file with a tag. Nothing in the file is changed, and the " +
+                "tag can be removed again from the file itself.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.TAG,
+                    label = "Tag",
+                    placeholder = "to-review",
+                ),
+            ),
+            validate = { action ->
+                if (action.value(ActionIds.TAG).isBlank()) {
+                    listOf("Give the tag a name.")
+                } else {
+                    emptyList()
+                }
+            },
+        ),
+        ActionSpec(
+            id = ActionIds.ADD_TO_FAVOURITES,
+            title = "Add to favourites",
+            summary = "Puts the file in the favourites list, where it can be removed again.",
+        ),
+        ActionSpec(
+            id = ActionIds.ADD_TO_COLLECTION,
+            title = "Add to a collection",
+            summary = "Adds the file to a collection, making that collection if it is not " +
+                "there yet. Nothing is copied or moved.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.COLLECTION,
+                    label = "Collection",
+                    placeholder = "Old invoices",
+                ),
+            ),
+            validate = { action ->
+                if (action.value(ActionIds.COLLECTION).isBlank()) {
+                    listOf("Give the collection a name.")
+                } else {
+                    emptyList()
+                }
+            },
+        ),
+        ActionSpec(
             id = ActionIds.NOTIFY,
             title = "Send a notification",
             summary = "Tells him what the run did, which is what makes a deleted file worth watching.",
@@ -237,6 +287,13 @@ object Actions {
 
     fun moveTo(destination: String) =
         AutomationAction(ActionIds.MOVE_TO, mapOf(ActionIds.DESTINATION to destination))
+
+    fun addTag(tag: String) = AutomationAction(ActionIds.ADD_TAG, mapOf(ActionIds.TAG to tag))
+
+    fun addToFavourites() = AutomationAction(ActionIds.ADD_TO_FAVOURITES)
+
+    fun addToCollection(name: String) =
+        AutomationAction(ActionIds.ADD_TO_COLLECTION, mapOf(ActionIds.COLLECTION to name))
 
     fun notify(title: String = "Catfe", message: String = "") =
         AutomationAction(ActionIds.NOTIFY, mapOf(ActionIds.TITLE to title, ActionIds.MESSAGE to message))
