@@ -214,6 +214,7 @@ internal fun BrowserHost(
             automationStartFolder = root.id,
             automationCopyMemory = automationCopyMemory,
             automationBinKeeper = { bin?.keeper() },
+            onAutomationHistory = { entries -> entries.forEach { history?.record(it) } },
             onDetailField = { field, on -> actions.setDetailField(field, on) },
             onArchiveOptionsChange = { options ->
                 archiveOptionsStore.write(options)

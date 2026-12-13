@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.bin.BinKeeper
+import com.engemaa.fileflow.core.model.LoggedOperation
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -75,6 +76,7 @@ internal fun AutomationsSection(
     startFolder: String,
     copyMemory: CopyMemoryStore? = null,
     binKeeper: () -> BinKeeper? = { null },
+    onHistory: (List<LoggedOperation>) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -99,7 +101,9 @@ internal fun AutomationsSection(
                     keeper = binKeeper(),
                     notify = { title, text -> AutomationNotifications.show(context, title, text) },
                 )
-                lastRun = rule to runner.run(rule)
+                val result = runner.run(rule)
+                if (result.history.isNotEmpty()) onHistory(result.history)
+                lastRun = rule to result
                 running = null
             }
         }

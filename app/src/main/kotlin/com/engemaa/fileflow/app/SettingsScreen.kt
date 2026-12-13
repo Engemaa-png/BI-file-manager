@@ -68,6 +68,7 @@ import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.AppTypeface
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.bin.BinKeeper
+import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.SurfaceTint
@@ -122,6 +123,7 @@ internal fun SettingsScreen(
     automationStartFolder: String = "",
     automationCopyMemory: CopyMemoryStore? = null,
     automationBinKeeper: () -> BinKeeper? = { null },
+    onAutomationHistory: (List<LoggedOperation>) -> Unit = {},
     onOpenIndexGroups: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -206,6 +208,7 @@ internal fun SettingsScreen(
                         startFolder = automationStartFolder,
                         copyMemory = automationCopyMemory,
                         binKeeper = automationBinKeeper,
+                        onHistory = onAutomationHistory,
                     )
                     SettingsSection.ROWS -> RowsSection(
                         settings = detailSettings,

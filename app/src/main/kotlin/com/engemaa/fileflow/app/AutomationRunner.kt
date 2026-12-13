@@ -15,6 +15,9 @@ import com.engemaa.fileflow.core.bin.BinKind
 import com.engemaa.fileflow.core.bin.BinOutcome
 import com.engemaa.fileflow.core.bin.BinTrigger
 import com.engemaa.fileflow.core.model.FileNames
+import com.engemaa.fileflow.core.model.LoggedEntry
+import com.engemaa.fileflow.core.model.LoggedOperation
+import com.engemaa.fileflow.core.model.LoggedOperationKind
 import java.io.File
 import java.security.MessageDigest
 import java.time.Instant
@@ -35,6 +38,11 @@ internal data class RunChange(
     val action: String,
     val outcome: String,
     val ok: Boolean,
+    /** What this change was, for the history, or null when it is not recorded. */
+    val kind: LoggedOperationKind? = null,
+    val originalName: String? = null,
+    val newName: String? = null,
+    val destination: String? = null,
 )
 
 internal data class RunResult(
@@ -42,9 +50,64 @@ internal data class RunResult(
     val looked: Int = 0,
     val truncated: Boolean = false,
     val problem: String? = null,
+    val history: List<LoggedOperation> = emptyList(),
 ) {
     val changed: Int get() = changes.count { it.ok }
     val refused: Int get() = changes.count { !it.ok }
+}
+
+/** The history entry, or entries, a finished run leaves behind. */
+internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis: Long): List<LoggedOperation> {
+    val done = changes.filter { it.ok }
+    val entries = mutableListOf<LoggedOperation>()
+
+    done.filter { it.kind == LoggedOperationKind.COPY }
+        .groupBy { it.destination.orEmpty() }
+        .forEach { (destination, copies) ->
+            entries += LoggedOperation(
+                id = java.util.UUID.randomUUID().toString(),
+                kind = LoggedOperationKind.COPY,
+                summary = rule.name + ": copied " + copies.size +
+                    (if (copies.size == 1) " file" else " files"),
+                atMillis = atMillis,
+                destinationParentId = destination,
+                entries = copies.map { LoggedEntry(fileId = it.path, name = it.newName.orEmpty()) },
+            )
+        }
+
+    val renames = done.filter { it.kind == LoggedOperationKind.RENAME }
+    if (renames.isNotEmpty()) {
+        entries += LoggedOperation(
+            id = java.util.UUID.randomUUID().toString(),
+            kind = LoggedOperationKind.RENAME,
+            summary = rule.name + ": renamed " + renames.size +
+                (if (renames.size == 1) " file" else " files"),
+            atMillis = atMillis,
+            entries = renames.map {
+                LoggedEntry(
+                    fileId = it.path,
+                    name = it.newName.orEmpty(),
+                    originalName = it.originalName,
+                )
+            },
+        )
+    }
+
+    val removed = done.filter { it.kind == LoggedOperationKind.DELETE }
+    if (removed.isNotEmpty()) {
+        val toBin = removed.count { it.action == ActionIds.MOVE_TO_BIN }
+        entries += LoggedOperation(
+            id = java.util.UUID.randomUUID().toString(),
+            kind = LoggedOperationKind.DELETE,
+            summary = rule.name + ": " + removed.size +
+                (if (removed.size == 1) " file" else " files") +
+                if (toBin == removed.size) " moved to the bin" else " deleted for good",
+            atMillis = atMillis,
+            entries = removed.map { LoggedEntry(name = it.path.substringAfterLast('/')) },
+        )
+    }
+
+    return entries
 }
 
 /**
@@ -113,6 +176,7 @@ internal class AutomationRunner(
             changes = changes,
             looked = scan.files.size,
             truncated = scan.truncated,
+            history = historyOf(rule, changes, System.currentTimeMillis()),
         )
     }
 
@@ -158,7 +222,7 @@ internal class AutomationRunner(
         ) { output -> file.inputStream().use { it.copyTo(output) } }
         return when (outcome) {
             is BinOutcome.Kept -> if (file.delete()) {
-                done(entry, action, "in the bin")
+                done(entry, action, "in the bin").copy(kind = LoggedOperationKind.DELETE)
             } else {
                 refused(entry, action, "the bin took a copy but the file could not be removed")
             }
@@ -172,6 +236,7 @@ internal class AutomationRunner(
 
     private fun delete(file: File, action: AutomationAction): RunChange = if (file.delete()) {
         done(file.toAutomationFile(), action, "deleted for good")
+            .copy(kind = LoggedOperationKind.DELETE)
     } else {
         refused(file.toAutomationFile(), action, "the file could not be deleted")
     }
@@ -195,7 +260,15 @@ internal class AutomationRunner(
         val target = File(file.parentFile, newName)
         if (target.exists()) return refused(entry, action, "a file with that name is already there")
         return if (file.renameTo(target)) {
-            RunChange(entry.folderPath + "/" + newName, action.id, "renamed from " + file.name, true)
+            RunChange(
+                path = entry.folderPath + "/" + newName,
+                action = action.id,
+                outcome = "renamed from " + file.name,
+                ok = true,
+                kind = LoggedOperationKind.RENAME,
+                originalName = file.name,
+                newName = newName,
+            )
         } else {
             refused(entry, action, "the file could not be renamed")
         }
@@ -223,7 +296,11 @@ internal class AutomationRunner(
         val target = freeName(folder, file.name)
         return try {
             file.copyTo(target, overwrite = false)
-            done(entry, action, "copied to " + target.absolutePath)
+            done(entry, action, "copied to " + target.absolutePath).copy(
+                kind = LoggedOperationKind.COPY,
+                newName = target.name,
+                destination = folder.absolutePath,
+            )
         } catch (error: Exception) {
             refused(entry, action, "the copy failed: " + error.message.orEmpty())
         }
