@@ -141,8 +141,10 @@ everything else is listed as not built yet.
   collection holds opens there, under the collection in the breadcrumb, and one it
   does not hold takes him back to the storage and opens it there, because opening a
   folder inside a collection it is not part of would be a lie about where he is.
-- Not built yet: pasting into a collection, and moving items out of one. Those two
-  need his answer about what a move means when there is no second copy to move.
+- Pasting into a collection records one pointer for each item, never one for the
+  whole paste, so removing one of them later leaves the others alone. Nothing on
+  the device is copied or moved, and a name already in the collection is skipped
+  and counted rather than added twice.
 - Tags: an item's menu has a Tags entry. Add a new tag, or tap one that is
   already in use somewhere. When anything is tagged, a row of tag chips above
   the list narrows the folder to one tag; All drops the filter. Tags stay in the

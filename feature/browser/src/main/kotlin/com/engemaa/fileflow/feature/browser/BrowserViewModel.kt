@@ -671,6 +671,11 @@ class BrowserViewModel(
 
     fun paste() {
         val clipboard = _state.value.clipboard ?: return
+        val collectionId = _state.value.collectionPlaceId
+        if (collectionId != null) {
+            pasteIntoCollection(collectionId, clipboard)
+            return
+        }
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             runAction("Paste") {
@@ -875,6 +880,63 @@ class BrowserViewModel(
         loadNow(folderId)
         _state.update { it.copy(selection = emptySet()) }
         setMessage("Created " + targetName)
+    }
+
+    /**
+     * Pasting into a collection records a pointer for each item.
+     *
+     * One pointer per item, never one for the whole paste: removing one of them
+     * later must not take the others with it. Nothing on the device is copied or
+     * moved, which is what a collection is for, and a cut's clipboard is emptied
+     * because the pointer has been placed.
+     */
+    private fun pasteIntoCollection(collectionId: String, clipboard: Clipboard) {
+        val repository = collectionRepository ?: return
+        val collection = _state.value.collections.firstOrNull { it.id == collectionId }
+        if (collection == null) {
+            setMessage("That collection is gone")
+            return
+        }
+        val already = collection.entries.map { entry -> entry.providerId + "|" + entry.fileId }.toSet()
+        var added = 0
+        var skipped = 0
+        clipboard.files.forEach { file ->
+            val key = file.providerId + "|" + file.id
+            if (key in already) {
+                skipped++
+                return@forEach
+            }
+            repository.addEntry(
+                collectionId,
+                CollectionEntry(
+                    providerId = file.providerId,
+                    fileId = file.id,
+                    name = file.name,
+                    isDirectory = file.isDirectory,
+                ),
+            )
+            added++
+        }
+        _state.update {
+            it.copy(
+                collections = repository.all(),
+                clipboard = if (clipboard.mode == ClipboardMode.MOVE) null else it.clipboard,
+            )
+        }
+        _state.value.collections.firstOrNull { it.id == collectionId }?.let { updated ->
+            trackedLaunch { loadCollectionPlace(updated) }
+        }
+        setMessage(
+            buildString {
+                append(added)
+                append(if (added == 1) " added to the collection" else " added to the collection")
+                if (skipped > 0) {
+                    append(", ")
+                    append(skipped)
+                    append(if (skipped == 1) " was already there" else " were already there")
+                }
+            },
+        )
     }
 
     /**
