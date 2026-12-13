@@ -383,6 +383,14 @@ everything else is listed as not built yet.
   entries and their sizes are listed, up to five hundred of them, and the line
   above the list says that looking inside costs nothing on the device. Only the
   entry names and sizes are read; nothing is written anywhere.
+- A ZIP or a 7z opened from another app can be handed to Catfe: it appears in the
+  system's open-with list for both formats, by mime type and by file ending,
+  because a file manager often passes `application/octet-stream` with a `.zip`
+  name. What arrives is read through the permission Android grants for that one
+  file, its contents are listed the same way the in-app preview lists them, and
+  nothing is copied into the app or unpacked. Extracting from that hand-over is
+  not offered: it would need a folder to write into, and the other app never
+  supplies one.
 - Tools, from the hammer in the top bar, all working on the current folder and
   everything under it: SHA-256 for the selection (or every file here when
   nothing is selected), a scan for folders with nothing in them (which can then

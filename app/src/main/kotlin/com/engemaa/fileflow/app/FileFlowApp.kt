@@ -39,6 +39,8 @@ import com.engemaa.fileflow.core.storage.filesystem.StorageLocations
 fun FileFlowApp(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
+    incomingArchive: Uri? = null,
+    onIncomingArchiveDismissed: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
