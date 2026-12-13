@@ -181,6 +181,8 @@ internal fun DeleteDialog(
 internal fun FileActionsSheet(
     file: StorageFile,
     canExtract: Boolean,
+    canRename: Boolean,
+    canDelete: Boolean,
     isFavourite: Boolean,
     onRename: () -> Unit,
     onCopy: () -> Unit,
@@ -241,7 +243,11 @@ internal fun FileActionsSheet(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
             HorizontalDivider()
-            SheetAction(Icons.Default.DriveFileRenameOutline, "Rename", textColour) { leave(onRename) }
+            if (canRename) {
+                SheetAction(Icons.Default.DriveFileRenameOutline, "Rename", textColour) {
+                    leave(onRename)
+                }
+            }
             SheetAction(Icons.Default.ContentCopy, "Copy", textColour) { leave(onCopy) }
             SheetAction(Icons.Default.ContentCut, "Cut", textColour) { leave(onCut) }
             if (!file.isDirectory) {
@@ -271,12 +277,14 @@ internal fun FileActionsSheet(
             SheetAction(Icons.Default.Link, "Copy path", textColour) { leave(onCopyPath) }
             SheetAction(Icons.Default.Image, "Icon", textColour) { leave(onIcon) }
             SheetAction(Icons.Default.Info, "Properties", textColour) { leave(onProperties) }
-            SheetAction(
-                icon = Icons.Default.Delete,
-                label = "Delete",
-                colour = MaterialTheme.colorScheme.error,
-                onClick = { leave(onDelete) },
-            )
+            if (canDelete) {
+                SheetAction(
+                    icon = Icons.Default.Delete,
+                    label = "Delete",
+                    colour = MaterialTheme.colorScheme.error,
+                    onClick = { leave(onDelete) },
+                )
+            }
             Spacer(modifier = Modifier.height(24.dp))
         }
     }

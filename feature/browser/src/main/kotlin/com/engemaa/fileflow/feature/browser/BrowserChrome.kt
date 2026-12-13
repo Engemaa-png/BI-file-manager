@@ -259,13 +259,19 @@ private fun SelectionRow(
                 Icons.Default.CompareArrows,
                 "Compare two text files",
             ) { actions.compareSelection() }
-            SelectionAction(
-                Icons.Default.DriveFileRenameOutline,
-                "Rename by pattern",
-            ) { actions.openBatchRename() }
+            if (state.capabilities.canRename) {
+                SelectionAction(
+                    Icons.Default.DriveFileRenameOutline,
+                    "Rename by pattern",
+                ) { actions.openBatchRename() }
+            }
             SelectionAction(Icons.Default.FolderZip, "Create archive") { onCreateArchive() }
             SelectionAction(Icons.Default.Share, "Share") { actions.share(state.selectedFiles) }
-            SelectionAction(Icons.Default.Delete, "Delete") { actions.delete(state.selectedFiles) }
+            if (state.capabilities.canDelete) {
+                SelectionAction(Icons.Default.Delete, "Delete") {
+                    actions.delete(state.selectedFiles)
+                }
+            }
             SelectionAction(Icons.Default.Check, "Select all") { actions.selectAll() }
         }
     }

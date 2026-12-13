@@ -596,6 +596,10 @@ fun BrowserScreen(
         FileActionsSheet(
             file = file,
             canExtract = FileIcons.isArchive(file),
+            // The menu follows what this place says it can do: an action that
+            // cannot work here is not offered and then refused.
+            canRename = state.capabilities.canRename,
+            canDelete = state.capabilities.canDelete,
             isFavourite = state.favourites.any { it.id == file.id },
             onRename = {
                 dialog = BrowserDialog.Rename(file)

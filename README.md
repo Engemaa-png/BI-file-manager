@@ -889,7 +889,9 @@ written through the same contract the phone's folders use, so the browser's own
 operations and their clash handling work on a server unchanged. A folder deleted on
 a server is emptied first, because SFTP removes only empty folders and a half-deleted
 tree would be worse than a refusal. The provider declares exactly what it can do, and
-the browser's menus follow that declaration.
+the browser's menus follow that declaration: a place that cannot rename or delete does
+not offer those actions in the item sheet or the selection bar, rather than offering
+them and refusing afterwards. New folder and new file follow the same rule.
 
 Files also travel between the phone and a server as one action. Inside a server
 session the sheet offers "Upload a file from the phone", which picks a file with the
