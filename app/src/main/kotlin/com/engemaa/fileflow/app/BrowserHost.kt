@@ -26,6 +26,10 @@ import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -157,10 +161,13 @@ internal fun BrowserHost(
     // held last time, labelled with when that was.
     val listingCache = remember(provider) { PreferencesListingCache(context) }
 
-    // A copy of the rules and settings, written wherever the system dialog points.
+    // A copy of the parts he ticks, written wherever the system dialog points.
     var backupMessage by remember { mutableStateOf<String?>(null) }
-    // A backup that has been read and is waiting for a yes, with what it holds.
-    var restoreReady by remember { mutableStateOf<Pair<String, String>?>(null) }
+    // The parts he ticked in Settings, kept here so the save dialog knows what to write.
+    var backupChosen by remember { mutableStateOf(AppBackup.Part.entries.toSet()) }
+    // A file that has been read and is waiting for him to choose what to bring back.
+    var restoreReady by remember { mutableStateOf<String?>(null) }
+    var restoreChosen by remember { mutableStateOf<Set<AppBackup.Part>>(emptySet()) }
     val backupScope = rememberCoroutineScope()
     val backupOpener = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -178,12 +185,13 @@ internal fun BrowserHost(
                 backupMessage = "That file could not be read."
                 return@launch
             }
-            val said = AppBackup.describe(read)
-            if (AppBackup.labels(read).isEmpty()) {
-                backupMessage = said
+            val held = AppBackup.partsIn(read)
+            if (held.isEmpty()) {
+                backupMessage = AppBackup.describe(read)
                 return@launch
             }
-            restoreReady = read to said
+            restoreChosen = held.toSet()
+            restoreReady = read
         }
     }
     val backupSaver = rememberLauncherForActivityResult(
@@ -191,18 +199,23 @@ internal fun BrowserHost(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         backupScope.launch {
+            val chosen = backupChosen
             val written = runCatching {
-                val text = AppBackup.write(context)
+                val text = AppBackup.write(
+                    context = context,
+                    chosen = chosen,
+                    groups = indexStore?.groups() ?: emptyList(),
+                )
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri)?.use { stream ->
                         stream.write(text.toByteArray())
                     } ?: error("The phone would not open the file it was given.")
                 }
-                AppBackup.labels(text).size
+                AppBackup.labelsIn(text)
             }
             backupMessage = written.fold(
-                onSuccess = { count ->
-                    "Saved " + count + " parts of your settings. It holds no passwords or keys."
+                onSuccess = { saved ->
+                    "Saved " + saved.joinToString(", ") + ". It holds no passwords or keys."
                 },
                 onFailure = { error ->
                     "The backup was not saved: " + (error.message ?: "unknown reason") + "."
@@ -358,8 +371,9 @@ internal fun BrowserHost(
                 settingsOpen = false
                 indexGroupsOpen = true
             },
-            onBackup = {
+            onBackup = { chosen ->
                 backupMessage = null
+                backupChosen = chosen
                 backupSaver.launch("catfe-backup.json")
             },
             onRestore = {
@@ -372,25 +386,76 @@ internal fun BrowserHost(
         return
     }
 
-    restoreReady?.let { (json, said) ->
+    restoreReady?.let { json ->
+        val held = AppBackup.partsIn(json)
         AlertDialog(
             onDismissRequest = { restoreReady = null },
-            title = { Text("Replace what is saved now?") },
+            title = { Text("What should come back?") },
             text = {
-                Text(
-                    said + " Everything it holds replaces what the app has saved now. " +
-                        "Nothing on your files is touched, and this cannot be undone from " +
-                        "here.",
-                )
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = "The file holds: " + held.joinToString(", ") { it.label } +
+                            ". Only the parts you tick are replaced; everything else on this " +
+                            "phone stays as it is. Nothing on your files is touched.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    held.forEach { part ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    restoreChosen = if (part in restoreChosen) {
+                                        restoreChosen - part
+                                    } else {
+                                        restoreChosen + part
+                                    }
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = part in restoreChosen,
+                                onCheckedChange = { on ->
+                                    restoreChosen = if (on) {
+                                        restoreChosen + part
+                                    } else {
+                                        restoreChosen - part
+                                    }
+                                },
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(part.label, style = MaterialTheme.typography.bodyMedium)
+                                if (part in restoreChosen) {
+                                    Text(
+                                        text = AppBackup.overwrites(part),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        val result = AppBackup.restore(context, json)
+                        val chosen = restoreChosen
+                        val result = AppBackup.restore(
+                            context = context,
+                            json = json,
+                            chosen = chosen,
+                            store = indexStore,
+                        )
                         backupMessage = result.describe()
                         restoreReady = null
                     },
-                ) { Text("Replace") }
+                    enabled = restoreChosen.isNotEmpty(),
+                ) { Text("Bring these back") }
             },
             dismissButton = {
                 TextButton(onClick = { restoreReady = null }) { Text("Keep what I have") }

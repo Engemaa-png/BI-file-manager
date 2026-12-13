@@ -416,24 +416,24 @@ everything else is listed as not built yet.
   the section, and a scroll inside a scroll in the same direction is measured with an
   unbounded height, which Compose refuses by throwing. That threw the moment the screen
   was opened, which took the app down with it.
-- A Backup section in Settings saves a copy of the rules and settings a wiped phone
-  would take with it: automation rules, saved servers, bin settings, archive types and
-  options, what a row shows, favourites, collections and theme. The file goes wherever
-  the system save dialog is pointed, and it never holds a password, a private key or a
-  key passphrase: those are sealed to this phone and cannot leave it, so a saved server
-  needs its secret typed once on a new phone. The copy is the app's own saved text for
-  each part rather than a second description of every setting, so a setting added later
-  is carried without this code changing, and a file written by a later version of the app
-  is refused rather than half read.
-- "Bring a backup back" opens a saved file, says what it holds and how many rules, and
-  asks before replacing anything: every part in the file replaces what the app has saved
-  now, parts the file does not hold are left alone so a backup taken before a setting
-  existed cannot wipe it, and nothing on the user's files is touched. The screen then asks
-  for the app to be reopened, because every screen reads these settings when it starts.
-- The round trip is tested against real preferences on a real Android runtime: save,
-  clear everything the way an uninstall does, restore, and check that the rules, the bin
-  settings and the theme are back, that a setting the file never held survives, and that
-  an empty file or one from a later version changes nothing.
+- A Backup section in Settings saves the parts he ticks: themes, automations, index
+  groups, the saved servers, and the general app settings. Everything is ticked to begin
+  with and a part he does not want is one tap away. The file goes wherever the system save
+  dialog is pointed and holds nothing but the parts chosen.
+- "Bring a backup back" reads a saved file, lists the parts it holds, and lets him tick
+  which ones to bring back: only those are replaced, and each ticked part says in words
+  what it overwrites before the button is pressed. Index groups come back as the groups
+  and what each covers, not as their contents, because an index is built again rather than
+  copied. Everything else on the phone is left alone, and nothing on his files is touched.
+  Afterwards the app asks to be reopened, because every screen reads these settings when it
+  starts.
+- A backup never holds a password, a private key or a key passphrase: those are sealed to
+  this phone and cannot leave it, so a saved server needs its secret typed once on a new
+  phone. A file written by a later version of the app is refused rather than half read, and
+  a file from the first version of the format still reads as its parts.
+- The round trip is tested against real preferences on a real Android runtime: save two
+  parts, clear everything the way an uninstall does, restore, and check they are back and
+  that a part he did not tick is untouched.
 - Automations also have a row in the side sheet: the rules with their switch and a
   last-run line ("Ran 5 minutes ago: 12 changes, 2 refused", or "Never run"), and
   a way into Settings for the full builder.

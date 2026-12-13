@@ -37,6 +37,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -133,7 +134,7 @@ internal fun SettingsScreen(
     onAutomationHistory: (List<LoggedOperation>) -> Unit = {},
     onAutomationRan: (String, Int, Int) -> Unit = { _, _, _ -> },
     onOpenIndexGroups: () -> Unit,
-    onBackup: () -> Unit = {},
+    onBackup: (Set<AppBackup.Part>) -> Unit = {},
     onRestore: () -> Unit = {},
     backupMessage: String? = null,
     onBack: () -> Unit,
@@ -1017,25 +1018,54 @@ internal fun themeModeLabel(mode: ThemeMode): String = when (mode) {
  * wherever the user points it: this screen never writes to a folder of its own.
  */
 @Composable
-private fun BackupSection(
+internal fun BackupSection(
     message: String?,
-    onBackup: () -> Unit,
+    onBackup: (Set<AppBackup.Part>) -> Unit,
     onRestore: () -> Unit,
 ) {
+    // Everything is ticked to begin with: the common case is "all of it", and a part
+    // he does not want is one tap away.
+    var chosen by remember { mutableStateOf(AppBackup.Part.entries.toSet()) }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "A backup holds your automation rules, saved servers, bin settings, " +
-                "archive types, what a row shows, favourites, collections and theme. It " +
-                "never holds a password, a private key or a key passphrase: those are " +
-                "sealed to this phone and cannot leave it, so a server you keep needs its " +
-                "secret typed once on the new phone.",
+            text = "A backup holds the parts you tick, and nothing else. It never holds a " +
+                "password, a private key or a key passphrase: those are sealed to this " +
+                "phone and cannot leave it, so a server you keep needs its secret typed " +
+                "once on the new phone.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(onClick = onBackup) { Text("Save a copy of my rules and settings") }
+        AppBackup.Part.entries.forEach { part ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        chosen = if (part in chosen) chosen - part else chosen + part
+                    }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = part in chosen, onCheckedChange = { on ->
+                    chosen = if (on) chosen + part else chosen - part
+                })
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(part.label, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "It holds " + part.overwrites + ".",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        Button(
+            onClick = { onBackup(chosen) },
+            enabled = chosen.isNotEmpty(),
+        ) { Text("Save the ticked parts") }
         OutlinedButton(onClick = onRestore) { Text("Bring a backup back") }
         message?.let { said ->
             Text(

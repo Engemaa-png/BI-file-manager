@@ -73,4 +73,25 @@ class ScreenSmokeTest {
         }
         compose.onNodeWithText("Automations").assertIsDisplayed()
     }
+
+    @Test
+    fun `the backup section opens with its parts to tick`() {
+        compose.setContent {
+            MaterialTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    BackupSection(
+                        message = null,
+                        onBackup = {},
+                        onRestore = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Themes").assertIsDisplayed()
+        compose.onNodeWithText("Index groups").assertIsDisplayed()
+    }
 }
