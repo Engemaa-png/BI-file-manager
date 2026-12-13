@@ -7,6 +7,7 @@ import android.provider.OpenableColumns
 import android.app.Activity
 import com.engemaa.fileflow.app.sftp.HostKeyTrust
 import com.engemaa.fileflow.app.sftp.PassphraseNeed
+import com.engemaa.fileflow.feature.browser.ListingAge
 import com.engemaa.fileflow.app.sftp.SftpCredentials
 import com.engemaa.fileflow.app.sftp.SftpErrors
 import com.engemaa.fileflow.app.sftp.SftpPaths
@@ -110,6 +111,13 @@ internal fun SftpSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
+                        text = connection.lastUsedAt?.let { used ->
+                            "Last opened " + ListingAge.of(used, System.currentTimeMillis())
+                        } ?: "Never opened",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
                         text = when {
                             connection.auth == SftpAuth.KEY && store.hasKey(connection.id) ->
                                 "A key is kept for it" +
@@ -171,6 +179,7 @@ internal fun SftpSection(
                                     )
                                     testResult = connection.id to result
                                     testing = null
+                                    if (result.signedIn) store.markUsed(connection.id)
                                     connections = store.all()
                                 }
                             },

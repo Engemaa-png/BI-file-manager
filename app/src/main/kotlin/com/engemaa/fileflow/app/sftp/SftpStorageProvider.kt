@@ -61,6 +61,8 @@ class SftpStorageProvider(
     private val credentials: SftpCredentials,
     private val trust: HostKeyTrust,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    /** Told when a sign-in actually succeeded, so a connection can be dated. */
+    private val onOpened: (() -> Unit)? = null,
 ) : StorageProvider, AutoCloseable {
 
     private var client: SshClient? = null
@@ -355,6 +357,7 @@ class SftpStorageProvider(
         }
         try {
             newSession.auth().verify(SftpTimeouts.AUTH_MILLIS)
+            onOpened?.invoke()
         } catch (error: Exception) {
             runCatching { newSession.close() }
             runCatching { sshClient.stop() }

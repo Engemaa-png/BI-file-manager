@@ -226,6 +226,9 @@ fun FileFlowApp(
                             sftpStore.rememberFingerprint(sftpConnection.id, fingerprint)
                         }
                     },
+                    // Only a sign-in that worked dates the connection: an attempt
+                    // that never got in is not a use.
+                    onOpened = { sftpStore.markUsed(sftpConnection.id) },
                 )
             } else {
                 null
