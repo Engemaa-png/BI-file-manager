@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -156,6 +157,15 @@ fun FileFlowApp(
     val savedRoot = savedRoots.firstOrNull { it.id == activeSavedRootId }
 
     val lost = revokedRoot
+
+    // The folder watch runs only while a rule needs it, and stops as soon as none
+    // does, so nothing is left running for no reason.
+    LaunchedEffect(automationRules) {
+        val wanted = automationRules.any { rule ->
+            rule.enabled && rule.trigger == com.engemaa.fileflow.core.automation.AutomationTrigger.OnFolderChange
+        }
+        if (wanted) AutomationWatchService.start(context) else AutomationWatchService.stop(context)
+    }
 
     // An archive opened from another app: the app is registered for zip and 7z, so
     // this is what that registration is for. Nothing is copied and nothing is

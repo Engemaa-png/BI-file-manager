@@ -144,8 +144,12 @@ internal fun AutomationsSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "A rule watches folders and does something to what matches. Nothing runs " +
-                "until you press Run, unless the rule says otherwise.",
+            text = "A rule watches folders and does something to what matches. A rule set to " +
+                "run on a change is watched in the background while the app is open or the " +
+                "watch is running, and says so with one quiet notification. A force-stop of " +
+                "the app stops the watch until the app is opened again, and Android can stop " +
+                "it when memory is short. A folder reached only through the single-folder " +
+                "picker cannot be watched at all.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

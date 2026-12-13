@@ -409,6 +409,15 @@ everything else is listed as not built yet.
   would touch, with the actions in the order they would happen, and changes
   nothing at all. Nothing runs yet: the rules are written and kept, and the run
   comes next.
+- A rule set to run when a folder changes is watched by a foreground service, with
+  one quiet notification naming what is being watched: low importance, no sound,
+  no vibration. The watching uses the platform's own change events (inotify through
+  FileObserver), not polling, so an idle watch costs an open descriptor per folder
+  and nothing else. A burst of events is acted on once, after a moment of quiet.
+  The service runs only while an enabled rule needs it and stops when none does.
+  What it cannot do, said here and in Settings: a force-stop stops it until the app
+  is opened again, Android can kill it when memory is short, and a folder reached
+  only through the single-folder picker cannot be watched at all.
 - Pictures and videos show the picture itself in the list and in the grid, not a
   generic icon: the image scaled down, or one frame of the video. Low resolution
   on purpose, since the row is small, and decoded off the main thread so the list
@@ -735,8 +744,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
   entries, and the copies and renames it made can be undone from there; the files
   a rule moved to the bin come back from the bin, and a permanent delete cannot
   come back at all, which the entry says.
-- A rule running on its own. The trigger is saved, but only Run does anything: a
-  time, an interval and a folder change do not wake the app up yet.
+- A rule running on a time or an interval. The change trigger does work now (see
+  below), but "a time" and "every N hours" are saved and never fire.
+- A reconciliation pass. Nothing checks later for a change the folder watch
+  missed; the watch is the only automatic path so far.
 - Re-running an interrupted operation from the recovery notice.
 - SFTP and other remote storage.
 - A plugin system.

@@ -10,6 +10,10 @@
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
+    <!-- The folder watch a rule with the change trigger needs: a foreground
+         service, which is the only thing Android keeps alive for a file watch. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- The one permission an automation can ask for: a rule may tell him what it
          did. Asked when a rule that sends one is first run, never at start. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -61,6 +65,11 @@
 
         <!-- Lets another app read one file the user chose to open or share,
              without handing over filesystem access. -->
+        <service
+            android:name=".AutomationWatchService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
