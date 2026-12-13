@@ -103,6 +103,51 @@ object AppBackup {
         return out
     }
 
+    /**
+     * Writes a file back over what the app has saved now.
+     *
+     * Every part in the file replaces the whole preferences file it names, so what he
+     * had when he saved is what he gets, with nothing left over from between. Parts
+     * the file does not hold are left alone: a backup taken before a setting existed
+     * must not wipe it.
+     */
+    fun restore(context: Context, json: String): RestoreResult {
+        val entries = entries(json)
+        if (entries.isEmpty()) {
+            return RestoreResult(written = emptyList(), rules = 0, refused = true)
+        }
+        entries.forEach { (name, values) ->
+            val preferences = context.applicationContext
+                .getSharedPreferences(name, Context.MODE_PRIVATE)
+            val editor = preferences.edit().clear()
+            values.forEach { (key, value) ->
+                when (value) {
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    else -> editor.putString(key, value.toString())
+                }
+            }
+            editor.apply()
+        }
+        return RestoreResult(
+            written = labels(json),
+            rules = rules(json),
+            refused = false,
+        )
+    }
+
+    /** What a restore did, in words the screen can use. */
+    data class RestoreResult(val written: List<String>, val rules: Int, val refused: Boolean) {
+        fun describe(): String = when {
+            refused -> "That file held nothing this app can put back."
+            else -> "Put back " + written.size + " parts, including " + rules + " " +
+                (if (rules == 1) "rule" else "rules") + ". Reopen the app so every screen " +
+                "reads the new settings."
+        }
+    }
+
     private fun savedPart(json: String): JSONObject? {
         val read = runCatching { JSONObject(json) }.getOrNull() ?: return null
         if (read.optInt("format", 0) != FORMAT) return null

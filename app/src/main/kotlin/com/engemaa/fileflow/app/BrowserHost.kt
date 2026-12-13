@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Icon
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -158,7 +159,33 @@ internal fun BrowserHost(
 
     // A copy of the rules and settings, written wherever the system dialog points.
     var backupMessage by remember { mutableStateOf<String?>(null) }
+    // A backup that has been read and is waiting for a yes, with what it holds.
+    var restoreReady by remember { mutableStateOf<Pair<String, String>?>(null) }
     val backupScope = rememberCoroutineScope()
+    val backupOpener = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        backupScope.launch {
+            val read = runCatching {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        stream.readBytes().toString(Charsets.UTF_8)
+                    }
+                }
+            }.getOrNull()
+            if (read == null) {
+                backupMessage = "That file could not be read."
+                return@launch
+            }
+            val said = AppBackup.describe(read)
+            if (AppBackup.labels(read).isEmpty()) {
+                backupMessage = said
+                return@launch
+            }
+            restoreReady = read to said
+        }
+    }
     val backupSaver = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
@@ -335,10 +362,40 @@ internal fun BrowserHost(
                 backupMessage = null
                 backupSaver.launch("catfe-backup.json")
             },
+            onRestore = {
+                backupMessage = null
+                backupOpener.launch(arrayOf("application/json", "text/plain", "*/*"))
+            },
             backupMessage = backupMessage,
             onBack = { settingsOpen = false },
         )
         return
+    }
+
+    restoreReady?.let { (json, said) ->
+        AlertDialog(
+            onDismissRequest = { restoreReady = null },
+            title = { Text("Replace what is saved now?") },
+            text = {
+                Text(
+                    said + " Everything it holds replaces what the app has saved now. " +
+                        "Nothing on your files is touched, and this cannot be undone from " +
+                        "here.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val result = AppBackup.restore(context, json)
+                        backupMessage = result.describe()
+                        restoreReady = null
+                    },
+                ) { Text("Replace") }
+            },
+            dismissButton = {
+                TextButton(onClick = { restoreReady = null }) { Text("Keep what I have") }
+            },
+        )
     }
 
     if (automationSheetOpen) {

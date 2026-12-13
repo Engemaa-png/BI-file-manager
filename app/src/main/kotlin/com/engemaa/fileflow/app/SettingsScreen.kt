@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -133,6 +134,7 @@ internal fun SettingsScreen(
     onAutomationRan: (String, Int, Int) -> Unit = { _, _, _ -> },
     onOpenIndexGroups: () -> Unit,
     onBackup: () -> Unit = {},
+    onRestore: () -> Unit = {},
     backupMessage: String? = null,
     onBack: () -> Unit,
 ) {
@@ -235,6 +237,7 @@ internal fun SettingsScreen(
                     SettingsSection.BACKUP -> BackupSection(
                         message = backupMessage,
                         onBackup = onBackup,
+                        onRestore = onRestore,
                     )
                 }
             }
@@ -1017,6 +1020,7 @@ internal fun themeModeLabel(mode: ThemeMode): String = when (mode) {
 private fun BackupSection(
     message: String?,
     onBackup: () -> Unit,
+    onRestore: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -1032,6 +1036,7 @@ private fun BackupSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Button(onClick = onBackup) { Text("Save a copy of my rules and settings") }
+        OutlinedButton(onClick = onRestore) { Text("Bring a backup back") }
         message?.let { said ->
             Text(
                 text = said,

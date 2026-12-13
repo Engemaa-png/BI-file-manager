@@ -424,7 +424,12 @@ everything else is listed as not built yet.
   needs its secret typed once on a new phone. The copy is the app's own saved text for
   each part rather than a second description of every setting, so a setting added later
   is carried without this code changing, and a file written by a later version of the app
-  is refused rather than half read. Bringing one back is not built yet.
+  is refused rather than half read.
+- "Bring a backup back" opens a saved file, says what it holds and how many rules, and
+  asks before replacing anything: every part in the file replaces what the app has saved
+  now, parts the file does not hold are left alone so a backup taken before a setting
+  existed cannot wipe it, and nothing on the user's files is touched. The screen then asks
+  for the app to be reopened, because every screen reads these settings when it starts.
 - Automations also have a row in the side sheet: the rules with their switch and a
   last-run line ("Ran 5 minutes ago: 12 changes, 2 refused", or "Never run"), and
   a way into Settings for the full builder.

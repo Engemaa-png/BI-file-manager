@@ -68,4 +68,23 @@ class AppBackupTest {
         sneaky.getJSONObject("saved").put("sftp-secrets", JSONObject().put("x", "y"))
         assertTrue(AppBackup.entries(sneaky.toString()).keys.none { it == "sftp-secrets" })
     }
+
+    @Test
+    fun `a restore says what it put back and asks for a reopen`() {
+        val said = AppBackup.RestoreResult(listOf("Automation rules", "Bin settings"), 2, false)
+            .describe()
+        assertTrue(said.contains("2 parts"))
+        assertTrue(said.contains("2 rules"))
+        assertTrue(said.contains("Reopen the app"))
+    }
+
+    @Test
+    fun `a file with nothing in it is refused rather than wiping everything`() {
+        val empty = JSONObject().apply {
+            put("format", AppBackup.FORMAT)
+            put("saved", JSONObject())
+        }.toString()
+        assertTrue(AppBackup.entries(empty).isEmpty())
+        assertTrue(AppBackup.RestoreResult(emptyList(), 0, refused = true).describe().contains("nothing"))
+    }
 }
