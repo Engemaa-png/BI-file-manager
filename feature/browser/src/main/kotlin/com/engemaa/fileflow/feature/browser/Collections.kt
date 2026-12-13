@@ -17,4 +17,12 @@ interface CollectionRepository {
     fun addEntry(collectionId: String, entry: CollectionEntry)
 
     fun removeEntry(collectionId: String, providerId: String, fileId: String)
+
+    /**
+     * Points every collection that held a file at where it is now.
+     *
+     * Called after a move or a rename, because a pointer that keeps the old id
+     * would look like a file that has gone.
+     */
+    fun followFile(providerId: String, fileId: String, newFileId: String, newName: String)
 }

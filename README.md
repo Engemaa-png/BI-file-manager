@@ -141,6 +141,9 @@ everything else is listed as not built yet.
   collection holds opens there, under the collection in the breadcrumb, and one it
   does not hold takes him back to the storage and opens it there, because opening a
   folder inside a collection it is not part of would be a lie about where he is.
+- A pointer follows its file: moving or renaming something in storage updates every
+  collection that held it, so the collection keeps showing the file and opens it at
+  its new place instead of calling it gone.
 - Pasting into a collection records one pointer for each item, never one for the
   whole paste, so removing one of them later leaves the others alone. Nothing on
   the device is copied or moved, and a name already in the collection is skipped
@@ -651,7 +654,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 264 tests today.
+That is 267 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

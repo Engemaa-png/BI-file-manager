@@ -49,6 +49,29 @@ object CollectionRules {
             },
         )
 
+    /**
+     * The same collection with one pointer following its file to a new place.
+     *
+     * A pointer is a claim about where a file is, so when the file moves or is
+     * renamed the pointer has to move with it: the collection keeps showing the
+     * file, opening it at its new place, rather than quietly calling it gone.
+     */
+    fun withFollowedEntry(
+        collection: Collection,
+        providerId: String,
+        fileId: String,
+        newFileId: String,
+        newName: String,
+    ): Collection = collection.copy(
+        entries = collection.entries.map { entry ->
+            if (entry.providerId == providerId && entry.fileId == fileId) {
+                entry.copy(fileId = newFileId, name = newName)
+            } else {
+                entry
+            }
+        },
+    )
+
     /** True when the entry already points at that item. */
     fun contains(collection: Collection, providerId: String, fileId: String): Boolean =
         collection.entries.any { it.providerId == providerId && it.fileId == fileId }

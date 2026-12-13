@@ -462,6 +462,17 @@ class BrowserViewModel(
         trackedLaunch {
             runAction("Rename") {
                 val renamed = engine.rename(file, newName)
+                // The pointer follows the file under its new name: a collection
+                // that called it "report.pdf" now calls it whatever it is called.
+                collectionRepository?.followFile(
+                    providerId = file.providerId,
+                    fileId = file.id,
+                    newFileId = renamed.id,
+                    newName = renamed.name,
+                )
+                _state.update {
+                    it.copy(collections = collectionRepository?.all() ?: it.collections)
+                }
                 record(
                     LoggedOperationKind.RENAME,
                     "Rename " + file.name + " to " + renamed.name,
@@ -723,6 +734,27 @@ class BrowserViewModel(
                         },
                     destinationParentId = folderId,
                 )
+                if (clipboard.mode == ClipboardMode.MOVE) {
+                    // A pointer is a claim about where a file is: when the file
+                    // moves, every collection holding it follows it there instead
+                    // of calling it gone.
+                    val landedNow = provider.list(folderId).associateBy { it.name }
+                    report.items.forEach { moved ->
+                        val newName = moved.destinationName ?: return@forEach
+                        val now = landedNow[newName] ?: return@forEach
+                        val before = clipboard.files.firstOrNull { it.name == moved.name }
+                            ?: return@forEach
+                        collectionRepository?.followFile(
+                            providerId = before.providerId,
+                            fileId = before.id,
+                            newFileId = now.id,
+                            newName = now.name,
+                        )
+                    }
+                    _state.update {
+                        it.copy(collections = collectionRepository?.all() ?: it.collections)
+                    }
+                }
                 loadNow(folderId)
                 if (clipboard.mode == ClipboardMode.MOVE && binBridge?.keeps(BinTrigger.CUT) == true) {
                     // The moved files are found again in the folder they landed in:

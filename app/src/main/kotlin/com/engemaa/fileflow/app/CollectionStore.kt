@@ -47,6 +47,25 @@ class CollectionStore(context: Context) : CollectionRepository {
         )
     }
 
+    override fun followFile(
+        providerId: String,
+        fileId: String,
+        newFileId: String,
+        newName: String,
+    ) {
+        write(
+            read().map { collection ->
+                CollectionRules.withFollowedEntry(
+                    collection = collection,
+                    providerId = providerId,
+                    fileId = fileId,
+                    newFileId = newFileId,
+                    newName = newName,
+                )
+            },
+        )
+    }
+
     override fun removeEntry(collectionId: String, providerId: String, fileId: String) {
         write(
             read().map { collection ->
