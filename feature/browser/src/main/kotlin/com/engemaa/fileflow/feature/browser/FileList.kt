@@ -72,6 +72,7 @@ internal fun FileList(
     onMove: (Int, Int) -> Unit = { _, _ -> },
     iconFor: (StorageFile) -> FileIconChoice? = { null },
     folderCounts: Map<String, Int> = emptyMap(),
+    details: DetailSettings = DetailSettings(),
 ) {
     val density = LocalDensity.current
     val rowHeight = RowHeight * density.fontScale
@@ -121,6 +122,7 @@ internal fun FileList(
                 // is now, not from where it was when the handler was built.
                 chosenIcon = iconFor(file),
                 folderCount = if (file.isDirectory) folderCounts[file.id] else null,
+                details = details,
                 dragHandleModifier = Modifier.pointerInput(file.id, index) {
                     // The handle is a dedicated grab area, so the drag starts on
                     // touch instead of after a hold: the row follows the finger
@@ -187,6 +189,7 @@ private fun FileRow(
     chosenIcon: FileIconChoice?,
     dragHandleModifier: Modifier,
     folderCount: Int? = null,
+    details: DetailSettings = DetailSettings(),
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -219,7 +222,7 @@ private fun FileRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val detail = itemDetail(file)
+            val detail = itemDetail(file, details)
             val inside = folderCount
             if (detail.isNotEmpty() || inside != null) {
                 Row(
@@ -262,9 +265,26 @@ private fun FileRow(
     }
 }
 
-/** "2.4 MB - 12 Dec 2026", or just the date for folders. */
-internal fun itemDetail(file: StorageFile): String {
-    val size = file.displaySize
-    val date = file.modifiedAt?.let { ItemFormatting.date(it) } ?: ""
-    return listOf(size, date).filter { it.isNotEmpty() }.joinToString("  -  ")
+/**
+ * The small line under a file name: whichever of size, date and type he chose to
+ * see, in that order, separated by a dash. A folder says its date and, when asked,
+ * that it is a folder; it has no size to show here.
+ */
+internal fun itemDetail(
+    file: StorageFile,
+    settings: DetailSettings = DetailSettings(),
+): String {
+    val parts = mutableListOf<String>()
+    if (settings.shows(DetailField.SIZE)) parts += file.displaySize
+    if (settings.shows(DetailField.DATE)) {
+        parts += file.modifiedAt?.let { ItemFormatting.date(it) }.orEmpty()
+    }
+    if (settings.shows(DetailField.TYPE)) {
+        parts += when {
+            file.isDirectory -> "Folder"
+            file.extension.isNotEmpty() -> file.extension.uppercase()
+            else -> "File"
+        }
+    }
+    return parts.filter { it.isNotEmpty() }.joinToString("  -  ")
 }

@@ -56,6 +56,8 @@ data class BrowserUiState(
     val items: List<StorageFile> = emptyList(),
     /** How many folders sit directly inside each folder in the list, by id. */
     val folderCounts: Map<String, Int> = emptyMap(),
+    /** Which small details appear under a file name in the list. */
+    val detailSettings: DetailSettings = DetailSettings(),
     val sort: SortSpec = SortSpec(),
     val manualOrder: List<String> = emptyList(),
     val viewMode: ViewMode = ViewMode.LIST,

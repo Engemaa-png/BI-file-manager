@@ -109,6 +109,7 @@ internal fun BrowserHost(
     val autoFavourites = remember { AutoFavouriteStore(context) }
     // The two folder choices around archives, read by the view model when used.
     val archiveOptionsStore = remember { ArchiveOptionsStore(context) }
+    val detailSettingsStore = remember { DetailSettingsStore(context) }
     var archiveOptionsVersion by remember { mutableStateOf(0) }
     val archiveOptions = remember(archiveOptionsVersion) { archiveOptionsStore.read() }
     // The bin keeps its index and files for the whole app, so it is handed this
@@ -138,6 +139,7 @@ internal fun BrowserHost(
                 deviceFolders = shortcuts,
                 autoFavourites = autoFavourites,
                 archiveOptions = archiveOptionsStore,
+                detailSettings = detailSettingsStore,
                 shareUriSource = shareSource,
                 favouritesRepository = favourites,
                 manualOrderRepository = manualOrder,
@@ -202,6 +204,8 @@ internal fun BrowserHost(
                 archiveTypesVersion++
             },
             archiveOptions = archiveOptions,
+            detailSettings = state.detailSettings,
+            onDetailField = { field, on -> actions.setDetailField(field, on) },
             onArchiveOptionsChange = { options ->
                 archiveOptionsStore.write(options)
                 archiveOptionsVersion++

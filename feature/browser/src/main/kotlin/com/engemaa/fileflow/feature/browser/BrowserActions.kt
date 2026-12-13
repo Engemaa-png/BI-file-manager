@@ -95,6 +95,9 @@ class BrowserActions(
 
     /** Opens a favourite folder, from a collection or from a folder. */
     val openFavourite: (String, String) -> Unit,
+
+    /** Turns one of the small details under a file name on or off. */
+    val setDetailField: (DetailField, Boolean) -> Unit,
     val openHistory: () -> Unit,
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
@@ -182,6 +185,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         removeAutoFavourite = viewModel::removeAutoFavourite,
         leaveCollection = viewModel::leaveCollectionPlace,
         openFavourite = viewModel::openFavourite,
+        setDetailField = viewModel::setDetailField,
         openHistory = viewModel::openHistory,
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,

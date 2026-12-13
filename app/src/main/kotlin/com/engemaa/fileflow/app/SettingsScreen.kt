@@ -59,6 +59,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.feature.browser.ArchiveOptions
+import com.engemaa.fileflow.feature.browser.DetailField
+import com.engemaa.fileflow.feature.browser.DetailSettings
 import com.engemaa.fileflow.feature.browser.DialogBody
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinPolicy
@@ -94,6 +96,7 @@ private enum class SettingsSection(val title: String, val summary: String) {
     BIN("Bin", "Whether deletes are kept, and for how long"),
     ARCHIVES("Archives", "Which types the Compress question offers"),
     INDEXES("Index groups", "What each index covers, and when it rebuilds"),
+    ROWS("What a row shows", "Which details appear under a file name"),
 }
 
 @Composable
@@ -108,6 +111,8 @@ internal fun SettingsScreen(
     onArchiveTypeChange: (ArchiveType, Boolean) -> Unit,
     archiveOptions: ArchiveOptions = ArchiveOptions(),
     onArchiveOptionsChange: (ArchiveOptions) -> Unit = {},
+    detailSettings: DetailSettings = DetailSettings(),
+    onDetailField: (DetailField, Boolean) -> Unit = { _, _ -> },
     onOpenIndexGroups: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -184,6 +189,11 @@ internal fun SettingsScreen(
                         onChange = onArchiveTypeChange,
                         options = archiveOptions,
                         onOptionsChange = onArchiveOptionsChange,
+                    )
+
+                    SettingsSection.ROWS -> RowsSection(
+                        settings = detailSettings,
+                        onChange = onDetailField,
                     )
 
                     // Not a section of its own: it opens the index groups page, so
@@ -389,6 +399,42 @@ private fun ArchiveSection(
             onClick = { onOptionsChange(options.copy(wrapOnExtract = false)) },
             label = { Text("Straight out") },
         )
+    }
+}
+
+/**
+ * Which of the small details appear under a file name.
+ *
+ * The last one cannot be switched off: a row with nothing under it is a row he
+ * cannot tell apart from the next, so the switch that would empty it stays on.
+ */
+@Composable
+private fun RowsSection(
+    settings: DetailSettings,
+    onChange: (DetailField, Boolean) -> Unit,
+) {
+    Text(
+        text = "A row under a file name can say its size, the date it changed and what kind " +
+            "of file it is. Turn off what you do not need.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    DetailField.entries.forEach { field ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = field.label,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = settings.shows(field),
+                onCheckedChange = { on -> onChange(field, on) },
+                enabled = !(settings.shows(field) && settings.fields.size == 1),
+            )
+        }
     }
 }
 

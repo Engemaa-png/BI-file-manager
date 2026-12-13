@@ -100,6 +100,7 @@ class BrowserViewModel(
     private val deviceFolders: List<StorageFile> = emptyList(),
     private val autoFavourites: AutoFavouriteRepository? = null,
     private val archiveOptions: ArchiveOptionsRepository? = null,
+    private val detailSettings: DetailSettingsRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -156,6 +157,7 @@ class BrowserViewModel(
                 sort = sortRepository?.sort() ?: SortSpec(),
                 viewMode = viewModeRepository?.viewMode() ?: ViewMode.LIST,
                 indexGroups = indexBridge?.groups() ?: emptyList(),
+                detailSettings = detailSettings?.read() ?: DetailSettings(),
             )
         }
         openLastFolder()
@@ -1215,6 +1217,14 @@ class BrowserViewModel(
         } else {
             _events.tryEmit(BrowserEvent.OpenFile(hit.file))
         }
+    }
+
+    /** Turns one of the small details under a file name on or off. */
+    fun setDetailField(field: DetailField, on: Boolean) {
+        val repository = detailSettings ?: return
+        val next = repository.read().with(field, on)
+        repository.write(next)
+        _state.update { it.copy(detailSettings = next) }
     }
 
     /**
