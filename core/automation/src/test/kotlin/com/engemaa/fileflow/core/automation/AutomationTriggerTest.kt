@@ -19,7 +19,7 @@ class AutomationTriggerTest {
         name = "Tidy",
         folders = listOf(downloads),
         blocks = listOf(ConditionBlock(conditions)),
-        actions = listOf(AutomationAction.MoveToBin),
+        actions = listOf(Actions.moveToBin()),
         trigger = trigger,
     )
 

@@ -49,9 +49,10 @@ object AutomationCopyGuard {
 
     /** The same check for a whole rule, so the builder can refuse to save it. */
     fun problems(rule: AutomationRule): List<String> = rule.actions.mapNotNull { action ->
-        when (action) {
-            is AutomationAction.CopyTo -> problem(rule, action.destination)
-            else -> null
+        if (action.id == ActionIds.COPY_TO) {
+            problem(rule, action.value(ActionIds.DESTINATION))
+        } else {
+            null
         }
     }
 }

@@ -15,7 +15,7 @@ package com.engemaa.fileflow.core.automation
  *
  * 1. [trigger] is his to choose per rule: pressing run, one specific time, every
  *    so many hours, or when something in the folder changes.
- * 2. "Move to bin" is the safe action and [AutomationAction.Delete] is permanent.
+ * 2. "Move to bin" is the safe action and the permanent delete action is not.
  *    A permanent delete warns before it runs unless he ticked "do not warn me
  *    again", which clears [warnBeforePermanentDelete].
  * 3. [copyOnce] is his per rule: when it is on, a file the rule already copied is
@@ -60,22 +60,6 @@ data class ConditionBlock(
     val conditions: List<Condition> = emptyList(),
     val negate: Boolean = false,
 )
-
-/** What a rule does to each file it matches. */
-sealed interface AutomationAction {
-
-    /** The safe one: the file goes to the app's bin, as a normal delete does. */
-    data object MoveToBin : AutomationAction
-
-    /** Permanent. It warns first unless [AutomationRule.warnBeforePermanentDelete] is off. */
-    data object Delete : AutomationAction
-
-    /** The same pattern language as a rename in the browser: {name}, {ext}, {n}. */
-    data class Rename(val pattern: String) : AutomationAction
-
-    /** Copies into [destination], a readable absolute folder path. */
-    data class CopyTo(val destination: String) : AutomationAction
-}
 
 /**
  * One file, described for matching.

@@ -16,7 +16,7 @@ class AutomationMatcherTest {
         folders: List<String> = listOf(downloads),
         includeSubfolders: Boolean = true,
         blocks: List<ConditionBlock>,
-        actions: List<AutomationAction> = listOf(AutomationAction.MoveToBin),
+        actions: List<AutomationAction> = listOf(Actions.moveToBin()),
     ) = AutomationRule(
         id = "rule-1",
         name = "Old downloads",

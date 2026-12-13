@@ -15,7 +15,7 @@ class AutomationCopyGuardTest {
         name = "Tidy downloads",
         folders = folders,
         blocks = listOf(ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "zip")))),
-        actions = listOf(AutomationAction.CopyTo(destination)),
+        actions = listOf(Actions.copyTo(destination)),
     )
 
     @Test
@@ -65,7 +65,7 @@ class CopyOnceTest {
         name = "Copy once",
         folders = listOf("/storage/emulated/0/Download"),
         blocks = listOf(ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "zip")))),
-        actions = listOf(AutomationAction.CopyTo("/storage/emulated/0/Documents")),
+        actions = listOf(Actions.copyTo("/storage/emulated/0/Documents")),
         copyOnce = true,
     )
 

@@ -1,0 +1,223 @@
+package com.engemaa.fileflow.core.automation
+
+/**
+ * What a rule does, as data rather than as a closed list of classes.
+ *
+ * He wants automations to be able to grow, so an action is an id plus its values
+ * and the shape of it lives in [ActionRegistry]. Adding an action is a new entry
+ * there: the builder asks the registry what fields to draw and what to check, so
+ * a new action needs no change to the screen. Nothing here knows what a
+ * notification is or how a report is written; the run decides that.
+ */
+data class AutomationAction(
+    val id: String,
+    val values: Map<String, String> = emptyMap(),
+) {
+    fun value(key: String): String = values[key].orEmpty()
+}
+
+/** The action ids the app ships with. */
+object ActionIds {
+    const val MOVE_TO_BIN = "moveToBin"
+    const val DELETE = "delete"
+    const val RENAME = "rename"
+    const val COPY_TO = "copyTo"
+    const val NOTIFY = "notify"
+    const val REPORT = "report"
+
+    const val DESTINATION = "destination"
+    const val PATTERN = "pattern"
+    const val FOLDER = "folder"
+    const val NAME = "name"
+    const val TITLE = "title"
+    const val MESSAGE = "message"
+}
+
+/** What kind of control a field gets in the builder. */
+enum class ActionFieldKind {
+    TEXT,
+    NUMBER,
+    FOLDER,
+    PATTERN,
+    CHOICE,
+}
+
+data class ActionFieldChoice(val value: String, val label: String)
+
+/** One field an action declares, so the builder can draw it without knowing it. */
+data class ActionField(
+    val key: String,
+    val label: String,
+    val kind: ActionFieldKind = ActionFieldKind.TEXT,
+    val placeholder: String = "",
+    val default: String = "",
+    val choices: List<ActionFieldChoice> = emptyList(),
+)
+
+/** Everything the builder needs to offer one action and to check it. */
+data class ActionSpec(
+    val id: String,
+    val title: String,
+    val summary: String,
+    val fields: List<ActionField> = emptyList(),
+    /** Whether this action is one he should be warned about before a run. */
+    val warns: Boolean = false,
+    val validate: (AutomationAction) -> List<String> = { emptyList() },
+)
+
+/** The open list of actions. Adding one is an entry here and nothing else. */
+object ActionRegistry {
+
+    private val usablePattern: (String) -> Boolean = { AutomationRules.usablePattern(it) }
+
+    val all: List<ActionSpec> = listOf(
+        ActionSpec(
+            id = ActionIds.MOVE_TO_BIN,
+            title = "Move to the bin",
+            summary = "The safe delete: the file can be given back from the bin.",
+        ),
+        ActionSpec(
+            id = ActionIds.DELETE,
+            title = "Delete permanently",
+            summary = "Gone for good, with no bin to bring it back from.",
+            warns = true,
+        ),
+        ActionSpec(
+            id = ActionIds.RENAME,
+            title = "Rename by pattern",
+            summary = "The same pattern a rename in the browser takes: {name}, {ext}, {n}.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.PATTERN,
+                    label = "New name",
+                    kind = ActionFieldKind.PATTERN,
+                    placeholder = "{name}-{n}",
+                ),
+            ),
+            validate = { action ->
+                if (usablePattern(action.value(ActionIds.PATTERN))) {
+                    emptyList()
+                } else {
+                    listOf("The rename pattern is empty or holds a slash.")
+                }
+            },
+        ),
+        ActionSpec(
+            id = ActionIds.COPY_TO,
+            title = "Copy to a folder",
+            summary = "A copy stays where it is; the rule's copy-once setting decides repeats.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.DESTINATION,
+                    label = "Copy into",
+                    kind = ActionFieldKind.FOLDER,
+                    placeholder = "/storage/emulated/0/Documents",
+                ),
+            ),
+            validate = { action ->
+                val destination = action.value(ActionIds.DESTINATION)
+                when {
+                    destination.isBlank() -> listOf("Choose a folder to copy into.")
+                    !AutomationMatcher.normalise(destination).startsWith("/") ->
+                        listOf("The copy destination has to be a full folder path.")
+                    else -> emptyList()
+                }
+            },
+        ),
+        ActionSpec(
+            id = ActionIds.NOTIFY,
+            title = "Send a notification",
+            summary = "Tells him what the run did, which is what makes a deleted file worth watching.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.TITLE,
+                    label = "Title",
+                    placeholder = "Catfe",
+                    default = "Catfe",
+                ),
+                ActionField(
+                    key = ActionIds.MESSAGE,
+                    label = "Message",
+                    placeholder = "Leave empty to use the run's own summary.",
+                ),
+            ),
+        ),
+        ActionSpec(
+            id = ActionIds.REPORT,
+            title = "Write a report",
+            summary = "Saves a text file saying what the run did, file by file.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.FOLDER,
+                    label = "Write it in",
+                    kind = ActionFieldKind.FOLDER,
+                    placeholder = "/storage/emulated/0/Documents",
+                ),
+                ActionField(
+                    key = ActionIds.NAME,
+                    label = "File name",
+                    kind = ActionFieldKind.PATTERN,
+                    placeholder = "automation-report-{date}.txt",
+                    default = "automation-report-{date}.txt",
+                ),
+            ),
+            validate = { action ->
+                val folder = action.value(ActionIds.FOLDER)
+                when {
+                    folder.isBlank() -> listOf("Choose a folder for the report.")
+                    !AutomationMatcher.normalise(folder).startsWith("/") ->
+                        listOf("The report folder has to be a full folder path.")
+                    action.value(ActionIds.NAME).isBlank() ->
+                        listOf("Give the report a file name.")
+                    else -> emptyList()
+                }
+            },
+        ),
+    )
+
+    fun specOf(id: String): ActionSpec? = all.firstOrNull { it.id == id }
+
+    /** What is wrong with one action, in the words the builder shows. */
+    fun problems(action: AutomationAction): List<String> {
+        val spec = specOf(action.id)
+            ?: return listOf("This rule holds an action this version of the app does not know.")
+        val missing = spec.fields
+            .filter { it.kind != ActionFieldKind.TEXT || it.default.isEmpty() }
+            .filter { field -> field.kind != ActionFieldKind.TEXT && action.value(field.key).isBlank() }
+            .map { field -> field.label + " is empty." }
+        return missing + spec.validate(action)
+    }
+
+    /** One line describing the action with its values, for a list. */
+    fun describe(action: AutomationAction): String {
+        val spec = specOf(action.id) ?: return "An action this version does not know"
+        val details = spec.fields.mapNotNull { field ->
+            val value = action.value(field.key)
+            if (value.isBlank()) null else value
+        }
+        return if (details.isEmpty()) spec.title else spec.title + ": " + details.joinToString(", ")
+    }
+}
+
+/** Short ways to build the actions the app ships with. */
+object Actions {
+
+    fun moveToBin() = AutomationAction(ActionIds.MOVE_TO_BIN)
+
+    fun delete() = AutomationAction(ActionIds.DELETE)
+
+    fun rename(pattern: String) =
+        AutomationAction(ActionIds.RENAME, mapOf(ActionIds.PATTERN to pattern))
+
+    fun copyTo(destination: String) =
+        AutomationAction(ActionIds.COPY_TO, mapOf(ActionIds.DESTINATION to destination))
+
+    fun notify(title: String = "Catfe", message: String = "") =
+        AutomationAction(ActionIds.NOTIFY, mapOf(ActionIds.TITLE to title, ActionIds.MESSAGE to message))
+
+    fun report(folder: String, name: String = "automation-report-{date}.txt") =
+        AutomationAction(
+            ActionIds.REPORT,
+            mapOf(ActionIds.FOLDER to folder, ActionIds.NAME to name),
+        )
+}

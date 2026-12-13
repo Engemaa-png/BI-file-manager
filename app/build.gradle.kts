@@ -30,8 +30,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 63
-        versionName = "0.1.62"
+        versionCode = 64
+        versionName = "0.1.63"
         resValue("string", "app_name", appName)
     }
 
@@ -80,6 +80,7 @@ dependencies {
     implementation(project(":core:storage"))
     implementation(project(":core:bin"))
     implementation(project(":core:index"))
+    implementation(project(":core:automation"))
     implementation(project(":core:storage-android"))
     implementation(project(":core:storage-filesystem"))
 

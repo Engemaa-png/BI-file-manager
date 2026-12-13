@@ -34,13 +34,10 @@ object AutomationRules {
             problems += "Add at least one action for the rule to take."
         }
         rule.actions.forEach { action ->
-            when (action) {
-                is AutomationAction.Rename -> if (!usablePattern(action.pattern)) {
-                    problems += "The rename pattern is empty or holds a slash."
-                }
-                is AutomationAction.CopyTo -> AutomationCopyGuard.problem(rule, action.destination)
+            problems += ActionRegistry.problems(action)
+            if (action.id == ActionIds.COPY_TO) {
+                AutomationCopyGuard.problem(rule, action.value(ActionIds.DESTINATION))
                     ?.let { problems += it }
-                else -> Unit
             }
         }
         return problems

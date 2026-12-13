@@ -19,7 +19,7 @@ class AutomationRulesTest {
                 ),
             ),
         ),
-        actions = listOf(AutomationAction.MoveToBin),
+        actions = listOf(Actions.moveToBin()),
     )
 
     @Test
@@ -54,7 +54,7 @@ class AutomationRulesTest {
     @Test
     fun `a rename pattern with a slash is refused`() {
         val problems = AutomationRules.problems(
-            goodRule.copy(actions = listOf(AutomationAction.Rename("{name}/old"))),
+            goodRule.copy(actions = listOf(Actions.rename("{name}/old"))),
         )
         assertTrue(problems.any { it.contains("pattern") })
     }
@@ -71,7 +71,7 @@ class AutomationRulesTest {
         val problems = AutomationRules.problems(
             goodRule.copy(
                 actions = listOf(
-                    AutomationAction.CopyTo("/storage/emulated/0/Download/Sorted"),
+                    Actions.copyTo("/storage/emulated/0/Download/Sorted"),
                 ),
             ),
         )
