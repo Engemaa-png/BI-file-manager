@@ -10,6 +10,7 @@ import com.engemaa.fileflow.core.automation.ConditionBlock
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.automation.DeletionKind
 import com.engemaa.fileflow.core.automation.NumberComparison
+import com.engemaa.fileflow.core.automation.OnNameTaken
 import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.automation.TimeComparison
 import org.json.JSONArray
@@ -94,6 +95,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         put("warnBeforePermanentDelete", rule.warnBeforePermanentDelete)
         put("copyOnce", rule.copyOnce)
         put(KEY_SCHEMA, rule.schemaVersion)
+        put("onNameTaken", rule.onNameTaken.name)
         put("trigger", encodeTrigger(rule.trigger))
         put("blocks", JSONArray().apply { rule.blocks.forEach { put(encodeBlock(it)) } })
         put("actions", JSONArray().apply { rule.actions.forEach { put(encodeAction(it)) } })
@@ -193,6 +195,9 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
             // only shape those builds wrote.
             schemaVersion = json.optInt(KEY_SCHEMA, AutomationRule.SCHEMA_VERSION)
                 .coerceAtLeast(1),
+            onNameTaken = OnNameTaken.entries
+                .firstOrNull { it.name == json.optString("onNameTaken") }
+                ?: OnNameTaken.REFUSE,
         )
     }
 

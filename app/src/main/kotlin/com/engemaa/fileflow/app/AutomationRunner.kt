@@ -14,6 +14,7 @@ import com.engemaa.fileflow.core.automation.AutomationScan
 import com.engemaa.fileflow.core.automation.RunItem
 import com.engemaa.fileflow.core.automation.RunState
 import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.automation.OnNameTaken
 import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.bin.BinKind
 import com.engemaa.fileflow.core.bin.BinOutcome
@@ -291,7 +292,7 @@ internal class AutomationRunner(
         ActionIds.DELETE -> delete(file, action) to null
         ActionIds.RENAME -> rename(file, action, index) to null
         ActionIds.COPY_TO -> copy(file, rule, action, memory)
-        ActionIds.MOVE_TO -> move(file, action) to null
+        ActionIds.MOVE_TO -> move(file, rule, action) to null
         ActionIds.ADD_TAG -> tag(entry, action) to null
         ActionIds.ADD_TO_FAVOURITES -> favourite(entry, action) to null
         ActionIds.ADD_TO_COLLECTION -> collect(entry, action) to null
@@ -372,7 +373,7 @@ internal class AutomationRunner(
      * move across storage cannot be a rename, so it is a copy, a check that the
      * copy is the right size, and only then the removal of the original.
      */
-    private fun move(file: File, action: AutomationAction): RunChange {
+    private fun move(file: File, rule: AutomationRule, action: AutomationAction): RunChange {
         val entry = file.toAutomationFile()
         val source = entry.folderPath + "/" + entry.name
         val destination = AutomationMatcher.normalise(
@@ -388,8 +389,12 @@ internal class AutomationRunner(
         if (!folder.isDirectory && !folder.mkdirs()) {
             return refused(entry, action, "the destination folder could not be made")
         }
-        val target = File(folder, file.name)
-        if (target.exists()) {
+        val taken = File(folder, file.name)
+        val target = if (!taken.exists()) {
+            taken
+        } else if (rule.onNameTaken == OnNameTaken.RENAME_INCOMING) {
+            freeName(folder, file.name)
+        } else {
             return refused(entry, action, "a file with that name is already there")
         }
         if (file.renameTo(target)) {

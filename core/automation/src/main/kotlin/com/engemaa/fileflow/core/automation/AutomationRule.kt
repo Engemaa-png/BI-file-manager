@@ -37,6 +37,8 @@ data class AutomationRule(
     val warnBeforePermanentDelete: Boolean = true,
     /** When on, a file this rule already copied is never copied again. */
     val copyOnce: Boolean = true,
+    /** What a move does when the destination already holds that name. */
+    val onNameTaken: OnNameTaken = OnNameTaken.REFUSE,
     /**
      * Which shape of rule this is, so a rule written by an older build can be read
      * and moved forward instead of being guessed at or dropped.
@@ -63,6 +65,18 @@ sealed interface AutomationTrigger {
 
     /** When something in a watched folder is added or changed. */
     data object OnFolderChange : AutomationTrigger
+}
+
+/**
+ * What happens when the folder a file is moving into already has that name.
+ *
+ * There is no "replace": writing over a file he did not name is the one outcome
+ * he could not see coming, so it is not offered at all. Renaming the incoming file
+ * keeps both, which is what a file manager does when a copy would collide.
+ */
+enum class OnNameTaken {
+    REFUSE,
+    RENAME_INCOMING,
 }
 
 /** Conditions joined by AND. [negate] flips the whole block. */

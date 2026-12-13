@@ -52,6 +52,7 @@ import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationTemplates
+import com.engemaa.fileflow.core.automation.OnNameTaken
 import com.engemaa.fileflow.core.automation.AutomationRules
 import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.automation.Condition
@@ -425,6 +426,30 @@ private fun RuleBuilder(
 
             Text("When it runs", style = MaterialTheme.typography.titleSmall)
             TriggerEditor(trigger = draft.trigger) { draft = draft.copy(trigger = it) }
+
+            Text("If the name is already there", style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = "What a move does when the folder it is moving into already has a " +
+                    "file with that name. Nothing is ever replaced.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OnNameTaken.entries.forEach { choice ->
+                    FilterChip(
+                        selected = draft.onNameTaken == choice,
+                        onClick = { draft = draft.copy(onNameTaken = choice) },
+                        label = {
+                            Text(
+                                when (choice) {
+                                    OnNameTaken.REFUSE -> "Leave it where it is"
+                                    OnNameTaken.RENAME_INCOMING -> "Rename the one moving in"
+                                },
+                            )
+                        },
+                    )
+                }
+            }
 
             Text("Folders it works in", style = MaterialTheme.typography.titleSmall)
             draft.folders.forEach { folder ->

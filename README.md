@@ -427,6 +427,10 @@ everything else is listed as not built yet.
   each one opens its own page: every file it touched or refused, in the order it
   happened, with the reason for a refusal and the path. A run that started and never
   finished says so in as many words, and says that some files may have been done.
+- When a move finds the name already taken in the destination, the rule decides what
+  happens: leave the file where it is, which is the default, or rename the one moving in
+  in the "(1)" way a file manager uses, so both files are kept. There is no replace in
+  either case, and a copy already renames the incoming file for the same reason.
 - Automations can be stopped. A switch at the top of the section pauses everything at
   once: a rule he presses, the folder watch and the periodic check, and it stays paused
   after the app is closed, because a pause a restart clears is not a pause. A rule that is
@@ -840,7 +844,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 483 tests today, counted from one run of the whole suite.
+That is 485 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -853,6 +857,10 @@ including the scope it honours, a folder it cannot read, and both limits.
 ## Not built yet
 
 Deliberately absent, so nothing here is mistaken for a promise:
+
+- Asking what to do when a file's name is already taken, in the middle of a run. A rule
+  that runs on its own has nobody to ask, so the choice is made on the rule before it
+  runs rather than in the middle of it.
 
 - A journal that could recover an operation interrupted by a crash. History and
   undo for finished operations exist, and the bin holds deletes.

@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.automation.OnNameTaken
 import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.automation.RunState
 import com.engemaa.fileflow.core.automation.TextComparison
@@ -362,5 +363,69 @@ class AutomationRunnerTest {
         assertEquals(1, result.changed)
         assertTrue(File(pictures, "2021/03/photo.jpg").isFile)
         assertFalse(file.exists())
+    }
+}
+
+/** Appended: what a move does when the name is already taken. */
+class AutomationMoveConflictTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private class Memory : CopyMemoryStore {
+        override fun memory(): CopyMemory = CopyMemory()
+        override fun saveMemory(memory: CopyMemory) = Unit
+    }
+
+    private fun rule(
+        watch: File,
+        actions: List<com.engemaa.fileflow.core.automation.AutomationAction>,
+        onNameTaken: OnNameTaken = OnNameTaken.REFUSE,
+    ) = AutomationRule(
+        id = "rule-1",
+        name = "Tidy",
+        folders = listOf(watch.absolutePath),
+        blocks = listOf(
+            ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "txt"))),
+        ),
+        actions = actions,
+        onNameTaken = onNameTaken,
+    )
+
+    @Test
+    fun `refusing is the default and keeps both files where they are`() = runBlocking {
+        val source = folder.newFolder("source")
+        val destination = folder.newFolder("archive")
+        File(source, "note.txt").writeText("mine")
+        File(destination, "note.txt").writeText("theirs")
+
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.moveTo(destination.absolutePath))),
+        )
+
+        assertEquals(0, result.changed)
+        assertEquals("mine", File(source, "note.txt").readText())
+        assertEquals("theirs", File(destination, "note.txt").readText())
+    }
+
+    @Test
+    fun `renaming the incoming one keeps both files`() = runBlocking {
+        val source = folder.newFolder("source")
+        val destination = folder.newFolder("archive")
+        File(source, "note.txt").writeText("mine")
+        File(destination, "note.txt").writeText("theirs")
+
+        val result = AutomationRunner(Memory()).run(
+            rule(
+                source,
+                listOf(Actions.moveTo(destination.absolutePath)),
+                onNameTaken = OnNameTaken.RENAME_INCOMING,
+            ),
+        )
+
+        assertEquals(1, result.changed)
+        assertFalse(File(source, "note.txt").exists())
+        assertEquals("theirs", File(destination, "note.txt").readText())
+        assertEquals("mine", File(destination, "note (1).txt").readText())
     }
 }
