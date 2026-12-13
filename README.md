@@ -765,8 +765,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
   a rule moved to the bin come back from the bin, and a permanent delete cannot
   come back at all, which the entry says.
 - Re-running an interrupted operation from the recovery notice.
-- Opening an SFTP server in the browser. The transport exists and is tested where it
-  can be, but no screen opens a server yet, and nothing can be written to one.
+- Writing to an SFTP server: uploading, renaming, deleting and making folders there.
+  A server opens read-only, and the browser does not offer what a server cannot do.
 - A plugin system.
 - TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes
   and reads.

@@ -121,6 +121,7 @@ internal fun SettingsScreen(
     onDetailField: (DetailField, Boolean) -> Unit = { _, _ -> },
     automationRules: List<AutomationRule> = emptyList(),
     sftpConnections: SftpConnectionStore? = null,
+    onBrowseSftp: (SftpConnection) -> Unit = {},
     openSection: String? = null,
     onAutomationRules: (List<AutomationRule>) -> Unit = {},
     automationStartFolder: String = "",
@@ -207,7 +208,7 @@ internal fun SettingsScreen(
                     )
 
                     SettingsSection.SFTP -> sftpConnections?.let { store ->
-                        SftpSection(store = store)
+                        SftpSection(store = store, onBrowse = onBrowseSftp)
                     }
                     SettingsSection.AUTOMATIONS -> AutomationsSection(
                         rules = automationRules,

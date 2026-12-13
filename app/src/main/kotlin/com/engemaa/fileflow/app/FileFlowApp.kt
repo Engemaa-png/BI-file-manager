@@ -2,6 +2,7 @@ package com.engemaa.fileflow.app
 
 import android.net.Uri
 import android.os.Environment
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -125,6 +126,8 @@ fun FileFlowApp(
     // The automation rules live in one place and both hosts edit the same list.
     val automationStore = remember { AutomationRuleStore(context) }
     val sftpStore = remember { SftpConnectionStore(context) }
+    // The server being looked at, if any. Read-only: the provider says so itself.
+    var browsingSftp by remember { mutableStateOf<SftpConnection?>(null) }
     var automationRules by remember { mutableStateOf(automationStore.read()) }
 
     val pickFolder = rememberLauncherForActivityResult(
@@ -179,6 +182,51 @@ fun FileFlowApp(
         )
     }
 
+    // Back from the root of a server returns to the list it was opened from.
+    BackHandler(enabled = browsingSftp != null) { browsingSftp = null }
+
+    val sftpConnection = browsingSftp
+    if (sftpConnection != null) {
+        val password = remember(sftpConnection.id) { sftpStore.password(sftpConnection.id) }
+        val provider = remember(sftpConnection.id, password) {
+            password?.let {
+                com.engemaa.fileflow.app.sftp.SftpStorageProvider(
+                    host = sftpConnection.host,
+                    port = sftpConnection.port,
+                    user = sftpConnection.user,
+                    password = it,
+                    trust = object : com.engemaa.fileflow.app.sftp.HostKeyTrust {
+                        override fun remembered(): String? =
+                            sftpStore.find(sftpConnection.id)?.fingerprint
+                        override fun accept(fingerprint: String) {
+                            sftpStore.rememberFingerprint(sftpConnection.id, fingerprint)
+                        }
+                    },
+                )
+            }
+        }
+        DisposableEffect(provider) {
+            onDispose { provider?.close() }
+        }
+        if (provider == null) {
+            SftpNoPasswordScreen(
+                name = sftpConnection.name,
+                onBack = { browsingSftp = null },
+            )
+        } else {
+            BrowserHost(
+                root = StorageRoot(
+                    id = com.engemaa.fileflow.app.sftp.SftpPaths.ROOT,
+                    displayName = sftpConnection.name,
+                    providerId = com.engemaa.fileflow.app.sftp.SftpStorageProvider.PROVIDER_ID,
+                ),
+                provider = provider,
+                theme = theme,
+            )
+        }
+        return
+    }
+
     when {
         lost != null -> RevokedAccessScreen(
             folderName = lost.displayName,
@@ -203,6 +251,7 @@ fun FileFlowApp(
             automationCopyMemory = automationStore,
             automationLastRun = automationStore,
             sftpConnections = sftpStore,
+            onBrowseSftp = { connection -> browsingSftp = connection },
             bin = binBridge,
             index = indexBridge,
             indexStore = searchIndexStore,
@@ -244,6 +293,7 @@ fun FileFlowApp(
             automationCopyMemory = automationStore,
             automationLastRun = automationStore,
             sftpConnections = sftpStore,
+            onBrowseSftp = { connection -> browsingSftp = connection },
             bin = binBridge,
             index = indexBridge,
             indexStore = searchIndexStore,

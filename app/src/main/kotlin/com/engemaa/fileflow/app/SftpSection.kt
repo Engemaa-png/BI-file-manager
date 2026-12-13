@@ -56,7 +56,10 @@ import kotlinx.coroutines.withContext
  * yet, and a button that claims more than it did is worse than no button.
  */
 @Composable
-internal fun SftpSection(store: SftpConnectionStore) {
+internal fun SftpSection(
+    store: SftpConnectionStore,
+    onBrowse: (SftpConnection) -> Unit = {},
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var connections by remember { mutableStateOf(store.all()) }
@@ -102,6 +105,10 @@ internal fun SftpSection(store: SftpConnectionStore) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { onBrowse(connection) },
+                            enabled = store.hasPassword(connection.id),
+                        ) { Text("Open") }
                         OutlinedButton(onClick = { editing = connection }) { Text("Change") }
                         TextButton(onClick = { deleting = connection }) { Text("Delete") }
                     }
@@ -123,8 +130,8 @@ internal fun SftpSection(store: SftpConnectionStore) {
         }
 
         Text(
-            text = "Browsing a server comes next: this screen saves the connection, and " +
-                "the transfer itself is not built yet.",
+            text = "Open shows what is on the server. Looking is all it does for now: " +
+                "putting files there, renaming and deleting on a server are not built yet.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -373,4 +380,26 @@ private fun Context.findActivity(): Activity? {
         current = current.baseContext
     }
     return current as? Activity
+}
+
+/**
+ * Shown when a server has no password kept: the browser cannot open it, and this
+ * says why rather than failing at the connection with a network error.
+ */
+@Composable
+internal fun SftpNoPasswordScreen(name: String, onBack: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("No password for " + name, style = MaterialTheme.typography.titleMedium)
+        Text(
+            "This server was saved without a password, so it cannot be opened. Add one " +
+                "in Settings, SFTP servers.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Button(onClick = onBack) { Text("Back") }
+    }
 }
