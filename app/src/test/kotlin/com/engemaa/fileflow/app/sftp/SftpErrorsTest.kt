@@ -49,4 +49,40 @@ class SftpErrorsTest {
         val original = StorageException(StorageErrorKind.NOT_SUPPORTED, "not yet")
         assertEquals(original, SftpErrors.map(original))
     }
+
+    @Test
+    fun `a session that closed reads as a dropped connection, not a refusal`() {
+        val closed = IOException("Connection is closed by foreign host")
+        assertTrue(SftpErrors.isBrokenConnection(closed))
+        val mapped = SftpErrors.map(closed)
+        assertEquals(StorageErrorKind.UNKNOWN, mapped.kind)
+        assertTrue(mapped.message.orEmpty().contains("dropped"))
+    }
+
+    @Test
+    fun `a reset or a broken pipe is a dropped connection`() {
+        assertTrue(SftpErrors.isBrokenConnection(IOException("Connection reset")))
+        assertTrue(SftpErrors.isBrokenConnection(IOException("Broken pipe")))
+        assertTrue(SftpErrors.isBrokenConnection(java.io.InterruptedIOException("timeout")))
+    }
+
+    @Test
+    fun `a broken connection found inside a cause is still a dropped connection`() {
+        val wrapped = IOException("read failed", IOException("channel closed"))
+        assertTrue(SftpErrors.isBrokenConnection(wrapped))
+    }
+
+    @Test
+    fun `the server refusing a file is not a dropped connection`() {
+        assertTrue(!SftpErrors.isBrokenConnection(IOException("No such file")))
+        assertTrue(!SftpErrors.isBrokenConnection(IOException("Permission denied")))
+        assertTrue(!SftpErrors.isBrokenConnection(IOException("File already exists")))
+    }
+
+    @Test
+    fun `a file deleted after the listing is reported as gone, not as a failure of the app`() {
+        val mapped = SftpErrors.map(IOException("No such file"))
+        assertEquals(StorageErrorKind.NOT_FOUND, mapped.kind)
+        assertEquals("That is not on the server any more.", mapped.message)
+    }
 }

@@ -69,6 +69,7 @@ class SftpStorageProvider(
         val entries = try {
             sftp().readDir(path)
         } catch (error: Exception) {
+            dropIfBroken(error)
             throw SftpErrors.map(error)
         }
         return entries
@@ -114,6 +115,7 @@ class SftpStorageProvider(
     override suspend fun openRead(fileId: String): InputStream = try {
         sftp().read(SftpPaths.normalise(fileId))
     } catch (error: Exception) {
+        dropIfBroken(error)
         throw SftpErrors.map(error)
     }
 
@@ -122,6 +124,7 @@ class SftpStorageProvider(
         try {
             sftp().mkdir(path)
         } catch (error: Exception) {
+            dropIfBroken(error)
             throw SftpErrors.map(error)
         }
         return get(path) ?: StorageFile(
@@ -142,6 +145,7 @@ class SftpStorageProvider(
         try {
             sftp().rename(from, to)
         } catch (error: Exception) {
+            dropIfBroken(error)
             throw SftpErrors.map(error)
         }
         return get(to) ?: StorageFile(
@@ -165,6 +169,7 @@ class SftpStorageProvider(
             val attributes = sftp().stat(path)
             if (attributes.isDirectory) deleteFolder(path) else sftp().remove(path)
         } catch (error: Exception) {
+            dropIfBroken(error)
             throw SftpErrors.map(error)
         }
     }
@@ -188,6 +193,7 @@ class SftpStorageProvider(
         return try {
             sftp().write(path)
         } catch (error: Exception) {
+            dropIfBroken(error)
             throw SftpErrors.map(error)
         }
     }
@@ -199,7 +205,21 @@ class SftpStorageProvider(
      * server that is not the one expected never receives the password at all.
      */
     private fun sftp(): SftpClient {
-        sftp?.let { return it }
+        val cached = sftp
+        if (cached != null && cached.isOpen && session?.isOpen == true) return cached
+        // A session that closed is not reusable, and keeping it would make every
+        // later call fail for a reason that has nothing to do with what was asked.
+        if (cached != null) close()
+        val sftp = openConnection()
+        return sftp
+    }
+
+    /** Forgets a connection that died, so the next call opens a fresh one. */
+    private fun dropIfBroken(error: Throwable) {
+        if (SftpErrors.isBrokenConnection(error) || session?.isOpen == false) close()
+    }
+
+    private fun openConnection(): SftpClient {
         val sshClient = SshClient.setUpDefaultClient()
         sshClient.serverKeyVerifier = org.apache.sshd.client.keyverifier.ServerKeyVerifier { _, _, key ->
             val fingerprint = SftpFingerprints.of(key.encoded)

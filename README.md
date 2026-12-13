@@ -816,6 +816,15 @@ same key is accepted afterwards, and a different key stops the connection with a
 message saying what changed and why it is not being trusted. A key that changed is
 never accepted automatically.
 
+Three things that happen on a real server are handled rather than left to chance.
+A connection that drops mid-work is recognised as the connection failing and not as
+the server refusing something: the session is thrown away so the next attempt opens a
+fresh one instead of reusing a dead channel, and the message says the connection
+dropped and that trying once more reopens it. A file deleted after the listing showed
+it is reported as gone, and any operation that fails or is skipped reloads the folder,
+so a row for a file that no longer exists does not sit there as if it were real. A
+refused permission is said plainly, separately from a refused password.
+
 A server can be written to as well as read: new folder, rename, delete and a file
 written through the same contract the phone's folders use, so the browser's own
 operations and their clash handling work on a server unchanged. A folder deleted on

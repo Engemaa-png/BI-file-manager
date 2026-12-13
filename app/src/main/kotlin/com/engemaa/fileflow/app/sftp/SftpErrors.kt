@@ -19,6 +19,7 @@ object SftpErrors {
 
     fun map(error: Throwable): StorageException {
         if (error is StorageException) return error
+        if (isBrokenConnection(error)) return dropped(error)
         val message = error.message.orEmpty()
         val lower = message.lowercase()
         val kind = when {
@@ -47,6 +48,39 @@ object SftpErrors {
         StorageErrorKind.NAME_CONFLICT -> "Something with that name is already there."
         else -> "The server could not be reached, or did not answer as expected."
     }
+
+    /**
+     * Whether this is the connection itself failing, rather than the server
+     * answering. A dropped session says nothing about the file that was being
+     * moved, and it must not read as if the server refused something.
+     */
+    fun isBrokenConnection(error: Throwable): Boolean {
+        var current: Throwable? = error
+        var steps = 0
+        while (current != null && steps < 8) {
+            if (current is org.apache.sshd.common.SshException) return true
+            if (current is java.io.InterruptedIOException) return true
+            if (current is IOException) {
+                val said = current.message.orEmpty().lowercase()
+                if (said.contains("connection") || said.contains("closed") ||
+                    said.contains("reset") || said.contains("broken pipe") ||
+                    said.contains("channel")
+                ) {
+                    return true
+                }
+            }
+            current = current.cause
+            steps++
+        }
+        return false
+    }
+
+    /** The connection went away mid-work, said plainly, with the way out. */
+    fun dropped(error: Throwable): StorageException = StorageException(
+        StorageErrorKind.UNKNOWN,
+        "The connection to the server dropped. It is opened again when you try once more.",
+        error,
+    )
 
     /** A connection that never opened, said without the library's stack of text. */
     fun unreachable(error: Throwable): StorageException = StorageException(

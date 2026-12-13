@@ -743,8 +743,21 @@ class BrowserViewModel(
                             )
                         },
                 )
-                if (fromThisPlace) loadNow(_state.value.folderId ?: return@runAction)
-                setMessage(report.summary())
+                // Whatever went wrong, what is on screen is now a claim about a
+                // moment that has passed: a file that was there when the listing
+                // was read may be gone, and a row for it would sit there as if it
+                // were still real. Reloading is what makes the list true again.
+                val folderId = _state.value.folderId
+                if (fromThisPlace || report.failed > 0 || report.skipped > 0) {
+                    if (folderId != null) loadNow(folderId)
+                }
+                setMessage(
+                    if (report.failed > 0 && report.firstFailureMessage != null) {
+                        report.summary() + " " + report.firstFailureMessage
+                    } else {
+                        report.summary()
+                    },
+                )
             }
         }
     }
