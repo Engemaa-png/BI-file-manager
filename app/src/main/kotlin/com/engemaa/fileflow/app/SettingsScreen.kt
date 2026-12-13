@@ -45,6 +45,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -135,11 +136,17 @@ internal fun SettingsScreen(
     onAutomationRan: (String, Int, Int) -> Unit = { _, _, _ -> },
     onOpenIndexGroups: () -> Unit,
     onBackup: (Set<AppBackup.Part>) -> Unit = {},
+    /** Shows a theme that is not saved yet, while the editor holds it open. */
+    onPreviewTheme: (ThemeSettings?) -> Unit = {},
     onRestore: () -> Unit = {},
     backupMessage: String? = null,
     onBack: () -> Unit,
 ) {
     var openSection by rememberSaveable { mutableStateOf(openSection) }
+    var themeEditorOpen by rememberSaveable { mutableStateOf(false) }
+    // Closing settings while a section editor was showing an unsaved theme must not
+    // leave the app wearing it.
+    DisposableEffect(Unit) { onDispose { onPreviewTheme(null) } }
     var editingExtension by remember { mutableStateOf<String?>(null) }
     val section = SettingsSection.entries.firstOrNull { it.name == openSection }
 
@@ -192,10 +199,23 @@ internal fun SettingsScreen(
                         onRemove = { onExtensionIcon(it, null) },
                     )
 
-                    SettingsSection.THEME -> ThemeSection(
-                        theme = theme,
-                        onThemeChange = onThemeChange,
-                    )
+                    SettingsSection.THEME -> if (themeEditorOpen) {
+                        ThemeEditor(
+                            saved = theme,
+                            onSave = { saved ->
+                                onThemeChange(saved)
+                                themeEditorOpen = false
+                            },
+                            onClose = { themeEditorOpen = false },
+                            onPreview = onPreviewTheme,
+                        )
+                    } else {
+                        ThemeEditorEntry(
+                            theme = theme,
+                            onOpen = { themeEditorOpen = true },
+                            onQuickChange = onThemeChange,
+                        )
+                    }
 
                     SettingsSection.FILE_MENU -> FileMenuSection(
                         theme = theme,
@@ -596,7 +616,7 @@ private fun IconsSection(
 /** Mode, colours, letters, the surface behind the list, the picture, transparency. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ThemeSection(
+internal fun ThemeModeAccentEditor(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
 ) {
@@ -628,6 +648,14 @@ private fun ThemeSection(
         onChange = { onThemeChange(theme.copy(accentSeed = it)) },
     )
 
+}
+
+/** The text colour, the letters and the surface behind the list. */
+@Composable
+internal fun ThemeTextLettersEditor(
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
+) {
     Text(text = "Text colour", style = MaterialTheme.typography.titleSmall)
     Text(
         text = "The theme's own colour unless you pick one. A colour that cannot be read " +
@@ -688,6 +716,14 @@ private fun ThemeSection(
         )
     }
 
+}
+
+/** The picture behind the interface, and how far the panels let it through. */
+@Composable
+internal fun ThemeBackgroundEditor(
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
+) {
     Text(text = "Background picture", style = MaterialTheme.typography.titleSmall)
     BackgroundPictureSection(settings = theme, onChange = onThemeChange)
 
@@ -714,7 +750,7 @@ private fun ThemeSection(
 
 /** The surface and text colours of the sheet that opens on a long press. */
 @Composable
-private fun FileMenuSection(
+internal fun FileMenuSection(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
 ) {
@@ -1075,4 +1111,35 @@ internal fun BackupSection(
             )
         }
     }
+}
+
+/**
+ * The way into the theme editor, and the one thing worth changing without it.
+ *
+ * The mode is here as well because switching between light and dark is the change he
+ * makes most, and it is one tap either way.
+ */
+@Composable
+internal fun ThemeEditorEntry(
+    theme: ThemeSettings,
+    onOpen: () -> Unit,
+    onQuickChange: (ThemeSettings) -> Unit,
+) {
+    Text(
+        text = "The theme is edited on a copy: nothing changes until you save it, and you " +
+            "can look at the old one and the new one before you decide.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(text = "Mode", style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemeMode.entries.forEach { mode ->
+            FilterChip(
+                selected = theme.mode == mode,
+                onClick = { onQuickChange(theme.copy(mode = mode)) },
+                label = { Text(themeModeLabel(mode)) },
+            )
+        }
+    }
+    Button(onClick = onOpen) { Text("Open the theme editor") }
 }

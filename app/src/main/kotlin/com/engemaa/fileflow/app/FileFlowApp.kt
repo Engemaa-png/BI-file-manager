@@ -41,6 +41,8 @@ import com.engemaa.fileflow.core.storage.filesystem.StorageLocations
 fun FileFlowApp(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
+    /** Shows a theme that is not saved yet, or clears it with null. */
+    onThemePreview: (ThemeSettings?) -> Unit = {},
     incomingArchive: Uri? = null,
     onIncomingArchiveDismissed: () -> Unit = {},
 ) {
@@ -314,6 +316,7 @@ fun FileFlowApp(
             journal = journalStore,
             theme = theme,
             onThemeChange = onThemeChange,
+            onThemePreview = onThemePreview,
         )
 
         savedRoot != null -> BrowserHost(
@@ -362,6 +365,7 @@ fun FileFlowApp(
             journal = journalStore,
             theme = theme,
             onThemeChange = onThemeChange,
+            onThemePreview = onThemePreview,
         )
 
         else -> AccessScreen(

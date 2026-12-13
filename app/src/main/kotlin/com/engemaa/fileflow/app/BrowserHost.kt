@@ -130,6 +130,7 @@ internal fun BrowserHost(
     journal: OperationJournal? = null,
     theme: ThemeSettings = ThemeSettings(),
     onThemeChange: ((ThemeSettings) -> Unit)? = null,
+    onThemePreview: ((ThemeSettings?) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val engine = remember(provider) { FileOperationEngine(provider) }
@@ -333,6 +334,7 @@ internal fun BrowserHost(
         SettingsScreen(
             theme = theme,
             onThemeChange = onThemeChange,
+            onPreviewTheme = { shown -> onThemePreview?.invoke(shown) },
             overrides = state.iconOverrides,
             onExtensionIcon = { extension, choice -> actions.setKindIcon(extension, choice) },
             bin = binPolicy,

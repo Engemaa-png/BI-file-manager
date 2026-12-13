@@ -582,8 +582,21 @@ everything else is listed as not built yet.
   (six presets or your own from red, green and blue sliders, each slider sized to
   the row so its top end is not past the edge of the screen), the text colour, the
   letters, the surface behind the list, the background picture and the
-  transparency of the panels. Every choice is applied as it is made and
-  remembered.
+  transparency of the panels. Every choice is remembered.
+- Themes opens the theme editor rather than spreading the controls through the
+  section, with the mode still at hand because it is the change made most. The editor
+  is a short list of the four things a theme is made of, and each line opens an editor
+  holding only that one thing. That editor opens inside Settings, not over it: back
+  goes to the editor's list, and back again to Settings.
+- Nothing an editor does reaches the app until Save. He edits a copy, so a colour he
+  does not like is left behind by Cancel, and cancelling one section keeps what he had
+  already done in the others. Leaving the editor with unsaved changes asks whether to
+  save them first, with a plain yes or no, and leaving without saving puts the old
+  theme back.
+- At the top of each section's editor is one button that switches the whole app
+  between the old theme and the new one, so a change is looked at where it will be
+  used rather than in a sample box, and the app goes back to the saved theme when the
+  editor is left.
 - The text colour is the one choice that can make an app unreadable, so it is
   never used as it is: it is checked against the background and moved towards
   black or white until it passes the contrast rule. A pale pick on a pale
@@ -971,6 +984,10 @@ every test, and closed the app the moment they were opened on a phone. A small s
 tests now renders those screens for real on the JVM, with Robolectric as the Android
 runtime and the Compose test rule driving them, and fails if the screen does not come
 up.
+
+The theme editor, each of its section editors and the way into it are covered the same
+way, which is how the same nested-scroll mistake was caught in the editor before it
+reached a phone.
 
 They are deliberately few and shallow: open the screen, look for one piece of text,
 stop. They are not a substitute for using the app. They need the Android runtime, which

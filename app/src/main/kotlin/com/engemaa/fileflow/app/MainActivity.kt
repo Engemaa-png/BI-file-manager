@@ -23,19 +23,23 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeStore = remember { ThemeStore(this) }
             var theme by remember { mutableStateOf(themeStore.settings()) }
-            val darkTheme = when (theme.mode) {
+            // A theme the editor is holding open but has not saved: it is what the app
+            // draws with until he saves or leaves.
+            var preview by remember { mutableStateOf<ThemeSettings?>(null) }
+            val shown = preview ?: theme
+            val darkTheme = when (shown.mode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
             FileFlowTheme(
                 darkTheme = darkTheme,
-                accentSeed = theme.accentSeed,
-                backgroundUri = theme.backgroundUri,
-                backgroundDim = theme.backgroundDim,
-                textColour = theme.textColour,
-                typeface = theme.typeface,
-                panelAlpha = theme.panelAlpha,
+                accentSeed = shown.accentSeed,
+                backgroundUri = shown.backgroundUri,
+                backgroundDim = shown.backgroundDim,
+                textColour = shown.textColour,
+                typeface = shown.typeface,
+                panelAlpha = shown.panelAlpha,
             ) {
                 FileFlowApp(
                     theme = theme,
@@ -43,6 +47,7 @@ class MainActivity : ComponentActivity() {
                         themeStore.save(chosen)
                         theme = chosen
                     },
+                    onThemePreview = { shown -> preview = shown },
                     incomingArchive = incomingArchive,
                     onIncomingArchiveDismissed = { incomingArchive = null },
                 )
