@@ -427,6 +427,15 @@ everything else is listed as not built yet.
   each one opens its own page: every file it touched or refused, in the order it
   happened, with the reason for a refusal and the path. A run that started and never
   finished says so in as many words, and says that some files may have been done.
+- Automations can be stopped. A switch at the top of the section pauses everything at
+  once: a rule he presses, the folder watch and the periodic check, and it stays paused
+  after the app is closed, because a pause a restart clears is not a pause. A rule that is
+  running shows Stop, and pressing it stops the run between files rather than in the middle
+  of one, so no file is left half copied; the run is then recorded as cancelled with the
+  files it did reach.
+- Every run goes through one gate, whether he pressed Run or a folder change started it, so
+  two rules never act on the same folder at the same moment: the second waits for the
+  first instead of running beside it.
 - Three templates are offered under the rules: Old APKs (APKs unchanged for a week, into
   the bin, where they can be given back), Screenshots (name contains "screenshot", moved
   into a folder he picks, because a template that guessed where his screenshots go would
@@ -831,7 +840,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 480 tests today, counted from one run of the whole suite.
+That is 483 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

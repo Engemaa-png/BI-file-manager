@@ -37,6 +37,7 @@ class AutomationReconcileWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        if (AutomationPauseStore(applicationContext).paused()) return Result.success()
         val store = AutomationRuleStore(applicationContext)
         val wanted = store.read().filter { rule ->
             rule.enabled && rule.trigger == AutomationTrigger.OnFolderChange

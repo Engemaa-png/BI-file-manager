@@ -87,15 +87,20 @@ internal fun AutomationsSection(
         ActivityResultContracts.RequestPermission(),
     ) { }
     val runStore = remember { AutomationRunStore(context) }
+    val pauseStore = remember { AutomationPauseStore(context) }
+    var paused by remember { mutableStateOf(pauseStore.paused()) }
+    var stopRequested by remember { mutableStateOf(false) }
     var running by remember { mutableStateOf<String?>(null) }
     var lastRun by remember { mutableStateOf<Pair<AutomationRule, RunResult>?>(null) }
 
     val runRule: (AutomationRule) -> Unit = { rule ->
-        if (running == null) {
+        // The switch is the last word: nothing runs while it is on, however it asked.
+        if (running == null && !paused) {
             if (rule.actions.any { it.id == ActionIds.NOTIFY } && !AutomationNotifications.allowed(context)) {
                 notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
             running = rule.id
+            stopRequested = false
             scope.launch {
                 val runner = AutomationRunner(
                     copyMemory = copyMemory ?: object : CopyMemoryStore {
@@ -106,8 +111,11 @@ internal fun AutomationsSection(
                     notify = { title, text -> AutomationNotifications.show(context, title, text) },
                     recorder = runStore,
                     catalog = AppCatalog(context),
+                    shouldStop = { stopRequested },
                 )
-                val result = runner.run(rule)
+                val result = AutomationQueue.run {
+                    runner.run(rule)
+                }
                 if (result.history.isNotEmpty()) onHistory(result.history)
                 onRan(rule.id, result.changed, result.refused)
                 lastRun = rule to result
@@ -186,6 +194,33 @@ internal fun AutomationsSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Stop every automation", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = if (paused) {
+                        "Paused. Nothing runs: not a rule you press, not the folder watch, " +
+                            "not the periodic check. It stays paused until you turn this off."
+                    } else {
+                        "Turns every rule off at once, including the ones that run on their own."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (paused) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+            Switch(
+                checked = paused,
+                onCheckedChange = { on ->
+                    paused = on
+                    pauseStore.setPaused(on)
+                },
+            )
+        }
+
         rules.forEach { entry ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(12.dp)) {
@@ -209,9 +244,21 @@ internal fun AutomationsSection(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
-                            onClick = { runRule(entry) },
-                            enabled = entry.enabled && running == null,
-                        ) { Text(if (running == entry.id) "Running…" else "Run") }
+                            onClick = { if (running == entry.id) stopRequested = true else runRule(entry) },
+                            enabled = if (running == entry.id) {
+                                true
+                            } else {
+                                entry.enabled && running == null && !paused
+                            },
+                        ) {
+                            Text(
+                                when {
+                                    running == entry.id && stopRequested -> "Stopping…"
+                                    running == entry.id -> "Stop"
+                                    else -> "Run"
+                                },
+                            )
+                        }
                         OutlinedButton(onClick = { editing = entry }) { Text("Open") }
                         TextButton(onClick = { deleting = entry }) { Text("Delete") }
                     }

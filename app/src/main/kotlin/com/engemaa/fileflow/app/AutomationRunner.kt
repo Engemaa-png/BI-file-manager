@@ -57,6 +57,8 @@ internal data class RunResult(
     val truncated: Boolean = false,
     /** Folders the run was not allowed to look inside. */
     val unreadable: List<String> = emptyList(),
+    /** Whether the run was stopped before it reached the end of the matches. */
+    val stopped: Boolean = false,
     val problem: String? = null,
     val history: List<LoggedOperation> = emptyList(),
 ) {
@@ -158,6 +160,8 @@ internal class AutomationRunner(
     private val recorder: RunRecorder? = null,
     /** The app's tags, favourites and collections, or null where there are none. */
     private val catalog: CatalogActions? = null,
+    /** Asked between files, so a run can be stopped without leaving a folder half done. */
+    private val shouldStop: () -> Boolean = { false },
 ) {
 
     suspend fun run(rule: AutomationRule): RunResult = withContext(Dispatchers.IO) {
@@ -196,7 +200,14 @@ internal class AutomationRunner(
         val changes = mutableListOf<RunChange>()
         var index = 0
 
-        matched.forEach { entry ->
+        var stopped = false
+        for (entry in matched) {
+            // Stopping is checked between files, never in the middle of one: half a
+            // copy is worse than a file that was not reached.
+            if (shouldStop()) {
+                stopped = true
+                break
+            }
             index++
             val file = File(entry.id)
             rule.actions.forEach { action ->
@@ -242,12 +253,16 @@ internal class AutomationRunner(
         recorder?.finished(
             run.copy(
                 finishedAt = System.currentTimeMillis(),
-                state = AutomationRuns.stateOf(
-                    matched = matched.size,
-                    items = items,
-                    unreadable = scan.unreadable,
-                    watched = rule.folders.size,
-                ),
+                state = if (stopped) {
+                    RunState.CANCELLED
+                } else {
+                    AutomationRuns.stateOf(
+                        matched = matched.size,
+                        items = items,
+                        unreadable = scan.unreadable,
+                        watched = rule.folders.size,
+                    )
+                },
                 looked = scan.files.size,
                 unreadable = scan.unreadable,
                 items = items,
@@ -259,6 +274,7 @@ internal class AutomationRunner(
             looked = scan.files.size,
             truncated = scan.truncated,
             unreadable = scan.unreadable,
+            stopped = stopped,
             history = historyOf(rule, changes, System.currentTimeMillis()),
         )
     }

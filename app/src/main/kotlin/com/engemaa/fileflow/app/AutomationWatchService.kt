@@ -136,6 +136,9 @@ class AutomationWatchService : Service() {
         pending = scope.launch {
             delay(QUIET_MILLIS)
             runLock.withLock {
+                // A paused app watches nothing: the switch has to stop this path too,
+                // or a change would run a rule he has just turned off.
+                if (AutomationPauseStore(this@AutomationWatchService).paused()) return@withLock
                 val watching = rules.read().filter { rule ->
                     rule.enabled && rule.trigger == AutomationTrigger.OnFolderChange
                 }
@@ -148,8 +151,12 @@ class AutomationWatchService : Service() {
                         copyMemory = rules,
                         keeper = keeper,
                         notify = { title, text -> AutomationNotifications.show(this@AutomationWatchService, title, text) },
+                        recorder = AutomationRunStore(this@AutomationWatchService),
+                        catalog = AppCatalog(this@AutomationWatchService),
                     )
-                    val result = runner.run(rule)
+                    // The watch takes the same gate as a rule he presses, so the two
+                    // can never work on the same folder at the same moment.
+                    val result = AutomationQueue.run { runner.run(rule) }
                     rules.saveLastRun(
                         rule.id,
                         LastRun(System.currentTimeMillis(), result.changed, result.refused),
