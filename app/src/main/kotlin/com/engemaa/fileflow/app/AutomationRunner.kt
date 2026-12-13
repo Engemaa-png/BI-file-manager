@@ -138,24 +138,32 @@ internal class AutomationRunner(
         val now = Instant.now()
         val matched = scan.files.filter { AutomationMatcher.matches(rule, it, now) }
 
+        // The memory as it stood when the run began: two copy actions in one rule
+        // are both meant to happen, so the run does not refuse its own second copy.
         val memory = copyMemory.memory()
+        val copied = mutableListOf<String>()
         val changes = mutableListOf<RunChange>()
-        var memoryChanged = false
         var index = 0
 
         matched.forEach { entry ->
             index++
             val file = File(entry.id)
             rule.actions.forEach { action ->
-                val change = apply(action, file, entry, rule, index, memory)
+                val (change, copiedHash) = apply(action, file, entry, rule, index, memory)
                 if (change != null) {
                     changes += change
-                    if (change.ok && action.id == ActionIds.COPY_TO) memoryChanged = true
+                    // Only a copy that actually happened is remembered. A refused
+                    // one must be tried again next run, not written off as done.
+                    if (change.ok && copiedHash != null) copied += copiedHash
                 }
             }
         }
 
-        if (memoryChanged) copyMemory.saveMemory(readUpdatedMemory(rule, matched, memory))
+        if (copied.isNotEmpty()) {
+            var updated = memory
+            copied.forEach { hash -> updated = updated.record(rule.id, hash) }
+            copyMemory.saveMemory(updated)
+        }
 
         if (rule.actions.any { it.id == ActionIds.NOTIFY }) {
             val spec = rule.actions.first { it.id == ActionIds.NOTIFY }
@@ -180,20 +188,6 @@ internal class AutomationRunner(
         )
     }
 
-    /** The memory after the run, which is the old one plus this run's copies. */
-    private fun readUpdatedMemory(
-        rule: AutomationRule,
-        matched: List<AutomationFile>,
-        memory: CopyMemory,
-    ): CopyMemory {
-        var updated = memory
-        matched.forEach { entry ->
-            val file = File(entry.id)
-            if (file.isFile) updated = updated.record(rule.id, hashOf(file))
-        }
-        return updated
-    }
-
     private fun apply(
         action: AutomationAction,
         file: File,
@@ -201,12 +195,12 @@ internal class AutomationRunner(
         rule: AutomationRule,
         index: Int,
         memory: CopyMemory,
-    ): RunChange? = when (action.id) {
-        ActionIds.MOVE_TO_BIN -> toBin(file, entry, action)
-        ActionIds.DELETE -> delete(file, action)
-        ActionIds.RENAME -> rename(file, action, index)
+    ): Pair<RunChange?, String?> = when (action.id) {
+        ActionIds.MOVE_TO_BIN -> toBin(file, entry, action) to null
+        ActionIds.DELETE -> delete(file, action) to null
+        ActionIds.RENAME -> rename(file, action, index) to null
         ActionIds.COPY_TO -> copy(file, rule, action, memory)
-        else -> null
+        else -> null to null
     }
 
     private fun toBin(file: File, entry: AutomationFile, action: AutomationAction): RunChange {
@@ -279,19 +273,19 @@ internal class AutomationRunner(
         rule: AutomationRule,
         action: AutomationAction,
         memory: CopyMemory,
-    ): RunChange {
+    ): Pair<RunChange, String?> {
         val entry = file.toAutomationFile()
         val destination = action.value(ActionIds.DESTINATION)
         AutomationCopyGuard.problem(rule, destination)?.let { problem ->
-            return refused(entry, action, problem)
+            return refused(entry, action, problem) to null
         }
         val hash = if (file.isFile) hashOf(file) else null
         AutomationCopyGuard.alreadyCopied(rule, hash, memory)?.let { problem ->
-            return refused(entry, action, problem)
+            return refused(entry, action, problem) to null
         }
         val folder = File(destination)
         if (!folder.isDirectory && !folder.mkdirs()) {
-            return refused(entry, action, "the destination folder could not be made")
+            return refused(entry, action, "the destination folder could not be made") to null
         }
         val target = freeName(folder, file.name)
         return try {
@@ -300,9 +294,9 @@ internal class AutomationRunner(
                 kind = LoggedOperationKind.COPY,
                 newName = target.name,
                 destination = folder.absolutePath,
-            )
+            ) to hash
         } catch (error: Exception) {
-            refused(entry, action, "the copy failed: " + error.message.orEmpty())
+            refused(entry, action, "the copy failed: " + error.message.orEmpty()) to null
         }
     }
 

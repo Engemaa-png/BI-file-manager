@@ -92,6 +92,31 @@ class AutomationRunnerTest {
     }
 
     @Test
+    fun `a refused copy is not remembered, so the next run tries again`() = runBlocking {
+        val source = folder.newFolder("source")
+        val destination = folder.newFolder("destination")
+        File(source, "note.txt").apply { writeText("hello") }
+        val memory = Memory()
+        val runner = AutomationRunner(memory)
+
+        // A destination that cannot be made: a file sits where the folder should be.
+        val blocked = File(destination, "blocked").apply { writeText("not a folder") }
+        val refused = runner.run(
+            rule(source, listOf(Actions.copyTo(blocked.absolutePath))),
+        )
+        assertEquals(0, refused.changed)
+        assertTrue(memory.held.entries.isEmpty())
+
+        // With a real folder the same file is copied: the refusal was not written
+        // off as "already copied".
+        val second = runner.run(
+            rule(source, listOf(Actions.copyTo(destination.absolutePath))),
+        )
+        assertEquals(1, second.changed)
+        assertTrue(File(destination, "note.txt").isFile)
+    }
+
+    @Test
     fun `a copy into a watched folder is refused and nothing is written`() = runBlocking {
         val source = folder.newFolder("source")
         File(source, "note.txt").apply { writeText("hello") }
