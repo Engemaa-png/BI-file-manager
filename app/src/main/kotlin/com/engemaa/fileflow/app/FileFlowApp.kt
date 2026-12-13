@@ -157,6 +157,16 @@ fun FileFlowApp(
 
     val lost = revokedRoot
 
+    // An archive opened from another app: the app is registered for zip and 7z, so
+    // this is what that registration is for. Nothing is copied and nothing is
+    // unpacked; the contents are listed.
+    incomingArchive?.let { uri ->
+        com.engemaa.fileflow.feature.browser.IncomingArchive(
+            uri = uri,
+            onDismiss = onIncomingArchiveDismissed,
+        )
+    }
+
     when {
         lost != null -> RevokedAccessScreen(
             folderName = lost.displayName,
