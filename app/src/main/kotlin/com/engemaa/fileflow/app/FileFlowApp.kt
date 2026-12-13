@@ -186,7 +186,20 @@ fun FileFlowApp(
     BackHandler(enabled = browsingSftp != null) { browsingSftp = null }
 
     val sftpConnection = browsingSftp
+    // Bumped by "Try again", so the network is asked again rather than remembered.
+    var networkCheck by remember { mutableStateOf(0) }
     if (sftpConnection != null) {
+        val online = remember(sftpConnection.id, networkCheck) {
+            com.engemaa.fileflow.app.sftp.PhoneNetwork.isOnline(context)
+        }
+        if (!online) {
+            SftpOfflineScreen(
+                name = sftpConnection.name,
+                onRetry = { networkCheck++ },
+                onBack = { browsingSftp = null },
+            )
+            return
+        }
         val credentials = remember(sftpConnection.id) {
             if (sftpConnection.auth == com.engemaa.fileflow.app.SftpAuth.KEY) {
                 com.engemaa.fileflow.app.sftp.SftpCredentials(

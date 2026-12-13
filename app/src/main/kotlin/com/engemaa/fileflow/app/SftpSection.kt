@@ -612,6 +612,33 @@ internal suspend fun checkServer(host: String, port: Int): ServerCheck = withCon
     }
 }
 
+/**
+ * What is shown instead of a connection when the phone has no network.
+ *
+ * It says the true thing, which is about the phone and not the server, and it
+ * offers the one action that can change the answer.
+ */
+@Composable
+internal fun SftpOfflineScreen(name: String, onRetry: () -> Unit, onBack: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("This phone is not on a network", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "There is nothing to reach " + name + " with until it is. Nothing was sent to " +
+                "the server and nothing changed on it.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onRetry) { Text("Try again") }
+            TextButton(onClick = onBack) { Text("Back") }
+        }
+    }
+}
+
 /** Refuses screenshots and the recent-apps thumbnail while this screen is open. */
 @Composable
 private fun KeepScreenPrivate() {

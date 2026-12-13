@@ -250,15 +250,20 @@ class SftpStorageProvider(
                 HostKeyDecision.MATCH -> true
             }
         }
+        // A session that sits idle for too long is treated as gone rather than
+        // left to hang the next call on a socket that will never answer.
+        org.apache.sshd.core.CoreModuleProperties.IDLE_TIMEOUT.set(
+            sshClient,
+            java.time.Duration.ofMillis(SftpTimeouts.IDLE_MILLIS),
+        )
         sshClient.start()
         val newSession = try {
-            sshClient.connect(user, host, port)
-                .verify(CONNECT_TIMEOUT_MILLIS)
-                .session
+            connectWithOneRetry(sshClient)
         } catch (error: Exception) {
             runCatching { sshClient.stop() }
             throw SftpErrors.unreachable(error)
         }
+
         when {
             credentials.keyText != null -> {
                 val pairs = try {
@@ -286,7 +291,7 @@ class SftpStorageProvider(
             }
         }
         try {
-            newSession.auth().verify(AUTH_TIMEOUT_MILLIS)
+            newSession.auth().verify(SftpTimeouts.AUTH_MILLIS)
         } catch (error: Exception) {
             runCatching { newSession.close() }
             runCatching { sshClient.stop() }
@@ -297,6 +302,27 @@ class SftpStorageProvider(
         session = newSession
         sftp = channel
         return channel
+    }
+
+    /**
+     * Opens the connection, trying once more if it never opened at all.
+     *
+     * A retry here is only for a connection that failed: the password and the key
+     * are offered after this, so a retry can never be a second failed login.
+     */
+    private fun connectWithOneRetry(sshClient: SshClient): ClientSession {
+        var attempt = 1
+        while (true) {
+            try {
+                return sshClient.connect(user, host, port)
+                    .verify(SftpTimeouts.CONNECT_MILLIS)
+                    .session
+            } catch (error: Exception) {
+                if (!SftpTimeouts.worthAnotherTry(attempt, connectionFailed = true)) throw error
+                Thread.sleep(SftpTimeouts.delayBefore(attempt))
+                attempt++
+            }
+        }
     }
 
     /**
@@ -326,7 +352,5 @@ class SftpStorageProvider(
 
     companion object {
         const val PROVIDER_ID = "sftp"
-        private const val CONNECT_TIMEOUT_MILLIS = 15_000L
-        private const val AUTH_TIMEOUT_MILLIS = 20_000L
     }
 }

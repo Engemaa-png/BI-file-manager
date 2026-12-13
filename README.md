@@ -831,6 +831,15 @@ same key is accepted afterwards, and a different key stops the connection with a
 message saying what changed and why it is not being trusted. A key that changed is
 never accepted automatically.
 
+Every wait has an end, because a spinner that never stops tells nobody anything. Opening
+a connection is allowed twelve seconds, the password or key exchange twenty, and a
+session that sits idle for forty-five seconds is treated as gone. A connection that never
+opened at all is tried once more after a short pause; a refused password, a refused key
+or a changed host key is an answer from the server and is never tried again, so a retry
+can never become a second failed login. When the phone itself has no network, opening a
+server says that plainly, with the server named and the promise that nothing was sent and
+nothing changed, instead of waiting on a connection that cannot happen.
+
 Three things that happen on a real server are handled rather than left to chance.
 A connection that drops mid-work is recognised as the connection failing and not as
 the server refusing something: the session is thrown away so the next attempt opens a

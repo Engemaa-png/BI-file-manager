@@ -4,6 +4,9 @@
     <!-- All files access: this build is sideloaded by its owner and is meant to
          manage the whole device, which is what this permission is for. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- Read only, and only to say plainly that the phone has no network before a
+         server is dialled. It is not used to watch what the phone connects to. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
