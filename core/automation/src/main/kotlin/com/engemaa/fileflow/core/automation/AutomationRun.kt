@@ -22,6 +22,8 @@ data class AutomationRun(
     val state: RunState = RunState.RUNNING,
     /** How many files the walk looked at, matched or not. */
     val looked: Int = 0,
+    /** Folders the run was not allowed to look inside, so it never saw their files. */
+    val unreadable: List<String> = emptyList(),
     val items: List<RunItem> = emptyList(),
 ) {
     /** Files the rule acted on, counted once each however many actions ran. */
@@ -65,8 +67,17 @@ object AutomationRuns {
      * rather than a success: it means the record is incomplete, and claiming a clean run
      * from an incomplete record is the one answer that could hide a failure.
      */
-    fun stateOf(matched: Int, items: List<RunItem>): RunState {
+    fun stateOf(
+        matched: Int,
+        items: List<RunItem>,
+        unreadable: List<String> = emptyList(),
+        watched: Int = 0,
+    ): RunState {
         if (items.isEmpty()) {
+            // Every folder refused is not a run that found nothing: it is a run that
+            // was never allowed to look, and a permission problem must not read as a
+            // clean result.
+            if (watched > 0 && unreadable.size >= watched) return RunState.NEEDS_REVIEW
             return if (matched == 0) RunState.SUCCEEDED else RunState.NEEDS_REVIEW
         }
         val ok = items.count { it.ok }
@@ -90,7 +101,13 @@ object AutomationRuns {
         if (run.items.isEmpty() && run.state == RunState.SUCCEEDED) {
             return "Nothing matched, so nothing was done"
         }
+        val folders = if (run.unreadable.isEmpty()) {
+            ""
+        } else {
+            ", " + run.unreadable.size + (if (run.unreadable.size == 1) " folder" else " folders") +
+                " could not be read"
+        }
         return run.matched.toString() + (if (run.matched == 1) " file, " else " files, ") +
-            run.succeeded + " done, " + run.failed + " refused: " + state
+            run.succeeded + " done, " + run.failed + " refused: " + state + folders
     }
 }

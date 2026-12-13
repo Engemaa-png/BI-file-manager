@@ -265,4 +265,28 @@ class AutomationRunnerTest {
         assertTrue(finished.items.any { !it.ok && it.action == "copyTo" })
         assertEquals(RunState.RUNNING, kept.first().state)
     }
+
+    @Test
+    fun `a folder that cannot be read is refused by name, not read as empty`() = runBlocking {
+        val watched = File(folder.root, "not-there")
+        val kept = mutableListOf<AutomationRun>()
+        val recorder = object : RunRecorder {
+            override fun started(run: AutomationRun) {
+                kept += run
+            }
+
+            override fun finished(run: AutomationRun) {
+                kept += run
+            }
+        }
+
+        val result = AutomationRunner(Memory(), recorder = recorder).run(
+            rule(watched, listOf(Actions.notify())),
+        )
+
+        assertEquals(listOf(watched.absolutePath), result.unreadable)
+        val finished = kept.last()
+        assertEquals(listOf(watched.absolutePath), finished.unreadable)
+        assertEquals(RunState.NEEDS_REVIEW, finished.state)
+    }
 }

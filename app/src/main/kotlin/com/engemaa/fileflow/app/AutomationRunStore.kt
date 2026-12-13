@@ -73,6 +73,7 @@ internal class AutomationRunStore(context: Context) : RunRecorder {
         run.finishedAt?.let { put("finishedAt", it) }
         put("state", run.state.name)
         put("looked", run.looked)
+        put("unreadable", JSONArray(run.unreadable))
         put(
             "items",
             JSONArray().apply {
@@ -114,6 +115,11 @@ internal class AutomationRunStore(context: Context) : RunRecorder {
             state = RunState.entries.firstOrNull { it.name == json.optString("state") }
                 ?: RunState.NEEDS_REVIEW,
             looked = json.optInt("looked", 0),
+            unreadable = json.optJSONArray("unreadable")?.let { array ->
+                (0 until array.length()).mapNotNull { index ->
+                    array.optString(index).takeIf { path -> path.isNotEmpty() }
+                }
+            }.orEmpty(),
             items = items,
         )
     }

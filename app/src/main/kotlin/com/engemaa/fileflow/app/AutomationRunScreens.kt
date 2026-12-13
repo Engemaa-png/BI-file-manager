@@ -113,6 +113,14 @@ internal fun AutomationRunDetail(run: AutomationRun, onBack: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (run.unreadable.isNotEmpty()) {
+            Text(
+                text = "These folders could not be read, so nothing in them was looked at: " +
+                    run.unreadable.joinToString(", "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         if (run.state == RunState.RUNNING) {
             Text(
                 text = "This run started and never finished. The app was most likely closed " +

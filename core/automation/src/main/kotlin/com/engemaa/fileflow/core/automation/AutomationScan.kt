@@ -16,7 +16,13 @@ package com.engemaa.fileflow.core.automation
  */
 interface FolderSource {
 
-    /** The files and folders directly inside [folder], or an empty list. */
+    /**
+     * The files and folders directly inside [folder].
+     *
+     * A folder that cannot be read throws rather than answering with an empty
+     * list: "there is nothing in here" and "I was not allowed to look" are
+     * different answers, and only one of them means the rule found nothing.
+     */
     fun list(folder: String): List<AutomationFile>
 }
 
@@ -35,6 +41,8 @@ data class ScanResult(
     val files: List<AutomationFile>,
     val truncated: Boolean,
     val foldersVisited: Int,
+    /** Folders the walk was not allowed to look inside. */
+    val unreadable: List<String> = emptyList(),
 )
 
 object AutomationScan {
@@ -57,6 +65,7 @@ object AutomationScan {
         // smaller version of acting on it once: a rename would fail the second
         // time and a copy would be refused as a repeat. Each file is listed once.
         val seen = mutableSetOf<String>()
+        val unreadable = mutableListOf<String>()
         var visited = 0
         var truncated = false
 
@@ -66,8 +75,10 @@ object AutomationScan {
             val entries = try {
                 source.list(folder)
             } catch (error: Exception) {
-                // A folder that cannot be read is skipped; the run reports what it
-                // could not look at instead of failing whole.
+                // A folder that cannot be read is skipped, and named: the run reports
+                // what it could not look at instead of failing whole, and nothing
+                // claims the folder was empty.
+                unreadable += folder
                 return
             }
             entries.forEach { entry ->
@@ -93,7 +104,12 @@ object AutomationScan {
             .distinct()
             .forEach { folder -> walk(folder, 0) }
 
-        return ScanResult(files = files, truncated = truncated, foldersVisited = visited)
+        return ScanResult(
+            files = files,
+            truncated = truncated,
+            foldersVisited = visited,
+            unreadable = unreadable,
+        )
     }
 
     /** The files a rule would act on now: the walk, then its conditions. */

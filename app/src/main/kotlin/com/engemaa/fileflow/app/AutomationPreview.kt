@@ -13,8 +13,13 @@ internal class FileFolderSource : FolderSource {
 
     override fun list(folder: String): List<AutomationFile> {
         val directory = File(folder)
-        if (!directory.isDirectory || !directory.canRead()) return emptyList()
-        return directory.listFiles()?.map { entry ->
+        // Not a folder, or not allowed: both throw, because an empty answer would
+        // read as "the folder holds nothing" and the rule would look like it worked.
+        if (!directory.isDirectory) throw java.io.IOException("not a folder")
+        if (!directory.canRead()) throw java.io.IOException("not allowed to read it")
+        val listed = directory.listFiles()
+            ?: throw java.io.IOException("the folder could not be listed")
+        return listed.map { entry ->
             AutomationFile(
                 id = entry.absolutePath,
                 name = entry.name,
@@ -23,7 +28,7 @@ internal class FileFolderSource : FolderSource {
                 size = if (entry.isDirectory) 0L else entry.length(),
                 modifiedAt = entry.lastModified().takeIf { it > 0L },
             )
-        }.orEmpty()
+        }
     }
 }
 
@@ -33,6 +38,8 @@ internal data class PreviewResult(
     val looked: Int = 0,
     val truncated: Boolean = false,
     val problem: String? = null,
+    /** Folders the preview was not allowed to look inside. */
+    val unreadable: List<String> = emptyList(),
 )
 
 /**
@@ -50,6 +57,7 @@ internal suspend fun previewRule(rule: AutomationRule): PreviewResult = withCont
             matched = matched,
             looked = scan.files.size,
             truncated = scan.truncated,
+            unreadable = scan.unreadable,
         )
     } catch (error: Exception) {
         PreviewResult(problem = "The folders could not be read: " + error.message.orEmpty())

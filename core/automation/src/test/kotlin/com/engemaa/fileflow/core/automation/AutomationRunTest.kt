@@ -63,3 +63,29 @@ class AutomationRunTest {
         assertTrue(AutomationRuns.summary(run).contains("partly succeeded"))
     }
 }
+
+/** Appended: a run that could not look at any of its folders is not a clean result. */
+class AutomationRunUnreadableTest {
+
+    @Test
+    fun `every folder refused needs a look rather than reading as nothing matched`() {
+        assertEquals(
+            RunState.NEEDS_REVIEW,
+            AutomationRuns.stateOf(
+                matched = 0,
+                items = emptyList(),
+                unreadable = listOf("/closed"),
+                watched = 1,
+            ),
+        )
+        assertEquals(
+            RunState.SUCCEEDED,
+            AutomationRuns.stateOf(
+                matched = 0,
+                items = emptyList(),
+                unreadable = listOf("/closed"),
+                watched = 2,
+            ),
+        )
+    }
+}

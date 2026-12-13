@@ -427,6 +427,11 @@ everything else is listed as not built yet.
   each one opens its own page: every file it touched or refused, in the order it
   happened, with the reason for a refusal and the path. A run that started and never
   finished says so in as many words, and says that some files may have been done.
+- A folder a rule cannot read is refused by name, never read as empty. The preview and
+  the run both say which folders were not looked inside, and the run record keeps them.
+  A run that could not look inside any of its folders is recorded as needing a look
+  rather than as a run that found nothing, because a refused permission is not a clean
+  result.
 - A rule carries a schema version and the stored list carries its own format number, so
   a list written by an earlier build is read as it is instead of being found empty. A
   rule written before there was a version is read as version 1, which is the only shape

@@ -162,3 +162,34 @@ class OverlappingFoldersTest {
         assertEquals(listOf("a.zip"), scan.files.map { it.name })
     }
 }
+
+/** Appended: a folder the walk is not allowed to read is named, not treated as empty. */
+class AutomationScanUnreadableTest {
+
+    @Test
+    fun `a folder that cannot be read is reported while the rest is still walked`() {
+        val open = AutomationFile(id = "/a", name = "a", folderPath = "/", isDirectory = true)
+        val source = object : FolderSource {
+            override fun list(folder: String): List<AutomationFile> = when (folder) {
+                "/closed" -> throw java.io.IOException("not allowed")
+                "/open" -> listOf(
+                    AutomationFile(id = "/open/a.txt", name = "a.txt", folderPath = "/open"),
+                )
+                else -> emptyList()
+            }
+        }
+        val rule = AutomationRule(
+            id = "rule-1",
+            name = "Tidy",
+            folders = listOf("/open", "/closed"),
+            blocks = listOf(
+                ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "txt"))),
+            ),
+            actions = listOf(Actions.notify()),
+        )
+        val result = AutomationScan.collect(rule, source)
+        assertEquals(listOf("/closed"), result.unreadable)
+        assertEquals(listOf("a.txt"), result.files.map { it.name })
+        assertTrue(open.isDirectory)
+    }
+}

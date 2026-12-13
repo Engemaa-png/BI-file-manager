@@ -1067,6 +1067,14 @@ private fun PreviewDialog(result: PreviewResult, rule: AutomationRule, onDismiss
                         }
                     }
                 }
+                if (result.unreadable.isNotEmpty()) {
+                    Text(
+                        text = "These folders could not be read, so their files are not in " +
+                            "the count: " + result.unreadable.joinToString(", "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                 Text("What it would do", style = MaterialTheme.typography.titleSmall)
                 rule.actions.forEach { action ->

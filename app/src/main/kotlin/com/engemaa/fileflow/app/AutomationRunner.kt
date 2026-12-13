@@ -55,6 +55,8 @@ internal data class RunResult(
     val changes: List<RunChange> = emptyList(),
     val looked: Int = 0,
     val truncated: Boolean = false,
+    /** Folders the run was not allowed to look inside. */
+    val unreadable: List<String> = emptyList(),
     val problem: String? = null,
     val history: List<LoggedOperation> = emptyList(),
 ) {
@@ -217,8 +219,14 @@ internal class AutomationRunner(
         recorder?.finished(
             run.copy(
                 finishedAt = System.currentTimeMillis(),
-                state = AutomationRuns.stateOf(matched.size, items),
+                state = AutomationRuns.stateOf(
+                    matched = matched.size,
+                    items = items,
+                    unreadable = scan.unreadable,
+                    watched = rule.folders.size,
+                ),
                 looked = scan.files.size,
+                unreadable = scan.unreadable,
                 items = items,
             ),
         )
@@ -227,6 +235,7 @@ internal class AutomationRunner(
             changes = changes,
             looked = scan.files.size,
             truncated = scan.truncated,
+            unreadable = scan.unreadable,
             history = historyOf(rule, changes, System.currentTimeMillis()),
         )
     }
