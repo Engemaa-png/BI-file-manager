@@ -849,10 +849,11 @@ entries each, because this is a memory of what was seen, not a copy of the folde
 folder that could not be read at all is never written down as empty.
 
 Nothing that talks to a server runs on the thread drawing the screen. Every call into
-the transport moves to a background dispatcher, and a file carried between the phone and
-a server is streamed on one too, so a large listing or a slow read cannot freeze the
-browser while it waits. That was a real fault in an earlier build: the transport ran on
-whatever thread called it, which for a folder being opened is the main one.
+the transport moves to a background dispatcher, a file carried between the phone and a
+server is streamed on one, and so are packing and unpacking an archive, which read and
+write streams like any other file work. That was a real fault in an earlier build: the
+transport ran on whatever thread called it, which for a folder being opened is the main
+one, and archives were packed on that thread too.
 
 Every wait has an end, because a spinner that never stops tells nobody anything. Opening
 a connection is allowed twelve seconds, the password or key exchange twenty, and a

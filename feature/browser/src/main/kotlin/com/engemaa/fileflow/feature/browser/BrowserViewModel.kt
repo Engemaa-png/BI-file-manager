@@ -983,10 +983,14 @@ class BrowserViewModel(
             destination = _state.value.currentName,
             total = 1,
         ) {
-            provider.openWrite(folderId, targetName, type.mimeType).use { output ->
-                when (type) {
-                    ArchiveType.ZIP -> zipCreator.create(output, sources)
-                    ArchiveType.SEVEN_Z -> sevenZCreator.create(output, sources)
+            // Packing is blocking work on a stream: it goes where the file work
+            // goes, not on the thread drawing the screen.
+            withContext(Dispatchers.IO) {
+                provider.openWrite(folderId, targetName, type.mimeType).use { output ->
+                    when (type) {
+                        ArchiveType.ZIP -> zipCreator.create(output, sources)
+                        ArchiveType.SEVEN_Z -> sevenZCreator.create(output, sources)
+                    }
                 }
             }
         }
@@ -1207,23 +1211,27 @@ class BrowserViewModel(
                     destination = folderName.ifEmpty { _state.value.currentName },
                     total = entries.size,
                 ) { checkpoint ->
-                    val destinationId = if (wrap) {
-                        provider.createDirectory(folderId, folderName).id
-                    } else {
-                        folderId
-                    }
-                    var written = 0
-                    provider.openRead(archive.id).use { input ->
-                        val sink = archiveBridge.sink(destinationId)
-                        val progress = { entry: String ->
-                            written++
-                            _state.update { it.copy(message = "Extracting " + entry) }
-                            checkpoint(written, 0)
-                        }
-                        if (isSevenZ) {
-                            sevenZExtractor.extract(input, sink, onProgress = progress)
+                    // Unpacking reads and writes streams: it belongs on the same
+                    // thread as every other piece of file work.
+                    withContext(Dispatchers.IO) {
+                        val destinationId = if (wrap) {
+                            provider.createDirectory(folderId, folderName).id
                         } else {
-                            zipExtractor.extract(input, sink, onProgress = progress)
+                            folderId
+                        }
+                        var written = 0
+                        provider.openRead(archive.id).use { input ->
+                            val sink = archiveBridge.sink(destinationId)
+                            val progress = { entry: String ->
+                                written++
+                                _state.update { it.copy(message = "Extracting " + entry) }
+                                checkpoint(written, 0)
+                            }
+                            if (isSevenZ) {
+                                sevenZExtractor.extract(input, sink, onProgress = progress)
+                            } else {
+                                zipExtractor.extract(input, sink, onProgress = progress)
+                            }
                         }
                     }
                 }
