@@ -45,8 +45,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 103
-        versionName = "0.1.102"
+        versionCode = 104
+        versionName = "0.1.103"
         resValue("string", "app_name", appName)
     }
 
@@ -91,6 +91,14 @@ android {
     }
 }
 
+// The screen smoke tests start a host activity that only the debug build declares, so
+// they run in the debug variant. Every other test runs in both variants, as before.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    if (name.contains("Release", ignoreCase = true)) {
+        filter { excludeTestsMatching("*ScreenSmokeTest") }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
@@ -131,6 +139,8 @@ dependencies {
     testImplementation("androidx.test:core:1.6.1")
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation("androidx.compose.ui:ui-test-junit4")
+    // The host activity the Compose test rule starts. It is declared for the debug
+    // build, which is the build the smoke tests run against.
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     // The real org.json for unit tests: Android's is a stub that throws.
     testImplementation(libs.json)
