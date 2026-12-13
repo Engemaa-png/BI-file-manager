@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.engemaa.fileflow.core.archive.ZipArchiveReader
+import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
+import com.engemaa.fileflow.core.archive.ArchiveConflictRules
 import com.engemaa.fileflow.core.archive.ArchiveLimits
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
@@ -136,6 +138,8 @@ class BrowserViewModel(
     private var operationJob: Job? = null
     /** Counting the folders inside each folder in the list. */
     private var countJob: Job? = null
+    /** The archive waiting for his answer about a name that would appear twice. */
+    private var pendingArchive: PendingArchive? = null
 
     private val _events = MutableSharedFlow<BrowserEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<BrowserEvent> = _events.asSharedFlow()
@@ -781,31 +785,142 @@ class BrowserViewModel(
                 } else {
                     sources.map { source -> WrappedZipSource(source, wrapName) }
                 }
-                journaledWork(
-                    operation = label,
-                    source = targetName,
-                    destination = _state.value.currentName,
-                    total = 1,
-                ) {
-                    provider.openWrite(folderId, targetName, type.mimeType).use { output ->
-                        when (type) {
-                            ArchiveType.ZIP -> zipCreator.create(output, packed)
-                            ArchiveType.SEVEN_Z -> sevenZCreator.create(output, packed)
-                        }
+                // Two files with one name inside the archive is a question for him,
+                // asked now, while he can still answer it.
+                val duplicates = ArchiveConflictRules.duplicates(packed.map { it.path })
+                if (duplicates.isNotEmpty()) {
+                    pendingArchive = PendingArchive(
+                        type = type,
+                        folderId = folderId,
+                        targetName = targetName,
+                        sources = packed,
+                        duplicate = duplicates.first(),
+                        remaining = duplicates.drop(1),
+                    )
+                    _state.update {
+                        it.copy(
+                            archiveConflict = ArchiveConflictRequest(
+                                type = type,
+                                sources = packed,
+                                duplicate = duplicates.first(),
+                                remaining = duplicates.drop(1),
+                            ),
+                        )
                     }
+                    return@runAction
                 }
-                record(
-                    LoggedOperationKind.ZIP,
-                    type.label + " " + targetName,
-                    provider.list(folderId)
-                        .filter { it.name == targetName }
-                        .map { LoggedEntry(fileId = it.id, name = it.name) },
-                )
-                loadNow(folderId)
-                _state.update { it.copy(selection = emptySet()) }
-                setMessage("Created " + targetName)
+                writeArchive(type, folderId, targetName, packed)
             }
         }
+    }
+
+    /**
+     * Writes the archive, once every name inside it is settled.
+     *
+     * One place, so the ordinary path and the path that had to ask a question end
+     * with the same work: the same journal entry, the same record, the same line.
+     */
+    private suspend fun writeArchive(
+        type: ArchiveType,
+        folderId: String,
+        targetName: String,
+        sources: List<ZipSource>,
+    ) {
+        val label = "Create " + type.label
+        journaledWork(
+            operation = label,
+            source = targetName,
+            destination = _state.value.currentName,
+            total = 1,
+        ) {
+            provider.openWrite(folderId, targetName, type.mimeType).use { output ->
+                when (type) {
+                    ArchiveType.ZIP -> zipCreator.create(output, sources)
+                    ArchiveType.SEVEN_Z -> sevenZCreator.create(output, sources)
+                }
+            }
+        }
+        record(
+            LoggedOperationKind.ZIP,
+            type.label + " " + targetName,
+            provider.list(folderId)
+                .filter { it.name == targetName }
+                .map { LoggedEntry(fileId = it.id, name = it.name) },
+        )
+        loadNow(folderId)
+        _state.update { it.copy(selection = emptySet()) }
+        setMessage("Created " + targetName)
+    }
+
+    /**
+     * Applies his answer about two files with one name.
+     *
+     * Renaming and numbering both keep every file and only change the names;
+     * overwriting drops the earlier one, which is what "one on top of the other"
+     * means. If another name clashes after this answer, he is asked again rather
+     * than having a rule chosen for him.
+     */
+    fun resolveArchiveConflict(choice: ArchiveConflictChoice, newName: String? = null) {
+        val pending = pendingArchive ?: return
+        _state.update { it.copy(archiveConflict = null) }
+        val paths = pending.sources.map { it.path }
+        val plan = ArchiveConflictRules.plan(paths, pending.duplicate, choice, newName)
+        if (plan.isEmpty) {
+            // Nothing to apply: an empty or unchanged name. The question comes back
+            // rather than the file quietly keeping a name he did not choose.
+            _state.update {
+                it.copy(
+                    archiveConflict = ArchiveConflictRequest(
+                        type = pending.type,
+                        sources = pending.sources,
+                        duplicate = pending.duplicate,
+                        remaining = pending.remaining,
+                    ),
+                    message = "That name is the same one. Type a different name.",
+                )
+            }
+            return
+        }
+        val settled = pending.sources.mapIndexedNotNull { index, source ->
+            when {
+                index in plan.dropped -> null
+                plan.renames[index] != null -> RenamedZipSource(source, plan.renames.getValue(index))
+                else -> source
+            }
+        }
+        val stillClashing = ArchiveConflictRules.duplicates(settled.map { it.path })
+        if (stillClashing.isNotEmpty()) {
+            val next = pending.copy(
+                sources = settled,
+                duplicate = stillClashing.first(),
+                remaining = stillClashing.drop(1),
+            )
+            pendingArchive = next
+            _state.update {
+                it.copy(
+                    archiveConflict = ArchiveConflictRequest(
+                        type = next.type,
+                        sources = settled,
+                        duplicate = next.duplicate,
+                        remaining = next.remaining,
+                    ),
+                )
+            }
+            return
+        }
+        pendingArchive = null
+        trackedLaunch {
+            runAction("Create " + pending.type.label) {
+                writeArchive(pending.type, pending.folderId, pending.targetName, settled)
+            }
+        }
+    }
+
+    /** Leaves the archive unmade, which is the honest answer to a question he cancels. */
+    fun cancelArchiveConflict() {
+        pendingArchive = null
+        _state.update { it.copy(archiveConflict = null) }
+        setMessage("Nothing was packed")
     }
 
     /**
@@ -2262,6 +2377,26 @@ class BrowserViewModel(
         } finally {
             _state.update { it.copy(isBusy = false, operationLabel = null, progress = null) }
         }
+    }
+
+    /** What the archive needs once every name inside it is settled. */
+    private data class PendingArchive(
+        val type: ArchiveType,
+        val folderId: String,
+        val targetName: String,
+        val sources: List<ZipSource>,
+        val duplicate: String,
+        val remaining: List<String>,
+    )
+
+    /** One thing to pack, under a name the conflict question settled on. */
+    private class RenamedZipSource(
+        private val source: ZipSource,
+        private val newPath: String,
+    ) : ZipSource {
+        override val path: String get() = newPath
+
+        override fun open() = source.open()
     }
 
     /**

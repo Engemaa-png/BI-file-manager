@@ -382,6 +382,14 @@ fun BrowserScreen(
             )
         }
 
+        state.archiveConflict?.let { request ->
+            ArchiveConflictDialog(
+                request = request,
+                onResolve = actions.resolveArchiveConflict,
+                onCancel = actions.cancelArchiveConflict,
+            )
+        }
+
         state.extractionRetry?.let { archive ->
             ArchiveTypeDialog(
                 title = "Try another method",

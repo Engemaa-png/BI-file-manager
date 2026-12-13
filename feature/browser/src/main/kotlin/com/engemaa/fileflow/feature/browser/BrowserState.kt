@@ -130,6 +130,8 @@ data class BrowserUiState(
     /** The line under the results saying where they came from and how old they are. */
     val searchNote: String = "",
     val diff: DiffState? = null,
+    /** The archive being made, waiting for an answer about two files with one name. */
+    val archiveConflict: ArchiveConflictRequest? = null,
 ) {
     /**
      * What the list or grid shows.

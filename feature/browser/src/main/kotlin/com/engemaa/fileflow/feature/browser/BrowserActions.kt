@@ -10,6 +10,7 @@ import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinItem
+import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
 import com.engemaa.fileflow.core.model.StorageFile
 
 /**
@@ -98,6 +99,12 @@ class BrowserActions(
 
     /** Turns one of the small details under a file name on or off. */
     val setDetailField: (DetailField, Boolean) -> Unit,
+
+    /** Answers the question about two files with one name inside an archive. */
+    val resolveArchiveConflict: (ArchiveConflictChoice, String?) -> Unit,
+
+    /** Leaves the archive unmade. */
+    val cancelArchiveConflict: () -> Unit,
     val openHistory: () -> Unit,
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
@@ -186,6 +193,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         leaveCollection = viewModel::leaveCollectionPlace,
         openFavourite = viewModel::openFavourite,
         setDetailField = viewModel::setDetailField,
+        resolveArchiveConflict = viewModel::resolveArchiveConflict,
+        cancelArchiveConflict = viewModel::cancelArchiveConflict,
         openHistory = viewModel::openHistory,
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,

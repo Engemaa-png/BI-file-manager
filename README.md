@@ -414,6 +414,12 @@ everything else is listed as not built yet.
   a restore puts it back there rather than in the folder it was moved into.
 - An Archives section in Settings: each type with a switch. A type switched off
   never appears in the Compress question, and the last one cannot be switched off.
+  When two files he picked would share one name inside the archive, he is asked
+  before anything is written: rename them to a name he types, overwrite so the
+  later one sits on top of the earlier one, or add a number so the later one
+  becomes "notes (1).txt". The first of the two keeps its name. If another clash
+  is left after that answer, he is asked again rather than having a rule chosen for
+  him, and cancelling leaves the archive unmade.
   Two more choices live there: when compressing, whether the files go inside a
   folder named after the archive or are compressed as they are; and when
   extracting, whether the contents come out inside a folder named after the archive
@@ -640,7 +646,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 258 tests today.
+That is 264 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
