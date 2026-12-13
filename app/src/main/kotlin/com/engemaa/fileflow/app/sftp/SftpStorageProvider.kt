@@ -55,7 +55,11 @@ class SftpStorageProvider(
 
     override suspend fun list(parentId: String): List<StorageFile> {
         val path = SftpPaths.normalise(parentId)
-        val entries = sftp().readDir(path)
+        val entries = try {
+            sftp().readDir(path)
+        } catch (error: Exception) {
+            throw SftpErrors.map(error)
+        }
         return entries
             .mapNotNull { entry ->
                 val name = entry.filename
@@ -96,8 +100,11 @@ class SftpStorageProvider(
         )
     }
 
-    override suspend fun openRead(fileId: String): InputStream =
+    override suspend fun openRead(fileId: String): InputStream = try {
         sftp().read(SftpPaths.normalise(fileId))
+    } catch (error: Exception) {
+        throw SftpErrors.map(error)
+    }
 
     override suspend fun createDirectory(parentId: String, name: String): StorageFile =
         notYet("make a folder on the server")
@@ -144,11 +151,22 @@ class SftpStorageProvider(
             }
         }
         sshClient.start()
-        val newSession = sshClient.connect(user, host, port)
-            .verify(CONNECT_TIMEOUT_MILLIS)
-            .session
+        val newSession = try {
+            sshClient.connect(user, host, port)
+                .verify(CONNECT_TIMEOUT_MILLIS)
+                .session
+        } catch (error: Exception) {
+            runCatching { sshClient.stop() }
+            throw SftpErrors.unreachable(error)
+        }
         newSession.addPasswordIdentity(password)
-        newSession.auth().verify(AUTH_TIMEOUT_MILLIS)
+        try {
+            newSession.auth().verify(AUTH_TIMEOUT_MILLIS)
+        } catch (error: Exception) {
+            runCatching { newSession.close() }
+            runCatching { sshClient.stop() }
+            throw SftpErrors.map(error)
+        }
         val channel = SftpClientFactory.instance().createSftpClient(newSession)
         client = sshClient
         session = newSession

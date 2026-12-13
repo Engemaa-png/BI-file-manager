@@ -734,7 +734,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 381 tests today.
+That is 387 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -804,6 +804,10 @@ An SFTP server is read through the same storage contract as the phone's own
 folders, so a remote folder can be listed and its files read with the code the
 browser already uses. Apache MINA SSHD does the transport, and the connection is
 opened once and kept for the session.
+
+What a server says when something is wrong is translated into plain words before it
+reaches the screen: a missing file, a refused password, a name already taken, a
+server that cannot be reached. The password is never part of any of those messages.
 
 The host key is checked before the password is used: the first connection to a
 server accepts its key and remembers the fingerprint against that connection, the
