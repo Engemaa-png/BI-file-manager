@@ -833,6 +833,14 @@ kept and the newcomer gets a new one, and the same per-item report and history l
 come out at the end. A folder is not carried between the two yet, and says so instead
 of half-copying.
 
+A transfer reports what it is doing while it does it: the busy bar shows the percentage
+and the bytes moved for the file being carried, and the same bar's Cancel stops it. A
+stop, a dropped connection or a file that arrives short leaves nothing behind: the
+half-written file is taken away from the place it was going to, and the report says the
+work was stopped rather than showing a file that is only part of what was picked. The
+copy is chunked so a stop takes effect between two chunks instead of after the whole
+file.
+
 Downloads is written through MediaStore, so it needs no storage permission of its
 own, and a file stays hidden until it is finished: the entry is marked pending while
 it is written and only becomes visible when the writing closes. That route needs

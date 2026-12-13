@@ -23,6 +23,7 @@ import com.engemaa.fileflow.core.model.FilePropertyBuilder
 import com.engemaa.fileflow.core.model.SortDirection
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.model.TransferProgress
 import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageErrors
 import com.engemaa.fileflow.core.storage.StorageProvider
@@ -707,10 +708,23 @@ class BrowserViewModel(
                     total = files.size,
                 ) { checkpoint ->
                     val outcomes = files.mapIndexed { index, file ->
+                        val report: (Long, Long?) -> Unit = { copied, total ->
+                            _state.update {
+                                it.copy(
+                                    progress = TransferProgress(
+                                        itemName = file.name,
+                                        itemIndex = index,
+                                        itemCount = files.size,
+                                        bytesCopied = copied,
+                                        totalBytes = total,
+                                    ),
+                                )
+                            }
+                        }
                         val outcome = if (fromThisPlace) {
-                            CrossTransfer.carry(file, provider, other, intoFolderId)
+                            CrossTransfer.carry(file, provider, other, intoFolderId, onProgress = report)
                         } else {
-                            CrossTransfer.carry(file, other, provider, intoFolderId)
+                            CrossTransfer.carry(file, other, provider, intoFolderId, onProgress = report)
                         }
                         checkpoint(index + 1, if (outcome.copied) 0 else 1)
                         outcome
@@ -2577,7 +2591,7 @@ class BrowserViewModel(
         try {
             block()
         } catch (cancelled: CancellationException) {
-            _state.update { it.copy(message = label + " cancelled") }
+            _state.update { it.copy(message = label + " stopped. What was half-done was taken away.") }
         } catch (error: Exception) {
             _state.update { it.copy(errorMessage = label + ": " + StorageErrors.messageFor(error)) }
         } finally {

@@ -9,6 +9,8 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.formatSize
 import com.engemaa.fileflow.core.storage.StorageException
 import com.engemaa.fileflow.core.storage.StorageProvider
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /** What happened to one file carried between the phone and a server. */
 data class TransferOutcome(
@@ -35,6 +37,7 @@ object CrossTransfer {
         to: StorageProvider,
         intoFolderId: String,
         conflict: ConflictPolicy = ConflictPolicy.RENAME,
+        onProgress: ((copied: Long, total: Long?) -> Unit)? = null,
     ): TransferOutcome {
         if (file.isDirectory) {
             return TransferOutcome(
@@ -74,18 +77,20 @@ object CrossTransfer {
             if (replaced != null) to.delete(replaced.id)
             val written = from.openRead(file.id).use { input ->
                 to.openWrite(intoFolderId, target, file.mimeType).use { output ->
-                    input.copyTo(output)
+                    streamThrough(input, output, file.size, onProgress)
                 }
             }
             val expected = file.size
             val short = expected != null && expected > 0 && written != expected
             val note = when {
-                short -> "Only " + formatSize(written) + " of " + formatSize(expected) + " arrived."
+                short -> "Only " + formatSize(written) + " of " + formatSize(expected) +
+                    " arrived, so the copy was taken away."
                 target != file.name ->
                     "Saved as " + target + " because " + file.name + " was already there."
                 replaced != null -> "Replaced the " + file.name + " that was already there."
                 else -> "Copied " + formatSize(written) + "."
             }
+            if (short) removeQuietly(to, intoFolderId, target)
             TransferOutcome(
                 source = file.name,
                 landedAs = if (short) null else target,
@@ -93,12 +98,54 @@ object CrossTransfer {
                 copied = !short,
                 note = note,
             )
+        } catch (stopped: kotlinx.coroutines.CancellationException) {
+            // Stopping is not a failure of the file, but a half-written one is
+            // left behind by every provider that opens a stream, so it goes.
+            removeQuietly(to, intoFolderId, target)
+            throw stopped
         } catch (error: StorageException) {
+            removeQuietly(to, intoFolderId, target)
             failed(file.name, error)
         } catch (error: Exception) {
+            removeQuietly(to, intoFolderId, target)
             failed(file.name, error)
         }
     }
+
+    /**
+     * Copies in chunks so progress can be reported and a stop can take effect
+     * between two of them, instead of after the whole file.
+     */
+    private suspend fun streamThrough(
+        input: java.io.InputStream,
+        output: java.io.OutputStream,
+        total: Long?,
+        onProgress: ((Long, Long?) -> Unit)?,
+    ): Long {
+        val buffer = ByteArray(CHUNK)
+        var copied = 0L
+        onProgress?.invoke(0L, total)
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val read = input.read(buffer)
+            if (read <= 0) break
+            output.write(buffer, 0, read)
+            copied += read
+            onProgress?.invoke(copied, total)
+        }
+        output.flush()
+        return copied
+    }
+
+    /** Takes away what a stopped or failed transfer left behind, if it is there. */
+    private suspend fun removeQuietly(to: StorageProvider, intoFolderId: String, name: String) {
+        runCatching {
+            val left = to.list(intoFolderId).firstOrNull { it.name.equals(name, ignoreCase = true) }
+            if (left != null) to.delete(left.id)
+        }
+    }
+
+    private const val CHUNK = 64 * 1024
 
     /** One plain sentence for the result sheet, and whether anything arrived. */
     suspend fun carryAll(

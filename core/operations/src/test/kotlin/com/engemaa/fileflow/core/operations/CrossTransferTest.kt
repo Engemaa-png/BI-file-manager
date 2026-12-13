@@ -10,6 +10,8 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -218,7 +220,74 @@ class CrossTransferTest {
         assertFalse(outcome.copied)
         assertNull(outcome.landedAs)
         assertTrue(outcome.note.contains("Only"))
-        assertNotNull(server.body("notes.txt"))
+        assertTrue(server.names().isEmpty())
+    }
+
+    @Test
+    fun `progress is reported while the file is carried`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        val body = "x".repeat(200_000)
+        phone.put("big.bin", body)
+        val seen = mutableListOf<Long>()
+
+        val outcome = CrossTransfer.carry(
+            file = file("big.bin", body.length.toLong()),
+            from = phone,
+            to = server,
+            intoFolderId = "root",
+            onProgress = { copied, _ -> seen += copied },
+        )
+
+        assertTrue(outcome.copied)
+        assertTrue(seen.size >= 3)
+        assertEquals(0L, seen.first())
+        assertEquals(body.length.toLong(), seen.last())
+        assertEquals(seen.sorted(), seen)
+    }
+
+    @Test
+    fun `a stopped transfer leaves nothing half-written behind`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        phone.put("big.bin", "x".repeat(200_000))
+
+        var stopped = false
+        val job = launch {
+            CrossTransfer.carry(
+                file = file("big.bin", 200_000),
+                from = phone,
+                to = server,
+                intoFolderId = "root",
+                onProgress = { copied, _ ->
+                    if (copied > 0 && !stopped) {
+                        stopped = true
+                        throw CancellationException("stopped")
+                    }
+                },
+            )
+        }
+        job.join()
+
+        assertTrue(stopped)
+        assertTrue(server.names().isEmpty())
+    }
+
+    @Test
+    fun `a failed carry takes its partial file away`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        phone.put("notes.txt", "hello")
+
+        val outcome = CrossTransfer.carry(
+            file = file("notes.txt", 500),
+            from = phone,
+            to = server,
+            intoFolderId = "root",
+        )
+
+        assertFalse(outcome.copied)
+        assertTrue(server.names().isEmpty())
     }
 
     @Test

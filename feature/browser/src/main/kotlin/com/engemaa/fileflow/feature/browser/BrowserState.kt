@@ -23,6 +23,7 @@ import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.TransferProgress
+import com.engemaa.fileflow.core.model.formatSize
 
 enum class ViewMode { LIST, GRID }
 
@@ -229,7 +230,14 @@ data class BrowserUiState(
             val current = progress ?: return operationLabel ?: "Working"
             val fraction = progressFraction
             val percent = if (fraction != null) " " + (fraction * 100).toInt() + "%" else ""
-            return (operationLabel ?: "Working") + percent + " - " + current.itemName +
+            val total = current.totalBytes
+            val bytes = when {
+                total != null && total > 0 ->
+                    " - " + formatSize(current.bytesCopied) + " of " + formatSize(total)
+                current.bytesCopied > 0 -> " - " + formatSize(current.bytesCopied)
+                else -> ""
+            }
+            return (operationLabel ?: "Working") + percent + bytes + " - " + current.itemName +
                 " (" + current.itemIndex + "/" + current.itemCount + ")"
         }
 }
