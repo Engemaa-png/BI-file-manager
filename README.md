@@ -395,10 +395,14 @@ everything else is listed as not built yet.
   `user@host:port`, and whether a password is kept for each; Add, Change and Delete,
   and a "Forget everything" that removes every connection and destroys the key that
   sealed their passwords. The password field is masked and the screen refuses
-  screenshots while it is open. "Check the server" opens a connection and reads what
-  the server answers, which proves the address is reachable and speaks SSH; it does
-  not test the password, and the screen says so. Browsing a server and moving files
-  over it is not built yet.
+  screenshots while it is open. Two checks, and each says what it proves. "Check the
+  server" in the editor opens a plain connection and reads what the server answers,
+  which shows the address is reachable and speaks SSH; it does not test the password.
+  "Test the login" on a saved server signs in with the kept password and reads the top
+  folder, which proves the address, the server's key and the password together, and
+  that the account may list a folder. It does not prove the account may write, and it
+  does not touch a file to find out. Browsing a server, moving files over it, renaming
+  and deleting there are all built; key-file logins are not.
 - Automations also have a row in the side sheet: the rules with their switch and a
   last-run line ("Ran 5 minutes ago: 12 changes, 2 refused", or "Never run"), and
   a way into Settings for the full builder.

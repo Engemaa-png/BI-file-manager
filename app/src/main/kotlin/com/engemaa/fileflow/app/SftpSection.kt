@@ -1,6 +1,10 @@
 package com.engemaa.fileflow.app
 
 import android.app.Activity
+import com.engemaa.fileflow.app.sftp.HostKeyTrust
+import com.engemaa.fileflow.app.sftp.SftpErrors
+import com.engemaa.fileflow.app.sftp.SftpPaths
+import com.engemaa.fileflow.app.sftp.SftpStorageProvider
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.WindowManager
@@ -68,6 +72,10 @@ internal fun SftpSection(
     var confirmingForget by remember { mutableStateOf(false) }
     var check by remember { mutableStateOf<ServerCheck?>(null) }
     var checking by remember { mutableStateOf(false) }
+    // One test at a time, named by the connection it is running for, so a result
+    // is never shown under the wrong server.
+    var testing by remember { mutableStateOf<String?>(null) }
+    var testResult by remember { mutableStateOf<Pair<String, LoginTest>?>(null) }
 
     KeepScreenPrivate()
 
@@ -110,7 +118,51 @@ internal fun SftpSection(
                             enabled = store.hasPassword(connection.id),
                         ) { Text("Open") }
                         OutlinedButton(onClick = { editing = connection }) { Text("Change") }
+                        OutlinedButton(
+                            onClick = {
+                                val password = store.password(connection.id)
+                                if (password == null) {
+                                    testResult = connection.id to LoginTest(
+                                        false,
+                                        "There is no password kept for this server, so there " +
+                                            "is nothing to sign in with.",
+                                    )
+                                    return@OutlinedButton
+                                }
+                                testing = connection.id
+                                testResult = null
+                                scope.launch {
+                                    val result = testLogin(
+                                        connection = connection,
+                                        password = password,
+                                        remembered = { store.find(connection.id)?.fingerprint },
+                                        acceptKey = { fingerprint ->
+                                            store.rememberFingerprint(connection.id, fingerprint)
+                                        },
+                                    )
+                                    testResult = connection.id to result
+                                    testing = null
+                                    connections = store.all()
+                                }
+                            },
+                            enabled = testing == null,
+                        ) {
+                            Text(
+                                if (testing == connection.id) "Testing…" else "Test the login",
+                            )
+                        }
                         TextButton(onClick = { deleting = connection }) { Text("Delete") }
+                    }
+                    testResult?.takeIf { it.first == connection.id }?.let { (_, result) ->
+                        Text(
+                            text = result.message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (result.signedIn) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
+                        )
                     }
                 }
             }
@@ -130,8 +182,9 @@ internal fun SftpSection(
         }
 
         Text(
-            text = "Open shows what is on the server. Looking is all it does for now: " +
-                "putting files there, renaming and deleting on a server are not built yet.",
+            text = "Test the login signs in with the kept password and reads the top folder, " +
+                "so it proves the address, the server's key and the password together. It " +
+                "does not touch any file.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -330,6 +383,48 @@ private fun SftpEditor(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
+}
+
+/** What a login test found, in words rather than an exception. */
+internal data class LoginTest(val signedIn: Boolean, val message: String)
+
+/**
+ * Signs in with the kept password and reads the top folder.
+ *
+ * That is what it proves: the address, the server's key and the password, all
+ * together, and that the account may list a folder. It does not prove the account
+ * can write, and it does not touch a file to find out.
+ */
+internal suspend fun testLogin(
+    connection: SftpConnection,
+    password: String,
+    remembered: () -> String?,
+    acceptKey: (String) -> Unit,
+): LoginTest = withContext(Dispatchers.IO) {
+    val provider = SftpStorageProvider(
+        host = connection.host,
+        port = connection.port,
+        user = connection.user,
+        password = password,
+        trust = object : HostKeyTrust {
+            override fun remembered(): String? = remembered()
+            override fun accept(fingerprint: String) = acceptKey(fingerprint)
+        },
+    )
+    try {
+        val entries = provider.list(SftpPaths.ROOT)
+        val said = when (entries.size) {
+            0 -> "Signed in, and the top folder is empty."
+            1 -> "Signed in, and the top folder holds 1 item."
+            else -> "Signed in, and the top folder holds " + entries.size + " items."
+        }
+        LoginTest(true, said)
+    } catch (error: Exception) {
+        val mapped = SftpErrors.map(error)
+        LoginTest(false, "The test did not get in. " + mapped.message)
+    } finally {
+        provider.close()
+    }
 }
 
 /** What the reachability check found, in words rather than an exception. */
