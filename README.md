@@ -622,6 +622,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP and 7z reading and extraction, ZIP creation, with path and size safety limits. |
 | `core:bin` | The recycle bin's rules and the keeper that writes an item in, gives it back and sweeps out what is past its period. |
+| `core:automation` | Automation rules without a screen: the rule and its condition blocks, the matching, the copy guard that stops a copy rule feeding itself, and the checks that keep an unusable rule from being saved. |
 | `core:index` | The search indexes: what an entry is, what a group covers, how a query matches, when a group is due to rebuild, the rules for naming a group, how a smart scan orders the groups and counts what it found, and the rule that a hit is checked again before it is opened. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
@@ -655,7 +656,13 @@ that a shared size alone is not a duplicate), and the archive layer (path traver
 limits, a create-then-extract round trip, the wording of the details sheet including a folder's contents and the "at least"
 wording of a partial count, and
 the live search scan with its depth, entry and result limits, and the rule that
-the manual order survives a sort change).
+the manual order survives a sort change), the automation rules (a file inside a
+watched folder and not one beside it, subfolders only when the rule allows them,
+conditions joined by AND inside a block and blocks joined by OR, a negated block,
+a rule with no conditions or no actions matching nothing, dates counted in days
+and calendar months with a file of unknown age never matching, the copy guard
+refusing a destination inside a watched folder, and every problem a rule can
+have being listed at once).
 the surface colour (every preset keeping AA contrast for text on it, and an
 extreme pick never flooding the list), the text colour (the same contrast rule,
 so a pale pick on a pale background still reads), and the operation journal with
@@ -664,7 +671,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 267 tests today.
+That is 298 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

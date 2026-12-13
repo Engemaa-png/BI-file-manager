@@ -1,0 +1,40 @@
+package com.engemaa.fileflow.core.automation
+
+/**
+ * Stops a copy rule from feeding itself.
+ *
+ * A copy that lands inside a folder the same rule watches is picked up on the
+ * next run, copied again, and the run after that copies both copies. The guard
+ * is checked twice: the builder refuses to save a rule that would do it, and the
+ * run checks again before each copy, because a folder can be picked or renamed
+ * between the two. When the run refuses, it says so in the result instead of
+ * copying quietly.
+ */
+object AutomationCopyGuard {
+
+    /** Why a copy would loop, or null when it is safe. */
+    fun problem(rule: AutomationRule, destination: String): String? {
+        val target = AutomationMatcher.normalise(destination)
+        if (target.isEmpty()) return "Choose a folder to copy into."
+        if (!target.startsWith("/")) return "The copy destination has to be a full folder path."
+        val looping = rule.folders
+            .map { AutomationMatcher.normalise(it) }
+            .firstOrNull { watched ->
+                watched.isNotEmpty() && (target == watched || target.startsWith(watched + "/"))
+            }
+        return if (looping == null) {
+            null
+        } else {
+            "Copying into " + looping + " would copy the same files again on the next run. " +
+                "Pick a folder this rule does not watch."
+        }
+    }
+
+    /** The same check for a whole rule, so the builder can refuse to save it. */
+    fun problems(rule: AutomationRule): List<String> = rule.actions.mapNotNull { action ->
+        when (action) {
+            is AutomationAction.CopyTo -> problem(rule, action.destination)
+            else -> null
+        }
+    }
+}

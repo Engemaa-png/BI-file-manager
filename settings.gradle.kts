@@ -22,6 +22,7 @@ include(
     ":core:storage",
     ":core:operations",
     ":core:archive",
+    ":core:automation",
     ":core:bin",
     ":core:index",
     ":core:storage-android",
