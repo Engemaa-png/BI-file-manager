@@ -692,7 +692,8 @@ copied and keeps only its newest entries, and every problem a rule can have bein
 listed at once), the walk over a rule's folders (subfolders only when allowed,
 a depth limit that stops short without pretending it finished, a file limit that
 says the result was cut short, a folder that cannot be read skipped rather than
-failing the walk, and two spellings of one path walked once), the action list (six actions, only the permanent delete asking
+failing the walk, two spellings of one path walked once, and a file reached through
+two watched folders listed once), the action list (six actions, only the permanent delete asking
 for a warning, a copy that needs a full folder path, a rename that needs a
 usable pattern, a report that needs a folder and a name, and an action from a
 later version reported rather than dropped).
@@ -704,7 +705,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 355 tests today.
+That is 356 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

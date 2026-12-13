@@ -52,6 +52,11 @@ object AutomationScan {
         limits: ScanLimits = ScanLimits(),
     ): ScanResult {
         val files = mutableListOf<AutomationFile>()
+        // A rule may watch a folder and one of its own subfolders, and the walk
+        // would then reach the same file twice. Acting on a file twice is not a
+        // smaller version of acting on it once: a rename would fail the second
+        // time and a copy would be refused as a repeat. Each file is listed once.
+        val seen = mutableSetOf<String>()
         var visited = 0
         var truncated = false
 
@@ -76,7 +81,9 @@ object AutomationScan {
                         truncated = true
                         return@forEach
                     }
-                    if (AutomationMatcher.isInScope(rule, entry)) files += entry
+                    if (AutomationMatcher.isInScope(rule, entry) && seen.add(entry.id)) {
+                        files += entry
+                    }
                 }
             }
         }

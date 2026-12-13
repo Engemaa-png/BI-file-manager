@@ -116,3 +116,49 @@ class AutomationScanTest {
         assertEquals(3, scan.foldersVisited)
     }
 }
+
+class OverlappingFoldersTest {
+
+    private val outer = "/storage/emulated/0/Download"
+    private val inner = outer + "/Inner"
+
+    private class Tree(private val folders: Map<String, List<AutomationFile>>) : FolderSource {
+        override fun list(folder: String): List<AutomationFile> = folders[folder].orEmpty()
+    }
+
+    private val file = AutomationFile(
+        id = inner + "/a.zip",
+        name = "a.zip",
+        folderPath = inner,
+        size = 10L,
+        modifiedAt = 1L,
+    )
+
+    private val tree = Tree(
+        mapOf(
+            outer to listOf(
+                AutomationFile(
+                    id = inner,
+                    name = "Inner",
+                    folderPath = outer,
+                    isDirectory = true,
+                ),
+            ),
+            inner to listOf(file),
+        ),
+    )
+
+    private val rule = AutomationRule(
+        id = "r",
+        name = "Overlap",
+        folders = listOf(outer, inner),
+        blocks = listOf(ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "zip")))),
+        actions = listOf(Actions.moveToBin()),
+    )
+
+    @Test
+    fun `a file reached through two watched folders is listed once`() {
+        val scan = AutomationScan.collect(rule, tree)
+        assertEquals(listOf("a.zip"), scan.files.map { it.name })
+    }
+}
