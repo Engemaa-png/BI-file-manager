@@ -765,8 +765,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
   a rule moved to the bin come back from the bin, and a permanent delete cannot
   come back at all, which the entry says.
 - Re-running an interrupted operation from the recovery notice.
-- Writing to an SFTP server: uploading, renaming, deleting and making folders there.
-  A server opens read-only, and the browser does not offer what a server cannot do.
+- Copying a file from the phone to a server, or the other way round, as one action.
+  A server can be browsed and changed, but a file is not carried between the phone and
+  a server by the app yet.
 - A plugin system.
 - TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes
   and reads.
@@ -815,10 +816,12 @@ same key is accepted afterwards, and a different key stops the connection with a
 message saying what changed and why it is not being trusted. A key that changed is
 never accepted automatically.
 
-It is read-only for now and says so through the provider's capabilities, so the
-browser will not offer to write, rename or delete on a server until that exists.
-The provider is not yet connected to a screen: the next piece opens a server from
-the connections list.
+A server can be written to as well as read: new folder, rename, delete and a file
+written through the same contract the phone's folders use, so the browser's own
+operations and their clash handling work on a server unchanged. A folder deleted on
+a server is emptied first, because SFTP removes only empty folders and a half-deleted
+tree would be worse than a refusal. The provider declares exactly what it can do, and
+the browser's menus follow that declaration.
 
 ## Backups
 

@@ -51,7 +51,18 @@ class SftpStorageProvider(
     override val providerId: String = PROVIDER_ID
 
     override suspend fun capabilities(fileId: String?): ProviderCapabilities =
-        ProviderCapabilities.ReadOnly
+        ProviderCapabilities(
+            canRead = true,
+            canWrite = true,
+            canCreateDirectory = true,
+            canRename = true,
+            canDelete = true,
+            canUpload = true,
+            canDownload = true,
+            canSearch = false,
+            supportsStreaming = true,
+            supportsResume = false,
+        )
 
     override suspend fun list(parentId: String): List<StorageFile> {
         val path = SftpPaths.normalise(parentId)
@@ -106,26 +117,80 @@ class SftpStorageProvider(
         throw SftpErrors.map(error)
     }
 
-    override suspend fun createDirectory(parentId: String, name: String): StorageFile =
-        notYet("make a folder on the server")
+    override suspend fun createDirectory(parentId: String, name: String): StorageFile {
+        val path = SftpPaths.join(parentId, name)
+        try {
+            sftp().mkdir(path)
+        } catch (error: Exception) {
+            throw SftpErrors.map(error)
+        }
+        return get(path) ?: StorageFile(
+            id = path,
+            name = name,
+            parentId = SftpPaths.normalise(parentId),
+            isDirectory = true,
+            size = null,
+            modifiedAt = null,
+            mimeType = null,
+            providerId = PROVIDER_ID,
+        )
+    }
 
-    override suspend fun rename(fileId: String, newName: String): StorageFile =
-        notYet("rename anything on the server")
+    override suspend fun rename(fileId: String, newName: String): StorageFile {
+        val from = SftpPaths.normalise(fileId)
+        val to = SftpPaths.join(SftpPaths.parentOf(from), newName)
+        try {
+            sftp().rename(from, to)
+        } catch (error: Exception) {
+            throw SftpErrors.map(error)
+        }
+        return get(to) ?: StorageFile(
+            id = to,
+            name = newName,
+            parentId = SftpPaths.parentOf(to),
+            isDirectory = false,
+            size = null,
+            modifiedAt = null,
+            mimeType = null,
+            providerId = PROVIDER_ID,
+        )
+    }
 
     override suspend fun delete(fileId: String) {
-        notYet<Unit>("delete anything on the server")
+        val path = SftpPaths.normalise(fileId)
+        try {
+            // A folder is emptied first: SFTP's remove is for files, and rmdir only
+            // removes an empty folder, so a folder with anything in it would fail
+            // halfway and leave a half-deleted tree behind.
+            val attributes = sftp().stat(path)
+            if (attributes.isDirectory) deleteFolder(path) else sftp().remove(path)
+        } catch (error: Exception) {
+            throw SftpErrors.map(error)
+        }
+    }
+
+    private fun deleteFolder(path: String) {
+        sftp().readDir(path).forEach { entry ->
+            val name = entry.filename
+            if (name == "." || name == "..") return@forEach
+            val child = SftpPaths.join(path, name)
+            if (entry.attributes.isDirectory) deleteFolder(child) else sftp().remove(child)
+        }
+        sftp().rmdir(path)
     }
 
     override suspend fun openWrite(
         parentId: String,
         name: String,
         mimeType: String?,
-    ): OutputStream = notYet("put a file on the server")
-
-    private fun <T> notYet(action: String): T = throw StorageException(
-        StorageErrorKind.NOT_SUPPORTED,
-        "This version can look at the server but cannot " + action + " yet.",
-    )
+    ): OutputStream {
+        val path = SftpPaths.join(parentId, name)
+        return try {
+            sftp().write(path)
+        } catch (error: Exception) {
+            throw SftpErrors.map(error)
+        }
+    }
 
     /**
      * Opens the connection, checking the host key before the password is used.
