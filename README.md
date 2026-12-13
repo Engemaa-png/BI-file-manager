@@ -701,7 +701,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 331 tests today.
+That is 342 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -727,9 +727,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A dry run that shows what an operation would do before it runs. Comparison of
   two text files exists; a dry run does not.
 - Tabs and dual-pane browsing.
-- Running an automation. Rules can be written, saved and switched on, but nothing
-  runs them yet: there is no Run button, no history entry and no notification
-  from a rule.
+- Undoing a run. A rule can run by hand now, but its changes are not in the
+  operation history and there is no undo for a run yet.
+- A rule running on its own. The trigger is saved, but only Run does anything: a
+  time, an interval and a folder change do not wake the app up yet.
 - Re-running an interrupted operation from the recovery notice.
 - SFTP and other remote storage.
 - A plugin system.

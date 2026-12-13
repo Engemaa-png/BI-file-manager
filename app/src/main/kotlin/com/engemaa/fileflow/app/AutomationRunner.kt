@@ -1,0 +1,310 @@
+package com.engemaa.fileflow.app
+
+import com.engemaa.fileflow.core.automation.ActionIds
+import com.engemaa.fileflow.core.automation.ActionRegistry
+import com.engemaa.fileflow.core.automation.Actions
+import com.engemaa.fileflow.core.automation.AutomationAction
+import com.engemaa.fileflow.core.automation.AutomationCopyGuard
+import com.engemaa.fileflow.core.automation.AutomationFile
+import com.engemaa.fileflow.core.automation.AutomationMatcher
+import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationScan
+import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.bin.BinKeeper
+import com.engemaa.fileflow.core.bin.BinKind
+import com.engemaa.fileflow.core.bin.BinOutcome
+import com.engemaa.fileflow.core.bin.BinTrigger
+import com.engemaa.fileflow.core.model.FileNames
+import java.io.File
+import java.security.MessageDigest
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Where the copy-once memory lives, so the runner can be tested without Android. */
+internal interface CopyMemoryStore {
+    fun memory(): CopyMemory
+    fun saveMemory(memory: CopyMemory)
+}
+
+/** One change a run made, or one it refused to make. */
+internal data class RunChange(
+    val path: String,
+    val action: String,
+    val outcome: String,
+    val ok: Boolean,
+)
+
+internal data class RunResult(
+    val changes: List<RunChange> = emptyList(),
+    val looked: Int = 0,
+    val truncated: Boolean = false,
+    val problem: String? = null,
+) {
+    val changed: Int get() = changes.count { it.ok }
+    val refused: Int get() = changes.count { !it.ok }
+}
+
+/**
+ * Doing what a rule says, once, when he presses Run.
+ *
+ * Every action is the action he added, in the order he added it, and nothing else
+ * happens to a file. A guard refuses and says why: the copy loop guard and the
+ * copy-once memory both stop a copy, and neither ever turns into a delete.
+ *
+ * A file that fails does not stop the run: the run goes on to the next file and
+ * the result lists what happened to each, because stopping halfway would leave a
+ * folder in a state nobody described.
+ */
+internal class AutomationRunner(
+    private val copyMemory: CopyMemoryStore,
+    private val keeper: BinKeeper? = null,
+    private val notify: (String, String) -> Unit = { _, _ -> },
+) {
+
+    suspend fun run(rule: AutomationRule): RunResult = withContext(Dispatchers.IO) {
+        val scan = try {
+            AutomationScan.collect(rule, FileFolderSource())
+        } catch (error: Exception) {
+            return@withContext RunResult(
+                problem = "The folders could not be read: " + error.message.orEmpty(),
+            )
+        }
+        val now = Instant.now()
+        val matched = scan.files.filter { AutomationMatcher.matches(rule, it, now) }
+
+        val memory = copyMemory.memory()
+        val changes = mutableListOf<RunChange>()
+        var memoryChanged = false
+        var index = 0
+
+        matched.forEach { entry ->
+            index++
+            val file = File(entry.id)
+            rule.actions.forEach { action ->
+                val change = apply(action, file, entry, rule, index, memory)
+                if (change != null) {
+                    changes += change
+                    if (change.ok && action.id == ActionIds.COPY_TO) memoryChanged = true
+                }
+            }
+        }
+
+        if (memoryChanged) copyMemory.saveMemory(readUpdatedMemory(rule, matched, memory))
+
+        if (rule.actions.any { it.id == ActionIds.NOTIFY }) {
+            val spec = rule.actions.first { it.id == ActionIds.NOTIFY }
+            notify(
+                spec.value(ActionIds.TITLE).ifBlank { "Catfe" },
+                spec.value(ActionIds.MESSAGE).ifBlank {
+                    rule.name + ": " + changes.count { it.ok } + " changes, " +
+                        changes.count { !it.ok } + " refused."
+                },
+            )
+        }
+
+        rule.actions.filter { it.id == ActionIds.REPORT }.forEach { action ->
+            changes += writeReport(action, rule, changes.toList(), scan.files.size, scan.truncated)
+        }
+
+        RunResult(
+            changes = changes,
+            looked = scan.files.size,
+            truncated = scan.truncated,
+        )
+    }
+
+    /** The memory after the run, which is the old one plus this run's copies. */
+    private fun readUpdatedMemory(
+        rule: AutomationRule,
+        matched: List<AutomationFile>,
+        memory: CopyMemory,
+    ): CopyMemory {
+        var updated = memory
+        matched.forEach { entry ->
+            val file = File(entry.id)
+            if (file.isFile) updated = updated.record(rule.id, hashOf(file))
+        }
+        return updated
+    }
+
+    private fun apply(
+        action: AutomationAction,
+        file: File,
+        entry: AutomationFile,
+        rule: AutomationRule,
+        index: Int,
+        memory: CopyMemory,
+    ): RunChange? = when (action.id) {
+        ActionIds.MOVE_TO_BIN -> toBin(file, entry, action)
+        ActionIds.DELETE -> delete(file, action)
+        ActionIds.RENAME -> rename(file, action, index)
+        ActionIds.COPY_TO -> copy(file, rule, action, memory)
+        else -> null
+    }
+
+    private fun toBin(file: File, entry: AutomationFile, action: AutomationAction): RunChange {
+        val keeper = this.keeper
+            ?: return refused(entry, action, "The bin is not available in this part of the app.")
+        val outcome = keeper.keep(
+            name = file.name,
+            originalFolderId = entry.folderPath,
+            originalPath = entry.id,
+            kind = BinKind.FILE,
+            originalBytes = file.length(),
+            trigger = BinTrigger.DELETE,
+        ) { output -> file.inputStream().use { it.copyTo(output) } }
+        return when (outcome) {
+            is BinOutcome.Kept -> if (file.delete()) {
+                done(entry, action, "in the bin")
+            } else {
+                refused(entry, action, "the bin took a copy but the file could not be removed")
+            }
+            BinOutcome.NotKept -> refused(
+                entry,
+                action,
+                "the bin is switched off for deletes, so nothing was removed",
+            )
+        }
+    }
+
+    private fun delete(file: File, action: AutomationAction): RunChange = if (file.delete()) {
+        done(file.toAutomationFile(), action, "deleted for good")
+    } else {
+        refused(file.toAutomationFile(), action, "the file could not be deleted")
+    }
+
+    private fun rename(file: File, action: AutomationAction, index: Int): RunChange {
+        val entry = file.toAutomationFile()
+        val pattern = action.value(ActionIds.PATTERN)
+        val base = FileNames.baseName(file.name, false)
+        val extension = FileNames.extensionOf(file.name, false)
+        val replaced = pattern
+            .replace("{name}", base)
+            .replace("{ext}", extension)
+            .replace("{n}", index.toString())
+            .trim()
+        val newName = when {
+            replaced.isEmpty() -> return refused(entry, action, "the pattern leaves the name empty")
+            extension.isEmpty() || replaced.endsWith("." + extension) -> replaced
+            else -> replaced + "." + extension
+        }
+        if (!FileNames.isValid(newName)) return refused(entry, action, "that is not a usable name")
+        val target = File(file.parentFile, newName)
+        if (target.exists()) return refused(entry, action, "a file with that name is already there")
+        return if (file.renameTo(target)) {
+            RunChange(entry.folderPath + "/" + newName, action.id, "renamed from " + file.name, true)
+        } else {
+            refused(entry, action, "the file could not be renamed")
+        }
+    }
+
+    private fun copy(
+        file: File,
+        rule: AutomationRule,
+        action: AutomationAction,
+        memory: CopyMemory,
+    ): RunChange {
+        val entry = file.toAutomationFile()
+        val destination = action.value(ActionIds.DESTINATION)
+        AutomationCopyGuard.problem(rule, destination)?.let { problem ->
+            return refused(entry, action, problem)
+        }
+        val hash = if (file.isFile) hashOf(file) else null
+        AutomationCopyGuard.alreadyCopied(rule, hash, memory)?.let { problem ->
+            return refused(entry, action, problem)
+        }
+        val folder = File(destination)
+        if (!folder.isDirectory && !folder.mkdirs()) {
+            return refused(entry, action, "the destination folder could not be made")
+        }
+        val target = freeName(folder, file.name)
+        return try {
+            file.copyTo(target, overwrite = false)
+            done(entry, action, "copied to " + target.absolutePath)
+        } catch (error: Exception) {
+            refused(entry, action, "the copy failed: " + error.message.orEmpty())
+        }
+    }
+
+    /** A name in [folder] that is free, in the "(1)" style a file manager uses. */
+    private fun freeName(folder: File, name: String): File {
+        var candidate = File(folder, name)
+        if (!candidate.exists()) return candidate
+        val base = FileNames.baseName(name, false)
+        val extension = FileNames.extensionOf(name, false)
+        var counter = 1
+        while (candidate.exists() && counter < 1000) {
+            val suffix = " (" + counter + ")"
+            val newName = if (extension.isEmpty()) base + suffix else base + suffix + "." + extension
+            candidate = File(folder, newName)
+            counter++
+        }
+        return candidate
+    }
+
+    private fun writeReport(
+        action: AutomationAction,
+        rule: AutomationRule,
+        changes: List<RunChange>,
+        looked: Int,
+        truncated: Boolean,
+    ): RunChange {
+        val folder = File(action.value(ActionIds.FOLDER))
+        val stamp = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+            .format(Instant.now().atZone(ZoneId.systemDefault()))
+        val name = action.value(ActionIds.NAME)
+            .replace("{date}", DateTimeFormatter.ofPattern("yyyy-MM-dd").format(java.time.LocalDate.now()))
+            .ifBlank { "automation-report.txt" }
+        if (!folder.isDirectory && !folder.mkdirs()) {
+            return RunChange(folder.absolutePath, action.id, "the report folder could not be made", false)
+        }
+        val target = freeName(folder, name)
+        val text = buildString {
+            appendLine("Automation: " + rule.name)
+            appendLine("Run at " + stamp)
+            appendLine("Looked at " + looked + " files" + if (truncated) " (the walk stopped at its limit)" else "")
+            appendLine()
+            changes.forEach { change ->
+                appendLine((if (change.ok) "done    " else "refused ") + change.action + "  " + change.path)
+                appendLine("        " + change.outcome)
+            }
+        }
+        return try {
+            target.writeText(text)
+            RunChange(target.absolutePath, action.id, "report written", true)
+        } catch (error: Exception) {
+            RunChange(target.absolutePath, action.id, "the report could not be written", false)
+        }
+    }
+
+    private fun done(entry: AutomationFile, action: AutomationAction, outcome: String) =
+        RunChange(entry.folderPath + "/" + entry.name, action.id, outcome, true)
+
+    private fun refused(entry: AutomationFile, action: AutomationAction, outcome: String) =
+        RunChange(entry.folderPath + "/" + entry.name, action.id, outcome, false)
+
+    private fun hashOf(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+    }
+
+    private fun File.toAutomationFile(): AutomationFile = AutomationFile(
+        id = absolutePath,
+        name = name,
+        folderPath = parentFile?.absolutePath.orEmpty(),
+        isDirectory = isDirectory,
+        size = if (isDirectory) 0L else length(),
+        modifiedAt = lastModified().takeIf { it > 0L },
+    )
+}

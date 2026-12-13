@@ -1,0 +1,59 @@
+package com.engemaa.fileflow.app
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+
+/**
+ * The notification a rule can send.
+ *
+ * One channel, made the first time it is needed. Nothing is queued and nothing
+ * retries: if notifications are not allowed, the rule's own result sheet says the
+ * notification could not be shown, which is more honest than a silent drop.
+ */
+object AutomationNotifications {
+
+    const val CHANNEL_ID = "automation"
+
+    fun allowed(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    fun show(context: Context, title: String, text: String): Boolean {
+        if (!allowed(context)) return false
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            manager.getNotificationChannel(CHANNEL_ID) == null
+        ) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_ID,
+                    "Automations",
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply { description = "What a rule did" },
+            )
+        }
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_notify_sync)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .build()
+        return try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            true
+        } catch (error: Exception) {
+            false
+        }
+    }
+
+    private const val NOTIFICATION_ID = 4101
+}

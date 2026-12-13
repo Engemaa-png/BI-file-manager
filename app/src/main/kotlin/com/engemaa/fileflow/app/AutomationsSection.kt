@@ -26,7 +26,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.bin.BinKeeper
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,7 +73,37 @@ internal fun AutomationsSection(
     rules: List<AutomationRule>,
     onRulesChange: (List<AutomationRule>) -> Unit,
     startFolder: String,
+    copyMemory: CopyMemoryStore? = null,
+    binKeeper: () -> BinKeeper? = { null },
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val notifications = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { }
+    var running by remember { mutableStateOf<String?>(null) }
+    var lastRun by remember { mutableStateOf<Pair<AutomationRule, RunResult>?>(null) }
+
+    val runRule: (AutomationRule) -> Unit = { rule ->
+        if (running == null) {
+            if (rule.actions.any { it.id == ActionIds.NOTIFY } && !AutomationNotifications.allowed(context)) {
+                notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+            running = rule.id
+            scope.launch {
+                val runner = AutomationRunner(
+                    copyMemory = copyMemory ?: object : CopyMemoryStore {
+                        override fun memory() = CopyMemory()
+                        override fun saveMemory(memory: CopyMemory) = Unit
+                    },
+                    keeper = binKeeper(),
+                    notify = { title, text -> AutomationNotifications.show(context, title, text) },
+                )
+                lastRun = rule to runner.run(rule)
+                running = null
+            }
+        }
+    }
     var editing by remember { mutableStateOf<AutomationRule?>(null) }
     var deleting by remember { mutableStateOf<AutomationRule?>(null) }
 
@@ -75,6 +112,8 @@ internal fun AutomationsSection(
         RuleBuilder(
             rule = rule,
             startFolder = startFolder,
+            running = running == rule.id,
+            onRun = { runRule(rule) },
             onSave = { saved ->
                 val existing = rules.indexOfFirst { it.id == saved.id }
                 onRulesChange(
@@ -127,6 +166,10 @@ internal fun AutomationsSection(
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { runRule(entry) },
+                            enabled = entry.enabled && running == null,
+                        ) { Text(if (running == entry.id) "Running…" else "Run") }
                         OutlinedButton(onClick = { editing = entry }) { Text("Open") }
                         TextButton(onClick = { deleting = entry }) { Text("Delete") }
                     }
@@ -151,6 +194,10 @@ internal fun AutomationsSection(
                 )
             },
         ) { Text("New automation") }
+    }
+
+    lastRun?.let { (rule, result) ->
+        RunResultDialog(rule = rule, result = result, onDismiss = { lastRun = null })
     }
 
     deleting?.let { entry ->
@@ -202,6 +249,8 @@ private fun two(value: Int): String = value.toString().padStart(2, '0')
 private fun RuleBuilder(
     rule: AutomationRule,
     startFolder: String,
+    running: Boolean,
+    onRun: () -> Unit,
     onSave: (AutomationRule) -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -391,6 +440,10 @@ private fun RuleBuilder(
                     checked = draft.copyOnce,
                     onCheckedChange = { draft = draft.copy(copyOnce = it) },
                 )
+            }
+
+            OutlinedButton(onClick = onRun, enabled = !running && draft.enabled) {
+                Text(if (running) "Running…" else "Run this rule now")
             }
 
             OutlinedButton(
@@ -963,6 +1016,52 @@ private fun PreviewDialog(result: PreviewResult, rule: AutomationRule, onDismiss
                         "The permanent delete will ask before it runs.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+/** What a run did, file by file, including what it refused and why. */
+@Composable
+private fun RunResultDialog(rule: AutomationRule, result: RunResult, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(rule.name) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (result.problem != null) {
+                    Text(result.problem)
+                } else {
+                    Text(
+                        text = result.changed.toString() + " done, " + result.refused +
+                            " refused, out of " + result.looked + " files looked at" +
+                            if (result.truncated) ". The walk stopped at its limit." else ".",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                result.changes.forEach { change ->
+                    Text(
+                        text = (if (change.ok) "✓ " else "✕ ") + change.path,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = "   " + ActionRegistry.specOf(change.action)?.title.orEmpty() + ": " + change.outcome,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (change.ok) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
                     )
                 }
             }

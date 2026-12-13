@@ -1,0 +1,202 @@
+package com.engemaa.fileflow.app
+
+import com.engemaa.fileflow.core.automation.Actions
+import com.engemaa.fileflow.core.automation.AgeUnit
+import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationTrigger
+import com.engemaa.fileflow.core.automation.Condition
+import com.engemaa.fileflow.core.automation.ConditionBlock
+import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.automation.TextComparison
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class AutomationRunnerTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private class Memory : CopyMemoryStore {
+        var held = CopyMemory()
+        override fun memory(): CopyMemory = held
+        override fun saveMemory(memory: CopyMemory) {
+            held = memory
+        }
+    }
+
+    private fun rule(
+        watch: File,
+        actions: List<com.engemaa.fileflow.core.automation.AutomationAction>,
+        copyOnce: Boolean = true,
+        conditions: List<Condition> = listOf(Condition.Extension(TextComparison.IS, "txt")),
+    ) = AutomationRule(
+        id = "rule-1",
+        name = "Test rule",
+        folders = listOf(watch.absolutePath),
+        blocks = listOf(ConditionBlock(conditions)),
+        actions = actions,
+        trigger = AutomationTrigger.OnDemand,
+        copyOnce = copyOnce,
+    )
+
+    private fun file(name: String, text: String = "hello"): File =
+        folder.newFile(name).apply { writeText(text) }
+
+    @Test
+    fun `a copy lands in the destination and the source stays`() = runBlocking {
+        val source = folder.newFolder("source")
+        val destination = folder.newFolder("destination")
+        val file = File(source, "note.txt").apply { writeText("hello") }
+        val memory = Memory()
+        val result = AutomationRunner(memory).run(
+            rule(source, listOf(Actions.copyTo(destination.absolutePath))),
+        )
+        assertTrue(File(destination, "note.txt").isFile)
+        assertTrue(file.isFile)
+        assertEquals(1, result.changed)
+    }
+
+    @Test
+    fun `a second run does not copy the same file again when copy-once is on`() = runBlocking {
+        val source = folder.newFolder("source")
+        val destination = folder.newFolder("destination")
+        File(source, "note.txt").apply { writeText("hello") }
+        val memory = Memory()
+        val runner = AutomationRunner(memory)
+        val rule = rule(source, listOf(Actions.copyTo(destination.absolutePath)))
+        runner.run(rule)
+        val second = runner.run(rule)
+        assertEquals(0, second.changed)
+        assertEquals(1, second.refused)
+        assertEquals(1, destination.listFiles()?.size)
+    }
+
+    @Test
+    fun `with copy-once off the same file is copied again under a free name`() = runBlocking {
+        val source = folder.newFolder("source")
+        val destination = folder.newFolder("destination")
+        File(source, "note.txt").apply { writeText("hello") }
+        val memory = Memory()
+        val runner = AutomationRunner(memory)
+        val rule = rule(source, listOf(Actions.copyTo(destination.absolutePath)), copyOnce = false)
+        runner.run(rule)
+        runner.run(rule)
+        val names = destination.listFiles()?.map { it.name }?.sorted()
+        assertEquals(listOf("note (1).txt", "note.txt"), names)
+    }
+
+    @Test
+    fun `a copy into a watched folder is refused and nothing is written`() = runBlocking {
+        val source = folder.newFolder("source")
+        File(source, "note.txt").apply { writeText("hello") }
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.copyTo(source.absolutePath + "/Inner"))),
+        )
+        assertEquals(0, result.changed)
+        assertFalse(File(source, "Inner").exists())
+    }
+
+    @Test
+    fun `a rename follows the pattern and keeps the extension`() = runBlocking {
+        val source = folder.newFolder("source")
+        File(source, "note.txt").apply { writeText("hello") }
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.rename("{name}-{n}"))),
+        )
+        assertTrue(File(source, "note-1.txt").isFile)
+        assertEquals(1, result.changed)
+    }
+
+    @Test
+    fun `a rename onto an existing name is refused`() = runBlocking {
+        val source = folder.newFolder("source")
+        File(source, "note.txt").apply { writeText("hello") }
+        File(source, "note-1.txt").apply { writeText("other") }
+        val result = AutomationRunner(Memory()).run(
+            rule(
+                source,
+                listOf(Actions.rename("{name}-{n}")),
+                conditions = listOf(Condition.Name(TextComparison.IS, "note.txt")),
+            ),
+        )
+        assertEquals(0, result.changed)
+        assertEquals(1, result.refused)
+    }
+
+    @Test
+    fun `a permanent delete removes the file`() = runBlocking {
+        val source = folder.newFolder("source")
+        val file = File(source, "note.txt").apply { writeText("hello") }
+        val result = AutomationRunner(Memory()).run(rule(source, listOf(Actions.delete())))
+        assertFalse(file.exists())
+        assertEquals(1, result.changed)
+    }
+
+    @Test
+    fun `a move to the bin without a bin is refused and the file stays`() = runBlocking {
+        val source = folder.newFolder("source")
+        val file = File(source, "note.txt").apply { writeText("hello") }
+        val result = AutomationRunner(Memory()).run(rule(source, listOf(Actions.moveToBin())))
+        assertTrue(file.isFile)
+        assertEquals(1, result.refused)
+    }
+
+    @Test
+    fun `a report says what the run did and is written where it was told`() = runBlocking {
+        val source = folder.newFolder("source")
+        val reports = folder.newFolder("reports")
+        File(source, "note.txt").apply { writeText("hello") }
+        val result = AutomationRunner(Memory()).run(
+            rule(
+                source,
+                listOf(
+                    Actions.rename("{name}-{n}"),
+                    Actions.report(reports.absolutePath, "run-{date}.txt"),
+                ),
+            ),
+        )
+        val written = reports.listFiles()?.firstOrNull()
+        assertTrue(written != null && written.isFile)
+        val text = written!!.readText()
+        assertTrue(text.contains("Test rule"))
+        assertTrue(text.contains("note-1.txt"))
+        assertTrue(result.changes.any { it.ok })
+    }
+
+    @Test
+    fun `a rule that matches nothing does nothing and says so`() = runBlocking {
+        val source = folder.newFolder("source")
+        File(source, "note.md").apply { writeText("hello") }
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.delete())),
+        )
+        assertEquals(0, result.changes.size)
+        assertEquals(1, result.looked)
+    }
+
+    @Test
+    fun `an old file only matches when the date condition says so`() = runBlocking {
+        val source = folder.newFolder("source")
+        val file = File(source, "note.txt").apply { writeText("hello") }
+        file.setLastModified(System.currentTimeMillis() - 40L * 24 * 3600 * 1000)
+        val result = AutomationRunner(Memory()).run(
+            rule(
+                source,
+                listOf(Actions.delete()),
+                conditions = listOf(Condition.Modified(
+                    com.engemaa.fileflow.core.automation.TimeComparison.OLDER_THAN,
+                    30,
+                    AgeUnit.DAYS,
+                )),
+            ),
+        )
+        assertFalse(file.exists())
+        assertEquals(1, result.changed)
+    }
+}

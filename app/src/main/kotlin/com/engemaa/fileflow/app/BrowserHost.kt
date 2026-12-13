@@ -97,6 +97,7 @@ internal fun BrowserHost(
     history: OperationHistoryRepository? = null,
     automationRules: List<AutomationRule> = emptyList(),
     onAutomationRules: (List<AutomationRule>) -> Unit = {},
+    automationCopyMemory: CopyMemoryStore? = null,
     sort: SortRepository? = null,
     lastFolder: LastFolderRepository? = null,
     viewMode: ViewModeRepository? = null,
@@ -211,6 +212,8 @@ internal fun BrowserHost(
             automationRules = automationRules,
             onAutomationRules = onAutomationRules,
             automationStartFolder = root.id,
+            automationCopyMemory = automationCopyMemory,
+            automationBinKeeper = { bin?.keeper() },
             onDetailField = { field, on -> actions.setDetailField(field, on) },
             onArchiveOptionsChange = { options ->
                 archiveOptionsStore.write(options)

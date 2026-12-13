@@ -23,7 +23,7 @@ import org.json.JSONObject
  * slow save. A rule that cannot be read back is dropped rather than guessed at:
  * a rule the app only half understands is one that could act on the wrong files.
  */
-class AutomationRuleStore(context: Context) {
+class AutomationRuleStore(context: Context) : CopyMemoryStore {
 
     private val preferences =
         context.applicationContext.getSharedPreferences("automation-rules", Context.MODE_PRIVATE)
@@ -42,7 +42,7 @@ class AutomationRuleStore(context: Context) {
         preferences.edit().putString(KEY_RULES, array.toString()).apply()
     }
 
-    fun readCopyMemory(): CopyMemory {
+    override fun memory(): CopyMemory {
         val stored = preferences.getString(KEY_COPY_MEMORY, null) ?: return CopyMemory()
         val object0 = runCatching { JSONObject(stored) }.getOrNull() ?: return CopyMemory()
         val entries = mutableMapOf<String, List<String>>()
@@ -54,7 +54,7 @@ class AutomationRuleStore(context: Context) {
         return CopyMemory(entries)
     }
 
-    fun writeCopyMemory(memory: CopyMemory) {
+    override fun saveMemory(memory: CopyMemory) {
         val object0 = JSONObject()
         memory.entries.forEach { (ruleId, hashes) ->
             object0.put(ruleId, JSONArray(hashes))
