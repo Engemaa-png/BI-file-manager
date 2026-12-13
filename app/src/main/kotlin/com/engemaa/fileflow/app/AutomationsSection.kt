@@ -23,7 +23,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -279,7 +279,7 @@ private fun RuleBuilder(
             modifier = Modifier.fillMaxWidth(),
         ) {
             IconButton(onClick = onCancel) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back to the list")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the list")
             }
             Text(
                 text = if (rule.name.isBlank()) "New automation" else rule.name,
