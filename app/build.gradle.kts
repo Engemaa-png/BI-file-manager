@@ -26,12 +26,27 @@ android {
     namespace = "com.engemaa.fileflow.app"
     compileSdk = 35
 
+    // Apache MINA SSHD ships licence and dependency notes inside its jars, and three
+    // of them carry the same path. None of it is needed at runtime; keeping one copy
+    // would still be wrong, since the licences belong to the libraries, not to the app.
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE",
+                "META-INF/NOTICE.txt",
+            )
+        }
+    }
+
     defaultConfig {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 81
-        versionName = "0.1.80"
+        versionCode = 82
+        versionName = "0.1.81"
         resValue("string", "app_name", appName)
     }
 
