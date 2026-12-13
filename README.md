@@ -427,6 +427,12 @@ everything else is listed as not built yet.
   each one opens its own page: every file it touched or refused, in the order it
   happened, with the reason for a refusal and the path. A run that started and never
   finished says so in as many words, and says that some files may have been done.
+- The first stage of the plan has its proof as a test rather than as a claim: twenty
+  files in a folder, a rule that moves them into another folder, and one of them already
+  taken in the destination so its move has to be refused. Nineteen move, the twentieth
+  stays where it was with its reason recorded, the file already in the destination is
+  untouched, and the run reads back from storage as partly succeeded with twenty file
+  results, one of them refused by name.
 - A rule can move a file into a folder as well as copy it: the file leaves where it is
   and lands in the folder chosen. A name already taken in the destination is refused with
   the reason, never replaced, and a file already in that folder is refused too. A move
@@ -810,7 +816,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 387 tests today.
+That is 432 tests today.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
