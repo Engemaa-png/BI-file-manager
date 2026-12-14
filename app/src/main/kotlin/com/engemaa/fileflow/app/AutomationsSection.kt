@@ -36,6 +36,7 @@ import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.model.LoggedOperation
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,6 +84,9 @@ internal fun AutomationsSection(
     binKeeper: () -> BinKeeper? = { null },
     onHistory: (List<LoggedOperation>) -> Unit = {},
     onRan: (String, Int, Int) -> Unit = { _, _, _ -> },
+    /** A run to open straight away, from a notification. */
+    openRunId: String? = null,
+    onRunOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -111,7 +115,9 @@ internal fun AutomationsSection(
                         override fun saveMemory(memory: CopyMemory) = Unit
                     },
                     keeper = binKeeper(),
-                    notify = { title, text -> AutomationNotifications.show(context, title, text) },
+                    notify = { title, text, runId ->
+                        AutomationNotifications.show(context, title, text, runId)
+                    },
                     recorder = runStore,
                     catalog = AppCatalog(context),
                     shouldStop = { stopRequested },
@@ -134,6 +140,14 @@ internal fun AutomationsSection(
     var runs by remember { mutableStateOf<List<AutomationRun>>(emptyList()) }
     // Read once when the section opens: a rule's health is about its recent runs.
     val recentRuns = remember(rules.size) { runStore.runs(AutomationHealth.RUNS_LOOKED_AT * 4) }
+
+    LaunchedEffect(openRunId) {
+        val wanted = openRunId
+        if (wanted != null) {
+            openRun = runStore.run(wanted)
+            onRunOpened()
+        }
+    }
 
     val run = openRun
     if (run != null) {

@@ -45,6 +45,9 @@ fun FileFlowApp(
     onThemePreview: (ThemeSettings?) -> Unit = {},
     incomingArchive: Uri? = null,
     onIncomingArchiveDismissed: () -> Unit = {},
+    /** A run a notification named, to be opened once the app is up. */
+    openAutomationRun: String? = null,
+    onAutomationRunOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -317,6 +320,8 @@ fun FileFlowApp(
             theme = theme,
             onThemeChange = onThemeChange,
             onThemePreview = onThemePreview,
+            openAutomationRun = openAutomationRun,
+            onAutomationRunOpened = onAutomationRunOpened,
         )
 
         savedRoot != null -> BrowserHost(
@@ -366,6 +371,8 @@ fun FileFlowApp(
             theme = theme,
             onThemeChange = onThemeChange,
             onThemePreview = onThemePreview,
+            openAutomationRun = openAutomationRun,
+            onAutomationRunOpened = onAutomationRunOpened,
         )
 
         else -> AccessScreen(

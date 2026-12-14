@@ -150,7 +150,9 @@ class AutomationWatchService : Service() {
                     val runner = AutomationRunner(
                         copyMemory = rules,
                         keeper = keeper,
-                        notify = { title, text -> AutomationNotifications.show(this@AutomationWatchService, title, text) },
+                        notify = { title, text, runId ->
+                        AutomationNotifications.show(this@AutomationWatchService, title, text, runId)
+                    },
                         recorder = AutomationRunStore(this@AutomationWatchService),
                         catalog = AppCatalog(this@AutomationWatchService),
                     )

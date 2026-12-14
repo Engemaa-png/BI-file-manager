@@ -303,4 +303,52 @@ class ScreenSmokeTest {
         compose.onNodeWithText("Stop every automation").assertIsDisplayed()
         compose.onNodeWithText("Sort my downloads").assertIsDisplayed()
     }
+
+    @Test
+    fun `a notification about a run opens that run's page`() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = AutomationRunStore(context)
+        store.finished(
+            AutomationRun(
+                id = "run-from-notification",
+                ruleId = "rule-1",
+                ruleName = "Old APKs",
+                ruleSchemaVersion = 1,
+                startedAt = 1_800_000_000_000L,
+                finishedAt = 1_800_000_001_000L,
+                state = RunState.PARTIALLY_SUCCEEDED,
+                looked = 20,
+                items = listOf(
+                    RunItem("/storage/emulated/0/Download/old.apk", "moveToBin", "in the bin", true),
+                    RunItem(
+                        "/storage/emulated/0/Download/busy.apk",
+                        "moveToBin",
+                        "the file could not be deleted",
+                        false,
+                    ),
+                ),
+            ),
+        )
+        var opened = false
+        compose.setContent {
+            MaterialTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    AutomationsSection(
+                        rules = emptyList(),
+                        onRulesChange = {},
+                        startFolder = "/storage/emulated/0/Download",
+                        openRunId = "run-from-notification",
+                        onRunOpened = { opened = true },
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("busy.apk").assertIsDisplayed()
+        compose.onNodeWithText("refused: the file could not be deleted").assertIsDisplayed()
+        assert(opened)
+    }
 }

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -26,7 +27,12 @@ object AutomationNotifications {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
 
-    fun show(context: Context, title: String, text: String): Boolean {
+    fun show(
+        context: Context,
+        title: String,
+        text: String,
+        runId: String? = null,
+    ): Boolean {
         if (!allowed(context)) return false
         val manager = context.getSystemService(NotificationManager::class.java) ?: return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -46,6 +52,9 @@ object AutomationNotifications {
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
+            // Tapping it opens the app; the run it is about is named in the extra so the
+            // screen can open that run rather than the top of the list.
+            .setContentIntent(opening(context, runId))
             .build()
         return try {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
@@ -54,6 +63,23 @@ object AutomationNotifications {
             false
         }
     }
+
+    /** Where a tap goes: the app, carrying the run it was about. */
+    private fun opening(context: Context, runId: String?): android.app.PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            putExtra(EXTRA_RUN_ID, runId)
+            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        return android.app.PendingIntent.getActivity(
+            context,
+            runId?.hashCode() ?: 0,
+            intent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    /** The extra a notification carries: the run whose page should open. */
+    const val EXTRA_RUN_ID = "automation-run-id"
 
     private const val NOTIFICATION_ID = 4101
 }

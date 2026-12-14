@@ -131,6 +131,9 @@ internal fun BrowserHost(
     theme: ThemeSettings = ThemeSettings(),
     onThemeChange: ((ThemeSettings) -> Unit)? = null,
     onThemePreview: ((ThemeSettings?) -> Unit)? = null,
+    /** A run a notification named, to be opened in Settings. */
+    openAutomationRun: String? = null,
+    onAutomationRunOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val engine = remember(provider) { FileOperationEngine(provider) }
@@ -335,6 +338,8 @@ internal fun BrowserHost(
             theme = theme,
             onThemeChange = onThemeChange,
             onPreviewTheme = { shown -> onThemePreview?.invoke(shown) },
+            openAutomationRun = openAutomationRun,
+            onAutomationRunOpened = onAutomationRunOpened,
             overrides = state.iconOverrides,
             onExtensionIcon = { extension, choice -> actions.setKindIcon(extension, choice) },
             bin = binPolicy,

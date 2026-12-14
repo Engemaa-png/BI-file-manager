@@ -55,8 +55,8 @@ class AutomationReconcileWorker(
             val runner = AutomationRunner(
                 copyMemory = store,
                 keeper = keeper,
-                notify = { title, text ->
-                    AutomationNotifications.show(applicationContext, title, text)
+                notify = { title, text, runId ->
+                    AutomationNotifications.show(applicationContext, title, text, runId)
                 },
                 recorder = runStore,
                 catalog = AppCatalog(applicationContext),
@@ -98,7 +98,9 @@ class AutomationRuleWorker(
         val runner = AutomationRunner(
             copyMemory = store,
             keeper = keeper,
-            notify = { title, text -> AutomationNotifications.show(applicationContext, title, text) },
+            notify = { title, text, runId ->
+                AutomationNotifications.show(applicationContext, title, text, runId)
+            },
         )
         val result = runner.run(rule)
         store.saveLastRun(

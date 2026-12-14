@@ -447,6 +447,9 @@ everything else is listed as not built yet.
   running shows Stop, and pressing it stops the run between files rather than in the middle
   of one, so no file is left half copied; the run is then recorded as cancelled with the
   files it did reach.
+- A rule's notification says what happened in numbers, in the order the plan shows them:
+  how many files matched, how many were done, how many were refused, and whether the run
+  was stopped early. Tapping it opens that run's own page, not the top of the list.
 - Each rule in the list says what is worth a second look, from its own last few runs: it
   no longer passes its own checks, a folder it needs could not be read, a run stopped
   before finishing, the recent runs all had files they could not do, or it matched nothing
@@ -862,7 +865,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 503 tests today, counted from one run of the whole suite.
+That is 505 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

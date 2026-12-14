@@ -47,6 +47,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -138,12 +139,19 @@ internal fun SettingsScreen(
     onBackup: (Set<AppBackup.Part>) -> Unit = {},
     /** Shows a theme that is not saved yet, while the editor holds it open. */
     onPreviewTheme: (ThemeSettings?) -> Unit = {},
+    /** A run a notification named, opened straight away. */
+    openAutomationRun: String? = null,
+    onAutomationRunOpened: () -> Unit = {},
     onRestore: () -> Unit = {},
     backupMessage: String? = null,
     onBack: () -> Unit,
 ) {
     var openSection by rememberSaveable { mutableStateOf(openSection) }
     var themeEditorOpen by rememberSaveable { mutableStateOf(false) }
+    // A notification tap lands on the run it was about, not on the top of the list.
+    LaunchedEffect(openAutomationRun) {
+        if (openAutomationRun != null) openSection = SettingsSection.AUTOMATIONS.name
+    }
     // Closing settings while a section editor was showing an unsaved theme must not
     // leave the app wearing it.
     DisposableEffect(Unit) { onDispose { onPreviewTheme(null) } }
@@ -238,6 +246,8 @@ internal fun SettingsScreen(
                         SftpSection(store = store, onBrowse = onBrowseSftp)
                     }
                     SettingsSection.AUTOMATIONS -> AutomationsSection(
+                        openRunId = openAutomationRun,
+                        onRunOpened = onAutomationRunOpened,
                         rules = automationRules,
                         onRulesChange = onAutomationRules,
                         startFolder = automationStartFolder,

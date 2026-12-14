@@ -158,7 +158,7 @@ internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis:
 internal class AutomationRunner(
     private val copyMemory: CopyMemoryStore,
     private val keeper: BinKeeper? = null,
-    private val notify: (String, String) -> Unit = { _, _ -> },
+    private val notify: (String, String, String?) -> Unit = { _, _, _ -> },
     /** Where the run is written down, or null when nothing keeps a record. */
     private val recorder: RunRecorder? = null,
     /** The app's tags, favourites and collections, or null where there are none. */
@@ -235,11 +235,16 @@ internal class AutomationRunner(
         if (rule.actions.any { it.id == ActionIds.NOTIFY }) {
             val spec = rule.actions.first { it.id == ActionIds.NOTIFY }
             notify(
-                spec.value(ActionIds.TITLE).ifBlank { "Catfe" },
+                spec.value(ActionIds.TITLE).ifBlank { rule.name },
                 spec.value(ActionIds.MESSAGE).ifBlank {
-                    rule.name + ": " + changes.count { it.ok } + " changes, " +
-                        changes.count { !it.ok } + " refused."
+                    // The numbers he asked for, in the order the plan shows them, and the
+                    // rule's name so two rules' notifications are not identical.
+                    rule.name + ": " + matched.size + " matched, " +
+                        changes.count { it.ok } + " done, " +
+                        changes.count { !it.ok } + " refused" +
+                        if (stopped) ", stopped early" else ""
                 },
+                run.id,
             )
         }
 

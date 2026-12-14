@@ -15,11 +15,14 @@ import androidx.compose.runtime.setValue
 class MainActivity : ComponentActivity() {
 
     private var incomingArchive by mutableStateOf<Uri?>(null)
+    /** The run a notification was about, so its page opens rather than the top of a list. */
+    private var openAutomationRun by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // An archive opened from another app arrives as a view intent.
         incomingArchive = archiveFrom(intent)
+        openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         // A run the app was killed in the middle of is closed here, once, rather than
         // left saying it is still going.
         AutomationRunStore(this).closeOpenRuns()
@@ -53,6 +56,8 @@ class MainActivity : ComponentActivity() {
                     onThemePreview = { shown -> preview = shown },
                     incomingArchive = incomingArchive,
                     onIncomingArchiveDismissed = { incomingArchive = null },
+                    openAutomationRun = openAutomationRun,
+                    onAutomationRunOpened = { openAutomationRun = null },
                 )
             }
         }
@@ -62,6 +67,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         incomingArchive = archiveFrom(intent)
+        openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
     }
 
     /** The uri, when the app was opened to view an archive from somewhere else. */
