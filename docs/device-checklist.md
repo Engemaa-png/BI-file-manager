@@ -79,7 +79,37 @@ Now the delete:
 4. Expected: A stops between files, not in the middle of one, and is recorded as cancelled;
    B does not start.
 
-## 6. Anything that looks wrong
+## 6. The new triggers
+
+These four cannot be proven by a build, because each depends on the phone and on Android's
+own scheduling. Give each one a rule that writes a report into a folder, so a run is visible
+even when nothing was moved.
+
+1. **While charging.** Make a rule with the "While charging" trigger and a report action.
+   Switch it on, save, and leave the phone on the charger for an hour. Expected: at most one
+   run in that hour, and none at all while it is off the charger. If it runs on battery, that
+   is a bug.
+2. **Low storage.** Make a rule with "Low storage" set to a number bigger than the phone's
+   free space (for example 500 GB). Expected: it runs within about fifteen minutes, because
+   the phone really is under that number. Then set the number to 1 GB on a phone with more
+   than that free: it should not run. If it runs either way, the check is not working.
+3. **Too many files.** Make a rule with "Too many files" set to 3, watching a folder with
+   more than three files. Expected: a run within about fifteen minutes. Point it at an empty
+   folder instead: no run.
+4. **After a scan.** Make a rule with "After a scan" and a report action, then rebuild an
+   index group. Expected: a run appears in "What the rules did" as the index finishes. If the
+   app was closed while a scan was running, nothing should appear until the next scan ends.
+
+## 7. The summary on a clock
+
+1. Settings, Automations, "A summary on a clock": pick a folder, choose "Every day", switch
+   it on.
+2. Expected: within a day, a file named `catfe-summary-<date>.txt` in that folder and a
+   notification saying it was written. Android decides when, so it can be later than a day.
+3. Press "Share the summary" on the runs screen: the text should read the same as the file.
+4. Switch the schedule off, and check no new file appears after a day.
+
+## 8. Anything that looks wrong
 
 Send back: the run's page (it can be shared as text from the run screen), the rule's name,
 and what you expected. A run record is worth more than a description of what happened.
