@@ -452,6 +452,10 @@ everything else is listed as not built yet.
   looked at and saved like any other change; nothing is saved by restoring. The last ten
   shapes are kept, and saving an unchanged rule keeps none, so the list is changes rather
   than saves.
+- The preview also says what the files add up to and which names are already taken in the
+  destination, so a run that would refuse half its matches is visible before it runs rather
+  than in the record afterwards. It fills a dated destination the same way the run does, so
+  the conflict it counts is the conflict the run would meet.
 - The dry run says why each file matched: the conditions it met, in the same words the
   builder uses, or the condition that stopped it for a file that did not match. The
   explanation comes from the same evaluator the run uses, so the reason shown is the reason
@@ -879,7 +883,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 517 tests today, counted from one run of the whole suite.
+That is 520 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

@@ -1,8 +1,10 @@
 package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.automation.AutomationExplainer
+import com.engemaa.fileflow.core.automation.ActionIds
 import com.engemaa.fileflow.core.automation.AutomationFile
 import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationPaths
 import com.engemaa.fileflow.core.automation.AutomationScan
 import com.engemaa.fileflow.core.automation.FolderSource
 import java.io.File
@@ -43,6 +45,10 @@ internal data class PreviewResult(
     val problem: String? = null,
     /** Folders the preview was not allowed to look inside. */
     val unreadable: List<String> = emptyList(),
+    /** Names the run would find already taken in the destination. */
+    val conflicts: List<String> = emptyList(),
+    /** What the files add up to, in bytes. */
+    val bytes: Long = 0L,
 )
 
 /**
@@ -56,9 +62,25 @@ internal data class PreviewResult(
 internal suspend fun previewRule(rule: AutomationRule): PreviewResult = withContext(Dispatchers.IO) {
     try {
         val (scan, matched) = AutomationScan.matching(rule, FileFolderSource())
+        val destinations = rule.actions
+            .filter { it.id == ActionIds.MOVE_TO || it.id == ActionIds.COPY_TO }
+            .map { it.value(ActionIds.DESTINATION) }
+        // A name already taken in the destination is the one thing a person cannot see
+        // from a list of matches, and it is exactly what a run would refuse.
+        val conflicts = matched.flatMap { file ->
+            destinations.mapNotNull { destination ->
+                if (destination.isBlank()) return@mapNotNull null
+                val folder = AutomationPaths.dated(destination, file.modifiedAt)
+                val target = File(folder, file.name)
+                if (target.exists()) folder + "/" + file.name else null
+            }
+        }.distinct()
+
         PreviewResult(
             matched = matched,
             reasons = matched.map { file -> AutomationExplainer.reason(rule, file) },
+            conflicts = conflicts,
+            bytes = matched.sumOf { it.size },
             looked = scan.files.size,
             truncated = scan.truncated,
             unreadable = scan.unreadable,

@@ -1245,6 +1245,27 @@ private fun PreviewDialog(result: PreviewResult, rule: AutomationRule, onDismiss
                                 )
                             }
                         }
+                        if (result.bytes > 0) {
+                            Text(
+                                text = "Together they are " + humanBytes(result.bytes) + ".",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (result.conflicts.isNotEmpty()) {
+                            Text(
+                                text = buildString {
+                                    append(result.conflicts.size.toString())
+                                    append(if (result.conflicts.size == 1) " name is" else " names are")
+                                    append(" already taken in the destination, so those files would ")
+                                    append("be refused: ")
+                                    append(result.conflicts.take(5).joinToString(", "))
+                                    if (result.conflicts.size > 5) append("…")
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                         if (result.matched.size > 200) {
                             Text(
                                 "…and " + (result.matched.size - 200) + " more.",
@@ -1280,6 +1301,19 @@ private fun PreviewDialog(result: PreviewResult, rule: AutomationRule, onDismiss
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
+}
+
+/** Bytes in the words a person reads: 1.2 GB rather than 1288490188. */
+internal fun humanBytes(bytes: Long): String {
+    if (bytes < 1024) return bytes.toString() + " bytes"
+    val units = listOf("KB", "MB", "GB", "TB")
+    var value = bytes.toDouble() / 1024
+    var unit = 0
+    while (value >= 1024 && unit < units.size - 1) {
+        value /= 1024
+        unit++
+    }
+    return String.format("%.1f %s", value, units[unit])
 }
 
 /** What a run did, file by file, including what it refused and why. */

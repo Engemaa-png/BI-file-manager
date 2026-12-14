@@ -7,6 +7,7 @@ import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationCopyGuard
 import com.engemaa.fileflow.core.automation.AutomationFile
 import com.engemaa.fileflow.core.automation.AutomationMatcher
+import com.engemaa.fileflow.core.automation.AutomationPaths
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationRuns
@@ -473,17 +474,8 @@ internal class AutomationRunner(
      * the file's, not today's: a photo taken in March belongs in March even when the
      * rule runs in December.
      */
-    private fun dated(destination: String, file: File): String {
-        if (!destination.contains("{year}") && !destination.contains("{month}")) {
-            return destination
-        }
-        val at = Instant.ofEpochMilli(
-            file.lastModified().takeIf { it > 0L } ?: System.currentTimeMillis(),
-        ).atZone(ZoneId.systemDefault())
-        return destination
-            .replace("{year}", DateTimeFormatter.ofPattern("yyyy").format(at))
-            .replace("{month}", DateTimeFormatter.ofPattern("MM").format(at))
-    }
+    private fun dated(destination: String, file: File): String =
+        AutomationPaths.dated(destination, file.lastModified())
 
     private fun moved(entry: AutomationFile, action: AutomationAction, target: File) = RunChange(
         path = target.absolutePath,
