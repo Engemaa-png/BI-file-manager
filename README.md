@@ -470,6 +470,10 @@ everything else is listed as not built yet.
   explanation comes from the same evaluator the run uses, so the reason shown is the reason
   it acts on rather than a second opinion, and there is a test that holds the two together.
   With more than one block, it says which block took the file.
+- A run can be shared as text: the rule, the time, the state and one line per file, handed
+  to whatever he picks (a message, a note, a mail). It is the same record the screen shows,
+  so a shared run cannot claim more than the record holds, and a folder the run could not
+  read is in the text too.
 - Those totals also carry how long a run takes on average, taken only from the runs that
   finished, and how many finished with nothing refused. A run cut short has no duration and
   is not averaged in, which is why the number is an average of what completed rather than of
@@ -901,7 +905,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 534 tests today, counted from one run of the whole suite.
+That is 537 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

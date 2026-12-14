@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationReports
@@ -120,6 +121,7 @@ internal fun AutomationRunsSection(
 /** One run, file by file, in the order it happened. */
 @Composable
 internal fun AutomationRunDetail(run: AutomationRun, onBack: () -> Unit) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -152,6 +154,8 @@ internal fun AutomationRunDetail(run: AutomationRun, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.error,
             )
         }
+        OutlinedButton(onClick = { shareRun(context, run) }) { Text("Share this run") }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -188,6 +192,39 @@ private fun RunItemRow(item: RunItem) {
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
+}
+
+/**
+ * The run as text, to send to someone.
+ *
+ * It is the same record the screen shows, in a form that survives leaving the app:
+ * the rule, the time, the state, and one line per file. Nothing is added that the
+ * screen does not say, so a shared run cannot claim more than the record holds.
+ */
+internal fun runAsText(run: AutomationRun): String = buildString {
+    appendLine(run.ruleName)
+    appendLine(whenItWas(run.startedAt) + " · " + AutomationRuns.summary(run))
+    appendLine(run.looked.toString() + " files looked at")
+    if (run.unreadable.isNotEmpty()) {
+        appendLine("Could not read: " + run.unreadable.joinToString(", "))
+    }
+    appendLine()
+    run.items.forEach { item ->
+        appendLine((if (item.ok) "done    " else "refused ") + item.outcome)
+        appendLine("        " + item.path)
+    }
+}
+
+/** Hands the run's text to whatever he picks: a message, a note, a mail. */
+internal fun shareRun(context: android.content.Context, run: AutomationRun) {
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(android.content.Intent.EXTRA_SUBJECT, run.ruleName + " · " + whenItWas(run.startedAt))
+        putExtra(android.content.Intent.EXTRA_TEXT, runAsText(run))
+    }
+    val chooser = android.content.Intent.createChooser(send, "Share this run")
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(chooser)
 }
 
 /** A run's start time in the phone's own clock, short enough for one line. */

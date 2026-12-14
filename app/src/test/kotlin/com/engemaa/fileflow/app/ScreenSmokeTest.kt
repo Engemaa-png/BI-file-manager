@@ -379,4 +379,27 @@ class ScreenSmokeTest {
         compose.onAllNodesWithText("Show what it would match").fetchSemanticsNodes().isNotEmpty()
             .let { assert(it) { "the preview button is not in the builder" } }
     }
+
+    @Test
+    fun `the section offers exporting and bringing rules in`() {
+        compose.setContent {
+            MaterialTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    AutomationsSection(
+                        rules = listOf(rule()),
+                        onRulesChange = {},
+                        startFolder = "/storage/emulated/0/Download",
+                    )
+                }
+            }
+        }
+        compose.onAllNodesWithText("Export the rules").fetchSemanticsNodes().isNotEmpty()
+            .let { assert(it) { "the export button is not in the section" } }
+        compose.onAllNodesWithText("Bring rules in").fetchSemanticsNodes().isNotEmpty()
+            .let { assert(it) { "the import button is not in the section" } }
+    }
 }
