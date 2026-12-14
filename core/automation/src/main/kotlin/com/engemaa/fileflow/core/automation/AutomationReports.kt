@@ -94,3 +94,48 @@ object AutomationReports {
         return base + time + (if (common == null) "" else ". Most often refused because: " + common)
     }
 }
+
+/**
+ * The totals as one plain-text report.
+ *
+ * It is the same text whether it is shared by hand or written by a schedule, so a report
+ * that arrives on its own says exactly what one he asked for says. Nothing is measured
+ * here that is not already in the run records: a rule that did not run is not in it.
+ */
+fun AutomationReports.summaryText(
+    totals: List<AutomationReports.Totals>,
+    writtenAt: Long,
+    zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+): String = buildString {
+    val stamp = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm")
+        .format(java.time.Instant.ofEpochMilli(writtenAt).atZone(zone))
+    val day = java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm")
+    appendLine("Catfe automation summary")
+    appendLine("Written " + stamp)
+    appendLine()
+    if (totals.isEmpty()) {
+        appendLine("Nothing has run yet.")
+        return@buildString
+    }
+    totals.forEach { total ->
+        appendLine(total.ruleName)
+        appendLine(
+            "  " + total.runs + (if (total.runs == 1) " run, " else " runs, ") +
+                total.done + " done, " + total.refused + " refused",
+        )
+        if (total.averageMillis > 0) {
+            appendLine("  Average run " + seconds(total.averageMillis) + ", last run " +
+                day.format(java.time.Instant.ofEpochMilli(total.lastRunAt).atZone(zone)))
+        } else {
+            appendLine("  Last run " + day.format(java.time.Instant.ofEpochMilli(total.lastRunAt).atZone(zone)))
+        }
+        total.commonRefusal?.let { appendLine("  Most often refused: " + it) }
+        appendLine()
+    }
+}
+
+/** A duration in whole seconds, because a report is read, not timed. */
+private fun seconds(millis: Long): String {
+    val whole = (millis / 1000).coerceAtLeast(1)
+    return if (whole == 1L) "1 second" else whole.toString() + " seconds"
+}

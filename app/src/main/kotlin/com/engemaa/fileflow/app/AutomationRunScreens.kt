@@ -27,6 +27,7 @@ import com.engemaa.fileflow.core.automation.AutomationReports
 import com.engemaa.fileflow.core.automation.AutomationRuns
 import com.engemaa.fileflow.core.automation.RunItem
 import com.engemaa.fileflow.core.automation.RunState
+import com.engemaa.fileflow.core.automation.summaryText
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -50,6 +51,7 @@ internal fun AutomationRunsSection(
     onBack: () -> Unit,
     totals: List<AutomationReports.Totals> = emptyList(),
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -85,6 +87,9 @@ internal fun AutomationRunsSection(
                     )
                 }
             }
+            OutlinedButton(
+                onClick = { shareSummary(context, totals) },
+            ) { Text("Share the summary") }
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         }
         if (runs.isEmpty()) {
@@ -223,6 +228,22 @@ internal fun shareRun(context: android.content.Context, run: AutomationRun) {
         putExtra(android.content.Intent.EXTRA_TEXT, runAsText(run))
     }
     val chooser = android.content.Intent.createChooser(send, "Share this run")
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(chooser)
+}
+
+/** Hands the totals to whatever he picks, as the same text a scheduled report writes. */
+internal fun shareSummary(
+    context: android.content.Context,
+    totals: List<AutomationReports.Totals>,
+) {
+    val text = AutomationReports.summaryText(totals, System.currentTimeMillis())
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(android.content.Intent.EXTRA_SUBJECT, "Catfe automation summary")
+        putExtra(android.content.Intent.EXTRA_TEXT, text)
+    }
+    val chooser = android.content.Intent.createChooser(send, "Share the summary")
         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
     context.startActivity(chooser)
 }
