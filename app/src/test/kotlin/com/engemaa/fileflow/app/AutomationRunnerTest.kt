@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.app
 
+import com.engemaa.fileflow.core.archive.ZipCreator
+import com.engemaa.fileflow.core.archive.ZipSource
 import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.AgeUnit
 import com.engemaa.fileflow.core.automation.AutomationRule
@@ -506,5 +508,77 @@ class AutomationCompressTest {
 
         assertEquals("an older zip", File(zips, "note.zip").readText())
         assertTrue(File(zips, "note (1).zip").isFile)
+    }
+}
+
+/** Appended: unpacking a ZIP into a folder of its own. */
+class AutomationExtractTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private class Memory : CopyMemoryStore {
+        override fun memory(): CopyMemory = CopyMemory()
+        override fun saveMemory(memory: CopyMemory) = Unit
+    }
+
+    private fun rule(watch: File, actions: List<com.engemaa.fileflow.core.automation.AutomationAction>) =
+        AutomationRule(
+            id = "rule-1",
+            name = "Unpack them",
+            folders = listOf(watch.absolutePath),
+            blocks = listOf(
+                ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "zip"))),
+            ),
+            actions = actions,
+        )
+
+    private fun zipOf(vararg entries: Pair<String, String>): File {
+        val file = folder.newFile("bundle.zip")
+        file.outputStream().use { output ->
+            ZipCreator().create(
+                output,
+                entries.map { (path, text) ->
+                    object : ZipSource {
+                        override val path: String = path
+                        override fun open() = text.byteInputStream()
+                    }
+                },
+            )
+        }
+        return file
+    }
+
+    @Test
+    fun `a ZIP becomes a folder of what it holds and the archive stays`() = runBlocking {
+        val source = folder.newFolder("source")
+        val into = folder.newFolder("unpacked")
+        val archive = zipOf("one.txt" to "first", "deeper/two.txt" to "second")
+        archive.copyTo(File(source, "bundle.zip"), overwrite = true)
+
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.extract(into.absolutePath))),
+        )
+
+        assertEquals(1, result.changed)
+        assertEquals("first", File(into, "bundle/one.txt").readText())
+        assertEquals("second", File(into, "bundle/deeper/two.txt").readText())
+        // The archive is untouched: extracting adds files, it does not move one.
+        assertTrue(File(source, "bundle.zip").isFile)
+    }
+
+    @Test
+    fun `a file that is not a ZIP is refused rather than left half unpacked`() = runBlocking {
+        val source = folder.newFolder("source")
+        val into = folder.newFolder("unpacked")
+        File(source, "not-really.zip").writeText("this is text, not an archive")
+
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.extract(into.absolutePath))),
+        )
+
+        assertEquals(0, result.changed)
+        assertEquals(1, result.refused)
+        assertTrue(into.listFiles().isNullOrEmpty())
     }
 }

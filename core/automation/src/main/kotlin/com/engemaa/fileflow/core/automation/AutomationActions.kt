@@ -27,6 +27,7 @@ object ActionIds {
     const val ADD_TO_FAVOURITES = "addToFavourites"
     const val ADD_TO_COLLECTION = "addToCollection"
     const val COMPRESS = "compress"
+    const val EXTRACT = "extract"
     const val NOTIFY = "notify"
     const val REPORT = "report"
 
@@ -222,6 +223,29 @@ object ActionRegistry {
             },
         ),
         ActionSpec(
+            id = ActionIds.EXTRACT,
+            title = "Extract a ZIP",
+            summary = "Each ZIP becomes a folder of what it holds, in the folder you pick. " +
+                "The archive itself stays where it is.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.FOLDER,
+                    label = "Unpack into",
+                    kind = ActionFieldKind.FOLDER,
+                    placeholder = "/storage/emulated/0/Download/unpacked",
+                ),
+            ),
+            validate = { action ->
+                val folder = action.value(ActionIds.FOLDER)
+                when {
+                    folder.isBlank() -> listOf("Choose a folder to unpack into.")
+                    !AutomationMatcher.normalise(folder).startsWith("/") ->
+                        listOf("The unpack folder has to be a full folder path.")
+                    else -> listOf<String>()
+                }
+            },
+        ),
+        ActionSpec(
             id = ActionIds.NOTIFY,
             title = "Send a notification",
             summary = "Tells him what the run did, which is what makes a deleted file worth watching.",
@@ -318,6 +342,9 @@ object Actions {
 
     fun addToCollection(name: String) =
         AutomationAction(ActionIds.ADD_TO_COLLECTION, mapOf(ActionIds.COLLECTION to name))
+
+    fun extract(folder: String) =
+        AutomationAction(ActionIds.EXTRACT, mapOf(ActionIds.FOLDER to folder))
 
     fun compress(folder: String) =
         AutomationAction(ActionIds.COMPRESS, mapOf(ActionIds.FOLDER to folder))

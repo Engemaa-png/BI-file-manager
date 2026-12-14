@@ -19,6 +19,8 @@ import com.engemaa.fileflow.core.automation.RunState
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.automation.OnNameTaken
 import com.engemaa.fileflow.core.archive.ZipCreator
+import com.engemaa.fileflow.core.archive.ZipExtractor
+import com.engemaa.fileflow.core.archive.ZipSink
 import com.engemaa.fileflow.core.archive.ZipSource
 import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.bin.BinKind
@@ -325,6 +327,7 @@ internal class AutomationRunner(
         ActionIds.ADD_TO_FAVOURITES -> favourite(entry, action) to null
         ActionIds.ADD_TO_COLLECTION -> collect(entry, action) to null
         ActionIds.COMPRESS -> compress(file, action) to null
+        ActionIds.EXTRACT -> extract(file, action) to null
         else -> null to null
     }
 
@@ -490,6 +493,53 @@ internal class AutomationRunner(
         } catch (error: Exception) {
             target.delete()
             refused(entry, action, "the ZIP could not be written: " + error.message.orEmpty())
+        }
+    }
+
+    /**
+     * A ZIP becomes a folder of what it holds, in the folder he picks.
+     *
+     * The archive stays where it is: extracting adds files, it does not move the
+     * archive, and the entry paths inside are checked by the extractor before
+     * anything is written, so an archive cannot write outside the folder it was
+     * told to unpack into.
+     */
+    private fun extract(file: File, action: AutomationAction): RunChange {
+        val entry = file.toAutomationFile()
+        val into = File(AutomationMatcher.normalise(action.value(ActionIds.FOLDER)))
+        if (!into.isDirectory && !into.mkdirs()) {
+            return refused(entry, action, "the folder to unpack into could not be made")
+        }
+        val base = FileNames.baseName(file.name, false).ifBlank { "unpacked" }
+        val folder = freeName(into, base)
+        if (!folder.mkdirs()) {
+            return refused(entry, action, "a folder for what the ZIP holds could not be made")
+        }
+        return try {
+            val report = file.inputStream().use { input ->
+                ZipExtractor().extract(input, FolderZipSink(folder))
+            }
+            val done = report.extracted.size
+            if (done == 0) {
+                folder.deleteRecursively()
+                refused(entry, action, "the archive held nothing that could be unpacked")
+            } else {
+                RunChange(
+                    path = folder.absolutePath,
+                    action = action.id,
+                    outcome = "unpacked " + done + (if (done == 1) " file" else " files") +
+                        " into " + folder.absolutePath +
+                        (if (report.failed.isEmpty()) "" else ", " + report.failed.size + " could not be read"),
+                    ok = true,
+                    kind = LoggedOperationKind.CREATE,
+                    newName = folder.name,
+                    destination = into.absolutePath,
+                    filePath = entry.folderPath + "/" + entry.name,
+                )
+            }
+        } catch (error: Exception) {
+            folder.deleteRecursively()
+            refused(entry, action, "the archive could not be unpacked: " + error.message.orEmpty())
         }
     }
 
@@ -698,4 +748,23 @@ internal class AutomationRunner(
         size = if (isDirectory) 0L else length(),
         modifiedAt = lastModified().takeIf { it > 0L },
     )
+}
+
+/**
+ * Where an extracted archive is written: a plain folder on the device.
+ *
+ * The extractor checks every entry path before it calls this, so nothing here has
+ * to decide whether a path is safe; it only has to write where it is told.
+ */
+private class FolderZipSink(private val root: File) : ZipSink {
+
+    override fun createDirectory(path: String) {
+        File(root, path).mkdirs()
+    }
+
+    override fun openEntry(path: String): java.io.OutputStream {
+        val target = File(root, path)
+        target.parentFile?.mkdirs()
+        return target.outputStream()
+    }
 }

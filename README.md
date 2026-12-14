@@ -510,6 +510,10 @@ everything else is listed as not built yet.
 - A move or a copy can put the date in the destination: {year} and {month} are filled in
   from the file's own date, not from today's, so a photo taken in March lands in March
   even when the rule runs in December.
+- A rule can unpack a ZIP into a folder of its own in a folder he picks. The archive stays
+  where it is, the entry paths inside are checked by the extractor before anything is
+  written, so an archive cannot write outside the folder it was told to unpack into, and a
+  file that is not really an archive is refused rather than leaving a half-made folder.
 - A rule can compress a file into a ZIP of its own in a folder he picks. One archive per
   file rather than one per run, because a run records what happened to each file and a
   single archive would leave every file but one with no result of its own. The file itself
@@ -910,7 +914,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 539 tests today, counted from one run of the whole suite.
+That is 541 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
