@@ -12,8 +12,11 @@ import java.security.MessageDigest
  * read has no hash, which leaves "matches this content" unsatisfied rather than
  * guessing.
  */
-internal fun contentHashOf(file: AutomationFile): String? {
-    val target = File(file.folderPath, file.name)
+internal fun contentHashOf(file: AutomationFile): String? =
+    sha256OfFile(File(file.folderPath, file.name))
+
+/** The SHA-256 of a file's bytes, or null when it cannot be read. */
+internal fun sha256OfFile(target: File): String? {
     if (!target.isFile) return null
     return try {
         val digest = MessageDigest.getInstance("SHA-256")

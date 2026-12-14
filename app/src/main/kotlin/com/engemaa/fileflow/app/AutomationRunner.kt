@@ -240,8 +240,11 @@ internal class AutomationRunner(
             }
             index++
             val file = File(entry.id)
+            // The copies this file got in this run, so a delete can check one landed
+            // before the original goes.
+            val copies = mutableListOf<File>()
             rule.actions.forEach { action ->
-                val (change, copiedHash) = apply(action, file, entry, rule, index, memory)
+                val (change, copiedHash) = apply(action, file, entry, rule, index, memory, copies)
                 if (change != null) {
                     changes += change
                     // Only a copy that actually happened is remembered. A refused
@@ -321,11 +324,12 @@ internal class AutomationRunner(
         rule: AutomationRule,
         index: Int,
         memory: CopyMemory,
+        copies: MutableList<File> = mutableListOf(),
     ): Pair<RunChange?, String?> = when (action.id) {
         ActionIds.MOVE_TO_BIN -> toBin(file, entry, action) to null
-        ActionIds.DELETE -> delete(file, action) to null
+        ActionIds.DELETE -> delete(file, action, copies) to null
         ActionIds.RENAME -> rename(file, action, index) to null
-        ActionIds.COPY_TO -> copy(file, rule, action, memory)
+        ActionIds.COPY_TO -> copy(file, rule, action, memory, copies)
         ActionIds.MOVE_TO -> move(file, rule, action) to null
         ActionIds.ADD_TAG -> tag(entry, action) to null
         ActionIds.ADD_TO_FAVOURITES -> favourite(entry, action) to null
@@ -360,11 +364,25 @@ internal class AutomationRunner(
         }
     }
 
-    private fun delete(file: File, action: AutomationAction): RunChange = if (file.delete()) {
+    /**
+     * Deleting for good, after checking that anything this run copied is really there.
+     *
+     * A copy that reported the right size can still be wrong, and a delete is the one
+     * action that cannot be undone, so a copy made earlier in the same run is read back
+     * and compared before the original goes. If it does not match, the original stays and
+     * the run says why.
+     */
+    private fun delete(file: File, action: AutomationAction, copies: List<File>): RunChange {
+        val problem = copiesProblem(file, copies)
+        if (problem != null) {
+            return refused(file.toAutomationFile(), action, problem)
+        }
+        return if (file.delete()) {
         done(file.toAutomationFile(), action, "deleted for good")
             .copy(kind = LoggedOperationKind.DELETE)
     } else {
         refused(file.toAutomationFile(), action, "the file could not be deleted")
+    }
     }
 
     private fun rename(file: File, action: AutomationAction, index: Int): RunChange {
@@ -611,6 +629,7 @@ internal class AutomationRunner(
         rule: AutomationRule,
         action: AutomationAction,
         memory: CopyMemory,
+        copies: MutableList<File> = mutableListOf(),
     ): Pair<RunChange, String?> {
         val entry = file.toAutomationFile()
         val destination = dated(action.value(ActionIds.DESTINATION), file)
@@ -640,6 +659,7 @@ internal class AutomationRunner(
             beforeRetry = { target.delete() },
         )
         if (attempt.result) {
+            copies += target
             return done(
                 entry,
                 action,
@@ -771,4 +791,22 @@ private class FolderZipSink(private val root: File) : ZipSink {
         target.parentFile?.mkdirs()
         return target.outputStream()
     }
+}
+
+/** Null when every copy of [file] holds the same bytes, or a reason it does not. */
+internal fun copiesProblem(file: File, copies: List<File>): String? {
+    if (copies.isEmpty()) return null
+    val sourceHash = sha256OfFile(file)
+        ?: return "the original could not be read, so the copies could not be checked"
+    copies.forEach { copy ->
+        if (!copy.isFile) return "the copy at " + copy.absolutePath + " is not there"
+        if (copy.length() != file.length()) {
+            return "the copy at " + copy.absolutePath + " is a different size"
+        }
+        val copyHash = sha256OfFile(copy)
+        if (copyHash != sourceHash) {
+            return "the copy at " + copy.absolutePath + " holds different bytes"
+        }
+    }
+    return null
 }

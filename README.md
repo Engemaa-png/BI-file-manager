@@ -532,6 +532,11 @@ everything else is listed as not built yet.
   templates" with the three built-in ones. Using one opens the builder with a switched-off
   copy, so a template is never a rule that runs on its own, and deleting a template leaves
   the rule it came from untouched.
+- A copy made in a run is read back before that same run deletes the original for good:
+  the copy is compared with the source by size and by SHA-256, and if it is missing, a
+  different size or different bytes, the original stays and the run says why. A delete
+  is the one action that cannot be undone, so a copy that reported the right size is not
+  taken as proof that the copy is right.
 - A move or a copy can put the date in the destination: {year} and {month} are filled in
   from the file's own date, not from today's, so a photo taken in March lands in March
   even when the rule runs in December.
@@ -945,7 +950,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 566 tests today, counted from one run of the whole suite.
+That is 569 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
