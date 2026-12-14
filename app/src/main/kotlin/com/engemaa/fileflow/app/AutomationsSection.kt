@@ -51,6 +51,7 @@ import com.engemaa.fileflow.core.automation.ActionSpec
 import com.engemaa.fileflow.core.automation.AgeUnit
 import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationHealth
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationTemplates
 import com.engemaa.fileflow.core.automation.OnNameTaken
@@ -131,6 +132,8 @@ internal fun AutomationsSection(
     var showingRuns by remember { mutableStateOf(false) }
     var openRun by remember { mutableStateOf<AutomationRun?>(null) }
     var runs by remember { mutableStateOf<List<AutomationRun>>(emptyList()) }
+    // Read once when the section opens: a rule's health is about its recent runs.
+    val recentRuns = remember(rules.size) { runStore.runs(AutomationHealth.RUNS_LOOKED_AT * 4) }
 
     val run = openRun
     if (run != null) {
@@ -249,6 +252,13 @@ internal fun AutomationsSection(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            AutomationHealth.of(entry, recentRuns).forEach { line ->
+                                Text(
+                                    text = line,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
                         }
                         Switch(
                             checked = entry.enabled,
