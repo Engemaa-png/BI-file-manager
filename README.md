@@ -526,7 +526,9 @@ everything else is listed as not built yet.
   entry at a time, so one bad template does not hide the rest. The format:
   `{"format":1,"templates":[{"id","name","summary","category","version","file",
   "schemaVersion","minAppVersion"}]}`, with each `file` holding the same JSON "Export the
-  rules" writes for a single rule.
+  rules" writes for a single rule. An entry may also carry `"requires": [...]` naming the
+  capabilities it needs; a build that does not have one refuses that entry by name instead
+  of importing a rule that would quietly do less than the template says.
 - One of his own rules can be kept as a template: "Save a rule as a template" copies the
   rule with a name and a one-line description he sets, and it appears under "Your
   templates" with the three built-in ones. Using one opens the builder with a switched-off
@@ -954,7 +956,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 571 tests today, counted from one run of the whole suite.
+That is 575 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1019,6 +1021,19 @@ Deliberately absent, so nothing here is mistaken for a promise:
   place. A templates repository can be read but not written to, and private repositories
   are not supported: only a public one is read.
 - Localisation. The interface is English only for now.
+
+## Adding a capability
+
+Everything a rule can be made of is listed in one place, `AutomationCapabilities`: the four
+triggers, the seven conditions and the actions from the one open list. Its ids are the ones
+a stored rule and a template file use, so it is the same vocabulary everywhere. A test walks
+the sealed trigger and condition types with an exhaustive `when`, which means a new trigger
+or condition stops that test compiling until the list knows about it, and a template can say
+`requires: ["hash"]` and be refused by name on a build that does not have it.
+
+Adding one is therefore: the type or the action spec, its place in the store's encode and
+decode, its place in `AutomationCapabilities`, the builder's field list, and a test. The rule
+schema version goes up only when an existing rule would be read differently.
 
 ## SFTP credentials
 

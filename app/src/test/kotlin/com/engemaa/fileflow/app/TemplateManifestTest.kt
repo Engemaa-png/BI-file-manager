@@ -82,6 +82,19 @@ class TemplateManifestTest {
     }
 
     @Test
+    fun `a template that needs a capability this build lacks is refused by name`() {
+        val needs = """{"id":"cloud","name":"Cloud backup","summary":"","category":"Other",
+            "version":1,"file":"templates/cloud.json","schemaVersion":1,
+            "requires":["hash","cloudUpload"]}"""
+
+        val read = TemplateManifest.read(manifest(needs, entry()))
+
+        assertEquals(listOf("Old APKs"), read.entries.map { it.name })
+        assertEquals(1, read.refused.size)
+        assertTrue(read.refused.first().contains("cloudUpload"))
+    }
+
+    @Test
     fun `a manifest from a newer build is refused whole`() {
         val read = TemplateManifest.read("""{"format":9,"templates":[]}""")
 

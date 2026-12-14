@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.app
 
+import com.engemaa.fileflow.core.automation.AutomationCapabilities
 import com.engemaa.fileflow.core.automation.AutomationRule
 import java.net.HttpURLConnection
 import java.net.URL
@@ -93,6 +94,8 @@ internal object TemplateManifest {
         val file: String,
         val schemaVersion: Int,
         val minAppVersion: String,
+        /** The capabilities the template says it needs, if it says. */
+        val requires: List<String> = emptyList(),
     )
 
     data class Read(
@@ -152,6 +155,19 @@ internal object TemplateManifest {
                     "build cannot read as it stands."
                 return@forEach
             }
+            // A template may say which capabilities it needs. One this build does not have
+            // would import as a rule that quietly does less than the template says.
+            val requires = entry.optJSONArray("requires")?.let { list ->
+                (0 until list.length()).mapNotNull { index ->
+                    list.optString(index).takeIf { id -> id.isNotBlank() }
+                }
+            }.orEmpty()
+            val lacking = AutomationCapabilities.missing(requires)
+            if (lacking.isNotEmpty()) {
+                refused += label + " needs " + lacking.joinToString(", ") +
+                    ", which this build does not have. Update the app first."
+                return@forEach
+            }
             entries += Entry(
                 id = entry.optString("id").trim(),
                 name = name,
@@ -161,6 +177,7 @@ internal object TemplateManifest {
                 file = file,
                 schemaVersion = schema,
                 minAppVersion = entry.optString("minAppVersion").trim(),
+                requires = requires,
             )
         }
         return Read(entries = entries, refused = refused)
