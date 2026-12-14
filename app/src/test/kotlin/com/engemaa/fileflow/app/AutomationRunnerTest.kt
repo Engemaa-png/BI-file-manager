@@ -449,3 +449,62 @@ class AutomationMoveConflictTest {
 }
 
 // The runner is internal, so its ABI is invisible to Gradle: a change to its constructor needs a real edit here to recompile.
+
+/** Appended: compressing a file into a ZIP of its own. */
+class AutomationCompressTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private class Memory : CopyMemoryStore {
+        override fun memory(): CopyMemory = CopyMemory()
+        override fun saveMemory(memory: CopyMemory) = Unit
+    }
+
+    private fun rule(watch: File, actions: List<com.engemaa.fileflow.core.automation.AutomationAction>) =
+        AutomationRule(
+            id = "rule-1",
+            name = "Zip them",
+            folders = listOf(watch.absolutePath),
+            blocks = listOf(
+                ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "txt"))),
+            ),
+            actions = actions,
+        )
+
+    @Test
+    fun `a file is compressed into its own ZIP and left where it was`() = runBlocking {
+        val source = folder.newFolder("source")
+        val zips = folder.newFolder("zips")
+        val file = File(source, "note.txt").apply { writeText("hello") }
+
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.compress(zips.absolutePath))),
+        )
+
+        assertEquals(1, result.changed)
+        val archive = File(zips, "note.zip")
+        assertTrue(archive.isFile)
+        // The original is untouched: compressing adds a file, it does not move one.
+        assertEquals("hello", file.readText())
+        // And the history can delete the archive the run made.
+        val entry = result.history.single { it.kind == LoggedOperationKind.ZIP }
+        assertTrue(entry.undoable)
+    }
+
+    @Test
+    fun `a second ZIP of the same name does not overwrite the first`() = runBlocking {
+        val source = folder.newFolder("source")
+        val zips = folder.newFolder("zips")
+        File(zips, "note.zip").writeText("an older zip")
+
+        AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.compress(zips.absolutePath))).also {
+                File(source, "note.txt").writeText("hello")
+            },
+        )
+
+        assertEquals("an older zip", File(zips, "note.zip").readText())
+        assertTrue(File(zips, "note (1).zip").isFile)
+    }
+}

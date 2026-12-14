@@ -26,6 +26,7 @@ object ActionIds {
     const val ADD_TAG = "addTag"
     const val ADD_TO_FAVOURITES = "addToFavourites"
     const val ADD_TO_COLLECTION = "addToCollection"
+    const val COMPRESS = "compress"
     const val NOTIFY = "notify"
     const val REPORT = "report"
 
@@ -198,6 +199,29 @@ object ActionRegistry {
             },
         ),
         ActionSpec(
+            id = ActionIds.COMPRESS,
+            title = "Compress into a ZIP",
+            summary = "Each file becomes its own ZIP in the folder you pick. The file itself " +
+                "stays where it is.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.FOLDER,
+                    label = "Put the ZIPs in",
+                    kind = ActionFieldKind.FOLDER,
+                    placeholder = "/storage/emulated/0/Download/zips",
+                ),
+            ),
+            validate = { action ->
+                val folder = action.value(ActionIds.FOLDER)
+                when {
+                    folder.isBlank() -> listOf("Choose a folder for the ZIPs.")
+                    !AutomationMatcher.normalise(folder).startsWith("/") ->
+                        listOf("The ZIP folder has to be a full folder path.")
+                    else -> emptyList()
+                }
+            },
+        ),
+        ActionSpec(
             id = ActionIds.NOTIFY,
             title = "Send a notification",
             summary = "Tells him what the run did, which is what makes a deleted file worth watching.",
@@ -294,6 +318,9 @@ object Actions {
 
     fun addToCollection(name: String) =
         AutomationAction(ActionIds.ADD_TO_COLLECTION, mapOf(ActionIds.COLLECTION to name))
+
+    fun compress(folder: String) =
+        AutomationAction(ActionIds.COMPRESS, mapOf(ActionIds.FOLDER to folder))
 
     fun notify(title: String = "Catfe", message: String = "") =
         AutomationAction(ActionIds.NOTIFY, mapOf(ActionIds.TITLE to title, ActionIds.MESSAGE to message))

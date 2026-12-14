@@ -18,6 +18,8 @@ import com.engemaa.fileflow.core.automation.attempt
 import com.engemaa.fileflow.core.automation.RunState
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.automation.OnNameTaken
+import com.engemaa.fileflow.core.archive.ZipCreator
+import com.engemaa.fileflow.core.archive.ZipSource
 import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.bin.BinKind
 import com.engemaa.fileflow.core.bin.BinOutcome
@@ -86,6 +88,22 @@ internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis:
                 atMillis = atMillis,
                 destinationParentId = destination,
                 entries = copies.map { LoggedEntry(fileId = it.path, name = it.newName.orEmpty()) },
+            )
+        }
+
+    done.filter { it.kind == LoggedOperationKind.ZIP }
+        .groupBy { it.destination.orEmpty() }
+        .forEach { (destination, zips) ->
+            entries += LoggedOperation(
+                id = java.util.UUID.randomUUID().toString(),
+                kind = LoggedOperationKind.ZIP,
+                summary = rule.name + ": made " + zips.size +
+                    (if (zips.size == 1) " ZIP" else " ZIPs"),
+                atMillis = atMillis,
+                destinationParentId = destination,
+                entries = zips.map { zip ->
+                    LoggedEntry(fileId = zip.path, name = zip.newName.orEmpty())
+                },
             )
         }
 
@@ -306,6 +324,7 @@ internal class AutomationRunner(
         ActionIds.ADD_TAG -> tag(entry, action) to null
         ActionIds.ADD_TO_FAVOURITES -> favourite(entry, action) to null
         ActionIds.ADD_TO_COLLECTION -> collect(entry, action) to null
+        ActionIds.COMPRESS -> compress(file, action) to null
         else -> null to null
     }
 
@@ -427,6 +446,50 @@ internal class AutomationRunner(
             moved(entry, action, target)
         } catch (error: Exception) {
             refused(entry, action, "the move failed: " + error.message.orEmpty())
+        }
+    }
+
+    /**
+     * One ZIP per file, in the folder he picks.
+     *
+     * One archive per file rather than one archive per run, because a run records
+     * what happened to each file: a single archive would leave nineteen files with
+     * no result of their own. The file itself is left where it is, so this is the
+     * one action here that adds something without moving anything.
+     */
+    private fun compress(file: File, action: AutomationAction): RunChange {
+        val entry = file.toAutomationFile()
+        val folder = File(AutomationMatcher.normalise(action.value(ActionIds.FOLDER)))
+        if (!folder.isDirectory && !folder.mkdirs()) {
+            return refused(entry, action, "the folder for the ZIPs could not be made")
+        }
+        val base = FileNames.baseName(file.name, false).ifBlank { file.name }
+        val target = freeName(folder, base + ".zip")
+        return try {
+            target.outputStream().use { output ->
+                ZipCreator().create(
+                    output,
+                    listOf(
+                        object : ZipSource {
+                            override val path: String = file.name
+                            override fun open() = file.inputStream()
+                        },
+                    ),
+                )
+            }
+            RunChange(
+                path = target.absolutePath,
+                action = action.id,
+                outcome = "compressed to " + target.absolutePath,
+                ok = true,
+                kind = LoggedOperationKind.ZIP,
+                newName = target.name,
+                destination = folder.absolutePath,
+                filePath = entry.folderPath + "/" + entry.name,
+            )
+        } catch (error: Exception) {
+            target.delete()
+            refused(entry, action, "the ZIP could not be written: " + error.message.orEmpty())
         }
     }
 
