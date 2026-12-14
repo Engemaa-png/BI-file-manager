@@ -1191,13 +1191,22 @@ private fun PreviewDialog(result: PreviewResult, rule: AutomationRule, onDismiss
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        result.matched.take(200).forEach { file ->
+                        result.matched.take(200).forEachIndexed { index, file ->
                             Text(
                                 text = file.folderPath + "/" + file.name,
                                 style = MaterialTheme.typography.bodySmall,
                                 maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
+                            // Why this file and not another, from the same evaluator the
+                            // run uses, so the reason shown is the reason it acts on.
+                            result.reasons.getOrNull(index)?.let { reason ->
+                                Text(
+                                    text = "    " + reason,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                         if (result.matched.size > 200) {
                             Text(

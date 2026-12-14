@@ -447,6 +447,11 @@ everything else is listed as not built yet.
   running shows Stop, and pressing it stops the run between files rather than in the middle
   of one, so no file is left half copied; the run is then recorded as cancelled with the
   files it did reach.
+- The dry run says why each file matched: the conditions it met, in the same words the
+  builder uses, or the condition that stopped it for a file that did not match. The
+  explanation comes from the same evaluator the run uses, so the reason shown is the reason
+  it acts on rather than a second opinion, and there is a test that holds the two together.
+  With more than one block, it says which block took the file.
 - The runs screen adds the kept runs up per rule: how many runs, how many files matched,
   how many actions worked and how many were refused, the share that worked, and the
   refusal seen most often. It is added up from the run records themselves, so a run that
@@ -869,7 +874,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 508 tests today, counted from one run of the whole suite.
+That is 514 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

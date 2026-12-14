@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.app
 
+import com.engemaa.fileflow.core.automation.AutomationExplainer
 import com.engemaa.fileflow.core.automation.AutomationFile
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationScan
@@ -35,6 +36,8 @@ internal class FileFolderSource : FolderSource {
 /** What a rule would do right now, worked out without touching a single file. */
 internal data class PreviewResult(
     val matched: List<AutomationFile> = emptyList(),
+    /** Why each matched file matched, in the same order. */
+    val reasons: List<String> = emptyList(),
     val looked: Int = 0,
     val truncated: Boolean = false,
     val problem: String? = null,
@@ -55,6 +58,7 @@ internal suspend fun previewRule(rule: AutomationRule): PreviewResult = withCont
         val (scan, matched) = AutomationScan.matching(rule, FileFolderSource())
         PreviewResult(
             matched = matched,
+            reasons = matched.map { file -> AutomationExplainer.reason(rule, file) },
             looked = scan.files.size,
             truncated = scan.truncated,
             unreadable = scan.unreadable,
