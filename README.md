@@ -492,6 +492,11 @@ everything else is listed as not built yet.
 - Every run goes through one gate, whether he pressed Run or a folder change started it, so
   two rules never act on the same folder at the same moment: the second waits for the
   first instead of running beside it.
+- The rules can leave and come back as a file: "Export the rules" writes them to a file he
+  chooses, holding the rules and nothing else (no run history, no passwords), and "Bring
+  rules in" reads one back. Everything imported arrives switched off, so nothing acts until
+  he turns it on and saves it; a rule whose shape this build does not know, and a whole file
+  made by a newer version of the app, are refused with the reason rather than guessed at.
 - Three templates are offered under the rules: Old APKs (APKs unchanged for a week, into
   the bin, where they can be given back), Screenshots (name contains "screenshot", moved
   into a folder he picks, because a template that guessed where his screenshots go would
@@ -896,7 +901,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 528 tests today, counted from one run of the whole suite.
+That is 534 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

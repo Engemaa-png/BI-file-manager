@@ -91,6 +91,60 @@ internal fun AutomationsSection(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var transferMessage by remember { mutableStateOf<String?>(null) }
+    val exportRules = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            // The version is read from the package rather than from a build constant, so
+            // the file says which build made it even in a debug variant.
+            val version = runCatching {
+                context.packageManager.getPackageInfo(context.packageName, 0).versionName
+            }.getOrNull().orEmpty()
+            val exported = AutomationTransfer.export(rules, version)
+            val written = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { stream ->
+                    stream.write(exported.text.toByteArray())
+                }
+            }.isSuccess
+            transferMessage = if (written) {
+                exported.rules.toString() + (if (exported.rules == 1) " rule" else " rules") +
+                    " written. The file holds no passwords and no run history."
+            } else {
+                "The file could not be written."
+            }
+        }
+    }
+    val importRules = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            val text = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    stream.readBytes().decodeToString()
+                }
+            }.getOrNull()
+            if (text == null) {
+                transferMessage = "That file could not be read."
+            } else {
+                val imported = AutomationTransfer.import(text)
+                if (imported.rules.isNotEmpty()) {
+                    onRulesChange(rules + imported.rules)
+                }
+                transferMessage = buildString {
+                    if (imported.rules.isEmpty()) {
+                        append("Nothing was brought in.")
+                    } else {
+                        append(imported.rules.size.toString())
+                        append(if (imported.rules.size == 1) " rule" else " rules")
+                        append(" brought in, switched off until you turn them on and save.")
+                    }
+                    imported.refused.forEach { line -> append(" " + line) }
+                }
+            }
+        }
+    }
+
     val notifications = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
@@ -335,6 +389,22 @@ internal fun AutomationsSection(
                     showingRuns = true
                 },
             ) { Text("What the rules did") }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { exportRules.launch("catfe-rules.json") }) {
+                Text("Export the rules")
+            }
+            OutlinedButton(onClick = { importRules.launch(arrayOf("application/json", "*/*")) }) {
+                Text("Bring rules in")
+            }
+        }
+        transferMessage?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         Text("Start from a template", style = MaterialTheme.typography.titleSmall)
