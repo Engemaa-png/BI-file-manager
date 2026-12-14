@@ -16,6 +16,21 @@ class AutomationTemplatesTest {
     }
 
     @Test
+    fun `every template says which kind it is`() {
+        AutomationTemplates.all.forEach { template ->
+            assertTrue(template.name + " has no category", template.category.title.isNotBlank())
+        }
+        assertEquals(
+            AutomationTemplates.Category.STORAGE,
+            AutomationTemplates.byId("old-apks")!!.category,
+        )
+        assertEquals(
+            AutomationTemplates.Category.ORGANIZATION,
+            AutomationTemplates.byId("by-date")!!.category,
+        )
+    }
+
+    @Test
     fun `old APKs is usable as it comes and watches the folder it was opened from`() {
         val rule = AutomationTemplates.byId("old-apks")!!.build("/storage/emulated/0/Download")
         assertTrue(AutomationRules.problems(rule).isEmpty())

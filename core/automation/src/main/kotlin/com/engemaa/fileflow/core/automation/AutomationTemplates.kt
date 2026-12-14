@@ -14,10 +14,17 @@ object AutomationTemplates {
     private const val DOWNLOADS = "/storage/emulated/0/Download"
     private const val PICTURES = "/storage/emulated/0/Pictures"
 
+    /** What a template is for, in the words the list groups them under. */
+    enum class Category(val title: String) {
+        STORAGE("Storage"),
+        ORGANIZATION("Organization"),
+    }
+
     data class Template(
         val id: String,
         val name: String,
         val summary: String,
+        val category: Category,
         /** The rule it builds, watching [startFolder] when that is known. */
         val build: (startFolder: String) -> AutomationRule,
     )
@@ -28,6 +35,7 @@ object AutomationTemplates {
             name = "Old APKs",
             summary = "APKs in the folder that have not changed for a week, into the bin, " +
                 "where they can be given back",
+            category = Category.STORAGE,
             build = { startFolder ->
                 AutomationRule(
                     id = java.util.UUID.randomUUID().toString(),
@@ -49,6 +57,7 @@ object AutomationTemplates {
             id = "screenshots",
             name = "Screenshots",
             summary = "Screenshots in the folder, moved into one place you choose",
+            category = Category.ORGANIZATION,
             build = { startFolder ->
                 AutomationRule(
                     id = java.util.UUID.randomUUID().toString(),
@@ -69,6 +78,7 @@ object AutomationTemplates {
             id = "by-date",
             name = "Organize by date",
             summary = "Pictures into a folder for the year and the month each one was last changed",
+            category = Category.ORGANIZATION,
             build = { startFolder ->
                 AutomationRule(
                     id = java.util.UUID.randomUUID().toString(),
