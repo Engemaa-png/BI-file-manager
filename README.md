@@ -447,6 +447,9 @@ everything else is listed as not built yet.
   running shows Stop, and pressing it stops the run between files rather than in the middle
   of one, so no file is left half copied; the run is then recorded as cancelled with the
   files it did reach.
+- While a run holds the gate, the section says so: the rule running now, and the rules
+  waiting behind it by name. A rule that is waiting is not a rule that failed to run, and
+  the difference has to be visible rather than guessed at.
 - Every run goes through one gate, whether he pressed Run or a folder change started it, so
   two rules never act on the same folder at the same moment: the second waits for the
   first instead of running beside it.
@@ -854,7 +857,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 493 tests today, counted from one run of the whole suite.
+That is 495 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

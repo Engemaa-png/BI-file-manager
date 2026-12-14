@@ -156,7 +156,7 @@ class AutomationWatchService : Service() {
                     )
                     // The watch takes the same gate as a rule he presses, so the two
                     // can never work on the same folder at the same moment.
-                    val result = AutomationQueue.run { runner.run(rule) }
+                    val result = AutomationQueue.run(rule.name) { runner.run(rule) }
                     rules.saveLastRun(
                         rule.id,
                         LastRun(System.currentTimeMillis(), result.changed, result.refused),

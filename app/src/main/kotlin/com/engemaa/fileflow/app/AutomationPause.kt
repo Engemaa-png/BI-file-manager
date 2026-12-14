@@ -1,6 +1,10 @@
 package com.engemaa.fileflow.app
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -34,10 +38,43 @@ internal class AutomationPauseStore(context: Context) {
     }
 }
 
+/** What is running and what is waiting for it, for the screen to say out loud. */
+internal data class QueueState(
+    val running: String? = null,
+    val waiting: List<String> = emptyList(),
+) {
+    val busy: Boolean get() = running != null || waiting.isNotEmpty()
+}
+
 internal object AutomationQueue {
 
     /** One run at a time, whichever rule asked and however it was triggered. */
     private val gate = Mutex()
 
-    suspend fun <T> run(block: suspend () -> T): T = gate.withLock { block() }
+    private val _state = MutableStateFlow(QueueState())
+
+    /**
+     * What the queue is doing now.
+     *
+     * A run that waits is not a run that vanished: the screen shows the name of the
+     * rule holding the gate and the names of the ones behind it, so a rule that
+     * seems not to have run can be seen waiting instead of being guessed at.
+     */
+    val state: StateFlow<QueueState> = _state.asStateFlow()
+
+    suspend fun <T> run(name: String, block: suspend () -> T): T {
+        _state.update { it.copy(waiting = it.waiting + name) }
+        try {
+            return gate.withLock {
+                _state.update { it.copy(running = name, waiting = it.waiting - name) }
+                try {
+                    block()
+                } finally {
+                    _state.update { it.copy(running = null) }
+                }
+            }
+        } finally {
+            _state.update { it.copy(waiting = it.waiting - name) }
+        }
+    }
 }

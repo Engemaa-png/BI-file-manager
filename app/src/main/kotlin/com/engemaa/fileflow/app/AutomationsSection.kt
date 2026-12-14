@@ -36,6 +36,7 @@ import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.model.LoggedOperation
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -114,7 +115,7 @@ internal fun AutomationsSection(
                     catalog = AppCatalog(context),
                     shouldStop = { stopRequested },
                 )
-                val result = AutomationQueue.run {
+                val result = AutomationQueue.run(rule.name) {
                     runner.run(rule)
                 }
                 if (result.history.isNotEmpty()) onHistory(result.history)
@@ -194,6 +195,21 @@ internal fun AutomationsSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        val queue by AutomationQueue.state.collectAsState()
+        if (queue.busy) {
+            Text(
+                text = buildString {
+                    queue.running?.let { append("Running now: " + it) }
+                    if (queue.waiting.isNotEmpty()) {
+                        if (isNotEmpty()) append(". ")
+                        append("Waiting: " + queue.waiting.joinToString(", "))
+                    }
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {

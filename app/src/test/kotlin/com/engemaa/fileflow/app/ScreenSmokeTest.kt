@@ -282,4 +282,25 @@ class ScreenSmokeTest {
         compose.onNodeWithText("Old APKs").assertIsDisplayed()
         compose.onNodeWithText("Organize by date").assertIsDisplayed()
     }
+
+    @Test
+    fun `the automations section opens with the stop switch and the template row`() {
+        compose.setContent {
+            MaterialTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    AutomationsSection(
+                        rules = listOf(rule()),
+                        onRulesChange = {},
+                        startFolder = "/storage/emulated/0/Download",
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Stop every automation").assertIsDisplayed()
+        compose.onNodeWithText("Sort my downloads").assertIsDisplayed()
+    }
 }

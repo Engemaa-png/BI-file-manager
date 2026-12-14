@@ -88,14 +88,14 @@ class AutomationStopTest {
         val inside = AtomicInteger(0)
         val overlapped = AtomicInteger(0)
         val first = async {
-            AutomationQueue.run {
+            AutomationQueue.run("first") {
                 if (inside.incrementAndGet() > 1) overlapped.incrementAndGet()
                 Thread.sleep(50)
                 inside.decrementAndGet()
             }
         }
         val second = async {
-            AutomationQueue.run {
+            AutomationQueue.run("second") {
                 if (inside.incrementAndGet() > 1) overlapped.incrementAndGet()
                 Thread.sleep(50)
                 inside.decrementAndGet()
