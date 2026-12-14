@@ -112,6 +112,19 @@ object AutomationScan {
         )
     }
 
+    /**
+     * Whether the folders hold more than [threshold] files, stopping as soon as it knows.
+     *
+     * Counting every file in a folder of a hundred thousand to answer "is it over five
+     * hundred" would be work for no answer, so the walk is given a limit one past the
+     * threshold: the moment it passes it, the answer is yes.
+     */
+    fun moreThan(rule: AutomationRule, source: FolderSource, threshold: Int): Boolean {
+        val wanted = threshold.coerceAtLeast(1)
+        val scan = collect(rule, source, ScanLimits(maxFiles = wanted + 1))
+        return scan.files.size > wanted
+    }
+
     /** The files a rule would act on now: the walk, then its conditions. */
     fun matching(
         rule: AutomationRule,

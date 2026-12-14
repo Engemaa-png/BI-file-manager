@@ -19,6 +19,7 @@ class AutomationCapabilitiesTest {
         is AutomationTrigger.EveryHours -> AutomationCapabilities.TRIGGER_EVERY_HOURS
         AutomationTrigger.OnCharge -> AutomationCapabilities.TRIGGER_ON_CHARGE
         is AutomationTrigger.OnLowStorage -> AutomationCapabilities.TRIGGER_LOW_STORAGE
+        is AutomationTrigger.OnFileCount -> AutomationCapabilities.TRIGGER_FILE_COUNT
     }
 
     private fun idOf(condition: Condition): String = when (condition) {
@@ -40,6 +41,7 @@ class AutomationCapabilitiesTest {
             AutomationTrigger.EveryHours(6),
             AutomationTrigger.OnCharge,
             AutomationTrigger.OnLowStorage(2),
+            AutomationTrigger.OnFileCount(10),
         ).map { idOf(it) }
         assertEquals(triggers.distinct().sorted(), AutomationCapabilities.triggers.sorted())
 

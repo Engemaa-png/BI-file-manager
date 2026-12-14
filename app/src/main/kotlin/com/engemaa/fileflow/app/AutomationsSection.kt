@@ -890,6 +890,8 @@ internal fun triggerSummary(trigger: AutomationTrigger): String = when (trigger)
     AutomationTrigger.OnCharge -> "Runs while the phone is charging"
     is AutomationTrigger.OnLowStorage ->
         "Runs when less than " + trigger.freeGigabytes + " GB is free"
+    is AutomationTrigger.OnFileCount ->
+        "Runs when a folder holds more than " + trigger.files + " files"
     is AutomationTrigger.AtTime -> "Runs once at " + two(trigger.hour) + ":" + two(trigger.minute)
     is AutomationTrigger.EveryHours -> "Runs every " + trigger.hours + " hours"
 }
@@ -1319,6 +1321,11 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
             onClick = { onChange(AutomationTrigger.OnLowStorage(2)) },
             label = { Text("Low storage") },
         )
+        FilterChip(
+            selected = trigger is AutomationTrigger.OnFileCount,
+            onClick = { onChange(AutomationTrigger.OnFileCount(500)) },
+            label = { Text("Too many files") },
+        )
     }
     when (trigger) {
         is AutomationTrigger.AtTime -> {
@@ -1354,6 +1361,24 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
             Text(
                 text = "Android will not run it more often than every 15 minutes, and it " +
                     "decides when it really happens, so it can be later than the interval.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        is AutomationTrigger.OnFileCount -> {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                NumberField("Files", trigger.files.toString()) { value ->
+                    onChange(trigger.copy(files = value))
+                }
+                Text("or more in the folders", style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                text = "Every file counts, not only the ones this rule would match. The app " +
+                    "counts on its own clock, at most every 15 minutes and it can be later, " +
+                    "and it stops counting as soon as it knows there are more than that.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

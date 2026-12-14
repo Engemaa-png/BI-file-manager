@@ -11,6 +11,7 @@ import androidx.work.workDataOf
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationScan
 import com.engemaa.fileflow.core.automation.AutomationSchedule
 import com.engemaa.fileflow.core.automation.AutomationStorage
 import com.engemaa.fileflow.core.automation.AutomationTrigger
@@ -93,6 +94,11 @@ class AutomationRuleWorker(
         // A low-storage rule is only worth running when the space is actually low: the clock
         // is how the app notices, not what the rule means.
         val trigger = rule.trigger
+        if (trigger is AutomationTrigger.OnFileCount &&
+            !AutomationScan.moreThan(rule, FileFolderSource(), trigger.files)
+        ) {
+            return Result.success()
+        }
         if (trigger is AutomationTrigger.OnLowStorage &&
             !AutomationStorage.isLow(FreeSpace.bytesFor(applicationContext, rule), trigger.freeGigabytes)
         ) {
@@ -166,6 +172,19 @@ object AutomationReconcile {
                         ExistingPeriodicWorkPolicy.KEEP,
                         PeriodicWorkRequestBuilder<AutomationRuleWorker>(
                             AutomationSchedule.intervalMinutes(trigger.hours),
+                            TimeUnit.MINUTES,
+                        )
+                            .setInputData(workDataOf(AutomationRuleWorker.KEY_RULE_ID to rule.id))
+                            .setConstraints(batteryNotLow)
+                            .build(),
+                    )
+                }
+                is AutomationTrigger.OnFileCount -> runCatching {
+                    workManager.enqueueUniquePeriodicWork(
+                        workNameFor(rule.id),
+                        ExistingPeriodicWorkPolicy.KEEP,
+                        PeriodicWorkRequestBuilder<AutomationRuleWorker>(
+                            MINIMUM_MINUTES,
                             TimeUnit.MINUTES,
                         )
                             .setInputData(workDataOf(AutomationRuleWorker.KEY_RULE_ID to rule.id))

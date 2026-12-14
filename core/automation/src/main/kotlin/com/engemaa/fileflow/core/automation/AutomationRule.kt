@@ -90,6 +90,14 @@ sealed interface AutomationTrigger {
      * at most every fifteen minutes. It is "when it is noticed", not "the moment it happens".
      */
     data class OnLowStorage(val freeGigabytes: Int = 2) : AutomationTrigger
+
+    /**
+     * When the folders hold more than [files] files.
+     *
+     * Every file counts, not only the ones the rule would match, and the count is taken on
+     * the app's own clock rather than at the moment the folder filled up.
+     */
+    data class OnFileCount(val files: Int = 500) : AutomationTrigger
 }
 
 /**

@@ -55,6 +55,14 @@ class AutomationRuleStoreTest {
     }
 
     @Test
+    fun `a file count trigger keeps its number`() {
+        val store = AutomationRuleStore(context)
+        store.write(listOf(rule("rule-1").copy(trigger = AutomationTrigger.OnFileCount(250))))
+
+        assertEquals(AutomationTrigger.OnFileCount(250), store.read().first().trigger)
+    }
+
+    @Test
     fun `a rule that still needs a dry run comes back knowing it`() {
         val store = AutomationRuleStore(context)
         store.write(listOf(rule("rule-1").copy(needsDryRun = true)))
