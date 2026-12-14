@@ -533,6 +533,9 @@ everything else is listed as not built yet.
   copy, so a template is never a rule that runs on its own, and deleting a template leaves
   the rule it came from untouched. "Share it as a file" writes a saved template out as a
   rule file, which "Bring rules in" reads back on any phone, switched off.
+- What came from a repository is remembered: a template he already imported says which
+  version he has and when he imported it, and when the repository has moved on it says
+  which version the repository offers now. Nothing is updated behind his back; he decides.
 - A copy made in a run is read back before that same run deletes the original for good:
   the copy is compared with the source by size and by SHA-256, and if it is missing, a
   different size or different bytes, the original stays and the run says why. A delete
@@ -951,7 +954,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 570 tests today, counted from one run of the whole suite.
+That is 571 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

@@ -540,7 +540,8 @@ internal fun AutomationsSection(
     if (showingRepository) {
         RepositoryDialog(
             store = templateStore,
-            onImport = { rule ->
+            onImport = { rule, entry, repository ->
+                storeImport(templateStore, repository, entry)
                 showingRepository = false
                 editing = rule
             },
@@ -595,9 +596,11 @@ internal fun AutomationsSection(
 @Composable
 private fun RepositoryDialog(
     store: AutomationTemplateStore,
-    onImport: (AutomationRule) -> Unit,
+    onImport: (AutomationRule, TemplateManifest.Entry, String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // What he already has from this repository, so a list he has been through says so.
+    var imported by remember { mutableStateOf(store.imported()) }
     val scope = rememberCoroutineScope()
     var url by remember { mutableStateOf(store.repositoryUrl()) }
     var busy by remember { mutableStateOf(false) }
@@ -717,6 +720,23 @@ private fun RepositoryDialog(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            val already = imported.firstOrNull {
+                                it.templateId == entry.id &&
+                                    it.repository.equals(url.trim(), ignoreCase = true)
+                            }
+                            if (already != null) {
+                                Text(
+                                    text = "You imported version " + already.version + " of this " +
+                                        "on " + whenItWas(already.importedAtMillis) +
+                                        if (entry.version > already.version) {
+                                            ". The repository has version " + entry.version + " now."
+                                        } else {
+                                            "."
+                                        },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             OutlinedButton(onClick = { lookAt(entry) }, enabled = !busy) {
                                 Text("Look at it")
                             }
@@ -758,12 +778,14 @@ private fun RepositoryDialog(
             val ready = chosen
             TextButton(
                 onClick = {
-                    ready?.let { (_, rule) ->
+                    ready?.let { (entry, rule) ->
                         onImport(
                             rule.copy(
                                 id = UUID.randomUUID().toString(),
                                 enabled = false,
                             ),
+                            entry,
+                            url.trim(),
                         )
                     }
                 },

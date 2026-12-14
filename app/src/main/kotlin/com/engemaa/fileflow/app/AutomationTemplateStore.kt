@@ -20,6 +20,21 @@ data class SavedTemplate(
     val rule: AutomationRule,
 )
 
+/**
+ * One template that came from a repository, as it was when it was imported.
+ *
+ * Kept so the next look at that repository can say what he already has, and whether the
+ * repository has moved on since: a template that changes without a word is a rule that
+ * changes without a word.
+ */
+data class ImportedTemplate(
+    val repository: String,
+    val templateId: String,
+    val version: Int,
+    val name: String,
+    val importedAtMillis: Long,
+)
+
 /** The rule a saved template opens: a fresh one, switched off, named after the template. */
 fun SavedTemplate.toRule(): AutomationRule = rule.copy(
     id = java.util.UUID.randomUUID().toString(),
@@ -68,6 +83,44 @@ class AutomationTemplateStore(context: Context) {
         write(read().filterNot { it.id == id })
     }
 
+    /** The repository templates he has imported, newest first. */
+    fun imported(): List<ImportedTemplate> {
+        val stored = preferences.getString(KEY_IMPORTED, null) ?: return emptyList()
+        val array = runCatching { org.json.JSONArray(stored) }.getOrNull() ?: return emptyList()
+        return (0 until array.length()).mapNotNull { index ->
+            val entry = array.optJSONObject(index) ?: return@mapNotNull null
+            val repository = entry.optString("repository")
+            val id = entry.optString("templateId")
+            if (repository.isEmpty() || id.isEmpty()) return@mapNotNull null
+            ImportedTemplate(
+                repository = repository,
+                templateId = id,
+                version = entry.optInt("version", 0),
+                name = entry.optString("name"),
+                importedAtMillis = entry.optLong("at", 0L),
+            )
+        }
+    }
+
+    /** Remembers that a template came from [repository], replacing what was known of it. */
+    fun rememberImport(record: ImportedTemplate) {
+        val kept = imported().filterNot {
+            it.repository.equals(record.repository, ignoreCase = true) && it.templateId == record.templateId
+        }
+        val array = org.json.JSONArray()
+        (listOf(record) + kept).forEach { entry ->
+            array.put(
+                JSONObject()
+                    .put("repository", entry.repository)
+                    .put("templateId", entry.templateId)
+                    .put("version", entry.version)
+                    .put("name", entry.name)
+                    .put("at", entry.importedAtMillis),
+            )
+        }
+        preferences.edit().putString(KEY_IMPORTED, array.toString()).apply()
+    }
+
     /** The templates repository he last read, so the field is not empty next time. */
     fun repositoryUrl(): String = preferences.getString(KEY_REPOSITORY, "").orEmpty()
 
@@ -94,7 +147,25 @@ class AutomationTemplateStore(context: Context) {
     private companion object {
         const val KEY_TEMPLATES = "templates"
         const val KEY_REPOSITORY = "repository"
+        const val KEY_IMPORTED = "imported"
         const val KEY_FORMAT = "format"
         const val FORMAT = 1
     }
+}
+
+/** Records that a template came from a repository, so the next look can compare versions. */
+internal fun storeImport(
+    store: AutomationTemplateStore,
+    repository: String,
+    entry: TemplateManifest.Entry,
+) {
+    store.rememberImport(
+        ImportedTemplate(
+            repository = repository,
+            templateId = entry.id,
+            version = entry.version,
+            name = entry.name,
+            importedAtMillis = System.currentTimeMillis(),
+        ),
+    )
 }

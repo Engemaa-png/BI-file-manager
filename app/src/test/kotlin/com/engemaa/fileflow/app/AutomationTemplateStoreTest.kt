@@ -89,6 +89,34 @@ class AutomationTemplateStoreTest {
     }
 
     @Test
+    fun `what came from a repository is remembered, and a newer version shows`() {
+        val store = AutomationTemplateStore(context)
+        val entry = TemplateManifest.Entry(
+            id = "old-apks",
+            name = "Old APKs",
+            summary = "",
+            category = "Storage",
+            version = 2,
+            file = "templates/old-apks.json",
+            schemaVersion = 1,
+            minAppVersion = "0.1.0",
+        )
+
+        storeImport(store, "owner/repo", entry)
+
+        val back = store.imported()
+        assertEquals(1, back.size)
+        assertEquals("owner/repo", back.first().repository)
+        assertEquals("old-apks", back.first().templateId)
+        assertEquals(2, back.first().version)
+
+        // Importing the same template again replaces the record rather than adding one.
+        storeImport(store, "owner/repo", entry.copy(version = 3))
+        assertEquals(1, store.imported().size)
+        assertEquals(3, store.imported().first().version)
+    }
+
+    @Test
     fun `deleting one template keeps the rest`() {
         val store = AutomationTemplateStore(context)
         store.save(template("one"))
