@@ -22,6 +22,10 @@ object AutomationReports {
         val lastRunAt: Long,
         /** The refusal seen most often, when anything was refused. */
         val commonRefusal: String?,
+        /** How long a run takes on average, from the runs that finished. Zero when none did. */
+        val averageMillis: Long = 0L,
+        /** Runs that finished with nothing refused. */
+        val cleanRuns: Int = 0,
     ) {
         /** Files that worked, as a share of the files the rule acted on. */
         val successRate: Int
@@ -52,9 +56,26 @@ object AutomationReports {
                     .eachCount()
                     .maxByOrNull { it.value }
                     ?.key,
+                averageMillis = ofRule.mapNotNull { run ->
+                    run.finishedAt?.let { finished -> (finished - run.startedAt).coerceAtLeast(0L) }
+                }.averageOrNull(),
+                cleanRuns = ofRule.count { run ->
+                    run.state == RunState.SUCCEEDED && run.finishedAt != null
+                },
             )
         }
         .sortedByDescending { it.lastRunAt }
+
+    private fun List<Long>.averageOrNull(): Long =
+        if (isEmpty()) 0L else (sum() / size)
+
+    /** A duration in the words a person reads: 1.2 s rather than 1234 ms. */
+    fun duration(millis: Long): String = when {
+        millis <= 0L -> ""
+        millis < 1_000L -> millis.toString() + " ms"
+        millis < 60_000L -> String.format("%.1f s", millis / 1000.0)
+        else -> (millis / 60_000L).toString() + " min"
+    }
 
     /** One line for a rule's totals, or the plain truth when there is nothing to add up. */
     fun summary(totals: Totals): String {
@@ -64,8 +85,12 @@ object AutomationReports {
             return runs + ", nothing matched."
         }
         val base = runs + ", " + totals.matched + " matched, " + totals.done + " done, " +
-            totals.refused + " refused (" + totals.successRate + "% of actions worked)"
+            totals.refused + " refused (" + totals.successRate + "% of actions worked)" +
+            if (totals.cleanRuns > 0) ", " + totals.cleanRuns + " finished cleanly" else ""
+        val time = duration(totals.averageMillis).let {
+            if (it.isEmpty()) "" else ". About " + it + " a run"
+        }
         val common = totals.commonRefusal
-        return if (common == null) base else base + ". Most often refused because: " + common
+        return base + time + (if (common == null) "" else ". Most often refused because: " + common)
     }
 }

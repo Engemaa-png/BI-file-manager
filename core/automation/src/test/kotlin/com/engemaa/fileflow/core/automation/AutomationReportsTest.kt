@@ -77,3 +77,59 @@ class AutomationReportsTest {
         assertTrue(line.contains("busy"))
     }
 }
+
+/** Appended: how long a run takes, and how many finished cleanly. */
+class AutomationReportsDurationTest {
+
+    private fun run(startedAt: Long, durationMillis: Long, state: RunState, ok: Boolean) =
+        AutomationRun(
+            id = "run-" + startedAt,
+            ruleId = "a",
+            ruleName = "Tidy",
+            ruleSchemaVersion = 1,
+            startedAt = startedAt,
+            finishedAt = startedAt + durationMillis,
+            state = state,
+            items = listOf(RunItem("/f", "moveTo", if (ok) "moved" else "refused", ok)),
+        )
+
+    @Test
+    fun `the average is taken over the runs that finished`() {
+        val totals = AutomationReports.of(
+            listOf(
+                run(1_000, 2_000, RunState.SUCCEEDED, true),
+                run(2_000, 4_000, RunState.SUCCEEDED, true),
+                // A run that never finished has no duration and is not averaged in.
+                AutomationRun(
+                    id = "cut-short",
+                    ruleId = "a",
+                    ruleName = "Tidy",
+                    ruleSchemaVersion = 1,
+                    startedAt = 3_000,
+                    finishedAt = null,
+                    state = RunState.NEEDS_REVIEW,
+                ),
+            ),
+        ).single()
+        assertEquals(3_000L, totals.averageMillis)
+        assertEquals(2, totals.cleanRuns)
+    }
+
+    @Test
+    fun `a duration reads as seconds once it is past a second`() {
+        assertEquals("850 ms", AutomationReports.duration(850))
+        assertEquals("1.2 s", AutomationReports.duration(1_234))
+        assertEquals("2 min", AutomationReports.duration(120_000))
+        assertEquals("", AutomationReports.duration(0))
+    }
+
+    @Test
+    fun `the summary carries the time and the clean runs`() {
+        val totals = AutomationReports.of(
+            listOf(run(1_000, 1_500, RunState.SUCCEEDED, true)),
+        ).single()
+        val line = AutomationReports.summary(totals)
+        assertTrue(line.contains("1 finished cleanly"))
+        assertTrue(line.contains("About 1.5 s a run"))
+    }
+}
