@@ -362,6 +362,9 @@ internal fun AutomationsSection(
                             )
                         }
                         OutlinedButton(onClick = { editing = entry }) { Text("Open") }
+                        TextButton(
+                            onClick = { onRulesChange(rules + AutomationRules.duplicated(entry)) },
+                        ) { Text("Duplicate") }
                         TextButton(onClick = { deleting = entry }) { Text("Delete") }
                     }
                 }

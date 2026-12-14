@@ -23,6 +23,30 @@ class AutomationRulesTest {
     )
 
     @Test
+    fun `a duplicate is a switched-off rule of its own`() {
+        val original = AutomationRule(
+            id = "rule-1",
+            name = "Tidy",
+            enabled = true,
+            folders = listOf("/storage/emulated/0/Download"),
+            blocks = listOf(ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "apk")))),
+            actions = listOf(Actions.moveToBin()),
+        )
+
+        val copy = AutomationRules.duplicated(original)
+
+        assertTrue(copy.id != original.id)
+        assertEquals("Tidy (copy)", copy.name)
+        assertFalse(copy.enabled)
+        assertEquals(original.folders, copy.folders)
+        assertEquals(original.blocks, copy.blocks)
+        assertEquals(original.actions, copy.actions)
+        // The original is left exactly as it was.
+        assertTrue(original.enabled)
+        assertEquals("Tidy", original.name)
+    }
+
+    @Test
     fun `a complete rule has nothing wrong with it`() {
         assertEquals(emptyList<String>(), AutomationRules.problems(goodRule))
         assertTrue(AutomationRules.isUsable(goodRule))

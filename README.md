@@ -507,6 +507,9 @@ everything else is listed as not built yet.
   be deciding something only he knows), and Organize by date (pictures into
   Pictures/By date/{year}/{month}). A template opens in the builder with everything set
   and nothing running: he still has to save it, and the builder says what is missing.
+- A rule can be duplicated: the copy gets a new id, the name with " (copy)" after it, and
+  arrives switched off, because a copy is made to be changed and a rule that starts acting
+  the moment it is created is the one way a copy could touch files before anyone read it.
 - Each template says what kind it is (Storage, Organization) and where it came from: the
   built-in ones say so, and a template of his own says when he saved it, so a template
   never appears without saying who wrote it.
@@ -928,7 +931,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 554 tests today, counted from one run of the whole suite.
+That is 555 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

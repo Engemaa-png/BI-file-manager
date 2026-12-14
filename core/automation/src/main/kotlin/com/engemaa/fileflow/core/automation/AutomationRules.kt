@@ -10,6 +10,22 @@ package com.engemaa.fileflow.core.automation
  */
 object AutomationRules {
 
+    /** The suffix a copy gets, so the two are told apart in a list of rules. */
+    const val COPY_SUFFIX = " (copy)"
+
+    /**
+     * A copy of a rule: a new rule of its own, switched off.
+     *
+     * Switching the copy off is deliberate. A duplicate is made to be changed, and a rule
+     * that starts acting the moment it is created is the one way a copy could touch files
+     * before anyone read it.
+     */
+    fun duplicated(rule: AutomationRule): AutomationRule = rule.copy(
+        id = java.util.UUID.randomUUID().toString(),
+        name = rule.name + COPY_SUFFIX,
+        enabled = false,
+    )
+
     fun problems(rule: AutomationRule): List<String> {
         val problems = mutableListOf<String>()
         if (rule.name.isBlank()) problems += "Give the rule a name."
