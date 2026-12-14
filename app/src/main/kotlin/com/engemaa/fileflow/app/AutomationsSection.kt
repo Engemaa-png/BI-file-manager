@@ -892,6 +892,7 @@ internal fun triggerSummary(trigger: AutomationTrigger): String = when (trigger)
         "Runs when less than " + trigger.freeGigabytes + " GB is free"
     is AutomationTrigger.OnFileCount ->
         "Runs when a folder holds more than " + trigger.files + " files"
+    AutomationTrigger.AfterIndexScan -> "Runs when an index scan finishes"
     is AutomationTrigger.AtTime -> "Runs once at " + two(trigger.hour) + ":" + two(trigger.minute)
     is AutomationTrigger.EveryHours -> "Runs every " + trigger.hours + " hours"
 }
@@ -1326,6 +1327,11 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
             onClick = { onChange(AutomationTrigger.OnFileCount(500)) },
             label = { Text("Too many files") },
         )
+        FilterChip(
+            selected = trigger == AutomationTrigger.AfterIndexScan,
+            onClick = { onChange(AutomationTrigger.AfterIndexScan) },
+            label = { Text("After a scan") },
+        )
     }
     when (trigger) {
         is AutomationTrigger.AtTime -> {
@@ -1361,6 +1367,16 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
             Text(
                 text = "Android will not run it more often than every 15 minutes, and it " +
                     "decides when it really happens, so it can be later than the interval.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        AutomationTrigger.AfterIndexScan -> {
+            Text(
+                text = "Runs when an index scan finishes. The scan happens in the app, so a " +
+                    "scan that finishes while the app is closed cannot run anything: the next " +
+                    "scan that finishes is the one that runs this rule. A scan that stopped at " +
+                    "its own limit counts as finished.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -18,9 +18,13 @@ internal suspend fun buildIndexGroup(
     rootFolderId: String,
     rootFolderName: String,
     group: IndexGroup,
+    onScanFinished: () -> Unit = {},
 ): IndexBuildResult = withContext(Dispatchers.IO) {
     val built = IndexBuilder(provider).build(rootFolderId, rootFolderName, group.scope)
     store.replaceEntries(group.id, built.entries, System.currentTimeMillis())
+    // The scan is finished and its rows are written: a rule that asked to run after a scan
+    // runs now. One hook, in the one place both routes build an index.
+    onScanFinished()
     built
 }
 

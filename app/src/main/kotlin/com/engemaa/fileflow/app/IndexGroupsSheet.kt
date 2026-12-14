@@ -58,6 +58,7 @@ internal fun IndexGroupsSheet(
     var editing by remember { mutableStateOf<IndexGroup?>(null) }
     var buildingId by remember { mutableStateOf<String?>(null) }
     var resultLine by remember { mutableStateOf("") }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val now = System.currentTimeMillis()
     // A sheet cannot grow past the window, so it is given the room it needs and
     // scrolls inside: a little more than half the screen, which is enough for
@@ -143,6 +144,9 @@ internal fun IndexGroupsSheet(
                                         rootFolderId = rootFolderId,
                                         rootFolderName = rootFolderName,
                                         group = group,
+                                        onScanFinished = {
+                                            AutomationOnIndexScan.afterScan(context)
+                                        },
                                     )
                                     buildingId = null
                                     resultLine = buildReportLine(group, built)

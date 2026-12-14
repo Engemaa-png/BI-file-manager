@@ -73,6 +73,7 @@ internal fun IndexGroupsScreen(
     var buildingId by remember { mutableStateOf<String?>(null) }
     var resultLine by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val now = System.currentTimeMillis()
 
     BackHandler { onBack() }
@@ -85,7 +86,9 @@ internal fun IndexGroupsScreen(
         buildingId = group.id
         resultLine = ""
         scope.launch {
-            val built = buildIndexGroup(store, provider, rootFolderId, rootFolderName, group)
+            val built = buildIndexGroup(store, provider, rootFolderId, rootFolderName, group) {
+                AutomationOnIndexScan.afterScan(context)
+            }
             buildingId = null
             resultLine = buildReportLine(group, built)
             reload()

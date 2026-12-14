@@ -329,7 +329,11 @@ internal fun BrowserHost(
         val store = indexStore ?: return@LaunchedEffect
         val due = IndexRebuildRules.dueOnOpen(store.groups(), System.currentTimeMillis())
         if (due.isEmpty()) return@LaunchedEffect
-        due.forEach { group -> buildIndexGroup(store, provider, root.id, root.displayName, group) }
+        due.forEach { group ->
+            buildIndexGroup(store, provider, root.id, root.displayName, group) {
+                AutomationOnIndexScan.afterScan(context)
+            }
+        }
         viewModel.refreshIndexes()
     }
 

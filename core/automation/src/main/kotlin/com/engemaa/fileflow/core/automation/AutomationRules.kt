@@ -98,6 +98,7 @@ object AutomationRules {
         AutomationTrigger.OnDemand,
         AutomationTrigger.OnFolderChange,
         AutomationTrigger.OnCharge,
+        AutomationTrigger.AfterIndexScan,
         -> null
     }
 

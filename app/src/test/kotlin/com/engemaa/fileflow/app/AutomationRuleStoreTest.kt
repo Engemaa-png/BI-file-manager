@@ -63,6 +63,14 @@ class AutomationRuleStoreTest {
     }
 
     @Test
+    fun `an after a scan trigger survives a save and a read`() {
+        val store = AutomationRuleStore(context)
+        store.write(listOf(rule("rule-1").copy(trigger = AutomationTrigger.AfterIndexScan)))
+
+        assertEquals(AutomationTrigger.AfterIndexScan, store.read().first().trigger)
+    }
+
+    @Test
     fun `a rule that still needs a dry run comes back knowing it`() {
         val store = AutomationRuleStore(context)
         store.write(listOf(rule("rule-1").copy(needsDryRun = true)))

@@ -20,6 +20,7 @@ object AutomationCapabilities {
     const val TRIGGER_ON_CHARGE = "onCharge"
     const val TRIGGER_LOW_STORAGE = "lowStorage"
     const val TRIGGER_FILE_COUNT = "fileCount"
+    const val TRIGGER_AFTER_SCAN = "afterIndexScan"
 
     const val CONDITION_NAME = "name"
     const val CONDITION_EXTENSION = "extension"
@@ -38,6 +39,7 @@ object AutomationCapabilities {
         TRIGGER_ON_CHARGE,
         TRIGGER_LOW_STORAGE,
         TRIGGER_FILE_COUNT,
+        TRIGGER_AFTER_SCAN,
     )
 
     /** The conditions, by the id a rule file uses. */

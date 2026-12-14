@@ -98,6 +98,15 @@ sealed interface AutomationTrigger {
      * the app's own clock rather than at the moment the folder filled up.
      */
     data class OnFileCount(val files: Int = 500) : AutomationTrigger
+
+    /**
+     * When an index scan finishes.
+     *
+     * A scan is the app's own walk of a folder tree, so this fires at the moment a scan
+     * ends, in the app: a scan that finishes while the app is closed cannot fire anything,
+     * and the next scan that finishes is the one that runs the rule.
+     */
+    data object AfterIndexScan : AutomationTrigger
 }
 
 /**
