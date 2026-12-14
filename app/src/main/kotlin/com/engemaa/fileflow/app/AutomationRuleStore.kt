@@ -150,6 +150,10 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
             AutomationTrigger.OnDemand -> put("kind", "onDemand")
             AutomationTrigger.OnFolderChange -> put("kind", "onFolderChange")
             AutomationTrigger.OnCharge -> put("kind", "onCharge")
+            is AutomationTrigger.OnLowStorage -> {
+                put("kind", "lowStorage")
+                put("freeGigabytes", trigger.freeGigabytes)
+            }
             is AutomationTrigger.AtTime -> {
                 put("kind", "atTime")
                 put("hour", trigger.hour)
@@ -256,6 +260,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         "everyHours" -> AutomationTrigger.EveryHours(json.optInt("hours", 24))
         "onFolderChange" -> AutomationTrigger.OnFolderChange
         "onCharge" -> AutomationTrigger.OnCharge
+        "lowStorage" -> AutomationTrigger.OnLowStorage(json.optInt("freeGigabytes", 2))
         else -> AutomationTrigger.OnDemand
     }
 

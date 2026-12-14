@@ -91,6 +91,8 @@ object AutomationRules {
             }
         is AutomationTrigger.EveryHours ->
             if (trigger.hours < 1) "Run it at least once an hour." else null
+        is AutomationTrigger.OnLowStorage ->
+            if (trigger.freeGigabytes < 1) "Ask for at least 1 GB of free space." else null
         AutomationTrigger.OnDemand,
         AutomationTrigger.OnFolderChange,
         AutomationTrigger.OnCharge,

@@ -47,6 +47,14 @@ class AutomationRuleStoreTest {
     }
 
     @Test
+    fun `a low storage trigger keeps its number`() {
+        val store = AutomationRuleStore(context)
+        store.write(listOf(rule("rule-1").copy(trigger = AutomationTrigger.OnLowStorage(5))))
+
+        assertEquals(AutomationTrigger.OnLowStorage(5), store.read().first().trigger)
+    }
+
+    @Test
     fun `a rule that still needs a dry run comes back knowing it`() {
         val store = AutomationRuleStore(context)
         store.write(listOf(rule("rule-1").copy(needsDryRun = true)))

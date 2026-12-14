@@ -82,6 +82,14 @@ sealed interface AutomationTrigger {
      * It never runs on battery, and it does not run at all if the phone is never charged.
      */
     data object OnCharge : AutomationTrigger
+
+    /**
+     * When the storage a watched folder sits on has less than [freeGigabytes] free.
+     *
+     * Android no longer tells apps that storage is low, so the app checks on its own clock,
+     * at most every fifteen minutes. It is "when it is noticed", not "the moment it happens".
+     */
+    data class OnLowStorage(val freeGigabytes: Int = 2) : AutomationTrigger
 }
 
 /**

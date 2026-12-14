@@ -888,6 +888,8 @@ internal fun triggerSummary(trigger: AutomationTrigger): String = when (trigger)
     AutomationTrigger.OnDemand -> "Runs when you press Run"
     AutomationTrigger.OnFolderChange -> "Runs when a folder changes"
     AutomationTrigger.OnCharge -> "Runs while the phone is charging"
+    is AutomationTrigger.OnLowStorage ->
+        "Runs when less than " + trigger.freeGigabytes + " GB is free"
     is AutomationTrigger.AtTime -> "Runs once at " + two(trigger.hour) + ":" + two(trigger.minute)
     is AutomationTrigger.EveryHours -> "Runs every " + trigger.hours + " hours"
 }
@@ -1312,6 +1314,11 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
             onClick = { onChange(AutomationTrigger.OnCharge) },
             label = { Text("While charging") },
         )
+        FilterChip(
+            selected = trigger is AutomationTrigger.OnLowStorage,
+            onClick = { onChange(AutomationTrigger.OnLowStorage(2)) },
+            label = { Text("Low storage") },
+        )
     }
     when (trigger) {
         is AutomationTrigger.AtTime -> {
@@ -1347,6 +1354,25 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
             Text(
                 text = "Android will not run it more often than every 15 minutes, and it " +
                     "decides when it really happens, so it can be later than the interval.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        is AutomationTrigger.OnLowStorage -> {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                NumberField("GB free", trigger.freeGigabytes.toString()) { value ->
+                    onChange(trigger.copy(freeGigabytes = value))
+                }
+                Text("or less left", style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                text = "Android does not tell apps when storage is low any more, so the app " +
+                    "checks free space on its own clock: at most every 15 minutes, and it can " +
+                    "be later. The rule runs when the storage its folders sit on has less than " +
+                    "that much free.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

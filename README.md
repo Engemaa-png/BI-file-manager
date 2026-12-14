@@ -649,6 +649,11 @@ everything else is listed as not built yet.
   constraint, asked for once an hour: Android decides when it really runs, it may hold it
   for a maintenance window, it never runs on battery, and a phone that is never charged
   never runs it. All of that is on the field itself, not only here.
+- A rule can run when storage runs low, with the number of gigabytes he sets. Android stopped
+  telling apps that storage is low, so the app asks the system for free space on its own clock
+  - at most every fifteen minutes, and it can be later - and the rule runs only when the
+  storage its folders sit on really is under the number. A folder that cannot be read counts
+  as low rather than as fine.
 - Behind the watch there is a periodic reconciliation pass through WorkManager, for
   a change the watch missed: the app was force-stopped, the service was killed, or
   a folder was added after the watch started. Fifteen minutes is the shortest
@@ -904,7 +909,7 @@ The domain and engine modules are plain Kotlin with no Android dependency.
 | `core:operations` | Copy, move, delete, rename, create folder and create file, streamed, with per-item results. |
 | `core:archive` | ZIP and 7z reading and extraction, ZIP creation, with path and size safety limits. |
 | `core:bin` | The recycle bin's rules and the keeper that writes an item in, gives it back and sweeps out what is past its period. |
-| `core:automation` | Automation rules without a screen: the rule and its condition blocks, the five triggers (run by hand, a time once, every so many hours, when a folder changes, while charging), the matching, the bin and permanent-delete conditions, the copy guard that stops a copy rule feeding itself, the copy-once memory, the open action list each action declares its own fields and checks for, the bounded walk over a rule's folders, and the checks that keep an unusable rule from being saved. |
+| `core:automation` | Automation rules without a screen: the rule and its condition blocks, the six triggers (run by hand, a time once, every so many hours, when a folder changes, while charging, when storage is low), the matching, the bin and permanent-delete conditions, the copy guard that stops a copy rule feeding itself, the copy-once memory, the open action list each action declares its own fields and checks for, the bounded walk over a rule's folders, and the checks that keep an unusable rule from being saved. |
 | `core:index` | The search indexes: what an entry is, what a group covers, how a query matches, when a group is due to rebuild, the rules for naming a group, how a smart scan orders the groups and counts what it found, and the rule that a hit is checked again before it is opened. |
 | `core:storage-android` | Storage Access Framework provider and the saved folder grants. |
 | `core:storage-filesystem` | Direct filesystem provider for All files access, storage roots and the permission check. |
@@ -943,7 +948,7 @@ watched folder and not one beside it, subfolders only when the rule allows them,
 conditions joined by AND inside a block and blocks joined by OR, a negated block,
 a rule with no conditions or no actions matching nothing, dates counted in days
 and calendar months with a file of unknown age never matching, the copy guard
-refusing a destination inside a watched folder, the five triggers with a time
+refusing a destination inside a watched folder, the six triggers with a time
 that does not exist or a zero interval refused, the bin condition matching only
 files in the bin and the permanent-delete condition never matching because such
 a file is gone, the copy-once memory that refuses a file this rule already
@@ -964,7 +969,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 584 tests today, counted from one run of the whole suite.
+That is 589 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1012,9 +1017,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Glass effects and saved sets of themes. The accent colour, the three modes, a
   background picture, a surface colour for the list and item icons from the
   built-in set or from your own pictures are there; nothing deeper is.
-- More triggers than the five there are. A rule runs when he presses it, at a time of day,
-  every so many hours, when a watched folder changes, or while the phone is charging; boot,
-  network, low storage, after an index scan and a file-count threshold are not triggers yet.
+- More triggers than the six there are. A rule runs when he presses it, at a time of day,
+  every so many hours, when a watched folder changes, while the phone is charging, or when
+  storage is low; boot, network, after an index scan and a file-count threshold are not
+  triggers yet.
 - A simulation of what a rule would have done over a past period. The app keeps the last
   200 runs, not a year of file dates, so anything called a simulation would be a guess.
 - Reports that go out on a timer. A rule can write its own report file as one of its

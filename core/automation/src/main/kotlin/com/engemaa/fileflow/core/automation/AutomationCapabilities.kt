@@ -18,6 +18,7 @@ object AutomationCapabilities {
     const val TRIGGER_AT_TIME = "atTime"
     const val TRIGGER_EVERY_HOURS = "everyHours"
     const val TRIGGER_ON_CHARGE = "onCharge"
+    const val TRIGGER_LOW_STORAGE = "lowStorage"
 
     const val CONDITION_NAME = "name"
     const val CONDITION_EXTENSION = "extension"
@@ -34,6 +35,7 @@ object AutomationCapabilities {
         TRIGGER_AT_TIME,
         TRIGGER_EVERY_HOURS,
         TRIGGER_ON_CHARGE,
+        TRIGGER_LOW_STORAGE,
     )
 
     /** The conditions, by the id a rule file uses. */

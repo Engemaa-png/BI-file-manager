@@ -12,6 +12,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationSchedule
+import com.engemaa.fileflow.core.automation.AutomationStorage
 import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.bin.BinKeeper
 import java.util.concurrent.TimeUnit
@@ -89,6 +90,15 @@ class AutomationRuleWorker(
         val rule = store.read().firstOrNull { it.id == ruleId } ?: return Result.success()
         if (!rule.enabled) return Result.success()
 
+        // A low-storage rule is only worth running when the space is actually low: the clock
+        // is how the app notices, not what the rule means.
+        val trigger = rule.trigger
+        if (trigger is AutomationTrigger.OnLowStorage &&
+            !AutomationStorage.isLow(FreeSpace.bytesFor(applicationContext, rule), trigger.freeGigabytes)
+        ) {
+            return Result.success()
+        }
+
         val binStore = BinStore(applicationContext)
         val keeper = BinKeeper(
             index = binStore,
@@ -163,6 +173,22 @@ object AutomationReconcile {
                             .build(),
                     )
                 }
+                is AutomationTrigger.OnLowStorage -> runCatching {
+                    // Android does not report low storage to apps any more, so this asks the
+                    // system on a clock and the worker decides whether the rule's threshold
+                    // is met. Fifteen minutes is the shortest interval Android allows.
+                    workManager.enqueueUniquePeriodicWork(
+                        workNameFor(rule.id),
+                        ExistingPeriodicWorkPolicy.KEEP,
+                        PeriodicWorkRequestBuilder<AutomationRuleWorker>(
+                            MINIMUM_MINUTES,
+                            TimeUnit.MINUTES,
+                        )
+                            .setInputData(workDataOf(AutomationRuleWorker.KEY_RULE_ID to rule.id))
+                            .setConstraints(batteryNotLow)
+                            .build(),
+                    )
+                }
                 is AutomationTrigger.OnCharge -> runCatching {
                     // Charging-time work is the system's to place: this asks for it once an
                     // hour, only while the phone is on the charger, and Android decides when
@@ -222,5 +248,24 @@ object AutomationReconcile {
                 request,
             )
         }
+    }
+}
+
+/** How much room is left on the storage a rule works in. */
+internal object FreeSpace {
+
+    /**
+     * Free bytes on the storage the rule's first folder sits on, or on the app's own storage
+     * when that folder is not there. Zero when the number cannot be read, which counts as
+     * low: a rule that would delete things is safer not running than running on a guess.
+     */
+    fun bytesFor(context: Context, rule: AutomationRule): Long {
+        val folder = rule.folders.firstOrNull()
+        val path = if (folder != null && java.io.File(folder).exists()) {
+            folder
+        } else {
+            context.filesDir.absolutePath
+        }
+        return runCatching { android.os.StatFs(path).availableBytes }.getOrDefault(0L)
     }
 }
