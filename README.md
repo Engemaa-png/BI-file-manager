@@ -931,7 +931,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 555 tests today, counted from one run of the whole suite.
+That is 556 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -997,6 +997,11 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Localisation. The interface is English only for now.
 
 ## SFTP credentials
+
+The app asks for network access for exactly two things, both started by the user: dialling
+a saved SFTP server, and reading a templates repository. Nothing connects on its own, and a
+test reads the permission back from the merged manifest, because a missing one fails at the
+moment a server is dialled rather than at build time.
 
 A saved SFTP connection keeps its host, port, user and name as ordinary settings.
 The password is kept apart, sealed with AES-GCM under a key that is generated on
