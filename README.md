@@ -989,8 +989,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
   catches up when the app opens, not at the hour it names.
 - Nothing here yet for choosing folders by typing a path. The picker walks the
   storage instead.
-- A dry run that shows what an operation would do before it runs. Comparison of
-  two text files exists; a dry run does not.
+- A dry run for a file operation. Copying, moving and deleting ask first and say how many
+  files they are about to touch, but they do not list what would happen to each one. A rule
+  does have that: "Show what it would match". Comparison of two text files also exists.
 - Tabs and dual-pane browsing.
 - Undoing a rule's deletes from the history. A run is recorded as history
   entries, and the copies and renames it made can be undone from there; the files
@@ -1012,8 +1013,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
   storage, after an index scan and a file-count threshold are not triggers yet.
 - A simulation of what a rule would have done over a past period. The app keeps the last
   200 runs, not a year of file dates, so anything called a simulation would be a guess.
-- Scheduled or exported reports. The totals per rule are on the runs screen; nothing is
-  written to a file on a timer or shared anywhere.
+- Reports that go out on a timer. A rule can write its own report file as one of its
+  actions, and a run can be shared as text by hand; what is not built is anything that
+  sends a report somewhere on a schedule.
 - Two runs at once. Every run goes through one gate, deliberately, so parallel execution of
   independent rules is absent rather than unfinished.
 - A compare-files option when a name is taken. The choice is leave it or rename the incoming
