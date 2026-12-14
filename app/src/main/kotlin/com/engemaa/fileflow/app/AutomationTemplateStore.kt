@@ -68,6 +68,13 @@ class AutomationTemplateStore(context: Context) {
         write(read().filterNot { it.id == id })
     }
 
+    /** The templates repository he last read, so the field is not empty next time. */
+    fun repositoryUrl(): String = preferences.getString(KEY_REPOSITORY, "").orEmpty()
+
+    fun rememberRepository(url: String) {
+        preferences.edit().putString(KEY_REPOSITORY, url).apply()
+    }
+
     private fun write(templates: List<SavedTemplate>) {
         val array = JSONArray()
         templates.forEach { template ->
@@ -86,6 +93,7 @@ class AutomationTemplateStore(context: Context) {
 
     private companion object {
         const val KEY_TEMPLATES = "templates"
+        const val KEY_REPOSITORY = "repository"
         const val KEY_FORMAT = "format"
         const val FORMAT = 1
     }

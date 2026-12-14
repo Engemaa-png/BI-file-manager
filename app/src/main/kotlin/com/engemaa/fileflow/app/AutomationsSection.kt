@@ -59,6 +59,7 @@ import com.engemaa.fileflow.core.automation.AutomationTemplates
 import com.engemaa.fileflow.core.automation.OnNameTaken
 import com.engemaa.fileflow.core.automation.AutomationRules
 import com.engemaa.fileflow.core.automation.AutomationTrigger
+import com.engemaa.fileflow.core.automation.TemplateRepository
 import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
 import com.engemaa.fileflow.core.automation.DeletionKind
@@ -191,6 +192,7 @@ internal fun AutomationsSection(
     val templateStore = remember { AutomationTemplateStore(context) }
     var savedTemplates by remember { mutableStateOf(templateStore.read()) }
     var savingTemplate by remember { mutableStateOf(false) }
+    var showingRepository by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<AutomationRule?>(null) }
     var deleting by remember { mutableStateOf<AutomationRule?>(null) }
     // The runs screen replaces the list in place, so Settings stays underneath it.
@@ -476,6 +478,15 @@ internal fun AutomationsSection(
             onClick = { savingTemplate = true },
             enabled = rules.isNotEmpty(),
         ) { Text("Save a rule as a template") }
+        OutlinedButton(onClick = { showingRepository = true }) {
+            Text("Connect a GitHub repository")
+        }
+        Text(
+            text = "A repository of templates he can read from: nothing in it runs when it is " +
+                "read, and every template it offers has to be looked at and saved first.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (rules.isEmpty()) {
             Text(
                 text = "Write a rule first: a template is one of your rules kept as a starting point.",
@@ -487,6 +498,17 @@ internal fun AutomationsSection(
 
     lastRun?.let { (rule, result) ->
         RunResultDialog(rule = rule, result = result, onDismiss = { lastRun = null })
+    }
+
+    if (showingRepository) {
+        RepositoryDialog(
+            store = templateStore,
+            onImport = { rule ->
+                showingRepository = false
+                editing = rule
+            },
+            onDismiss = { showingRepository = false },
+        )
     }
 
     if (savingTemplate) {
@@ -523,6 +545,198 @@ internal fun AutomationsSection(
             },
         )
     }
+}
+
+/**
+ * Reading a templates repository.
+ *
+ * The list comes from the repository's manifest and nothing else happens until he picks
+ * one: the file is fetched, read as a rule file, and shown with what it would do. Only
+ * "Import as a draft" hands it to the builder, switched off, where it is still his to
+ * read, change and save.
+ */
+@Composable
+private fun RepositoryDialog(
+    store: AutomationTemplateStore,
+    onImport: (AutomationRule) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var url by remember { mutableStateOf(store.repositoryUrl()) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var entries by remember { mutableStateOf<List<TemplateManifest.Entry>>(emptyList()) }
+    var refused by remember { mutableStateOf<List<String>>(emptyList()) }
+    var chosen by remember { mutableStateOf<Pair<TemplateManifest.Entry, AutomationRule>?>(null) }
+    var looked by remember { mutableStateOf(false) }
+
+    val where = TemplateRepository.parse(url)
+
+    fun look() {
+        val target = where ?: return
+        busy = true
+        message = null
+        chosen = null
+        looked = false
+        scope.launch {
+            val fetched = TemplateRepositoryClient.fetch(target.raw(TemplateRepository.MANIFEST))
+            if (fetched.text == null) {
+                message = fetched.problem
+                entries = emptyList()
+                refused = emptyList()
+            } else {
+                val manifest = TemplateManifest.read(fetched.text)
+                entries = manifest.entries
+                refused = manifest.refused
+                message = manifest.whole
+                looked = manifest.whole == null
+                store.rememberRepository(url.trim())
+            }
+            busy = false
+        }
+    }
+
+    fun lookAt(entry: TemplateManifest.Entry) {
+        val target = where ?: return
+        busy = true
+        message = null
+        scope.launch {
+            val fetched = TemplateRepositoryClient.fetch(target.raw(entry.file))
+            if (fetched.text == null) {
+                message = fetched.problem
+            } else {
+                val imported = AutomationTransfer.import(fetched.text)
+                val rule = imported.rules.firstOrNull()
+                if (rule == null) {
+                    message = imported.refused.firstOrNull()
+                        ?: "That file holds no rule this build can read."
+                } else {
+                    chosen = entry to rule
+                    message = imported.refused.firstOrNull()
+                }
+            }
+            busy = false
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Templates from a repository") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "A public GitHub repository with a manifest.json at its root. " +
+                        "Nothing in it runs when it is read.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it },
+                    label = { Text("Repository (owner/name or its address)") },
+                    singleLine = true,
+                    isError = url.isNotBlank() && where == null,
+                )
+                if (url.isNotBlank() && where == null) {
+                    Text(
+                        text = "That is not a GitHub repository address. Use owner/name, or " +
+                            "https://github.com/owner/name.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { look() }, enabled = where != null && !busy) {
+                        Text(if (busy) "Looking…" else "Look")
+                    }
+                    if (looked) {
+                        TextButton(onClick = { look() }, enabled = !busy) { Text("Look again") }
+                    }
+                }
+                message?.let { line ->
+                    Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                entries.forEach { entry ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(entry.name, style = MaterialTheme.typography.titleSmall)
+                            if (entry.summary.isNotEmpty()) {
+                                Text(
+                                    text = entry.summary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Text(
+                                text = entry.category + " · version " + entry.version +
+                                    " · " + entry.file,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            OutlinedButton(onClick = { lookAt(entry) }, enabled = !busy) {
+                                Text("Look at it")
+                            }
+                        }
+                    }
+                }
+                refused.forEach { line ->
+                    Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                chosen?.let { (entry, rule) ->
+                    HorizontalDivider()
+                    Text(entry.name, style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = ruleSummary(rule),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    AutomationRules.problems(rule).forEach { problem ->
+                        Text(
+                            text = problem,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        text = "Importing opens it in the builder, switched off and not saved: " +
+                            "nothing acts until you save it and press Run.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            val ready = chosen
+            TextButton(
+                onClick = {
+                    ready?.let { (_, rule) ->
+                        onImport(
+                            rule.copy(
+                                id = UUID.randomUUID().toString(),
+                                enabled = false,
+                            ),
+                        )
+                    }
+                },
+                enabled = ready != null,
+            ) { Text("Import as a draft") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Close") }
+        },
+    )
 }
 
 /**

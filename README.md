@@ -513,6 +513,20 @@ everything else is listed as not built yet.
 - Each template says what kind it is (Storage, Organization) and where it came from: the
   built-in ones say so, and a template of his own says when he saved it, so a template
   never appears without saying who wrote it.
+- Templates can also come from a public GitHub repository he names: "Connect a GitHub
+  repository" takes `owner/name` (or the repository's address), reads the `manifest.json`
+  at its root, and lists what that repository offers with its category, version and file.
+  Picking one fetches that one file, reads it as a rule file, and shows what it would do
+  and anything wrong with it. "Import as a draft" opens it in the builder switched off and
+  unsaved, so nothing from a repository can act until he has read it, saved it and pressed
+  Run. What a repository cannot do: reach his files when it is read, change the app's
+  permissions or safety rules, or be trusted because it is on GitHub. A manifest from a
+  newer Catfe, an entry for a newer or older rule shape, a file path that leaves the
+  repository, and a file that is not a rule file are each refused with the reason, one
+  entry at a time, so one bad template does not hide the rest. The format:
+  `{"format":1,"templates":[{"id","name","summary","category","version","file",
+  "schemaVersion","minAppVersion"}]}`, with each `file` holding the same JSON "Export the
+  rules" writes for a single rule.
 - One of his own rules can be kept as a template: "Save a rule as a template" copies the
   rule with a name and a one-line description he sets, and it appears under "Your
   templates" with the three built-in ones. Using one opens the builder with a switched-off
@@ -931,7 +945,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 556 tests today, counted from one run of the whole suite.
+That is 566 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -991,9 +1005,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
   one; comparing the two files is not built.
 - A match count that stops a run by itself. An unusual count is reported on the rule, but
   nothing halts a run because of it.
-- Rules that depend on other rules, workflows with branches, automation profiles, and a
-  GitHub templates repository. A saved template can be used and deleted but not renamed or
-  edited in place, and it cannot yet leave the phone as a file.
+- Rules that depend on other rules, workflows with branches, and automation profiles. A
+  saved template can be used and deleted but not renamed or edited in place, and it cannot
+  yet leave the phone as a file. A templates repository can be read but not written to, and
+  private repositories are not supported: only a public one is read.
 - Localisation. The interface is English only for now.
 
 ## SFTP credentials
