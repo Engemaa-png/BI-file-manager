@@ -914,8 +914,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
   that runs on its own has nobody to ask, so the choice is made on the rule before it
   runs rather than in the middle of it.
 
-- A journal that could recover an operation interrupted by a crash. History and
-  undo for finished operations exist, and the bin holds deletes.
+- A journal that finishes an interrupted operation by itself. The journal is written as an
+  operation runs and afterwards says what state it was left in ("Interrupted while
+  running", "Outcome unknown"), but nothing carries on from there: the files stay as they
+  were found and the history says so.
 - A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
@@ -941,6 +943,22 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Glass effects and saved sets of themes. The accent colour, the three modes, a
   background picture, a surface colour for the list and item icons from the
   built-in set or from your own pictures are there; nothing deeper is.
+- More triggers than the four there are. A rule runs when he presses it, at a time of day,
+  every so many hours, or when a watched folder changes; boot, charging, network, low
+  storage, after an index scan and a file-count threshold are not triggers yet.
+- A simulation of what a rule would have done over a past period. The app keeps the last
+  200 runs, not a year of file dates, so anything called a simulation would be a guess.
+- Scheduled or exported reports. The totals per rule are on the runs screen; nothing is
+  written to a file on a timer or shared anywhere.
+- Two runs at once. Every run goes through one gate, deliberately, so parallel execution of
+  independent rules is absent rather than unfinished.
+- A compare-files option when a name is taken. The choice is leave it or rename the incoming
+  one; comparing the two files is not built.
+- A match count that stops a run by itself. An unusual count is reported on the rule, but
+  nothing halts a run because of it.
+- Rules that depend on other rules, workflows with branches, automation profiles, a GitHub
+  templates repository, and saving or importing templates of his own. The three templates
+  the plan names are built into the app and are not editable as templates.
 - Localisation. The interface is English only for now.
 
 ## SFTP credentials
