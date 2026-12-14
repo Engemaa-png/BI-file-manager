@@ -45,8 +45,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 157
-        versionName = "0.1.156"
+        versionCode = 158
+        versionName = "0.1.157"
         resValue("string", "app_name", appName)
     }
 
@@ -105,6 +105,7 @@ kotlin {
     }
 }
 
+
 dependencies {
     implementation(project(":feature:browser"))
     implementation(project(":core:model"))
@@ -145,4 +146,12 @@ dependencies {
     // The real org.json for unit tests: Android's is a stub that throws.
     testImplementation(libs.json)
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// The SFTP client registers a java.nio FileSystemProvider through ServiceLoader, and in a
+// unit test JVM that registration fails on a class cast inside sshd. Nothing in the tests
+// uses sshd, so it is left off the test runtime: without this, Robolectric cannot open the
+// font archive it needs to draw a screen, which is what the screenshot tests do.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "org.apache.sshd", module = "sshd-sftp")
 }

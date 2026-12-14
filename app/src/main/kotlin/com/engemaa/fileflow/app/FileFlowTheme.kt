@@ -1,11 +1,15 @@
 package com.engemaa.fileflow.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import com.engemaa.fileflow.core.model.AppTypeface
@@ -120,10 +124,19 @@ fun FileFlowTheme(
     )
 
     MaterialTheme(colorScheme = scheme, typography = typographyFor(typeface)) {
-        if (backgroundUri == null) {
-            content()
-        } else {
-            BackgroundLayer(uriString = backgroundUri, dim = backgroundDim, content = content)
+        // The theme's background is painted here, picture or not. Without a picture nothing
+        // else painted it, so the window's own near-white showed through every screen that
+        // did not paint one itself - which is what "the colour is too white" was.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(background)),
+        ) {
+            if (backgroundUri == null) {
+                content()
+            } else {
+                BackgroundLayer(uriString = backgroundUri, dim = backgroundDim, content = content)
+            }
         }
     }
 }

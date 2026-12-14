@@ -1,0 +1,194 @@
+package com.engemaa.fileflow.app
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.Condition
+import com.engemaa.fileflow.core.automation.ConditionBlock
+import com.engemaa.fileflow.core.automation.Actions
+import com.engemaa.fileflow.core.automation.TextComparison
+import com.engemaa.fileflow.core.model.ThemeAccents
+import java.io.File
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * What the screens actually look like, and how readable they are.
+ *
+ * Every screen here is drawn into a PNG under app/build/shots, and each one is measured:
+ * the colour the screen really paints most of itself with, the colour it writes in, and the
+ * WCAG contrast ratio between them. A change to how something looks is then a picture and a
+ * number rather than an opinion, which is the only way a complaint like "it is too white and
+ * I cannot see" can be answered.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ScreenShotsTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val shots = File("build/shots").apply { mkdirs() }
+
+    private fun render(name: String, content: @Composable () -> Unit): Bitmap {
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                content()
+            }
+        }
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
+        File(shots, name + ".png").outputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        return bitmap
+    }
+
+    /** The colour that covers most of the picture: what the screen is painted with. */
+    private fun background(bitmap: Bitmap): Int {
+        val counts = HashMap<Int, Int>()
+        var y = 0
+        while (y < bitmap.height) {
+            var x = 0
+            while (x < bitmap.width) {
+                val colour = bitmap.getPixel(x, y)
+                counts[colour] = (counts[colour] ?: 0) + 1
+                x += 7
+            }
+            y += 7
+        }
+        return counts.maxByOrNull { it.value }?.key ?: 0
+    }
+
+    /** The most common colour that is clearly not the background: what it writes in. */
+    private fun ink(bitmap: Bitmap, background: Int): Int {
+        val counts = HashMap<Int, Int>()
+        var y = 0
+        while (y < bitmap.height) {
+            var x = 0
+            while (x < bitmap.width) {
+                val colour = bitmap.getPixel(x, y)
+                if (colour != background && contrast(colour, background) > 1.6) {
+                    counts[colour] = (counts[colour] ?: 0) + 1
+                }
+                x += 3
+            }
+            y += 3
+        }
+        return counts.maxByOrNull { it.value }?.key ?: background
+    }
+
+    private fun channel(value: Int): Double {
+        val s = value / 255.0
+        return if (s <= 0.03928) s / 12.92 else ((s + 0.055) / 1.055).pow(2.4)
+    }
+
+    private fun luminance(colour: Int): Double =
+        0.2126 * channel((colour shr 16) and 0xFF) +
+            0.7152 * channel((colour shr 8) and 0xFF) +
+            0.0722 * channel(colour and 0xFF)
+
+    /** The WCAG contrast ratio, from 1 (invisible) to 21 (black on white). */
+    private fun contrast(a: Int, b: Int): Double {
+        val la = luminance(a)
+        val lb = luminance(b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    }
+
+    private fun hex(colour: Int): String = String.format("#%06X", colour and 0xFFFFFF)
+
+    private fun report(name: String, bitmap: Bitmap) {
+        val background = background(bitmap)
+        val ink = ink(bitmap, background)
+        println(
+            "SHOT " + name +
+                " size=" + bitmap.width + "x" + bitmap.height +
+                " background=" + hex(background) +
+                " ink=" + hex(ink) +
+                " ratio=" + String.format("%.2f", contrast(ink, background)) + ":1" +
+                " file=" + File(shots, name + ".png").absolutePath,
+        )
+    }
+
+    private fun rule() = AutomationRule(
+        id = "rule-1",
+        name = "Old APKs",
+        folders = listOf("/storage/emulated/0/Download"),
+        blocks = listOf(ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "apk")))),
+        actions = listOf(Actions.moveToBin(), Actions.notify()),
+    )
+
+    @Test
+    fun `the theme editor inside settings`() {
+        val bitmap = render("theme") {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                ThemeEditor(
+                    saved = ThemeSettings(),
+                    onSave = {},
+                    onClose = {},
+                    onPreview = {},
+                )
+            }
+        }
+        report("theme", bitmap)
+    }
+
+    @Test
+    fun `the automations section`() {
+        val bitmap = render("automations") {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                AutomationsSection(
+                    rules = listOf(rule()),
+                    onRulesChange = {},
+                    startFolder = "/storage/emulated/0/Download",
+                )
+            }
+        }
+        report("automations", bitmap)
+    }
+
+    @Test
+    fun `the theme's own colour pair, measured`() {
+        // The pair the theme promises, so a screen that paints something else is visible as
+        // a difference between this number and the one the screenshots print.
+        val background = 0xFFF8E9DE.toInt()
+        val ink = 0xFF24160E.toInt()
+        println(
+            "PAIR theme background=" + hex(background) + " ink=" + hex(ink) +
+                " ratio=" + String.format("%.2f", contrast(ink, background)) + ":1",
+        )
+        assert(contrast(ink, background) > 4.5)
+    }
+}

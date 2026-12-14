@@ -988,7 +988,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 603 tests today, counted from one run of the whole suite.
+That is 606 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1057,6 +1057,23 @@ Deliberately absent, so nothing here is mistaken for a promise:
   place. A templates repository can be read but not written to, and private repositories
   are not supported: only a public one is read.
 - Localisation. The interface is English only for now.
+
+## Looking at a screen without a phone
+
+`ScreenShotsTest` draws the real composables under Robolectric's native graphics into PNGs
+under `app/build/shots`, and prints three numbers for each: the colour the screen actually
+paints most of itself with, the colour it writes in, and the WCAG contrast ratio between
+them. A change to how something looks is then a picture and a number rather than a claim.
+
+That is how the near-white page background was found: the theme set a cream background, but
+with no picture chosen nothing painted it, so the window's own `#FAFAFA` showed through
+every screen that did not paint one itself. The theme now paints its background itself, and
+the measurement says the page is `#F8E9DE` with body text at 7.60:1 instead of white.
+
+One note for whoever runs these: the SSH client registers a `java.nio` FileSystemProvider
+through ServiceLoader, and that registration throws inside a unit-test JVM, which stops
+Robolectric loading the font archive it needs. `app/build.gradle.kts` therefore leaves
+`org.apache.sshd` off the test runtime; no test uses it.
 
 ## Testing on a phone
 
