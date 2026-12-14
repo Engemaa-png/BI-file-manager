@@ -634,6 +634,12 @@ everything else is listed as not built yet.
   only for the files the rest of the rule already lets through: the cheap conditions
   filter first, and the contents decide only for what is left. A file the app could not
   read has no hash and never matches a contents condition, rather than being guessed at.
+- A hash and a folder path are picked, not typed. The contents condition has "Pick a file",
+  which opens the phone's own file chooser and fills in the SHA-256 of the file chosen,
+  worked out in the background so the screen does not wait; a hash he was given can still
+  be pasted in. The folder condition has "Pick", the same folder walk the rule's own
+  folders use. A picked file that cannot be read says so instead of leaving the field
+  quietly empty.
 - A rule set to run when a folder changes is watched by a foreground service, with
   one quiet notification naming what is being watched: low importance, no sound,
   no vibration. The watching uses the platform's own change events (inotify through
@@ -998,7 +1004,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 612 tests today, counted from one run of the whole suite.
+That is 617 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

@@ -2,6 +2,7 @@ package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.automation.AutomationFile
 import java.io.File
+import java.io.InputStream
 import java.security.MessageDigest
 
 /**
@@ -19,17 +20,28 @@ internal fun contentHashOf(file: AutomationFile): String? =
 internal fun sha256OfFile(target: File): String? {
     if (!target.isFile) return null
     return try {
-        val digest = MessageDigest.getInstance("SHA-256")
-        target.inputStream().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val read = input.read(buffer)
-                if (read <= 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+        target.inputStream().use { input -> sha256Of(input) }
     } catch (error: Exception) {
         null
     }
+}
+
+/**
+ * The SHA-256 of everything a stream gives, in lower-case hex, or null when it fails.
+ *
+ * This is the same number the contents condition compares against, so a hash read from a
+ * picked file is the hash the rule will look for. The stream is read in blocks: the file a
+ * person picks can be far larger than the memory it would take to hold it.
+ */
+internal fun sha256Of(input: InputStream): String? = try {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val read = input.read(buffer)
+        if (read <= 0) break
+        digest.update(buffer, 0, read)
+    }
+    digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+} catch (error: Exception) {
+    null
 }

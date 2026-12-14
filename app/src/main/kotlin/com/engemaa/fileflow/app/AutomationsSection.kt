@@ -34,7 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.model.LoggedOperation
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -987,6 +989,34 @@ private fun RuleBuilder(
     var draft by remember { mutableStateOf(rule) }
     var picking by remember { mutableStateOf<FolderTarget?>(null) }
     var addingAction by remember { mutableStateOf(false) }
+    /** The contents condition waiting for a file to be picked and hashed. */
+    var hashing by remember { mutableStateOf<Condition.Hash?>(null) }
+    var hashProblem by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pickFile = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val target = hashing
+        hashing = null
+        if (uri != null && target != null) {
+            scope.launch {
+                val hash = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.use { sha256Of(it) }
+                    }.getOrNull()
+                }
+                if (hash == null) {
+                    hashProblem = "That file could not be read, so its hash is not known."
+                } else {
+                    hashProblem = null
+                    draft = draft.withCondition(target) { changed ->
+                        (changed as Condition.Hash).copy(value = hash)
+                    }
+                }
+            }
+        }
+    }
     var preview by remember { mutableStateOf<PreviewResult?>(null) }
     /** The folder the preview was tried against, when it was not the rule's own. */
     var triedAgainst by remember { mutableStateOf<String?>(null) }
@@ -1131,6 +1161,13 @@ private fun RuleBuilder(
             }
 
             HorizontalDivider()
+            hashProblem?.let { problem ->
+                Text(
+                    text = problem,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             Text("What it matches", style = MaterialTheme.typography.titleSmall)
             Text(
                 text = "Conditions in a block all have to hold. A file matches when any one " +
@@ -1185,6 +1222,11 @@ private fun RuleBuilder(
                                             )
                                         },
                                     )
+                                },
+                                onPickFolder = { picking = FolderTarget.ForCondition(it) },
+                                onPickFile = { condition ->
+                                    hashing = condition
+                                    pickFile.launch(arrayOf("*/*"))
                                 },
                             )
                         }
@@ -1292,6 +1334,9 @@ private fun RuleBuilder(
                         draft
                     }
                     FolderTarget.RuleFolder -> draft.copy(folders = (draft.folders + folder).distinct())
+                    is FolderTarget.ForCondition -> draft.withCondition(target.condition) {
+                        (it as Condition.FolderPath).copy(text = folder)
+                    }
                     is FolderTarget.ForAction -> {
                         val index = draft.actions.indexOf(target.action)
                         if (index < 0) {
@@ -1359,6 +1404,36 @@ private sealed interface FolderTarget {
     /** A folder to try the rule against, without adding it to the rule. */
     data object Sandbox : FolderTarget
     data class ForAction(val action: AutomationAction, val field: ActionField) : FolderTarget
+
+    /** A folder a "folder" condition compares a file's place against. */
+    data class ForCondition(val condition: Condition.FolderPath) : FolderTarget
+}
+
+/**
+ * Replaces one condition where it sits in the rule, leaving every other condition alone.
+ *
+ * The builder passes the condition it is showing, so a picked folder or a picked file's hash
+ * lands on that condition and not on a lookalike in another block.
+ */
+private fun AutomationRule.withCondition(
+    target: Condition,
+    change: (Condition) -> Condition,
+): AutomationRule {
+    var done = false
+    return copy(
+        blocks = blocks.map { block ->
+            block.copy(
+                conditions = block.conditions.map { condition ->
+                    if (!done && condition == target) {
+                        done = true
+                        change(condition)
+                    } else {
+                        condition
+                    }
+                },
+            )
+        },
+    )
 }
 
 private fun defaultsOf(spec: ActionSpec): Map<String, String> =
@@ -1522,6 +1597,8 @@ private fun ConditionEditor(
     condition: Condition,
     onChange: (Condition) -> Unit,
     onRemove: () -> Unit,
+    onPickFolder: (Condition.FolderPath) -> Unit = {},
+    onPickFile: (Condition.Hash) -> Unit = {},
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(8.dp)) {
@@ -1539,11 +1616,27 @@ private fun ConditionEditor(
                 }
             }
             when (condition) {
-                is Condition.Hash -> TextValue(
-                    label = "SHA-256 hash",
-                    value = condition.value,
-                    onChange = { onChange(condition.copy(value = it)) },
-                )
+                is Condition.Hash -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            TextValue(
+                                label = "SHA-256 hash",
+                                value = condition.value,
+                                onChange = { onChange(condition.copy(value = it)) },
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { onPickFile(condition) },
+                            modifier = Modifier.padding(start = 8.dp),
+                        ) { Text("Pick a file") }
+                    }
+                    Text(
+                        text = "Pick a file and its SHA-256 is filled in for you, or paste a " +
+                            "hash you were given.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 is Condition.Name -> TextValue(
                     label = "Name",
                     value = condition.text,
@@ -1554,11 +1647,19 @@ private fun ConditionEditor(
                     value = condition.text,
                     onChange = { onChange(condition.copy(text = it)) },
                 )
-                is Condition.FolderPath -> TextValue(
-                    label = "Folder path",
-                    value = condition.text,
-                    onChange = { onChange(condition.copy(text = it)) },
-                )
+                is Condition.FolderPath -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        TextValue(
+                            label = "Folder path",
+                            value = condition.text,
+                            onChange = { onChange(condition.copy(text = it)) },
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { onPickFolder(condition) },
+                        modifier = Modifier.padding(start = 8.dp),
+                    ) { Text("Pick") }
+                }
                 is Condition.Size -> {
                     Picker(
                         label = "Comparison",

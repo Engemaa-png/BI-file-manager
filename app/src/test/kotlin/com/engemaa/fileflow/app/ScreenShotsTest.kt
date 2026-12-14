@@ -12,6 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
@@ -55,6 +58,22 @@ class ScreenShotsTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val shots = File("build/shots").apply { mkdirs() }
+
+    /** Draws what the window holds now, after a click or two has changed it. */
+    private fun capture(name: String): Bitmap {
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
+        File(shots, name + ".png").outputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        return bitmap
+    }
 
     private fun render(name: String, content: @Composable () -> Unit): Bitmap {
         compose.setContent {
@@ -249,6 +268,35 @@ class ScreenShotsTest {
             BrowserScreen(state = state, actions = quietActions(), toolsShown = shown)
         }
         report("tools", saveDialog("tools"))
+    }
+
+    @Test
+    fun `the rule builder, with a file to pick for the hash and a folder to pick`() {
+        // The two fields that used to be typing: a hash and a folder path, each with the
+        // button that fills it in from what he picks.
+        val rule = rule().copy(
+            blocks = listOf(
+                ConditionBlock(
+                    listOf(
+                        Condition.Hash(""),
+                        Condition.FolderPath(TextComparison.IS, "/storage/emulated/0/Download"),
+                    ),
+                ),
+            ),
+        )
+        render("builder-behind") {
+            AutomationsSection(
+                rules = listOf(rule),
+                onRulesChange = {},
+                startFolder = "/storage/emulated/0/Download",
+            )
+        }
+        compose.onNodeWithText("Open").performClick()
+        // The builder's middle is its own scroll area, so the conditions have to be brought
+        // into view the way a thumb would bring them.
+        compose.onNodeWithText("Pick a file").performScrollTo()
+        val bitmap = capture("builder")
+        report("builder", bitmap)
     }
 
     @Test
