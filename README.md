@@ -1280,6 +1280,13 @@ The theme editor, each of its section editors and the way into it are covered th
 way, which is how the same nested-scroll mistake was caught in the editor before it
 reached a phone.
 
+These render tests and the screenshot ones live in the debug variant only
+(`app/src/testDebug`), because the activity they host is declared by
+`androidx.compose.ui:ui-test-manifest`, a debug-only dependency: on the release variant
+that activity does not exist, so the tests would fail there for a reason that has nothing
+to do with the app. The release variant still runs every other unit test, and that is what
+the continuous integration run checks in both variants.
+
 They are deliberately few and shallow: open the screen, look for one piece of text,
 stop. They are not a substitute for using the app. They need the Android runtime, which
 is heavy: on the small machine this app is built on the Gradle daemon has been killed
