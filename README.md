@@ -531,7 +531,8 @@ everything else is listed as not built yet.
   rule with a name and a one-line description he sets, and it appears under "Your
   templates" with the three built-in ones. Using one opens the builder with a switched-off
   copy, so a template is never a rule that runs on its own, and deleting a template leaves
-  the rule it came from untouched.
+  the rule it came from untouched. "Share it as a file" writes a saved template out as a
+  rule file, which "Bring rules in" reads back on any phone, switched off.
 - A copy made in a run is read back before that same run deletes the original for good:
   the copy is compared with the source by size and by SHA-256, and if it is missing, a
   different size or different bytes, the original stays and the run says why. A delete
@@ -950,7 +951,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 569 tests today, counted from one run of the whole suite.
+That is 570 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1011,9 +1012,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A match count that stops a run by itself. An unusual count is reported on the rule, but
   nothing halts a run because of it.
 - Rules that depend on other rules, workflows with branches, and automation profiles. A
-  saved template can be used and deleted but not renamed or edited in place, and it cannot
-  yet leave the phone as a file. A templates repository can be read but not written to, and
-  private repositories are not supported: only a public one is read.
+  saved template can be used, shared as a file and deleted, but not renamed or edited in
+  place. A templates repository can be read but not written to, and private repositories
+  are not supported: only a public one is read.
 - Localisation. The interface is English only for now.
 
 ## SFTP credentials

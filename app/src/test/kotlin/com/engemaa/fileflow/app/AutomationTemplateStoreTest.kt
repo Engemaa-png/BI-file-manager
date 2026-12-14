@@ -73,6 +73,22 @@ class AutomationTemplateStoreTest {
     }
 
     @Test
+    fun `a saved template leaves as a rule file and comes back switched off`() {
+        val kept = template("one", "Old APKs")
+
+        val exported = AutomationTransfer.export(
+            listOf(kept.rule.copy(name = kept.name)),
+            "0.1.141",
+        )
+        val back = AutomationTransfer.import(exported.text)
+
+        assertEquals(1, back.rules.size)
+        assertEquals("Old APKs", back.rules.first().name)
+        assertFalse(back.rules.first().enabled)
+        assertEquals(kept.rule.blocks, back.rules.first().blocks)
+    }
+
+    @Test
     fun `deleting one template keeps the rest`() {
         val store = AutomationTemplateStore(context)
         store.save(template("one"))

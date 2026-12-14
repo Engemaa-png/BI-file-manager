@@ -116,6 +116,34 @@ internal fun AutomationsSection(
             }
         }
     }
+    var templateToExport by remember { mutableStateOf<SavedTemplate?>(null) }
+    val exportTemplate = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        val template = templateToExport
+        templateToExport = null
+        if (uri != null && template != null) {
+            val version = runCatching {
+                context.packageManager.getPackageInfo(context.packageName, 0).versionName
+            }.getOrNull().orEmpty()
+            // The file is a rule file with one rule in it, so it can be brought in by
+            // "Bring rules in" on any phone, and it arrives switched off like any other.
+            val exported = AutomationTransfer.export(
+                listOf(template.rule.copy(name = template.name)),
+                version,
+            )
+            val written = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { stream ->
+                    stream.write(exported.text.toByteArray())
+                }
+            }.isSuccess
+            transferMessage = if (written) {
+                "The template was written as a rule file. It holds no passwords and no run history."
+            } else {
+                "The file could not be written."
+            }
+        }
+    }
     val importRules = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -463,6 +491,15 @@ internal fun AutomationsSection(
                             OutlinedButton(onClick = { editing = template.toRule() }) {
                                 Text("Use this one")
                             }
+                            TextButton(
+                                onClick = {
+                                    templateToExport = template
+                                    exportTemplate.launch(
+                                        template.name.replace(Regex("[^A-Za-z0-9._-]+"), "-") +
+                                            ".json",
+                                    )
+                                },
+                            ) { Text("Share it as a file") }
                             TextButton(
                                 onClick = {
                                     templateStore.delete(template.id)
