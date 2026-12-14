@@ -1032,6 +1032,7 @@ private fun textLabel(comparison: TextComparison): String = when (comparison) {
     TextComparison.DOES_NOT_CONTAIN -> "does not contain"
     TextComparison.STARTS_WITH -> "starts with"
     TextComparison.ENDS_WITH -> "ends with"
+    TextComparison.MATCHES -> "matches"
 }
 
 private fun numberLabel(comparison: NumberComparison): String = when (comparison) {

@@ -71,6 +71,16 @@ enum class TextComparison {
     DOES_NOT_CONTAIN,
     STARTS_WITH,
     ENDS_WITH,
+
+    /**
+     * A regular expression, for the names a plain comparison cannot describe:
+     * screenshots that end in a timestamp, invoices numbered by year.
+     *
+     * A pattern that does not compile matches nothing rather than throwing inside a
+     * run, and the builder refuses to save one: an expression that quietly matched
+     * nothing would look like a rule that works.
+     */
+    MATCHES,
 }
 
 enum class NumberComparison {
@@ -151,6 +161,9 @@ private fun textMatches(value: String, comparison: TextComparison, expected: Str
         TextComparison.DOES_NOT_CONTAIN -> !left.contains(right)
         TextComparison.STARTS_WITH -> left.startsWith(right)
         TextComparison.ENDS_WITH -> left.endsWith(right)
+        TextComparison.MATCHES -> runCatching {
+            Regex(expected, RegexOption.IGNORE_CASE).containsMatchIn(value)
+        }.getOrDefault(false)
     }
 }
 

@@ -452,6 +452,11 @@ everything else is listed as not built yet.
   looked at and saved like any other change; nothing is saved by restoring. The last ten
   shapes are kept, and saving an unchanged rule keeps none, so the list is changes rather
   than saves.
+- A name, a type or a folder condition can be a regular expression, for the names a plain
+  comparison cannot describe: screenshots that end in a timestamp, invoices numbered by
+  year. A pattern that does not compile matches nothing instead of throwing in the middle of
+  a run, and the builder refuses to save one, so an expression that would silently match
+  nothing cannot be mistaken for a rule that works.
 - A rule can be tried against a folder it does not watch: "Try it on a folder" picks one,
   previews the rule against it and says so, without adding that folder to the rule and
   without changing a single file. That is how a rule is tested before it is pointed at the
@@ -887,7 +892,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 521 tests today, counted from one run of the whole suite.
+That is 525 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

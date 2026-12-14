@@ -46,6 +46,14 @@ object AutomationRules {
     /** A rule can be saved once nothing is wrong with it. */
     fun isUsable(rule: AutomationRule): Boolean = problems(rule).isEmpty()
 
+    /** A text condition needs a value, and a regular expression needs one that compiles. */
+    private fun textProblem(comparison: TextComparison, text: String, what: String): String? = when {
+        text.isBlank() -> "A " + what + " condition needs a value."
+        comparison == TextComparison.MATCHES && runCatching { Regex(text) }.isFailure ->
+            "That is not a regular expression the app can read."
+        else -> null
+    }
+
     /**
      * The pattern language is the one a rename already uses, so the check is the
      * same one: a pattern has to leave a name behind and cannot carry a slash.
@@ -68,10 +76,9 @@ object AutomationRules {
     }
 
     private fun problemOf(condition: Condition): String? = when (condition) {
-        is Condition.Name -> if (condition.text.isBlank()) "A name condition needs a value." else null
-        is Condition.Extension -> if (condition.text.isBlank()) "A type condition needs a value." else null
-        is Condition.FolderPath ->
-            if (condition.text.isBlank()) "A folder condition needs a value." else null
+        is Condition.Name -> textProblem(condition.comparison, condition.text, "name")
+        is Condition.Extension -> textProblem(condition.comparison, condition.text, "type")
+        is Condition.FolderPath -> textProblem(condition.comparison, condition.text, "folder")
         is Condition.Size -> if (condition.bytes < 0) "A size condition cannot be negative." else null
         is Condition.Modified -> if (condition.amount < 0) {
             "A date condition cannot be negative."

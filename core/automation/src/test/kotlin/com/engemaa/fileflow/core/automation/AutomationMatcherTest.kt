@@ -189,3 +189,50 @@ class AutomationMatcherTest {
         assertTrue(AutomationMatcher.matches(rule, file(name = "invoice-12.txt"), now))
     }
 }
+
+/** Appended: the regular expression comparison, and the refusal of a broken one. */
+class AutomationRegexConditionTest {
+
+    private fun file(name: String) = AutomationFile(
+        id = "/d/" + name,
+        name = name,
+        folderPath = "/d",
+    )
+
+    private fun rule(pattern: String) = AutomationRule(
+        id = "rule-1",
+        name = "Screenshots",
+        folders = listOf("/d"),
+        blocks = listOf(
+            ConditionBlock(listOf(Condition.Name(TextComparison.MATCHES, pattern))),
+        ),
+        actions = listOf(Actions.notify()),
+    )
+
+    @Test
+    fun `a pattern matches the names it describes, whatever the case`() {
+        val rule = rule("^screenshot_\\d+")
+        assertTrue(AutomationMatcher.matches(rule, file("Screenshot_20261214.png")))
+        assertFalse(AutomationMatcher.matches(rule, file("holiday.png")))
+    }
+
+    @Test
+    fun `a broken pattern matches nothing instead of throwing inside a run`() {
+        val rule = rule("[unclosed")
+        assertFalse(AutomationMatcher.matches(rule, file("anything.png")))
+    }
+
+    @Test
+    fun `the builder refuses to save a pattern that does not compile`() {
+        assertTrue(AutomationRules.problems(rule("[unclosed")).any {
+            it.contains("not a regular expression")
+        })
+        assertTrue(AutomationRules.problems(rule("^screenshot")).isEmpty())
+    }
+
+    @Test
+    fun `the explanation says the name matched a pattern`() {
+        val reason = AutomationExplainer.reason(rule("^screenshot"), file("screenshot_1.png"))
+        assertTrue(reason.contains("matches the pattern"))
+    }
+}

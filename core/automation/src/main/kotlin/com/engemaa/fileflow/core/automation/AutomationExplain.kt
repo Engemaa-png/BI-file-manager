@@ -113,6 +113,7 @@ object AutomationExplainer {
         TextComparison.DOES_NOT_CONTAIN -> "does not contain"
         TextComparison.STARTS_WITH -> "starts with"
         TextComparison.ENDS_WITH -> "ends with"
+        TextComparison.MATCHES -> "matches the pattern"
     }
 
     private fun unitWord(amount: Int, unit: AgeUnit): String = when (unit) {
