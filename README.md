@@ -663,6 +663,12 @@ everything else is listed as not built yet.
   gate as everything else. A scan that finishes while the app is closed runs nothing, and the
   next scan that finishes is the one that runs the rule; a scan that stopped at its own limit
   counts as finished.
+- The summary can also be written by itself: a switch in the automations section, a folder he
+  picks, and every day or every week. It is the same text, written into that folder as
+  `catfe-summary-<date>.txt` with a notification saying it was written. Nothing is sent
+  anywhere and no server is involved. Android decides when the work really runs, so a daily
+  summary can arrive a day late, and a summary written twice in a day replaces itself rather
+  than filling the folder with copies of the same numbers.
 - The totals can be shared: "Share the summary" on the runs screen hands the same text a
   scheduled report writes to whatever he picks. It says each rule's runs, what it did, the
   average run, and the refusal seen most often; a rule that never refused says nothing about
@@ -982,7 +988,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 599 tests today, counted from one run of the whole suite.
+That is 603 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1036,9 +1042,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
   finishes; boot and network are not triggers, and they will not be.
 - A simulation of what a rule would have done over a past period. The app keeps the last
   200 runs, not a year of file dates, so anything called a simulation would be a guess.
-- Reports that go out on a timer. A rule can write its own report file as one of its
-  actions, and a run can be shared as text by hand; what is not built is anything that
-  sends a report somewhere on a schedule.
+- Reports that leave the phone by themselves. A rule can write a report file as one of its
+  actions, the summary can be written into a folder on a clock, and a run or the summary can
+  be shared by hand; what is not built is a report the app sends somewhere - mail, a message,
+  a server - with no one pressing anything.
 - Two runs at once. Every run goes through one gate, deliberately, so parallel execution of
   independent rules is absent rather than unfinished.
 - A compare-files option when a name is taken. The choice is leave it or rename the incoming

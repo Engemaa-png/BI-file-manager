@@ -220,6 +220,14 @@ internal fun AutomationsSection(
     val templateStore = remember { AutomationTemplateStore(context) }
     var savedTemplates by remember { mutableStateOf(templateStore.read()) }
     var savingTemplate by remember { mutableStateOf(false) }
+    val reportStore = remember { ReportScheduleStore(context) }
+    var reportSchedule by remember { mutableStateOf(reportStore.read()) }
+    var pickingReportFolder by remember { mutableStateOf(false) }
+    fun saveReportSchedule(next: ReportSchedule) {
+        reportSchedule = next
+        reportStore.write(next)
+        AutomationReportSync.sync(context, next)
+    }
     var showingRepository by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<AutomationRule?>(null) }
     var deleting by remember { mutableStateOf<AutomationRule?>(null) }
@@ -427,6 +435,62 @@ internal fun AutomationsSection(
             ) { Text("What the rules did") }
         }
 
+        Text("A summary on a clock", style = MaterialTheme.typography.titleSmall)
+        Text(
+            text = "The same summary the runs screen shares, written into a folder you pick. " +
+                "Nothing is sent anywhere and no server is involved. Android decides when it " +
+                "really runs, so a daily summary can arrive a day late.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Switch(
+                checked = reportSchedule.enabled,
+                onCheckedChange = { on -> saveReportSchedule(reportSchedule.copy(enabled = on)) },
+            )
+            Text(if (reportSchedule.enabled) "On" else "Off")
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(onClick = { pickingReportFolder = true }) { Text("Choose the folder") }
+            Text(
+                text = reportSchedule.folder.ifBlank { "No folder chosen yet" },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(
+                selected = reportSchedule.everyDays == 1,
+                onClick = { saveReportSchedule(reportSchedule.copy(everyDays = 1)) },
+                label = { Text("Every day") },
+            )
+            FilterChip(
+                selected = reportSchedule.everyDays == 7,
+                onClick = { saveReportSchedule(reportSchedule.copy(everyDays = 7)) },
+                label = { Text("Every week") },
+            )
+        }
+        if (reportSchedule.lastWrittenAt > 0) {
+            Text(
+                text = "Last written " + whenItWas(reportSchedule.lastWrittenAt),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (reportSchedule.enabled && !reportSchedule.ready) {
+            Text(
+                text = "Pick a folder and the summaries start.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { exportRules.launch("catfe-rules.json") }) {
                 Text("Export the rules")
@@ -546,6 +610,17 @@ internal fun AutomationsSection(
                 editing = rule
             },
             onDismiss = { showingRepository = false },
+        )
+    }
+
+    if (pickingReportFolder) {
+        FolderPickerDialog(
+            startFolder = reportSchedule.folder,
+            onDismiss = { pickingReportFolder = false },
+            onPick = { path ->
+                saveReportSchedule(reportSchedule.copy(folder = path))
+                pickingReportFolder = false
+            },
         )
     }
 

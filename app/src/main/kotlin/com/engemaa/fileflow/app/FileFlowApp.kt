@@ -175,6 +175,8 @@ fun FileFlowApp(
         }
         if (wanted) AutomationWatchService.start(context) else AutomationWatchService.stop(context)
         AutomationReconcile.sync(context, automationRules)
+        // The scheduled summary keeps itself in step: switched off means no work waiting.
+        AutomationReportSync.sync(context, ReportScheduleStore(context).read())
     }
 
     // An archive opened from another app: the app is registered for zip and 7z, so
