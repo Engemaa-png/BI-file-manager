@@ -188,6 +188,9 @@ internal fun AutomationsSection(
             }
         }
     }
+    val templateStore = remember { AutomationTemplateStore(context) }
+    var savedTemplates by remember { mutableStateOf(templateStore.read()) }
+    var savingTemplate by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<AutomationRule?>(null) }
     var deleting by remember { mutableStateOf<AutomationRule?>(null) }
     // The runs screen replaces the list in place, so Settings stays underneath it.
@@ -430,10 +433,59 @@ internal fun AutomationsSection(
                 }
             }
         }
+        if (savedTemplates.isNotEmpty()) {
+            Text("Your templates", style = MaterialTheme.typography.titleSmall)
+            savedTemplates.forEach { template ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(template.name, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            text = template.summary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { editing = template.toRule() }) {
+                                Text("Use this one")
+                            }
+                            TextButton(
+                                onClick = {
+                                    templateStore.delete(template.id)
+                                    savedTemplates = templateStore.read()
+                                },
+                            ) { Text("Delete") }
+                        }
+                    }
+                }
+            }
+        }
+        OutlinedButton(
+            onClick = { savingTemplate = true },
+            enabled = rules.isNotEmpty(),
+        ) { Text("Save a rule as a template") }
+        if (rules.isEmpty()) {
+            Text(
+                text = "Write a rule first: a template is one of your rules kept as a starting point.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 
     lastRun?.let { (rule, result) ->
         RunResultDialog(rule = rule, result = result, onDismiss = { lastRun = null })
+    }
+
+    if (savingTemplate) {
+        SaveTemplateDialog(
+            rules = rules,
+            onSave = { template ->
+                templateStore.save(template)
+                savedTemplates = templateStore.read()
+                savingTemplate = false
+            },
+            onDismiss = { savingTemplate = false },
+        )
     }
 
     deleting?.let { entry ->
@@ -458,6 +510,79 @@ internal fun AutomationsSection(
             },
         )
     }
+}
+
+/**
+ * Keeping one of his rules as a starting point.
+ *
+ * The name and the one-line description are his to change, because a template is
+ * what he will read in the list later, and the rule's own name may be shorter than
+ * what the template needs to say.
+ */
+@Composable
+private fun SaveTemplateDialog(
+    rules: List<AutomationRule>,
+    onSave: (SavedTemplate) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var chosen by remember { mutableStateOf(rules.first()) }
+    var name by remember { mutableStateOf(chosen.name) }
+    var summary by remember { mutableStateOf(ruleSummary(chosen)) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Save a rule as a template") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Pick the rule to keep. The template is a copy: it opens in the " +
+                        "builder switched off, and the rule it came from stays as it is.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                rules.forEach { rule ->
+                    TextButton(
+                        onClick = {
+                            chosen = rule
+                            name = rule.name
+                            summary = ruleSummary(rule)
+                        },
+                    ) {
+                        Text((if (rule.id == chosen.id) "• " else "") + rule.name)
+                    }
+                }
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Template name") },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = summary,
+                    onValueChange = { summary = it },
+                    label = { Text("What it does") },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onSave(
+                        SavedTemplate(
+                            id = UUID.randomUUID().toString(),
+                            name = name.trim(),
+                            summary = summary.trim(),
+                            savedAtMillis = System.currentTimeMillis(),
+                            rule = chosen,
+                        ),
+                    )
+                },
+                enabled = name.isNotBlank(),
+            ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
 }
 
 /** One line for the list: when it runs, what it matches and what it does. */

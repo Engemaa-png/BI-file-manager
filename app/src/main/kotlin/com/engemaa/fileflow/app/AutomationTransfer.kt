@@ -90,6 +90,12 @@ internal object AutomationTransfer {
         return Imported(accepted, refused)
     }
 
+    /** One rule as the object a file holds, so a saved template uses the same shape. */
+    fun ruleToJson(rule: AutomationRule): JSONObject = encode(rule)
+
+    /** The rule an object holds, or null when it cannot be read. */
+    fun ruleFromJson(json: JSONObject): AutomationRule? = decode(json)
+
     private fun encode(rule: AutomationRule): JSONObject = JSONObject().apply {
         put("id", rule.id)
         put("name", rule.name)

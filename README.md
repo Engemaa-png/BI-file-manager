@@ -507,6 +507,11 @@ everything else is listed as not built yet.
   be deciding something only he knows), and Organize by date (pictures into
   Pictures/By date/{year}/{month}). A template opens in the builder with everything set
   and nothing running: he still has to save it, and the builder says what is missing.
+- One of his own rules can be kept as a template: "Save a rule as a template" copies the
+  rule with a name and a one-line description he sets, and it appears under "Your
+  templates" with the three built-in ones. Using one opens the builder with a switched-off
+  copy, so a template is never a rule that runs on its own, and deleting a template leaves
+  the rule it came from untouched.
 - A move or a copy can put the date in the destination: {year} and {month} are filled in
   from the file's own date, not from today's, so a photo taken in March lands in March
   even when the rule runs in December.
@@ -920,7 +925,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 549 tests today, counted from one run of the whole suite.
+That is 553 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -980,9 +985,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
   one; comparing the two files is not built.
 - A match count that stops a run by itself. An unusual count is reported on the rule, but
   nothing halts a run because of it.
-- Rules that depend on other rules, workflows with branches, automation profiles, a GitHub
-  templates repository, and saving or importing templates of his own. The three templates
-  the plan names are built into the app and are not editable as templates.
+- Rules that depend on other rules, workflows with branches, automation profiles, and a
+  GitHub templates repository. A saved template can be used and deleted but not renamed or
+  edited in place, and it cannot yet leave the phone as a file.
 - Localisation. The interface is English only for now.
 
 ## SFTP credentials
