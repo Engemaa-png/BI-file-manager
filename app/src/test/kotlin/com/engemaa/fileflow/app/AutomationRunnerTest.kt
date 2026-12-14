@@ -428,4 +428,24 @@ class AutomationMoveConflictTest {
         assertEquals("theirs", File(destination, "note.txt").readText())
         assertEquals("mine", File(destination, "note (1).txt").readText())
     }
+
+    @Test
+    fun `a copy that cannot work is refused after the retries, with nothing left behind`() = runBlocking {
+        val source = folder.newFolder("source")
+        File(source, "note.txt").writeText("hello")
+        // A file where the destination folder should be: no retry can make this work,
+        // and the refusal has to say so rather than leaving a partial copy behind.
+        val blocked = File(folder.root, "blocked").apply { writeText("not a folder") }
+
+        val result = AutomationRunner(Memory()).run(
+            rule(source, listOf(Actions.copyTo(blocked.absolutePath + "/inside"))),
+        )
+
+        assertEquals(0, result.changed)
+        assertEquals(1, result.refused)
+        assertTrue(File(source, "note.txt").isFile)
+        assertTrue(File(blocked, "inside").let { !it.exists() })
+    }
 }
+
+// The runner is internal, so its ABI is invisible to Gradle: a change to its constructor needs a real edit here to recompile.

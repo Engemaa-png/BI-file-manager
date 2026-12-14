@@ -11,7 +11,9 @@ import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationRuns
 import com.engemaa.fileflow.core.automation.AutomationScan
+import com.engemaa.fileflow.core.automation.RetryPolicy
 import com.engemaa.fileflow.core.automation.RunItem
+import com.engemaa.fileflow.core.automation.attempt
 import com.engemaa.fileflow.core.automation.RunState
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.automation.OnNameTaken
@@ -163,6 +165,8 @@ internal class AutomationRunner(
     private val catalog: CatalogActions? = null,
     /** Asked between files, so a run can be stopped without leaving a folder half done. */
     private val shouldStop: () -> Boolean = { false },
+    /** How many times a copy that failed for a moment is tried again. */
+    private val retry: RetryPolicy = RetryPolicy.DEFAULT,
 ) {
 
     suspend fun run(rule: AutomationRule): RunResult = withContext(Dispatchers.IO) {
@@ -508,17 +512,41 @@ internal class AutomationRunner(
             return refused(entry, action, "the destination folder could not be made") to null
         }
         val target = freeName(folder, file.name)
-        return try {
-            file.copyTo(target, overwrite = false)
-            done(entry, action, "copied to " + target.absolutePath).copy(
+        // A copy can fail because the storage was busy for a moment, which is worth
+        // one more try; a half-written target is removed first, because appending to
+        // it would be worse than not copying at all.
+        val attempt = retry.attempt(
+            block = {
+                runCatching {
+                    file.copyTo(target, overwrite = false)
+                    target.length() == file.length()
+                }.getOrDefault(false)
+            },
+            succeeded = { copied -> copied },
+            beforeRetry = { target.delete() },
+        )
+        if (attempt.result) {
+            return done(
+                entry,
+                action,
+                "copied to " + target.absolutePath + attemptNote(attempt.attempts),
+            ).copy(
                 kind = LoggedOperationKind.COPY,
                 newName = target.name,
                 destination = folder.absolutePath,
             ) to hash
-        } catch (error: Exception) {
-            refused(entry, action, "the copy failed: " + error.message.orEmpty()) to null
         }
+        target.delete()
+        return refused(
+            entry,
+            action,
+            "the copy failed" + (if (attempt.attempts > 1) " after " + attempt.attempts + " tries" else ""),
+        ) to null
     }
+
+    /** Said out loud when a second attempt is what made it work. */
+    private fun attemptNote(attempts: Int): String =
+        if (attempts > 1) " on attempt " + attempts else ""
 
     /** A name in [folder] that is free, in the "(1)" style a file manager uses. */
     private fun freeName(folder: File, name: String): File {

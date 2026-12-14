@@ -427,6 +427,12 @@ everything else is listed as not built yet.
   each one opens its own page: every file it touched or refused, in the order it
   happened, with the reason for a refusal and the path. A run that started and never
   finished says so in as many words, and says that some files may have been done.
+- A copy that fails is tried once more before the run gives up, because a card being
+  written to by something else for a moment is not the same as a copy that cannot work.
+  The half-written file is removed before the second attempt, so nothing is ever appended
+  to a partial copy, and the result says "on attempt 2" when that is what made it work. A
+  refusal that is a decision - a name taken, a folder missing, a file that is not ours to
+  touch - is never retried, so a retry can never become a loop.
 - A run the app was killed in the middle of is closed the next time the app opens: it is
   marked as needing a look, it keeps the files it did reach, and it keeps saying it never
   finished rather than inventing an end time. Nothing claims a clean run that may not have
@@ -848,7 +854,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 487 tests today, counted from one run of the whole suite.
+That is 493 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
