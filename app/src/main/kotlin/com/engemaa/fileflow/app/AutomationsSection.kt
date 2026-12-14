@@ -53,6 +53,7 @@ import com.engemaa.fileflow.core.automation.AgeUnit
 import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationHealth
+import com.engemaa.fileflow.core.automation.AutomationReports
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationTemplates
 import com.engemaa.fileflow.core.automation.OnNameTaken
@@ -157,6 +158,7 @@ internal fun AutomationsSection(
     if (showingRuns) {
         AutomationRunsSection(
             runs = runs,
+            totals = AutomationReports.of(runs),
             onOpen = { chosen ->
                 // Read the run again so its files are there: the list holds only headers.
                 openRun = runStore.run(chosen.id) ?: chosen

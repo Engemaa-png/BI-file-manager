@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.automation.AutomationRun
+import com.engemaa.fileflow.core.automation.AutomationReports
 import com.engemaa.fileflow.core.automation.AutomationRuns
 import com.engemaa.fileflow.core.automation.RunItem
 import com.engemaa.fileflow.core.automation.RunState
@@ -45,6 +47,7 @@ internal fun AutomationRunsSection(
     runs: List<AutomationRun>,
     onOpen: (AutomationRun) -> Unit,
     onBack: () -> Unit,
+    totals: List<AutomationReports.Totals> = emptyList(),
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -63,6 +66,26 @@ internal fun AutomationRunsSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (totals.isNotEmpty()) {
+            Text("Added up", style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = "Every run the app still keeps, per rule. A run that has been dropped " +
+                    "from the list is not in these numbers.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            totals.forEach { rule ->
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(rule.ruleName, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = AutomationReports.summary(rule),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        }
         if (runs.isEmpty()) {
             Text(
                 text = "No run yet. A rule writes a record here every time it runs.",
