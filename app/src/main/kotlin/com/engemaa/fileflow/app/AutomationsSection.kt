@@ -425,6 +425,8 @@ private fun RuleBuilder(
     var picking by remember { mutableStateOf<FolderTarget?>(null) }
     var addingAction by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf<PreviewResult?>(null) }
+    /** The folder the preview was tried against, when it was not the rule's own. */
+    var triedAgainst by remember { mutableStateOf<String?>(null) }
     var previewing by remember { mutableStateOf(false) }
     val problems = remember(draft) { AutomationRules.problems(draft) }
     var showingVersions by remember { mutableStateOf(false) }
@@ -432,7 +434,15 @@ private fun RuleBuilder(
     LaunchedEffect(previewing, draft) {
         if (!previewing) return@LaunchedEffect
         preview = previewRule(draft)
+        triedAgainst = null
         previewing = false
+    }
+    var testingAgainst by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(testingAgainst, draft) {
+        val folder = testingAgainst ?: return@LaunchedEffect
+        preview = previewRule(draft.copy(folders = listOf(folder)))
+        triedAgainst = folder
+        testingAgainst = null
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -540,6 +550,9 @@ private fun RuleBuilder(
                 }
             }
             OutlinedButton(onClick = { picking = FolderTarget.RuleFolder }) { Text("Add a folder") }
+            OutlinedButton(onClick = { picking = FolderTarget.Sandbox }) {
+                Text("Try it on a folder")
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "Include what is inside subfolders",
@@ -694,7 +707,12 @@ private fun RuleBuilder(
     }
 
     preview?.let { result ->
-        PreviewDialog(result = result, rule = draft, onDismiss = { preview = null })
+        PreviewDialog(
+            result = result,
+            rule = draft,
+            triedAgainst = triedAgainst,
+            onDismiss = { preview = null; triedAgainst = null },
+        )
     }
 
     picking?.let { target ->
@@ -703,6 +721,11 @@ private fun RuleBuilder(
             onDismiss = { picking = null },
             onPick = { folder ->
                 draft = when (target) {
+                    FolderTarget.Sandbox -> {
+                        // A sandbox run looks at a folder without adding it to the rule.
+                        testingAgainst = folder
+                        draft
+                    }
                     FolderTarget.RuleFolder -> draft.copy(folders = (draft.folders + folder).distinct())
                     is FolderTarget.ForAction -> {
                         val index = draft.actions.indexOf(target.action)
@@ -767,6 +790,9 @@ private fun RuleBuilder(
 /** The folder a pick is for: the rule's own list, or one action's field. */
 private sealed interface FolderTarget {
     data object RuleFolder : FolderTarget
+
+    /** A folder to try the rule against, without adding it to the rule. */
+    data object Sandbox : FolderTarget
     data class ForAction(val action: AutomationAction, val field: ActionField) : FolderTarget
 }
 
@@ -1204,7 +1230,13 @@ private fun FolderPickerDialog(
  * order they would happen, so the last look before a run is the whole rule.
  */
 @Composable
-private fun PreviewDialog(result: PreviewResult, rule: AutomationRule, onDismiss: () -> Unit) {
+private fun PreviewDialog(
+    result: PreviewResult,
+    rule: AutomationRule,
+    /** Set when the preview looked at a folder the rule does not watch. */
+    triedAgainst: String? = null,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("What this rule would match") },
@@ -1214,6 +1246,14 @@ private fun PreviewDialog(result: PreviewResult, rule: AutomationRule, onDismiss
                     .heightIn(max = 420.dp)
                     .verticalScroll(rememberScrollState()),
             ) {
+                if (triedAgainst != null) {
+                    Text(
+                        text = "Tried against " + triedAgainst + " without adding it to the " +
+                            "rule, and without changing a single file.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 when {
                     result.problem != null -> Text(result.problem)
                     result.matched.isEmpty() -> Text(

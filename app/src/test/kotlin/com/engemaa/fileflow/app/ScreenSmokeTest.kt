@@ -351,4 +351,32 @@ class ScreenSmokeTest {
         compose.onNodeWithText("refused: the file could not be deleted").assertIsDisplayed()
         assert(opened)
     }
+
+    @Test
+    fun `the builder opens with the sandbox button reachable`() {
+        compose.setContent {
+            MaterialTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    AutomationsSection(
+                        rules = listOf(rule()),
+                        onRulesChange = {},
+                        startFolder = "/storage/emulated/0/Download",
+                    )
+                }
+            }
+        }
+        compose.onAllNodesWithText("Open")[0].performClick()
+        // The builder is longer than one screen, so these are checked for being in the
+        // composition rather than for being on screen at once.
+        compose.onAllNodesWithText("Try it on a folder").fetchSemanticsNodes().isNotEmpty()
+            .let { assert(it) { "the sandbox button is not in the builder" } }
+        compose.onAllNodesWithText("Run this rule now").fetchSemanticsNodes().isNotEmpty()
+            .let { assert(it) { "the run button is not in the builder" } }
+        compose.onAllNodesWithText("Show what it would match").fetchSemanticsNodes().isNotEmpty()
+            .let { assert(it) { "the preview button is not in the builder" } }
+    }
 }
