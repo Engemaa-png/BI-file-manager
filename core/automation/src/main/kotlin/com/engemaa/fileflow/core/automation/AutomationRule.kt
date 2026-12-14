@@ -73,6 +73,15 @@ sealed interface AutomationTrigger {
 
     /** When something in a watched folder is added or changed. */
     data object OnFolderChange : AutomationTrigger
+
+    /**
+     * While the phone is charging.
+     *
+     * Android decides when charging-time work really runs, and it may hold it for a
+     * maintenance window, so this is "at most once an hour, while charging", not a moment.
+     * It never runs on battery, and it does not run at all if the phone is never charged.
+     */
+    data object OnCharge : AutomationTrigger
 }
 
 /**

@@ -17,6 +17,7 @@ class AutomationCapabilitiesTest {
         AutomationTrigger.OnFolderChange -> AutomationCapabilities.TRIGGER_FOLDER_CHANGE
         is AutomationTrigger.AtTime -> AutomationCapabilities.TRIGGER_AT_TIME
         is AutomationTrigger.EveryHours -> AutomationCapabilities.TRIGGER_EVERY_HOURS
+        AutomationTrigger.OnCharge -> AutomationCapabilities.TRIGGER_ON_CHARGE
     }
 
     private fun idOf(condition: Condition): String = when (condition) {
@@ -36,6 +37,7 @@ class AutomationCapabilitiesTest {
             AutomationTrigger.OnFolderChange,
             AutomationTrigger.AtTime(7, 0),
             AutomationTrigger.EveryHours(6),
+            AutomationTrigger.OnCharge,
         ).map { idOf(it) }
         assertEquals(triggers.distinct().sorted(), AutomationCapabilities.triggers.sorted())
 

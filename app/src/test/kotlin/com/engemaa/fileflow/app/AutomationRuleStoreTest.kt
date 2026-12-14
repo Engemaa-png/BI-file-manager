@@ -3,6 +3,7 @@ package com.engemaa.fileflow.app
 import androidx.test.core.app.ApplicationProvider
 import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
 import com.engemaa.fileflow.core.automation.TextComparison
@@ -35,6 +36,14 @@ class AutomationRuleStoreTest {
         assertEquals(1, back.size)
         assertEquals(AutomationRule.SCHEMA_VERSION, back.first().schemaVersion)
         assertEquals(2, store.format())
+    }
+
+    @Test
+    fun `a charging trigger survives a save and a read`() {
+        val store = AutomationRuleStore(context)
+        store.write(listOf(rule("rule-1").copy(trigger = AutomationTrigger.OnCharge)))
+
+        assertEquals(AutomationTrigger.OnCharge, store.read().first().trigger)
     }
 
     @Test

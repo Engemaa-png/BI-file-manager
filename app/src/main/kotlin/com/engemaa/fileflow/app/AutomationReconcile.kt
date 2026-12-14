@@ -122,6 +122,9 @@ object AutomationReconcile {
     /** The shortest interval the platform allows, in minutes. Said in Settings. */
     const val MINIMUM_MINUTES = AutomationSchedule.MINIMUM_MINUTES
 
+    /** How often a charging rule is asked for. Android decides when it really runs. */
+    const val CHARGE_HOURS = 1L
+
     private val batteryNotLow = Constraints.Builder()
         .setRequiresBatteryNotLow(true)
         .build()
@@ -157,6 +160,24 @@ object AutomationReconcile {
                         )
                             .setInputData(workDataOf(AutomationRuleWorker.KEY_RULE_ID to rule.id))
                             .setConstraints(batteryNotLow)
+                            .build(),
+                    )
+                }
+                is AutomationTrigger.OnCharge -> runCatching {
+                    // Charging-time work is the system's to place: this asks for it once an
+                    // hour, only while the phone is on the charger, and Android decides when
+                    // it really runs. Said on the field itself, not only here.
+                    workManager.enqueueUniquePeriodicWork(
+                        workNameFor(rule.id),
+                        ExistingPeriodicWorkPolicy.KEEP,
+                        PeriodicWorkRequestBuilder<AutomationRuleWorker>(CHARGE_HOURS, TimeUnit.HOURS)
+                            .setInputData(workDataOf(AutomationRuleWorker.KEY_RULE_ID to rule.id))
+                            .setConstraints(
+                                Constraints.Builder()
+                                    .setRequiresCharging(true)
+                                    .setRequiresBatteryNotLow(false)
+                                    .build(),
+                            )
                             .build(),
                     )
                 }

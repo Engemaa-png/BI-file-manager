@@ -887,6 +887,7 @@ internal fun ruleSummary(rule: AutomationRule): String {
 internal fun triggerSummary(trigger: AutomationTrigger): String = when (trigger) {
     AutomationTrigger.OnDemand -> "Runs when you press Run"
     AutomationTrigger.OnFolderChange -> "Runs when a folder changes"
+    AutomationTrigger.OnCharge -> "Runs while the phone is charging"
     is AutomationTrigger.AtTime -> "Runs once at " + two(trigger.hour) + ":" + two(trigger.minute)
     is AutomationTrigger.EveryHours -> "Runs every " + trigger.hours + " hours"
 }
@@ -1306,6 +1307,11 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
             onClick = { onChange(AutomationTrigger.OnFolderChange) },
             label = { Text("On change") },
         )
+        FilterChip(
+            selected = trigger == AutomationTrigger.OnCharge,
+            onClick = { onChange(AutomationTrigger.OnCharge) },
+            label = { Text("While charging") },
+        )
     }
     when (trigger) {
         is AutomationTrigger.AtTime -> {
@@ -1341,6 +1347,15 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
             Text(
                 text = "Android will not run it more often than every 15 minutes, and it " +
                     "decides when it really happens, so it can be later than the interval.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        AutomationTrigger.OnCharge -> {
+            Text(
+                text = "Android runs this while the phone is charging, at its own pace: at " +
+                    "most once an hour, and it can hold it for a maintenance window. It never " +
+                    "runs on battery, and if the phone is never charged it never runs.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

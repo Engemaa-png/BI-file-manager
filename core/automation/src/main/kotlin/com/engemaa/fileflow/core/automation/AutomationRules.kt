@@ -91,7 +91,10 @@ object AutomationRules {
             }
         is AutomationTrigger.EveryHours ->
             if (trigger.hours < 1) "Run it at least once an hour." else null
-        AutomationTrigger.OnDemand, AutomationTrigger.OnFolderChange -> null
+        AutomationTrigger.OnDemand,
+        AutomationTrigger.OnFolderChange,
+        AutomationTrigger.OnCharge,
+        -> null
     }
 
     private fun problemOf(condition: Condition): String? = when (condition) {

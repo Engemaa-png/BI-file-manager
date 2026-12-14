@@ -17,6 +17,7 @@ object AutomationCapabilities {
     const val TRIGGER_FOLDER_CHANGE = "onFolderChange"
     const val TRIGGER_AT_TIME = "atTime"
     const val TRIGGER_EVERY_HOURS = "everyHours"
+    const val TRIGGER_ON_CHARGE = "onCharge"
 
     const val CONDITION_NAME = "name"
     const val CONDITION_EXTENSION = "extension"
@@ -32,6 +33,7 @@ object AutomationCapabilities {
         TRIGGER_FOLDER_CHANGE,
         TRIGGER_AT_TIME,
         TRIGGER_EVERY_HOURS,
+        TRIGGER_ON_CHARGE,
     )
 
     /** The conditions, by the id a rule file uses. */

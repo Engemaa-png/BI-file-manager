@@ -149,6 +149,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         when (trigger) {
             AutomationTrigger.OnDemand -> put("kind", "onDemand")
             AutomationTrigger.OnFolderChange -> put("kind", "onFolderChange")
+            AutomationTrigger.OnCharge -> put("kind", "onCharge")
             is AutomationTrigger.AtTime -> {
                 put("kind", "atTime")
                 put("hour", trigger.hour)
@@ -254,6 +255,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         "atTime" -> AutomationTrigger.AtTime(json.optInt("hour", 9), json.optInt("minute", 0))
         "everyHours" -> AutomationTrigger.EveryHours(json.optInt("hours", 24))
         "onFolderChange" -> AutomationTrigger.OnFolderChange
+        "onCharge" -> AutomationTrigger.OnCharge
         else -> AutomationTrigger.OnDemand
     }
 

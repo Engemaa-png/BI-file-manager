@@ -23,6 +23,13 @@ class AutomationRulesTest {
     )
 
     @Test
+    fun `a charging rule is a whole rule, with nothing to fill in`() {
+        val problems = AutomationRules.problems(goodRule.copy(trigger = AutomationTrigger.OnCharge))
+
+        assertTrue(problems.toString(), problems.isEmpty())
+    }
+
+    @Test
     fun `a move with no destination is one problem, not two`() {
         val problems = AutomationRules.problems(
             goodRule.copy(actions = listOf(Actions.moveTo(""))),
