@@ -302,11 +302,14 @@ object ActionRegistry {
     fun problems(action: AutomationAction): List<String> {
         val spec = specOf(action.id)
             ?: return listOf("This rule holds an action this version of the app does not know.")
-        val missing = spec.fields
+        // An action that says what is wrong with it is believed over the plain "this field
+        // is empty" check, so the builder does not say the same thing twice in two ways.
+        val own = spec.validate(action)
+        if (own.isNotEmpty()) return own
+        return spec.fields
             .filter { it.kind != ActionFieldKind.TEXT || it.default.isEmpty() }
             .filter { field -> field.kind != ActionFieldKind.TEXT && action.value(field.key).isBlank() }
             .map { field -> field.label + " is empty." }
-        return missing + spec.validate(action)
     }
 
     /** One line describing the action with its values, for a list. */

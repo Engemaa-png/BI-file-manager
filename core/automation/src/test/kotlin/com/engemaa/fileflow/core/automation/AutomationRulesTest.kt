@@ -23,6 +23,16 @@ class AutomationRulesTest {
     )
 
     @Test
+    fun `a move with no destination is one problem, not two`() {
+        val problems = AutomationRules.problems(
+            goodRule.copy(actions = listOf(Actions.moveTo(""))),
+        )
+
+        assertEquals(1, problems.size)
+        assertTrue(problems.first().contains("folder to move into"))
+    }
+
+    @Test
     fun `a rule from a template cannot be switched on before a dry run`() {
         val fromTemplate = goodRule.copy(enabled = true, needsDryRun = true)
         assertTrue(
