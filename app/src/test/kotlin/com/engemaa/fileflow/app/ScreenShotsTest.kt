@@ -17,6 +17,8 @@ import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
 import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.TextComparison
+import com.engemaa.fileflow.core.bin.BinPolicy
+import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.ThemeAccents
 import com.engemaa.fileflow.feature.browser.BrowserScreen
@@ -247,6 +249,33 @@ class ScreenShotsTest {
             BrowserScreen(state = state, actions = quietActions(), toolsShown = shown)
         }
         report("tools", saveDialog("tools"))
+    }
+
+    @Test
+    fun `the settings section that decides which tools show`() {
+        // The other half of the Tools change: the switches he goes looking for, with two of
+        // them already off, so a switch that is off and a switch that is on are both visible.
+        val bitmap = render("settings-tools") {
+            SettingsScreen(
+                toolsShown = BrowserTool.shown(
+                    setOf(BrowserTool.CHECKSUMS.id, BrowserTool.DUPLICATES.id),
+                ),
+                onToolShown = { _, _ -> },
+                theme = ThemeSettings(),
+                onThemeChange = {},
+                overrides = IconOverrides(),
+                onExtensionIcon = { _, _ -> },
+                bin = BinPolicy(),
+                onBinChange = {},
+                archiveTypes = emptyList(),
+                onArchiveTypeChange = { _, _ -> },
+                onArchiveOptionsChange = {},
+                openSection = "TOOLS",
+                onOpenIndexGroups = {},
+                onBack = {},
+            )
+        }
+        report("settings-tools", bitmap)
     }
 
     @Test
