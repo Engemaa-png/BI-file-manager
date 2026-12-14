@@ -100,6 +100,7 @@ internal object AutomationTransfer {
         put("id", rule.id)
         put("name", rule.name)
         put("enabled", rule.enabled)
+        if (rule.needsDryRun) put("needsDryRun", true)
         put("folders", JSONArray(rule.folders))
         put("includeSubfolders", rule.includeSubfolders)
         put("warnBeforePermanentDelete", rule.warnBeforePermanentDelete)
@@ -197,6 +198,7 @@ internal object AutomationTransfer {
             id = id,
             name = json.optString("name"),
             enabled = json.optBoolean("enabled", false),
+            needsDryRun = json.optBoolean("needsDryRun", false),
             folders = folders,
             includeSubfolders = json.optBoolean("includeSubfolders", true),
             blocks = blocks,

@@ -532,7 +532,9 @@ everything else is listed as not built yet.
 - One of his own rules can be kept as a template: "Save a rule as a template" copies the
   rule with a name and a one-line description he sets, and it appears under "Your
   templates" with the three built-in ones. Using one opens the builder with a switched-off
-  copy, so a template is never a rule that runs on its own, and deleting a template leaves
+  copy that arrives switched off and marked for a dry run: the builder refuses to save it
+  switched on until "Show what it would match" has been pressed once, so a rule that came
+  from a template is always looked at on his own folders before it acts. Deleting a template leaves
   the rule it came from untouched. "Share it as a file" writes a saved template out as a
   rule file, which "Bring rules in" reads back on any phone, switched off.
 - What came from a repository is remembered: a template he already imported says which
@@ -956,7 +958,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 575 tests today, counted from one run of the whole suite.
+That is 577 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

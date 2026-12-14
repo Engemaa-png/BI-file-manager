@@ -29,6 +29,9 @@ object AutomationRules {
     fun problems(rule: AutomationRule): List<String> {
         val problems = mutableListOf<String>()
         if (rule.name.isBlank()) problems += "Give the rule a name."
+        if (rule.enabled && rule.needsDryRun) {
+            problems += "Run a dry run of this rule before switching it on: it came from a template."
+        }
         if (rule.folders.isEmpty()) {
             problems += "Pick at least one folder for the rule to work in."
         } else if (rule.folders.any { it.isBlank() }) {

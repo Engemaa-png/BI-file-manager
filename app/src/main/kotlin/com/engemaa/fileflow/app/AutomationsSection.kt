@@ -783,6 +783,7 @@ private fun RepositoryDialog(
                             rule.copy(
                                 id = UUID.randomUUID().toString(),
                                 enabled = false,
+                                needsDryRun = true,
                             ),
                             entry,
                             url.trim(),
@@ -915,6 +916,8 @@ private fun RuleBuilder(
     LaunchedEffect(previewing, draft) {
         if (!previewing) return@LaunchedEffect
         preview = previewRule(draft)
+        // Looking at what it would match is the dry run the template asked for.
+        if (preview?.problem == null) draft = draft.copy(needsDryRun = false)
         triedAgainst = null
         previewing = false
     }

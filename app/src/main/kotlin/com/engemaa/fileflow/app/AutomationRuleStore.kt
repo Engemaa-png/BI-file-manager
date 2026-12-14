@@ -133,6 +133,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         put("id", rule.id)
         put("name", rule.name)
         put("enabled", rule.enabled)
+        if (rule.needsDryRun) put("needsDryRun", true)
         put("folders", JSONArray(rule.folders))
         put("includeSubfolders", rule.includeSubfolders)
         put("warnBeforePermanentDelete", rule.warnBeforePermanentDelete)
@@ -231,6 +232,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
             id = json.optString("id"),
             name = json.optString("name"),
             enabled = json.optBoolean("enabled", true),
+            needsDryRun = json.optBoolean("needsDryRun", false),
             folders = folders,
             includeSubfolders = json.optBoolean("includeSubfolders", true),
             blocks = blocks,

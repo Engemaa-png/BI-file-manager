@@ -38,6 +38,14 @@ class AutomationRuleStoreTest {
     }
 
     @Test
+    fun `a rule that still needs a dry run comes back knowing it`() {
+        val store = AutomationRuleStore(context)
+        store.write(listOf(rule("rule-1").copy(needsDryRun = true)))
+
+        assertTrue(store.read().first().needsDryRun)
+    }
+
+    @Test
     fun `a contents condition survives a save and a read`() {
         val hash = "c".repeat(64)
         val withHash = rule("rule-hash").copy(

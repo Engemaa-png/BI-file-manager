@@ -26,6 +26,14 @@ data class AutomationRule(
     val id: String,
     val name: String,
     val enabled: Boolean = true,
+    /**
+     * Whether the rule has to be looked at with a dry run before it may be switched on.
+     *
+     * A rule that came from a template or a repository is not his yet: it is a shape he
+     * has to see work on his own folders first. Set when such a rule is made, cleared by a
+     * dry run, and never carried into a rule he wrote himself.
+     */
+    val needsDryRun: Boolean = false,
     /** Folders it watches, as readable absolute paths. */
     val folders: List<String> = emptyList(),
     /** Whether files in subfolders count as inside a watched folder. */

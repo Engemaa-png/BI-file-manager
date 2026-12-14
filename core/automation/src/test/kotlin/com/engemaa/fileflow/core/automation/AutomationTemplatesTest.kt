@@ -34,6 +34,10 @@ class AutomationTemplatesTest {
     fun `old APKs is usable as it comes and watches the folder it was opened from`() {
         val rule = AutomationTemplates.byId("old-apks")!!.build("/storage/emulated/0/Download")
         assertTrue(AutomationRules.problems(rule).isEmpty())
+        // A template is not his rule yet: it arrives switched off, and needs a dry run
+        // before it may be switched on.
+        assertFalse(rule.enabled)
+        assertTrue(rule.needsDryRun)
         assertEquals(listOf("/storage/emulated/0/Download"), rule.folders)
         assertEquals(AutomationTrigger.OnDemand, rule.trigger)
         assertTrue(rule.actions.any { it.id == ActionIds.MOVE_TO_BIN })

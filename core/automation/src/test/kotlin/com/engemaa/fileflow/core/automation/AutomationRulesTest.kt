@@ -23,6 +23,20 @@ class AutomationRulesTest {
     )
 
     @Test
+    fun `a rule from a template cannot be switched on before a dry run`() {
+        val fromTemplate = goodRule.copy(enabled = true, needsDryRun = true)
+        assertTrue(
+            AutomationRules.problems(fromTemplate).any { it.contains("dry run") },
+        )
+
+        // Looked at once, it can be switched on; and a rule he wrote is never asked.
+        assertTrue(AutomationRules.problems(fromTemplate.copy(needsDryRun = false)).isEmpty())
+        assertTrue(AutomationRules.problems(goodRule).isEmpty())
+        // Switched off, the dry run can wait.
+        assertTrue(AutomationRules.problems(fromTemplate.copy(enabled = false)).isEmpty())
+    }
+
+    @Test
     fun `a duplicate is a switched-off rule of its own`() {
         val original = AutomationRule(
             id = "rule-1",

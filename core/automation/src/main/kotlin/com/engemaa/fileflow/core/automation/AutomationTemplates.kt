@@ -40,6 +40,8 @@ object AutomationTemplates {
                 AutomationRule(
                     id = java.util.UUID.randomUUID().toString(),
                     name = "Old APKs",
+                    enabled = false,
+                    needsDryRun = true,
                     folders = listOf(startFolder.ifBlank { DOWNLOADS }),
                     blocks = listOf(
                         ConditionBlock(
@@ -62,6 +64,8 @@ object AutomationTemplates {
                 AutomationRule(
                     id = java.util.UUID.randomUUID().toString(),
                     name = "Screenshots",
+                    enabled = false,
+                    needsDryRun = true,
                     folders = listOf(startFolder.ifBlank { PICTURES }),
                     blocks = listOf(
                         ConditionBlock(
@@ -83,6 +87,8 @@ object AutomationTemplates {
                 AutomationRule(
                     id = java.util.UUID.randomUUID().toString(),
                     name = "Organize by date",
+                    enabled = false,
+                    needsDryRun = true,
                     folders = listOf(startFolder.ifBlank { PICTURES }),
                     blocks = listOf(
                         ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "jpg"))),
