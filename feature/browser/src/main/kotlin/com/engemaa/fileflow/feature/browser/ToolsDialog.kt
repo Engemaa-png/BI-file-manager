@@ -1,20 +1,9 @@
 package com.engemaa.fileflow.feature.browser
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
@@ -22,29 +11,42 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import com.engemaa.fileflow.core.model.Treemap
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /**
- * The read-only tools: a checksum, empty folders, the biggest files.
+ * The tools, one under the other.
  *
- * Everything runs on the folder being browsed and reports in plain lines, so
- * the answer can be read without leaving the screen. The only action that
- * changes anything is deleting the empty folders a scan found, and that goes
- * through the normal delete confirmation.
+ * They used to sit side by side in a row that wrapped, which made five different tools read
+ * as one strip of labels: a tool is a thing he picks and then reads the result of, so each one
+ * gets its own row, its own sentence, and the whole width to be pressed.
+ *
+ * Which tools appear is his choice in Settings; [tools] is that choice.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ToolsDialog(
     state: ToolsState,
-    onChecksums: () -> Unit,
-    onEmptyFolders: () -> Unit,
-    onLargestFiles: () -> Unit,
-    onDuplicates: () -> Unit,
-    onSpace: () -> Unit,
+    tools: List<BrowserTool>,
+    onRun: (BrowserTool) -> Unit,
     onDeleteEmptyFolders: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -55,7 +57,7 @@ internal fun ToolsDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 420.dp)
+                    .heightIn(max = 460.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -64,19 +66,35 @@ internal fun ToolsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                // Wraps instead of running off the side of the dialog: five
-                // labels do not fit one line on a narrow screen, and a tool that
-                // cannot be reached is a tool that is not there.
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = onChecksums) { Text("SHA-256") }
-                    TextButton(onClick = onEmptyFolders) { Text("Empty folders") }
-                    TextButton(onClick = onLargestFiles) { Text("Largest files") }
-                    TextButton(onClick = onDuplicates) { Text("Duplicates") }
-                    TextButton(onClick = onSpace) { Text("Space") }
+                tools.forEach { tool ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onRun(tool) },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(tool.title, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    text = tool.detail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
 
                 if (state.running != null) {
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(modifier = Modifier.padding(end = 12.dp))
                         Text(text = state.running, style = MaterialTheme.typography.bodyMedium)
                     }
@@ -117,14 +135,6 @@ internal fun ToolsDialog(
     )
 }
 
-/**
- * The folders of this place drawn by how much room they take.
- *
- * Every block's area is its share of the space, and the blocks together are the
- * whole box, so a folder that is half the space looks like half the box. Only a
- * block with room for a name gets one: a label squeezed into a sliver would be
- * unreadable and would say less than the shape already does.
- */
 @Composable
 private fun TreemapChart(items: List<Pair<String, Long>>, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()

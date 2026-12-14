@@ -78,6 +78,7 @@ import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeAccents
+import com.engemaa.fileflow.feature.browser.BrowserTool
 import com.engemaa.fileflow.core.model.ThemeText
 import com.engemaa.fileflow.feature.browser.IconChoicePicker
 import com.engemaa.fileflow.feature.browser.IconChoiceSwatch
@@ -107,12 +108,15 @@ private enum class SettingsSection(val title: String, val summary: String) {
     INDEXES("Index groups", "What each index covers, and when it rebuilds"),
     ROWS("What a row shows", "Which details appear under a file name"),
     AUTOMATIONS("Automations", "Rules that watch folders and act on what matches"),
+    TOOLS("Tools", "Which of the tools the Tools page offers"),
     SFTP("SFTP servers", "Saved connections, and where their passwords are kept"),
     BACKUP("Backup", "Save a copy of your rules and settings, or bring one back"),
 }
 
 @Composable
 internal fun SettingsScreen(
+    toolsShown: List<BrowserTool> = BrowserTool.entries,
+    onToolShown: (BrowserTool, Boolean) -> Unit = { _, _ -> },
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
     overrides: IconOverrides,
@@ -256,6 +260,11 @@ internal fun SettingsScreen(
                         onHistory = onAutomationHistory,
                         onRan = onAutomationRan,
                     )
+                    SettingsSection.TOOLS -> ToolsSection(
+                        shown = toolsShown,
+                        onShown = onToolShown,
+                    )
+
                     SettingsSection.ROWS -> RowsSection(
                         settings = detailSettings,
                         onChange = onDetailField,
@@ -1152,4 +1161,41 @@ internal fun ThemeEditorEntry(
         }
     }
     Button(onClick = onOpen) { Text("Open the theme editor") }
+}
+
+/**
+ * Which tools the Tools page offers.
+ *
+ * Every tool has a switch and a line saying what it does, so the choice is made with the
+ * description in front of him rather than from a name. The last one that is left cannot be
+ * switched off: an empty Tools page is not a tool page.
+ */
+@Composable
+private fun ToolsSection(
+    shown: List<BrowserTool>,
+    onShown: (BrowserTool, Boolean) -> Unit,
+) {
+    Text(
+        text = "The tools the Tools page offers. A tool that is switched off is not deleted: " +
+            "it comes back the moment you switch it on again.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    BrowserTool.entries.forEach { tool ->
+        val isShown = shown.any { it.id == tool.id }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(tool.title, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = tool.detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = isShown, onCheckedChange = { on -> onShown(tool, on) })
+        }
+    }
 }

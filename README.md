@@ -698,6 +698,12 @@ everything else is listed as not built yet.
   here takes, largest first, with a total for the whole folder. A folder's figure
   includes everything inside it however deep, and files sitting in the folder
   itself count towards the total without belonging to any of the folders.
+- The Tools page is a list down the screen, one tool per line: its name, one line
+  saying what it does, and a chevron, so a tool is read before it is run instead
+  of guessed at from a row of buttons. A tool he never uses can be switched off in
+  Settings, and it then does not appear on the page at all. The last tool left
+  cannot be switched off, since a Tools page with nothing on it is not a tool
+  page.
 - Every scan is bounded and says when it stopped early, so a folder with
   thousands of entries cannot hang the app.
 
@@ -784,7 +790,7 @@ everything else is listed as not built yet.
   round search button draws its circle at 40dp inside a 48dp target, and the
   colour swatches are a 48dp touch area around a 40dp circle.
 - Settings, opened from the side sheet, is a short list of sections rather than
-  one long page of controls: File icons, Themes, and The file menu. Each line
+  one long page of controls: File icons, Themes, Tools and The file menu. Each line
   opens the section it names, and back goes up one level, so a setting is two
   taps away and the screen never has to be read from top to bottom to find it.
 - Themes holds the mode (follow the device, light or dark; the three choices wrap
@@ -992,7 +998,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 607 tests today, counted from one run of the whole suite.
+That is 611 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

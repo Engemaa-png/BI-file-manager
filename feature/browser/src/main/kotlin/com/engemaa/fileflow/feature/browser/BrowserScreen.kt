@@ -121,6 +121,8 @@ fun BrowserScreen(
     menuSurface: Color? = null,
     /** The file menu's own text colour, or null for the theme's. */
     menuText: Color? = null,
+    /** The tools Settings leaves on, in the order they are offered. */
+    toolsShown: List<BrowserTool> = BrowserTool.entries,
     /** The archive types Settings leaves on, which is what the Create question offers. */
     archiveTypes: List<ArchiveType> = ArchiveType.DEFAULT_ENABLED,
     /** Whether the bin is switched on, so its screen can say plainly that it is off. */
@@ -541,11 +543,16 @@ fun BrowserScreen(
     state.tools?.let { tools ->
         ToolsDialog(
             state = tools,
-            onChecksums = actions.runChecksums,
-            onEmptyFolders = actions.runEmptyFolderScan,
-            onLargestFiles = actions.runLargestFileScan,
-            onDuplicates = actions.runDuplicateScan,
-            onSpace = actions.runStorageScan,
+            tools = toolsShown,
+            onRun = { tool ->
+                when (tool) {
+                    BrowserTool.CHECKSUMS -> actions.runChecksums()
+                    BrowserTool.EMPTY_FOLDERS -> actions.runEmptyFolderScan()
+                    BrowserTool.LARGEST -> actions.runLargestFileScan()
+                    BrowserTool.DUPLICATES -> actions.runDuplicateScan()
+                    BrowserTool.SPACE -> actions.runStorageScan()
+                }
+            },
             onDeleteEmptyFolders = actions.deleteEmptyFolders,
             onDismiss = actions.closeTools,
         )

@@ -20,6 +20,8 @@ import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.ThemeAccents
 import com.engemaa.fileflow.feature.browser.BrowserScreen
+import com.engemaa.fileflow.feature.browser.BrowserTool
+import com.engemaa.fileflow.feature.browser.ToolsState
 import com.engemaa.fileflow.feature.browser.BrowserUiState
 import com.engemaa.fileflow.feature.browser.Crumb
 import java.io.File
@@ -60,6 +62,26 @@ class ScreenShotsTest {
         }
         compose.waitForIdle()
         val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
+        File(shots, name + ".png").outputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        return bitmap
+    }
+
+    /**
+     * A dialog is its own window, so it is not part of the activity's view tree: it has to be
+     * found and drawn on its own, which is what this does.
+     */
+    private fun saveDialog(name: String): Bitmap {
+        compose.waitForIdle()
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        val view = dialog.window!!.decorView
         val bitmap = Bitmap.createBitmap(
             view.width.coerceAtLeast(1),
             view.height.coerceAtLeast(1),
@@ -210,6 +232,21 @@ class ScreenShotsTest {
             BrowserScreen(state = collection, actions = quietActions())
         }
         report("collection", bitmap)
+    }
+
+    @Test
+    fun `the tools page, stacked, with two tools switched off in settings`() {
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("note.txt", "text/plain")),
+            tools = ToolsState(),
+        )
+        val shown = BrowserTool.shown(setOf(BrowserTool.CHECKSUMS.id, BrowserTool.DUPLICATES.id))
+        render("tools-behind") {
+            BrowserScreen(state = state, actions = quietActions(), toolsShown = shown)
+        }
+        report("tools", saveDialog("tools"))
     }
 
     @Test

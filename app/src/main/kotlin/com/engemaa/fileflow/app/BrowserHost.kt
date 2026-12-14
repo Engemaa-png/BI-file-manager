@@ -136,6 +136,10 @@ internal fun BrowserHost(
     onAutomationRunOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    // Which tools the Tools page offers, read once and re-read when he changes it.
+    val toolStore = remember { ToolVisibilityStore(context) }
+    var toolsVersion by remember { mutableStateOf(0) }
+    val toolsShown = remember(toolsVersion) { toolStore.shown() }
     val engine = remember(provider) { FileOperationEngine(provider) }
     val bridge = remember(provider) { ProviderArchiveBridge(provider) }
     // The folders the device already has are offered as favourites until he
@@ -339,6 +343,11 @@ internal fun BrowserHost(
 
     if (settingsOpen && onThemeChange != null) {
         SettingsScreen(
+            toolsShown = toolsShown,
+            onToolShown = { tool, shown ->
+                toolStore.setShown(tool, shown)
+                toolsVersion++
+            },
             theme = theme,
             onThemeChange = onThemeChange,
             onPreviewTheme = { shown -> onThemePreview?.invoke(shown) },
@@ -528,6 +537,7 @@ internal fun BrowserHost(
     Box(modifier = Modifier.fillMaxSize()) {
     BrowserScreen(
         archiveTypes = archiveTypes,
+        toolsShown = toolsShown,
         state = state,
         actions = actions,
         // With a picture behind the app the screen keeps its own background
