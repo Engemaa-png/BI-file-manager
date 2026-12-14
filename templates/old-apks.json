@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "appVersion": "repository",
+  "rules": [
+    {
+      "id": "starter-old-apks",
+      "name": "Old APKs",
+      "enabled": false,
+      "needsDryRun": true,
+      "folders": ["/storage/emulated/0/Download"],
+      "includeSubfolders": false,
+      "warnBeforePermanentDelete": true,
+      "copyOnce": true,
+      "onNameTaken": "REFUSE",
+      "schemaVersion": 1,
+      "trigger": {"kind": "onDemand"},
+      "blocks": [
+        {
+          "negate": false,
+          "conditions": [
+            {"kind": "extension", "comparison": "IS", "text": "apk"},
+            {"kind": "modified", "comparison": "OLDER_THAN", "amount": 7, "unit": "DAYS"}
+          ]
+        }
+      ],
+      "actions": [
+        {"id": "moveToBin", "values": {}},
+        {"id": "notify", "values": {"title": "Catfe", "message": "Old APKs are in the bin"}}
+      ]
+    }
+  ]
+}

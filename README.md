@@ -526,7 +526,9 @@ everything else is listed as not built yet.
   entry at a time, so one bad template does not hide the rest. The format:
   `{"format":1,"templates":[{"id","name","summary","category","version","file",
   "schemaVersion","minAppVersion"}]}`, with each `file` holding the same JSON "Export the
-  rules" writes for a single rule. An entry may also carry `"requires": [...]` naming the
+  rules" writes for a single rule. This repository carries one: `manifest.json` at its root
+  and three starter templates under `templates/`, so the feature can be tried against a
+  repository that is known to work. An entry may also carry `"requires": [...]` naming the
   capabilities it needs; a build that does not have one refuses that entry by name instead
   of importing a rule that would quietly do less than the template says.
 - One of his own rules can be kept as a template: "Save a rule as a template" copies the
@@ -958,7 +960,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 578 tests today, counted from one run of the whole suite.
+That is 582 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1023,6 +1025,13 @@ Deliberately absent, so nothing here is mistaken for a promise:
   place. A templates repository can be read but not written to, and private repositories
   are not supported: only a public one is read.
 - Localisation. The interface is English only for now.
+
+## Testing on a phone
+
+`docs/device-checklist.md` is the list to follow on a real device: what to press, in what
+order, and what should happen. It covers the things a build and a test cannot prove - an
+SFTP dial, a run that moves and then deletes, importing a template from the repository,
+killing the app mid-run, the waiting list, and stopping a run.
 
 ## Adding a capability
 

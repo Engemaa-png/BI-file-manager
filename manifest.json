@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "templates": [
+    {
+      "id": "starter-old-apks",
+      "name": "Old APKs",
+      "summary": "APKs in Download that have not changed for a week, into the bin, where they can be given back.",
+      "category": "Storage",
+      "version": 1,
+      "file": "templates/old-apks.json",
+      "schemaVersion": 1,
+      "minAppVersion": "0.1.145",
+      "requires": ["moveToBin", "notify", "extension", "modified"]
+    },
+    {
+      "id": "starter-big-files",
+      "name": "A list of the big files",
+      "summary": "Writes a text report of the files over 100 MB in Download. It touches nothing else.",
+      "category": "Storage",
+      "version": 1,
+      "file": "templates/big-files-report.json",
+      "schemaVersion": 1,
+      "minAppVersion": "0.1.145",
+      "requires": ["report", "size"]
+    },
+    {
+      "id": "starter-screenshots",
+      "name": "Screenshots together",
+      "summary": "Screenshots in Pictures, moved into a folder you pick. It asks for the folder: a template that guessed where your screenshots go would be deciding something only you know.",
+      "category": "Organization",
+      "version": 1,
+      "file": "templates/screenshots.json",
+      "schemaVersion": 1,
+      "minAppVersion": "0.1.145",
+      "requires": ["moveTo", "name"]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "appVersion": "repository",
+  "rules": [
+    {
+      "id": "starter-big-files",
+      "name": "A list of the big files",
+      "enabled": false,
+      "needsDryRun": true,
+      "folders": ["/storage/emulated/0/Download"],
+      "includeSubfolders": true,
+      "warnBeforePermanentDelete": true,
+      "copyOnce": true,
+      "onNameTaken": "REFUSE",
+      "schemaVersion": 1,
+      "trigger": {"kind": "onDemand"},
+      "blocks": [
+        {
+          "negate": false,
+          "conditions": [
+            {"kind": "size", "comparison": "GREATER", "bytes": 104857600}
+          ]
+        }
+      ],
+      "actions": [
+        {"id": "report", "values": {"folder": "/storage/emulated/0/Download", "name": "big-files-{date}.txt"}}
+      ]
+    }
+  ]
+}

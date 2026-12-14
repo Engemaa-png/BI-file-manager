@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "appVersion": "repository",
+  "rules": [
+    {
+      "id": "starter-screenshots",
+      "name": "Screenshots together",
+      "enabled": false,
+      "needsDryRun": true,
+      "folders": ["/storage/emulated/0/Pictures"],
+      "includeSubfolders": true,
+      "warnBeforePermanentDelete": true,
+      "copyOnce": true,
+      "onNameTaken": "REFUSE",
+      "schemaVersion": 1,
+      "trigger": {"kind": "onDemand"},
+      "blocks": [
+        {
+          "negate": false,
+          "conditions": [
+            {"kind": "name", "comparison": "CONTAINS", "text": "screenshot"}
+          ]
+        }
+      ],
+      "actions": [
+        {"id": "moveTo", "values": {"destination": ""}}
+      ]
+    }
+  ]
+}
