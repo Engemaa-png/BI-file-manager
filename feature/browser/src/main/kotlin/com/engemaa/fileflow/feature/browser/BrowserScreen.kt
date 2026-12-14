@@ -406,6 +406,13 @@ fun BrowserScreen(
                         )
                     }
                 }
+
+                // A collection is a place of its own, and the way out of it belongs at the
+                // bottom of the screen he is looking at: a row in the side sheet is a way out
+                // only for someone who already knows it is there.
+                if (state.inCollectionPlace && state.searchQuery.isBlank()) {
+                    CollectionExitBar(onLeave = actions.leaveCollection)
+                }
             }
         }
 

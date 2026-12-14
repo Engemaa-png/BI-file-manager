@@ -41,6 +41,10 @@ everything else is listed as not built yet.
 **Browsing**
 
 - List and grid layouts. Whichever you used last is what opens next time.
+- A collection is a place of its own, so while the list is showing one there is a button at
+  the bottom of the screen, "Internal storage" with a back arrow, that takes him out of it and
+  back to where he was. It sits beside the New button rather than under it, and the side sheet
+  keeps its own row for the same thing.
 - Breadcrumbs, up-one-level navigation, and the system back gesture.
 - The app opens where you left it: the folder you were in is remembered for each
   storage root, and the breadcrumbs above it come back with it. A saved position
@@ -988,7 +992,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 606 tests today, counted from one run of the whole suite.
+That is 607 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

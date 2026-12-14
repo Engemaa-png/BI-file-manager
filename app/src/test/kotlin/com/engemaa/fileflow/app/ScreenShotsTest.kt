@@ -17,7 +17,11 @@ import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
 import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.TextComparison
+import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.ThemeAccents
+import com.engemaa.fileflow.feature.browser.BrowserScreen
+import com.engemaa.fileflow.feature.browser.BrowserUiState
+import com.engemaa.fileflow.feature.browser.Crumb
 import java.io.File
 import kotlin.math.max
 import kotlin.math.min
@@ -134,6 +138,17 @@ class ScreenShotsTest {
         )
     }
 
+    private fun file(name: String, mime: String) = StorageFile(
+        id = name,
+        name = name,
+        parentId = "collection-1",
+        isDirectory = false,
+        size = 2_400_000L,
+        modifiedAt = 1_700_000_000_000L,
+        mimeType = mime,
+        providerId = "device",
+    )
+
     private fun rule() = AutomationRule(
         id = "rule-1",
         name = "Old APKs",
@@ -177,6 +192,24 @@ class ScreenShotsTest {
             }
         }
         report("automations", bitmap)
+    }
+
+    @Test
+    fun `a collection, with the way out at the bottom`() {
+        val collection = BrowserUiState(
+            folderId = "collection-1",
+            crumbs = listOf(Crumb("collection-1", "Holiday photos")),
+            collectionPlaceId = "collection-1",
+            items = listOf(
+                file("IMG_0421.jpg", "image/jpeg"),
+                file("IMG_0422.jpg", "image/jpeg"),
+                file("IMG_0423.jpg", "image/jpeg"),
+            ),
+        )
+        val bitmap = render("collection") {
+            BrowserScreen(state = collection, actions = quietActions())
+        }
+        report("collection", bitmap)
     }
 
     @Test
