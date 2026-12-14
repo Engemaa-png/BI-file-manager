@@ -35,6 +35,18 @@ class AutomationTransferTest {
     )
 
     @Test
+    fun `a contents condition survives the trip through a file`() {
+        val hash = "d".repeat(64)
+        val withHash = rule("hash").copy(
+            blocks = listOf(ConditionBlock(listOf(Condition.Hash(hash)))),
+        )
+        val imported = AutomationTransfer.import(AutomationTransfer.export(listOf(withHash), "0.1.135").text)
+
+        assertEquals(1, imported.rules.size)
+        assertEquals(Condition.Hash(hash), imported.rules.first().blocks.first().conditions.first())
+    }
+
+    @Test
     fun `rules come back as they went out, switched off`() {
         val exported = AutomationTransfer.export(listOf(rule("one"), rule("two")), "0.1.130")
         val imported = AutomationTransfer.import(exported.text)

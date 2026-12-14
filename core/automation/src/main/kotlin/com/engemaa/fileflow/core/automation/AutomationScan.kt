@@ -118,8 +118,14 @@ object AutomationScan {
         source: FolderSource,
         limits: ScanLimits = ScanLimits(),
         now: java.time.Instant = java.time.Instant.now(),
+        hashOf: ((AutomationFile) -> String?)? = null,
     ): Pair<ScanResult, List<AutomationFile>> {
         val scan = collect(rule, source, limits)
-        return scan to scan.files.filter { AutomationMatcher.matches(rule, it, now) }
+        val files = if (hashOf == null) {
+            scan.files
+        } else {
+            AutomationHashes.fill(rule, scan.files, now, hashOf)
+        }
+        return scan to files.filter { AutomationMatcher.matches(rule, it, now) }
     }
 }

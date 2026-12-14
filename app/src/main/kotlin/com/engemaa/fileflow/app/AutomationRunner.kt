@@ -6,6 +6,7 @@ import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationCopyGuard
 import com.engemaa.fileflow.core.automation.AutomationFile
+import com.engemaa.fileflow.core.automation.AutomationHashes
 import com.engemaa.fileflow.core.automation.AutomationMatcher
 import com.engemaa.fileflow.core.automation.AutomationPaths
 import com.engemaa.fileflow.core.automation.AutomationRule
@@ -217,7 +218,10 @@ internal class AutomationRunner(
             )
         }
         val now = Instant.now()
-        val matched = scan.files.filter { AutomationMatcher.matches(rule, it, now) }
+        // A contents condition costs a read per file, so it is worked out only for the
+        // files the rest of the rule already lets through.
+        val files = AutomationHashes.fill(rule, scan.files, now, ::contentHashOf)
+        val matched = files.filter { AutomationMatcher.matches(rule, it, now) }
 
         // The memory as it stood when the run began: two copy actions in one rule
         // are both meant to happen, so the run does not refuse its own second copy.

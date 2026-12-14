@@ -105,4 +105,13 @@ data class AutomationFile(
     val inBin: Boolean = false,
     /** Epoch millis of when it went into the bin, when that is known. */
     val inBinSince: Long? = null,
+    /**
+     * The file's content hash, when one has been worked out for it.
+     *
+     * Reading every file to hash it is expensive, so this is filled only for the
+     * files a rule's other conditions already let through. A hash condition on a
+     * file with no hash is not satisfied: "matches this content" cannot be true of
+     * something whose content nobody read.
+     */
+    val contentHash: String? = null,
 )

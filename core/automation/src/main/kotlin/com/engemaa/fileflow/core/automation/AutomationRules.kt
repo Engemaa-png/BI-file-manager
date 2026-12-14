@@ -85,6 +85,12 @@ object AutomationRules {
         } else {
             null
         }
+        is Condition.Hash -> when {
+            condition.value.isBlank() -> "A content condition needs a hash to compare with."
+            !condition.value.trim().matches(Regex("[0-9a-fA-F]{64}")) ->
+                "A content condition needs a SHA-256 hash: 64 hexadecimal characters."
+            else -> null
+        }
         is Condition.Deletion ->
             if (condition.olderThan != null && condition.olderThan < 0) {
                 "A date condition cannot be negative."

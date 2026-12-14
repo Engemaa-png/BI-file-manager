@@ -96,6 +96,7 @@ object AutomationExplainer {
             TimeComparison.OLDER_THAN -> "more than "
             TimeComparison.NEWER_THAN -> "within the last "
         } + condition.amount + " " + unitWord(condition.amount, condition.unit) + " ago"
+        is Condition.Hash -> "the contents are \"" + condition.value + "\""
         is Condition.Deletion -> when (condition.kind) {
             DeletionKind.PERMANENT -> "it was deleted for good"
             DeletionKind.IN_BIN -> "it is in the bin" + (condition.olderThan?.let {

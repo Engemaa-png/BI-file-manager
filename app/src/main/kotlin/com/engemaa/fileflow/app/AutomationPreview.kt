@@ -61,7 +61,7 @@ internal data class PreviewResult(
  */
 internal suspend fun previewRule(rule: AutomationRule): PreviewResult = withContext(Dispatchers.IO) {
     try {
-        val (scan, matched) = AutomationScan.matching(rule, FileFolderSource())
+        val (scan, matched) = AutomationScan.matching(rule, FileFolderSource(), hashOf = ::contentHashOf)
         val destinations = rule.actions
             .filter { it.id == ActionIds.MOVE_TO || it.id == ActionIds.COPY_TO }
             .map { it.value(ActionIds.DESTINATION) }

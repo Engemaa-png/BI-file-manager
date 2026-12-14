@@ -573,9 +573,9 @@ everything else is listed as not built yet.
   subfolders count, the conditions it matches and the actions it takes. The
   conditions are blocks: conditions inside a block all have to hold, a file
   matches when any one block holds, and a block can be negated. A condition is a
-  field (name, type, folder, size, modified, in the bin, deleted for good), a
-  comparison and a value; the permanent-delete one says plainly that it cannot
-  act, because such a file no longer exists. Actions come from one open list, so
+  field (name, type, folder, size, modified, in the bin, deleted for good,
+  contents), a comparison and a value; the permanent-delete one says plainly that
+  it cannot act, because such a file no longer exists. Actions come from one open list, so
   each action brings its own fields: move to the bin, delete permanently, rename
   by pattern, copy to a folder, send a notification, write a report. A rule
   cannot be saved while anything about it is wrong, and everything wrong is
@@ -584,6 +584,12 @@ everything else is listed as not built yet.
   would touch, with the actions in the order they would happen, and changes
   nothing at all. Nothing runs yet: the rules are written and kept, and the run
   comes next.
+- A condition can also be the file's contents: one SHA-256 hash, so a rule can act on
+  exactly the files that hold the bytes he named, which is how copies of one file are
+  picked out of a folder. Reading a file is the costly part, so the hash is worked out
+  only for the files the rest of the rule already lets through: the cheap conditions
+  filter first, and the contents decide only for what is left. A file the app could not
+  read has no hash and never matches a contents condition, rather than being guessed at.
 - A rule set to run when a folder changes is watched by a foreground service, with
   one quiet notification naming what is being watched: low importance, no sound,
   no vibration. The watching uses the platform's own change events (inotify through
@@ -914,7 +920,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 541 tests today, counted from one run of the whole suite.
+That is 549 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

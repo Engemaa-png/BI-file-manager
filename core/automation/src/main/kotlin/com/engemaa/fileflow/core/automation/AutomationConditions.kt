@@ -47,6 +47,9 @@ sealed interface Condition {
      * kept as a record of what he asked for, never as a claim that it does
      * something.
      */
+    /** The file's contents, by SHA-256, compared with a value he was given. */
+    data class Hash(val value: String) : Condition
+
     data class Deletion(
         val kind: DeletionKind,
         /** How long it has been there, when he wants to narrow it down. */
@@ -63,6 +66,10 @@ enum class DeletionKind {
 /** False for the one condition that cannot act on anything. */
 val Condition.canDriveAction: Boolean
     get() = !(this is Condition.Deletion && kind == DeletionKind.PERMANENT)
+
+/** Whether working this condition out means reading the whole file. */
+val Condition.needsContents: Boolean
+    get() = this is Condition.Hash
 
 enum class TextComparison {
     IS,
@@ -114,6 +121,11 @@ internal fun Condition.holdsFor(file: AutomationFile, now: Instant): Boolean = w
         NumberComparison.GREATER -> file.size > bytes
         NumberComparison.LESS -> file.size < bytes
         NumberComparison.EQUALS -> file.size == bytes
+    }
+    is Condition.Hash -> {
+        val wanted = value.trim().lowercase()
+        val held = file.contentHash?.lowercase()
+        wanted.isNotEmpty() && held != null && held == wanted
     }
     is Condition.Deletion -> when (kind) {
         DeletionKind.PERMANENT -> false

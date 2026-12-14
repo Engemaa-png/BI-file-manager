@@ -193,6 +193,10 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
                 put("amount", condition.amount)
                 put("unit", condition.unit.name)
             }
+            is Condition.Hash -> {
+                put("kind", "hash")
+                put("value", condition.value)
+            }
             is Condition.Deletion -> {
                 put("kind", "deletion")
                 put("deletion", condition.kind.name)
@@ -282,6 +286,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
             amount = json.optInt("amount", 0),
             unit = ageUnitOf(json.optString("unit")),
         )
+        "hash" -> Condition.Hash(json.optString("value"))
         "deletion" -> Condition.Deletion(
             kind = if (json.optString("deletion") == DeletionKind.PERMANENT.name) {
                 DeletionKind.PERMANENT

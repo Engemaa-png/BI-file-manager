@@ -968,6 +968,11 @@ private fun ConditionEditor(
                 }
             }
             when (condition) {
+                is Condition.Hash -> TextValue(
+                    label = "SHA-256 hash",
+                    value = condition.value,
+                    onChange = { onChange(condition.copy(value = it)) },
+                )
                 is Condition.Name -> TextValue(
                     label = "Name",
                     value = condition.text,
@@ -1057,6 +1062,7 @@ private enum class ConditionField(val title: String) {
     MODIFIED("Modified"),
     IN_BIN("In the bin"),
     PERMANENT("Deleted for good"),
+    HASH("Contents"),
 }
 
 private fun fieldOf(condition: Condition): ConditionField = when (condition) {
@@ -1065,6 +1071,7 @@ private fun fieldOf(condition: Condition): ConditionField = when (condition) {
     is Condition.FolderPath -> ConditionField.FOLDER
     is Condition.Size -> ConditionField.SIZE
     is Condition.Modified -> ConditionField.MODIFIED
+    is Condition.Hash -> ConditionField.HASH
     is Condition.Deletion ->
         if (condition.kind == DeletionKind.IN_BIN) ConditionField.IN_BIN else ConditionField.PERMANENT
 }
@@ -1078,6 +1085,7 @@ private fun defaultCondition(field: ConditionField = ConditionField.EXTENSION): 
         ConditionField.MODIFIED -> Condition.Modified(TimeComparison.OLDER_THAN, 30, AgeUnit.DAYS)
         ConditionField.IN_BIN -> Condition.Deletion(DeletionKind.IN_BIN)
         ConditionField.PERMANENT -> Condition.Deletion(DeletionKind.PERMANENT)
+        ConditionField.HASH -> Condition.Hash("")
     }
 
 private fun textComparisonOf(condition: Condition): TextComparison = when (condition) {

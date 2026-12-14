@@ -154,6 +154,10 @@ internal object AutomationTransfer {
                 put("amount", condition.amount)
                 put("unit", condition.unit.name)
             }
+            is Condition.Hash -> {
+                put("kind", "hash")
+                put("value", condition.value)
+            }
             is Condition.Deletion -> {
                 put("kind", "deletion")
                 put("deletion", condition.kind.name)
@@ -223,6 +227,7 @@ internal object AutomationTransfer {
         "folderPath" -> Condition.FolderPath(text(json), json.optString("text"))
         "size" -> Condition.Size(number(json), json.optLong("bytes", 0L))
         "modified" -> Condition.Modified(time(json), json.optInt("amount", 0), unit(json))
+        "hash" -> Condition.Hash(json.optString("value"))
         "deletion" -> Condition.Deletion(
             kind = if (json.optString("deletion") == DeletionKind.PERMANENT.name) {
                 DeletionKind.PERMANENT

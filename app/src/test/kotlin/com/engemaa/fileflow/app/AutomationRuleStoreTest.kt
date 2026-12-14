@@ -38,6 +38,19 @@ class AutomationRuleStoreTest {
     }
 
     @Test
+    fun `a contents condition survives a save and a read`() {
+        val hash = "c".repeat(64)
+        val withHash = rule("rule-hash").copy(
+            blocks = listOf(ConditionBlock(listOf(Condition.Hash(hash)))),
+        )
+        val store = AutomationRuleStore(context)
+        store.write(listOf(withHash))
+
+        val back = store.read().first().blocks.first().conditions.first()
+        assertEquals(Condition.Hash(hash), back)
+    }
+
+    @Test
     fun `a list written before there was a format still reads`() {
         // The shape earlier builds wrote: a bare array, and rules with no version.
         val earlier = """
