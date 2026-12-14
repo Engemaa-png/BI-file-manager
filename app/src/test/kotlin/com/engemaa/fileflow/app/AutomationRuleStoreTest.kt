@@ -59,4 +59,40 @@ class AutomationRuleStoreTest {
         assertEquals(AutomationRule.SCHEMA_VERSION, back.first().schemaVersion)
         assertTrue(back.first().actions.any { it.id == "notify" })
     }
+
+    @Test
+    fun `a save that changes a rule keeps the shape it had before`() {
+        val store = AutomationRuleStore(context)
+        val first = rule("rule-1")
+        store.write(listOf(first))
+        assertEquals(0, store.versions("rule-1").size)
+
+        val changed = first.copy(name = "Tidy the downloads")
+        store.write(listOf(changed))
+
+        val versions = store.versions("rule-1")
+        assertEquals(1, versions.size)
+        assertEquals("Tidy", versions.single().rule.name)
+        assertEquals("Tidy the downloads", store.read().single().name)
+    }
+
+    @Test
+    fun `saving the same rule again does not fill the list with copies`() {
+        val store = AutomationRuleStore(context)
+        val first = rule("rule-1")
+        store.write(listOf(first))
+        store.write(listOf(first))
+        store.write(listOf(first))
+        assertEquals(0, store.versions("rule-1").size)
+    }
+
+    @Test
+    fun `only the last ten shapes are kept`() {
+        val store = AutomationRuleStore(context)
+        store.write(listOf(rule("rule-1")))
+        (1..15).forEach { index -> store.write(listOf(rule("rule-1").copy(name = "Tidy " + index))) }
+        assertEquals(10, store.versions("rule-1").size)
+        // Newest first: the name before the last save is at the top.
+        assertEquals("Tidy 14", store.versions("rule-1").first().rule.name)
+    }
 }

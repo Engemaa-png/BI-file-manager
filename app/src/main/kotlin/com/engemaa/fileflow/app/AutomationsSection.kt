@@ -95,6 +95,7 @@ internal fun AutomationsSection(
         ActivityResultContracts.RequestPermission(),
     ) { }
     val runStore = remember { AutomationRunStore(context) }
+    val ruleStore = remember { AutomationRuleStore(context) }
     val pauseStore = remember { AutomationPauseStore(context) }
     var paused by remember { mutableStateOf(pauseStore.paused()) }
     var stopRequested by remember { mutableStateOf(false) }
@@ -172,6 +173,7 @@ internal fun AutomationsSection(
     if (rule != null) {
         RuleBuilder(
             rule = rule,
+            versions = ruleStore.versions(rule.id),
             startFolder = startFolder,
             running = running == rule.id,
             onRun = { runRule(rule) },
@@ -412,6 +414,7 @@ private fun two(value: Int): String = value.toString().padStart(2, '0')
 @Composable
 private fun RuleBuilder(
     rule: AutomationRule,
+    versions: List<AutomationRuleStore.Version> = emptyList(),
     startFolder: String,
     running: Boolean,
     onRun: () -> Unit,
@@ -424,6 +427,7 @@ private fun RuleBuilder(
     var preview by remember { mutableStateOf<PreviewResult?>(null) }
     var previewing by remember { mutableStateOf(false) }
     val problems = remember(draft) { AutomationRules.problems(draft) }
+    var showingVersions by remember { mutableStateOf(false) }
 
     LaunchedEffect(previewing, draft) {
         if (!previewing) return@LaunchedEffect
@@ -465,6 +469,39 @@ private fun RuleBuilder(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            if (versions.isNotEmpty()) {
+                OutlinedButton(onClick = { showingVersions = !showingVersions }) {
+                    Text(
+                        if (showingVersions) {
+                            "Hide the earlier versions"
+                        } else {
+                            "Earlier versions (" + versions.size + ")"
+                        },
+                    )
+                }
+                if (showingVersions) {
+                    Text(
+                        text = "Each one is the rule as it was before a save that changed it. " +
+                            "Restoring puts it in this form; nothing is saved until you save.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    versions.forEach { version ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = whenItWas(version.atMillis) + " · " +
+                                    ruleSummary(version.rule),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = { draft = version.rule.copy(id = draft.id) }) {
+                                Text("Restore")
+                            }
+                        }
+                    }
+                }
+            }
 
             Text("When it runs", style = MaterialTheme.typography.titleSmall)
             TriggerEditor(trigger = draft.trigger) { draft = draft.copy(trigger = it) }

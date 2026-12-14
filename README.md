@@ -447,6 +447,11 @@ everything else is listed as not built yet.
   running shows Stop, and pressing it stops the run between files rather than in the middle
   of one, so no file is left half copied; the run is then recorded as cancelled with the
   files it did reach.
+- A save that changes a rule keeps the shape it had before, and the builder lists those
+  earlier versions with the time each was replaced. Restoring one puts it in the form to be
+  looked at and saved like any other change; nothing is saved by restoring. The last ten
+  shapes are kept, and saving an unchanged rule keeps none, so the list is changes rather
+  than saves.
 - The dry run says why each file matched: the conditions it met, in the same words the
   builder uses, or the condition that stopped it for a file that did not match. The
   explanation comes from the same evaluator the run uses, so the reason shown is the reason
@@ -874,7 +879,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 514 tests today, counted from one run of the whole suite.
+That is 517 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

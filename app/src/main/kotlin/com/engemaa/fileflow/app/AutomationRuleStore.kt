@@ -51,13 +51,56 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         }
     }
 
+    /**
+     * Writes the list, keeping the version of any rule that changed.
+     *
+     * A rule is edited, not versioned, so the previous shape of it exists nowhere
+     * unless it is kept here: a change that turns out wrong can then be looked at
+     * and put back instead of being rewritten from memory.
+     */
     fun write(rules: List<AutomationRule>) {
+        val previous = read().associateBy { it.id }
+        rules.forEach { rule ->
+            val old = previous[rule.id] ?: return@forEach
+            if (old != rule) remember(old)
+        }
         val array = JSONArray()
         rules.forEach { array.put(encodeRule(it)) }
         val whole = JSONObject()
             .put(KEY_FORMAT, FORMAT)
             .put(KEY_RULES, array)
         preferences.edit().putString(KEY_RULES, whole.toString()).apply()
+    }
+
+    /** One earlier shape of a rule, and when it was replaced. */
+    data class Version(val atMillis: Long, val rule: AutomationRule)
+
+    /** The earlier shapes of one rule, newest first. */
+    fun versions(ruleId: String): List<Version> {
+        val stored = preferences.getString(KEY_VERSIONS, null) ?: return emptyList()
+        val all = runCatching { JSONObject(stored) }.getOrNull() ?: return emptyList()
+        val list = all.optJSONArray(ruleId) ?: return emptyList()
+        return (0 until list.length()).mapNotNull { index ->
+            val entry = list.optJSONObject(index) ?: return@mapNotNull null
+            val rule = entry.optJSONObject("rule")?.let { runCatching { decodeRule(it) }.getOrNull() }
+                ?: return@mapNotNull null
+            Version(atMillis = entry.optLong("at", 0L), rule = rule)
+        }
+    }
+
+    private fun remember(rule: AutomationRule) {
+        val stored = preferences.getString(KEY_VERSIONS, null)
+        val all = runCatching { JSONObject(stored.orEmpty()) }.getOrElse { JSONObject() }
+        val existing = all.optJSONArray(rule.id)
+        val kept = mutableListOf<JSONObject>()
+        kept += JSONObject().put("at", System.currentTimeMillis()).put("rule", encodeRule(rule))
+        if (existing != null) {
+            (0 until minOf(existing.length(), MAX_VERSIONS - 1)).forEach { index ->
+                existing.optJSONObject(index)?.let { kept += it }
+            }
+        }
+        all.put(rule.id, JSONArray(kept))
+        preferences.edit().putString(KEY_VERSIONS, all.toString()).apply()
     }
 
     /** The format the stored list is written in, for the record and for a later migration. */
@@ -307,6 +350,10 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         const val FORMAT = 2
         const val KEY_FORMAT = "format"
         const val KEY_SCHEMA = "schemaVersion"
+        const val KEY_VERSIONS = "rule-versions"
+
+        /** Enough to undo a few changes, not a filing system. */
+        const val MAX_VERSIONS = 10
 
         const val KEY_RULES = "rules"
         const val KEY_COPY_MEMORY = "copy-memory"
