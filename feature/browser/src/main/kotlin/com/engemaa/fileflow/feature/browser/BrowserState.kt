@@ -69,6 +69,8 @@ data class BrowserUiState(
     val folderId: String? = null,
     val crumbs: List<Crumb> = emptyList(),
     val items: List<StorageFile> = emptyList(),
+    /** Whether the files whose names begin with a dot are on screen. */
+    val showHidden: Boolean = false,
     /** How many folders sit directly inside each folder in the list, by id. */
     val folderCounts: Map<String, Int> = emptyMap(),
     /** Which small details appear under a file name in the list. */

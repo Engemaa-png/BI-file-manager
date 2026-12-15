@@ -57,6 +57,9 @@ everything else is listed as not built yet.
   the bottom of the screen, "Internal storage" with a back arrow, that takes him out of it and
   back to where he was. It sits beside the New button rather than under it, and the side sheet
   keeps its own row for the same thing.
+- Show and hide hidden files. A name that starts with a dot is off the list until he asks
+  for it, from the side sheet's "Show hidden files"; the choice is remembered, and while it
+  is on the count, the selection and the actions all see the same files he does.
 - Breadcrumbs, up-one-level navigation, and the system back gesture.
 - The app opens where you left it: the folder you were in is remembered for each
   storage root, and the breadcrumbs above it come back with it. A saved position

@@ -102,6 +102,7 @@ class BrowserViewModel(
     private val sortRepository: SortRepository? = null,
     private val lastFolderRepository: LastFolderRepository? = null,
     private val viewModeRepository: ViewModeRepository? = null,
+    private val hiddenFilesRepository: HiddenFilesRepository? = null,
     private val journal: OperationJournal? = null,
     /** The last reading of each folder, kept so a server folder opens instantly. */
     private val listingCache: ListingCache? = null,
@@ -168,6 +169,7 @@ class BrowserViewModel(
                 history = historyRepository?.all() ?: emptyList(),
                 sort = sortRepository?.sort() ?: SortSpec(),
                 viewMode = viewModeRepository?.viewMode() ?: ViewMode.LIST,
+                showHidden = hiddenFilesRepository?.showHidden() ?: false,
                 indexGroups = indexBridge?.groups() ?: emptyList(),
                 detailSettings = detailSettings?.read() ?: DetailSettings(),
             )
@@ -266,6 +268,16 @@ class BrowserViewModel(
     private val tabLimit = 5
 
     /** Opens the folder he is looking at as a second tab. */
+    /**
+     * Shows or hides the dot files, and reads the folder again so the change is on screen
+     * at once rather than at the next visit.
+     */
+    fun setShowHidden(showHidden: Boolean) {
+        hiddenFilesRepository?.save(showHidden)
+        _state.update { it.copy(showHidden = showHidden) }
+        _state.value.folderId?.let { folder -> load(folder) }
+    }
+
     fun openTab() {
         val state = _state.value
         val folderId = state.folderId ?: return
@@ -2696,7 +2708,7 @@ class BrowserViewModel(
             _state.update { state ->
                 state.copy(
                     folderId = folderId,
-                    items = kept.files,
+                    items = visibleFiles(kept.files, state.showHidden),
                     capabilities = capabilities,
                     manualOrder = manualOrder,
                     isLoading = false,
@@ -2721,7 +2733,7 @@ class BrowserViewModel(
                 _state.update { state ->
                     state.copy(
                         folderId = folderId,
-                        items = shown,
+                        items = visibleFiles(shown, state.showHidden),
                         capabilities = capabilities,
                         manualOrder = manualOrder,
                         isLoading = !last,

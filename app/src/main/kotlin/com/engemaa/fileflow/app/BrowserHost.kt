@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateMapOf
 import com.engemaa.fileflow.app.sftp.ServerPickerDialog
@@ -154,6 +155,8 @@ internal fun BrowserHost(
     sftpProvider: ((SftpConnection) -> SftpStorageProvider?)? = null,
     /** Which side of a two-pane screen this is, or null where there is only one. */
     paneKey: String? = null,
+    /** Whether the dot files are on screen, kept between visits. */
+    hiddenFiles: com.engemaa.fileflow.feature.browser.HiddenFilesRepository? = null,
     /** The other folder on a screen that holds two, or null where there is only one. */
     carryTarget: CarryTarget? = null,
     /** Where this screen is, so the other side can be told what to copy into. */
@@ -281,6 +284,7 @@ internal fun BrowserHost(
                 sortRepository = sort,
                 lastFolderRepository = lastFolder,
                 viewModeRepository = viewMode,
+                hiddenFilesRepository = hiddenFiles,
                 journal = journal,
                 listingCache = listingCache,
                 rootFolderId = root.id,
@@ -679,6 +683,13 @@ internal fun BrowserHost(
                     close()
                     savePicker.launch(null)
                 }
+            }
+            SheetEntry(
+                Icons.Default.Visibility,
+                if (state.showHidden) "Hide hidden files" else "Show hidden files",
+            ) {
+                close()
+                viewModel.setShowHidden(!state.showHidden)
             }
             if (carryTarget != null) {
                 SheetEntry(Icons.Default.ContentCopy, "Copy to " + carryTarget.name) {

@@ -70,6 +70,7 @@ fun FileFlowApp(
     val sortStore = remember { SortStore(context) }
     val lastFolderStore = remember { LastFolderStore(context) }
     val viewModeStore = remember { ViewModeStore(context) }
+    val hiddenFilesStore = remember { HiddenFilesStore(context) }
     val journalStore = remember { JournalStore(context) }
     // One bin for the whole app: the index in SQLite, the files under the app's
     // own storage. The sweep runs on every launch, because a period that only
@@ -289,6 +290,7 @@ fun FileFlowApp(
                 provider = provider,
                 theme = theme,
                 phoneTransfer = true,
+                hiddenFiles = hiddenFilesStore,
             )
         }
         return
@@ -363,6 +365,7 @@ fun FileFlowApp(
                 sort = sortStore,
                 lastFolder = lastFolderStore,
                 viewMode = viewModeStore,
+                hiddenFiles = hiddenFilesStore,
                 journal = journalStore,
                 theme = theme,
                 onThemeChange = onThemeChange,
@@ -449,6 +452,7 @@ fun FileFlowApp(
             sort = sortStore,
             lastFolder = lastFolderStore,
             viewMode = viewModeStore,
+            hiddenFiles = hiddenFilesStore,
             journal = journalStore,
             theme = theme,
             onThemeChange = onThemeChange,
