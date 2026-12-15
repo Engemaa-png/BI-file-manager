@@ -651,6 +651,11 @@ everything else is listed as not built yet.
   other copy. A server whose password or key was never saved is not offered, so the list
   never holds a row that cannot work. The other direction was already there, as "Save to
   Downloads" and "Save to a folder on the phone" on a server's own screen.
+- Copying, moving and deleting ask first and list every file with what will happen to it:
+  a name that is already there is made free with a number and the line says so, a folder
+  that is deleted goes with everything inside it, and a list longer than twelve is cut with
+  a count instead of a scroll that hides the end. The answer comes from the same facts the
+  operation uses, so the dry run cannot disagree with what then happens.
 - A rule can be told to stop, touching nothing, when more files match than a number he
   sets. It is checked once, before the first action, and the run is written down as needing
   a look rather than as an ordinary success: a rule that runs on its own has nobody to ask,
@@ -1052,7 +1057,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 649 tests today, counted from one run of the whole suite.
+That is 654 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1081,9 +1086,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
   catches up when the app opens, not at the hour it names.
 - Nothing here yet for choosing folders by typing a path. The picker walks the
   storage instead.
-- A dry run for a file operation. Copying, moving and deleting ask first and say how many
-  files they are about to touch, but they do not list what would happen to each one. A rule
-  does have that: "Show what it would match". Comparison of two text files also exists.
 - Tabs and dual-pane browsing.
 - Undoing a rule's deletes from the history. A run is recorded as history
   entries, and the copies and renames it made can be undone from there; the files

@@ -52,6 +52,14 @@ data class ToolsState(
 )
 
 data class BrowserUiState(
+    /**
+     * A paste waiting for his yes, with what it would do to each file.
+     *
+     * It is here rather than in the screen because the files and the destination both live
+     * in this state: a copy of them in the screen would be a second answer to the same
+     * question, and the two would drift.
+     */
+    val pasteConfirm: PasteConfirm? = null,
     val folderId: String? = null,
     val crumbs: List<Crumb> = emptyList(),
     val items: List<StorageFile> = emptyList(),
@@ -266,4 +274,11 @@ data class DiffState(
     val secondName: String,
     val lines: List<DiffLine>,
     val note: String? = null,
+)
+
+/** A paste he has not agreed to yet, and what it would do file by file. */
+data class PasteConfirm(
+    val files: List<StorageFile>,
+    val moving: Boolean,
+    val steps: List<PlannedFile>,
 )

@@ -35,6 +35,10 @@ class BrowserActions(
     val copy: (List<StorageFile>) -> Unit,
     val cut: (List<StorageFile>) -> Unit,
     val paste: () -> Unit,
+    /** He agreed to the paste he was shown. */
+    val confirmPaste: () -> Unit,
+    /** He closed the paste question without agreeing to it. */
+    val dismissPaste: () -> Unit,
     val share: (List<StorageFile>) -> Unit,
     val createArchive: (ArchiveType) -> Unit,
     val extractWith: (StorageFile, ArchiveType) -> Unit,
@@ -146,6 +150,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         copy = viewModel::copyFiles,
         cut = viewModel::cutFiles,
         paste = viewModel::paste,
+        confirmPaste = viewModel::confirmPaste,
+        dismissPaste = viewModel::dismissPaste,
         share = viewModel::share,
         createArchive = { type -> viewModel.createArchive(type) },
         extractWith = { file, type -> viewModel.extractArchiveWith(file, type) },

@@ -30,6 +30,8 @@ internal fun quietActions(
     copy = { _ -> },
     cut = { _ -> },
     paste = {},
+    confirmPaste = {},
+    dismissPaste = {},
     share = { _ -> },
     createArchive = { _ -> },
     extractWith = { _, _ -> },

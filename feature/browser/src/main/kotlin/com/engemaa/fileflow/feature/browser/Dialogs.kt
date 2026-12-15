@@ -156,6 +156,10 @@ internal fun DeleteDialog(
                     "This deletes them from the device straight away. Files deleted " +
                         "from a folder the app manages cannot be recovered from inside Catfe.",
                 )
+                Spacer(Modifier.height(10.dp))
+                // Which files, and what happens to each one: a count cannot be checked
+                // against anything, a list can.
+                PlannedFileList(steps = OperationPlan.delete(files))
             }
         },
         confirmButton = {
@@ -311,3 +315,79 @@ private fun SheetAction(
     }
 }
 
+/**
+ * What is about to happen, one file at a time.
+ *
+ * Long lists are cut with a count rather than a scroll that hides the last line: a dialog
+ * that scrolls silently looks like it showed everything.
+ */
+@Composable
+private fun PlannedFileList(steps: List<PlannedFile>) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 260.dp)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        steps.take(OperationPlan.SHOWN).forEach { step ->
+            Text(step.name, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                step.outcome,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+        }
+        val hidden = steps.size - OperationPlan.SHOWN
+        if (hidden > 0) {
+            Text(
+                "and " + hidden + " more, the same way",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+/**
+ * A paste, before it happens.
+ *
+ * The question is what the files will be called afterwards, because that is the part he
+ * cannot see from the folder he is looking at: a name already there gets a number rather
+ * than being replaced.
+ */
+@Composable
+internal fun PasteDialog(
+    request: PasteConfirm,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val verb = if (request.moving) "Move" else "Copy"
+    val count = request.files.size
+    val subject = if (count == 1) {
+        "\"" + request.files.first().name + "\""
+    } else {
+        count.toString() + " files"
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(verb + " " + subject + " here?") },
+        text = {
+            DialogBody {
+                Text(
+                    if (request.moving) {
+                        "These leave the folder they are in now."
+                    } else {
+                        "These stay where they are, and a copy of each lands here."
+                    },
+                )
+                Spacer(Modifier.height(10.dp))
+                PlannedFileList(steps = request.steps)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(verb) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}

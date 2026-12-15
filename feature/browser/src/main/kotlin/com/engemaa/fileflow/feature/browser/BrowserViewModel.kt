@@ -792,6 +792,11 @@ class BrowserViewModel(
         }
     }
 
+    /** He said no, or closed it: nothing happens. */
+    fun dismissPaste() {
+        _state.update { it.copy(pasteConfirm = null) }
+    }
+
     fun copyFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.COPY)
 
     fun cutFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.MOVE)
@@ -803,6 +808,28 @@ class BrowserViewModel(
             pasteIntoCollection(collectionId, clipboard)
             return
         }
+        // Asked before anything is touched, and asked file by file: a number tells him
+        // nothing about which file is about to change its name.
+        val moving = clipboard.mode == ClipboardMode.MOVE
+        _state.update {
+            it.copy(
+                pasteConfirm = PasteConfirm(
+                    files = clipboard.files,
+                    moving = moving,
+                    steps = OperationPlan.paste(
+                        files = clipboard.files,
+                        taken = it.items.map { item -> item.name }.toSet(),
+                        moving = moving,
+                    ),
+                ),
+            )
+        }
+    }
+
+    /** He said yes to the paste he was shown. */
+    fun confirmPaste() {
+        _state.update { it.copy(pasteConfirm = null) }
+        val clipboard = _state.value.clipboard ?: return
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             runAction("Paste") {

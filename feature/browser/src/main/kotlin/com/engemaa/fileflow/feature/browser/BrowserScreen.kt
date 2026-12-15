@@ -643,6 +643,14 @@ fun BrowserScreen(
         null -> Unit
     }
 
+    state.pasteConfirm?.let { request ->
+        PasteDialog(
+            request = request,
+            onConfirm = actions.confirmPaste,
+            onDismiss = actions.dismissPaste,
+        )
+    }
+
     actionsFor?.let { file ->
         FileActionsSheet(
             file = file,
