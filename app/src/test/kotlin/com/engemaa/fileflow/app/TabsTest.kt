@@ -105,6 +105,8 @@ class TabsTest {
 
     @Test
     fun `the strip follows where he goes, so it cannot show another folder`() = runTest {
+        viewModel.openFolderById(one.absolutePath, "One")
+        awaitCondition("One is open") { viewModel.state.value.folderId == one.absolutePath }
         viewModel.openTab()
         viewModel.openFolderById(two.absolutePath, "Two")
         awaitCondition("Two is open") { viewModel.state.value.folderId == two.absolutePath }
@@ -116,6 +118,8 @@ class TabsTest {
 
     @Test
     fun `closing a tab moves to its neighbour, and the last one stays`() = runTest {
+        viewModel.openFolderById(one.absolutePath, "One")
+        awaitCondition("One is open") { viewModel.state.value.folderId == one.absolutePath }
         viewModel.openTab()
         viewModel.openFolderById(two.absolutePath, "Two")
         awaitCondition("Two is open") { viewModel.state.value.folderId == two.absolutePath }

@@ -233,14 +233,28 @@ class BrowserViewModel(
      * Every way of moving - opening a folder, a crumb, going up - ends here, so the tab
      * strip cannot show one folder while the list shows another.
      */
-    private fun tabsFollow(state: BrowserUiState): BrowserUiState {
+    private fun tabsFollow(
+        state: BrowserUiState,
+        folderId: String,
+        crumbs: List<Crumb>,
+    ): BrowserUiState {
+        val title = crumbs.lastOrNull()?.name.orEmpty()
+        // The first folder he opens becomes the first tab, so there is always one and the
+        // strip only ever has to decide whether a second exists.
+        if (state.tabs.isEmpty()) {
+            val first = BrowserTab(
+                id = java.util.UUID.randomUUID().toString(),
+                folderId = folderId,
+                title = title,
+                crumbs = crumbs,
+            )
+            return state.copy(tabs = listOf(first), activeTabId = first.id)
+        }
         val activeId = state.activeTabId ?: return state
-        val folderId = state.folderId ?: return state
-        val title = state.crumbs.lastOrNull()?.name ?: return state
         return state.copy(
             tabs = state.tabs.map { tab ->
                 if (tab.id == activeId) {
-                    tab.copy(folderId = folderId, title = title, crumbs = state.crumbs)
+                    tab.copy(folderId = folderId, title = title, crumbs = crumbs)
                 } else {
                     tab
                 }
@@ -310,12 +324,14 @@ class BrowserViewModel(
         }
         _state.update {
             tabsFollow(
-                it.copy(
+                state = it.copy(
                     crumbs = crumbs,
                     selection = emptySet(),
                     selectionMode = false,
                     collectionPlaceId = null,
                 ),
+                folderId = folder.id,
+                crumbs = crumbs,
             )
         }
         load(folder.id)
@@ -371,7 +387,11 @@ class BrowserViewModel(
             _state.value.crumbs + Crumb(folderId, folderName)
         }
         _state.update {
-            tabsFollow(it.copy(crumbs = crumbs, selection = emptySet(), selectionMode = false))
+            tabsFollow(
+                state = it.copy(crumbs = crumbs, selection = emptySet(), selectionMode = false),
+                folderId = folderId,
+                crumbs = crumbs,
+            )
         }
         load(folderId)
     }
@@ -386,7 +406,13 @@ class BrowserViewModel(
         if (index < 0) return
         _state.update {
             tabsFollow(
-                it.copy(crumbs = it.crumbs.take(index + 1), selection = emptySet(), selectionMode = false),
+                state = it.copy(
+                    crumbs = it.crumbs.take(index + 1),
+                    selection = emptySet(),
+                    selectionMode = false,
+                ),
+                folderId = crumb.id,
+                crumbs = it.crumbs.take(index + 1),
             )
         }
         load(crumb.id)
