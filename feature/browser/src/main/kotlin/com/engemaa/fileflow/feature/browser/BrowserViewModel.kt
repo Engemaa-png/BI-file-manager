@@ -17,6 +17,7 @@ import com.engemaa.fileflow.core.bin.BinTrigger
 import com.engemaa.fileflow.core.archive.SevenZExtractor
 import com.engemaa.fileflow.core.archive.ZipCreator
 import com.engemaa.fileflow.core.archive.ZipExtractor
+import com.engemaa.fileflow.core.archive.ZipPasswordArchive
 import com.engemaa.fileflow.core.archive.ZipSource
 import com.engemaa.fileflow.core.model.ConflictPolicy
 import com.engemaa.fileflow.core.model.FileNames
@@ -1249,7 +1250,14 @@ class BrowserViewModel(
                         if (isSevenZ) {
                             SevenZArchiveReader(limits = ArchiveLimits(), password = password).list(input)
                         } else {
-                            zipReader.list(input)
+                            // A protected ZIP needs the other reader: the plain one cannot
+                            // open an encrypted entry at all, whatever the password.
+                            if (password != null) {
+                                ZipPasswordArchive(limits = ArchiveLimits(), password = password)
+                                    .list(input)
+                            } else {
+                                zipReader.list(input)
+                            }
                         }
                     }
                 } catch (error: Exception) {
@@ -1315,7 +1323,12 @@ class BrowserViewModel(
                                 SevenZExtractor(limits = ArchiveLimits(), password = password)
                                     .extract(input, sink, onProgress = progress)
                             } else {
-                                zipExtractor.extract(input, sink, onProgress = progress)
+                                if (password != null) {
+                                    ZipPasswordArchive(limits = ArchiveLimits(), password = password)
+                                        .extract(input, sink, onProgress = progress)
+                                } else {
+                                    zipExtractor.extract(input, sink, onProgress = progress)
+                                }
                             }
                         }
                     }
@@ -1325,10 +1338,20 @@ class BrowserViewModel(
                     // opened, and the password is only needed to take anything out of it.
                     val said = (error as? ArchiveException)?.message.orEmpty()
                     if (said == ArchivePassword.NEEDS || said == ArchivePassword.WRONG ||
-                        ArchivePassword.looksEncrypted(error)
+                        ArchivePassword.looksEncrypted(error) ||
+                        (!isSevenZ && password == null)
                     ) {
+                        // A ZIP that will not give up its contents is either protected or
+                        // broken, and the plain reader cannot tell them apart: asking for a
+                        // password is the only way to find out, and cancelling costs nothing.
                         _state.update { it.copy(archivePasswordAsk = archive) }
-                        setMessage(ArchivePassword.NEEDS)
+                        setMessage(
+                            if (!isSevenZ && password == null && !ArchivePassword.looksEncrypted(error)) {
+                                "This ZIP could not be opened. If it is protected, give its password."
+                            } else {
+                                ArchivePassword.NEEDS
+                            },
+                        )
                     } else {
                         setMessage("Nothing was extracted: " + error.message.orEmpty())
                     }

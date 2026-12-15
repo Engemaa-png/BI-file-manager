@@ -9,6 +9,7 @@ kotlin {
 dependencies {
     api(project(":core:model"))
     implementation(libs.commons.compress)
+    implementation(libs.zip4j)
     implementation(libs.xz)
     testImplementation(libs.junit)
 }

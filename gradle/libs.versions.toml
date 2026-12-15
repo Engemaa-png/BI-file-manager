@@ -12,6 +12,9 @@ json = "20240303"
 sshd = "2.13.2"
 junit = "4.13.2"
 commonsCompress = "1.27.1"
+# Reads password-protected ZIPs, which commons-compress cannot: ZipCrypto and AES.
+# Apache License 2.0, 208 KB, checked before adding.
+zip4j = "2.12.0"
 xz = "1.10"
 
 [libraries]
@@ -37,6 +40,7 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 # Apache Commons Compress reads and writes 7z; Apache 2.0, so it is fine for an
 # open-source build.
 commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
+zip4j = { group = "net.lingala.zip4j", name = "zip4j", version.ref = "zip4j" }
 # The LZMA/LZMA2 coder that 7z archives are almost always packed with. Commons
 # Compress treats it as optional, so it has to be named here or a real archive
 # fails to open at runtime. Public domain, so no licence question.

@@ -651,9 +651,11 @@ everything else is listed as not built yet.
   other copy. A server whose password or key was never saved is not offered, so the list
   never holds a row that cannot work. The other direction was already there, as "Save to
   Downloads" and "Save to a folder on the phone" on a server's own screen.
-- Extracting a password-protected 7z archive: the app asks for the password when the archive
-  says it needs one, uses it once and does not save it, and a wrong password is reported as a
-  wrong password rather than as a damaged file. A password-protected ZIP is not opened yet.
+- Extracting a password-protected archive, ZIP and 7z both: the app asks for the password
+  when the archive needs one, uses it once and does not save it, and a wrong password is
+  reported as a wrong password rather than as a damaged file. Both kinds of encrypted ZIP
+  entry are read (the old ZipCrypto one and the AES one), through zip4j: Apache License 2.0,
+  208 KB, added for exactly this and nothing else.
 - A rule's deletes are in the history like anything else. One the bin took says "moved to the
   bin" and its entry offers to put the files back, into the folder each came from; one that
   was deleted for good says so and offers nothing, because there is nothing left to point at.
@@ -1070,7 +1072,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 664 tests today, counted from one run of the whole suite.
+That is 668 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
