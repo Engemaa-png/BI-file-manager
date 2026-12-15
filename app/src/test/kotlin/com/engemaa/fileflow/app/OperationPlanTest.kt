@@ -18,7 +18,12 @@ class OperationPlanTest {
     private fun file(name: String, directory: Boolean = false) = StorageFile(
         id = "/here/" + name,
         name = name,
+        parentId = "/here",
         isDirectory = directory,
+        size = if (directory) null else 10L,
+        modifiedAt = 0L,
+        mimeType = if (directory) null else "text/plain",
+        providerId = "device",
     )
 
     @Test
