@@ -1288,7 +1288,8 @@ class BrowserViewModel(
                 } else {
                     ""
                 }
-                val report = journaledWork(
+                val report = try {
+                journaledWork(
                     operation = label,
                     source = archive.name,
                     destination = folderName.ifEmpty { _state.value.currentName },
@@ -1318,6 +1319,20 @@ class BrowserViewModel(
                             }
                         }
                     }
+                }
+                } catch (error: Exception) {
+                    // The contents can be protected while the names are not: the archive
+                    // opened, and the password is only needed to take anything out of it.
+                    val said = (error as? ArchiveException)?.message.orEmpty()
+                    if (said == ArchivePassword.NEEDS || said == ArchivePassword.WRONG ||
+                        ArchivePassword.looksEncrypted(error)
+                    ) {
+                        _state.update { it.copy(archivePasswordAsk = archive) }
+                        setMessage(ArchivePassword.NEEDS)
+                    } else {
+                        setMessage("Nothing was extracted: " + error.message.orEmpty())
+                    }
+                    return@runAction
                 }
                 loadNow(folderId)
                 setMessage(report.summary())

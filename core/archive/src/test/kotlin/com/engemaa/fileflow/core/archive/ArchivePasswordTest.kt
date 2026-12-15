@@ -1,10 +1,6 @@
 package com.engemaa.fileflow.core.archive
 
 import java.io.ByteArrayInputStream
-import java.io.File
-import org.apache.commons.compress.archivers.sevenz.AES256Options
-import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry
-import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,34 +8,24 @@ import org.junit.Test
 /**
  * Opening an archive that is protected.
  *
+ * The archives here are real ones, made by 7-Zip and kept in test resources, because the
+ * archive library the app depends on can read an encrypted 7z but cannot write one: a test
+ * that built its own would be testing a path the app never takes.
+ *
  * Three cases have to stay apart: an archive that needs a password (ask for one), a password
  * that does not open it (say so and let him try again), and an archive that is simply broken
  * (say that). Reporting any of them as another sends him looking for the wrong problem.
  */
 class ArchivePasswordTest {
 
-    private fun protectedSevenZ(password: String, name: String = "note.txt"): ByteArray {
-        val file = File.createTempFile("catfe-protected-", ".7z")
-        try {
-            SevenZOutputFile(file).use { out ->
-                out.setContentMethods(listOf(AES256Options(password.toCharArray())))
-                val entry = SevenZArchiveEntry().apply {
-                    this.name = name
-                    size = 5
-                }
-                out.putArchiveEntry(entry)
-                out.write("hello".toByteArray())
-                out.closeArchiveEntry()
-            }
-            return file.readBytes()
-        } finally {
-            file.delete()
-        }
-    }
+    private val password = "open sesame"
+
+    private fun resource(name: String): ByteArray =
+        javaClass.getResourceAsStream("/" + name)!!.use { it.readBytes() }
 
     @Test
-    fun `an archive with a password says it needs one`() {
-        val archive = protectedSevenZ("open sesame")
+    fun `an archive with an encrypted index says it needs a password`() {
+        val archive = resource("protected-headers.7z")
 
         val error = runCatching {
             SevenZArchiveReader().list(ByteArrayInputStream(archive))
@@ -50,18 +36,24 @@ class ArchivePasswordTest {
     }
 
     @Test
-    fun `the right password opens it`() {
-        val archive = protectedSevenZ("open sesame")
+    fun `the right password lists and extracts it`() {
+        val archive = resource("protected-headers.7z")
 
-        val entries = SevenZArchiveReader(password = "open sesame")
+        val entries = SevenZArchiveReader(password = password)
             .list(ByteArrayInputStream(archive))
-
         assertEquals(listOf("note.txt"), entries.map { it.path })
+
+        val sink = RecordingSink()
+        SevenZExtractor(password = password)
+            .extract(ByteArrayInputStream(archive), sink)
+
+        assertEquals(listOf("note.txt"), sink.paths)
+        assertEquals("hello", sink.contents["note.txt"])
     }
 
     @Test
     fun `a wrong password says it is wrong, not that the file is broken`() {
-        val archive = protectedSevenZ("open sesame")
+        val archive = resource("protected-headers.7z")
 
         val error = runCatching {
             SevenZArchiveReader(password = "guess").list(ByteArrayInputStream(archive))
@@ -72,25 +64,47 @@ class ArchivePasswordTest {
     }
 
     @Test
-    fun `an archive with no password is unaffected`() {
-        val file = File.createTempFile("catfe-plain-", ".7z")
-        val archive = try {
-            SevenZOutputFile(file).use { out ->
-                val entry = SevenZArchiveEntry().apply {
-                    name = "plain.txt"
-                    size = 5
-                }
-                out.putArchiveEntry(entry)
-                out.write("hello".toByteArray())
-                out.closeArchiveEntry()
-            }
-            file.readBytes()
-        } finally {
-            file.delete()
+    fun `an archive whose contents are encrypted opens only with the password`() {
+        // The names are readable without a password and the contents are not, which is the
+        // other shape a protected 7z comes in.
+        val archive = resource("protected-content.7z")
+
+        assertEquals(
+            listOf("note.txt"),
+            SevenZArchiveReader().list(ByteArrayInputStream(archive)).map { it.path },
+        )
+
+        val error = runCatching {
+            SevenZExtractor().extract(ByteArrayInputStream(archive), RecordingSink())
+        }.exceptionOrNull()
+        assertTrue("extracting without the password failed: " + error, error != null)
+
+        val sink = RecordingSink()
+        SevenZExtractor(password = password).extract(ByteArrayInputStream(archive), sink)
+        assertEquals("hello", sink.contents["note.txt"])
+    }
+
+    /** Keeps what was written, so the test can read it back. */
+    private class RecordingSink : ZipSink {
+        val paths = mutableListOf<String>()
+        val contents = mutableMapOf<String, String>()
+
+        override fun createDirectory(path: String) {
+            paths += path
         }
 
-        val entries = SevenZArchiveReader().list(ByteArrayInputStream(archive))
+        override fun openEntry(path: String): java.io.OutputStream {
+            paths += path
+            val bytes = java.io.ByteArrayOutputStream()
+            return object : java.io.OutputStream() {
+                override fun write(b: Int) {
+                    bytes.write(b)
+                }
 
-        assertEquals(listOf("plain.txt"), entries.map { it.path })
+                override fun close() {
+                    contents[path] = bytes.toString("UTF-8")
+                }
+            }
+        }
     }
 }
