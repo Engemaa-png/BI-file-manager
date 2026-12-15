@@ -5,6 +5,9 @@ import android.os.Environment
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -12,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -166,6 +171,9 @@ fun FileFlowApp(
     }
 
     val deviceRoot = deviceRoots.firstOrNull { it.id == activeDeviceRootId }
+    // Two folders fit side by side from a small tablet up. Below that the browser
+    // stays one pane, exactly as it is on a phone.
+    val wideEnough = LocalConfiguration.current.screenWidthDp >= 600
     val savedRoot = savedRoots.firstOrNull { it.id == activeSavedRootId }
 
     val lost = revokedRoot
@@ -303,54 +311,98 @@ fun FileFlowApp(
             },
         )
 
-        allFilesGranted && !folderModeChosen && deviceRoot != null -> BrowserHost(
-            root = deviceRoot,
-            automationRules = automationRules,
-            onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
-            automationCopyMemory = automationStore,
-            automationLastRun = automationStore,
-            sftpConnections = sftpStore,
-            onBrowseSftp = { connection -> browsingSftp = connection },
-            sftpTargets = sftpTargets,
-            sftpProvider = { connection -> providerFor(connection) },
-            bin = binBridge,
-            index = indexBridge,
-            indexStore = searchIndexStore,
-            provider = FileSystemStorageProvider(
-                context = context,
-                shareAuthority = context.packageName + ".files",
-            ),
-            rootOptions = deviceRoots,
-            onSelectRoot = { activeDeviceRootId = it.id },
-            onSwitchAccess = if (savedRoots.isEmpty()) {
-                null
+        allFilesGranted && !folderModeChosen && deviceRoot != null -> {
+            val root0 = deviceRoot
+            val fsProvider = remember(root0.id) {
+                FileSystemStorageProvider(
+                    context = context,
+                    shareAuthority = context.packageName + ".files",
+                )
+            }
+            // Two panes are two browsers, each on its own folder, so each one reports
+            // where it is and is offered the other one as a place to copy into.
+            var leftId by remember { mutableStateOf<String?>(null) }
+            var leftName by remember { mutableStateOf("") }
+            var rightId by remember { mutableStateOf<String?>(null) }
+            var rightName by remember { mutableStateOf("") }
+            val pane: @Composable (String?, CarryTarget?, (String, String) -> Unit) -> Unit =
+                { key, carry, report ->
+                    BrowserHost(
+                root = deviceRoot,
+                automationRules = automationRules,
+                onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
+                automationCopyMemory = automationStore,
+                automationLastRun = automationStore,
+                sftpConnections = sftpStore,
+                onBrowseSftp = { connection -> browsingSftp = connection },
+                sftpTargets = sftpTargets,
+                sftpProvider = { connection -> providerFor(connection) },
+                bin = binBridge,
+                index = indexBridge,
+                indexStore = searchIndexStore,
+                provider = fsProvider,
+                rootOptions = deviceRoots,
+                onSelectRoot = { activeDeviceRootId = it.id },
+                onSwitchAccess = if (savedRoots.isEmpty()) {
+                    null
+                } else {
+                    { folderModeChosen = true }
+                },
+                switchAccessLabel = "Use a single folder instead",
+                shortcuts = if (deviceRoot.id == Environment.getExternalStorageDirectory()?.absolutePath) {
+                    StorageLocations.shortcuts()
+                } else {
+                    emptyList()
+                },
+                favourites = favouritesStore,
+                manualOrder = manualOrderStore,
+                icons = iconStore,
+                tags = tagStore,
+                collections = collectionStore,
+                history = historyStore,
+                sort = sortStore,
+                lastFolder = lastFolderStore,
+                viewMode = viewModeStore,
+                journal = journalStore,
+                theme = theme,
+                onThemeChange = onThemeChange,
+                onThemePreview = onThemePreview,
+                openAutomationRun = openAutomationRun,
+                onAutomationRunOpened = onAutomationRunOpened,
+                openPanel = openPanel,
+                onPanelOpened = onPanelOpened,
+                    paneKey = key,
+                    carryTarget = carry,
+                    onFolderChanged = report,
+                )
+            }
+            if (wideEnough) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        pane(
+                            "left",
+                            CarryTarget(
+                                provider = fsProvider,
+                                folderId = rightId ?: root0.id,
+                                name = rightName.ifBlank { root0.displayName },
+                            ),
+                        ) { id, name -> leftId = id; leftName = name }
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        pane(
+                            "right",
+                            CarryTarget(
+                                provider = fsProvider,
+                                folderId = leftId ?: root0.id,
+                                name = leftName.ifBlank { root0.displayName },
+                            ),
+                        ) { id, name -> rightId = id; rightName = name }
+                    }
+                }
             } else {
-                { folderModeChosen = true }
-            },
-            switchAccessLabel = "Use a single folder instead",
-            shortcuts = if (deviceRoot.id == Environment.getExternalStorageDirectory()?.absolutePath) {
-                StorageLocations.shortcuts()
-            } else {
-                emptyList()
-            },
-            favourites = favouritesStore,
-            manualOrder = manualOrderStore,
-            icons = iconStore,
-            tags = tagStore,
-            collections = collectionStore,
-            history = historyStore,
-            sort = sortStore,
-            lastFolder = lastFolderStore,
-            viewMode = viewModeStore,
-            journal = journalStore,
-            theme = theme,
-            onThemeChange = onThemeChange,
-            onThemePreview = onThemePreview,
-            openAutomationRun = openAutomationRun,
-            onAutomationRunOpened = onAutomationRunOpened,
-            openPanel = openPanel,
-            onPanelOpened = onPanelOpened,
-        )
+                pane(null, null) { _, _ -> }
+            }
+        }
 
         savedRoot != null -> BrowserHost(
             root = savedRoot,

@@ -655,6 +655,12 @@ everything else is listed as not built yet.
   and close. A tab remembers the folder and the trail above it, every way of moving keeps the
   active tab in step, and the last tab cannot be closed. The strip appears only when there is
   more than one.
+- Two folders side by side on a wide screen, from a small tablet up: the browser splits into
+  two panes, each on its own folder with its own tabs and its own place in the trail, and the
+  side sheet of either one offers "Copy to <the other one's folder>" for the picked files (or
+  everything showing). The copy is the same carry as everywhere else, so it shows the same
+  progress, lands in the same history and settles a taken name the same way. On a phone, or
+  with the screen too narrow to hold two, the browser stays one pane, exactly as before.
 - Extracting a password-protected archive, ZIP and 7z both: the app asks for the password
   when the archive needs one, uses it once and does not save it, and a wrong password is
   reported as a wrong password rather than as a damaged file. Both kinds of encrypted ZIP
@@ -1103,8 +1109,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
   folder favourites all exist.
 - Nothing here yet for choosing folders by typing a path. The picker walks the
   storage instead.
-- Dual-pane browsing: two folders side by side, with a way to carry a file between them.
-  Tabs are there (see above); a second pane is not.
 - Re-running an interrupted operation from the recovery notice.
 - A plugin system.
 - TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes

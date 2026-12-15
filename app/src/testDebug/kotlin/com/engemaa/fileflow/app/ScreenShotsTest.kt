@@ -3,7 +3,9 @@ package com.engemaa.fileflow.app
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -287,6 +289,43 @@ class ScreenShotsTest {
         )
         val bitmap = render("tabs") { BrowserScreen(state = state, actions = quietActions()) }
         report("tabs", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1280dp-h800dp-xhdpi")
+    fun `two folders side by side on a wide screen`() {
+        // The wide screen as FileFlowApp draws it: one browser on the left, another on the
+        // right, each with its own folder, its own trail and its own strip.
+        val one = listOf(Crumb("root", "Internal storage"), Crumb("root/One", "One"))
+        val two = listOf(Crumb("root", "Internal storage"), Crumb("root/Two", "Two"))
+        val left = BrowserUiState(
+            folderId = "root/One",
+            crumbs = one,
+            items = listOf(file("note.txt", "text/plain")),
+            tabs = listOf(BrowserTab(id = "a", folderId = "root/One", title = "One", crumbs = one)),
+            activeTabId = "a",
+        )
+        val right = BrowserUiState(
+            folderId = "root/Two",
+            crumbs = two,
+            items = listOf(file("photo.jpg", "image/jpeg")),
+            tabs = listOf(
+                BrowserTab(id = "b", folderId = "root/Two", title = "Two", crumbs = two),
+                BrowserTab(id = "c", folderId = "root/Two", title = "Two", crumbs = two),
+            ),
+            activeTabId = "b",
+        )
+        val bitmap = render("dual-pane") {
+            Row(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.weight(1f)) {
+                    BrowserScreen(state = left, actions = quietActions())
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    BrowserScreen(state = right, actions = quietActions())
+                }
+            }
+        }
+        report("dual-pane", bitmap)
     }
 
     @Test

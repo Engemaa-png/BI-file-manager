@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateMapOf
 import com.engemaa.fileflow.app.sftp.ServerPickerDialog
@@ -151,6 +152,12 @@ internal fun BrowserHost(
     sftpTargets: (() -> List<SftpConnection>)? = null,
     /** Opens one server, or null when it cannot be opened. Closed when this screen goes. */
     sftpProvider: ((SftpConnection) -> SftpStorageProvider?)? = null,
+    /** Which side of a two-pane screen this is, or null where there is only one. */
+    paneKey: String? = null,
+    /** The other folder on a screen that holds two, or null where there is only one. */
+    carryTarget: CarryTarget? = null,
+    /** Where this screen is, so the other side can be told what to copy into. */
+    onFolderChanged: (String, String) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     // Which tools the Tools page offers, read once and re-read when he changes it.
@@ -250,7 +257,9 @@ internal fun BrowserHost(
     }
 
     val viewModel: BrowserViewModel = viewModel(
-        key = root.id + "|" + provider.providerId,
+        // Two panes are two browsers on the same place, so they need two view models:
+        // the key is what keeps one pane's folder out of the other's.
+        key = root.id + "|" + provider.providerId + (paneKey?.let { "|" + it } ?: ""),
         factory = BrowserViewModel.Factory {
             BrowserViewModel(
                 provider = provider,
@@ -349,6 +358,12 @@ internal fun BrowserHost(
     // once and kept, because a copy that is still running needs it: closing it as soon as
     // the picker closed would cut the transfer in half.
     var choosingServer by remember { mutableStateOf(false) }
+    // The other side of a two-pane screen copies into wherever this one is now, so this
+    // screen has to say where that is.
+    LaunchedEffect(state.folderId, state.crumbs) {
+        val id = state.folderId ?: return@LaunchedEffect
+        onFolderChanged(id, state.crumbs.lastOrNull()?.name.orEmpty())
+    }
     val carriedServers = remember { mutableStateMapOf<String, SftpStorageProvider>() }
     DisposableEffect(Unit) {
         onDispose {
@@ -663,6 +678,22 @@ internal fun BrowserHost(
                 SheetEntry(Icons.Default.FolderShared, "Save to a folder on the phone") {
                     close()
                     savePicker.launch(null)
+                }
+            }
+            if (carryTarget != null) {
+                SheetEntry(Icons.Default.ContentCopy, "Copy to " + carryTarget.name) {
+                    close()
+                    val files = state.selectedFiles.ifEmpty {
+                        state.items.filterNot { it.isDirectory }
+                    }
+                    viewModel.carryAcross(
+                        files = files,
+                        other = carryTarget.provider,
+                        intoFolderId = carryTarget.folderId,
+                        label = "Copy to " + carryTarget.name,
+                        where = carryTarget.name,
+                        fromThisPlace = true,
+                    )
                 }
             }
             if (sftpTargets != null && sftpProvider != null) {
