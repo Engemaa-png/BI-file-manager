@@ -524,9 +524,15 @@ fun BrowserScreen(
         )
     }
 
-    state.addToCollectionTarget?.let { target ->
+    val addSelection = state.addSelectionToCollection
+    if (state.addToCollectionTarget != null || addSelection) {
+        val target = state.addToCollectionTarget
         AddToCollectionDialog(
-            fileName = target.name,
+            fileName = if (addSelection) {
+                state.selectedFiles.size.toString() + " selected"
+            } else {
+                target?.name.orEmpty()
+            },
             collections = state.collections,
             onPick = actions.addToCollection,
             onDismiss = actions.cancelAddToCollection,

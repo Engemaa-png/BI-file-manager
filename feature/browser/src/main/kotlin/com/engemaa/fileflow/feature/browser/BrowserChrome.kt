@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Handyman
@@ -265,6 +266,10 @@ private fun SelectionRow(
                     "Rename by pattern",
                 ) { actions.openBatchRename() }
             }
+            SelectionAction(
+                Icons.Default.PlaylistAdd,
+                "Add to a collection",
+            ) { actions.startAddSelectionToCollection() }
             SelectionAction(Icons.Default.FolderZip, "Create archive") { onCreateArchive() }
             SelectionAction(Icons.Default.Share, "Share") { actions.share(state.selectedFiles) }
             if (state.capabilities.canDelete) {

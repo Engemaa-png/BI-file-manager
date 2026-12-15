@@ -134,6 +134,10 @@ everything else is listed as not built yet.
   are. The list is built when the place opens by asking the device for each file
   the collection points at, so a pointer whose file has gone is counted and named
   in a line instead of appearing as a row that opens into an error.
+- A whole selection goes into a collection in one action: the selection bar has "Add to a
+  collection" (a list with a plus), which opens the same picker a single file uses and adds
+  every selected item, then puts the selection away and says how many went in. Adding them
+  one at a time was the only way before.
 - Deleting inside a collection takes the pointer away and leaves the file alone,
   and the message says so: a collection is a set of shortcuts, not a place where
   files disappear. The back arrow leaves the collection and returns to the folder
@@ -1020,7 +1024,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 631 tests today, counted from one run of the whole suite.
+That is 633 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

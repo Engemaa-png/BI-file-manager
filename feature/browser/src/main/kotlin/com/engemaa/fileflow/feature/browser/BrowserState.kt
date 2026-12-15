@@ -102,6 +102,8 @@ data class BrowserUiState(
     val missingEntries: Set<String> = emptySet(),
     /** The item being added to a collection, when that picker is open. */
     val addToCollectionTarget: StorageFile? = null,
+    /** True while the dialog is open to add the whole selection rather than one file. */
+    val addSelectionToCollection: Boolean = false,
     val preview: PreviewState? = null,
     val history: List<LoggedOperation> = emptyList(),
     /** Operations the journal knows about that did not simply succeed. */

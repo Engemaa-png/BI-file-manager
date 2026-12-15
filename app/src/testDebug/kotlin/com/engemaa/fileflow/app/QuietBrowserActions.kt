@@ -65,6 +65,7 @@ internal fun quietActions(
     deleteCollection = { _ -> },
     viewCollection = { _ -> },
     startAddToCollection = { _ -> },
+    startAddSelectionToCollection = {},
     cancelAddToCollection = {},
     addToCollection = { _ -> },
     copyPath = { _ -> },

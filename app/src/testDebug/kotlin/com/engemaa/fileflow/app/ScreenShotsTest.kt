@@ -302,6 +302,27 @@ class ScreenShotsTest {
     }
 
     @Test
+    fun `the selection bar, with the way to a collection`() {
+        val files = listOf(
+            file("IMG_0421.jpg", "image/jpeg"),
+            file("notes.txt", "text/plain"),
+        )
+        val bitmap = render("selection-bar") {
+            BrowserScreen(
+                state = BrowserUiState(
+                    folderId = "root",
+                    crumbs = listOf(Crumb("root", "Internal storage")),
+                    items = files,
+                    selectionMode = true,
+                    selection = files.map { it.id }.toSet(),
+                ),
+                actions = quietActions(),
+            )
+        }
+        report("selection-bar", bitmap)
+    }
+
+    @Test
     fun `the grid, with the size and the date under each tile`() {
         val state = BrowserUiState(
             folderId = "root",

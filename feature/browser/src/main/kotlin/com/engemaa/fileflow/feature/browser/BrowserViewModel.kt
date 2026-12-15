@@ -1826,12 +1826,57 @@ class BrowserViewModel(
     }
 
     fun cancelAddToCollection() {
+        _state.update { it.copy(addSelectionToCollection = false) }
         _state.update { it.copy(addToCollectionTarget = null) }
     }
 
+    /** Opens the collection picker for everything selected, rather than one file. */
+    fun startAddSelectionToCollection() {
+        val state = _state.value
+        if (state.selectedFiles.isEmpty()) {
+            setMessage("Choose what should go into the collection first")
+            return
+        }
+        _state.update {
+            it.copy(addToCollectionTarget = null, addSelectionToCollection = true)
+        }
+    }
+
     fun addToCollection(collectionId: String) {
-        val file = _state.value.addToCollectionTarget ?: return
+        val state = _state.value
         val repository = collectionRepository ?: return
+        if (state.addSelectionToCollection) {
+            val files = state.selectedFiles
+            if (files.isEmpty()) {
+                _state.update { it.copy(addSelectionToCollection = false) }
+                return
+            }
+            files.forEach { file ->
+                repository.addEntry(
+                    collectionId,
+                    CollectionEntry(
+                        providerId = file.providerId,
+                        fileId = file.id,
+                        name = file.name,
+                        isDirectory = file.isDirectory,
+                    ),
+                )
+            }
+            val name = state.collections.firstOrNull { it.id == collectionId }?.name
+            _state.update {
+                it.copy(
+                    collections = repository.all(),
+                    addSelectionToCollection = false,
+                    selection = emptySet(),
+                    selectionMode = false,
+                    message = files.size.toString() +
+                        (if (files.size == 1) " item added to " else " items added to ") +
+                        (name ?: "the collection"),
+                )
+            }
+            return
+        }
+        val file = _state.value.addToCollectionTarget ?: return
         repository.addEntry(
             collectionId,
             CollectionEntry(

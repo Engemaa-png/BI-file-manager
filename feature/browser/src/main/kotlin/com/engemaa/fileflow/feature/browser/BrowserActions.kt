@@ -72,6 +72,8 @@ class BrowserActions(
     val deleteCollection: (String) -> Unit,
     val viewCollection: (String) -> Unit,
     val startAddToCollection: (StorageFile) -> Unit,
+    /** Adds everything selected, in one action, to a collection he picks. */
+    val startAddSelectionToCollection: () -> Unit,
     val cancelAddToCollection: () -> Unit,
     val addToCollection: (String) -> Unit,
     val copyPath: (StorageFile) -> Unit,
@@ -179,6 +181,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         deleteCollection = viewModel::deleteCollection,
         viewCollection = viewModel::viewCollection,
         startAddToCollection = viewModel::startAddToCollection,
+        startAddSelectionToCollection = viewModel::startAddSelectionToCollection,
         cancelAddToCollection = viewModel::cancelAddToCollection,
         addToCollection = viewModel::addToCollection,
         copyPath = viewModel::copyPath,
