@@ -1017,7 +1017,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 625 tests today, counted from one run of the whole suite.
+That is 629 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1181,10 +1181,13 @@ same key is accepted afterwards, and a different key stops the connection with a
 message saying what changed and why it is not being trusted. A key that changed is
 never accepted automatically.
 
-A folder is read in batches and shown as it arrives. The first two hundred entries
-appear while the rest of the directory is still being read, with a thin line above the
-list saying how many are shown so far, instead of an empty screen and a spinner until
-the last entry. The spinner now only appears for a folder that has nothing to show yet.
+A folder is read in batches and shown as it arrives, on the device as well as on a
+server. The first two hundred entries appear while the rest of the directory is still
+being described, with a thin line above the list saying how many are shown so far,
+instead of an empty screen until the last entry. The device's own folders used to be read
+in one call, which is why a long one looked broken on the phone; they are handed over two
+hundred at a time now. The spinner only appears for a folder that has nothing to show yet,
+and it says "Reading this folder" rather than spinning silently.
 The count of subfolders under each folder name is also bounded: it costs one listing per
 folder, which on a server is one round trip each, so only the first thirty folders in a
 view are counted rather than hundreds.

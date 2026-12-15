@@ -69,6 +69,44 @@ class FileSystemStorageProvider(
         children.map { it.toStorageFile(parentId) }
     }
 
+    /**
+     * Reads a folder in pieces, so a long one starts showing before it is finished.
+     *
+     * Listing the names is one call, but describing each entry - its size, its date, whether
+     * it is a folder - costs a call per entry, and a folder with thousands of them left the
+     * screen empty for seconds with nothing to say it was working. Each piece is handed over
+     * as it is described, and the last piece is marked as the last.
+     */
+    override suspend fun listInBatches(
+        parentId: String,
+        onBatch: suspend (items: List<StorageFile>, last: Boolean) -> Unit,
+    ) {
+        withContext(ioDispatcher) {
+            val directory = File(parentId)
+            if (!directory.exists()) {
+                throw StorageException(StorageErrorKind.NOT_FOUND, "That folder no longer exists.")
+            }
+            if (!directory.isDirectory) {
+                throw StorageException(StorageErrorKind.NOT_FOUND, "That is a file, not a folder.")
+            }
+            if (!directory.canRead()) {
+                throw permissionDenied(parentId)
+            }
+            val children = directory.listFiles() ?: throw permissionDenied(parentId)
+            if (children.isEmpty()) {
+                onBatch(emptyList(), true)
+                return@withContext
+            }
+            var index = 0
+            while (index < children.size) {
+                val end = minOf(index + BATCH_SIZE, children.size)
+                val batch = children.copyOfRange(index, end).map { it.toStorageFile(parentId) }
+                index = end
+                onBatch(batch, index >= children.size)
+            }
+        }
+    }
+
     override suspend fun get(fileId: String): StorageFile? = withContext(ioDispatcher) {
         val file = File(fileId)
         if (!file.exists()) return@withContext null
@@ -171,5 +209,8 @@ class FileSystemStorageProvider(
 
     companion object {
         const val PROVIDER_ID = "filesystem"
+
+        /** How many entries are described before the next piece is handed over. */
+        const val BATCH_SIZE = 200
     }
 }

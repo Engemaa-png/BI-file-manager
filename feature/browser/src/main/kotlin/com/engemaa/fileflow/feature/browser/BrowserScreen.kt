@@ -361,10 +361,20 @@ fun BrowserScreen(
                             note = state.searchNote,
                         )
 
-                        // The spinner is only for a folder with nothing to show yet.
-                        state.isLoading && state.items.isEmpty() -> CircularProgressIndicator(
+                        // The spinner is only for a folder with nothing to show yet, and it
+                        // says what it is doing: an empty screen that says nothing is what
+                        // made a long folder look broken.
+                        state.isLoading && state.items.isEmpty() -> Column(
                             modifier = Modifier.align(Alignment.Center),
-                        )
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            CircularProgressIndicator()
+                            Text(
+                                text = "Reading this folder",
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(top = 12.dp),
+                            )
+                        }
 
                         state.errorMessage != null && state.items.isEmpty() -> MessageState(
                             title = "This folder cannot be opened",

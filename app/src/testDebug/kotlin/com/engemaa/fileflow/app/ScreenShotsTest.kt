@@ -300,6 +300,24 @@ class ScreenShotsTest {
     }
 
     @Test
+    fun `a long folder while it is still being read`() {
+        // What he sees now when a long folder opens: a spinner that says what it is doing,
+        // instead of an empty screen. Once the first piece arrives the list takes over and
+        // the bar above it says how many are shown so far.
+        val bitmap = render("reading") {
+            BrowserScreen(
+                state = BrowserUiState(
+                    folderId = "root",
+                    crumbs = listOf(Crumb("root", "Internal storage")),
+                    isLoading = true,
+                ),
+                actions = quietActions(),
+            )
+        }
+        report("reading", bitmap)
+    }
+
+    @Test
     fun `the settings screen in its own colours`() {
         // The page he says is too white: the same Settings list wearing a surface and a
         // text colour of its own, chosen in Themes.
