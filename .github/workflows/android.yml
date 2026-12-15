@@ -40,7 +40,32 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Fetch the Android runtimes the tests use
+        # Robolectric downloads its android-all jars from Maven Central while the tests
+        # run, and that download fails often enough on a hosted runner to redden a run for
+        # no reason in the code. The versions are pinned in gradle.properties, and they are
+        # fetched here instead: with retries, checked to be whole jars, and the tests then
+        # run offline against exactly these, so a version that no longer matches fails the
+        # build instead of being fetched quietly mid-run.
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/robolectric-deps"
+          mkdir -p "$DIR"
+          VERSIONS=$(grep -E '^robolectricAndroidAll=' gradle.properties | cut -d= -f2)
+          IFS=',' read -ra LIST <<< "$VERSIONS"
+          for version in "${LIST[@]}"; do
+            name="android-all-instrumented-$version"
+            echo "Fetching $name"
+            curl -fL --retry 6 --retry-delay 3 --retry-all-errors --connect-timeout 20 \
+              --max-time 600 -o "$DIR/$name.jar" \
+              "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$version/$name.jar"
+            unzip -t "$DIR/$name.jar" > /dev/null
+            echo "$name is whole: $(du -h "$DIR/$name.jar" | cut -f1)"
+          done
+
       - name: Run unit tests
+        env:
+          ROBOLECTRIC_DEPENDENCY_DIR: ${{ runner.temp }}/robolectric-deps
         run: ./gradlew --no-daemon test
 
       - name: Build debug APK

@@ -1325,6 +1325,14 @@ continuous integration run is the one to trust.
 
 `.github/workflows/android.yml` runs on every push:
 
+0. the two Android runtimes the Robolectric tests use are downloaded first, with
+   retries, and checked to be whole jars. Robolectric otherwise fetches them from Maven
+   Central while the tests run, and that download failed often enough on a hosted runner
+   to redden a run for no reason in the code. The versions are pinned in
+   `gradle.properties` (`robolectricAndroidAll`), and the tests then run offline against
+   exactly those jars: if a version stops matching, the build fails and says so instead of
+   fetching something quietly. Two are needed - 34 is what the tests run on, 35 is the
+   app's own target, which Robolectric reads the manifest against,
 1. unit tests,
 2. a debug APK build, which proves the app still assembles,
 3. the APK uploaded as the `catfe-debug-apk` artifact on the run page.

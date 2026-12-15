@@ -45,8 +45,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 174
-        versionName = "0.1.173"
+        versionCode = 175
+        versionName = "0.1.174"
         resValue("string", "app_name", appName)
     }
 
@@ -82,6 +82,18 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            // CI downloads the one Android runtime Robolectric needs and points this at it,
+            // with offline mode on, so a test can never quietly fetch it again: the download
+            // is a step of its own that fails loudly, instead of a flaky part of a test run.
+            // The version is pinned in gradle/libs.versions.toml and the jar's name is
+            // written down in .github/robolectric-android-all.txt.
+            val dependencyDir = System.getenv("ROBOLECTRIC_DEPENDENCY_DIR")
+            if (!dependencyDir.isNullOrBlank()) {
+                all {
+                    it.systemProperty("robolectric.offline", "true")
+                    it.systemProperty("robolectric.dependency.dir", dependencyDir)
+                }
+            }
         }
     }
 
