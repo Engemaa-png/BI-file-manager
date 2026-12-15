@@ -87,13 +87,24 @@ class CollectionCreateTest {
         viewModel.createFile("note.txt")
         awaitFile(File(root, "note.txt"))
 
-        assertTrue("the file is on disk", File(root, "note.txt").exists())
+        assertTrue(
+            "the file is on disk. In the folder: " +
+                root.list()?.joinToString().orEmpty() +
+                "; collections: " + store.all().map { it.name + " " + it.entries.size } +
+                "; message: " + viewModel.state.value.message,
+            File(root, "note.txt").exists(),
+        )
         val after = store.all().single()
         assertEquals(listOf("note.txt"), after.entries.map { it.name })
         // The collection place is reloaded after the create, and that reload is another
         // trip to the disk: waiting for the file alone made this pass here and fail on a
         // slower machine, which is a fault in the test rather than in the app.
-        awaitCondition("the file shows in the collection place") {
+        awaitCondition(
+            "the file shows in the collection place. Items: " +
+                viewModel.state.value.items.map { it.name } +
+                "; message: " + viewModel.state.value.message +
+                "; on disk: " + root.list()?.joinToString(),
+        ) {
             viewModel.state.value.items.any { it.name == "note.txt" }
         }
     }
@@ -108,7 +119,12 @@ class CollectionCreateTest {
         viewModel.createFolder("Receipts")
         awaitFile(File(root, "Receipts"))
 
-        assertTrue(File(root, "Receipts").isDirectory)
+        assertTrue(
+            "the folder is on disk. In the folder: " +
+                root.list()?.joinToString().orEmpty() +
+                "; message: " + viewModel.state.value.message,
+            File(root, "Receipts").isDirectory,
+        )
         assertEquals(listOf("Receipts"), store.all().single().entries.map { it.name })
     }
 
