@@ -60,6 +60,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -91,6 +95,9 @@ internal fun BrowserControls(
     actions: BrowserActions,
     searchOpen: Boolean,
     onSearchOpenChange: (Boolean) -> Unit,
+    /** Whether the field should take the focus and the keyboard as it appears. */
+    focusSearch: Boolean = false,
+    onSearchFocused: () -> Unit = {},
     onOpenSheet: () -> Unit,
     onCreateArchive: () -> Unit,
 ) {
@@ -110,10 +117,21 @@ internal fun BrowserControls(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (searchOpen) {
+            val focusRequester = remember { FocusRequester() }
+            val keyboard = LocalSoftwareKeyboardController.current
+            LaunchedEffect(focusSearch) {
+                if (focusSearch) {
+                    focusRequester.requestFocus()
+                    keyboard?.show()
+                    onSearchFocused()
+                }
+            }
             OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = actions.updateSearchQuery,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focusRequester),
                 singleLine = true,
                 placeholder = {
                     Text(

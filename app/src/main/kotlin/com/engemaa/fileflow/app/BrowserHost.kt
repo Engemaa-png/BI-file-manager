@@ -134,6 +134,9 @@ internal fun BrowserHost(
     /** A run a notification named, to be opened in Settings. */
     openAutomationRun: String? = null,
     onAutomationRunOpened: () -> Unit = {},
+    /** The place a launcher shortcut named, opened once and then cleared. */
+    openPanel: ShortcutTarget? = null,
+    onPanelOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     // Which tools the Tools page offers, read once and re-read when he changes it.
@@ -325,6 +328,21 @@ internal fun BrowserHost(
     // Automations: a glance from the side sheet, the builder in Settings.
     var automationSheetOpen by rememberSaveable { mutableStateOf(false) }
     var settingsSection by rememberSaveable { mutableStateOf<String?>(null) }
+    // A launcher shortcut lands here: the place it named opens once, and the request is
+    // cleared, so coming back to the app later does not open it again.
+    var searchOnStart by remember { mutableStateOf(false) }
+    LaunchedEffect(openPanel) {
+        when (openPanel) {
+            null -> return@LaunchedEffect
+            ShortcutTarget.SEARCH -> searchOnStart = true
+            ShortcutTarget.INDEX_GROUPS -> indexGroupsSheetOpen = true
+            ShortcutTarget.AUTOMATIONS -> automationSheetOpen = true
+            ShortcutTarget.COLLECTIONS -> viewModel.openCollections()
+            ShortcutTarget.BIN -> viewModel.openBin()
+            ShortcutTarget.SETTINGS -> settingsOpen = true
+        }
+        onPanelOpened()
+    }
 
     // An automatic group that is due is rebuilt when the app opens, so "every day"
     // means something without a background scheduler. Manual groups are never
@@ -540,6 +558,8 @@ internal fun BrowserHost(
         toolsShown = toolsShown,
         state = state,
         actions = actions,
+        searchOnStart = searchOnStart,
+        onSearchStarted = { searchOnStart = false },
         // With a picture behind the app the screen keeps its own background
         // out of the way, so the picture is dimmed once, not twice.
         containerColor = if (theme.backgroundUri == null) {

@@ -70,6 +70,23 @@
                 <data android:pathPattern=".*\\.7z" />
                 <data android:pathPattern=".*\\.7Z" />
             </intent-filter>
+
+            <!-- The launcher's shortcuts. Each one carries an action of its own, so the
+                 intent it holds resolves to this activity and the app opens on the place
+                 the shortcut names instead of on the browser's front door. -->
+            <intent-filter>
+                <action android:name="com.engemaa.catfe.shortcut.SEARCH" />
+                <action android:name="com.engemaa.catfe.shortcut.INDEX_GROUPS" />
+                <action android:name="com.engemaa.catfe.shortcut.AUTOMATIONS" />
+                <action android:name="com.engemaa.catfe.shortcut.COLLECTIONS" />
+                <action android:name="com.engemaa.catfe.shortcut.BIN" />
+                <action android:name="com.engemaa.catfe.shortcut.SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- Lets another app read one file the user chose to open or share,

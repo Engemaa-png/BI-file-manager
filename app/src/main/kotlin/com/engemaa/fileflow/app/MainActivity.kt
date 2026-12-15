@@ -17,12 +17,15 @@ class MainActivity : ComponentActivity() {
     private var incomingArchive by mutableStateOf<Uri?>(null)
     /** The run a notification was about, so its page opens rather than the top of a list. */
     private var openAutomationRun by mutableStateOf<String?>(null)
+    /** The place a launcher shortcut asked for, until the app has opened it once. */
+    private var openPanel by mutableStateOf<ShortcutTarget?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // An archive opened from another app arrives as a view intent.
         incomingArchive = archiveFrom(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
+        openPanel = ShortcutTarget.of(intent)
         // A run the app was killed in the middle of is closed here, once, rather than
         // left saying it is still going.
         AutomationRunStore(this).closeOpenRuns()
@@ -58,6 +61,8 @@ class MainActivity : ComponentActivity() {
                     onIncomingArchiveDismissed = { incomingArchive = null },
                     openAutomationRun = openAutomationRun,
                     onAutomationRunOpened = { openAutomationRun = null },
+                    openPanel = openPanel,
+                    onPanelOpened = { openPanel = null },
                 )
             }
         }
@@ -68,6 +73,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         incomingArchive = archiveFrom(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
+        openPanel = ShortcutTarget.of(intent)
     }
 
     /** The uri, when the app was opened to view an archive from somewhere else. */

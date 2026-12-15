@@ -639,6 +639,12 @@ everything else is listed as not built yet.
   would touch, with the actions in the order they would happen, and changes
   nothing at all. Nothing runs yet: the rules are written and kept, and the run
   comes next.
+- Launcher shortcuts, from a long press on the app icon: Search, Index groups,
+  Automations, Collections, Bin and Settings. Each one opens its own place rather than the
+  app's front door - Search opens with the field focused and the keyboard up - and the app
+  opens on the folders screen if nothing has been granted yet, because there is nothing
+  else it can honestly show. A shortcut for a folder is not offered: a folder is a choice
+  the app cannot make for him.
 - An action can rebuild an index group: the group is chosen from the groups that exist,
   and it is rebuilt once, after the files are handled, so a run does not read the same
   folders once per file. It is the opposite direction to the "after a scan" trigger - a
@@ -1035,7 +1041,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 639 tests today, counted from one run of the whole suite.
+That is 643 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

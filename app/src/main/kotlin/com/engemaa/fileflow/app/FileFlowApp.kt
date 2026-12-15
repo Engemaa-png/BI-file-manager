@@ -47,6 +47,9 @@ fun FileFlowApp(
     onIncomingArchiveDismissed: () -> Unit = {},
     /** A run a notification named, to be opened once the app is up. */
     openAutomationRun: String? = null,
+    /** The place a launcher shortcut asked for, opened once and then cleared. */
+    openPanel: ShortcutTarget? = null,
+    onPanelOpened: () -> Unit = {},
     onAutomationRunOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -324,6 +327,8 @@ fun FileFlowApp(
             onThemePreview = onThemePreview,
             openAutomationRun = openAutomationRun,
             onAutomationRunOpened = onAutomationRunOpened,
+            openPanel = openPanel,
+            onPanelOpened = onPanelOpened,
         )
 
         savedRoot != null -> BrowserHost(
@@ -375,6 +380,8 @@ fun FileFlowApp(
             onThemePreview = onThemePreview,
             openAutomationRun = openAutomationRun,
             onAutomationRunOpened = onAutomationRunOpened,
+            openPanel = openPanel,
+            onPanelOpened = onPanelOpened,
         )
 
         else -> AccessScreen(

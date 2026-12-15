@@ -127,11 +127,28 @@ fun BrowserScreen(
     archiveTypes: List<ArchiveType> = ArchiveType.DEFAULT_ENABLED,
     /** Whether the bin is switched on, so its screen can say plainly that it is off. */
     binEnabled: Boolean = true,
+    /**
+     * Whether the search field opens with the screen, focused and with the keyboard up.
+     * A launcher shortcut to search has to land in a field he can type in, not on a
+     * button he then has to find.
+     */
+    searchOnStart: Boolean = false,
+    /** Called once the field has been asked to open, so the request is not repeated. */
+    onSearchStarted: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf<BrowserDialog?>(null) }
     var actionsFor by remember { mutableStateOf<StorageFile?>(null) }
-    var searchOpen by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(searchOnStart) }
+    // Asked for once: the field takes the focus and the keyboard comes up with it.
+    var focusSearch by remember { mutableStateOf(searchOnStart) }
+    LaunchedEffect(searchOnStart) {
+        if (searchOnStart) {
+            searchOpen = true
+            focusSearch = true
+            onSearchStarted()
+        }
+    }
     var createMenuOpen by remember { mutableStateOf(false) }
     // The archive type question, shown only when Settings leaves more than one
     // type on: one type means the app does not ask.
@@ -235,6 +252,8 @@ fun BrowserScreen(
                     state = state,
                     actions = actions,
                     searchOpen = searchOpen,
+                    focusSearch = focusSearch,
+                    onSearchFocused = { focusSearch = false },
                     onSearchOpenChange = { open ->
                         searchOpen = open
                         // Closing the field drops the search it was holding.

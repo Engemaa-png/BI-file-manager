@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the launcher's long-press menu says for each shortcut. Kept short:
+         the launcher cuts these off, and a cut-off label names nothing. -->
+    <string name="shortcut_search">Search</string>
+    <string name="shortcut_index_groups">Index groups</string>
+    <string name="shortcut_automations">Automations</string>
+    <string name="shortcut_collections">Collections</string>
+    <string name="shortcut_bin">Bin</string>
+    <string name="shortcut_settings">Settings</string>
+</resources>
