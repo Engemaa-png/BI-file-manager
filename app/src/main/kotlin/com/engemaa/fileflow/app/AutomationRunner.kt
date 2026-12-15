@@ -240,6 +240,38 @@ internal class AutomationRunner(
         val files = AutomationHashes.fill(rule, scan.files, now, ::contentHashOf)
         val matched = files.filter { AutomationMatcher.matches(rule, it, now) }
 
+        // A count far above what he expected is the sign of a rule about to touch the
+        // wrong thing, and a rule that runs on its own has nobody to ask. The stop is
+        // here, before the first action, so a stopped run has changed nothing at all.
+        if (rule.stopAbove > 0 && matched.size > rule.stopAbove) {
+            val line = "Stopped before touching anything: " + matched.size +
+                " files matched and the rule stops above " + rule.stopAbove + "."
+            val change = RunChange(
+                path = "",
+                action = "Stop above " + rule.stopAbove,
+                outcome = line,
+                ok = false,
+            )
+            val items = listOf(
+                RunItem(path = "", action = change.action, outcome = line, ok = false),
+            )
+            recorder?.finished(
+                run.copy(
+                    finishedAt = System.currentTimeMillis(),
+                    state = RunState.NEEDS_REVIEW,
+                    looked = scan.files.size,
+                    items = items,
+                ),
+            )
+            return@withContext RunResult(
+                changes = listOf(change),
+                looked = scan.files.size,
+                truncated = scan.truncated,
+                unreadable = scan.unreadable,
+                problem = line,
+            )
+        }
+
         // The memory as it stood when the run began: two copy actions in one rule
         // are both meant to happen, so the run does not refuse its own second copy.
         val memory = copyMemory.memory()

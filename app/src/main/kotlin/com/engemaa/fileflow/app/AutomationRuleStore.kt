@@ -138,6 +138,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         put("includeSubfolders", rule.includeSubfolders)
         put("warnBeforePermanentDelete", rule.warnBeforePermanentDelete)
         put("copyOnce", rule.copyOnce)
+        if (rule.stopAbove > 0) put("stopAbove", rule.stopAbove)
         put(KEY_SCHEMA, rule.schemaVersion)
         put("onNameTaken", rule.onNameTaken.name)
         put("trigger", encodeTrigger(rule.trigger))
@@ -250,6 +251,7 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
             trigger = decodeTrigger(json.optJSONObject("trigger")),
             warnBeforePermanentDelete = json.optBoolean("warnBeforePermanentDelete", true),
             copyOnce = json.optBoolean("copyOnce", true),
+            stopAbove = json.optInt("stopAbove", 0).coerceAtLeast(0),
             // A rule written before there was a version is version 1: that is the
             // only shape those builds wrote.
             schemaVersion = json.optInt(KEY_SCHEMA, AutomationRule.SCHEMA_VERSION)

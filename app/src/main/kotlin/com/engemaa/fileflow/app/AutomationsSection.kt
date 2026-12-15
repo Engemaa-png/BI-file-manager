@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -1291,6 +1292,24 @@ private fun RuleBuilder(
                 Switch(
                     checked = draft.copyOnce,
                     onCheckedChange = { draft = draft.copy(copyOnce = it) },
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Stop, touching nothing, if more than this many files match. Zero never stops.",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = if (draft.stopAbove == 0) "" else draft.stopAbove.toString(),
+                    onValueChange = { typed ->
+                        draft = draft.copy(
+                            stopAbove = typed.filter { it.isDigit() }.take(6).toIntOrNull() ?: 0,
+                        )
+                    },
+                    singleLine = true,
+                    placeholder = { Text("0") },
+                    modifier = Modifier.width(88.dp),
                 )
             }
 

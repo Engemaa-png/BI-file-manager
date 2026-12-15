@@ -45,6 +45,14 @@ data class AutomationRule(
     val warnBeforePermanentDelete: Boolean = true,
     /** When on, a file this rule already copied is never copied again. */
     val copyOnce: Boolean = true,
+    /**
+     * Stop the run, touching nothing, when more files match than this.
+     *
+     * A count far above what he expected is the sign of a rule about to touch the wrong
+     * thing, and a rule that runs on its own has nobody to ask. Zero is off. The check
+     * happens once, before the first action, so a stopped run has changed nothing.
+     */
+    val stopAbove: Int = 0,
     /** What a move does when the destination already holds that name. */
     val onNameTaken: OnNameTaken = OnNameTaken.REFUSE,
     /**

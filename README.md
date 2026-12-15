@@ -645,6 +645,11 @@ everything else is listed as not built yet.
   opens on the folders screen if nothing has been granted yet, because there is nothing
   else it can honestly show. A shortcut for a folder is not offered: a folder is a choice
   the app cannot make for him.
+- A rule can be told to stop, touching nothing, when more files match than a number he
+  sets. It is checked once, before the first action, and the run is written down as needing
+  a look rather than as an ordinary success: a rule that runs on its own has nobody to ask,
+  and a count far above what he expected is the sign of a rule about to touch the wrong
+  thing. Zero, the default, never stops.
 - An action can rebuild an index group: the group is chosen from the groups that exist,
   and it is rebuilt once, after the files are handled, so a run does not read the same
   folders once per file. It is the opposite direction to the "after a scan" trigger - a
@@ -1041,7 +1046,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 643 tests today, counted from one run of the whole suite.
+That is 646 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1103,8 +1108,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
   independent rules is absent rather than unfinished.
 - A compare-files option when a name is taken. The choice is leave it or rename the incoming
   one; comparing the two files is not built.
-- A match count that stops a run by itself. An unusual count is reported on the rule, but
-  nothing halts a run because of it.
 - Rules that depend on other rules, workflows with branches, and automation profiles. A
   saved template can be used, shared as a file and deleted, but not renamed or edited in
   place. A templates repository can be read but not written to, and private repositories
