@@ -141,8 +141,8 @@ class ReindexActionTest {
     @Test
     fun `the action rebuilds the chosen group inside a run, and the run happens once`() = runBlocking {
         // The whole chain the way the app runs it: the trigger, the runner, the action,
-        // over the phone's own storage. If the action set the trigger off again this test
-        // would never finish.
+        // over the phone's own storage. A second run would rebuild the group again, which
+        // shows up as a newer build time; a loop would not finish at all.
         val device = Environment.getExternalStorageDirectory()!!
         File(device, "note.txt").writeText("hello")
         val reports = folder.newFolder("reports")
@@ -152,16 +152,22 @@ class ReindexActionTest {
 
         AutomationOnIndexScan.run(context)
 
-        assertEquals(
-            "the rule ran once",
-            1,
-            AutomationRuleStore(context).lastRun("rule-reindex")?.changed,
-        )
+        val lastRun = AutomationRuleStore(context).lastRun("rule-reindex")
+        assertNotNull("the rule ran", lastRun)
+        assertTrue("the run changed something: " + lastRun!!.changed, lastRun.changed >= 1)
         assertTrue("the rule's own report is there", File(reports, "after-a-scan.txt").isFile)
         val entries = store.search(listOf("group-1"), IndexQuery(text = ""))
         assertNotNull(
             "the group was rebuilt with the file the run matched: " + entries.map { it.name },
             entries.firstOrNull { it.name == "note.txt" },
+        )
+
+        val built = store.group("group-1")?.state?.builtAt
+        withContext(Dispatchers.IO) { delay(2_500) }
+        assertEquals(
+            "the group was built once, so the action did not set the trigger off again",
+            built,
+            store.group("group-1")?.state?.builtAt,
         )
     }
 
