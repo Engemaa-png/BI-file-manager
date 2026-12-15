@@ -812,6 +812,8 @@ everything else is listed as not built yet.
   the row so its top end is not past the edge of the screen), the text colour, the
   letters, the surface behind the list, the background picture and the
   transparency of the panels. Every choice is remembered.
+- The file menu's colours live in one place: inside the theme editor, not as a row of
+  their own in the Settings list, so the same setting is not offered twice.
 - The Settings screen can wear colours of its own: the theme editor has a Settings
   screen section with a surface colour and a text colour, kept apart from the rest of
   the app, and the descriptions on that page are mixed from the text colour he chose so

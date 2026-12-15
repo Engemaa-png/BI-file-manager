@@ -103,7 +103,6 @@ import kotlin.math.roundToInt
 private enum class SettingsSection(val title: String, val summary: String) {
     ICONS("File icons", "The icon for every kind of file"),
     THEME("Themes", "Mode, colours, letters and the background picture"),
-    FILE_MENU("The file menu", "The colours of the sheet that opens on a long press"),
     BIN("Bin", "Whether deletes are kept, and for how long"),
     ARCHIVES("Archives", "Which types the Compress question offers"),
     INDEXES("Index groups", "What each index covers, and when it rebuilds"),
@@ -248,11 +247,6 @@ internal fun SettingsScreen(
                             onQuickChange = onThemeChange,
                         )
                     }
-
-                    SettingsSection.FILE_MENU -> FileMenuSection(
-                        theme = theme,
-                        onThemeChange = onThemeChange,
-                    )
 
                     SettingsSection.BIN -> BinSection(
                         policy = bin,
