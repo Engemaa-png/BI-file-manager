@@ -125,6 +125,9 @@ data class BrowserUiState(
     /** Operations the journal knows about that did not simply succeed. */
     val unfinishedOperations: List<JournalEntry> = emptyList(),
     val historyOpen: Boolean = false,
+    /** How many operations the history keeps, and whether it records any. */
+    val historyKeep: Int = com.engemaa.fileflow.core.model.OperationLogRules.MAX_ENTRIES,
+    val historyRecording: Boolean = true,
     /** The bin's own screen: a place, opened from the side sheet. */
     val binOpen: Boolean = false,
     val binItems: List<BinItem> = emptyList(),

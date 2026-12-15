@@ -57,6 +57,10 @@ everything else is listed as not built yet.
   the bottom of the screen, "Internal storage" with a back arrow, that takes him out of it and
   back to where he was. It sits beside the New button rather than under it, and the side sheet
   keeps its own row for the same thing.
+- History is a page of its own, not a dialog: each operation with what it touched, when it
+  happened and whether it can still be undone, with Undo beside the ones that can. It carries
+  its own two choices, whether new operations are recorded at all and how far back the list
+  remembers (50, 100, 250 or 500, oldest dropped first).
 - Show and hide hidden files. A name that starts with a dot is off the list until he asks
   for it, from the side sheet's "Show hidden files"; the choice is remembered, and while it
   is on the count, the selection and the actions all see the same files he does.

@@ -99,6 +99,7 @@ class BrowserViewModel(
     private val tagRepository: TagRepository? = null,
     private val collectionRepository: CollectionRepository? = null,
     private val historyRepository: OperationHistoryRepository? = null,
+    private val historySettings: HistorySettingsRepository? = null,
     private val sortRepository: SortRepository? = null,
     private val lastFolderRepository: LastFolderRepository? = null,
     private val viewModeRepository: ViewModeRepository? = null,
@@ -167,6 +168,8 @@ class BrowserViewModel(
                 tags = tagRepository?.assignment() ?: TagAssignment(),
                 collections = collectionRepository?.all() ?: emptyList(),
                 history = historyRepository?.all() ?: emptyList(),
+                historyKeep = historySettings?.keep() ?: OperationLogRules.MAX_ENTRIES,
+                historyRecording = historySettings?.recording() ?: true,
                 sort = sortRepository?.sort() ?: SortSpec(),
                 viewMode = viewModeRepository?.viewMode() ?: ViewMode.LIST,
                 showHidden = hiddenFilesRepository?.showHidden() ?: false,
@@ -2243,6 +2246,23 @@ class BrowserViewModel(
 
     fun closeHistory() {
         _state.update { it.copy(historyOpen = false) }
+    }
+
+    /** How many operations the history keeps. Shortening it drops the oldest now. */
+    fun setHistoryKeep(keep: Int) {
+        historySettings?.saveKeep(keep)
+        _state.update {
+            it.copy(
+                historyKeep = historySettings?.keep() ?: it.historyKeep,
+                history = historyRepository?.all() ?: it.history,
+            )
+        }
+    }
+
+    /** Whether the history records new operations. Turning it off keeps what is there. */
+    fun setHistoryRecording(recording: Boolean) {
+        historySettings?.saveRecording(recording)
+        _state.update { it.copy(historyRecording = recording) }
     }
 
     fun clearHistory() {

@@ -526,12 +526,18 @@ fun BrowserScreen(
     }
 
     if (state.historyOpen) {
-        HistoryDialog(
+        // The record is a page now: a dialog had room for one line per operation and
+        // nothing else, and this has to carry what each one touched and what it keeps.
+        HistoryScreen(
             history = state.history,
             unfinished = state.unfinishedOperations,
+            keep = state.historyKeep,
+            recording = state.historyRecording,
+            onKeep = actions.setHistoryKeep,
+            onRecording = actions.setHistoryRecording,
             onUndo = actions.undoOperation,
             onClear = actions.clearHistory,
-            onDismiss = actions.closeHistory,
+            onBack = actions.closeHistory,
         )
     }
 

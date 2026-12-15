@@ -5,7 +5,9 @@ import com.engemaa.fileflow.core.model.LoggedEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.OperationLogRules
+import com.engemaa.fileflow.feature.browser.HistorySettingsRepository
 import com.engemaa.fileflow.feature.browser.OperationHistoryRepository
+import com.engemaa.fileflow.feature.browser.keptCount
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -16,7 +18,9 @@ import org.json.JSONObject
  * interrupted operation: the app writes it after an operation finished. That
  * keeps the promise small enough to keep.
  */
-class OperationHistoryStore(context: Context) : OperationHistoryRepository {
+class OperationHistoryStore(context: Context) :
+    OperationHistoryRepository,
+    HistorySettingsRepository {
 
     private val preferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
@@ -24,7 +28,23 @@ class OperationHistoryStore(context: Context) : OperationHistoryRepository {
     override fun all(): List<LoggedOperation> = read()
 
     override fun record(operation: LoggedOperation) {
-        write(OperationLogRules.withOperation(read(), operation))
+        // Recording can be turned off without losing what is already there.
+        if (!recording()) return
+        write(OperationLogRules.withOperation(read(), operation, keep()))
+    }
+
+    override fun keep(): Int = keptCount(preferences.getInt(KEY_KEEP, OperationLogRules.MAX_ENTRIES))
+
+    override fun saveKeep(keep: Int) {
+        preferences.edit().putInt(KEY_KEEP, keptCount(keep)).apply()
+        // Shortening the list takes effect at once rather than at the next operation.
+        write(read().take(keptCount(keep)))
+    }
+
+    override fun recording(): Boolean = preferences.getBoolean(KEY_RECORDING, true)
+
+    override fun saveRecording(recording: Boolean) {
+        preferences.edit().putBoolean(KEY_RECORDING, recording).apply()
     }
 
     override fun remove(id: String) {
@@ -95,5 +115,7 @@ class OperationHistoryStore(context: Context) : OperationHistoryRepository {
     private companion object {
         const val PREFERENCES_NAME = "catfe_history"
         const val KEY_HISTORY = "history"
+        const val KEY_KEEP = "keep"
+        const val KEY_RECORDING = "recording"
     }
 }

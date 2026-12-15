@@ -31,9 +31,13 @@ import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.IconOverrides
+import com.engemaa.fileflow.core.model.LoggedEntry
+import com.engemaa.fileflow.core.model.LoggedOperation
+import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.ThemeAccents
 import com.engemaa.fileflow.feature.browser.DeleteDialog
+import com.engemaa.fileflow.feature.browser.HistoryScreen
 import com.engemaa.fileflow.feature.browser.OperationPlan
 import com.engemaa.fileflow.feature.browser.PasteConfirm
 import com.engemaa.fileflow.feature.browser.PasteDialog
@@ -696,6 +700,44 @@ class ScreenShotsTest {
             controller.isAppearanceLightStatusBars,
         )
         report("settings-dark-surface", bitmap)
+    }
+
+    @Test
+    fun `history as a page, with what each operation touched`() {
+        // Two operations: one a copy that can still be undone, one a delete that cannot,
+        // with the two choices the record keeps above them.
+        val history = listOf(
+            LoggedOperation(
+                id = "a",
+                kind = LoggedOperationKind.COPY,
+                summary = "Copied 3 files to DCIM",
+                atMillis = 1_766_000_000_000,
+                destinationParentId = "root/DCIM",
+                entries = listOf(
+                    LoggedEntry(name = "photo-1.jpg"),
+                    LoggedEntry(name = "photo-2.jpg"),
+                    LoggedEntry(name = "photo-3.jpg"),
+                ),
+            ),
+            LoggedOperation(
+                id = "b",
+                kind = LoggedOperationKind.DELETE,
+                summary = "Deleted old-notes.txt",
+                atMillis = 1_765_900_000_000,
+                entries = listOf(LoggedEntry(name = "old-notes.txt")),
+            ),
+        )
+        val bitmap = render("history") {
+            HistoryScreen(
+                history = history,
+                keep = 100,
+                recording = true,
+                onUndo = {},
+                onClear = {},
+                onBack = {},
+            )
+        }
+        report("history", bitmap)
     }
 
     @Test

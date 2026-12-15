@@ -120,6 +120,8 @@ internal fun BrowserHost(
     tags: TagRepository? = null,
     collections: CollectionRepository? = null,
     history: OperationHistoryRepository? = null,
+    /** What the history keeps, and whether it keeps anything. */
+    historySettings: com.engemaa.fileflow.feature.browser.HistorySettingsRepository? = null,
     automationRules: List<AutomationRule> = emptyList(),
     onAutomationRules: (List<AutomationRule>) -> Unit = {},
     automationCopyMemory: CopyMemoryStore? = null,
@@ -281,6 +283,7 @@ internal fun BrowserHost(
                 tagRepository = tags,
                 collectionRepository = collections,
                 historyRepository = history,
+                historySettings = historySettings,
                 sortRepository = sort,
                 lastFolderRepository = lastFolder,
                 viewModeRepository = viewMode,

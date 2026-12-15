@@ -291,6 +291,8 @@ fun FileFlowApp(
                 theme = theme,
                 phoneTransfer = true,
                 hiddenFiles = hiddenFilesStore,
+                history = historyStore,
+                historySettings = historyStore,
             )
         }
         return
@@ -362,6 +364,7 @@ fun FileFlowApp(
                 tags = tagStore,
                 collections = collectionStore,
                 history = historyStore,
+                historySettings = historyStore,
                 sort = sortStore,
                 lastFolder = lastFolderStore,
                 viewMode = viewModeStore,
@@ -449,6 +452,7 @@ fun FileFlowApp(
             tags = tagStore,
             collections = collectionStore,
             history = historyStore,
+            historySettings = historyStore,
             sort = sortStore,
             lastFolder = lastFolderStore,
             viewMode = viewModeStore,

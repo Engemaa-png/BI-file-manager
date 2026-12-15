@@ -67,9 +67,17 @@ object OperationLogRules {
 
     const val MAX_ENTRIES = 50
 
+    /** The sizes he can choose from: how many operations the history keeps. */
+    val KEEP_CHOICES = listOf(50, 100, 250, 500)
+
     /** Adds [operation] at the front and drops the oldest past the limit. */
-    fun withOperation(history: List<LoggedOperation>, operation: LoggedOperation): List<LoggedOperation> =
-        (listOf(operation) + history.filterNot { it.id == operation.id }).take(MAX_ENTRIES)
+    fun withOperation(
+        history: List<LoggedOperation>,
+        operation: LoggedOperation,
+        keep: Int = MAX_ENTRIES,
+    ): List<LoggedOperation> =
+        (listOf(operation) + history.filterNot { it.id == operation.id })
+            .take(keep.coerceAtLeast(1))
 
     fun without(history: List<LoggedOperation>, id: String): List<LoggedOperation> =
         history.filterNot { it.id == id }
