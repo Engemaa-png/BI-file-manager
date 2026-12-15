@@ -125,6 +125,15 @@ class CollectionCreateTest {
                 "; message: " + viewModel.state.value.message,
             File(root, "Receipts").isDirectory,
         )
+        // The entry is written after the folder exists, so waiting for the disk alone reads
+        // the collection a moment too early on a slow machine. Wait for the entry itself.
+        awaitCondition(
+            "the folder shows in the collection. Entries: " +
+                store.all().single().entries.map { it.name } +
+                "; message: " + viewModel.state.value.message,
+        ) {
+            store.all().single().entries.any { it.name == "Receipts" }
+        }
         assertEquals(listOf("Receipts"), store.all().single().entries.map { it.name })
     }
 
