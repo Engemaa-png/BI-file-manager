@@ -183,6 +183,24 @@ private fun FileTile(
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )
+            // The same two facts a row carries under the name, in the room a tile has for
+            // them: the size of a file and the day it was last written. A folder has no
+            // size worth showing, so it shows the day alone rather than an empty line.
+            // Two lines rather than one: a tile is narrow, and "2.3 MB · 15 Nov 2023" was
+            // being cut to "15 Nov ..." in the middle of the date.
+            listOfNotNull(
+                file.displaySize.takeIf { it.isNotBlank() },
+                file.modifiedAt?.let { ItemFormatting.date(it) },
+            ).forEach { line ->
+                Text(
+                    text = line,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
             if (selected) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Icon(

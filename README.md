@@ -696,6 +696,9 @@ everything else is listed as not built yet.
   interval Android allows, the pass only runs when the battery is not low, and the
   system decides when it actually happens, so it can be much later than that. The
   pass is cancelled when no rule needs it, so nothing wakes the phone for nothing.
+- A tile in the grid carries the same two facts a row does: the file's size and the day
+  it was last written, on two lines under the name so the date is never cut off. A folder
+  shows the day alone, since its size is not what he is looking at.
 - Pictures and videos show the picture itself in the list and in the grid, not a
   generic icon: the image scaled down, or one frame of the video. Low resolution
   on purpose, since the row is small, and decoded off the main thread so the list
@@ -1017,7 +1020,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 630 tests today, counted from one run of the whole suite.
+That is 631 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

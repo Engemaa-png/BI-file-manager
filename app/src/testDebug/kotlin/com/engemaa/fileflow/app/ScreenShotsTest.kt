@@ -27,6 +27,7 @@ import com.engemaa.fileflow.core.model.ThemeAccents
 import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserTool
 import com.engemaa.fileflow.feature.browser.ToolsState
+import com.engemaa.fileflow.feature.browser.ViewMode
 import com.engemaa.fileflow.feature.browser.BrowserUiState
 import com.engemaa.fileflow.feature.browser.Crumb
 import java.io.File
@@ -298,6 +299,25 @@ class ScreenShotsTest {
         compose.onNodeWithText("Pick a file").performScrollTo()
         val bitmap = capture("builder")
         report("builder", bitmap)
+    }
+
+    @Test
+    fun `the grid, with the size and the date under each tile`() {
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            viewMode = ViewMode.GRID,
+            items = listOf(
+                file("IMG_0421.jpg", "image/jpeg"),
+                file("holiday-clip.mp4", "video/mp4"),
+                file("notes.txt", "text/plain"),
+                file("Taxes", "inode/directory").copy(isDirectory = true, size = null),
+            ),
+        )
+        val bitmap = render("grid-details") {
+            BrowserScreen(state = state, actions = quietActions())
+        }
+        report("grid-details", bitmap)
     }
 
     @Test
