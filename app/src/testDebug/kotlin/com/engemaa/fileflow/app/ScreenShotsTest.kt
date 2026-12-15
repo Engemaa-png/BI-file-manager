@@ -30,6 +30,7 @@ import com.engemaa.fileflow.feature.browser.OperationPlan
 import com.engemaa.fileflow.feature.browser.PasteConfirm
 import com.engemaa.fileflow.feature.browser.PasteDialog
 import com.engemaa.fileflow.feature.browser.BrowserScreen
+import com.engemaa.fileflow.feature.browser.BrowserTab
 import com.engemaa.fileflow.feature.browser.BrowserTool
 import com.engemaa.fileflow.feature.browser.ToolsState
 import com.engemaa.fileflow.feature.browser.ViewMode
@@ -260,6 +261,32 @@ class ScreenShotsTest {
             BrowserScreen(state = collection, actions = quietActions())
         }
         report("collection", bitmap)
+    }
+
+    @Test
+    fun `two folders open, with the strip above the list`() {
+        val state = BrowserUiState(
+            folderId = "root/One",
+            crumbs = listOf(Crumb("root", "Internal storage"), Crumb("root/One", "One")),
+            items = listOf(file("note.txt", "text/plain")),
+            tabs = listOf(
+                BrowserTab(
+                    id = "a",
+                    folderId = "root/One",
+                    title = "One",
+                    crumbs = listOf(Crumb("root", "Internal storage"), Crumb("root/One", "One")),
+                ),
+                BrowserTab(
+                    id = "b",
+                    folderId = "root/Two",
+                    title = "Two",
+                    crumbs = listOf(Crumb("root", "Internal storage"), Crumb("root/Two", "Two")),
+                ),
+            ),
+            activeTabId = "a",
+        )
+        val bitmap = render("tabs") { BrowserScreen(state = state, actions = quietActions()) }
+        report("tabs", bitmap)
     }
 
     @Test
