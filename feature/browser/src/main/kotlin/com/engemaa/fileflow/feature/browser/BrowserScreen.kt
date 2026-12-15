@@ -507,8 +507,10 @@ fun BrowserScreen(
             collections = state.collections,
             onOpen = actions.viewCollection,
             onCreate = actions.createCollection,
+            onSetFolder = actions.setCollectionFolder,
             onDelete = actions.deleteCollection,
             onDismiss = actions.closeCollections,
+            startFolder = state.folderId,
         )
     }
 

@@ -41,12 +41,19 @@ import com.engemaa.fileflow.core.model.CollectionRules
 internal fun CollectionsDialog(
     collections: List<Collection>,
     onOpen: (String) -> Unit,
-    onCreate: (String) -> Unit,
+    onCreate: (String, String?, String?) -> Unit,
+    onSetFolder: (String, String?, String?) -> Unit,
     onDelete: (String) -> Unit,
     onDismiss: () -> Unit,
+    startFolder: String? = null,
 ) {
     var name by remember { mutableStateOf("") }
     val valid = CollectionRules.isValid(name)
+    // The folder chosen for the collection about to be made, and the collection whose
+    // folder is being changed, are two different questions asked with the same chooser.
+    var newFolder by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var choosingFor by remember { mutableStateOf<Collection?>(null) }
+    var choosingNew by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -98,7 +105,14 @@ internal fun CollectionsDialog(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                Text(
+                                    text = collection.destinationFolderName?.let { "Creates in " + it }
+                                        ?: "No folder yet: nothing can be created inside it",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
+                            TextButton(onClick = { choosingFor = collection }) { Text("Folder") }
                             TextButton(onClick = { onDelete(collection.id) }) { Text("Delete") }
                         }
                         HorizontalDivider()
@@ -114,11 +128,25 @@ internal fun CollectionsDialog(
                     label = { Text("Name") },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = newFolder?.second?.let { "Creates in " + it } ?: "No folder chosen",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(onClick = { choosingNew = true }) { Text("Folder") }
+                }
                 TextButton(
                     enabled = valid,
                     onClick = {
-                        onCreate(CollectionRules.normalize(name))
+                        onCreate(CollectionRules.normalize(name), newFolder?.first, newFolder?.second)
                         name = ""
+                        newFolder = null
                     },
                 ) {
                     Text("Create")
@@ -129,6 +157,29 @@ internal fun CollectionsDialog(
             TextButton(onClick = onDismiss) { Text("Close") }
         },
     )
+
+    if (choosingNew) {
+        FolderChooserDialog(
+            startFolder = startFolder,
+            title = "Folder for the new collection",
+            onPick = { id, folderName ->
+                newFolder = id to folderName
+                choosingNew = false
+            },
+            onDismiss = { choosingNew = false },
+        )
+    }
+    choosingFor?.let { collection ->
+        FolderChooserDialog(
+            startFolder = collection.destinationFolderId ?: startFolder,
+            title = "Folder for " + collection.name,
+            onPick = { id, folderName ->
+                onSetFolder(collection.id, id, folderName)
+                choosingFor = null
+            },
+            onDismiss = { choosingFor = null },
+        )
+    }
 }
 
 /** Chooses which collection an item joins. */

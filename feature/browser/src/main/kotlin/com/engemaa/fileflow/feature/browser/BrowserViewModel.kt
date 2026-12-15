@@ -1708,9 +1708,12 @@ class BrowserViewModel(
         _state.update { it.copy(collectionsOpen = false) }
     }
 
-    fun createCollection(name: String) {
+    fun createCollection(name: String, folderId: String? = null, folderName: String? = null) {
         val repository = collectionRepository ?: return
-        repository.create(name)
+        val created = repository.create(name)
+        if (folderId != null) {
+            repository.setDestination(created.id, folderId, folderName)
+        }
         _state.update { it.copy(collections = repository.all()) }
     }
 

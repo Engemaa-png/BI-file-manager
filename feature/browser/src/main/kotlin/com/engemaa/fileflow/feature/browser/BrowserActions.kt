@@ -65,7 +65,10 @@ class BrowserActions(
     val setTagFilter: (String?) -> Unit,
     val openCollections: () -> Unit,
     val closeCollections: () -> Unit,
-    val createCollection: (String) -> Unit,
+    /** A new collection, with the folder it creates things in when one was chosen. */
+    val createCollection: (String, String?, String?) -> Unit,
+    /** Sets or clears the folder a collection creates things in. */
+    val setCollectionFolder: (String, String?, String?) -> Unit,
     val deleteCollection: (String) -> Unit,
     val viewCollection: (String) -> Unit,
     val startAddToCollection: (StorageFile) -> Unit,
@@ -172,6 +175,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         openCollections = viewModel::openCollections,
         closeCollections = viewModel::closeCollections,
         createCollection = viewModel::createCollection,
+        setCollectionFolder = viewModel::setCollectionDestination,
         deleteCollection = viewModel::deleteCollection,
         viewCollection = viewModel::viewCollection,
         startAddToCollection = viewModel::startAddToCollection,

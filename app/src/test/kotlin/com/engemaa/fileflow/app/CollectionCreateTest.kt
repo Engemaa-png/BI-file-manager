@@ -107,6 +107,27 @@ class CollectionCreateTest {
     }
 
     @Test
+    fun `a collection made with a folder keeps it, across a restart`() = runTest {
+        viewModel.createCollection("With a folder", root.absolutePath, "Internal")
+
+        val saved = CollectionStore(context).all().single()
+        assertEquals(root.absolutePath, saved.destinationFolderId)
+        assertEquals("Internal", saved.destinationFolderName)
+    }
+
+    @Test
+    fun `a collection's folder can be changed afterwards`() = runTest {
+        viewModel.createCollection("Later")
+        val id = store.all().single().id
+
+        viewModel.setCollectionDestination(id, root.absolutePath, "Internal")
+
+        val saved = CollectionStore(context).all().single()
+        assertEquals(root.absolutePath, saved.destinationFolderId)
+        assertEquals("Internal", saved.destinationFolderName)
+    }
+
+    @Test
     fun `a collection with no folder says so instead of doing nothing`() = runTest {
         viewModel.createCollection("Nowhere")
         viewModel.viewCollection(store.all().single().id)

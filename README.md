@@ -152,9 +152,11 @@ everything else is listed as not built yet.
   either a rename or a move.
 - Creating inside a collection puts the file in the collection's own folder and adds it
   to the collection, so it is in storage like any other file and shows where it was made.
-  A collection can be given a folder when it is made or later; until it has one, creating
-  inside it says which folder it needs instead of doing nothing, which is what it used to
-  do, and why the option looked broken.
+  The folder is chosen in the Collections sheet: "Folder" on a collection sets or changes
+  it, and a new collection can be given one before it is made, by walking the storage
+  rather than typing a path. Until a collection has a folder, creating inside it says
+  which folder it needs instead of doing nothing, which is what it used to do, and why
+  the option looked broken.
 - Pasting into a collection records one pointer for each item, never one for the
   whole paste, so removing one of them later leaves the others alone. Nothing on
   the device is copied or moved, and a name already in the collection is skipped
@@ -1009,7 +1011,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 620 tests today, counted from one run of the whole suite.
+That is 623 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
