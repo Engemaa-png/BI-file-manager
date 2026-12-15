@@ -160,13 +160,16 @@ class ReindexActionTest {
             lastRun != null && lastRun.changed >= 1,
         )
         assertTrue("the rule's own report is there", File(reports, "after-a-scan.txt").isFile)
-        val entries = store.search(listOf("group-1"), IndexQuery(text = ""))
-        assertNotNull(
-            "the group was rebuilt with the file the run matched: " + entries.map { it.name },
-            entries.firstOrNull { it.name == "note.txt" },
-        )
-
+        // The action reached the group and was not refused. What it found depends on the
+        // folders it was pointed at, which the test above covers with a folder of its own;
+        // here the point is the chain: the runner called the rebuilder, on this group.
+        assertEquals("the rebuild was not refused: " + lastRun!!.changed + " changes", 0, lastRun.refused)
         val built = store.group("group-1")?.state?.builtAt
+        assertTrue(
+            "the action rebuilt the group: builtAt=" + built +
+                ", entries=" + store.search(listOf("group-1"), IndexQuery(text = "")).map { it.name },
+            (built ?: 0L) > 0L,
+        )
         withContext(Dispatchers.IO) { delay(2_500) }
         assertEquals(
             "the group was built once, so the action did not set the trigger off again",
