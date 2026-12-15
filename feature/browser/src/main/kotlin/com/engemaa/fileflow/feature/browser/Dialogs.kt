@@ -136,7 +136,7 @@ internal fun NameDialog(
  * device, because that is what happens: there is no recycle bin here yet.
  */
 @Composable
-internal fun DeleteDialog(
+fun DeleteDialog(
     files: List<StorageFile>,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -355,7 +355,7 @@ private fun PlannedFileList(steps: List<PlannedFile>) {
  * than being replaced.
  */
 @Composable
-internal fun PasteDialog(
+fun PasteDialog(
     request: PasteConfirm,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,

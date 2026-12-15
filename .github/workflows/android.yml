@@ -68,6 +68,18 @@ jobs:
           ROBOLECTRIC_DEPENDENCY_DIR: ${{ runner.temp }}/robolectric-deps
         run: ./gradlew --no-daemon test
 
+      - name: Keep the rendered screens
+        # The screenshot tests write PNGs to app/build/shots. They are the only way anyone
+        # sees a screen without a phone, so a run keeps them instead of throwing them away
+        # with the workspace: a picture that cannot be looked at is a picture that was not
+        # taken.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: app/build/shots
+          if-no-files-found: ignore
+
       - name: Build debug APK
         # No keystore.properties on the runner, so this APK carries the standard
         # debug key. It is the compile-and-test gate, not the download: the APK

@@ -25,6 +25,10 @@ import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.ThemeAccents
+import com.engemaa.fileflow.feature.browser.DeleteDialog
+import com.engemaa.fileflow.feature.browser.OperationPlan
+import com.engemaa.fileflow.feature.browser.PasteConfirm
+import com.engemaa.fileflow.feature.browser.PasteDialog
 import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserTool
 import com.engemaa.fileflow.feature.browser.ToolsState
@@ -256,6 +260,46 @@ class ScreenShotsTest {
             BrowserScreen(state = collection, actions = quietActions())
         }
         report("collection", bitmap)
+    }
+
+    @Test
+    fun `the paste question, file by file`() {
+        // The dry run he sees before a paste: one name that is free, one that is taken and
+        // gets a number, and a folder, so the three kinds of line are in one picture.
+        val files = listOf(
+            file("photo.jpg", "image/jpeg"),
+            file("note.txt", "text/plain"),
+            file("Photos", "inode/directory"),
+        )
+        val request = PasteConfirm(
+            files = files,
+            moving = false,
+            steps = OperationPlan.paste(
+                files = files,
+                taken = setOf("note.txt"),
+                moving = false,
+            ),
+        )
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                PasteDialog(request = request, onConfirm = {}, onDismiss = {})
+            }
+        }
+        report("paste", saveDialog("paste"))
+    }
+
+    @Test
+    fun `the delete question, naming each file`() {
+        val files = listOf(
+            file("old.apk", "application/vnd.android.package-archive"),
+            file("Screenshots", "inode/directory"),
+        )
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                DeleteDialog(files = files, onConfirm = {}, onDismiss = {})
+            }
+        }
+        report("delete", saveDialog("delete"))
     }
 
     @Test
