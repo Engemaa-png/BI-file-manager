@@ -8,8 +8,12 @@ import com.engemaa.fileflow.core.storage.StorageProvider
 import java.io.InputStream
 import java.io.OutputStream
 import org.apache.sshd.client.SshClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.apache.sshd.client.session.ClientSession
 import org.apache.sshd.sftp.client.SftpClient
@@ -69,6 +73,12 @@ class SftpStorageProvider(
     private var session: ClientSession? = null
     private var sftp: SftpClient? = null
 
+    /** One open or close at a time: two calls must never open two sessions or close one twice. */
+    private val connectionLock = Any()
+
+    /** Where a close runs: tearing a session down is network work, not drawing work. */
+    private val closeScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
     override val providerId: String = PROVIDER_ID
 
     override suspend fun capabilities(fileId: String?): ProviderCapabilities =
@@ -92,7 +102,9 @@ class SftpStorageProvider(
         val path = SftpPaths.normalise(parentId)
         val entries = try {
             sftp().readDir(path)
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
             dropIfBroken(error)
             throw SftpErrors.map(error)
         }
@@ -150,7 +162,9 @@ class SftpStorageProvider(
                     pending.clear()
                 }
             }
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
             dropIfBroken(error)
             throw SftpErrors.map(error)
         }
@@ -164,7 +178,9 @@ class SftpStorageProvider(
         val path = SftpPaths.normalise(fileId)
         val attributes = try {
             sftp().stat(path)
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
             return null
         }
         val directory = attributes.isDirectory
@@ -184,7 +200,9 @@ class SftpStorageProvider(
         withContext(ioDispatcher) {
             try {
                 sftp().read(SftpPaths.normalise(fileId))
-            } catch (error: Exception) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
                 dropIfBroken(error)
                 throw SftpErrors.map(error)
             }
@@ -197,7 +215,9 @@ class SftpStorageProvider(
         val path = SftpPaths.join(parentId, name)
         try {
             sftp().mkdir(path)
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
             dropIfBroken(error)
             throw SftpErrors.map(error)
         }
@@ -221,7 +241,9 @@ class SftpStorageProvider(
         val to = SftpPaths.join(SftpPaths.parentOf(from), newName)
         try {
             sftp().rename(from, to)
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
             dropIfBroken(error)
             throw SftpErrors.map(error)
         }
@@ -248,7 +270,9 @@ class SftpStorageProvider(
             // halfway and leave a half-deleted tree behind.
             val attributes = sftp().stat(path)
             if (attributes.isDirectory) deleteFolder(path) else sftp().remove(path)
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
             dropIfBroken(error)
             throw SftpErrors.map(error)
         }
@@ -272,7 +296,9 @@ class SftpStorageProvider(
         val path = SftpPaths.join(parentId, name)
         try {
             sftp().write(path)
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
             dropIfBroken(error)
             throw SftpErrors.map(error)
         }
@@ -284,19 +310,18 @@ class SftpStorageProvider(
      * The order matters: the key is verified while the session is being set up, so a
      * server that is not the one expected never receives the password at all.
      */
-    private fun sftp(): SftpClient {
+    private fun sftp(): SftpClient = synchronized(connectionLock) {
         val cached = sftp
         if (cached != null && cached.isOpen && session?.isOpen == true) return cached
         // A session that closed is not reusable, and keeping it would make every
         // later call fail for a reason that has nothing to do with what was asked.
-        if (cached != null) close()
-        val sftp = openConnection()
-        return sftp
+        if (cached != null) closeNow()
+        openConnection()
     }
 
     /** Forgets a connection that died, so the next call opens a fresh one. */
     private fun dropIfBroken(error: Throwable) {
-        if (SftpErrors.isBrokenConnection(error) || session?.isOpen == false) close()
+        if (SftpErrors.isBrokenConnection(error) || session?.isOpen == false) closeNow()
     }
 
     private fun openConnection(): SftpClient {
@@ -321,10 +346,16 @@ class SftpStorageProvider(
             sshClient,
             java.time.Duration.ofMillis(SftpTimeouts.IDLE_MILLIS),
         )
-        sshClient.start()
         val newSession = try {
+            // Starting the client loads the library's own machinery, so it is inside the
+            // guard too: a failure here is the server being unreachable in the app's terms,
+            // not something that should take the app down with it.
+            sshClient.start()
             connectWithOneRetry(sshClient)
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+            runCatching { sshClient.stop() }
+            throw cancelled
+        } catch (error: Throwable) {
             runCatching { sshClient.stop() }
             throw SftpErrors.unreachable(error)
         }
@@ -333,7 +364,11 @@ class SftpStorageProvider(
             credentials.keyText != null -> {
                 val pairs = try {
                     readKeyPairs(credentials.keyText, credentials.keyPassphrase)
-                } catch (error: Exception) {
+                } catch (cancelled: CancellationException) {
+                    runCatching { newSession.close() }
+                    runCatching { sshClient.stop() }
+                    throw cancelled
+                } catch (error: Throwable) {
                     runCatching { newSession.close() }
                     runCatching { sshClient.stop() }
                     throw StorageException(
@@ -358,7 +393,11 @@ class SftpStorageProvider(
         try {
             newSession.auth().verify(SftpTimeouts.AUTH_MILLIS)
             onOpened?.invoke()
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+            runCatching { newSession.close() }
+            runCatching { sshClient.stop() }
+            throw cancelled
+        } catch (error: Throwable) {
             runCatching { newSession.close() }
             runCatching { sshClient.stop() }
             throw SftpErrors.map(error)
@@ -407,13 +446,28 @@ class SftpStorageProvider(
                 java.io.StringReader(keyText),
             )
 
+    /**
+     * Closes the connection without making the caller wait for it.
+     *
+     * A screen going away calls this, and a screen goes away on the drawing thread. On a
+     * server that is not answering, closing the session can sit there for seconds: on that
+     * thread it is the app freezing, and a session torn down while it is still connecting is
+     * how a server that does not load takes the app with it.
+     */
     override fun close() {
-        runCatching { sftp?.close() }
-        runCatching { session?.close() }
-        runCatching { client?.stop() }
-        sftp = null
-        session = null
-        client = null
+        closeScope.launch { closeNow() }
+    }
+
+    /** Closes here and now. The tests use it, and so does a call that found the link dead. */
+    internal fun closeNow() {
+        synchronized(connectionLock) {
+            runCatching { sftp?.close() }
+            runCatching { session?.close() }
+            runCatching { client?.stop() }
+            sftp = null
+            session = null
+            client = null
+        }
     }
 
     companion object {

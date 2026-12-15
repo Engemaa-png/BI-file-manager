@@ -657,6 +657,10 @@ everything else is listed as not built yet.
   opens on the folders screen if nothing has been granted yet, because there is nothing
   else it can honestly show. A shortcut for a folder is not offered: a folder is a choice
   the app cannot make for him.
+- A server that does not answer ends in a plain sentence rather than a screen that never
+  changes: opening, listing and reading all give up on their own, a close never makes the
+  screen wait on a socket, and a call that was cancelled stays cancelled instead of being
+  reported as a broken server.
 - Carrying files to a server, from the phone: the side sheet's "Copy to a server" lists
   the servers the app can sign in to, and the picked files (or everything showing) go to
   the top folder on the chosen server, with the same progress and history entry as any
