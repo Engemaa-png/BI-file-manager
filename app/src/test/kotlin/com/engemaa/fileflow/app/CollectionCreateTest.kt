@@ -94,8 +94,16 @@ class CollectionCreateTest {
                 "; message: " + viewModel.state.value.message,
             File(root, "note.txt").exists(),
         )
-        val after = store.all().single()
-        assertEquals(listOf("note.txt"), after.entries.map { it.name })
+        // The entry is written after the file exists, so reading the collection here was
+        // reading it too early on a slower machine - the same fault as the folder test below.
+        awaitCondition(
+            "the file is in the collection. Collections: " +
+                store.all().map { it.name + " " + it.entries.size } +
+                "; message: " + viewModel.state.value.message,
+        ) {
+            store.all().single().entries.any { it.name == "note.txt" }
+        }
+        assertEquals(listOf("note.txt"), store.all().single().entries.map { it.name })
         // The collection place is reloaded after the create, and that reload is another
         // trip to the disk: waiting for the file alone made this pass here and fail on a
         // slower machine, which is a fault in the test rather than in the app.
