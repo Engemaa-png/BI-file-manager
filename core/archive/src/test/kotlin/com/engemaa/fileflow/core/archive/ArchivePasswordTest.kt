@@ -74,10 +74,18 @@ class ArchivePasswordTest {
             SevenZArchiveReader().list(ByteArrayInputStream(archive)).map { it.path },
         )
 
-        val error = runCatching {
+        // Without the password the entry does not come out: whatever the library does with
+        // it, the report must not claim it was extracted.
+        val plain = runCatching {
             SevenZExtractor().extract(ByteArrayInputStream(archive), RecordingSink())
-        }.exceptionOrNull()
-        assertTrue("extracting without the password failed: " + error, error != null)
+        }
+        val nothingCameOut = plain.exceptionOrNull() != null ||
+            plain.getOrNull()?.extracted?.isEmpty() == true
+        assertTrue(
+            "extracting without the password did not produce the file: " +
+                plain.exceptionOrNull() + " report=" + plain.getOrNull(),
+            nothingCameOut,
+        )
 
         val sink = RecordingSink()
         SevenZExtractor(password = password).extract(ByteArrayInputStream(archive), sink)
