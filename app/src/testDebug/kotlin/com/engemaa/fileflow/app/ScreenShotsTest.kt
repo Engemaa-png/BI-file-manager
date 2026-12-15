@@ -292,7 +292,10 @@ class ScreenShotsTest {
     fun `the delete question, naming each file`() {
         val files = listOf(
             file("old.apk", "application/vnd.android.package-archive"),
-            file("Screenshots", "inode/directory"),
+            // A folder really is a folder here: the line it gets says the contents go with
+            // it, and a picture that showed the file wording for a folder would be a
+            // picture of something the app does not do.
+            file("Screenshots", "inode/directory").copy(isDirectory = true, size = null),
         )
         compose.setContent {
             FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
