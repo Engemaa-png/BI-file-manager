@@ -66,7 +66,7 @@ internal fun HistoryDialog(
                             )
                             val hint = operation.undoHint
                             Text(
-                                text = hint ?: "Cannot be undone: the files left the device.",
+                                text = hint ?: "Deleted for good: there is nothing left to put back.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

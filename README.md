@@ -651,6 +651,10 @@ everything else is listed as not built yet.
   other copy. A server whose password or key was never saved is not offered, so the list
   never holds a row that cannot work. The other direction was already there, as "Save to
   Downloads" and "Save to a folder on the phone" on a server's own screen.
+- A rule's deletes are in the history like anything else. One the bin took says "moved to the
+  bin" and its entry offers to put the files back, into the folder each came from; one that
+  was deleted for good says so and offers nothing, because there is nothing left to point at.
+  An entry written before the history kept the bin's id is not offered as restorable.
 - An automatic index group is rebuilt by a clock as well as when the app opens: the app
   asks WorkManager to check every six hours, and each group's own interval decides whether
   anything happens. Android decides when that check really runs, so a group set to daily is
@@ -1063,7 +1067,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 657 tests today, counted from one run of the whole suite.
+That is 660 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1091,10 +1095,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Nothing here yet for choosing folders by typing a path. The picker walks the
   storage instead.
 - Tabs and dual-pane browsing.
-- Undoing a rule's deletes from the history. A run is recorded as history
-  entries, and the copies and renames it made can be undone from there; the files
-  a rule moved to the bin come back from the bin, and a permanent delete cannot
-  come back at all, which the entry says.
 - Re-running an interrupted operation from the recovery notice.
 - A plugin system.
 - TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes

@@ -2076,7 +2076,43 @@ class BrowserViewModel(
     fun undoOperation(operation: LoggedOperation) {
         val repository = historyRepository ?: return
         if (!operation.undoable) {
-            setMessage("A delete cannot be undone: those files are gone from the device.")
+            setMessage("This one cannot be undone: those files were deleted for good.")
+            return
+        }
+        // A delete the bin took is a different thing from a delete that removed the file:
+        // the first one still exists, in the bin, and putting it back is what undo means
+        // there. It goes back to the folder it came from, not to the one on screen.
+        if (operation.fromBin) {
+            val bridge = binBridge
+            if (bridge == null) {
+                setMessage("The bin is not open in this part of the app, so it cannot be put back.")
+                return
+            }
+            trackedLaunch {
+                runAction("Put it back") {
+                    var back = 0
+                    var missing = 0
+                    operation.entries.forEach { entry ->
+                        val binId = entry.fileId ?: return@forEach
+                        val into = entry.originalParentId?.takeIf { it.isNotBlank() }
+                            ?: _state.value.folderId
+                            ?: return@forEach
+                        if (bridge.restore(binId, into)) back++ else missing++
+                    }
+                    repository.remove(operation.id)
+                    _state.update { it.copy(history = repository.all()) }
+                    refreshBin()
+                    _state.value.folderId?.let { loadNow(it) }
+                    setMessage(
+                        when {
+                            missing == 0 && back == 1 -> "Put it back from the bin"
+                            missing == 0 -> "Put " + back + " items back from the bin"
+                            back == 0 -> "Nothing came back: the bin no longer has those files"
+                            else -> "Put " + back + " back; " + missing + " are no longer in the bin"
+                        },
+                    )
+                }
+            }
             return
         }
         val folderId = _state.value.folderId

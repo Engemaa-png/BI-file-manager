@@ -73,6 +73,8 @@ internal data class RunChange(
     val destination: String? = null,
     /** The file as the run first saw it, which a rename does not change. */
     val filePath: String = "",
+    /** The bin item this delete left behind, when the bin took it. */
+    val binId: String? = null,
 )
 
 internal data class RunResult(
@@ -174,7 +176,15 @@ internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis:
                 (if (removed.size == 1) " file" else " files") +
                 if (toBin == removed.size) " moved to the bin" else " deleted for good",
             atMillis = atMillis,
-            entries = removed.map { LoggedEntry(name = it.path.substringAfterLast('/')) },
+            entries = removed.map { change ->
+                LoggedEntry(
+                    // Only a bin delete has something to point at: the bin item is the
+                    // file, and the folder it came from is where it goes back.
+                    fileId = change.binId,
+                    name = change.path.substringAfterLast('/'),
+                    originalParentId = change.filePath.substringBeforeLast('/', ""),
+                )
+            },
         )
     }
 
@@ -420,7 +430,10 @@ internal class AutomationRunner(
         ) { output -> file.inputStream().use { it.copyTo(output) } }
         return when (outcome) {
             is BinOutcome.Kept -> if (file.delete()) {
-                done(entry, action, "in the bin").copy(kind = LoggedOperationKind.DELETE)
+                done(entry, action, "in the bin").copy(
+                    kind = LoggedOperationKind.DELETE,
+                    binId = outcome.item.id,
+                )
             } else {
                 refused(entry, action, "the bin took a copy but the file could not be removed")
             }

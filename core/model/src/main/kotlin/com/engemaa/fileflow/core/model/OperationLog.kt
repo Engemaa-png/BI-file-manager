@@ -22,8 +22,9 @@ data class LoggedEntry(
  *
  * Undo is only offered where it is honest. A rename can be renamed back, a move
  * can be moved back, a copy can have its copies removed, and a file or folder
- * the app created can be deleted again. A delete cannot be undone: there is no
- * recycle bin, so saying otherwise would be a lie about where the files went.
+ * the app created can be deleted again. A delete comes back only when the bin
+ * took it, because that is where the file still is; one that was deleted for
+ * good has nothing left to point at, and says so.
  */
 data class LoggedOperation(
     val id: String,
@@ -33,8 +34,19 @@ data class LoggedOperation(
     val destinationParentId: String? = null,
     val entries: List<LoggedEntry> = emptyList(),
 ) {
+    /**
+     * Whether the bin took these deletes, which is the only way a delete comes back.
+     *
+     * The entries of a bin delete carry the bin item's id; a permanent delete has nothing
+     * to point at, so it stays as it is.
+     */
+    val fromBin: Boolean
+        get() = kind == LoggedOperationKind.DELETE &&
+            entries.isNotEmpty() &&
+            entries.all { it.fileId != null }
+
     val undoable: Boolean
-        get() = kind != LoggedOperationKind.DELETE && entries.isNotEmpty()
+        get() = entries.isNotEmpty() && (kind != LoggedOperationKind.DELETE || fromBin)
 
     /** What undo will do, said plainly, or null when there is nothing to undo. */
     val undoHint: String?
@@ -45,6 +57,7 @@ data class LoggedOperation(
             kind == LoggedOperationKind.COPY -> "Deletes the copies this made"
             kind == LoggedOperationKind.CREATE -> "Deletes what was created"
             kind == LoggedOperationKind.ZIP -> "Deletes the archive this made"
+            kind == LoggedOperationKind.DELETE -> "Puts it back from the bin"
             else -> null
         }
 }
