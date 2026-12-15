@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.activity.enableEdgeToEdge
 
 /** The single activity. All screens are Compose. */
 class MainActivity : ComponentActivity() {
@@ -22,6 +23,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The app draws its own background under the bars and insets each screen's content,
+        // so it owns the whole window on every Android version, not only on 15 and up where
+        // the system does this whether the app asks or not.
+        enableEdgeToEdge()
         // An archive opened from another app arrives as a view intent.
         incomingArchive = archiveFrom(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)

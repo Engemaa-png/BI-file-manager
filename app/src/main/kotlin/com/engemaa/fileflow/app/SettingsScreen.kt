@@ -84,6 +84,9 @@ import com.engemaa.fileflow.core.model.ThemeText
 import com.engemaa.fileflow.feature.browser.IconChoicePicker
 import com.engemaa.fileflow.feature.browser.IconChoiceSwatch
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 /**
  * Everything that is about the app rather than about one folder.
@@ -185,7 +188,13 @@ internal fun SettingsScreen(
         contentColor = settingsTextColour,
     ) {
     MaterialTheme(colorScheme = scheme) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    // The surface paints the whole window, so his colour reaches the bars; the content sits
+    // inside them, and the back arrow is never under the clock.
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

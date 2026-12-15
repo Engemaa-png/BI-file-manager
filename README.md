@@ -11,6 +11,14 @@ everything else is listed as not built yet.
 
 ## What works today
 
+**The screen**
+
+- The app owns the whole window: its background reaches the status bar and the navigation bar
+  on every Android version, and every screen keeps its own content inside them, so the clock
+  never sits on a title and no button is under the navigation bar. The browser, the access
+  screens and Settings each do this through the same inset rule, so a new screen that follows
+  the pattern is covered by it.
+
 **Access**
 
 - **All files access.** With Android's All files access permission, Catfe

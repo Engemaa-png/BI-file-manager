@@ -15,9 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
@@ -63,6 +68,12 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ScreenShotsTest {
+
+    private companion object {
+        /** The sizes Android reports for a phone's bars: 24dp of status, 48dp of navigation. */
+        const val STATUS_BAR_DP = 24f
+        const val NAV_BAR_DP = 48f
+    }
 
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -579,6 +590,78 @@ class ScreenShotsTest {
             )
         }
         report("settings-colours", bitmap)
+    }
+
+    /**
+     * The system bars at the sizes a phone really has, handed to the window the way Android
+     * hands them: a status bar 24dp tall and a navigation bar 48dp. A screenshot of a screen
+     * with no bars drawn on it proves nothing about whether the content is clear of them, so
+     * every inset check here dispatches real insets first and then draws.
+     */
+    private fun renderWithBars(name: String, content: @Composable () -> Unit): Bitmap {
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                content()
+            }
+        }
+        compose.waitForIdle()
+        // Edge to edge, the way the activity sets it up: without this the window insets the
+        // whole composition and the app's own rule is never asked to do anything, which would
+        // make the picture look right for the wrong reason.
+        WindowCompat.setDecorFitsSystemWindows(compose.activity.window, false)
+        compose.waitForIdle()
+        val density = compose.activity.resources.displayMetrics.density
+        val bars = WindowInsetsCompat.Builder()
+            .setInsets(
+                WindowInsetsCompat.Type.systemBars(),
+                Insets.of(0, (STATUS_BAR_DP * density).toInt(), 0, (NAV_BAR_DP * density).toInt()),
+            )
+            .build()
+        ViewCompat.dispatchApplyWindowInsets(compose.activity.window.decorView, bars)
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
+        File(shots, name + ".png").outputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        return bitmap
+    }
+
+    @Test
+    fun `settings keeps the header clear of the status bar`() {
+        // The bug he photographed: the clock and the battery sat on top of the back arrow.
+        val bitmap = renderWithBars("settings-bars") {
+            SettingsScreen(
+                theme = ThemeSettings(),
+                onThemeChange = {},
+                overrides = IconOverrides(),
+                onExtensionIcon = { _, _ -> },
+                bin = BinPolicy(),
+                onBinChange = {},
+                archiveTypes = emptyList(),
+                onArchiveTypeChange = { _, _ -> },
+                onArchiveOptionsChange = {},
+                onOpenIndexGroups = {},
+                onBack = {},
+            )
+        }
+        val density = compose.activity.resources.displayMetrics.density
+        val title = compose.onNodeWithText("Settings").fetchSemanticsNode().boundsInRoot
+        val statusBar = STATUS_BAR_DP * density
+        assertTrue(
+            "the title starts at " + title.top + "px, which is under a " + statusBar +
+                "px status bar",
+            title.top >= statusBar,
+        )
+        val back = compose.onNodeWithContentDescription("Back to the files")
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue("the back arrow is below the status bar", back.top >= statusBar)
+        report("settings-bars", bitmap)
     }
 
     @Test
