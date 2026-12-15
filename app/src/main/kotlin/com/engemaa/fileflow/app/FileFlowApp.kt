@@ -195,6 +195,58 @@ fun FileFlowApp(
     // Back from the root of a server returns to the list it was opened from.
     BackHandler(enabled = browsingSftp != null) { browsingSftp = null }
 
+    /**
+     * Whether a saved server has what it needs to sign in.
+     *
+     * A connection whose password or key was never saved is not offered as a place to
+     * carry a file to: the picker would be promising something it cannot do.
+     */
+    fun canSignIn(connection: com.engemaa.fileflow.app.SftpConnection): Boolean =
+        if (connection.auth == com.engemaa.fileflow.app.SftpAuth.KEY) {
+            sftpStore.keyText(connection.id) != null
+        } else {
+            sftpStore.password(connection.id) != null
+        }
+
+    /** Opens one saved server, the same way the server's own screen does. */
+    fun providerFor(
+        connection: com.engemaa.fileflow.app.SftpConnection,
+    ): com.engemaa.fileflow.core.storage.StorageProvider? {
+        val credentials = if (connection.auth == com.engemaa.fileflow.app.SftpAuth.KEY) {
+            com.engemaa.fileflow.app.sftp.SftpCredentials(
+                keyText = sftpStore.keyText(connection.id),
+                keyPassphrase = sftpStore.keyPassphrase(connection.id),
+            )
+        } else {
+            com.engemaa.fileflow.app.sftp.SftpCredentials(
+                password = sftpStore.password(connection.id),
+            )
+        }
+        if (!credentials.usable) return null
+        return com.engemaa.fileflow.app.sftp.SftpStorageProvider(
+            host = connection.host,
+            port = connection.port,
+            user = connection.user,
+            credentials = credentials,
+            trust = object : com.engemaa.fileflow.app.sftp.HostKeyTrust {
+                override fun remembered(): String? =
+                    sftpStore.find(connection.id)?.fingerprint
+
+                override fun accept(fingerprint: String) {
+                    sftpStore.rememberFingerprint(connection.id, fingerprint)
+                }
+            },
+            // Only a sign-in that worked dates the connection: an attempt that never got
+            // in is not a use.
+            onOpened = { sftpStore.markUsed(connection.id) },
+        )
+    }
+
+    /** The servers a file can be carried to from the phone, in the order he saved them. */
+    val sftpTargets: () -> List<com.engemaa.fileflow.app.SftpConnection> = {
+        sftpStore.all().filter { connection -> canSignIn(connection) }
+    }
+
     val sftpConnection = browsingSftp
     // Bumped by "Try again", so the network is asked again rather than remembered.
     var networkCheck by remember { mutableStateOf(0) }
@@ -210,40 +262,7 @@ fun FileFlowApp(
             )
             return
         }
-        val credentials = remember(sftpConnection.id) {
-            if (sftpConnection.auth == com.engemaa.fileflow.app.SftpAuth.KEY) {
-                com.engemaa.fileflow.app.sftp.SftpCredentials(
-                    keyText = sftpStore.keyText(sftpConnection.id),
-                    keyPassphrase = sftpStore.keyPassphrase(sftpConnection.id),
-                )
-            } else {
-                com.engemaa.fileflow.app.sftp.SftpCredentials(
-                    password = sftpStore.password(sftpConnection.id),
-                )
-            }
-        }
-        val provider = remember(sftpConnection.id, credentials) {
-            if (credentials.usable) {
-                com.engemaa.fileflow.app.sftp.SftpStorageProvider(
-                    host = sftpConnection.host,
-                    port = sftpConnection.port,
-                    user = sftpConnection.user,
-                    credentials = credentials,
-                    trust = object : com.engemaa.fileflow.app.sftp.HostKeyTrust {
-                        override fun remembered(): String? =
-                            sftpStore.find(sftpConnection.id)?.fingerprint
-                        override fun accept(fingerprint: String) {
-                            sftpStore.rememberFingerprint(sftpConnection.id, fingerprint)
-                        }
-                    },
-                    // Only a sign-in that worked dates the connection: an attempt
-                    // that never got in is not a use.
-                    onOpened = { sftpStore.markUsed(sftpConnection.id) },
-                )
-            } else {
-                null
-            }
-        }
+        val provider = remember(sftpConnection.id) { providerFor(sftpConnection) }
         DisposableEffect(provider) {
             onDispose { provider?.close() }
         }
@@ -292,6 +311,8 @@ fun FileFlowApp(
             automationLastRun = automationStore,
             sftpConnections = sftpStore,
             onBrowseSftp = { connection -> browsingSftp = connection },
+            sftpTargets = sftpTargets,
+            sftpProvider = { connection -> providerFor(connection) },
             bin = binBridge,
             index = indexBridge,
             indexStore = searchIndexStore,
@@ -339,6 +360,8 @@ fun FileFlowApp(
             automationLastRun = automationStore,
             sftpConnections = sftpStore,
             onBrowseSftp = { connection -> browsingSftp = connection },
+            sftpTargets = sftpTargets,
+            sftpProvider = { connection -> providerFor(connection) },
             bin = binBridge,
             index = indexBridge,
             indexStore = searchIndexStore,

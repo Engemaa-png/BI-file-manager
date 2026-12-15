@@ -36,6 +36,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateMapOf
+import com.engemaa.fileflow.app.sftp.ServerPickerDialog
+import com.engemaa.fileflow.app.sftp.SftpPaths
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -137,6 +142,14 @@ internal fun BrowserHost(
     /** The place a launcher shortcut named, opened once and then cleared. */
     openPanel: ShortcutTarget? = null,
     onPanelOpened: () -> Unit = {},
+    /**
+     * The servers a file can be carried to from here, or null where this place cannot
+     * carry one. Only servers the app can sign in to are offered, so the list never
+     * holds a row that cannot work.
+     */
+    sftpTargets: (() -> List<SftpConnection>)? = null,
+    /** Opens one server, or null when it cannot be opened. Closed when this screen goes. */
+    sftpProvider: ((SftpConnection) -> StorageProvider?)? = null,
 ) {
     val context = LocalContext.current
     // Which tools the Tools page offers, read once and re-read when he changes it.
@@ -331,6 +344,17 @@ internal fun BrowserHost(
     // A launcher shortcut lands here: the place it named opens once, and the request is
     // cleared, so coming back to the app later does not open it again.
     var searchOnStart by remember { mutableStateOf(false) }
+    // The server picker, and the servers it has already opened. A connection is opened
+    // once and kept, because a copy that is still running needs it: closing it as soon as
+    // the picker closed would cut the transfer in half.
+    var choosingServer by remember { mutableStateOf(false) }
+    val carriedServers = remember { mutableStateMapOf<String, StorageProvider>() }
+    DisposableEffect(Unit) {
+        onDispose {
+            carriedServers.values.forEach { runCatching { it.close() } }
+            carriedServers.clear()
+        }
+    }
     LaunchedEffect(openPanel) {
         when (openPanel) {
             null -> return@LaunchedEffect
@@ -640,6 +664,12 @@ internal fun BrowserHost(
                     savePicker.launch(null)
                 }
             }
+            if (sftpTargets != null && sftpProvider != null) {
+                SheetEntry(Icons.Default.CloudUpload, "Copy to a server") {
+                    close()
+                    choosingServer = true
+                }
+            }
             SheetEntry(Icons.Default.PlayCircle, "Automations") {
                 close()
                 automationSheetOpen = true
@@ -665,6 +695,33 @@ internal fun BrowserHost(
             }
         },
     )
+
+    if (choosingServer && sftpTargets != null && sftpProvider != null) {
+        ServerPickerDialog(
+            connections = sftpTargets.invoke(),
+            onPick = { connection ->
+                choosingServer = false
+                val other = carriedServers[connection.id] ?: sftpProvider.invoke(connection)
+                if (other != null) {
+                    carriedServers[connection.id] = other
+                    // The files he picked, or everything showing when nothing is picked:
+                    // the same rule the other ways of carrying files follow.
+                    val files = state.selectedFiles.ifEmpty {
+                        state.items.filterNot { it.isDirectory }
+                    }
+                    viewModel.carryAcross(
+                        files = files,
+                        other = other,
+                        intoFolderId = SftpPaths.ROOT,
+                        label = "Copy to " + connection.name,
+                        where = connection.name,
+                        fromThisPlace = true,
+                    )
+                }
+            },
+            onDismiss = { choosingServer = false },
+        )
+    }
 
     // The bin's first meeting: a light and an arrow over the bin itself, once.
     // After that the bin says plainly that it is off, as a line, and this never

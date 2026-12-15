@@ -645,6 +645,12 @@ everything else is listed as not built yet.
   opens on the folders screen if nothing has been granted yet, because there is nothing
   else it can honestly show. A shortcut for a folder is not offered: a folder is a choice
   the app cannot make for him.
+- Carrying files to a server, from the phone: the side sheet's "Copy to a server" lists
+  the servers the app can sign in to, and the picked files (or everything showing) go to
+  the top folder on the chosen server, with the same progress and history entry as any
+  other copy. A server whose password or key was never saved is not offered, so the list
+  never holds a row that cannot work. The other direction was already there, as "Save to
+  Downloads" and "Save to a folder on the phone" on a server's own screen.
 - A rule can be told to stop, touching nothing, when more files match than a number he
   sets. It is checked once, before the first action, and the run is written down as needing
   a look rather than as an ordinary success: a rule that runs on its own has nobody to ask,
@@ -1046,7 +1052,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 646 tests today, counted from one run of the whole suite.
+That is 649 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1084,9 +1090,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
   a rule moved to the bin come back from the bin, and a permanent delete cannot
   come back at all, which the entry says.
 - Re-running an interrupted operation from the recovery notice.
-- Copying a file from the phone to a server, or the other way round, as one action.
-  A server can be browsed and changed, but a file is not carried between the phone and
-  a server by the app yet.
 - A plugin system.
 - TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes
   and reads.
