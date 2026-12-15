@@ -144,10 +144,14 @@ class ScreenSmokeTest {
         }
         compose.onAllNodesWithText("Open")[0].performClick()
         // The section screen replaces the list in place, so Settings stays underneath.
-        compose.onNodeWithText("Show the old one").assertIsDisplayed()
-        compose.onNodeWithText("Show the old one").performClick()
-        compose.onNodeWithText("Show the new one").assertIsDisplayed()
-        compose.onNodeWithText("You are looking at the theme as it is now.").assertIsDisplayed()
+        compose.onNodeWithText("Show old").assertIsDisplayed()
+        compose.onNodeWithText("Show new").assertIsDisplayed()
+        // A quick tap pins what he has now, and the sentence says which he is looking at.
+        compose.onNodeWithText("Show old").performClick()
+        compose.onNodeWithText(
+            "You are looking at the theme as it is now. Hold Show new to see your " +
+                "changes, or tap it to keep them on screen.",
+        ).assertIsDisplayed()
         assert(previews.last() == ThemeSettings())
     }
 

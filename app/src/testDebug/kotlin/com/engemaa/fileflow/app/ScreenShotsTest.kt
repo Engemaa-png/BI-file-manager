@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -299,6 +300,27 @@ class ScreenShotsTest {
         compose.onNodeWithText("Pick a file").performScrollTo()
         val bitmap = capture("builder")
         report("builder", bitmap)
+    }
+
+    @Test
+    fun `a theme section, with Show old and Show new`() {
+        render("theme-section-behind") {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                ThemeEditor(
+                    saved = ThemeSettings(),
+                    onSave = {},
+                    onClose = {},
+                    onPreview = {},
+                )
+            }
+        }
+        compose.onAllNodesWithText("Open")[0].performClick()
+        val bitmap = capture("theme-section")
+        report("theme-section", bitmap)
     }
 
     @Test

@@ -28,6 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.unit.dp
 
 /** One thing the theme editor can change, and where its editor lives. */
@@ -167,6 +171,52 @@ internal fun ThemeEditor(
     }
 }
 
+/**
+ * A button that shows something while it is held.
+ *
+ * A press shows the version, letting go puts back what was pinned, and a tap pins the
+ * version he tapped. Both are useful: holding is for comparing, a tap is for looking
+ * around the screen without keeping a finger on it.
+ */
+@Composable
+private fun HoldToShowButton(
+    label: String,
+    pinned: Boolean,
+    onHold: (Boolean) -> Unit,
+    onTap: () -> Unit,
+) {
+    // The button's own press state is what is watched, rather than a gesture laid over it:
+    // a gesture on the modifier never saw the press, because the button consumed it.
+    val source = remember { MutableInteractionSource() }
+    var pressedAt by remember { mutableStateOf(0L) }
+    LaunchedEffect(source) {
+        source.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    pressedAt = System.currentTimeMillis()
+                    onHold(true)
+                }
+                is PressInteraction.Release, is PressInteraction.Cancel -> onHold(false)
+                else -> Unit
+            }
+        }
+    }
+    // A quick tap pins the version he tapped; a real hold only compares, so letting go
+    // after looking at it for a while puts his own change back rather than leaving him
+    // stuck on the old one.
+    val onClick = {
+        if (System.currentTimeMillis() - pressedAt < TAP_MILLIS) onTap()
+    }
+    if (pinned) {
+        Button(onClick = onClick, interactionSource = source) { Text(label) }
+    } else {
+        OutlinedButton(onClick = onClick, interactionSource = source) { Text(label) }
+    }
+}
+
+/** How short a press still counts as a tap rather than a hold. */
+private const val TAP_MILLIS = 400L
+
 /** One section's editor, with the old and the new at the top and a way out. */
 @Composable
 private fun ThemeSectionScreen(
@@ -179,7 +229,10 @@ private fun ThemeSectionScreen(
     onCancel: () -> Unit,
 ) {
     var showingOld by remember { mutableStateOf(false) }
-    val shown = if (showingOld) saved else draft
+    // While a button is held, that version is what the app wears; letting go puts back
+    // whichever one he had pinned with a tap.
+    var holding by remember { mutableStateOf<Boolean?>(null) }
+    val shown = if (holding ?: showingOld) saved else draft
     // The app itself wears what this screen says it is showing, from the moment the
     // section opens, so the change is seen where it will be used and the sentence under
     // the button is true.
@@ -196,15 +249,30 @@ private fun ThemeSectionScreen(
             Text(section.label, style = MaterialTheme.typography.titleMedium)
         }
         // The whole app takes the preview while it is on, so what he sees is the real
-        // thing rather than a sample drawn in a box.
-        Button(onClick = { showingOld = !showingOld }) {
-            Text(if (showingOld) "Show the new one" else "Show the old one")
+        // thing rather than a sample drawn in a box. Holding a button shows that version
+        // for as long as his finger is down, which is how two colours are compared; a tap
+        // pins the one he tapped, so it stays while he looks around.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HoldToShowButton(
+                label = "Show old",
+                pinned = showingOld,
+                onHold = { down -> holding = if (down) true else null },
+                onTap = { showingOld = true },
+            )
+            HoldToShowButton(
+                label = "Show new",
+                pinned = !showingOld,
+                onHold = { down -> holding = if (down) false else null },
+                onTap = { showingOld = false },
+            )
         }
         Text(
-            text = if (showingOld) {
-                "You are looking at the theme as it is now."
+            text = if (shown == saved) {
+                "You are looking at the theme as it is now. Hold Show new to see your " +
+                    "changes, or tap it to keep them on screen."
             } else {
-                "You are looking at your changes, which are not saved yet."
+                "You are looking at your changes, which are not saved yet. Hold Show old to " +
+                    "compare with what you have now."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
