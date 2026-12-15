@@ -33,6 +33,7 @@ import java.io.File
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -315,6 +316,39 @@ class ScreenShotsTest {
             )
         }
         report("reading", bitmap)
+    }
+
+    @Test
+    fun `the spinner on a folder being read is moving, not a dot`() {
+        // Two frames of the same screen, a fifth of a second apart. If the indicator is
+        // really animating the two pictures differ; a static dot would draw the same twice.
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                BrowserScreen(
+                    state = BrowserUiState(
+                        folderId = "root",
+                        crumbs = listOf(Crumb("root", "Internal storage")),
+                        isLoading = true,
+                    ),
+                    actions = quietActions(),
+                )
+            }
+        }
+        compose.mainClock.advanceTimeBy(16)
+        val first = capture("spinner-a")
+        compose.mainClock.advanceTimeBy(320)
+        val second = capture("spinner-b")
+        compose.mainClock.autoAdvance = true
+
+        var different = 0
+        for (x in 0 until min(first.width, second.width)) {
+            for (y in 0 until min(first.height, second.height)) {
+                if (first.getPixel(x, y) != second.getPixel(x, y)) different++
+            }
+        }
+        println("SPINNER frames differ in " + different + " pixels")
+        assertTrue("the indicator moved between the two frames: " + different, different > 0)
     }
 
     @Test
