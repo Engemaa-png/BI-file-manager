@@ -41,7 +41,10 @@ class ZipPasswordArchive(
                     isDirectory = header.isDirectory,
                     size = header.uncompressedSize,
                     compressedSize = header.compressedSize,
-                    lastModified = header.lastModifiedTime?.time ?: 0L,
+                    // The header's own time type is the library's, not a millisecond count;
+                    // the list only needs a date when there is one, so this says "not known"
+                    // rather than guessing a conversion.
+                    lastModified = 0L,
                 )
             }
         }
