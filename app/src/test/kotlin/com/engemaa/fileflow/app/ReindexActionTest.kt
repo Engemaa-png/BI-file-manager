@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.app
 
 import android.content.Context
-import android.os.Environment
 import androidx.test.core.app.ApplicationProvider
 import com.engemaa.fileflow.core.automation.ActionIds
 import com.engemaa.fileflow.core.automation.ActionRegistry
@@ -143,10 +142,10 @@ class ReindexActionTest {
         // The whole chain the way the app runs it: the trigger, the runner, the action,
         // over the phone's own storage. A second run would rebuild the group again, which
         // shows up as a newer build time; a loop would not finish at all.
-        val device = Environment.getExternalStorageDirectory()!!
-        File(device, "note.txt").writeText("hello")
+        // The rule watches a folder of this test's own: writing into the phone's shared
+        // storage would leave a file behind for every later test in the run to trip on.
         val reports = folder.newFolder("reports")
-        AutomationRuleStore(context).write(listOf(rule("group-1", reports, watch = device)))
+        AutomationRuleStore(context).write(listOf(rule("group-1", reports)))
         val store = SearchIndexStore(context)
         store.saveGroup(IndexGroup(id = "group-1", name = "Docs"))
 
@@ -156,7 +155,7 @@ class ReindexActionTest {
         assertTrue(
             "the rule ran and changed something: lastRun=" + lastRun +
                 ", rules=" + AutomationRuleStore(context).read().map { it.id + "/" + it.enabled } +
-                ", files in the watched folder=" + device.listFiles()?.map { it.name },
+                ", files in the watched folder=" + root.listFiles()?.map { it.name },
             lastRun != null && lastRun.changed >= 1,
         )
         assertTrue("the rule's own report is there", File(reports, "after-a-scan.txt").isFile)
