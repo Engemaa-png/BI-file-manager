@@ -80,6 +80,17 @@ android {
     // The screen smoke tests below render real composables, which needs the app's
     // resources and a real Android runtime on the JVM.
     testOptions {
+        // A failing test in CI says why in the run's own log: the message the assertion
+        // wrote, not only its line. Without this a red run shows "AssertionError at
+        // file:line" and the reason has to be guessed from a report nobody downloads.
+        testOptions {
+            unitTests.all { test ->
+                test.testLogging {
+                    events("failed")
+                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                }
+            }
+        }
         unitTests {
             isIncludeAndroidResources = true
             // CI downloads the one Android runtime Robolectric needs and points this at it,

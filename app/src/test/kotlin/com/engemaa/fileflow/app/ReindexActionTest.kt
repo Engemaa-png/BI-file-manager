@@ -153,8 +153,12 @@ class ReindexActionTest {
         AutomationOnIndexScan.run(context)
 
         val lastRun = AutomationRuleStore(context).lastRun("rule-reindex")
-        assertNotNull("the rule ran", lastRun)
-        assertTrue("the run changed something: " + lastRun!!.changed, lastRun.changed >= 1)
+        assertTrue(
+            "the rule ran and changed something: lastRun=" + lastRun +
+                ", rules=" + AutomationRuleStore(context).read().map { it.id + "/" + it.enabled } +
+                ", files in the watched folder=" + device.listFiles()?.map { it.name },
+            lastRun != null && lastRun.changed >= 1,
+        )
         assertTrue("the rule's own report is there", File(reports, "after-a-scan.txt").isFile)
         val entries = store.search(listOf("group-1"), IndexQuery(text = ""))
         assertNotNull(
