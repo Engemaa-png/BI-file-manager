@@ -10,7 +10,7 @@ import android.content.Intent
  * without guessing: a shortcut that only opened the browser's front door would be a
  * shortcut to nothing.
  */
-internal enum class ShortcutTarget(
+enum class ShortcutTarget(
     /** The id the shortcut declares, and the value it puts in [EXTRA]. */
     val id: String,
     /** The action its intent carries. */
