@@ -1,0 +1,132 @@
+package com.engemaa.fileflow.app
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.operations.FileOperationEngine
+import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
+import com.engemaa.fileflow.feature.browser.ArchiveBridge
+import com.engemaa.fileflow.feature.browser.BrowserViewModel
+import com.engemaa.fileflow.core.archive.ZipSink
+import com.engemaa.fileflow.core.archive.ZipSource
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Creating a file inside a collection.
+ *
+ * Reported from the phone: the option was there and nothing was ever created. The cause
+ * was that a collection place has no folder of its own, so the create call returned at
+ * once; the file is now created in the collection's own folder and shows in the
+ * collection, and a collection without one says so instead of doing nothing.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class CollectionCreateTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private lateinit var store: CollectionStore
+    private lateinit var viewModel: BrowserViewModel
+    private lateinit var root: File
+
+    private val noArchive = object : ArchiveBridge {
+        override fun sink(destinationFolderId: String): ZipSink = error("not used here")
+        override suspend fun sources(files: List<StorageFile>): List<ZipSource> = emptyList()
+    }
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        root = folder.newFolder("internal")
+        store = CollectionStore(context)
+        val provider = FileSystemStorageProvider(context, "test.files")
+        viewModel = BrowserViewModel(
+            provider = provider,
+            engine = FileOperationEngine(provider),
+            archiveBridge = noArchive,
+            collectionRepository = store,
+            rootFolderId = root.absolutePath,
+            rootFolderName = "Internal storage",
+        )
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `a file created inside a collection is on disk and in the collection`() = runTest {
+        viewModel.createCollection("Holiday photos")
+        val collection = store.all().single()
+        viewModel.setCollectionDestination(collection.id, root.absolutePath, "Internal")
+        viewModel.viewCollection(collection.id)
+
+        viewModel.createFile("note.txt")
+        awaitFile(File(root, "note.txt"))
+
+        assertTrue("the file is on disk", File(root, "note.txt").exists())
+        val after = store.all().single()
+        assertEquals(listOf("note.txt"), after.entries.map { it.name })
+        assertTrue(
+            "the file shows in the collection place",
+            viewModel.state.value.items.any { it.name == "note.txt" },
+        )
+    }
+
+    @Test
+    fun `a folder created inside a collection is on disk and in the collection`() = runTest {
+        viewModel.createCollection("Work")
+        val collection = store.all().single()
+        viewModel.setCollectionDestination(collection.id, root.absolutePath, "Internal")
+        viewModel.viewCollection(collection.id)
+
+        viewModel.createFolder("Receipts")
+        awaitFile(File(root, "Receipts"))
+
+        assertTrue(File(root, "Receipts").isDirectory)
+        assertEquals(listOf("Receipts"), store.all().single().entries.map { it.name })
+    }
+
+    @Test
+    fun `a collection with no folder says so instead of doing nothing`() = runTest {
+        viewModel.createCollection("Nowhere")
+        viewModel.viewCollection(store.all().single().id)
+
+        viewModel.createFile("note.txt")
+
+        val message = viewModel.state.value.message.orEmpty()
+        assertTrue(
+            "the message explains what to do: " + message,
+            message.contains("no folder", ignoreCase = true),
+        )
+        assertEquals(0, root.listFiles()?.size ?: 0)
+    }
+
+    /** The create runs on the IO dispatcher, so the test waits for the disk, not for a clock. */
+    private fun awaitFile(target: File) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline) {
+            if (target.exists()) return
+            Thread.sleep(20)
+        }
+    }
+}

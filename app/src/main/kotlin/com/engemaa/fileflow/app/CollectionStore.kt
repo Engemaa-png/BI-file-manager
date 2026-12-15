@@ -31,6 +31,21 @@ class CollectionStore(context: Context) : CollectionRepository {
         return created
     }
 
+    override fun setDestination(collectionId: String, folderId: String?, folderName: String?) {
+        write(
+            read().map { collection ->
+                if (collection.id == collectionId) {
+                    collection.copy(
+                        destinationFolderId = folderId,
+                        destinationFolderName = folderName,
+                    )
+                } else {
+                    collection
+                }
+            },
+        )
+    }
+
     override fun delete(id: String) {
         write(read().filterNot { it.id == id })
     }
@@ -90,6 +105,10 @@ class CollectionStore(context: Context) : CollectionRepository {
                 Collection(
                     id = id,
                     name = name,
+                    destinationFolderId = json.optString("destinationFolderId")
+                        .takeIf { it.isNotEmpty() },
+                    destinationFolderName = json.optString("destinationFolderName")
+                        .takeIf { it.isNotEmpty() },
                     entries = (0 until entries.length()).mapNotNull { entryIndex ->
                         val entry = entries.optJSONObject(entryIndex) ?: return@mapNotNull null
                         CollectionEntry(
@@ -123,6 +142,8 @@ class CollectionStore(context: Context) : CollectionRepository {
                 JSONObject()
                     .put("id", collection.id)
                     .put("name", collection.name)
+                    .put("destinationFolderId", collection.destinationFolderId.orEmpty())
+                    .put("destinationFolderName", collection.destinationFolderName.orEmpty())
                     .put("entries", entries),
             )
         }

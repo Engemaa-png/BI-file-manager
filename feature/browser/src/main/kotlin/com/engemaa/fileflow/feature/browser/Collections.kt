@@ -12,6 +12,14 @@ interface CollectionRepository {
 
     fun create(name: String): Collection
 
+    /**
+     * Sets the folder a collection creates things in, or clears it with null.
+     *
+     * Kept on the collection rather than passed at creation only, so a collection made
+     * before this existed can be given one later.
+     */
+    fun setDestination(collectionId: String, folderId: String?, folderName: String?)
+
     fun delete(id: String)
 
     fun addEntry(collectionId: String, entry: CollectionEntry)

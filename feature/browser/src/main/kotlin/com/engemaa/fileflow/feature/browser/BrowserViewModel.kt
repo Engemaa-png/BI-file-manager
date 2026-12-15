@@ -429,35 +429,63 @@ class BrowserViewModel(
         updateSort(_state.value.sort.toggled())
     }
 
-    /** Creates an empty file in the folder being browsed. */
-    fun createFile(name: String) {
-        val folderId = _state.value.folderId ?: return
-        trackedLaunch {
-            runAction("Create file") {
-                val created = engine.createFile(folderId, name)
-                record(
-                    LoggedOperationKind.CREATE,
-                    "New file " + created.name,
-                    listOf(LoggedEntry(fileId = created.id, name = created.name)),
-                )
-                loadNow(folderId)
-                setMessage("Created " + created.name)
-            }
-        }
-    }
+    /** Creates an empty file in the folder being browsed, or in the collection's folder. */
+    fun createFile(name: String) = createInPlace(name, folder = false)
 
-    fun createFolder(name: String) {
-        val folderId = _state.value.folderId ?: return
+    fun createFolder(name: String) = createInPlace(name, folder = true)
+
+    /**
+     * Creates an item where the list he is looking at can hold it.
+     *
+     * In a folder that is the folder itself. In a collection there is no folder of its
+     * own - a collection holds pointers - so the collection's own destination folder is
+     * used, and what is created there is added to the collection so it shows where it was
+     * made. A collection with no folder says so instead of doing nothing: a control that
+     * silently does nothing reads as a broken app, which is exactly how this was reported.
+     */
+    private fun createInPlace(name: String, folder: Boolean) {
+        val state = _state.value
+        val collection = state.collectionPlace
+        val target = state.folderId ?: collection?.destinationFolderId
+        if (target == null) {
+            setMessage(
+                "This collection has no folder of its own, so there is nowhere to create " +
+                    "it. Choose a folder for the collection first.",
+            )
+            return
+        }
         trackedLaunch {
-            runAction("Create folder") {
-                val created = engine.createFolder(folderId, name)
+            runAction(if (folder) "Create folder" else "Create file") {
+                val created = if (folder) {
+                    engine.createFolder(target, name)
+                } else {
+                    engine.createFile(target, name)
+                }
                 record(
                     LoggedOperationKind.CREATE,
-                    "New folder " + created.name,
+                    (if (folder) "New folder " else "New file ") + created.name,
                     listOf(LoggedEntry(fileId = created.id, name = created.name)),
                 )
-                loadNow(folderId)
-                setMessage("Folder created")
+                if (collection != null) {
+                    collectionRepository?.addEntry(
+                        collection.id,
+                        CollectionEntry(
+                            providerId = provider.providerId,
+                            fileId = created.id,
+                            name = created.name,
+                            isDirectory = created.isDirectory,
+                        ),
+                    )
+                    val refreshed = collectionRepository
+                        ?.all()
+                        ?.firstOrNull { it.id == collection.id }
+                        ?: collection
+                    _state.update { it.copy(collections = collectionRepository?.all() ?: it.collections) }
+                    loadCollectionPlace(refreshed)
+                } else {
+                    loadNow(target)
+                }
+                setMessage(if (folder) "Folder created" else "Created " + created.name)
             }
         }
     }
@@ -1683,6 +1711,18 @@ class BrowserViewModel(
     fun createCollection(name: String) {
         val repository = collectionRepository ?: return
         repository.create(name)
+        _state.update { it.copy(collections = repository.all()) }
+    }
+
+    /**
+     * Sets the folder a collection creates things in.
+     *
+     * The list is re-read from the repository afterwards, so the collection being looked
+     * at and the collection in the sheet agree about where new things go.
+     */
+    fun setCollectionDestination(collectionId: String, folderId: String?, folderName: String?) {
+        val repository = collectionRepository ?: return
+        repository.setDestination(collectionId, folderId, folderName)
         _state.update { it.copy(collections = repository.all()) }
     }
 

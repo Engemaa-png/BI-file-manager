@@ -19,6 +19,16 @@ data class Collection(
     val id: String,
     val name: String,
     val entries: List<CollectionEntry> = emptyList(),
+    /**
+     * The folder anything created inside the collection is created in.
+     *
+     * A collection holds pointers, so it has no folder of its own to create in. Without
+     * one it can still hold files that exist elsewhere, but creating something inside it
+     * has nowhere to go, which is why it is asked for rather than assumed.
+     */
+    val destinationFolderId: String? = null,
+    /** The same folder's name, so the collection can say where it creates things. */
+    val destinationFolderName: String? = null,
 )
 
 /** What a collection may be called, and how entries are added and removed. */
