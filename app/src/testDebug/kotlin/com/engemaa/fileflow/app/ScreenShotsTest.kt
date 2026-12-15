@@ -38,6 +38,8 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.ThemeAccents
 import com.engemaa.fileflow.feature.browser.DeleteDialog
 import com.engemaa.fileflow.feature.browser.HistoryScreen
+import com.engemaa.fileflow.feature.browser.EmptyFolderScope
+import com.engemaa.fileflow.feature.browser.ToolFullScreen
 import com.engemaa.fileflow.feature.browser.OperationPlan
 import com.engemaa.fileflow.feature.browser.PasteConfirm
 import com.engemaa.fileflow.feature.browser.PasteDialog
@@ -738,6 +740,71 @@ class ScreenShotsTest {
             )
         }
         report("history", bitmap)
+    }
+
+    @Test
+    fun `the sha256 tool full screen, with a fingerprint ready to copy`() {
+        val state = ToolsState(
+            checksumFile = file("backup.zip", "application/zip"),
+            checksum = "9f2c1d0e7a4b6c8d5e3f1a0b9c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d",
+        )
+        val bitmap = render("tool-checksum") {
+            ToolFullScreen(
+                tool = BrowserTool.CHECKSUMS,
+                state = state,
+                files = listOf(
+                    file("backup.zip", "application/zip"),
+                    file("note.txt", "text/plain"),
+                    file("photo.jpg", "image/jpeg"),
+                ),
+                folderPath = "Internal storage / Downloads",
+                onPickFile = {},
+                onCopyChecksum = {},
+                onScope = {},
+                onMinBytes = {},
+                onRunLargest = {},
+                onRunEmptyFolders = {},
+                onToggleFolder = {},
+                onChooseAll = {},
+                onDeleteChosen = {},
+                onOpenFolder = {},
+                onBack = {},
+            )
+        }
+        report("tool-checksum", bitmap)
+    }
+
+    @Test
+    fun `the empty folders tool, with two of them ticked`() {
+        val empty = listOf(
+            file("Old downloads", "inode/directory"),
+            file("Screenshots", "inode/directory"),
+        )
+        val state = ToolsState(
+            emptyFolders = empty,
+            scope = EmptyFolderScope.THIS_FOLDER,
+            emptyChosen = setOf(empty[0].id),
+        )
+        val bitmap = render("tool-empty-folders") {
+            ToolFullScreen(
+                tool = BrowserTool.EMPTY_FOLDERS,
+                state = state,
+                files = emptyList(),
+                folderPath = "Internal storage / DCIM",
+                onPickFile = {},
+                onCopyChecksum = {},
+                onScope = {},
+                onMinBytes = {},
+                onRunLargest = {},
+                onRunEmptyFolders = {},
+                onToggleFolder = {},
+                onChooseAll = {},
+                onDeleteChosen = {},
+                onOpenFolder = {},
+                onBack = {},
+            )
+        }
+        report("tool-empty-folders", bitmap)
     }
 
     @Test

@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,6 +49,7 @@ internal fun ToolsDialog(
     state: ToolsState,
     tools: List<BrowserTool>,
     onRun: (BrowserTool) -> Unit,
+    onOpenFull: (BrowserTool) -> Unit = {},
     onDeleteEmptyFolders: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -82,6 +85,13 @@ internal fun ToolsDialog(
                                     text = tool.detail,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            IconButton(onClick = { onOpenFull(tool) }) {
+                                Icon(
+                                    imageVector = Icons.Default.Fullscreen,
+                                    contentDescription = "Open " + tool.title + " full screen",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             Icon(
@@ -136,7 +146,7 @@ internal fun ToolsDialog(
 }
 
 @Composable
-private fun TreemapChart(items: List<Pair<String, Long>>, modifier: Modifier = Modifier) {
+internal fun TreemapChart(items: List<Pair<String, Long>>, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
     val primary = MaterialTheme.colorScheme.primary
     val onBlock = MaterialTheme.colorScheme.onPrimary

@@ -342,6 +342,7 @@ internal fun BrowserHost(
                 is BrowserEvent.OpenFile -> openFile(context, shareSource, event.file)
                 is BrowserEvent.ShareFiles -> shareFiles(context, event.uris)
                 is BrowserEvent.CopyPath -> copyPath(context, event.path)
+                is BrowserEvent.CopyText -> copyText(context, event.text, "Fingerprint")
             }
         }
     }
@@ -842,10 +843,13 @@ private fun plainBackground(): Color {
 }
 
 /** Puts a path on the clipboard and says so, because a clipboard is invisible. */
-private fun copyPath(context: Context, path: String) {
+private fun copyPath(context: Context, path: String) = copyText(context, path, "Path")
+
+/** Puts a piece of text on the clipboard and says what it was, so a tap is not silent. */
+private fun copyText(context: Context, text: String, label: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Path", path))
-    android.widget.Toast.makeText(context, "Path copied", android.widget.Toast.LENGTH_SHORT).show()
+    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
+    android.widget.Toast.makeText(context, label + " copied", android.widget.Toast.LENGTH_SHORT).show()
 }
 
 /** Hands the file to whichever app can open it. */

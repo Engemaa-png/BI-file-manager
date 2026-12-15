@@ -42,6 +42,9 @@ data class Crumb(val id: String, val name: String)
  * [emptyFolders] is kept separately because those can be deleted from the
  * sheet instead of only being read.
  */
+/** How far the empty-folder scan looks: the folders he can see, or everything under them. */
+enum class EmptyFolderScope { THIS_FOLDER, EVERYTHING }
+
 data class ToolsState(
     val running: String? = null,
     val lines: List<String> = emptyList(),
@@ -49,6 +52,17 @@ data class ToolsState(
     val error: String? = null,
     /** Folders by size, ready for the treemap. Empty when there is nothing to draw. */
     val treemap: List<Pair<String, Long>> = emptyList(),
+    /** Whether the empty-folder scan looks only at the folders he can see. */
+    val scope: EmptyFolderScope = EmptyFolderScope.EVERYTHING,
+    /** The size he typed for the largest-files tool, in bytes. Zero means every size. */
+    val minBytes: Long = 0L,
+    /** The one file whose fingerprint he asked for, and the fingerprint when it is ready. */
+    val checksumFile: StorageFile? = null,
+    val checksum: String? = null,
+    /** The empty folders he ticked, by id. Only these are deleted. */
+    val emptyChosen: Set<String> = emptySet(),
+    /** The tool opened full screen, or null while the sheet is what is showing. */
+    val fullTool: BrowserTool? = null,
 )
 
 data class BrowserUiState(
@@ -277,6 +291,9 @@ sealed interface BrowserEvent {
 
     /** The path of one item, for the app to put on the clipboard. */
     data class CopyPath(val path: String) : BrowserEvent
+
+    /** Any text, for the app to put on the clipboard: a fingerprint, for one. */
+    data class CopyText(val text: String) : BrowserEvent
 }
 
 /** Two text files being compared. */

@@ -57,6 +57,13 @@ everything else is listed as not built yet.
   the bottom of the screen, "Internal storage" with a back arrow, that takes him out of it and
   back to where he was. It sits beside the New button rather than under it, and the side sheet
   keeps its own row for the same thing.
+- Each tool opens as a page of its own from the button on its row in the tools sheet, where
+  there is room to work: SHA-256 lists the files in the folder, fingerprints the one he picks
+  and copies the result; Empty folders looks at the folders directly inside the one he is in
+  or at everything under it, lists each empty folder with its path, goes to it, and deletes
+  only the ones he ticks; Largest files takes the size he types, in bytes, with three shortcuts;
+  Space gets the map at full height with the list under it. The sheet still runs every tool
+  where it is, as before.
 - History is a page of its own, not a dialog: each operation with what it touched, when it
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list

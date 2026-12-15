@@ -2557,13 +2557,140 @@ class BrowserViewModel(
         }
     }
 
+    /** The fingerprint of one file he picked, rather than of everything in the folder. */
+    fun runChecksumFor(file: StorageFile) {
+        trackedLaunch {
+            _state.update {
+                it.copy(
+                    tools = it.tools?.copy(
+                        running = "Fingerprint",
+                        error = null,
+                        checksumFile = file,
+                        checksum = null,
+                    ),
+                )
+            }
+            try {
+                val digest = fileTools.sha256(file.id)
+                _state.update {
+                    it.copy(
+                        tools = it.tools?.copy(
+                            running = null,
+                            checksumFile = file,
+                            checksum = digest,
+                        ),
+                    )
+                }
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(
+                        tools = it.tools?.copy(
+                            running = null,
+                            error = StorageErrors.messageFor(error),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    /** Whether the empty-folder scan looks only at what is directly in this folder. */
+    fun setEmptyFolderScope(scope: EmptyFolderScope) {
+        _state.update { it.copy(tools = it.tools?.copy(scope = scope)) }
+    }
+
+    /** The size the largest-files tool works from. */
+    fun setLargestMinBytes(bytes: Long) {
+        _state.update { it.copy(tools = it.tools?.copy(minBytes = bytes.coerceAtLeast(0L))) }
+    }
+
+    /** Ticks or unticks one empty folder, so only the ones he picks are deleted. */
+    fun toggleEmptyFolder(id: String) {
+        _state.update { state ->
+            val tools = state.tools
+            if (tools == null) {
+                state
+            } else {
+                val chosen = if (id in tools.emptyChosen) {
+                    tools.emptyChosen - id
+                } else {
+                    tools.emptyChosen + id
+                }
+                state.copy(tools = tools.copy(emptyChosen = chosen))
+            }
+        }
+    }
+
+    /** Ticks every empty folder the scan found, or clears them all. */
+    fun chooseAllEmptyFolders(chosen: Boolean) {
+        _state.update { state ->
+            val tools = state.tools
+            if (tools == null) {
+                state
+            } else {
+                state.copy(
+                    tools = tools.copy(
+                        emptyChosen = if (chosen) {
+                            tools.emptyFolders.map { it.id }.toSet()
+                        } else {
+                            emptySet()
+                        },
+                    ),
+                )
+            }
+        }
+    }
+
+    /** Deletes the empty folders he ticked, and leaves the rest alone. */
+    fun deleteChosenEmptyFolders() {
+        val tools = _state.value.tools ?: return
+        val chosen = tools.emptyFolders.filter { it.id in tools.emptyChosen }
+        if (chosen.isEmpty()) {
+            setMessage("Nothing is ticked, so nothing was deleted.")
+            return
+        }
+        _state.update {
+            it.copy(
+                tools = it.tools?.copy(
+                    emptyFolders = it.tools.emptyFolders.filterNot { folder -> folder.id in tools.emptyChosen },
+                    emptyChosen = emptySet(),
+                ),
+            )
+        }
+        delete(chosen)
+    }
+
+    /** Opens one of the empty folders in the browser, leaving the tools where they are. */
+    fun openEmptyFolder(folder: StorageFile) {
+        openFolderById(folder.id, folder.name)
+    }
+
+    /** Opens one tool as a page of its own, where there is room for its result. */
+    /** Puts the fingerprint on the clipboard, so it can be pasted where it is being compared. */
+    fun copyChecksum() {
+        val digest = _state.value.tools?.checksum ?: return
+        _events.tryEmit(BrowserEvent.CopyText(digest))
+    }
+
+    fun openToolFull(tool: BrowserTool) {
+        _state.update { it.copy(tools = (it.tools ?: ToolsState()).copy(fullTool = tool)) }
+    }
+
+    fun closeToolFull() {
+        _state.update { it.copy(tools = it.tools?.copy(fullTool = null)) }
+    }
+
     /** Finds folders with nothing in them under the folder being browsed. */
     fun runEmptyFolderScan() {
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             _state.update { it.copy(tools = it.tools?.copy(running = "Empty folders", error = null)) }
             try {
-                val scan = fileTools.emptyFolders(folderId)
+                val scan = fileTools.emptyFolders(
+                    folderId,
+                    descendants = (_state.value.tools?.scope ?: EmptyFolderScope.EVERYTHING) ==
+                        EmptyFolderScope.EVERYTHING,
+                )
                 val lines = if (scan.folders.isEmpty()) {
                     listOf("No empty folders here.")
                 } else {
@@ -2595,7 +2722,10 @@ class BrowserViewModel(
         trackedLaunch {
             _state.update { it.copy(tools = it.tools?.copy(running = "Largest files", error = null)) }
             try {
-                val scan = fileTools.largestFiles(folderId)
+                val scan = fileTools.largestFiles(
+                    folderId,
+                    minBytes = _state.value.tools?.minBytes ?: 0L,
+                )
                 val lines = if (scan.files.isEmpty()) {
                     listOf("No files here.")
                 } else {

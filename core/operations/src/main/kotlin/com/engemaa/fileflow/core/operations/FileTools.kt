@@ -54,11 +54,27 @@ class FileTools(
     suspend fun emptyFolders(
         rootId: String,
         maxFolders: Int = 500,
+        /** Whether to look inside the folders under the root as well as at them. */
+        descendants: Boolean = true,
     ): EmptyFolderScan = withContext(ioDispatcher) {
         val empty = mutableListOf<StorageFile>()
         val visited = mutableListOf<String>()
         var foldersSeen = 0
         var truncated = false
+
+        if (!descendants) {
+            // Only what sits directly in this folder: the folders he can see without
+            // opening anything, which is what "empty here" means to someone tidying one
+            // level at a time.
+            val children = provider.list(rootId)
+            foldersSeen = 1
+            children.filter { it.isDirectory }.forEach { folder ->
+                currentCoroutineContext().ensureActive()
+                val inside = provider.list(folder.id)
+                if (inside.isEmpty()) empty += folder
+            }
+            return@withContext EmptyFolderScan(empty, foldersSeen, truncated)
+        }
 
         suspend fun walk(folderId: String) {
             if (foldersSeen >= maxFolders) {
@@ -103,6 +119,8 @@ class FileTools(
         rootId: String,
         limit: Int = 20,
         maxEntries: Int = 5000,
+        /** Only files at least this big are reported: the size he typed in. */
+        minBytes: Long = 0L,
     ): LargestFileScan = withContext(ioDispatcher) {
         val found = mutableListOf<StorageFile>()
         var entriesSeen = 0
@@ -123,7 +141,7 @@ class FileTools(
                 }
                 if (child.isDirectory) {
                     walk(child.id)
-                } else {
+                } else if ((child.size ?: 0L) >= minBytes) {
                     found += child
                 }
             }

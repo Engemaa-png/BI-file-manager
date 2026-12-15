@@ -591,10 +591,35 @@ fun BrowserScreen(
         )
     }
 
+    // A tool opened as a page takes the whole screen, the way the history page does: the
+    // sheet is where a tool is chosen, the page is where its result is read.
+    val fullTool = state.tools?.fullTool
+    if (fullTool != null && state.tools != null) {
+        ToolFullScreen(
+            tool = fullTool,
+            state = state.tools,
+            files = state.items.filterNot { it.isDirectory },
+            folderPath = state.crumbs.joinToString(" / ") { it.name },
+            onPickFile = actions.runChecksumFor,
+            onCopyChecksum = actions.copyChecksum,
+            onScope = actions.setEmptyFolderScope,
+            onMinBytes = actions.setLargestMinBytes,
+            onRunLargest = actions.runLargestFileScan,
+            onRunEmptyFolders = actions.runEmptyFolderScan,
+            onToggleFolder = actions.toggleEmptyFolder,
+            onChooseAll = actions.chooseAllEmptyFolders,
+            onDeleteChosen = actions.deleteChosenEmptyFolders,
+            onOpenFolder = actions.openEmptyFolder,
+            onBack = actions.closeToolFull,
+        )
+    }
+
     state.tools?.let { tools ->
+        if (tools.fullTool != null) return@let
         ToolsDialog(
             state = tools,
             tools = toolsShown,
+            onOpenFull = actions.openToolFull,
             onRun = { tool ->
                 when (tool) {
                     BrowserTool.CHECKSUMS -> actions.runChecksums()
