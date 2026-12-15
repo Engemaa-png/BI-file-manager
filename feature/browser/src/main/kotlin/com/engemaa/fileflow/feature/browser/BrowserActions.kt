@@ -122,6 +122,12 @@ class BrowserActions(
     val extractWithPassword: (StorageFile, String) -> Unit,
     /** He closed the password question without giving one. */
     val dismissArchivePassword: () -> Unit,
+    /** Opens the folder he is looking at as another tab. */
+    val openTab: () -> Unit,
+    /** Switches to another open folder. */
+    val switchTab: (String) -> Unit,
+    /** Closes an open folder. */
+    val closeTab: (String) -> Unit,
     val openTools: () -> Unit,
     val closeTools: () -> Unit,
     val runChecksums: () -> Unit,
@@ -218,6 +224,9 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         undoOperation = viewModel::undoOperation,
         extractWithPassword = viewModel::extractArchiveWithPassword,
         dismissArchivePassword = viewModel::dismissArchivePassword,
+        openTab = viewModel::openTab,
+        switchTab = viewModel::switchTab,
+        closeTab = viewModel::closeTab,
         openTools = viewModel::openTools,
         closeTools = viewModel::closeTools,
         runChecksums = viewModel::runChecksums,

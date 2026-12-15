@@ -227,6 +227,79 @@ class BrowserViewModel(
         state.folderId?.let { load(it) }
     }
 
+    /**
+     * Keeps the open tab in step with where he has gone.
+     *
+     * Every way of moving - opening a folder, a crumb, going up - ends here, so the tab
+     * strip cannot show one folder while the list shows another.
+     */
+    private fun tabsFollow(state: BrowserUiState): BrowserUiState {
+        val activeId = state.activeTabId ?: return state
+        val folderId = state.folderId ?: return state
+        val title = state.crumbs.lastOrNull()?.name ?: return state
+        return state.copy(
+            tabs = state.tabs.map { tab ->
+                if (tab.id == activeId) {
+                    tab.copy(folderId = folderId, title = title, crumbs = state.crumbs)
+                } else {
+                    tab
+                }
+            },
+        )
+    }
+
+    /** How many folders can be open at once. Past this the oldest one has to go. */
+    private val tabLimit = 5
+
+    /** Opens the folder he is looking at as a second tab. */
+    fun openTab() {
+        val state = _state.value
+        val folderId = state.folderId ?: return
+        if (state.tabs.size >= tabLimit) {
+            setMessage("That is " + tabLimit + " tabs already. Close one to open another.")
+            return
+        }
+        val tab = BrowserTab(
+            id = java.util.UUID.randomUUID().toString(),
+            folderId = folderId,
+            title = state.crumbs.lastOrNull()?.name.orEmpty(),
+            crumbs = state.crumbs,
+        )
+        _state.update { it.copy(tabs = it.tabs + tab, activeTabId = tab.id) }
+    }
+
+    /** Switches to a tab, showing the folder it was left on. */
+    fun switchTab(id: String) {
+        val tab = _state.value.tabs.firstOrNull { it.id == id } ?: return
+        if (_state.value.searchQuery.isNotEmpty()) closeSearch()
+        _state.update {
+            it.copy(
+                activeTabId = tab.id,
+                folderId = tab.folderId,
+                crumbs = tab.crumbs,
+                selection = emptySet(),
+                selectionMode = false,
+                collectionPlaceId = null,
+            )
+        }
+        load(tab.folderId)
+    }
+
+    /** Closes a tab. The last one stays: a browser with no tab has nothing to show. */
+    fun closeTab(id: String) {
+        val state = _state.value
+        if (state.tabs.size <= 1) return
+        val index = state.tabs.indexOfFirst { it.id == id }
+        if (index < 0) return
+        val left = state.tabs.filterNot { it.id == id }
+        val wasActive = state.activeTabId == id
+        _state.update { it.copy(tabs = left, activeTabId = if (wasActive) null else it.activeTabId) }
+        if (wasActive) {
+            val next = left[index.coerceAtMost(left.lastIndex)]
+            switchTab(next.id)
+        }
+    }
+
     fun openFolder(folder: StorageFile) {
         placeReturn = null
         val existing = _state.value.crumbs.indexOfFirst { it.id == folder.id }
@@ -236,11 +309,13 @@ class BrowserViewModel(
             _state.value.crumbs + Crumb(folder.id, folder.name)
         }
         _state.update {
-            it.copy(
-                crumbs = crumbs,
-                selection = emptySet(),
-                selectionMode = false,
-                collectionPlaceId = null,
+            tabsFollow(
+                it.copy(
+                    crumbs = crumbs,
+                    selection = emptySet(),
+                    selectionMode = false,
+                    collectionPlaceId = null,
+                ),
             )
         }
         load(folder.id)
@@ -295,7 +370,9 @@ class BrowserViewModel(
         } else {
             _state.value.crumbs + Crumb(folderId, folderName)
         }
-        _state.update { it.copy(crumbs = crumbs, selection = emptySet(), selectionMode = false) }
+        _state.update {
+            tabsFollow(it.copy(crumbs = crumbs, selection = emptySet(), selectionMode = false))
+        }
         load(folderId)
     }
 
@@ -308,7 +385,9 @@ class BrowserViewModel(
         val index = _state.value.crumbs.indexOfFirst { it.id == crumb.id }
         if (index < 0) return
         _state.update {
-            it.copy(crumbs = it.crumbs.take(index + 1), selection = emptySet(), selectionMode = false)
+            tabsFollow(
+                it.copy(crumbs = it.crumbs.take(index + 1), selection = emptySet(), selectionMode = false),
+            )
         }
         load(crumb.id)
     }

@@ -62,6 +62,10 @@ data class BrowserUiState(
     val pasteConfirm: PasteConfirm? = null,
     /** A protected archive waiting for its password. */
     val archivePasswordAsk: StorageFile? = null,
+    /** The folders he has open at once, in the order he opened them. */
+    val tabs: List<BrowserTab> = emptyList(),
+    /** Which of them the list below is showing. */
+    val activeTabId: String? = null,
     val folderId: String? = null,
     val crumbs: List<Crumb> = emptyList(),
     val items: List<StorageFile> = emptyList(),
@@ -283,4 +287,17 @@ data class PasteConfirm(
     val files: List<StorageFile>,
     val moving: Boolean,
     val steps: List<PlannedFile>,
+)
+
+/**
+ * One open folder.
+ *
+ * A tab remembers the folder and the way down to it, because that is what switching back to
+ * it has to restore: the same folder, with the same trail above it.
+ */
+data class BrowserTab(
+    val id: String,
+    val folderId: String,
+    val title: String,
+    val crumbs: List<Crumb>,
 )

@@ -248,6 +248,14 @@ fun BrowserScreen(
                     header()
                 }
 
+                TabStrip(
+                    tabs = state.tabs,
+                    activeId = state.activeTabId,
+                    onSwitch = actions.switchTab,
+                    onClose = actions.closeTab,
+                    onOpen = actions.openTab,
+                )
+
                 BrowserControls(
                     state = state,
                     actions = actions,
