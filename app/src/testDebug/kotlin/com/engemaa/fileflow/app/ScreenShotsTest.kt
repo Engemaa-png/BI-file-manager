@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.WindowInsetsCompat
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.Condition
@@ -47,6 +48,7 @@ import java.io.File
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -662,6 +664,38 @@ class ScreenShotsTest {
             .fetchSemanticsNode().boundsInRoot
         assertTrue("the back arrow is below the status bar", back.top >= statusBar)
         report("settings-bars", bitmap)
+    }
+
+    @Test
+    fun `a dark settings surface takes light bar icons`() {
+        // The surface he picks in Themes is what the status bar sits on while Settings is
+        // open, so the icons have to follow that colour rather than the phone's mode.
+        val dark = ThemeSettings(
+            settingsSurface = 0xFF1B100A.toInt(),
+            settingsText = 0xFFF3E7DA.toInt(),
+        )
+        val bitmap = render("settings-dark-surface") {
+            SettingsScreen(
+                theme = dark,
+                onThemeChange = {},
+                overrides = IconOverrides(),
+                onExtensionIcon = { _, _ -> },
+                bin = BinPolicy(),
+                onBinChange = {},
+                archiveTypes = emptyList(),
+                onArchiveTypeChange = { _, _ -> },
+                onArchiveOptionsChange = {},
+                onOpenIndexGroups = {},
+                onBack = {},
+            )
+        }
+        val window = compose.activity.window
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        assertFalse(
+            "a dark surface needs light icons, but the window still has dark ones",
+            controller.isAppearanceLightStatusBars,
+        )
+        report("settings-dark-surface", bitmap)
     }
 
     @Test

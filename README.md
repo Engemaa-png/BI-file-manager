@@ -18,6 +18,10 @@ everything else is listed as not built yet.
   never sits on a title and no button is under the navigation bar. The browser, the access
   screens and Settings each do this through the same inset rule, so a new screen that follows
   the pattern is covered by it.
+- The status bar icons are light or dark to suit whatever is behind them: the app's
+  background colour, a custom Settings surface while Settings is open, or the top of a
+  background picture averaged with its scrim. A dark surface gets light icons even when the
+  phone is in light mode.
 
 **Access**
 

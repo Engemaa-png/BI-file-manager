@@ -59,6 +59,28 @@ class MainActivity : ComponentActivity() {
                 typeface = shown.typeface,
                 panelAlpha = shown.panelAlpha,
             ) {
+                // What the status bar sits on: his background colour, or his picture
+                // under its scrim, so the icons can follow it rather than the phone.
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val plain = androidx.compose.material3.MaterialTheme.colorScheme.background
+                val background = androidx.compose.ui.graphics.Color(plain.red, plain.green, plain.blue)
+                var pictureTop by androidx.compose.runtime.remember(shown.backgroundUri) {
+                    androidx.compose.runtime.mutableStateOf<androidx.compose.ui.graphics.Color?>(null)
+                }
+                androidx.compose.runtime.LaunchedEffect(shown.backgroundUri) {
+                    val uri = shown.backgroundUri
+                    pictureTop = uri?.let { BackgroundImage.load(context, it) }?.let { topAverage(it) }
+                }
+                val backdrop = pictureTop?.let { scrimmedPicture(it, background, shown.backgroundDim) }
+                    ?: background
+                val barView = androidx.compose.ui.platform.LocalView.current
+                val barWindow = androidx.compose.runtime.remember(barView) {
+                    barView.context.activityBehind()?.window
+                }
+                androidx.compose.runtime.SideEffect {
+                    applyBarIcons(barWindow, barView, lightIcons = isDarkBehind(backdrop))
+                }
+                androidx.compose.runtime.CompositionLocalProvider(LocalBarBackdrop provides backdrop) {
                 FileFlowApp(
                     theme = theme,
                     onThemeChange = { chosen ->
@@ -73,6 +95,7 @@ class MainActivity : ComponentActivity() {
                     openPanel = openPanel,
                     onPanelOpened = { openPanel = null },
                 )
+                }
             }
         }
     }

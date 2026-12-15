@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -182,6 +183,15 @@ internal fun SettingsScreen(
         onSurface = settingsTextColour,
         onSurfaceVariant = settingsTextColour.copy(alpha = 0.78f),
     )
+    // While this screen is open its own surface is what the status bar sits on, so the icons
+    // follow it: a dark Settings surface gets light icons even when the app behind it is light.
+    val barView = LocalView.current
+    val barWindow = remember(barView) { barView.context.activityBehind()?.window }
+    val appBackdrop = LocalBarBackdrop.current
+    DisposableEffect(settingsSurfaceColour, appBackdrop) {
+        applyBarIcons(barWindow, barView, lightIcons = isDarkBehind(settingsSurfaceColour))
+        onDispose { applyBarIcons(barWindow, barView, lightIcons = isDarkBehind(appBackdrop)) }
+    }
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = settingsSurfaceColour,
