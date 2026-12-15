@@ -1057,7 +1057,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 654 tests today, counted from one run of the whole suite.
+That is 656 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1120,6 +1120,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - Localisation. The interface is English only for now.
 
 ## Looking at a screen without a phone
+CI keeps the pictures a run renders: the workflow uploads `app/build/shots` as the
+`screenshots` artifact, so a screen nobody can open on a phone can still be looked at after
+a run, not only during one.
+
 
 `ScreenShotsTest` draws the real composables under Robolectric's native graphics into PNGs
 under `app/build/shots`, and prints three numbers for each: the colour the screen actually
