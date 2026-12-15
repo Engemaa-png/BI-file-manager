@@ -651,6 +651,10 @@ everything else is listed as not built yet.
   other copy. A server whose password or key was never saved is not offered, so the list
   never holds a row that cannot work. The other direction was already there, as "Save to
   Downloads" and "Save to a folder on the phone" on a server's own screen.
+- Tabs: more than one folder open at once, up to five, with a strip above the list to switch
+  and close. A tab remembers the folder and the trail above it, every way of moving keeps the
+  active tab in step, and the last tab cannot be closed. The strip appears only when there is
+  more than one.
 - Extracting a password-protected archive, ZIP and 7z both: the app asks for the password
   when the archive needs one, uses it once and does not save it, and a wrong password is
   reported as a wrong password rather than as a damaged file. Both kinds of encrypted ZIP
@@ -1072,7 +1076,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 668 tests today, counted from one run of the whole suite.
+That is 671 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1099,7 +1103,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
   folder favourites all exist.
 - Nothing here yet for choosing folders by typing a path. The picker walks the
   storage instead.
-- Tabs and dual-pane browsing.
+- Dual-pane browsing: two folders side by side, with a way to carry a file between them.
+  Tabs are there (see above); a second pane is not.
 - Re-running an interrupted operation from the recovery notice.
 - A plugin system.
 - TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes
