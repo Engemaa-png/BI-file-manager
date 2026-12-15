@@ -62,6 +62,7 @@ class AutomationReconcileWorker(
                 },
                 recorder = runStore,
                 catalog = AppCatalog(applicationContext),
+                reindex = IndexGroupRebuild.of(applicationContext),
             )
             val result = runner.run(rule)
             store.saveLastRun(
@@ -117,6 +118,7 @@ class AutomationRuleWorker(
             notify = { title, text, runId ->
                 AutomationNotifications.show(applicationContext, title, text, runId)
             },
+            reindex = IndexGroupRebuild.of(applicationContext),
         )
         val result = runner.run(rule)
         store.saveLastRun(

@@ -45,6 +45,21 @@ internal interface CopyMemoryStore {
     fun saveMemory(memory: CopyMemory)
 }
 
+/**
+ * Rebuilding one index group from inside a run.
+ *
+ * A run-level action, not a per-file one: the group is rebuilt once, after the files are
+ * handled, because a rebuild reads the folders and a rebuild per file would read them once
+ * per file.
+ */
+internal interface IndexGroupRebuilder {
+    /** Rebuilds the group and says in one line what it did, or why it did not. */
+    suspend fun rebuild(groupId: String): ReindexOutcome
+}
+
+/** What a rebuild did, in the words the run's record shows. */
+internal data class ReindexOutcome(val ok: Boolean, val line: String)
+
 /** One change a run made, or one it refused to make. */
 internal data class RunChange(
     val path: String,
@@ -189,6 +204,8 @@ internal class AutomationRunner(
     private val shouldStop: () -> Boolean = { false },
     /** How many times a copy that failed for a moment is tried again. */
     private val retry: RetryPolicy = RetryPolicy.DEFAULT,
+    /** Rebuilds an index group, or null where this run cannot reach one. */
+    private val reindex: IndexGroupRebuilder? = null,
 ) {
 
     suspend fun run(rule: AutomationRule): RunResult = withContext(Dispatchers.IO) {
@@ -278,6 +295,25 @@ internal class AutomationRunner(
 
         rule.actions.filter { it.id == ActionIds.REPORT }.forEach { action ->
             changes += writeReport(action, rule, changes.toList(), scan.files.size, scan.truncated)
+        }
+
+        // Rebuilding a group happens once, after the files are handled, and it runs no
+        // rule: the walk it makes is the action's own, not one he started, so the "after a
+        // scan" trigger stays quiet and a rule cannot set itself off in a loop.
+        rule.actions.filter { it.id == ActionIds.REINDEX_GROUP }.forEach { action ->
+            val groupId = action.value(ActionIds.INDEX_GROUP)
+            val outcome = when {
+                reindex == null -> ReindexOutcome(false, "this run cannot rebuild an index group")
+                groupId.isBlank() -> ReindexOutcome(false, "no index group was chosen")
+                else -> reindex.rebuild(groupId)
+            }
+            changes += RunChange(
+                path = groupId,
+                action = ActionRegistry.specOf(ActionIds.REINDEX_GROUP)?.title
+                    ?: "Rebuild an index group",
+                outcome = outcome.line,
+                ok = outcome.ok,
+            )
         }
 
         val items = changes.map { change ->

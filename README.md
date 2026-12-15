@@ -639,6 +639,12 @@ everything else is listed as not built yet.
   would touch, with the actions in the order they would happen, and changes
   nothing at all. Nothing runs yet: the rules are written and kept, and the run
   comes next.
+- An action can rebuild an index group: the group is chosen from the groups that exist,
+  and it is rebuilt once, after the files are handled, so a run does not read the same
+  folders once per file. It is the opposite direction to the "after a scan" trigger - a
+  rebuild an automation asks for runs no rule, which is what stops a rule with that trigger
+  and this action from setting itself off in a loop. It is not free: the group's folders are
+  walked in full, and the action says so before it is added.
 - A condition can also be the file's contents: one SHA-256 hash, so a rule can act on
   exactly the files that hold the bytes he named, which is how copies of one file are
   picked out of a folder. Reading a file is the costly part, so the hash is worked out
@@ -1029,7 +1035,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 635 tests today, counted from one run of the whole suite.
+That is 638 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

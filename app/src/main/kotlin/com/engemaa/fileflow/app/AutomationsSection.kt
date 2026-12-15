@@ -208,6 +208,7 @@ internal fun AutomationsSection(
                     recorder = runStore,
                     catalog = AppCatalog(context),
                     shouldStop = { stopRequested },
+                    reindex = IndexGroupRebuild.of(context),
                 )
                 val result = AutomationQueue.run(rule.name) {
                     runner.run(rule)
@@ -271,6 +272,9 @@ internal fun AutomationsSection(
         RuleBuilder(
             rule = rule,
             versions = ruleStore.versions(rule.id),
+            indexGroups = remember(context, rules) {
+                SearchIndexStore(context).groups().map { it.id to it.name }
+            },
             startFolder = startFolder,
             running = running == rule.id,
             onRun = { runRule(rule) },
@@ -985,6 +989,8 @@ private fun RuleBuilder(
     onRun: () -> Unit,
     onSave: (AutomationRule) -> Unit,
     onCancel: () -> Unit,
+    /** The index groups that exist now, as id to name, for the rebuild action. */
+    indexGroups: List<Pair<String, String>> = emptyList(),
 ) {
     var draft by remember { mutableStateOf(rule) }
     var picking by remember { mutableStateOf<FolderTarget?>(null) }
@@ -1260,6 +1266,7 @@ private fun RuleBuilder(
                     },
                     onRemove = { draft = draft.copy(actions = draft.actions - action) },
                     onPickFolder = { picking = FolderTarget.ForAction(action, it) },
+                    indexGroups = indexGroups,
                 )
             }
             OutlinedButton(onClick = { addingAction = true }) { Text("Add an action") }
@@ -1434,6 +1441,16 @@ private fun AutomationRule.withCondition(
             )
         },
     )
+}
+
+/** What an index group is called in the rebuild action, or why it cannot be named. */
+private fun indexGroupLabel(id: String, groups: List<Pair<String, String>>): String {
+    val known = groups.firstOrNull { it.first == id }
+    return when {
+        known != null -> known.second
+        id.isBlank() -> "Choose a group"
+        else -> "A group that is no longer there"
+    }
 }
 
 private fun defaultsOf(spec: ActionSpec): Map<String, String> =
@@ -1814,6 +1831,7 @@ private fun ActionEditor(
     onChange: (AutomationAction) -> Unit,
     onRemove: () -> Unit,
     onPickFolder: (ActionField) -> Unit,
+    indexGroups: List<Pair<String, String>> = emptyList(),
 ) {
     val spec = ActionRegistry.specOf(action.id)
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -1843,6 +1861,29 @@ private fun ActionEditor(
                                 modifier = Modifier.weight(1f),
                             )
                             OutlinedButton(onClick = { onPickFolder(field) }) { Text("Pick") }
+                        }
+                        ActionFieldKind.INDEX_GROUP -> {
+                            // Chosen from the groups that exist, not typed: a group's id is
+                            // not something he should have to know or spell.
+                            Picker(
+                                label = field.label,
+                                selected = action.value(field.key),
+                                options = indexGroups.map { it.first },
+                                labelOf = { id -> indexGroupLabel(id, indexGroups) },
+                                onPick = { id ->
+                                    onChange(
+                                        action.copy(values = action.values + (field.key to id)),
+                                    )
+                                },
+                            )
+                            if (indexGroups.isEmpty()) {
+                                Text(
+                                    "There are no index groups yet. Make one in Index groups " +
+                                        "first, then come back.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
                         }
                         ActionFieldKind.NUMBER -> NumberField(
                             label = field.label,

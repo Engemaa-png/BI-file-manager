@@ -155,6 +155,7 @@ class AutomationWatchService : Service() {
                     },
                         recorder = AutomationRunStore(this@AutomationWatchService),
                         catalog = AppCatalog(this@AutomationWatchService),
+                        reindex = IndexGroupRebuild.of(this@AutomationWatchService),
                     )
                     // The watch takes the same gate as a rule he presses, so the two
                     // can never work on the same folder at the same moment.

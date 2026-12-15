@@ -30,6 +30,7 @@ object ActionIds {
     const val EXTRACT = "extract"
     const val NOTIFY = "notify"
     const val REPORT = "report"
+    const val REINDEX_GROUP = "reindexGroup"
 
     const val DESTINATION = "destination"
     const val PATTERN = "pattern"
@@ -39,6 +40,7 @@ object ActionIds {
     const val MESSAGE = "message"
     const val TAG = "tag"
     const val COLLECTION = "collection"
+    const val INDEX_GROUP = "indexGroup"
 }
 
 /** What kind of control a field gets in the builder. */
@@ -48,6 +50,8 @@ enum class ActionFieldKind {
     FOLDER,
     PATTERN,
     CHOICE,
+    /** A pick from the index groups that exist on this phone. */
+    INDEX_GROUP,
 }
 
 data class ActionFieldChoice(val value: String, val label: String)
@@ -294,6 +298,30 @@ object ActionRegistry {
                 }
             },
         ),
+        ActionSpec(
+            id = ActionIds.REINDEX_GROUP,
+            title = "Rebuild an index group",
+            summary = "Rebuilds one index group after the files are handled: the folders it " +
+                "covers are walked again and the group is replaced with what is there now. " +
+                "This is the opposite direction to the \"after a scan\" trigger, which runs a " +
+                "rule when a scan finishes - a rebuild this action starts runs no rule, so a " +
+                "rule cannot set itself off by rebuilding. It is not free: the whole group is " +
+                "walked, which on a large folder is the slow part of the run.",
+            fields = listOf(
+                ActionField(
+                    key = ActionIds.INDEX_GROUP,
+                    label = "Group to rebuild",
+                    kind = ActionFieldKind.INDEX_GROUP,
+                ),
+            ),
+            validate = { action ->
+                if (action.value(ActionIds.INDEX_GROUP).isBlank()) {
+                    listOf("Choose the index group to rebuild.")
+                } else {
+                    emptyList()
+                }
+            },
+        ),
     )
 
     fun specOf(id: String): ActionSpec? = all.firstOrNull { it.id == id }
@@ -327,6 +355,12 @@ object ActionRegistry {
 object Actions {
 
     fun moveToBin() = AutomationAction(ActionIds.MOVE_TO_BIN)
+
+    /** The action that rebuilds one index group, by the id of the group. */
+    fun reindexGroup(groupId: String) = AutomationAction(
+        ActionIds.REINDEX_GROUP,
+        mapOf(ActionIds.INDEX_GROUP to groupId),
+    )
 
     fun delete() = AutomationAction(ActionIds.DELETE)
 

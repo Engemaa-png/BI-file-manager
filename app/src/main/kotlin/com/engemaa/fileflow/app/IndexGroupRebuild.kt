@@ -1,0 +1,61 @@
+package com.engemaa.fileflow.app
+
+import android.content.Context
+import android.os.Environment
+import com.engemaa.fileflow.core.index.IndexQuery
+import com.engemaa.fileflow.core.storage.StorageProvider
+import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
+
+/**
+ * Rebuilding one index group from inside an automation run.
+ *
+ * The one rule this keeps: a rebuild an automation asked for runs no rule. The walk it
+ * makes is the action's own, so the "after a scan" hook is left out on purpose - with it
+ * in, a rule whose trigger is "after a scan" and whose action rebuilds a group would set
+ * itself off again every time it finished, for as long as the phone was on. That is the
+ * loop this class exists to prevent, and the test next to it is what holds it.
+ */
+internal object IndexGroupRebuild {
+
+    /** The rebuilder a run uses, over the phone's own storage. */
+    fun of(
+        context: Context,
+        provider: StorageProvider = deviceProvider(context),
+        rootFolderId: String = rootFolder(context),
+        rootFolderName: String = "Internal storage",
+    ): IndexGroupRebuilder = object : IndexGroupRebuilder {
+        override suspend fun rebuild(groupId: String): ReindexOutcome {
+            val store = SearchIndexStore(context)
+            val group = store.group(groupId)
+                ?: return ReindexOutcome(false, "that index group is no longer there")
+            // A group whose files came from another place (a server) is not rebuilt over
+            // the phone's storage: it would replace its entries with the wrong ones.
+            val foreign = store.search(listOf(groupId), IndexQuery(text = ""), limit = 1)
+                .firstOrNull { it.providerId != provider.providerId }
+            if (foreign != null) {
+                return ReindexOutcome(
+                    false,
+                    "this group was built somewhere this run cannot reach",
+                )
+            }
+            val built = buildIndexGroup(
+                store = store,
+                provider = provider,
+                rootFolderId = rootFolderId,
+                rootFolderName = rootFolderName,
+                group = group,
+                // Deliberately empty: see the note above.
+                onScanFinished = {},
+            )
+            return ReindexOutcome(true, buildReportLine(group, built))
+        }
+    }
+
+    private fun deviceProvider(context: Context): StorageProvider = FileSystemStorageProvider(
+        context = context.applicationContext,
+        shareAuthority = context.packageName + ".files",
+    )
+
+    private fun rootFolder(context: Context): String =
+        Environment.getExternalStorageDirectory()?.absolutePath ?: "/storage/emulated/0"
+}
