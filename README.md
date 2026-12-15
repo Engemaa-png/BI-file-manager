@@ -654,7 +654,8 @@ everything else is listed as not built yet.
 - Tabs: more than one folder open at once, up to five, with a strip above the list to switch
   and close. A tab remembers the folder and the trail above it, every way of moving keeps the
   active tab in step, and the last tab cannot be closed. The strip appears only when there is
-  more than one.
+  more than one. Two folders can share a name, so when they do the tab says the folder above it
+  as well ("Photos (DCIM)"), because the tab is the only thing saying where a switch goes.
 - Two folders side by side on a wide screen, from a small tablet up: the browser splits into
   two panes, each on its own folder with its own tabs and its own place in the trail, and the
   side sheet of either one offers "Copy to <the other one's folder>" for the picked files (or

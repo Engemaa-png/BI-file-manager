@@ -292,6 +292,34 @@ class ScreenShotsTest {
     }
 
     @Test
+    fun `two tabs whose folders share a name`() {
+        // Two folders called Photos, one in DCIM and one in Pictures. The tab is the only
+        // thing saying where a switch goes, so it has to say which one it is.
+        val dcim = listOf(
+            Crumb("root", "Internal storage"),
+            Crumb("root/DCIM", "DCIM"),
+            Crumb("root/DCIM/Photos", "Photos"),
+        )
+        val pictures = listOf(
+            Crumb("root", "Internal storage"),
+            Crumb("root/Pictures", "Pictures"),
+            Crumb("root/Pictures/Photos", "Photos"),
+        )
+        val state = BrowserUiState(
+            folderId = "root/DCIM/Photos",
+            crumbs = dcim,
+            items = listOf(file("photo.jpg", "image/jpeg")),
+            tabs = listOf(
+                BrowserTab(id = "a", folderId = "root/DCIM/Photos", title = "Photos", crumbs = dcim),
+                BrowserTab(id = "b", folderId = "root/Pictures/Photos", title = "Photos", crumbs = pictures),
+            ),
+            activeTabId = "a",
+        )
+        val bitmap = render("tab-names") { BrowserScreen(state = state, actions = quietActions()) }
+        report("tab-names", bitmap)
+    }
+
+    @Test
     @Config(sdk = [34], qualifiers = "w1280dp-h800dp-xhdpi")
     fun `two folders side by side on a wide screen`() {
         // The wide screen as FileFlowApp draws it: one browser on the left, another on the

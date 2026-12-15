@@ -31,6 +31,25 @@ import androidx.compose.ui.unit.dp
  * screen spent saying what the path underneath already says. The whole tab switches to it,
  * and the cross closes it, because a tab that cannot be closed is a folder he is stuck with.
  */
+/**
+ * What a tab says on it.
+ *
+ * Two folders can share a name: "Photos" in DCIM and "Photos" in Pictures would be two tabs
+ * reading the same word, and the tab is the only thing telling him which folder he is
+ * switching to. When the name is shared and the folders differ, the folder above it is added
+ * as well, so the pair reads "Photos (DCIM)" and "Photos (Pictures)". A tab whose name is the
+ * only one keeps the plain name it had.
+ */
+internal fun tabLabel(tab: BrowserTab, tabs: List<BrowserTab>): String {
+    val name = tab.title.ifBlank { "Folder" }
+    val shared = tabs.any {
+        it.id != tab.id && it.title == tab.title && it.folderId != tab.folderId
+    }
+    if (!shared) return name
+    val above = tab.crumbs.dropLast(1).lastOrNull()?.name.orEmpty()
+    return if (above.isBlank()) name else name + " (" + above + ")"
+}
+
 @Composable
 internal fun TabStrip(
     tabs: List<BrowserTab>,
@@ -65,7 +84,7 @@ internal fun TabStrip(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = tab.title.ifBlank { "Folder" },
+                    text = tabLabel(tab, tabs),
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -73,7 +92,7 @@ internal fun TabStrip(
                 IconButton(onClick = { onClose(tab.id) }, modifier = Modifier.size(28.dp)) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close " + tab.title,
+                        contentDescription = "Close " + tabLabel(tab, tabs),
                         modifier = Modifier.size(16.dp),
                     )
                 }
