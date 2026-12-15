@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.app
 
 import android.content.Context
+import android.os.Environment
 import androidx.test.core.app.ApplicationProvider
 import com.engemaa.fileflow.core.automation.ActionIds
 import com.engemaa.fileflow.core.automation.ActionRegistry
@@ -8,12 +9,21 @@ import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationTrigger
+import com.engemaa.fileflow.core.automation.Condition
+import com.engemaa.fileflow.core.automation.ConditionBlock
+import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.index.IndexGroup
+import com.engemaa.fileflow.core.index.IndexQuery
 import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -29,7 +39,7 @@ import org.robolectric.annotation.Config
  * The rule that matters: a rebuild an automation asks for runs no rule. A rule whose
  * trigger is "after a scan" and whose action rebuilds a group would otherwise set itself
  * off again every time it finished, for as long as the phone was on. The empty hook in
- * [IndexGroupRebuild] is what stops that, and this is the test that holds it.
+ * [IndexGroupRebuild] is what stops that, and these are the tests that hold it.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -48,43 +58,60 @@ class ReindexActionTest {
         context.deleteSharedPreferences("automation-rules")
         context.deleteSharedPreferences("automation-runs")
         root = folder.newFolder("internal")
+        File(root, "note.txt").writeText("hello")
         provider = FileSystemStorageProvider(context, "test.files")
     }
 
-    @Test
-    fun `a rule that rebuilds a group does not set itself off again`() = runBlocking {
-        // The group the rule names is not there, so the rebuild is refused without touching
-        // the disk: what is being measured is the trigger, not the index.
-        val rule = AutomationRule(
-            id = "rule-reindex",
-            name = "Rebuild after a scan",
-            trigger = AutomationTrigger.AfterIndexScan,
-            folders = listOf(root.absolutePath),
-            blocks = listOf(
-                com.engemaa.fileflow.core.automation.ConditionBlock(
-                    listOf(com.engemaa.fileflow.core.automation.Condition.Extension(
-                        com.engemaa.fileflow.core.automation.TextComparison.IS,
-                        "txt",
-                    )),
-                ),
-            ),
-            actions = listOf(Actions.reindexGroup("group-that-is-gone")),
-        )
-        AutomationRuleStore(context).write(listOf(rule))
+    /** The rule he would have made: watch the folder, rebuild the group after a scan. */
+    private fun rule(groupId: String, report: File, watch: File = root) = AutomationRule(
+        id = "rule-reindex",
+        name = "Rebuild after a scan",
+        trigger = AutomationTrigger.AfterIndexScan,
+        folders = listOf(watch.absolutePath),
+        blocks = listOf(
+            ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "txt"))),
+        ),
+        actions = listOf(
+            Actions.reindexGroup(groupId),
+            Actions.report(report.absolutePath, "after-a-scan.txt"),
+        ),
+    )
 
-        AutomationOnIndexScan.run(context)
-
-        val runs = AutomationRunStore(context).runs()
-        assertEquals("the rule ran once, and its own rebuild did not run it again", 1, runs.size)
-        val change = runs.single().items.firstOrNull { it.action.contains("index group") }
-        assertTrue("the rebuild is in the run's record", change != null)
-        assertFalse("and it says it was refused", change!!.ok)
+    private suspend fun waitFor(ms: Long, condition: () -> Boolean): Boolean {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            if (condition()) return true
+            withContext(Dispatchers.IO) { delay(25) }
+        }
+        return condition()
     }
 
     @Test
-    fun `the rebuilder rebuilds the group from the folders it covers`() = runBlocking {
-        File(root, "one.txt").writeText("1")
-        File(root, "two.txt").writeText("2")
+    fun `a build that hands the after-scan hook on does run the rule`() = runBlocking {
+        // The other half of the proof: the hook really is the way a finished walk reaches
+        // a rule, and in this environment it gets there quickly. Without this, "the rule
+        // did not run" could mean the hook was broken rather than left out.
+        val reports = folder.newFolder("reports")
+        AutomationRuleStore(context).write(listOf(rule("group-1", reports)))
+        SearchIndexStore(context).saveGroup(IndexGroup(id = "group-1", name = "Docs"))
+
+        buildIndexGroup(
+            store = SearchIndexStore(context),
+            provider = provider,
+            rootFolderId = root.absolutePath,
+            rootFolderName = "Internal",
+            group = SearchIndexStore(context).group("group-1")!!,
+            onScanFinished = { AutomationOnIndexScan.afterScan(context) },
+        )
+
+        val written = waitFor(6_000) { File(reports, "after-a-scan.txt").isFile }
+        assertTrue("the rule ran when the hook was handed on", written)
+    }
+
+    @Test
+    fun `a rebuild an automation asks for runs no rule`() = runBlocking {
+        val reports = folder.newFolder("reports")
+        AutomationRuleStore(context).write(listOf(rule("group-1", reports)))
         val store = SearchIndexStore(context)
         store.saveGroup(IndexGroup(id = "group-1", name = "Docs"))
 
@@ -92,12 +119,49 @@ class ReindexActionTest {
             .of(context, provider = provider, rootFolderId = root.absolutePath, rootFolderName = "Internal")
             .rebuild("group-1")
 
-        assertTrue("the rebuild worked: " + outcome.line, outcome.ok)
+        assertTrue(
+            "the rebuild worked: " + outcome.line + " (groups: " + store.groups().map { it.id } + ")",
+            outcome.ok,
+        )
         assertTrue("it says what it did: " + outcome.line, outcome.line.contains("Docs"))
-        val entries = store.search(listOf("group-1"), com.engemaa.fileflow.core.index.IndexQuery(text = ""))
+
+        // Long enough for the rule to have run if the rebuild had set it off: the test
+        // above shows that path finishing in well under a second.
+        withContext(Dispatchers.IO) { delay(2_500) }
+        assertFalse(
+            "the rebuild did not set the rule off: no report was written",
+            File(reports, "after-a-scan.txt").exists(),
+        )
+        assertNull(
+            "and the rule is not recorded as having run",
+            AutomationRuleStore(context).lastRun("rule-reindex"),
+        )
+    }
+
+    @Test
+    fun `the action rebuilds the chosen group inside a run, and the run happens once`() = runBlocking {
+        // The whole chain the way the app runs it: the trigger, the runner, the action,
+        // over the phone's own storage. If the action set the trigger off again this test
+        // would never finish.
+        val device = Environment.getExternalStorageDirectory()!!
+        File(device, "note.txt").writeText("hello")
+        val reports = folder.newFolder("reports")
+        AutomationRuleStore(context).write(listOf(rule("group-1", reports, watch = device)))
+        val store = SearchIndexStore(context)
+        store.saveGroup(IndexGroup(id = "group-1", name = "Docs"))
+
+        AutomationOnIndexScan.run(context)
+
         assertEquals(
-            listOf("one.txt", "two.txt"),
-            entries.map { it.name }.sorted(),
+            "the rule ran once",
+            1,
+            AutomationRuleStore(context).lastRun("rule-reindex")?.changed,
+        )
+        assertTrue("the rule's own report is there", File(reports, "after-a-scan.txt").isFile)
+        val entries = store.search(listOf("group-1"), IndexQuery(text = ""))
+        assertNotNull(
+            "the group was rebuilt with the file the run matched: " + entries.map { it.name },
+            entries.firstOrNull { it.name == "note.txt" },
         )
     }
 
