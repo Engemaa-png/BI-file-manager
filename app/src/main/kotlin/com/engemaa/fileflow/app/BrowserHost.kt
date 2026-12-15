@@ -41,6 +41,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateMapOf
 import com.engemaa.fileflow.app.sftp.ServerPickerDialog
 import com.engemaa.fileflow.app.sftp.SftpPaths
+import com.engemaa.fileflow.app.sftp.SftpStorageProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -149,7 +150,7 @@ internal fun BrowserHost(
      */
     sftpTargets: (() -> List<SftpConnection>)? = null,
     /** Opens one server, or null when it cannot be opened. Closed when this screen goes. */
-    sftpProvider: ((SftpConnection) -> StorageProvider?)? = null,
+    sftpProvider: ((SftpConnection) -> SftpStorageProvider?)? = null,
 ) {
     val context = LocalContext.current
     // Which tools the Tools page offers, read once and re-read when he changes it.
@@ -348,7 +349,7 @@ internal fun BrowserHost(
     // once and kept, because a copy that is still running needs it: closing it as soon as
     // the picker closed would cut the transfer in half.
     var choosingServer by remember { mutableStateOf(false) }
-    val carriedServers = remember { mutableStateMapOf<String, StorageProvider>() }
+    val carriedServers = remember { mutableStateMapOf<String, SftpStorageProvider>() }
     DisposableEffect(Unit) {
         onDispose {
             carriedServers.values.forEach { runCatching { it.close() } }

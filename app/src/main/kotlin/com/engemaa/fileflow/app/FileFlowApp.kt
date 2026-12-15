@@ -211,7 +211,7 @@ fun FileFlowApp(
     /** Opens one saved server, the same way the server's own screen does. */
     fun providerFor(
         connection: com.engemaa.fileflow.app.SftpConnection,
-    ): com.engemaa.fileflow.core.storage.StorageProvider? {
+    ): com.engemaa.fileflow.app.sftp.SftpStorageProvider? {
         val credentials = if (connection.auth == com.engemaa.fileflow.app.SftpAuth.KEY) {
             com.engemaa.fileflow.app.sftp.SftpCredentials(
                 keyText = sftpStore.keyText(connection.id),
