@@ -90,10 +90,12 @@ class CollectionCreateTest {
         assertTrue("the file is on disk", File(root, "note.txt").exists())
         val after = store.all().single()
         assertEquals(listOf("note.txt"), after.entries.map { it.name })
-        assertTrue(
-            "the file shows in the collection place",
-            viewModel.state.value.items.any { it.name == "note.txt" },
-        )
+        // The collection place is reloaded after the create, and that reload is another
+        // trip to the disk: waiting for the file alone made this pass here and fail on a
+        // slower machine, which is a fault in the test rather than in the app.
+        awaitCondition("the file shows in the collection place") {
+            viewModel.state.value.items.any { it.name == "note.txt" }
+        }
     }
 
     @Test
@@ -144,6 +146,16 @@ class CollectionCreateTest {
             message.contains("no folder", ignoreCase = true),
         )
         assertEquals(0, root.listFiles()?.size ?: 0)
+    }
+
+    /** Waits for something the app does on another dispatcher, and says what it waited for. */
+    private fun awaitCondition(what: String, condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline) {
+            if (condition()) return
+            Thread.sleep(20)
+        }
+        throw AssertionError(what)
     }
 
     /** The create runs on the IO dispatcher, so the test waits for the disk, not for a clock. */
