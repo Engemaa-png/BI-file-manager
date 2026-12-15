@@ -29,6 +29,10 @@ class MainActivity : ComponentActivity() {
         // A run the app was killed in the middle of is closed here, once, rather than
         // left saying it is still going.
         AutomationRunStore(this).closeOpenRuns()
+        // The clock that keeps an automatic index group up to date while the app is closed.
+        // Registered on every launch and kept if it is already there, so it is one piece of
+        // work, not one per launch.
+        IndexRebuildSchedule.sync(this)
         setContent {
             val themeStore = remember { ThemeStore(this) }
             var theme by remember { mutableStateOf(themeStore.settings()) }

@@ -23,6 +23,14 @@ internal object IndexGroupRebuild {
         provider: StorageProvider = deviceProvider(context),
         rootFolderId: String = rootFolder(context),
         rootFolderName: String = "Internal storage",
+        /**
+         * What to do when a walk finishes.
+         *
+         * Left empty by an automation action, which must not set rules off. Wired by the
+         * clock, because a rebuild it starts is a scan the app began on its own, the same
+         * as one he started, and "after a scan" means after any scan.
+         */
+        onScanFinished: () -> Unit = {},
     ): IndexGroupRebuilder = object : IndexGroupRebuilder {
         override suspend fun rebuild(groupId: String): ReindexOutcome {
             val store = SearchIndexStore(context)
@@ -44,8 +52,7 @@ internal object IndexGroupRebuild {
                 rootFolderId = rootFolderId,
                 rootFolderName = rootFolderName,
                 group = group,
-                // Deliberately empty: see the note above.
-                onScanFinished = {},
+                onScanFinished = onScanFinished,
             )
             return ReindexOutcome(true, buildReportLine(group, built))
         }

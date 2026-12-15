@@ -651,6 +651,12 @@ everything else is listed as not built yet.
   other copy. A server whose password or key was never saved is not offered, so the list
   never holds a row that cannot work. The other direction was already there, as "Save to
   Downloads" and "Save to a folder on the phone" on a server's own screen.
+- An automatic index group is rebuilt by a clock as well as when the app opens: the app
+  asks WorkManager to check every six hours, and each group's own interval decides whether
+  anything happens. Android decides when that check really runs, so a group set to daily is
+  "once a day, when the system allows", and a group set to "when the app opens" is left to
+  the app opening. A rebuild the clock starts counts as a scan the app began, so a rule
+  waiting for "after a scan" runs after it.
 - Copying, moving and deleting ask first and list every file with what will happen to it:
   a name that is already there is made free with a number and the line says so, a folder
   that is deleted goes with everything inside it, and a list longer than twelve is cut with
@@ -1057,7 +1063,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 656 tests today, counted from one run of the whole suite.
+That is 657 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:
@@ -1082,8 +1088,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
 - A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
-- Rebuilding on a clock while the app is open or closed. An automatic group
-  catches up when the app opens, not at the hour it names.
 - Nothing here yet for choosing folders by typing a path. The picker walks the
   storage instead.
 - Tabs and dual-pane browsing.

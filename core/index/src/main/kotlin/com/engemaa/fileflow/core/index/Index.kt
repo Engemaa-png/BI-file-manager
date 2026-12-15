@@ -214,6 +214,18 @@ data class IndexGroup(
  */
 object IndexRebuildRules {
 
+    /**
+     * The groups a clock should rebuild: automatic ones whose own interval has passed.
+     *
+     * "When the app opens" is deliberately not here. It means what it says, and a clock
+     * that rebuilt those too would make the choice meaningless.
+     */
+    fun dueOnClock(groups: List<IndexGroup>, now: Long): List<IndexGroup> = groups.filter { group ->
+        group.updateMode == IndexUpdateMode.AUTOMATIC &&
+            group.frequency != IndexFrequency.ON_OPEN &&
+            group.due(now)
+    }
+
     fun dueOnOpen(groups: List<IndexGroup>, now: Long): List<IndexGroup> = groups.filter { group ->
         when (group.updateMode) {
             IndexUpdateMode.MANUAL -> false

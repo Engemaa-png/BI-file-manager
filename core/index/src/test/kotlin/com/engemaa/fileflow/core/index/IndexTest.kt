@@ -259,6 +259,39 @@ class IndexTest {
     }
 
     @Test
+    fun `the clock rebuilds the stale automatic groups and nothing else`() {
+        val now = 1_700_000_000_000L
+        val day = 24 * 60 * 60 * 1000L
+        val manual = IndexGroup(
+            id = "m",
+            name = "Manual",
+            updateMode = IndexUpdateMode.MANUAL,
+            state = IndexState(builtAt = now - 100 * day, entries = 1),
+        )
+        val onOpen = IndexGroup(
+            id = "o",
+            name = "On open",
+            updateMode = IndexUpdateMode.AUTOMATIC,
+            frequency = IndexFrequency.ON_OPEN,
+            state = IndexState(builtAt = now - 100 * day, entries = 1),
+        )
+        val stale = IndexGroup(
+            id = "s",
+            name = "Stale",
+            updateMode = IndexUpdateMode.AUTOMATIC,
+            frequency = IndexFrequency.DAILY,
+            state = IndexState(builtAt = now - 2 * day, entries = 1),
+        )
+        val fresh = stale.copy(id = "f", name = "Fresh", state = IndexState(builtAt = now, entries = 1))
+
+        val due = IndexRebuildRules.dueOnClock(listOf(manual, onOpen, stale, fresh), now)
+
+        // A manual group is his to run; one set to "when the app opens" means exactly that,
+        // and a clock that rebuilt it would make the choice meaningless.
+        assertEquals(listOf("s"), due.map { it.id })
+    }
+
+    @Test
     fun `a group needs a name that is not blank and not taken`() {
         val existing = listOf(IndexGroup(id = "a", name = "Python files"))
 
