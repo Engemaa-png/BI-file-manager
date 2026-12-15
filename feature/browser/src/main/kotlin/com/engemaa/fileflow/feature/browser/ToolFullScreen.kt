@@ -235,20 +235,22 @@ private fun EmptyFoldersBody(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(
-                        checked = folder.id in state.emptyChosen,
-                        onCheckedChange = { onToggle(folder.id) },
+                        checked = folder.file.id in state.emptyChosen,
+                        onCheckedChange = { onToggle(folder.file.id) },
                     )
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(folder.name, style = MaterialTheme.typography.bodyMedium)
+                        Text(folder.file.name, style = MaterialTheme.typography.bodyMedium)
+                        // Where it is, not what it is called: the trail from the folder he
+                        // chose, cut in the middle when it is long so both ends stay readable.
                         Text(
-                            text = folder.id,
+                            text = folder.path.ifBlank { folder.file.name },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    TextButton(onClick = { onOpenFolder(folder) }) { Text("Go to it") }
+                    TextButton(onClick = { onOpenFolder(folder.file) }) { Text("Go to it") }
                 }
                 HorizontalDivider()
             }

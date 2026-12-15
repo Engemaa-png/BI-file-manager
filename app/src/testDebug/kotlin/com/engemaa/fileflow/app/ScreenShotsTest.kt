@@ -31,6 +31,7 @@ import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.IconOverrides
+import com.engemaa.fileflow.core.operations.EmptyFolder
 import com.engemaa.fileflow.core.model.LoggedEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.LoggedOperationKind
@@ -776,14 +777,16 @@ class ScreenShotsTest {
 
     @Test
     fun `the empty folders tool, with two of them ticked`() {
+        // Each row is a name and, under it, where the folder is: the two are never the same
+        // line, which is what he asked for and what the first render got wrong.
         val empty = listOf(
-            file("Old downloads", "inode/directory"),
-            file("Screenshots", "inode/directory"),
+            EmptyFolder(file("Old downloads", "inode/directory"), "Internal storage / Download"),
+            EmptyFolder(file("Screenshots", "inode/directory"), "Internal storage / DCIM / Camera"),
         )
         val state = ToolsState(
             emptyFolders = empty,
             scope = EmptyFolderScope.THIS_FOLDER,
-            emptyChosen = setOf(empty[0].id),
+            emptyChosen = setOf(empty[0].file.id),
         )
         val bitmap = render("tool-empty-folders") {
             ToolFullScreen(

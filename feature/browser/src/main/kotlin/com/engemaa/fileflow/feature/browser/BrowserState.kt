@@ -48,7 +48,7 @@ enum class EmptyFolderScope { THIS_FOLDER, EVERYTHING }
 data class ToolsState(
     val running: String? = null,
     val lines: List<String> = emptyList(),
-    val emptyFolders: List<StorageFile> = emptyList(),
+    val emptyFolders: List<com.engemaa.fileflow.core.operations.EmptyFolder> = emptyList(),
     val error: String? = null,
     /** Folders by size, ready for the treemap. Empty when there is nothing to draw. */
     val treemap: List<Pair<String, Long>> = emptyList(),

@@ -57,7 +57,7 @@ class FileTools(
         /** Whether to look inside the folders under the root as well as at them. */
         descendants: Boolean = true,
     ): EmptyFolderScan = withContext(ioDispatcher) {
-        val empty = mutableListOf<StorageFile>()
+        val empty = mutableListOf<EmptyFolder>()
         val visited = mutableListOf<String>()
         var foldersSeen = 0
         var truncated = false
@@ -71,12 +71,12 @@ class FileTools(
             children.filter { it.isDirectory }.forEach { folder ->
                 currentCoroutineContext().ensureActive()
                 val inside = provider.list(folder.id)
-                if (inside.isEmpty()) empty += folder
+                if (inside.isEmpty()) empty += EmptyFolder(folder, "")
             }
             return@withContext EmptyFolderScan(empty, foldersSeen, truncated)
         }
 
-        suspend fun walk(folderId: String) {
+        suspend fun walk(folderId: String, trail: List<String>) {
             if (foldersSeen >= maxFolders) {
                 truncated = true
                 return
@@ -85,7 +85,7 @@ class FileTools(
             val children = provider.list(folderId)
             val folders = children.filter { it.isDirectory }
             if (children.isEmpty() && folderId != rootId) {
-                empty += provider.get(folderId) ?: StorageFile(
+                val folder = provider.get(folderId) ?: StorageFile(
                     id = folderId,
                     name = folderId,
                     parentId = null,
@@ -95,16 +95,17 @@ class FileTools(
                     mimeType = null,
                     providerId = provider.providerId,
                 )
+                empty += EmptyFolder(folder, trail.joinToString(" / "))
                 visited += folderId
                 return
             }
             folders.forEach { child ->
                 currentCoroutineContext().ensureActive()
-                walk(child.id)
+                walk(child.id, trail + child.name)
             }
         }
 
-        walk(rootId)
+        walk(rootId, emptyList())
         EmptyFolderScan(empty, foldersSeen, truncated)
     }
 
@@ -338,8 +339,21 @@ class FileTools(
 }
 
 /** What one empty-folder scan found. */
+/**
+ * One empty folder, and where it is.
+ *
+ * The path is built during the walk rather than read off the folder's id: an id is a real
+ * path on the phone but a document id for a folder picked through the system picker, and a
+ * document id is not something a person can read. The walk knows the trail, so it says it.
+ */
+data class EmptyFolder(
+    val file: StorageFile,
+    /** The folders above it, from the one the scan started at, joined with " / ". */
+    val path: String,
+)
+
 data class EmptyFolderScan(
-    val folders: List<StorageFile>,
+    val folders: List<EmptyFolder>,
     val foldersSeen: Int,
     val truncated: Boolean,
 )

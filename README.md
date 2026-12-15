@@ -61,7 +61,9 @@ everything else is listed as not built yet.
   there is room to work: SHA-256 lists the files in the folder, fingerprints the one he picks
   and copies the result; Empty folders looks at the folders directly inside the one he is in
   or at everything under it, lists each empty folder with its path, goes to it, and deletes
-  only the ones he ticks; Largest files takes the size he types, in bytes, with three shortcuts;
+  only the ones he ticks; each row says where the folder is, as a path from the folder he
+  started at, because a folder's own id is a document id for a folder picked through the
+  system picker and that is not something to read; Largest files takes the size he types, in bytes, with three shortcuts;
   Space gets the map at full height with the list under it. The sheet still runs every tool
   where it is, as before.
 - History is a page of its own, not a dialog: each operation with what it touched, when it

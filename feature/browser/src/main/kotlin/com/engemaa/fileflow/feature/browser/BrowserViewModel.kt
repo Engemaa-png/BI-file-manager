@@ -2631,7 +2631,7 @@ class BrowserViewModel(
                 state.copy(
                     tools = tools.copy(
                         emptyChosen = if (chosen) {
-                            tools.emptyFolders.map { it.id }.toSet()
+                            tools.emptyFolders.map { it.file.id }.toSet()
                         } else {
                             emptySet()
                         },
@@ -2644,7 +2644,7 @@ class BrowserViewModel(
     /** Deletes the empty folders he ticked, and leaves the rest alone. */
     fun deleteChosenEmptyFolders() {
         val tools = _state.value.tools ?: return
-        val chosen = tools.emptyFolders.filter { it.id in tools.emptyChosen }
+        val chosen = tools.emptyFolders.filter { it.file.id in tools.emptyChosen }
         if (chosen.isEmpty()) {
             setMessage("Nothing is ticked, so nothing was deleted.")
             return
@@ -2652,12 +2652,14 @@ class BrowserViewModel(
         _state.update {
             it.copy(
                 tools = it.tools?.copy(
-                    emptyFolders = it.tools.emptyFolders.filterNot { folder -> folder.id in tools.emptyChosen },
+                    emptyFolders = it.tools.emptyFolders.filterNot { folder ->
+                        folder.file.id in tools.emptyChosen
+                    },
                     emptyChosen = emptySet(),
                 ),
             )
         }
-        delete(chosen)
+        delete(chosen.map { it.file })
     }
 
     /** Opens one of the empty folders in the browser, leaving the tools where they are. */
@@ -2686,6 +2688,7 @@ class BrowserViewModel(
         trackedLaunch {
             _state.update { it.copy(tools = it.tools?.copy(running = "Empty folders", error = null)) }
             try {
+                val here = _state.value.crumbs.joinToString(" / ") { it.name }
                 val scan = fileTools.emptyFolders(
                     folderId,
                     descendants = (_state.value.tools?.scope ?: EmptyFolderScope.EVERYTHING) ==
@@ -2694,7 +2697,7 @@ class BrowserViewModel(
                 val lines = if (scan.folders.isEmpty()) {
                     listOf("No empty folders here.")
                 } else {
-                    scan.folders.map { it.name } + listOf(
+                    scan.folders.map { it.file.name } + listOf(
                         scan.folders.size.toString() + " empty folders" +
                             if (scan.truncated) ", scan stopped early" else "",
                     )
@@ -2704,7 +2707,16 @@ class BrowserViewModel(
                         tools = it.tools?.copy(
                             running = null,
                             lines = lines,
-                            emptyFolders = scan.folders,
+                            emptyFolders = scan.folders.map { found ->
+                        // The scan knows the trail inside what it looked at; the screen knows
+                        // where that started, so the two together are a path he can read.
+                        com.engemaa.fileflow.core.operations.EmptyFolder(
+                            file = found.file,
+                            path = listOf(here, found.path)
+                                .filter { it.isNotBlank() }
+                                .joinToString(" / "),
+                        )
+                    },
                         ),
                     )
                 }
@@ -2808,7 +2820,7 @@ class BrowserViewModel(
         val folders = _state.value.tools?.emptyFolders ?: return
         if (folders.isEmpty()) return
         _state.update { it.copy(tools = null) }
-        delete(folders)
+        delete(folders.map { it.file })
     }
 
     fun dismissMessage() {

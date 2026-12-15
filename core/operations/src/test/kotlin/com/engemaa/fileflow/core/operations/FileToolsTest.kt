@@ -53,8 +53,8 @@ class FileToolsTest {
 
         val scan = tools.emptyFolders(root)
 
-        assertEquals(listOf("empty", "child"), scan.folders.map { it.name })
-        assertTrue(empty.id in scan.folders.map { it.id })
+        assertEquals(listOf("empty", "child"), scan.folders.map { it.file.name })
+        assertTrue(empty.id in scan.folders.map { it.file.id })
         assertFalse(scan.truncated)
     }
 
