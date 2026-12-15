@@ -55,6 +55,10 @@ class CollectionCreateTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
+        // The store keeps its collections in the app's preferences, which live as long as
+        // the test process does: without this a collection left by another test makes
+        // "the only collection" untrue, and the failure would be in the test, not the code.
+        context.deleteSharedPreferences("catfe_collections")
         root = folder.newFolder("internal")
         store = CollectionStore(context)
         val provider = FileSystemStorageProvider(context, "test.files")
