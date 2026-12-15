@@ -60,6 +60,8 @@ data class BrowserUiState(
      * question, and the two would drift.
      */
     val pasteConfirm: PasteConfirm? = null,
+    /** A protected archive waiting for its password. */
+    val archivePasswordAsk: StorageFile? = null,
     val folderId: String? = null,
     val crumbs: List<Crumb> = emptyList(),
     val items: List<StorageFile> = emptyList(),

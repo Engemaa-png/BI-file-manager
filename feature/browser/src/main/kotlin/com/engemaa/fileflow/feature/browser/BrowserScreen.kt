@@ -643,6 +643,14 @@ fun BrowserScreen(
         null -> Unit
     }
 
+    state.archivePasswordAsk?.let { archive ->
+        ArchivePasswordDialog(
+            archiveName = archive.name,
+            onConfirm = { password -> actions.extractWithPassword(archive, password) },
+            onDismiss = actions.dismissArchivePassword,
+        )
+    }
+
     state.pasteConfirm?.let { request ->
         PasteDialog(
             request = request,

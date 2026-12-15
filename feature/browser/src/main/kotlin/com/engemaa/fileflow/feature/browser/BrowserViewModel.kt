@@ -7,6 +7,8 @@ import com.engemaa.fileflow.core.archive.ZipArchiveReader
 import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
 import com.engemaa.fileflow.core.archive.ArchiveConflictRules
 import com.engemaa.fileflow.core.archive.ArchiveLimits
+import com.engemaa.fileflow.core.archive.ArchivePassword
+import com.engemaa.fileflow.core.archive.ArchiveException
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
 import com.engemaa.fileflow.core.archive.SevenZCreator
@@ -1200,6 +1202,21 @@ class BrowserViewModel(
         extractArchiveAs(archive, ArchiveType.ofFileName(archive.name), askOnFailure = true)
     }
 
+    /** He gave the password for the archive he is opening. Tried once, then said plainly. */
+    fun extractArchiveWithPassword(archive: StorageFile, password: String) {
+        _state.update { it.copy(archivePasswordAsk = null) }
+        extractArchiveAs(
+            archive = archive,
+            type = ArchiveType.ofFileName(archive.name),
+            askOnFailure = false,
+            password = password,
+        )
+    }
+
+    fun dismissArchivePassword() {
+        _state.update { it.copy(archivePasswordAsk = null) }
+    }
+
     /** Extracts with the method the user picked after the first attempt failed. */
     fun extractArchiveWith(archive: StorageFile, type: ArchiveType) {
         _state.update { it.copy(extractionRetry = null) }
@@ -1220,6 +1237,7 @@ class BrowserViewModel(
         archive: StorageFile,
         type: ArchiveType?,
         askOnFailure: Boolean,
+        password: String? = null,
     ) {
         val folderId = _state.value.folderId ?: return
         val isSevenZ = type == ArchiveType.SEVEN_Z
@@ -1228,10 +1246,20 @@ class BrowserViewModel(
             runAction(label) {
                 val entries = try {
                     provider.openRead(archive.id).use { input ->
-                        if (isSevenZ) sevenZReader.list(input) else zipReader.list(input)
+                        if (isSevenZ) {
+                            SevenZArchiveReader(limits = ArchiveLimits(), password = password).list(input)
+                        } else {
+                            zipReader.list(input)
+                        }
                     }
                 } catch (error: Exception) {
-                    if (askOnFailure) {
+                    // A protected archive is not a broken one: ask for the password instead
+                    // of suggesting the other method, which would not help.
+                    val said = (error as? ArchiveException)?.message.orEmpty()
+                    if (said == ArchivePassword.NEEDS || said == ArchivePassword.WRONG) {
+                        _state.update { it.copy(archivePasswordAsk = archive) }
+                        setMessage(said)
+                    } else if (askOnFailure) {
                         _state.update { it.copy(extractionRetry = archive) }
                         setMessage("This archive could not be opened. Try the other method.")
                     } else {
@@ -1283,7 +1311,8 @@ class BrowserViewModel(
                                 checkpoint(written, 0)
                             }
                             if (isSevenZ) {
-                                sevenZExtractor.extract(input, sink, onProgress = progress)
+                                SevenZExtractor(limits = ArchiveLimits(), password = password)
+                                    .extract(input, sink, onProgress = progress)
                             } else {
                                 zipExtractor.extract(input, sink, onProgress = progress)
                             }

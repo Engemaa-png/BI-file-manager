@@ -21,7 +21,11 @@ import org.apache.commons.compress.archivers.sevenz.SevenZFile
  * a bigger single entry or more total data than [limits] allow is refused, and
  * one bad entry does not stop the rest.
  */
-class SevenZArchiveReader(private val limits: ArchiveLimits = ArchiveLimits()) {
+class SevenZArchiveReader(
+    private val limits: ArchiveLimits = ArchiveLimits(),
+    /** The password to open a protected archive with, or null to open it plain. */
+    private val password: String? = null,
+) {
 
     /** Lists the entries, using the temporary copy that [withCopy] makes. */
     fun list(input: InputStream): List<ZipEntryInfo> = withCopy(input) { archive ->
@@ -60,10 +64,20 @@ class SevenZArchiveReader(private val limits: ArchiveLimits = ArchiveLimits()) {
 
     private fun open(archive: File): SevenZFile =
         try {
-            SevenZFile.builder().setFile(archive).get()
+            SevenZFile.builder()
+                .setFile(archive)
+                .apply { if (password != null) setPassword(password.toCharArray()) }
+                .get()
         } catch (error: Exception) {
+            // A password that was given and did not work is a different thing from a file
+            // that cannot be read at all, and saying "damaged" for it would send him looking
+            // for the wrong problem.
             throw ArchiveException(
-                "This 7z archive cannot be opened. It may be damaged or encrypted.",
+                when {
+                    password != null -> ArchivePassword.WRONG
+                    ArchivePassword.looksEncrypted(error) -> ArchivePassword.NEEDS
+                    else -> "This 7z archive cannot be opened. It may be damaged."
+                },
                 error,
             )
         }
@@ -87,7 +101,11 @@ class SevenZArchiveReader(private val limits: ArchiveLimits = ArchiveLimits()) {
 }
 
 /** Extracts entries from a 7z archive into a [ZipSink]. */
-class SevenZExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
+class SevenZExtractor(
+    private val limits: ArchiveLimits = ArchiveLimits(),
+    /** The password to open a protected archive with, or null to open it plain. */
+    private val password: String? = null,
+) {
 
     fun extract(
         input: InputStream,
@@ -123,10 +141,17 @@ class SevenZExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
         var seen = 0
 
         val sevenZ = try {
-            SevenZFile.builder().setFile(archive).get()
+            SevenZFile.builder()
+                .setFile(archive)
+                .apply { if (password != null) setPassword(password.toCharArray()) }
+                .get()
         } catch (error: Exception) {
             throw ArchiveException(
-                "This 7z archive cannot be opened. It may be damaged or encrypted.",
+                when {
+                    password != null -> ArchivePassword.WRONG
+                    ArchivePassword.looksEncrypted(error) -> ArchivePassword.NEEDS
+                    else -> "This 7z archive cannot be opened. It may be damaged."
+                },
                 error,
             )
         }

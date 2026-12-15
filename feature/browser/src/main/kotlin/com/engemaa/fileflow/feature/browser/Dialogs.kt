@@ -391,3 +391,49 @@ fun PasteDialog(
         },
     )
 }
+
+/**
+ * The password for a protected archive.
+ *
+ * Asked once, when the archive says it needs one, and never stored: a password kept after
+ * the extraction it opened would be a secret kept for no reason.
+ */
+@Composable
+fun ArchivePasswordDialog(
+    archiveName: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var typed by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Password for " + archiveName) },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "This archive is protected. The password is used once, for this " +
+                        "extraction, and is not saved.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedTextField(
+                    value = typed,
+                    onValueChange = { typed = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                    singleLine = true,
+                    label = { Text("Password") },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(typed) },
+                enabled = typed.isNotEmpty(),
+            ) { Text("Extract") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}

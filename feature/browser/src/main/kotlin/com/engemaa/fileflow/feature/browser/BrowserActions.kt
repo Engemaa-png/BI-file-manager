@@ -118,6 +118,10 @@ class BrowserActions(
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
     val undoOperation: (LoggedOperation) -> Unit,
+    /** He gave the password for a protected archive. */
+    val extractWithPassword: (StorageFile, String) -> Unit,
+    /** He closed the password question without giving one. */
+    val dismissArchivePassword: () -> Unit,
     val openTools: () -> Unit,
     val closeTools: () -> Unit,
     val runChecksums: () -> Unit,
@@ -212,6 +216,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,
         undoOperation = viewModel::undoOperation,
+        extractWithPassword = viewModel::extractArchiveWithPassword,
+        dismissArchivePassword = viewModel::dismissArchivePassword,
         openTools = viewModel::openTools,
         closeTools = viewModel::closeTools,
         runChecksums = viewModel::runChecksums,

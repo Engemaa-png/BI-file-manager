@@ -92,6 +92,8 @@ internal fun quietActions(
     closeHistory = {},
     clearHistory = {},
     undoOperation = { _ -> },
+    extractWithPassword = { _, _ -> },
+    dismissArchivePassword = {},
     openTools = {},
     closeTools = {},
     runChecksums = {},
