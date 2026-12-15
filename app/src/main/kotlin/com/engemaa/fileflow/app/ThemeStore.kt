@@ -28,6 +28,10 @@ data class ThemeSettings(
     val menuSurface: Int? = null,
     /** The file menu's own text colour, or null for the theme's. */
     val menuText: Int? = null,
+    /** The Settings screen's own surface colour, or null for the theme's. */
+    val settingsSurface: Int? = null,
+    /** The Settings screen's own text colour, or null for the theme's. */
+    val settingsText: Int? = null,
 )
 
 /**
@@ -50,6 +54,8 @@ class ThemeStore(context: Context) {
         panelAlpha = preferences.getFloat(KEY_PANEL_ALPHA, 0.78f).coerceIn(0.5f, 1f),
         menuSurface = storedColour(KEY_MENU_SURFACE),
         menuText = storedColour(KEY_MENU_TEXT),
+        settingsSurface = storedColour(KEY_SETTINGS_SURFACE),
+        settingsText = storedColour(KEY_SETTINGS_TEXT),
     )
 
     private fun storedColour(key: String): Int? {
@@ -96,6 +102,8 @@ class ThemeStore(context: Context) {
             .putFloat(KEY_PANEL_ALPHA, settings.panelAlpha)
             .putInt(KEY_MENU_SURFACE, settings.menuSurface ?: 0)
             .putInt(KEY_MENU_TEXT, settings.menuText ?: 0)
+            .putInt(KEY_SETTINGS_SURFACE, settings.settingsSurface ?: 0)
+            .putInt(KEY_SETTINGS_TEXT, settings.settingsText ?: 0)
             .apply()
     }
 
@@ -111,5 +119,7 @@ class ThemeStore(context: Context) {
         const val KEY_PANEL_ALPHA = "panel_alpha"
         const val KEY_MENU_SURFACE = "menu_surface"
         const val KEY_MENU_TEXT = "menu_text"
+        const val KEY_SETTINGS_SURFACE = "settings_surface"
+        const val KEY_SETTINGS_TEXT = "settings_text"
     }
 }

@@ -300,6 +300,50 @@ class ScreenShotsTest {
     }
 
     @Test
+    fun `the settings screen in its own colours`() {
+        // The page he says is too white: the same Settings list wearing a surface and a
+        // text colour of its own, chosen in Themes.
+        val theme = ThemeSettings(
+            settingsSurface = 0xFF2B3A42.toInt(),
+            settingsText = 0xFFF3E7DA.toInt(),
+        )
+        val bitmap = render("settings-colours") {
+            SettingsScreen(
+                theme = theme,
+                onThemeChange = {},
+                overrides = IconOverrides(),
+                onExtensionIcon = { _, _ -> },
+                bin = BinPolicy(),
+                onBinChange = {},
+                archiveTypes = emptyList(),
+                onArchiveTypeChange = { _, _ -> },
+                onArchiveOptionsChange = {},
+                onOpenIndexGroups = {},
+                onBack = {},
+            )
+        }
+        report("settings-colours", bitmap)
+    }
+
+    @Test
+    fun `the settings colours section in themes`() {
+        val theme = ThemeSettings(
+            settingsSurface = 0xFF2B3A42.toInt(),
+            settingsText = 0xFFF3E7DA.toInt(),
+        )
+        val bitmap = render("settings-colours-editor") {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                SettingsColoursSection(theme = theme, onThemeChange = {})
+            }
+        }
+        report("settings-colours-editor", bitmap)
+    }
+
+    @Test
     fun `the settings section that decides which tools show`() {
         // The other half of the Tools change: the switches he goes looking for, with two of
         // them already off, so a switch that is off and a switch that is on are both visible.

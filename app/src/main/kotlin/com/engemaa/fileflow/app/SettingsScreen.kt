@@ -41,6 +41,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -166,6 +167,25 @@ internal fun SettingsScreen(
         if (section != null) openSection = null else onBack()
     }
 
+    // The screen's own colours, when he has chosen them: the surface and the text he
+    // picked, and the dim tone the descriptions use mixed from that text so they stay
+    // readable on his surface instead of keeping the rest of the app's brown.
+    val baseScheme = MaterialTheme.colorScheme
+    val settingsSurfaceColour = theme.settingsSurface?.let { Color(it) } ?: baseScheme.background
+    val settingsTextColour = theme.settingsText?.let { Color(it) } ?: baseScheme.onBackground
+    val scheme = baseScheme.copy(
+        background = settingsSurfaceColour,
+        surface = settingsSurfaceColour,
+        onBackground = settingsTextColour,
+        onSurface = settingsTextColour,
+        onSurfaceVariant = settingsTextColour.copy(alpha = 0.78f),
+    )
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = settingsSurfaceColour,
+        contentColor = settingsTextColour,
+    ) {
+    MaterialTheme(colorScheme = scheme) {
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -282,6 +302,8 @@ internal fun SettingsScreen(
                 }
             }
         }
+    }
+    }
     }
 
     editingExtension?.let { extension ->
@@ -816,6 +838,59 @@ internal fun FileMenuSection(
         ColourSliders(
             colour = chosen,
             onChange = { onThemeChange(theme.copy(menuText = it)) },
+        )
+    }
+}
+
+/** The surface and text colours of this screen, kept apart from the rest of the app. */
+@Composable
+internal fun SettingsColoursSection(
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
+) {
+    Text(
+        text = "This page can wear a surface and a text colour of its own, so the settings " +
+            "are read against what suits them rather than what suits the file list.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(text = "Settings surface", style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.settingsSurface == null,
+            onClick = { onThemeChange(theme.copy(settingsSurface = null)) },
+            label = { Text("Theme's own") },
+        )
+    }
+    SwatchRow(
+        presets = SurfaceTint.presets.map { it.name to it.colour },
+        selected = theme.settingsSurface,
+        onPick = { onThemeChange(theme.copy(settingsSurface = it)) },
+    )
+    theme.settingsSurface?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(settingsSurface = it)) },
+        )
+    }
+
+    Text(text = "Settings text", style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.settingsText == null,
+            onClick = { onThemeChange(theme.copy(settingsText = null)) },
+            label = { Text("Theme's own") },
+        )
+    }
+    SwatchRow(
+        presets = ThemeText.presets.map { it.name to it.colour },
+        selected = theme.settingsText,
+        onPick = { onThemeChange(theme.copy(settingsText = it)) },
+    )
+    theme.settingsText?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(settingsText = it)) },
         )
     }
 }

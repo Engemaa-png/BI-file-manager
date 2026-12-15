@@ -812,6 +812,10 @@ everything else is listed as not built yet.
   the row so its top end is not past the edge of the screen), the text colour, the
   letters, the surface behind the list, the background picture and the
   transparency of the panels. Every choice is remembered.
+- The Settings screen can wear colours of its own: the theme editor has a Settings
+  screen section with a surface colour and a text colour, kept apart from the rest of
+  the app, and the descriptions on that page are mixed from the text colour he chose so
+  they stay readable on his surface instead of keeping the app's own dim tone.
 - Themes opens the theme editor rather than spreading the controls through the
   section, with the mode still at hand because it is the change made most. The editor
   is a short list of the four things a theme is made of, and each line opens an editor
@@ -1011,7 +1015,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 623 tests today, counted from one run of the whole suite.
+That is 625 tests today, counted from one run of the whole suite.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

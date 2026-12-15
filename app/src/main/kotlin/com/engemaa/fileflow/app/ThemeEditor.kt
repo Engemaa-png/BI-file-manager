@@ -36,6 +36,7 @@ internal enum class ThemeEditorSection(val label: String, val summary: String) {
     TEXT("Text and letters", "The text colour, the letter shapes and the surface behind the list"),
     BACKGROUND("Background", "The picture behind the interface, and how far the panels let it through"),
     MENU("The file menu", "The colours of the sheet that opens on a long press"),
+    SETTINGS("The Settings screen", "The colours of this page, kept apart from the rest"),
 }
 
 /**
@@ -221,6 +222,7 @@ private fun ThemeSectionScreen(
                 ThemeEditorSection.TEXT -> ThemeTextLettersEditor(shown, onDraft)
                 ThemeEditorSection.BACKGROUND -> ThemeBackgroundEditor(shown, onDraft)
                 ThemeEditorSection.MENU -> FileMenuSection(shown, onDraft)
+                ThemeEditorSection.SETTINGS -> SettingsColoursSection(shown, onDraft)
             }
         }
 
@@ -257,4 +259,8 @@ private fun draftOf(
         panelAlpha = saved.panelAlpha,
     )
     ThemeEditorSection.MENU -> draft.copy(menuSurface = saved.menuSurface, menuText = saved.menuText)
+    ThemeEditorSection.SETTINGS -> draft.copy(
+        settingsSurface = saved.settingsSurface,
+        settingsText = saved.settingsText,
+    )
 }
