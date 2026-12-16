@@ -1093,4 +1093,36 @@ class ScreenShotsTest {
         report("history-de", bitmap)
     }
 
+    @Test
+    fun `the two-file comparison in Arabic`() {
+        val comparison = com.engemaa.fileflow.core.model.ConflictRules.compare(
+            incoming = com.engemaa.fileflow.core.model.ClashSide(
+                name = "holiday.mp4",
+                size = 41_000_000L,
+                modifiedAt = 1_700_000_000_000L,
+                sha256 = "9f2c8a1b3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8",
+            ),
+            existing = com.engemaa.fileflow.core.model.ClashSide(
+                name = "holiday.mp4",
+                size = 39_800_000L,
+                modifiedAt = 1_690_000_000_000L,
+                sha256 = "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+            ),
+        )
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                InLanguage(AppLanguage.ARABIC) {
+                    ClashDialog(
+                        comparison = comparison,
+                        onSkip = {},
+                        onReplace = {},
+                        onKeepBoth = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("أبقِ الاثنين").assertExists()
+        report("clash-ar", saveDialog("clash-ar"))
+    }
+
 }
