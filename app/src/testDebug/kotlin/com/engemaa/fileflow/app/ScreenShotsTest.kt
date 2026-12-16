@@ -1094,7 +1094,7 @@ class ScreenShotsTest {
     }
 
     @Test
-    @Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi-ar-rSA-ldrtl")
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `the two-file comparison in Arabic`() {
         // The device itself is in Arabic for this one. A dialog is a window of its own,
         // composed with the activity's context rather than with anything a screen wraps
