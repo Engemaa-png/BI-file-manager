@@ -95,7 +95,7 @@ everything else is listed as not built yet.
   the History page, down to the month names in its dates, and the file menu with the questions
   it opens (rename, delete, paste, archive password, the two-file comparison), and the browser
   chrome (the search field, the grid and list switches, the selection actions and the side
-  sheet), the tools as full screens, and the Settings sections that describe what the app does
+  sheet), the New button with the empty-folder message and its two ways to fill it, the tools as full screens, and the Settings sections that describe what the app does
   (the bin, the archive types and their two questions, what a row shows, the icons for a kind
   of file), and the appearance editor with the theme editor around it (the mode, the accent,
   the text colour, the letters, the surface behind the list, the background picture with its

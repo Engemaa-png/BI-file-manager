@@ -221,4 +221,14 @@
     <string name="search_mode_in_group">Scan in</string>
     <string name="search_scope_folder">This folder</string>
     <string name="search_scope_storage">This storage</string>
+
+    <!-- An empty folder, and the button that fills it. -->
+    <string name="browser_new">New</string>
+    <string name="browser_new_folder">New folder</string>
+    <string name="browser_new_file">New file</string>
+    <string name="browser_reading_folder">Reading this folder</string>
+    <string name="browser_cannot_open">This folder cannot be opened</string>
+    <string name="browser_try_again">Try again</string>
+    <string name="browser_empty_title">This folder is empty</string>
+    <string name="browser_empty_detail">Make something here, or paste what you copied.</string>
 </resources>

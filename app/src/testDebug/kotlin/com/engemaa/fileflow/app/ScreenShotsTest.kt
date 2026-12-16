@@ -636,6 +636,20 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `an empty folder in Arabic`() {
+        // The New button, the message saying the folder is empty, and the two ways to fill
+        // it: the last English left on the browser screen.
+        val state = BrowserUiState(
+            folderId = "root/Empty",
+            crumbs = listOf(Crumb("root", "Internal storage"), Crumb("root/Empty", "Empty")),
+            items = emptyList(),
+        )
+        val bitmap = render("empty-ar") { BrowserScreen(state = state, actions = quietActions()) }
+        report("empty-ar", bitmap)
+    }
+
+    @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {
             Column(

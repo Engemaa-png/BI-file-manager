@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /**
@@ -40,7 +41,7 @@ internal fun CollectionExitBar(
                 contentDescription = null,
                 modifier = Modifier.padding(end = 8.dp),
             )
-            Text("Internal storage", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.chrome_internal_storage), style = MaterialTheme.typography.labelLarge)
         }
     }
 }

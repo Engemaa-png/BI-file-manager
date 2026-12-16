@@ -214,4 +214,14 @@
     <string name="search_mode_in_group">Suche in</string>
     <string name="search_scope_folder">Dieser Ordner</string>
     <string name="search_scope_storage">Dieser Speicher</string>
+
+    <!-- An empty folder, and the button that fills it. -->
+    <string name="browser_new">Neu</string>
+    <string name="browser_new_folder">Neuer Ordner</string>
+    <string name="browser_new_file">Neue Datei</string>
+    <string name="browser_reading_folder">Dieser Ordner wird gelesen</string>
+    <string name="browser_cannot_open">Dieser Ordner lässt sich nicht öffnen</string>
+    <string name="browser_try_again">Noch einmal versuchen</string>
+    <string name="browser_empty_title">Dieser Ordner ist leer</string>
+    <string name="browser_empty_detail">Erstelle hier etwas oder füge ein, was du kopiert hast.</string>
 </resources>

@@ -250,4 +250,14 @@
     <string name="search_mode_in_group">فحص في</string>
     <string name="search_scope_folder">هذا المجلد</string>
     <string name="search_scope_storage">هذا التخزين</string>
+
+    <!-- An empty folder, and the button that fills it. -->
+    <string name="browser_new">جديد</string>
+    <string name="browser_new_folder">مجلد جديد</string>
+    <string name="browser_new_file">ملف جديد</string>
+    <string name="browser_reading_folder">جارٍ قراءة هذا المجلد</string>
+    <string name="browser_cannot_open">تعذّر فتح هذا المجلد</string>
+    <string name="browser_try_again">إعادة المحاولة</string>
+    <string name="browser_empty_title">هذا المجلد فارغ</string>
+    <string name="browser_empty_detail">أنشئ شيئًا هنا، أو الصق ما نسخته.</string>
 </resources>

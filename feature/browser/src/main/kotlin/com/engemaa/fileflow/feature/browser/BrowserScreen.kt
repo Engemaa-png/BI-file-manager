@@ -76,6 +76,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.archive.ArchiveType
@@ -209,14 +210,14 @@ fun BrowserScreen(
                         ExtendedFloatingActionButton(
                             onClick = { createMenuOpen = true },
                             icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                            text = { Text("New") },
+                            text = { Text(stringResource(R.string.browser_new)) },
                         )
                         DropdownMenu(
                             expanded = createMenuOpen,
                             onDismissRequest = { createMenuOpen = false },
                         ) {
                             DropdownMenuItem(
-                                text = { Text("New folder") },
+                                text = { Text(stringResource(R.string.browser_new_folder)) },
                                 leadingIcon = {
                                     Icon(Icons.Default.CreateNewFolder, contentDescription = null)
                                 },
@@ -227,7 +228,7 @@ fun BrowserScreen(
                             )
                             if (state.capabilities.canWrite) {
                                 DropdownMenuItem(
-                                    text = { Text("New file") },
+                                    text = { Text(stringResource(R.string.browser_new_file)) },
                                     leadingIcon = {
                                         Icon(Icons.Default.NoteAdd, contentDescription = null)
                                     },
@@ -401,30 +402,39 @@ fun BrowserScreen(
                         ) {
                             CircularProgressIndicator()
                             Text(
-                                text = "Reading this folder",
+                                text = stringResource(R.string.browser_reading_folder),
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.padding(top = 12.dp),
                             )
                         }
 
-                        state.errorMessage != null && state.items.isEmpty() -> MessageState(
-                            title = "This folder cannot be opened",
-                            detail = state.errorMessage,
-                            actions = listOf(MessageAction("Try again", actions.refresh)),
-                        )
+                        state.errorMessage != null && state.items.isEmpty() -> {
+                            val tryAgain = stringResource(R.string.browser_try_again)
+                            MessageState(
+                                title = stringResource(R.string.browser_cannot_open),
+                                detail = state.errorMessage,
+                                actions = listOf(MessageAction(tryAgain, actions.refresh)),
+                            )
+                        }
 
-                        state.items.isEmpty() -> MessageState(
-                            title = "This folder is empty",
-                            detail = "Make something here, or paste what you copied.",
-                            actions = buildList {
-                                if (state.capabilities.canCreateDirectory) {
-                                    add(MessageAction("New folder") { dialog = BrowserDialog.NewFolder })
-                                }
-                                if (state.capabilities.canWrite) {
-                                    add(MessageAction("New file") { dialog = BrowserDialog.NewFile })
-                                }
-                            },
-                        )
+                        state.items.isEmpty() -> {
+                            // Read before the buttons are built: the list is assembled in a
+                            // plain lambda, which cannot ask for a string itself.
+                            val newFolder = stringResource(R.string.browser_new_folder)
+                            val newFile = stringResource(R.string.browser_new_file)
+                            MessageState(
+                                title = stringResource(R.string.browser_empty_title),
+                                detail = stringResource(R.string.browser_empty_detail),
+                                actions = buildList {
+                                    if (state.capabilities.canCreateDirectory) {
+                                        add(MessageAction(newFolder) { dialog = BrowserDialog.NewFolder })
+                                    }
+                                    if (state.capabilities.canWrite) {
+                                        add(MessageAction(newFile) { dialog = BrowserDialog.NewFile })
+                                    }
+                                },
+                            )
+                        }
 
                         state.viewMode == ViewMode.LIST -> FileList(
                             items = state.visibleItems,
