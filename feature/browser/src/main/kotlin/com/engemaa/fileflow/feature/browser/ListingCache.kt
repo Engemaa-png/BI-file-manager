@@ -92,21 +92,21 @@ object ListingAge {
             age.amount.toInt(),
         )
     }
-}
 
-/** The line above the list, saying what is on screen and what is happening. */
-fun ListingAge.notice(
-    context: android.content.Context,
-    readAt: Long,
-    now: Long,
-    reading: Boolean,
-    failed: Boolean,
-): String {
-    val whenItWas = context.getString(R.string.notice_read, words(context, of(readAt, now)))
-    return when {
-        failed -> context.getString(R.string.notice_failed, whenItWas)
-        reading -> context.getString(R.string.notice_reading, whenItWas)
-        else -> context.getString(R.string.notice_showing, whenItWas)
+    /** The line above the list, saying what is on screen and what is happening. */
+    fun notice(
+        context: android.content.Context,
+        readAt: Long,
+        now: Long,
+        reading: Boolean,
+        failed: Boolean,
+    ): String {
+        val whenItWas = context.getString(R.string.notice_read, words(context, of(readAt, now)))
+        return when {
+            failed -> context.getString(R.string.notice_failed, whenItWas)
+            reading -> context.getString(R.string.notice_reading, whenItWas)
+            else -> context.getString(R.string.notice_showing, whenItWas)
+        }
     }
 }
 
