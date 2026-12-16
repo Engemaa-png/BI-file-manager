@@ -97,8 +97,9 @@ everything else is listed as not built yet.
   the question that brings one back (what each part holds, what the file holds, and what a
   restore did, counts included), and the index groups page with its sheet and its form (what a
   group covers, how old its build is, when it rebuilds, why a name is refused, and the line a
-  rebuild reports); the rest of the screens still say their words in code and are being moved
-  over a screen at a time.
+  rebuild reports), and the SFTP section with the editor, its two questions and the two screens
+  that refuse to open a server (the phone is offline, nothing is kept to sign in with); the rest
+  of the screens still say their words in code and are being moved over a screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents
@@ -1218,8 +1219,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
   saved template can be used, shared as a file and deleted, but not renamed or edited in
   place. A templates repository can be read but not written to, and private repositories
   are not supported: only a public one is read.
-- Localisation of the screens named above as still saying their words in code: the SFTP
-  section, the automations section, the notification and the storage-error sentences, and the
+- Localisation of the screens named above as still saying their words in code: the automations
+  section, the search result lines, the notification and the storage-error sentences, and the
   summaries the history records. Everything else reads in all three languages.
 
 ## Looking at a screen without a phone

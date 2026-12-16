@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -99,9 +100,7 @@ internal fun SftpSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "The password is kept sealed with a key that only this phone holds. " +
-                "It is not in a backup, not on a server, and it cannot be read off the " +
-                "device's files; a new phone means typing it once.",
+            text = stringResource(R.string.sftp_intro),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -117,23 +116,29 @@ internal fun SftpSection(
                     )
                     Text(
                         text = connection.lastUsedAt?.let { used ->
-                            "Last opened " + ListingAge.of(used, System.currentTimeMillis())
-                        } ?: "Never opened",
+                            stringResource(
+                                R.string.sftp_last_opened,
+                                ListingAge.of(used, System.currentTimeMillis()),
+                            )
+                        } ?: stringResource(R.string.sftp_never_opened),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = when {
                             connection.auth == SftpAuth.KEY && store.hasKey(connection.id) ->
-                                "A key is kept for it" +
+                                stringResource(
                                     if (store.hasKeyPassphrase(connection.id)) {
-                                        ", with its passphrase."
+                                        R.string.sftp_key_kept_passphrase
                                     } else {
-                                        "."
-                                    }
-                            connection.auth == SftpAuth.KEY -> "No key is kept for it yet."
-                            store.hasPassword(connection.id) -> "A password is kept for it."
-                            else -> "No password is kept for it."
+                                        R.string.sftp_key_kept
+                                    },
+                                )
+                            connection.auth == SftpAuth.KEY ->
+                                stringResource(R.string.sftp_no_key_yet)
+                            store.hasPassword(connection.id) ->
+                                stringResource(R.string.sftp_password_kept)
+                            else -> stringResource(R.string.sftp_no_password_kept)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -146,8 +151,10 @@ internal fun SftpSection(
                             } else {
                                 store.hasPassword(connection.id)
                             },
-                        ) { Text("Open") }
-                        OutlinedButton(onClick = { editing = connection }) { Text("Change") }
+                        ) { Text(stringResource(R.string.sftp_open)) }
+                        OutlinedButton(onClick = { editing = connection }) {
+                            Text(stringResource(R.string.sftp_change))
+                        }
                         OutlinedButton(
                             onClick = {
                                 val credentials = if (connection.auth == SftpAuth.KEY) {
@@ -161,13 +168,13 @@ internal fun SftpSection(
                                 if (!credentials.usable) {
                                     testResult = connection.id to LoginTest(
                                         false,
-                                        if (connection.auth == SftpAuth.KEY) {
-                                            "There is no key kept for this server, so there is " +
-                                                "nothing to sign in with."
-                                        } else {
-                                            "There is no password kept for this server, so there " +
-                                                "is nothing to sign in with."
-                                        },
+                                        context.getString(
+                                            if (connection.auth == SftpAuth.KEY) {
+                                                R.string.sftp_no_key_error
+                                            } else {
+                                                R.string.sftp_no_password_error
+                                            },
+                                        ),
                                     )
                                     return@OutlinedButton
                                 }
@@ -191,14 +198,22 @@ internal fun SftpSection(
                             enabled = testing == null,
                         ) {
                             Text(
-                                if (testing == connection.id) "Testing…" else "Test the login",
+                                stringResource(
+                                    if (testing == connection.id) {
+                                        R.string.sftp_testing
+                                    } else {
+                                        R.string.sftp_test_login
+                                    },
+                                ),
                             )
                         }
-                        TextButton(onClick = { deleting = connection }) { Text("Delete") }
+                        TextButton(onClick = { deleting = connection }) {
+                            Text(stringResource(R.string.sftp_delete))
+                        }
                     }
                     testResult?.takeIf { it.first == connection.id }?.let { (_, result) ->
                         Text(
-                            text = result.message,
+                            text = result.describe(context),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (result.signedIn) {
                                 MaterialTheme.colorScheme.onSurfaceVariant
@@ -213,21 +228,23 @@ internal fun SftpSection(
 
         if (connections.isEmpty()) {
             Text(
-                "No servers yet.",
+                stringResource(R.string.sftp_no_servers),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
-        Button(onClick = { editing = newConnection() }) { Text("Add a server") }
+        Button(onClick = { editing = newConnection() }) {
+            Text(stringResource(R.string.sftp_add_server))
+        }
         if (connections.isNotEmpty()) {
-            TextButton(onClick = { confirmingForget = true }) { Text("Forget everything") }
+            TextButton(onClick = { confirmingForget = true }) {
+                Text(stringResource(R.string.sftp_forget_everything))
+            }
         }
 
         Text(
-            text = "Test the login signs in with the kept password and reads the top folder, " +
-                "so it proves the address, the server's key and the password together. It " +
-                "does not touch any file.",
+            text = stringResource(R.string.sftp_test_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -270,13 +287,8 @@ internal fun SftpSection(
     deleting?.let { connection ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete this server?") },
-            text = {
-                Text(
-                    "The connection and its kept password both go. Nothing on the server " +
-                        "is touched.",
-                )
-            },
+            title = { Text(stringResource(R.string.sftp_delete_title)) },
+            text = { Text(stringResource(R.string.sftp_delete_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -284,10 +296,12 @@ internal fun SftpSection(
                         connections = store.all()
                         deleting = null
                     },
-                ) { Text("Delete") }
+                ) { Text(stringResource(R.string.sftp_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { deleting = null }) { Text("Keep") }
+                TextButton(onClick = { deleting = null }) {
+                    Text(stringResource(R.string.sftp_keep))
+                }
             },
         )
     }
@@ -295,14 +309,8 @@ internal fun SftpSection(
     if (confirmingForget) {
         AlertDialog(
             onDismissRequest = { confirmingForget = false },
-            title = { Text("Forget every server and password?") },
-            text = {
-                Text(
-                    "All connections and every kept password go, and the key that sealed " +
-                        "them is destroyed with them, so nothing that was sealed can be read " +
-                        "again even from a copy.",
-                )
-            },
+            title = { Text(stringResource(R.string.sftp_forget_title)) },
+            text = { Text(stringResource(R.string.sftp_forget_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -310,10 +318,12 @@ internal fun SftpSection(
                         connections = store.all()
                         confirmingForget = false
                     },
-                ) { Text("Forget everything") }
+                ) { Text(stringResource(R.string.sftp_forget_everything)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmingForget = false }) { Text("Cancel") }
+                TextButton(onClick = { confirmingForget = false }) {
+                    Text(stringResource(R.string.sftp_cancel))
+                }
             },
         )
     }
@@ -373,7 +383,7 @@ private fun SftpEditor(
             readingKey = false
             val text = read?.trim().orEmpty()
             if (!SftpKeys.looksLikePrivateKey(text)) {
-                keyProblem = "That file does not look like an OpenSSH private key."
+                keyProblem = context.getString(R.string.sftp_key_not_openssh)
                 keyText = ""
                 return@launch
             }
@@ -382,18 +392,25 @@ private fun SftpEditor(
             keyLabel = SftpKeys.labelFor(displayNameOf(context, uri), text)
             // What the file itself says about a passphrase, said as what it is:
             // a statement about the file, not a guess about whether one is needed.
-            keyHint = when (SftpKeys.passphraseNeed(text)) {
-                PassphraseNeed.REQUIRED -> "This key says it is encrypted, so its passphrase is needed."
-                PassphraseNeed.UNKNOWN ->
-                    "This key does not say whether it has a passphrase. Type one if it does."
-                PassphraseNeed.NONE -> "This key says it has no passphrase."
-            }
+            keyHint = context.getString(
+                when (SftpKeys.passphraseNeed(text)) {
+                    PassphraseNeed.REQUIRED -> R.string.sftp_key_encrypted
+                    PassphraseNeed.UNKNOWN -> R.string.sftp_key_unknown_passphrase
+                    PassphraseNeed.NONE -> R.string.sftp_key_no_passphrase
+                },
+            )
         }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (existing) "Change the server" else "Add a server") },
+        title = {
+            Text(
+                stringResource(
+                    if (existing) R.string.sftp_change_server else R.string.sftp_add_server,
+                ),
+            )
+        },
         text = {
             Column(
                 modifier = Modifier
@@ -404,14 +421,14 @@ private fun SftpEditor(
                 OutlinedTextField(
                     value = draft.name,
                     onValueChange = { draft = draft.copy(name = it) },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.sftp_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = draft.host,
                     onValueChange = { draft = draft.copy(host = it.trim()) },
-                    label = { Text("Host") },
+                    label = { Text(stringResource(R.string.sftp_host)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -422,7 +439,7 @@ private fun SftpEditor(
                             portText = text.filter { it.isDigit() }.take(5)
                             draft = draft.copy(port = portText.toIntOrNull() ?: 0)
                         },
-                        label = { Text("Port") },
+                        label = { Text(stringResource(R.string.sftp_port)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(0.4f),
@@ -430,7 +447,7 @@ private fun SftpEditor(
                     OutlinedTextField(
                         value = draft.user,
                         onValueChange = { draft = draft.copy(user = it) },
-                        label = { Text("User") },
+                        label = { Text(stringResource(R.string.sftp_user)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
@@ -438,36 +455,35 @@ private fun SftpEditor(
                 OutlinedTextField(
                     value = draft.startPath,
                     onValueChange = { draft = draft.copy(startPath = it.trim()) },
-                    label = { Text("Folder to open") },
-                    placeholder = { Text("/home/user/files") },
+                    label = { Text(stringResource(R.string.sftp_folder)) },
+                    placeholder = { Text(stringResource(R.string.sftp_folder_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    text = "Leave it empty to open the server's top folder. The path is the " +
-                        "folder on the server, written the way the server writes it.",
+                    text = stringResource(R.string.sftp_folder_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Sign in with",
+                    stringResource(R.string.sftp_sign_in_with),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val passwordChosen = draft.auth == SftpAuth.PASSWORD
                     if (passwordChosen) {
-                        Button(onClick = {}) { Text("Password") }
+                        Button(onClick = {}) { Text(stringResource(R.string.sftp_password)) }
                     } else {
                         OutlinedButton(
                             onClick = { draft = draft.copy(auth = SftpAuth.PASSWORD) },
-                        ) { Text("Password") }
+                        ) { Text(stringResource(R.string.sftp_password)) }
                     }
                     if (passwordChosen) {
                         OutlinedButton(
                             onClick = { draft = draft.copy(auth = SftpAuth.KEY) },
-                        ) { Text("Key file") }
+                        ) { Text(stringResource(R.string.sftp_key_file)) }
                     } else {
-                        Button(onClick = {}) { Text("Key file") }
+                        Button(onClick = {}) { Text(stringResource(R.string.sftp_key_file)) }
                     }
                 }
                 if (draft.auth == SftpAuth.PASSWORD) {
@@ -476,11 +492,13 @@ private fun SftpEditor(
                         onValueChange = { password = it },
                         label = {
                             Text(
-                                if (existing) {
-                                    "Password (leave empty to keep the one kept)"
-                                } else {
-                                    "Password"
-                                },
+                                stringResource(
+                                    if (existing) {
+                                        R.string.sftp_password_keep
+                                    } else {
+                                        R.string.sftp_password
+                                    },
+                                ),
                             )
                         },
                         singleLine = true,
@@ -495,18 +513,20 @@ private fun SftpEditor(
                             enabled = !readingKey,
                         ) {
                             Text(
-                                when {
-                                    readingKey -> "Reading the file…"
-                                    keyText.isNotEmpty() -> "Choose another key"
-                                    else -> "Choose a key file"
-                                },
+                                stringResource(
+                                    when {
+                                        readingKey -> R.string.sftp_reading_file
+                                        keyText.isNotEmpty() -> R.string.sftp_choose_another_key
+                                        else -> R.string.sftp_choose_key_file
+                                    },
+                                ),
                             )
                         }
                         Text(
                             text = when {
                                 keyLabel.isNotEmpty() -> " " + keyLabel
-                                hasKeptKey -> " A key is kept for this server."
-                                else -> " No key yet."
+                                hasKeptKey -> stringResource(R.string.sftp_key_kept_server)
+                                else -> stringResource(R.string.sftp_no_key)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -522,7 +542,7 @@ private fun SftpEditor(
                     OutlinedTextField(
                         value = keyPassphrase,
                         onValueChange = { keyPassphrase = it },
-                        label = { Text("Key passphrase, if it has one") },
+                        label = { Text(stringResource(R.string.sftp_passphrase)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -536,9 +556,7 @@ private fun SftpEditor(
                         )
                     }
                     Text(
-                        "An OpenSSH key file is read only through the system picker. It is " +
-                            "sealed with the same key as a password, and a passphrase is kept " +
-                            "as a second sealed secret.",
+                        stringResource(R.string.sftp_key_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -547,16 +565,22 @@ private fun SftpEditor(
                     OutlinedButton(
                         onClick = { onCheck(draft) },
                         enabled = usable && !checking,
-                    ) { Text(if (checking) "Checking…" else "Check the server") }
+                    ) {
+                        Text(
+                            stringResource(
+                                if (checking) R.string.sftp_checking else R.string.sftp_check_server,
+                            ),
+                        )
+                    }
                     Text(
-                        " Opens a connection and reads what it answers.",
+                        stringResource(R.string.sftp_check_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 check?.let { result ->
                     Text(
-                        text = result.message,
+                        text = result.describe(context),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (result.reachable) {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -578,16 +602,37 @@ private fun SftpEditor(
                     )
                 },
                 enabled = usable,
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.sftp_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.sftp_cancel)) }
         },
     )
 }
 
-/** What a login test found, in words rather than an exception. */
-internal data class LoginTest(val signedIn: Boolean, val message: String)
+/**
+ * What a login test found, as data rather than as a sentence.
+ *
+ * The sentence is made where it is shown, in the language the app is speaking. [failure] is
+ * the server's own complaint, mapped to plain words by SftpErrors, and that mapping is still
+ * English: it is the storage-error chunk.
+ */
+internal data class LoginTest(
+    val signedIn: Boolean,
+    val items: Int = 0,
+    val failure: String? = null,
+) {
+    /** What the row under the server says. */
+    fun describe(context: Context): String = if (signedIn) {
+        if (items == 0) {
+            context.getString(R.string.sftp_test_empty)
+        } else {
+            context.resources.getQuantityString(R.plurals.sftp_test_items, items, items)
+        }
+    } else {
+        context.getString(R.string.sftp_test_failed, failure.orEmpty())
+    }
+}
 
 /**
  * Signs in with the kept password and reads the top folder.
@@ -614,22 +659,49 @@ internal suspend fun testLogin(
     )
     try {
         val entries = provider.list(SftpPaths.ROOT)
-        val said = when (entries.size) {
-            0 -> "Signed in, and the top folder is empty."
-            1 -> "Signed in, and the top folder holds 1 item."
-            else -> "Signed in, and the top folder holds " + entries.size + " items."
-        }
-        LoginTest(true, said)
+        LoginTest(signedIn = true, items = entries.size)
     } catch (error: Exception) {
         val mapped = SftpErrors.map(error)
-        LoginTest(false, "The test did not get in. " + mapped.message)
+        LoginTest(signedIn = false, failure = mapped.message)
     } finally {
         provider.close()
     }
 }
 
-/** What the reachability check found, in words rather than an exception. */
-internal data class ServerCheck(val reachable: Boolean, val message: String)
+/**
+ * What the reachability check found, as a reason rather than as a sentence.
+ *
+ * The sentence is made where it is shown, so this stays free of any language and the test
+ * that calls it needs no Context.
+ */
+internal data class ServerCheck(
+    val reachable: Boolean,
+    val reason: Reason,
+    val banner: String = "",
+) {
+    /** What the row under the check button says. */
+    fun describe(context: Context): String = when (reason) {
+        Reason.INCOMPLETE -> context.getString(R.string.sftp_check_incomplete)
+        Reason.SSH -> context.getString(R.string.sftp_check_answered, banner)
+        Reason.NOT_SSH -> context.getString(R.string.sftp_check_not_ssh)
+        Reason.NOTHING -> context.getString(R.string.sftp_check_nothing)
+    }
+
+    /** Why the check came out the way it did. */
+    enum class Reason {
+        /** The address or the port is not complete. */
+        INCOMPLETE,
+
+        /** Something answered and spoke SSH. */
+        SSH,
+
+        /** Something answered, but not in SSH. */
+        NOT_SSH,
+
+        /** Nothing answered. */
+        NOTHING,
+    }
+}
 
 /**
  * Opens a TCP connection and reads the SSH banner.
@@ -639,7 +711,7 @@ internal data class ServerCheck(val reachable: Boolean, val message: String)
  */
 internal suspend fun checkServer(host: String, port: Int): ServerCheck = withContext(Dispatchers.IO) {
     if (host.isBlank() || port !in 1..65535) {
-        return@withContext ServerCheck(false, "That address is not complete yet.")
+        return@withContext ServerCheck(false, ServerCheck.Reason.INCOMPLETE)
     }
     try {
         Socket().use { socket ->
@@ -647,13 +719,13 @@ internal suspend fun checkServer(host: String, port: Int): ServerCheck = withCon
             socket.soTimeout = 8000
             val banner = socket.getInputStream().bufferedReader().readLine().orEmpty()
             if (banner.startsWith("SSH-")) {
-                ServerCheck(true, "The server answered: " + banner.trim())
+                ServerCheck(true, ServerCheck.Reason.SSH, banner.trim())
             } else {
-                ServerCheck(false, "Something answered, but it did not speak SSH.")
+                ServerCheck(false, ServerCheck.Reason.NOT_SSH)
             }
         }
     } catch (error: Exception) {
-        ServerCheck(false, "Nothing answered at that address and port.")
+        ServerCheck(false, ServerCheck.Reason.NOTHING)
     }
 }
 
@@ -672,15 +744,17 @@ internal fun SftpOfflineScreen(name: String, onRetry: () -> Unit, onBack: () -> 
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("This phone is not on a network", style = MaterialTheme.typography.titleMedium)
         Text(
-            "There is nothing to reach " + name + " with until it is. Nothing was sent to " +
-                "the server and nothing changed on it.",
+            stringResource(R.string.sftp_offline_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            stringResource(R.string.sftp_offline_body, name),
             style = MaterialTheme.typography.bodyMedium,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onRetry) { Text("Try again") }
-            TextButton(onClick = onBack) { Text("Back") }
+            Button(onClick = onRetry) { Text(stringResource(R.string.sftp_try_again)) }
+            TextButton(onClick = onBack) { Text(stringResource(R.string.sftp_back)) }
         }
     }
 }
@@ -719,13 +793,15 @@ internal fun SftpNoPasswordScreen(name: String, onBack: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Nothing to sign in with for " + name, style = MaterialTheme.typography.titleMedium)
         Text(
-            "This server was saved without a password or a key, or the one it had could not " +
-                "be opened, so it cannot be opened. Add one in Settings, SFTP servers.",
+            stringResource(R.string.sftp_nothing_to_sign_in, name),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            stringResource(R.string.sftp_no_password_body),
             style = MaterialTheme.typography.bodyMedium,
         )
-        Button(onClick = onBack) { Text("Back") }
+        Button(onClick = onBack) { Text(stringResource(R.string.sftp_back)) }
     }
 }
 

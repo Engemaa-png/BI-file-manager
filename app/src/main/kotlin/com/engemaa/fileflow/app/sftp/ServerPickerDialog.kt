@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.app.SftpConnection
 
@@ -30,7 +31,7 @@ internal fun ServerPickerDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Copy to a server") },
+        title = { Text(stringResource(com.engemaa.fileflow.app.R.string.sftp_copy_to_server)) },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (connections.isEmpty()) {
@@ -64,7 +65,9 @@ internal fun ServerPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(com.engemaa.fileflow.app.R.string.settings_close))
+            }
         },
     )
 }

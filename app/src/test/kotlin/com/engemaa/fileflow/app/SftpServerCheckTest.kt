@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.app
 
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,7 +13,9 @@ class SftpServerCheckTest {
         // Port 1 on the loopback: nothing listens there, and nothing should.
         val result = checkServer("127.0.0.1", 1)
         assertFalse(result.reachable)
-        assertTrue(result.message.isNotEmpty())
+        // The reason is data now, and the screen turns it into a sentence in whatever
+        // language the app is speaking.
+        assertEquals(ServerCheck.Reason.NOTHING, result.reason)
     }
 
     @Test
