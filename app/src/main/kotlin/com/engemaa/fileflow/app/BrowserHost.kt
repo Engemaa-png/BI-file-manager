@@ -558,6 +558,9 @@ internal fun BrowserHost(
 
     restoreReady?.let { json ->
         val held = AppBackup.partsIn(json)
+        // The names are read here rather than inside the join below: a lambda handed to
+        // joinToString is not a composable, so stringResource cannot be called in it.
+        val heldNames = held.map { stringResource(it.labelRes()) }
         AlertDialog(
             onDismissRequest = { restoreReady = null },
             title = { Text(stringResource(R.string.restore_title)) },
@@ -571,9 +574,9 @@ internal fun BrowserHost(
                     Text(
                         text = stringResource(
                             R.string.restore_holds,
-                            held.joinToString(stringResource(R.string.backup_list_separator)) {
-                                stringResource(it.labelRes())
-                            },
+                            heldNames.joinToString(
+                                stringResource(R.string.backup_list_separator),
+                            ),
                         ),
                         style = MaterialTheme.typography.bodySmall,
                     )
