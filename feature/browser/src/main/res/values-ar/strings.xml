@@ -129,4 +129,33 @@
     <string name="detail_size">الحجم</string>
     <string name="detail_date">التاريخ</string>
     <string name="detail_type">النوع</string>
+
+    <string name="age_moment">قبل لحظة</string>
+    <string name="age_one_minute">قبل دقيقة</string>
+    <string name="age_one_hour">قبل ساعة</string>
+    <string name="notice_read">قُرئ %1$s</string>
+    <string name="notice_showing">يُعرض ما قُرئ %1$s.</string>
+    <string name="notice_reading">يُعرض ما قُرئ %1$s. ويُقرأ المجلد مرة أخرى.</string>
+    <string name="notice_failed">هذا ما كان في المجلد حين قُرئ %1$s. ولم يُقرأ مرة أخرى الآن.</string>
+    <plurals name="age_minutes">
+        <item quantity="one">قبل دقيقة</item>
+        <item quantity="two">قبل دقيقتين</item>
+        <item quantity="few">قبل %1$d دقائق</item>
+        <item quantity="many">قبل %1$d دقيقة</item>
+        <item quantity="other">قبل %1$d دقيقة</item>
+    </plurals>
+    <plurals name="age_hours">
+        <item quantity="one">قبل ساعة</item>
+        <item quantity="two">قبل ساعتين</item>
+        <item quantity="few">قبل %1$d ساعات</item>
+        <item quantity="many">قبل %1$d ساعة</item>
+        <item quantity="other">قبل %1$d ساعة</item>
+    </plurals>
+    <plurals name="age_days">
+        <item quantity="one">قبل يوم</item>
+        <item quantity="two">قبل يومين</item>
+        <item quantity="few">قبل %1$d أيام</item>
+        <item quantity="many">قبل %1$d يوماً</item>
+        <item quantity="other">قبل %1$d يوم</item>
+    </plurals>
 </resources>

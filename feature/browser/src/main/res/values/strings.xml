@@ -134,4 +134,25 @@
     <string name="detail_size">Size</string>
     <string name="detail_date">Date</string>
     <string name="detail_type">Type</string>
+
+    <!-- The line above the list that says how old what is on screen is. -->
+    <string name="age_moment">a moment ago</string>
+    <string name="age_one_minute">a minute ago</string>
+    <string name="age_one_hour">an hour ago</string>
+    <string name="notice_read">read %1$s</string>
+    <string name="notice_showing">Showing what was %1$s.</string>
+    <string name="notice_reading">Showing what was %1$s. Reading the folder again.</string>
+    <string name="notice_failed">This is what the folder held when it was %1$s. It could not be read again just now.</string>
+    <plurals name="age_minutes">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="age_hours">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="age_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>

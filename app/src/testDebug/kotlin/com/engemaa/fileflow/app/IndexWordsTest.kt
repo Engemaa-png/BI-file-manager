@@ -176,4 +176,48 @@ class IndexWordsTest {
             buildReportLine(context, IndexGroup(id = "a", name = "Photos"), built),
         )
     }
+
+    @Test
+    fun `how long ago something was read reads in the app language`() {
+        val english = english()
+        val now = 1_800_000_000_000L
+        assertEquals(
+            "a moment ago",
+            com.engemaa.fileflow.feature.browser.ListingAge.of(now - 20_000, now).describe(english),
+        )
+        assertEquals(
+            "12 minutes ago",
+            com.engemaa.fileflow.feature.browser.ListingAge.of(now - 12 * 60_000L, now)
+                .describe(english),
+        )
+        // The same instant in Arabic, from the Arabic resources rather than from the code.
+        val arabic = contextFor("ar")
+        val said = com.engemaa.fileflow.feature.browser.ListingAge.of(now - 12 * 60_000L, now)
+            .describe(arabic)
+        // The number is written in whatever digits Arabic uses, so the check is against the
+        // plural resource itself rather than against a guess at the glyph.
+        assertEquals(
+            arabic.resources.getQuantityString(
+                com.engemaa.fileflow.feature.browser.R.plurals.age_minutes,
+                12,
+                12,
+            ),
+            said,
+        )
+    }
+
+    @Test
+    fun `the line above the list says how old it is, in Arabic`() {
+        val arabic = contextFor("ar")
+        val now = 1_800_000_000_000L
+        val said = com.engemaa.fileflow.feature.browser.ListingAge.notice(
+            context = arabic,
+            readAt = now - 12 * 60_000L,
+            now = now,
+            reading = false,
+            failed = false,
+        )
+        assertTrue("the notice is Arabic", said.contains("يُعرض"))
+        assertTrue("nothing of the English sentence is left", !said.contains("Showing what was"))
+    }
 }

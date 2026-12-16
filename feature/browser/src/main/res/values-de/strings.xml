@@ -129,4 +129,24 @@
     <string name="detail_size">Größe</string>
     <string name="detail_date">Datum</string>
     <string name="detail_type">Typ</string>
+
+    <string name="age_moment">vor einem Augenblick</string>
+    <string name="age_one_minute">vor einer Minute</string>
+    <string name="age_one_hour">vor einer Stunde</string>
+    <string name="notice_read">gelesen %1$s</string>
+    <string name="notice_showing">Gezeigt wird, was %1$s gelesen wurde.</string>
+    <string name="notice_reading">Gezeigt wird, was %1$s gelesen wurde. Der Ordner wird erneut gelesen.</string>
+    <string name="notice_failed">Das ist, was der Ordner enthielt, als er %1$s gelesen wurde. Er ließ sich gerade nicht erneut lesen.</string>
+    <plurals name="age_minutes">
+        <item quantity="one">vor %1$d Minute</item>
+        <item quantity="other">vor %1$d Minuten</item>
+    </plurals>
+    <plurals name="age_hours">
+        <item quantity="one">vor %1$d Stunde</item>
+        <item quantity="other">vor %1$d Stunden</item>
+    </plurals>
+    <plurals name="age_days">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
 </resources>

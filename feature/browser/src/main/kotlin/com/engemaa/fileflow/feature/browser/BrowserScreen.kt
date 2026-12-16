@@ -329,6 +329,7 @@ fun BrowserScreen(
                     ) {
                         Text(
                             text = ListingAge.notice(
+                                context = androidx.compose.ui.platform.LocalContext.current,
                                 readAt = readAt,
                                 now = System.currentTimeMillis(),
                                 reading = state.isLoading,

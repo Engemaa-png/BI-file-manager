@@ -22,26 +22,91 @@ interface ListingCache {
 /** How a snapshot is described on screen, in words rather than a timestamp. */
 object ListingAge {
 
-    fun of(readAt: Long, now: Long): String {
-        val seconds = ((now - readAt) / 1000L).coerceAtLeast(0L)
-        return when {
-            seconds < 45 -> "a moment ago"
-            seconds < 90 -> "a minute ago"
-            seconds < 3600 -> (seconds / 60L).toString() + " minutes ago"
-            seconds < 7200 -> "an hour ago"
-            seconds < 86_400 -> (seconds / 3600L).toString() + " hours ago"
-            else -> (seconds / 86_400L).toString() + " days ago"
+    /**
+     * How long ago something was read, as a number and a unit.
+     *
+     * It is data rather than a sentence: the words are made where the line is drawn, in the
+     * language the app is speaking, so an Arabic screen does not get "a moment ago" in the
+     * middle of it. [describe] turns it into that sentence.
+     */
+    data class Age(val amount: Long, val unit: Unit) {
+        /** What the number counts. */
+        enum class Unit {
+            /** Less than a minute. */
+            MOMENT,
+
+            /** One minute, said as a word rather than as a number. */
+            ONE_MINUTE,
+
+            /** A number of minutes. */
+            MINUTES,
+
+            /** One hour. */
+            ONE_HOUR,
+
+            /** A number of hours. */
+            HOURS,
+
+            /** A number of days. */
+            DAYS,
         }
     }
 
-    /** The line above the list, saying what is on screen and what is happening. */
-    fun notice(readAt: Long, now: Long, reading: Boolean, failed: Boolean): String {
-        val whenItWas = "read " + of(readAt, now)
+    fun of(readAt: Long, now: Long): Age {
+        val seconds = ((now - readAt) / 1000L).coerceAtLeast(0L)
         return when {
-            failed -> "This is what the folder held when it was " + whenItWas +
-                ". It could not be read again just now."
-            reading -> "Showing what was " + whenItWas + ". Reading the folder again."
-            else -> "Showing what was " + whenItWas + "."
+            seconds < 45 -> Age(0L, Age.Unit.MOMENT)
+            seconds < 90 -> Age(1L, Age.Unit.ONE_MINUTE)
+            seconds < 3600 -> Age(seconds / 60L, Age.Unit.MINUTES)
+            seconds < 7200 -> Age(1L, Age.Unit.ONE_HOUR)
+            seconds < 86_400 -> Age(seconds / 3600L, Age.Unit.HOURS)
+            else -> Age(seconds / 86_400L, Age.Unit.DAYS)
         }
     }
 }
+
+/**
+ * The age of a listing, in the language the app is speaking.
+ *
+ * Public rather than internal because the SFTP servers section in the app module shows the
+ * same line for a saved server.
+ */
+fun ListingAge.Age.describe(context: android.content.Context): String = when (unit) {
+    ListingAge.Age.Unit.MOMENT -> context.getString(R.string.age_moment)
+    ListingAge.Age.Unit.ONE_MINUTE -> context.getString(R.string.age_one_minute)
+    ListingAge.Age.Unit.MINUTES -> context.resources.getQuantityString(
+        R.plurals.age_minutes,
+        amount.toInt(),
+        amount.toInt(),
+    )
+
+    ListingAge.Age.Unit.ONE_HOUR -> context.getString(R.string.age_one_hour)
+    ListingAge.Age.Unit.HOURS -> context.resources.getQuantityString(
+        R.plurals.age_hours,
+        amount.toInt(),
+        amount.toInt(),
+    )
+
+    ListingAge.Age.Unit.DAYS -> context.resources.getQuantityString(
+        R.plurals.age_days,
+        amount.toInt(),
+        amount.toInt(),
+    )
+}
+
+/** The line above the list, saying what is on screen and what is happening. */
+fun ListingAge.notice(
+    context: android.content.Context,
+    readAt: Long,
+    now: Long,
+    reading: Boolean,
+    failed: Boolean,
+): String {
+    val whenItWas = context.getString(R.string.notice_read, of(readAt, now).describe(context))
+    return when {
+        failed -> context.getString(R.string.notice_failed, whenItWas)
+        reading -> context.getString(R.string.notice_reading, whenItWas)
+        else -> context.getString(R.string.notice_showing, whenItWas)
+    }
+}
+

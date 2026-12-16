@@ -98,8 +98,10 @@ everything else is listed as not built yet.
   restore did, counts included), and the index groups page with its sheet and its form (what a
   group covers, how old its build is, when it rebuilds, why a name is refused, and the line a
   rebuild reports), and the SFTP section with the editor, its two questions and the two screens
-  that refuse to open a server (the phone is offline, nothing is kept to sign in with); the rest
-  of the screens still say their words in code and are being moved over a screen at a time.
+  that refuse to open a server (the phone is offline, nothing is kept to sign in with), and the
+  line above the file list that says how old what is on screen is ("read 12 minutes ago"), which
+  a saved server uses too; the rest of the screens still say their words in code and are being
+  moved over a screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents
