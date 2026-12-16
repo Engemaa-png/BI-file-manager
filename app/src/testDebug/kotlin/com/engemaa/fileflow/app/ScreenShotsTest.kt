@@ -31,6 +31,11 @@ import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.IconOverrides
+import com.engemaa.fileflow.core.model.JournalEntry
+import com.engemaa.fileflow.core.model.JournalState
+import com.engemaa.fileflow.core.model.RecoveryRules
+import com.engemaa.fileflow.core.model.RepeatKind
+import com.engemaa.fileflow.core.model.RepeatRequest
 import com.engemaa.fileflow.core.operations.EmptyFolder
 import com.engemaa.fileflow.core.model.LoggedEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
@@ -867,4 +872,84 @@ class ScreenShotsTest {
         )
         assert(contrast(ink, background) > 4.5)
     }
+    /** A copy that stopped halfway, with enough kept to finish it. */
+    private fun interruptedCopy(repeatable: Boolean): JournalEntry {
+        val files = listOf(
+            StorageFile(
+                id = "file-1",
+                name = "holiday.mp4",
+                parentId = "camera",
+                isDirectory = false,
+                size = 41_000_000L,
+                modifiedAt = 1_700_000_000_000L,
+                mimeType = "video/mp4",
+                providerId = "local",
+            ),
+            StorageFile(
+                id = "file-2",
+                name = "notes.txt",
+                parentId = "camera",
+                isDirectory = false,
+                size = 1_200L,
+                modifiedAt = 1_700_000_000_000L,
+                mimeType = "text/plain",
+                providerId = "local",
+            ),
+        )
+        return JournalEntry(
+            id = "op-1",
+            operation = "Copy",
+            source = files.joinToString(", ") { it.name },
+            destination = "DCIM",
+            startedAt = 1_700_000_000_000L,
+            updatedAt = 1_700_000_000_000L,
+            total = 4,
+            completed = 1,
+            failed = 0,
+            state = JournalState.RUNNING,
+            repeat = if (repeatable) {
+                RepeatRequest(
+                    kind = RepeatKind.COPY,
+                    destinationFolderId = "dcim",
+                    destinationName = "DCIM",
+                    files = files,
+                )
+            } else {
+                null
+            },
+        )
+    }
+
+    @Test
+    fun `the recovery notice offers to finish a copy that stopped`() {
+        val notice = RecoveryRules.noticeFor(
+            interruptedCopy(repeatable = true),
+            1_700_000_000_000L + 5 * 60_000L,
+        )!!
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                RecoveryDialog(notice = notice, onChoice = {})
+            }
+        }
+        // The offer is on the screen, not only in the notice's data.
+        compose.onNodeWithText("Finish it").assertExists()
+        compose.onNodeWithText("Keep what finished").assertExists()
+        report("recovery-finish", saveDialog("recovery-finish"))
+    }
+
+    @Test
+    fun `the recovery notice offers no finish when the app kept nothing to run`() {
+        val notice = RecoveryRules.noticeFor(
+            interruptedCopy(repeatable = false),
+            1_700_000_000_000L + 5 * 60_000L,
+        )!!
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                RecoveryDialog(notice = notice, onChoice = {})
+            }
+        }
+        assertTrue(compose.onAllNodesWithText("Finish it").fetchSemanticsNodes().isEmpty())
+        report("recovery-keep", saveDialog("recovery-keep"))
+    }
+
 }
