@@ -155,4 +155,70 @@
         <item quantity="one">%1$d day ago</item>
         <item quantity="other">%1$d days ago</item>
     </plurals>
+
+    <!-- The search results: the count, where they came from, and a result that has gone. -->
+    <string name="search_scanning">Scanning</string>
+    <string name="search_no_matches">No matches</string>
+    <plurals name="search_matches">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+    <plurals name="search_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="search_none_in">
+        <item quantity="one">No matches in %1$d item</item>
+        <item quantity="other">No matches in %1$d items</item>
+    </plurals>
+    <plurals name="search_none_in_first">
+        <item quantity="one">No matches in the first %1$d item</item>
+        <item quantity="other">No matches in the first %1$d items</item>
+    </plurals>
+    <string name="search_stopped_after">%1$s, scan stopped after %2$s</string>
+    <string name="search_in_items">%1$s in %2$s</string>
+    <plurals name="search_in_indexes">
+        <item quantity="one">%1$s in the index</item>
+        <item quantity="other">%1$s in %2$d indexes</item>
+    </plurals>
+    <string name="search_none_in_group">No matches in %1$s</string>
+    <string name="search_in_group">%1$s in %2$s</string>
+    <string name="search_note_live">Live scan of the folders as they are now</string>
+    <string name="search_note_fell_back">Nothing in the indexes, so this is a live scan of the folders</string>
+    <string name="search_note_one">From %1$s: %2$s</string>
+    <string name="search_note_newest">From %1$d indexes, the newest %2$s</string>
+    <string name="search_index_none">No index yet</string>
+    <string name="search_index_moment">a moment ago</string>
+    <plurals name="search_index_minutes">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="search_index_hours">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="search_index_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="search_index_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="search_index_built">%1$s, built %2$s</string>
+    <string name="search_still_there">Still there</string>
+    <string name="search_gone">Gone: it has moved or been deleted since the index was built</string>
+
+    <string name="search_kind_all">All</string>
+    <string name="search_kind_folders">Folders</string>
+    <string name="search_kind_files">Files</string>
+    <string name="search_kind_pictures">Pictures</string>
+    <string name="search_kind_text">Text</string>
+    <string name="search_kind_audio">Audio</string>
+    <string name="search_kind_video">Video</string>
+    <string name="search_kind_archives">Archives</string>
+    <string name="search_mode_smart">Smart scan</string>
+    <string name="search_mode_in_group">Scan in</string>
+    <string name="search_scope_folder">This folder</string>
+    <string name="search_scope_storage">This storage</string>
 </resources>

@@ -1,5 +1,8 @@
 package com.engemaa.fileflow.feature.browser
 
+import com.engemaa.fileflow.core.model.SearchSummary
+import com.engemaa.fileflow.core.model.SearchNote
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
@@ -36,7 +39,7 @@ import com.engemaa.fileflow.core.operations.SearchHit
 @Composable
 internal fun SearchResults(
     hits: List<SearchHit>,
-    summary: String,
+    summary: SearchSummary?,
     searching: Boolean,
     onOpen: (SearchHit) -> Unit,
     modifier: Modifier = Modifier,
@@ -50,8 +53,9 @@ internal fun SearchResults(
     groupId: String? = null,
     onModeSelected: (SearchMode) -> Unit = {},
     onGroupSelected: (String) -> Unit = {},
-    note: String = "",
+    note: SearchNote? = null,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val indexesAvailable = groups.any { it.state.exists }
     Column(modifier = modifier.fillMaxSize()) {
         // Two ways to ask, side by side under the field. Smart scan is what runs
@@ -68,7 +72,7 @@ internal fun SearchResults(
                 FilterChip(
                     selected = mode == option,
                     onClick = { onModeSelected(option) },
-                    label = { Text(option.label) },
+                    label = { Text(stringResource(SearchWords.mode(option))) },
                 )
             }
         }
@@ -108,7 +112,7 @@ internal fun SearchResults(
                     FilterChip(
                         selected = scope == option,
                         onClick = { onScopeSelected(option) },
-                        label = { Text(option.label()) },
+                        label = { Text(stringResource(SearchWords.scope(option))) },
                     )
                 }
             }
@@ -116,13 +120,13 @@ internal fun SearchResults(
         SearchKindRow(active = kind, onSelect = onKindSelected)
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text(
-                text = summary,
+                text = SearchWords.summary(context, summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (note.isNotEmpty()) {
+            if (note != null) {
                 Text(
-                    text = note,
+                    text = SearchWords.note(context, note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

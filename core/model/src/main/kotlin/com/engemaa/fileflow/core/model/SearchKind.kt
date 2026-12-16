@@ -33,19 +33,6 @@ enum class SearchKind {
         }
     }
 
-    /** The word on the filter chip. */
-    val label: String
-        get() = when (this) {
-            ALL -> "All"
-            FOLDERS -> "Folders"
-            FILES -> "Files"
-            IMAGES -> "Pictures"
-            TEXT -> "Text"
-            AUDIO -> "Audio"
-            VIDEO -> "Video"
-            ARCHIVES -> "Archives"
-        }
-
     companion object {
         private val IMAGE_EXTENSIONS =
             setOf("png", "jpg", "jpeg", "gif", "webp", "bmp", "heic", "heif")

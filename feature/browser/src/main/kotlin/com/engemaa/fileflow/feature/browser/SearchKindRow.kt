@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.feature.browser
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -36,7 +37,7 @@ internal fun SearchKindRow(
             FilterChip(
                 selected = kind == active,
                 onClick = { onSelect(kind) },
-                label = { Text(kind.label) },
+                label = { Text(stringResource(SearchWords.kind(kind))) },
             )
         }
     }

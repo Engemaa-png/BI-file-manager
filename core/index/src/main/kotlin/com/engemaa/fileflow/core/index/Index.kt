@@ -1,5 +1,8 @@
 package com.engemaa.fileflow.core.index
 
+import com.engemaa.fileflow.core.model.IndexAge
+import com.engemaa.fileflow.core.model.SearchNote
+
 /**
  * The search index: what it holds, what it covers, and how a search asks it.
  *
@@ -147,17 +150,8 @@ data class IndexState(
      * text yet: it is on the list. The index groups page builds its own line, in the language
      * the app is speaking, in IndexWords.kt.
      */
-    fun describe(now: Long): String {
-        if (!exists) return "No index yet"
-        val age = now - builtAt
-        val whenText = when {
-            age < MINUTE -> "a moment ago"
-            age < HOUR -> (age / MINUTE).toString() + " minutes ago"
-            age < DAY -> (age / HOUR).toString() + if (age / HOUR == 1L) " hour ago" else " hours ago"
-            else -> (age / DAY).toString() + if (age / DAY == 1L) " day ago" else " days ago"
-        }
-        return entries.toString() + " items, built " + whenText
-    }
+    /** How old this build is, for the screen to put into words. */
+    fun age(): IndexAge = IndexAge(exists = exists, entries = entries, builtAt = builtAt)
 
     private companion object {
         const val MINUTE = 60L * 1000L
@@ -275,12 +269,12 @@ object IndexGroupRules {
 }
 
 /** Which way a search was answered, which the results say out loud. */
-enum class SearchMode(val label: String) {
+enum class SearchMode {
     /** The indexes first, and the live scan only when they have nothing. */
-    SMART("Smart scan"),
+    SMART,
 
     /** One named group, and nothing else. */
-    IN_GROUP("Scan in"),
+    IN_GROUP,
 }
 
 /** What a group is asked for. */
@@ -314,37 +308,15 @@ object IndexSearchRules {
     fun order(groups: List<IndexGroup>): List<IndexGroup> =
         groups.filter { it.state.exists }.sortedByDescending { it.state.builtAt }
 
-    /**
-     * The sentences the search screen shows.
-     *
-     * They are English and they are still used: the search results are one of the screens not
-     * yet moved to translated text. When it moves, these become data and the screen says them,
-     * the way the index groups page does now.
-     */
-    fun matches(count: Int): String = if (count == 1) "1 match" else count.toString() + " matches"
-
-    fun acrossGroups(hits: Int, asked: Int): String = when {
-        hits == 0 -> "No matches in the " + (if (asked == 1) "index" else asked.toString() + " indexes")
-        else -> matches(hits) + " in the " + (if (asked == 1) "index" else asked.toString() + " indexes")
+    /** Where the results came from, for the line under the count. */
+    fun note(asked: List<IndexGroup>): SearchNote? = when (asked.size) {
+        0 -> null
+        1 -> SearchNote.FromOneGroup(asked[0].name, asked[0].state.age())
+        else -> SearchNote.FromNewest(
+            groups = asked.size,
+            age = asked.maxByOrNull { it.state.builtAt }!!.state.age(),
+        )
     }
-
-    fun inGroup(hits: Int, group: IndexGroup): String = when (hits) {
-        0 -> "No matches in " + group.name
-        else -> matches(hits) + " in " + group.name
-    }
-
-    fun acrossGroupsNote(asked: List<IndexGroup>, now: Long): String = when (asked.size) {
-        0 -> ""
-        1 -> "From " + asked[0].name + ": " + asked[0].state.describe(now)
-        else -> "From " + asked.size.toString() + " indexes, the newest " +
-            asked.maxByOrNull { it.state.builtAt }!!.state.describe(now)
-    }
-
-    fun inGroupNote(group: IndexGroup, now: Long): String =
-        "From " + group.name + ": " + group.state.describe(now)
-
-    const val FELL_BACK: String =
-        "Nothing in the indexes, so this is a live scan of the folders"
 }
 
 /**
@@ -355,9 +327,12 @@ object IndexSearchRules {
  */
 object IndexRevalidation {
 
-    fun verdict(stillThere: Boolean): String = if (stillThere) {
-        "Still there"
-    } else {
-        "Gone: it has moved or been deleted since the index was built"
-    }
+    fun verdict(stillThere: Boolean): RevalidationVerdict =
+        if (stillThere) RevalidationVerdict.PRESENT else RevalidationVerdict.GONE
+}
+
+/** What a revalidation found: the file is still there, or it has gone. */
+enum class RevalidationVerdict {
+    PRESENT,
+    GONE,
 }

@@ -1,7 +1,9 @@
 package com.engemaa.fileflow.core.index
 
+import com.engemaa.fileflow.core.model.SearchNote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -141,14 +143,8 @@ class IndexTest {
 
     @Test
     fun `a hit that is gone says so instead of opening into an error`() {
-        assertEquals("Still there", IndexRevalidation.verdict(true))
-        assertTrue(IndexRevalidation.verdict(false).contains("Gone"))
-    }
-
-    @Test
-    fun `each search mode names itself, because the results have to say which ran`() {
-        assertEquals("Smart scan", SearchMode.SMART.label)
-        assertEquals("Scan in", SearchMode.IN_GROUP.label)
+        assertEquals(RevalidationVerdict.PRESENT, IndexRevalidation.verdict(true))
+        assertEquals(RevalidationVerdict.GONE, IndexRevalidation.verdict(false))
     }
 
     @Test
@@ -158,14 +154,6 @@ class IndexTest {
         val never = IndexGroup(id = "c", name = "Never")
 
         assertEquals(listOf("b", "a"), IndexSearchRules.order(listOf(old, fresh, never)).map { it.id })
-    }
-
-    @Test
-    fun `a search inside one group counts matches in that group by name`() {
-        val python = IndexGroup(id = "p", name = "Python files")
-
-        assertEquals("3 matches in Python files", IndexSearchRules.inGroup(3, python))
-        assertEquals("No matches in Python files", IndexSearchRules.inGroup(0, python))
     }
 
     @Test
@@ -179,13 +167,19 @@ class IndexTest {
         )
         val two = one.copy(id = "b", name = "Folders", state = IndexState(builtAt = now - hour, entries = 9))
 
-        assertEquals(
-            "From Python files: 120 items, built 2 hours ago",
-            IndexSearchRules.acrossGroupsNote(listOf(one), now),
-        )
-        assertTrue(IndexSearchRules.acrossGroupsNote(listOf(one, two), now).startsWith("From 2 indexes"))
-        assertTrue(IndexSearchRules.inGroupNote(one, now).startsWith("From Python files: 120 items"))
-        assertTrue(IndexSearchRules.FELL_BACK.contains("live scan"))
+        // One group: its name and its own age.
+        val single = IndexSearchRules.note(listOf(one)) as SearchNote.FromOneGroup
+        assertEquals("Python files", single.groupName)
+        assertEquals(120, single.age.entries)
+        assertEquals(now - 2 * hour, single.age.builtAt)
+
+        // Several: how many answered, and the age of the newest build among them.
+        val many = IndexSearchRules.note(listOf(one, two)) as SearchNote.FromNewest
+        assertEquals(2, many.groups)
+        assertEquals(9, many.age.entries)
+
+        // Nothing asked is nothing to say.
+        assertNull(IndexSearchRules.note(emptyList()))
     }
 
     @Test

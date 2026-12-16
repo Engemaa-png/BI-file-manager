@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.feature.browser
 
+import com.engemaa.fileflow.core.model.SearchNote
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -1763,7 +1764,7 @@ class BrowserViewModel(
                 it.copy(
                     searchOutcome = null,
                     searching = false,
-                    searchNote = "",
+                    searchNote = null,
                     searchGroupsAsked = 0,
                     searchFellBack = false,
                 )
@@ -1786,7 +1787,7 @@ class BrowserViewModel(
                         indexGroups = groups,
                         searchOutcome = null,
                         searching = false,
-                        searchNote = "",
+                        searchNote = null,
                         searchGroupsAsked = 0,
                         message = if (groups.any { group -> group.state.exists }) {
                             "Choose an index to search in"
@@ -1821,7 +1822,7 @@ class BrowserViewModel(
         asked: List<IndexGroup>,
         mode: SearchMode,
     ) {
-        _state.update { it.copy(searching = true, searchNote = "") }
+        _state.update { it.copy(searching = true, searchNote = null) }
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MILLIS)
             try {
@@ -1857,13 +1858,7 @@ class BrowserViewModel(
                         searching = false,
                         searchGroupsAsked = asked.size,
                         searchFellBack = false,
-                        searchNote = when (mode) {
-                            SearchMode.SMART -> IndexSearchRules.acrossGroupsNote(asked, now)
-                            SearchMode.IN_GROUP ->
-                                asked.firstOrNull()?.let { group ->
-                                    IndexSearchRules.inGroupNote(group, now)
-                                }.orEmpty()
-                        },
+                        searchNote = IndexSearchRules.note(asked),
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -1872,7 +1867,7 @@ class BrowserViewModel(
                 _state.update {
                     it.copy(
                         searching = false,
-                        searchNote = "",
+                        searchNote = null,
                         message = "Index: " + StorageErrors.messageFor(error),
                     )
                 }
@@ -1902,11 +1897,7 @@ class BrowserViewModel(
                         searching = false,
                         searchGroupsAsked = 0,
                         searchFellBack = fellBack,
-                        searchNote = if (fellBack) {
-                            IndexSearchRules.FELL_BACK
-                        } else {
-                            "Live scan of the folders as they are now"
-                        },
+                        searchNote = SearchNote.LiveScan(fellBack),
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -1963,7 +1954,8 @@ class BrowserViewModel(
                     searchOutcome = outcome?.copy(
                         hits = outcome.hits.filterNot { it.file.id == hit.file.id },
                     ),
-                    message = IndexRevalidation.verdict(false),
+                    message = null,
+                    messageVerdict = IndexRevalidation.verdict(false),
                 )
             }
         }
@@ -3040,7 +3032,7 @@ class BrowserViewModel(
     }
 
     fun dismissMessage() {
-        _state.update { it.copy(message = null) }
+        _state.update { it.copy(message = null, messageVerdict = null) }
     }
 
     fun dismissError() {

@@ -1,5 +1,8 @@
 package com.engemaa.fileflow.feature.browser
 
+import com.engemaa.fileflow.core.index.RevalidationVerdict
+import com.engemaa.fileflow.core.model.SearchNote
+import com.engemaa.fileflow.core.model.SearchSummary
 import com.engemaa.fileflow.core.model.FileProperties
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.index.IndexGroup
@@ -105,6 +108,9 @@ data class BrowserUiState(
     val progress: TransferProgress? = null,
     val errorMessage: String? = null,
     val message: String? = null,
+
+    /** A message that is a fact about a result, said in the phone's language. */
+    val messageVerdict: RevalidationVerdict? = null,
     val selection: Set<String> = emptySet(),
     val selectionMode: Boolean = false,
     val clipboard: Clipboard? = null,
@@ -174,7 +180,7 @@ data class BrowserUiState(
     /** Whether the indexes had nothing and the live scan ran instead. */
     val searchFellBack: Boolean = false,
     /** The line under the results saying where they came from and how old they are. */
-    val searchNote: String = "",
+    val searchNote: SearchNote? = null,
     val diff: DiffState? = null,
     /** The archive being made, waiting for an answer about two files with one name. */
     val archiveConflict: ArchiveConflictRequest? = null,
@@ -243,18 +249,18 @@ data class BrowserUiState(
      * can promise. An index already knows what it holds, so it only counts the
      * matches.
      */
-    val searchSummary: String
+    val searchSummary: SearchSummary?
         get() {
-            val outcome = searchOutcome ?: return ""
+            val outcome = searchOutcome ?: return null
             val count = outcome.hits.size
             return when {
                 // A live scan, whether it was asked for or fell back to.
                 searchGroupsAsked == 0 -> outcome.summary()
                 searchMode == SearchMode.SMART ->
-                    IndexSearchRules.acrossGroups(count, searchGroupsAsked)
+                    SearchSummary.FromIndexes(count, searchGroupsAsked)
 
-                else -> searchGroup?.let { group -> IndexSearchRules.inGroup(count, group) }
-                    ?: IndexSearchRules.acrossGroups(count, searchGroupsAsked)
+                else -> searchGroup?.let { group -> SearchSummary.FromGroup(count, group.name) }
+                    ?: SearchSummary.FromIndexes(count, searchGroupsAsked)
             }
         }
 

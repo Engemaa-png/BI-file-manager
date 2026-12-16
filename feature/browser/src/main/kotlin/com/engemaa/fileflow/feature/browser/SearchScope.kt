@@ -10,10 +10,4 @@ package com.engemaa.fileflow.feature.browser
 enum class SearchScope {
     FOLDER,
     STORAGE,
-    ;
-
-    fun label(): String = when (this) {
-        FOLDER -> "This folder"
-        STORAGE -> "This storage"
-    }
 }

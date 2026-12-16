@@ -112,8 +112,11 @@ everything else is listed as not built yet.
   the size and the date) and the folder picker, and the dialogs it opens: what a rule would
   match (the count, the reason for each file - "the type is \"apk\", it changed more than 7
   days ago" - and the actions it would take), what a run did, and the templates repository;
-  the rest of the screens still say their words in code and are being moved over a screen at
-  a time.
+  the search results (the count line with its counts in the shapes Arabic asks for, the line
+  that says where they came from and how old that build is, the kind chips, the two search
+  modes and the scope chips, and the word for a result that has gone since the index was
+  built); the rest of the screens still say their words in code and are being moved over a
+  screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents
@@ -1235,8 +1238,8 @@ Deliberately absent, so nothing here is mistaken for a promise:
   are not supported: only a public one is read.
 - Localisation of the screens named above as still saying their words in code: the sentence a
   run writes for itself about each file it touched (it is recorded in the run's own words, not
-  the screen's), the search result lines, the notification and the storage-error sentences,
-  and the summaries the history records. Everything else reads in all three languages.
+  the screen's), the notification and the storage-error sentences, and the summaries the
+  history records. Everything else reads in all three languages.
 
 ## Looking at a screen without a phone
 CI keeps the pictures a run renders: the workflow uploads `app/build/shots` as the

@@ -158,4 +158,96 @@
         <item quantity="many">قبل %1$d يوماً</item>
         <item quantity="other">قبل %1$d يوم</item>
     </plurals>
+
+    <string name="search_scanning">جارٍ الفحص</string>
+    <string name="search_no_matches">لا نتائج</string>
+    <plurals name="search_matches">
+        <item quantity="one">نتيجة واحدة</item>
+        <item quantity="two">نتيجتان</item>
+        <item quantity="few">%1$d نتائج</item>
+        <item quantity="many">%1$d نتيجة</item>
+        <item quantity="other">%1$d نتيجة</item>
+    </plurals>
+    <plurals name="search_items">
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصرين</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <plurals name="search_none_in">
+        <item quantity="one">لا نتائج في عنصر واحد</item>
+        <item quantity="two">لا نتائج في عنصرين</item>
+        <item quantity="few">لا نتائج في %1$d عناصر</item>
+        <item quantity="many">لا نتائج في %1$d عنصرًا</item>
+        <item quantity="other">لا نتائج في %1$d عنصر</item>
+    </plurals>
+    <plurals name="search_none_in_first">
+        <item quantity="one">لا نتائج في أول عنصر</item>
+        <item quantity="two">لا نتائج في أول عنصرين</item>
+        <item quantity="few">لا نتائج في أول %1$d عناصر</item>
+        <item quantity="many">لا نتائج في أول %1$d عنصرًا</item>
+        <item quantity="other">لا نتائج في أول %1$d عنصر</item>
+    </plurals>
+    <string name="search_stopped_after">%1$s، وتوقف الفحص بعد %2$s</string>
+    <string name="search_in_items">%1$s في %2$s</string>
+    <plurals name="search_in_indexes">
+        <item quantity="one">%1$s في الفهرس</item>
+        <item quantity="two">%1$s في فهرسين</item>
+        <item quantity="few">%1$s في %2$d فهارس</item>
+        <item quantity="many">%1$s في %2$d فهرسًا</item>
+        <item quantity="other">%1$s في %2$d فهرس</item>
+    </plurals>
+    <string name="search_none_in_group">لا نتائج في %1$s</string>
+    <string name="search_in_group">%1$s في %2$s</string>
+    <string name="search_note_live">فحص حيّ للمجلدات كما هي الآن</string>
+    <string name="search_note_fell_back">لا شيء في الفهارس، فهذا فحص حيّ للمجلدات</string>
+    <string name="search_note_one">من %1$s: %2$s</string>
+    <string name="search_note_newest">من %1$d فهارس، الأحدث %2$s</string>
+    <string name="search_index_none">لا فهرس بعد</string>
+    <string name="search_index_moment">قبل لحظة</string>
+    <plurals name="search_index_minutes">
+        <item quantity="one">قبل دقيقة</item>
+        <item quantity="two">قبل دقيقتين</item>
+        <item quantity="few">قبل %1$d دقائق</item>
+        <item quantity="many">قبل %1$d دقيقة</item>
+        <item quantity="other">قبل %1$d دقيقة</item>
+    </plurals>
+    <plurals name="search_index_hours">
+        <item quantity="one">قبل ساعة</item>
+        <item quantity="two">قبل ساعتين</item>
+        <item quantity="few">قبل %1$d ساعات</item>
+        <item quantity="many">قبل %1$d ساعة</item>
+        <item quantity="other">قبل %1$d ساعة</item>
+    </plurals>
+    <plurals name="search_index_days">
+        <item quantity="one">قبل يوم</item>
+        <item quantity="two">قبل يومين</item>
+        <item quantity="few">قبل %1$d أيام</item>
+        <item quantity="many">قبل %1$d يومًا</item>
+        <item quantity="other">قبل %1$d يوم</item>
+    </plurals>
+    <plurals name="search_index_items">
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصرين</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <string name="search_index_built">%1$s، بُني %2$s</string>
+    <string name="search_still_there">لا يزال موجودًا</string>
+    <string name="search_gone">ذهب: انتقل أو حُذف بعد بناء الفهرس</string>
+
+    <string name="search_kind_all">الكل</string>
+    <string name="search_kind_folders">المجلدات</string>
+    <string name="search_kind_files">الملفات</string>
+    <string name="search_kind_pictures">الصور</string>
+    <string name="search_kind_text">النصوص</string>
+    <string name="search_kind_audio">الصوت</string>
+    <string name="search_kind_video">الفيديو</string>
+    <string name="search_kind_archives">الأرشيفات</string>
+    <string name="search_mode_smart">فحص ذكي</string>
+    <string name="search_mode_in_group">فحص في</string>
+    <string name="search_scope_folder">هذا المجلد</string>
+    <string name="search_scope_storage">هذا التخزين</string>
 </resources>

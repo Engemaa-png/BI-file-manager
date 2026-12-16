@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.feature.browser
 
+import com.engemaa.fileflow.core.model.SearchSummary
 import com.engemaa.fileflow.core.index.IndexEntry
 import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.index.IndexState
@@ -51,7 +52,7 @@ class IndexSearchStateTest {
             searchMode = SearchMode.SMART,
             searchOutcome = SearchOutcome("notes", listOf(hit("notes.txt")), 42, false),
         )
-        assertEquals("1 match in 42 items", state.searchSummary)
+        assertEquals(SearchSummary.LiveScan(hits = 1, scanned = 42), state.searchSummary)
     }
 
     @Test
@@ -63,10 +64,10 @@ class IndexSearchStateTest {
             searchGroupsAsked = 2,
             searchOutcome = SearchOutcome("notes", listOf(hit("notes.txt")), 42_000, false),
         )
-        assertEquals("1 match in the 2 indexes", state.searchSummary)
+        assertEquals(SearchSummary.FromIndexes(hits = 1, asked = 2), state.searchSummary)
 
         val none = state.copy(searchOutcome = SearchOutcome("x", emptyList(), 42_000, false))
-        assertEquals("No matches in the 2 indexes", none.searchSummary)
+        assertEquals(SearchSummary.FromIndexes(hits = 0, asked = 2), none.searchSummary)
     }
 
     @Test
@@ -79,7 +80,7 @@ class IndexSearchStateTest {
             searchGroupsAsked = 1,
             searchOutcome = SearchOutcome("x", listOf(hit("a"), hit("b")), 42_000, false),
         )
-        assertEquals("2 matches in Folders", state.searchSummary)
+        assertEquals(SearchSummary.FromGroup(hits = 2, groupName = "Folders"), state.searchSummary)
     }
 
     @Test
@@ -90,7 +91,7 @@ class IndexSearchStateTest {
             searchFellBack = true,
             searchOutcome = SearchOutcome("x", listOf(hit("a")), 42, false),
         )
-        assertEquals("1 match in 42 items", state.searchSummary)
+        assertEquals(SearchSummary.LiveScan(hits = 1, scanned = 42), state.searchSummary)
     }
 
     @Test

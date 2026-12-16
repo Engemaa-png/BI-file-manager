@@ -179,8 +179,11 @@ fun BrowserScreen(
         if (state.searchQuery.isNotEmpty()) searchOpen = true
     }
 
-    LaunchedEffect(state.message) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    LaunchedEffect(state.message, state.messageVerdict) {
         val message = state.message
+            ?: state.messageVerdict?.let { verdict -> SearchWords.verdict(context, verdict) }
         if (message != null) {
             snackbarHostState.showSnackbar(message)
             actions.dismissMessage()
@@ -373,7 +376,7 @@ fun BrowserScreen(
                     when {
                         state.searchQuery.isNotBlank() -> SearchResults(
                             hits = state.searchHits,
-                            summary = state.searchSummary.ifEmpty { "Scanning" },
+                            summary = state.searchSummary,
                             searching = state.searching,
                             onOpen = actions.openSearchHit,
                             iconFor = state::iconFor,

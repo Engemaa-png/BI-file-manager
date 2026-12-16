@@ -1,5 +1,10 @@
 package com.engemaa.fileflow.app
 
+import com.engemaa.fileflow.core.operations.SearchOutcome
+import com.engemaa.fileflow.core.operations.SearchHit
+import com.engemaa.fileflow.core.index.SearchMode
+import com.engemaa.fileflow.core.model.IndexAge
+import com.engemaa.fileflow.core.model.SearchNote
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
@@ -595,6 +600,39 @@ class ScreenShotsTest {
             }
         }
         report("preview-ar", saveDialogNoIdle("preview-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the search results in Arabic`() {
+        // The count line, the line that says where the results came from, and the chips
+        // above them: the three places a search says something in words.
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = emptyList(),
+            searchQuery = "notes",
+            searchMode = SearchMode.SMART,
+            searchGroupsAsked = 2,
+            searchOutcome = SearchOutcome(
+                query = "notes",
+                hits = listOf(SearchHit(file("notes.txt", "text/plain"), "root")),
+                scanned = 42,
+                stoppedEarly = false,
+            ),
+            searchNote = SearchNote.FromNewest(
+                groups = 2,
+                age = IndexAge(
+                    exists = true,
+                    entries = 120,
+                    builtAt = System.currentTimeMillis() - 2 * 60L * 60L * 1000L,
+                ),
+            ),
+        )
+        val bitmap = render("search-ar") {
+            BrowserScreen(state = state, actions = quietActions())
+        }
+        report("search-ar", bitmap)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.core.operations
 
+import com.engemaa.fileflow.core.model.SearchSummary
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageErrorKind
 import com.engemaa.fileflow.core.storage.StorageException
@@ -27,16 +28,12 @@ data class SearchOutcome(
     val scanned: Int,
     val stoppedEarly: Boolean,
 ) {
-    fun summary(): String {
-        val matches = if (hits.size == 1) "1 match" else hits.size.toString() + " matches"
-        val items = if (scanned == 1) "1 item" else scanned.toString() + " items"
-        return when {
-            hits.isEmpty() && stoppedEarly -> "No matches in the first " + items
-            hits.isEmpty() -> "No matches in " + items
-            stoppedEarly -> matches + ", scan stopped after " + items
-            else -> matches + " in " + items
-        }
-    }
+    /** What the scan found, for the screen to say in the phone's language. */
+    fun summary(): SearchSummary = SearchSummary.LiveScan(
+        hits = hits.size,
+        scanned = scanned,
+        stoppedEarly = stoppedEarly,
+    )
 }
 
 /**

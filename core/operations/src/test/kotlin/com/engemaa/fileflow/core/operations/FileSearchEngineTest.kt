@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.core.operations
 
+import com.engemaa.fileflow.core.model.SearchSummary
 import com.engemaa.fileflow.core.model.StorageFile
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -60,7 +61,10 @@ class FileSearchEngineTest {
 
         assertTrue(outcome.hits.isEmpty())
         assertEquals(7, outcome.scanned)
-        assertTrue(outcome.summary().contains("No matches"))
+        assertEquals(
+            SearchSummary.LiveScan(hits = 0, scanned = 7, stoppedEarly = false),
+            outcome.summary(),
+        )
     }
 
     @Test
@@ -71,10 +75,10 @@ class FileSearchEngineTest {
             scanned = 1,
             stoppedEarly = false,
         )
-        assertEquals("1 match in 1 item", one.summary())
+        assertEquals(SearchSummary.LiveScan(hits = 1, scanned = 1), one.summary())
 
         val none = one.copy(hits = emptyList(), scanned = 2)
-        assertEquals("No matches in 2 items", none.summary())
+        assertEquals(SearchSummary.LiveScan(hits = 0, scanned = 2), none.summary())
     }
 
     @Test

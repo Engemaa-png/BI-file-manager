@@ -149,4 +149,69 @@
         <item quantity="one">vor %1$d Tag</item>
         <item quantity="other">vor %1$d Tagen</item>
     </plurals>
+
+    <string name="search_scanning">Wird gesucht</string>
+    <string name="search_no_matches">Keine Treffer</string>
+    <plurals name="search_matches">
+        <item quantity="one">%1$d Treffer</item>
+        <item quantity="other">%1$d Treffer</item>
+    </plurals>
+    <plurals name="search_items">
+        <item quantity="one">%1$d Eintrag</item>
+        <item quantity="other">%1$d Einträgen</item>
+    </plurals>
+    <plurals name="search_none_in">
+        <item quantity="one">Keine Treffer in %1$d Eintrag</item>
+        <item quantity="other">Keine Treffer in %1$d Einträgen</item>
+    </plurals>
+    <plurals name="search_none_in_first">
+        <item quantity="one">Keine Treffer in den ersten %1$d Eintrag</item>
+        <item quantity="other">Keine Treffer in den ersten %1$d Einträgen</item>
+    </plurals>
+    <string name="search_stopped_after">%1$s, Suche nach %2$s abgebrochen</string>
+    <string name="search_in_items">%1$s in %2$s</string>
+    <plurals name="search_in_indexes">
+        <item quantity="one">%1$s im Index</item>
+        <item quantity="other">%1$s in %2$d Indizes</item>
+    </plurals>
+    <string name="search_none_in_group">Keine Treffer in %1$s</string>
+    <string name="search_in_group">%1$s in %2$s</string>
+    <string name="search_note_live">Live-Suche in den Ordnern, wie sie jetzt sind</string>
+    <string name="search_note_fell_back">Nichts in den Indizes, deshalb eine Live-Suche in den Ordnern</string>
+    <string name="search_note_one">Aus %1$s: %2$s</string>
+    <string name="search_note_newest">Aus %1$d Indizes, der neueste %2$s</string>
+    <string name="search_index_none">Noch kein Index</string>
+    <string name="search_index_moment">vor einem Moment</string>
+    <plurals name="search_index_minutes">
+        <item quantity="one">vor %1$d Minute</item>
+        <item quantity="other">vor %1$d Minuten</item>
+    </plurals>
+    <plurals name="search_index_hours">
+        <item quantity="one">vor %1$d Stunde</item>
+        <item quantity="other">vor %1$d Stunden</item>
+    </plurals>
+    <plurals name="search_index_days">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
+    <plurals name="search_index_items">
+        <item quantity="one">%1$d Eintrag</item>
+        <item quantity="other">%1$d Einträge</item>
+    </plurals>
+    <string name="search_index_built">%1$s, gebaut %2$s</string>
+    <string name="search_still_there">Noch da</string>
+    <string name="search_gone">Weg: verschoben oder gelöscht, seit der Index gebaut wurde</string>
+
+    <string name="search_kind_all">Alle</string>
+    <string name="search_kind_folders">Ordner</string>
+    <string name="search_kind_files">Dateien</string>
+    <string name="search_kind_pictures">Bilder</string>
+    <string name="search_kind_text">Text</string>
+    <string name="search_kind_audio">Audio</string>
+    <string name="search_kind_video">Video</string>
+    <string name="search_kind_archives">Archive</string>
+    <string name="search_mode_smart">Intelligente Suche</string>
+    <string name="search_mode_in_group">Suche in</string>
+    <string name="search_scope_folder">Dieser Ordner</string>
+    <string name="search_scope_storage">Dieser Speicher</string>
 </resources>
