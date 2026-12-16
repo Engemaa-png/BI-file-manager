@@ -96,6 +96,13 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Keeps a copy, a move or an archive alive while he is in another app, with a
+             notification saying what is running. -->
+        <service
+            android:name=".LongOperationService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

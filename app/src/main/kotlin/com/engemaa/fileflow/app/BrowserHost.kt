@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -210,6 +211,15 @@ internal fun BrowserHost(
     var restorePictures by remember { mutableStateOf<Map<String, ByteArray>>(emptyMap()) }
     var restoreChosen by remember { mutableStateOf<Set<AppBackup.Part>>(emptySet()) }
     val backupScope = rememberCoroutineScope()
+    val notificationAsk = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        // Whether he allows it or not, the work goes on: the notification is how the system
+        // lets it, and a refusal only means he will not see it.
+        if (granted && longOperationShown) {
+            LongOperationService.show(context, state.operationLabel, state.progressLabel)
+        }
+    }
     val backupOpener = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -354,6 +364,33 @@ internal fun BrowserHost(
                 is BrowserEvent.CopyPath -> copyPath(context, event.path)
                 is BrowserEvent.CopyText -> copyText(context, event.text, "Fingerprint")
             }
+        }
+    }
+
+    // A long operation is kept alive while he is in another app, and only a long one: the
+    // wait here is what keeps a two-second copy from flashing a notification at him.
+    var longOperationShown by remember { mutableStateOf(false) }
+    LaunchedEffect(state.isBusy) {
+        if (!state.isBusy) {
+            if (longOperationShown) {
+                LongOperationService.stop(context)
+                longOperationShown = false
+            }
+            return@LaunchedEffect
+        }
+        delay(LongOperationPolicy.PROMOTE_AFTER_MILLIS)
+        if (!state.isBusy) return@LaunchedEffect
+        // Asked for the first time it is actually needed, never at launch.
+        if (!AutomationNotifications.allowed(context) && !askedForNotifications(context)) {
+            rememberAskedForNotifications(context)
+            notificationAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        LongOperationService.show(context, state.operationLabel, state.progressLabel)
+        longOperationShown = true
+    }
+    LaunchedEffect(state.progressLabel, state.operationLabel) {
+        if (longOperationShown) {
+            LongOperationService.show(context, state.operationLabel, state.progressLabel)
         }
     }
 
@@ -854,6 +891,25 @@ private fun plainBackground(): Color {
 }
 
 /** Puts a path on the clipboard and says so, because a clipboard is invisible. */
+/**
+ * Whether the app has already asked to show notifications.
+ *
+ * It asks the first time a long operation needs one, and only then: a permission question at
+ * launch, before there is anything to show, is a question with no reason behind it.
+ */
+private fun askedForNotifications(context: Context): Boolean =
+    context.applicationContext
+        .getSharedPreferences("catfe_notification_ask", Context.MODE_PRIVATE)
+        .getBoolean("asked", false)
+
+private fun rememberAskedForNotifications(context: Context) {
+    context.applicationContext
+        .getSharedPreferences("catfe_notification_ask", Context.MODE_PRIVATE)
+        .edit()
+        .putBoolean("asked", true)
+        .apply()
+}
+
 private fun copyPath(context: Context, path: String) = copyText(context, path, "Path")
 
 /** Puts a piece of text on the clipboard and says what it was, so a tap is not silent. */

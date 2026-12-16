@@ -75,6 +75,11 @@ everything else is listed as not built yet.
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list
   remembers (50, 100, 250 or 500, oldest dropped first).
+- A long operation keeps running when he leaves the app: a copy, a move, a delete or an archive
+  still going after four seconds becomes a foreground service with a quiet notification saying
+  what is running and how far it has got. Anything shorter shows nothing, so a notification
+  only appears when it is worth reading. Notifications are asked for the first time one is
+  actually needed, never at launch, and the work carries on whether or not he allows them.
 - Show and hide hidden files. A name that starts with a dot is off the list until he asks
   for it, from the side sheet's "Show hidden files"; the choice is remembered, and while it
   is on the count, the selection and the actions all see the same files he does.
@@ -1146,7 +1151,6 @@ Deliberately absent, so nothing here is mistaken for a promise:
   operation runs and afterwards says what state it was left in ("Interrupted while
   running", "Outcome unknown"), but nothing carries on from there: the files stay as they
   were found and the history says so.
-- A foreground service and notification for very long operations.
 - Bookmarks of individual files outside a collection. Collections, tags and
   folder favourites all exist.
 - Nothing here yet for choosing folders by typing a path. The picker walks the
