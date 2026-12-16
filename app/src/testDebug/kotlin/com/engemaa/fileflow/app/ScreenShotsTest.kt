@@ -1126,4 +1126,40 @@ class ScreenShotsTest {
         report("clash-ar", saveDialog("clash-ar"))
     }
 
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the empty folders tool in Arabic`() {
+        // The device is in Arabic, which is what reaches a screen's own resources as well as
+        // the layout direction: right to left, with the buttons where the hand expects them.
+        val empty = listOf(
+            EmptyFolder(file("Old downloads", "inode/directory"), "Internal storage / Download"),
+            EmptyFolder(file("Screenshots", "inode/directory"), "Internal storage / DCIM / Camera"),
+        )
+        val state = ToolsState(
+            emptyFolders = empty,
+            scope = EmptyFolderScope.THIS_FOLDER,
+            emptyChosen = setOf(empty[0].file.id),
+        )
+        val bitmap = render("tool-empty-folders-ar") {
+            ToolFullScreen(
+                tool = BrowserTool.EMPTY_FOLDERS,
+                state = state,
+                files = emptyList(),
+                folderPath = "Internal storage / DCIM",
+                onPickFile = {},
+                onCopyChecksum = {},
+                onScope = {},
+                onMinBytes = {},
+                onRunLargest = {},
+                onRunEmptyFolders = {},
+                onToggleFolder = {},
+                onChooseAll = {},
+                onDeleteChosen = {},
+                onOpenFolder = {},
+                onBack = {},
+            )
+        }
+        report("tool-empty-folders-ar", bitmap)
+    }
+
 }
