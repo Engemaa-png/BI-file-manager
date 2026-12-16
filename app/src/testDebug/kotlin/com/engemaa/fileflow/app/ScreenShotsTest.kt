@@ -146,6 +146,16 @@ class ScreenShotsTest {
     private fun saveDialogNoIdle(name: String): Bitmap {
         val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
         val view = dialog.window!!.decorView
+        // Nothing waited for the dialog to be laid out, so it may still be the size of
+        // nothing at all. It is measured and placed by hand at the width of the screen.
+        if (view.width == 0 || view.height == 0) {
+            val width = compose.activity.window.decorView.width.coerceAtLeast(822)
+            view.measure(
+                android.view.View.MeasureSpec.makeMeasureSpec(width, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED),
+            )
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        }
         val bitmap = Bitmap.createBitmap(
             view.width.coerceAtLeast(1),
             view.height.coerceAtLeast(1),
