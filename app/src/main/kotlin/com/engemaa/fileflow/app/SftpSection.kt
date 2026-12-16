@@ -17,6 +17,8 @@ import android.content.ContextWrapper
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -71,6 +73,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
  * a button that claims more than it did is worse than no button.
  */
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 internal fun SftpSection(
     store: SftpConnectionStore,
     onBrowse: (SftpConnection) -> Unit = {},
@@ -143,7 +146,12 @@ internal fun SftpSection(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Four buttons wrap rather than share one line: in Arabic "Delete" was
+                    // squeezed into a column one letter wide, which named nothing.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         Button(
                             onClick = { onBrowse(connection) },
                             enabled = if (connection.auth == SftpAuth.KEY) {
