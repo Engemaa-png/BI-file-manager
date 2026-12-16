@@ -407,13 +407,18 @@ internal object AutomationWords {
         is Condition.Hash -> context.getString(R.string.automation_condition_hash_is, condition.value)
         is Condition.Deletion -> when (condition.kind) {
             DeletionKind.PERMANENT -> context.getString(R.string.automation_condition_was_deleted)
-            DeletionKind.IN_BIN -> if (condition.olderThan == null || condition.olderThan < 0) {
-                context.getString(R.string.automation_condition_sits_in_bin)
-            } else {
-                context.getString(
-                    R.string.automation_condition_in_bin_older,
-                    age(context, condition.olderThan, condition.unit),
-                )
+            DeletionKind.IN_BIN -> {
+                // A property of a class from another module cannot be smart-cast, so the
+                // value is taken once and read from the local.
+                val olderThan = condition.olderThan
+                if (olderThan == null || olderThan < 0) {
+                    context.getString(R.string.automation_condition_sits_in_bin)
+                } else {
+                    context.getString(
+                        R.string.automation_condition_in_bin_older,
+                        age(context, olderThan, condition.unit),
+                    )
+                }
             }
         }
     }
