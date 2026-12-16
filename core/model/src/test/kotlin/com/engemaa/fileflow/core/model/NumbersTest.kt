@@ -20,7 +20,7 @@ class NumbersTest {
             if (rightToLeft) Bidi.DIRECTION_RIGHT_TO_LEFT else Bidi.DIRECTION_LEFT_TO_RIGHT,
         )
         val characters = text.map { it.toString() }.toTypedArray()
-        val levels = IntArray(text.length) { bidi.getLevelAt(it) }
+        val levels = ByteArray(text.length) { bidi.getLevelAt(it).toByte() }
         Bidi.reorderVisually(levels, 0, characters, 0, characters.size)
         return characters.joinToString("")
     }
