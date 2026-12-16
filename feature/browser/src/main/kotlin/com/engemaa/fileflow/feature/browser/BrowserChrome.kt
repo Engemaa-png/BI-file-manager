@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.FilledTonalIconButton
@@ -445,10 +446,14 @@ internal fun BrowserSideSheet(
                 if (state.favourites.isNotEmpty() || state.autoFavourites.isNotEmpty()) {
                     SheetHeading("Favourites")
                     state.favourites.forEach { favourite ->
-                        SheetEntry(Icons.Default.Star, favourite.name) {
-                            onDismiss()
-                            actions.openFavourite(favourite.id, favourite.name)
-                        }
+                        SheetEntry(
+                            icon = if (favourite.isFile) Icons.Default.Bookmark else Icons.Default.Star,
+                            label = favourite.name,
+                            onClick = {
+                                onDismiss()
+                                actions.openFavourite(favourite.id, favourite.name)
+                            },
+                        )
                     }
                     // The folders the device already has, as rows like his own
                     // favourites, with one difference: a cross that removes one

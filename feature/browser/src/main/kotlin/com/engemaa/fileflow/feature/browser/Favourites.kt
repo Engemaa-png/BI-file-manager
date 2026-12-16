@@ -5,13 +5,23 @@ import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.IconOverrides
 
 /**
- * A folder the user pinned. Stored with its provider id so a path from one
+ * A folder or a file the user pinned. Stored with its provider id so a path from one
  * provider is never mistaken for a path from another.
+ *
+ * A file bookmark also keeps the folder it sits in, because opening it means going where the
+ * file is: the app cannot open a file it has not listed, and guessing the folder from the id
+ * would be wrong for every provider that does not use paths.
  */
 data class Favourite(
     val id: String,
     val name: String,
     val providerId: String,
+    /** True when this points at a file rather than a folder. */
+    val isFile: Boolean = false,
+    /** The folder holding a bookmarked file, so opening it lands somewhere real. */
+    val parentId: String? = null,
+    /** That folder's name, for the trail and the tab. */
+    val parentName: String? = null,
 )
 
 /**

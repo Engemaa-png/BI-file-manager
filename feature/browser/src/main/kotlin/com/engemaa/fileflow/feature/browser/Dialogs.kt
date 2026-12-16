@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.filled.Visibility
@@ -260,14 +261,20 @@ internal fun FileActionsSheet(
             if (canExtract) {
                 SheetAction(Icons.Default.Unarchive, "Extract here", textColour) { leave(onExtract) }
             }
-            if (file.isDirectory) {
-                SheetAction(
-                    icon = Icons.Default.Star,
-                    label = if (isFavourite) "Remove from favourites" else "Add to favourites",
-                    colour = textColour,
-                    onClick = { leave(onToggleFavourite) },
-                )
-            }
+            // A folder is pinned and a single file is bookmarked: same list, different words,
+            // because what he gets back differs. A folder is a place to open; a file is one
+            // thing to find again.
+            SheetAction(
+                icon = if (file.isDirectory) Icons.Default.Star else Icons.Default.Bookmark,
+                label = when {
+                    file.isDirectory && isFavourite -> "Remove from favourites"
+                    file.isDirectory -> "Add to favourites"
+                    isFavourite -> "Remove bookmark"
+                    else -> "Bookmark this file"
+                },
+                colour = textColour,
+                onClick = { leave(onToggleFavourite) },
+            )
             if (!file.isDirectory) {
                 SheetAction(Icons.Default.Visibility, "Preview", textColour) { leave(onPreview) }
             }

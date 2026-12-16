@@ -420,6 +420,17 @@ class BrowserViewModel(
      * collection it is not part of would be a lie about where he is.
      */
     fun openFavourite(id: String, name: String) {
+        val bookmark = _state.value.favourites.firstOrNull { it.id == id }
+        val parentId = bookmark?.takeIf { it.isFile }?.parentId
+        if (parentId != null) {
+            // A bookmarked file is reached by going to the folder that holds it and marking
+            // it there, so what he sees is the file itself rather than a folder to hunt in.
+            openFolderById(parentId, bookmark.parentName ?: "")
+            _state.update {
+                it.copy(selection = setOf(id), selectionMode = true, message = "Bookmarked: " + name)
+            }
+            return
+        }
         val state = _state.value
         val place = state.collectionPlace
         if (place == null) {
@@ -1888,17 +1899,47 @@ class BrowserViewModel(
         }
     }
 
-    /** Pins or unpins a folder. Only folders are pinned, not files. */
+    /**
+     * Pins or unpins a folder or a single file.
+     *
+     * A bookmarked file keeps the folder it lives in, because reaching it means going where
+     * it is: the app opens the folder and marks the file in it, which is what a bookmark to
+     * one file has to mean.
+     */
     fun toggleFavourite(file: StorageFile) {
         val repository = favouritesRepository ?: return
-        if (!file.isDirectory) return
         val existing = _state.value.favourites.firstOrNull { it.id == file.id }
         if (existing != null) {
             repository.remove(existing.id)
-            _state.update { it.copy(message = "Removed from favourites") }
+            _state.update {
+                it.copy(
+                    message = if (existing.isFile) {
+                        "Bookmark removed: " + file.name
+                    } else {
+                        "Removed from favourites"
+                    },
+                )
+            }
         } else {
-            repository.add(Favourite(id = file.id, name = file.name, providerId = file.providerId))
-            _state.update { it.copy(message = "Added to favourites") }
+            repository.add(
+                Favourite(
+                    id = file.id,
+                    name = file.name,
+                    providerId = file.providerId,
+                    isFile = !file.isDirectory,
+                    parentId = if (file.isDirectory) null else file.parentId,
+                    parentName = if (file.isDirectory) null else _state.value.currentName,
+                ),
+            )
+            _state.update {
+                it.copy(
+                    message = if (file.isDirectory) {
+                        "Added to favourites"
+                    } else {
+                        "Bookmarked: " + file.name
+                    },
+                )
+            }
         }
         _state.update {
             it.copy(

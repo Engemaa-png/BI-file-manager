@@ -75,6 +75,10 @@ everything else is listed as not built yet.
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list
   remembers (50, 100, 250 or 500, oldest dropped first).
+- Bookmark a single file, not just a folder. A file's menu offers "Bookmark this file" and the
+  side sheet lists it with its own icon; opening the bookmark goes to the folder that holds the
+  file and marks it there, because a bookmark to one file has to land on the file. Favourites
+  written by older builds still read as folders.
 - Go to a folder by typing where it is, from the side sheet. With all files access the app
   addresses folders by their real path, so the typed path is the folder it opens; the field
   says what is wrong (not a full path, nothing there, a file rather than a folder) and "~"

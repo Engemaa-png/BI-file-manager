@@ -45,8 +45,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 201
-        versionName = "0.1.200"
+        versionCode = 202
+        versionName = "0.1.201"
         resValue("string", "app_name", appName)
     }
 
