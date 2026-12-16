@@ -65,8 +65,16 @@ class BackupWordsTest {
                 context.createConfigurationContext(config)
             },
         )
-        assertTrue("the Arabic name of a part is in the sentence", said.contains(arabic.getString(R.string.backup_part_themes)))
-        assertTrue("the count is Arabic too", said.contains("2"))
+        assertTrue(
+            "the Arabic name of a part is in the sentence",
+            said.contains(arabic.getString(R.string.backup_part_themes)),
+        )
+        // Two rules is "قاعدتان" in Arabic, a word with no digit in it, so the count is
+        // checked through the plural the language itself asks for.
+        assertTrue(
+            "the count is Arabic too",
+            said.contains(arabic.getQuantityString(R.plurals.backup_rules, 2, 2)),
+        )
         assertTrue("nothing of the English sentence is left", !said.contains("Put back"))
     }
 
