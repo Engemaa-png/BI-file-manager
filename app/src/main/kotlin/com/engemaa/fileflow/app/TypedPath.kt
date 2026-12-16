@@ -55,6 +55,8 @@ internal object TypedPath {
     /** The folder's own name, for the trail and for the tab. */
     fun folderName(path: String): String {
         val tidy = path.trimEnd('/')
+        // A root has no last name, so it says itself rather than nothing.
+        if (tidy.isEmpty()) return path.ifEmpty { "/" }
         return tidy.substringAfterLast('/').ifEmpty { tidy }
     }
 
