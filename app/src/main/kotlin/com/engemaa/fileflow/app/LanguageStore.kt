@@ -1,7 +1,10 @@
 package com.engemaa.fileflow.app
 
+import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
+import android.os.LocaleList
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -39,24 +42,42 @@ enum class AppLanguage(
 /**
  * Remembers which language he chose, and never lets a choice make the app unopenable.
  *
- * Following the phone is the default. A change is written down twice: once as the choice,
- * and once as a choice that is still being proven - a screen in it has to come up before the
- * mark is cleared. A mark left over by a launch that did not survive the change is dropped on
- * the next start, and the phone's own language is used instead. A file manager must not be
+ * Two things happen when a language is picked. The phone is told, on Android 13 and up, with
+ * its own per-app language: the system keeps that choice and applies it itself before any of
+ * this app's code runs, so nothing here has to touch the activity while it is being attached -
+ * which is the one moment where a mistake cannot be caught and the app never opens again.
+ * And the choice is written down here as well, because the screens apply it themselves and
+ * because Android below 13 has no per-app language to tell.
+ *
+ * Following the phone is the default. A change is written down twice: once as the choice, and
+ * once as a choice that is still being proven - a screen has to be drawn in it before the mark
+ * is cleared. A mark left over by a launch that did not survive the change is dropped on the
+ * next start, and the phone's own language is used instead. A file manager must not be
  * unopenable because of a display setting.
  */
 class LanguageStore(context: Context) {
 
+    private val appContext = context.applicationContext
     private val preferences =
-        context.applicationContext.getSharedPreferences("catfe_language", Context.MODE_PRIVATE)
+        appContext.getSharedPreferences("catfe_language", Context.MODE_PRIVATE)
 
     fun chosen(): AppLanguage {
+        // The proof comes first, because the phone would otherwise keep handing back a
+        // language that killed the last launch. A mark left by a launch that did not survive
+        // is dropped here, here and on the phone, before anything reads the choice.
         val pending = preferences.getString(PENDING, null)
         if (pending != null && pending != applying) {
-            // The last launch saved this choice and did not live to show a screen with it.
-            // It is dropped here, before anything reads it, so the app opens.
-            preferences.edit().remove(PENDING).remove(KEY).commit()
+            forget()
             return AppLanguage.SYSTEM
+        }
+        // Android 13 and up keeps the app's language itself and has already applied it, so it
+        // is what the screens are speaking. It also lets him change it from the phone's own
+        // settings, which this record has to follow rather than argue with.
+        platformChoice()?.let { fromPhone ->
+            if (preferences.getString(KEY, null) != fromPhone.name) {
+                preferences.edit().putString(KEY, fromPhone.name).commit()
+            }
+            return fromPhone
         }
         return AppLanguage.of(preferences.getString(KEY, null))
     }
@@ -67,6 +88,7 @@ class LanguageStore(context: Context) {
             .putString(KEY, language.name)
             .putString(PENDING, language.name)
             .commit()
+        tellThePhone(language)
     }
 
     /** A screen in the chosen language is up, so the choice is proven and the mark goes. */
@@ -74,6 +96,46 @@ class LanguageStore(context: Context) {
         applying = null
         if (preferences.contains(PENDING)) {
             preferences.edit().remove(PENDING).commit()
+        }
+    }
+
+    /**
+     * Forgets the choice, here and on the phone.
+     *
+     * Used when a launch did not survive a language: the phone must not keep applying it
+     * either, or the app would be as unopenable on the next start as it was on the last.
+     */
+    private fun forget() {
+        preferences.edit().remove(PENDING).remove(KEY).commit()
+        tellThePhone(AppLanguage.SYSTEM)
+    }
+
+    /** The language the phone keeps for this app, or null where it keeps none. */
+    private fun platformChoice(): AppLanguage? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        return runCatching {
+            val manager = appContext.getSystemService(LocaleManager::class.java) ?: return@runCatching null
+            val locales = manager.applicationLocales
+            if (locales.isEmpty) return@runCatching null
+            val tag = locales[0]?.language ?: return@runCatching null
+            AppLanguage.entries.firstOrNull { it.tag == tag }
+        }.getOrNull()
+    }
+
+    /**
+     * Hands the choice to the phone, which is what makes it survive a restart without this
+     * app doing anything at startup. A phone that will not take it is not an error: the
+     * screens apply the choice themselves, so the app still speaks it.
+     */
+    private fun tellThePhone(language: AppLanguage) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        runCatching {
+            val manager = appContext.getSystemService(LocaleManager::class.java) ?: return@runCatching
+            val wanted = language.tag?.let { LocaleList.forLanguageTags(it) }
+                ?: LocaleList.getEmptyLocaleList()
+            if (manager.applicationLocales != wanted) {
+                manager.setApplicationLocales(wanted)
+            }
         }
     }
 
@@ -101,13 +163,12 @@ class LanguageStore(context: Context) {
 }
 
 /**
- * The context an activity should run in for the chosen language.
+ * The context to read a string with when there is no composition to take it from.
  *
- * A dialog is a window of its own, composed with the activity's context rather than with
- * whatever a screen wrapped around itself, so a language chosen only inside the composition
- * would leave every dialog in the phone's language. Wrapping the activity's own base context
- * is what makes the whole app - screens, dialogs, notifications and the layout direction that
- * comes with them - speak the chosen language.
+ * A notification is built from a service, which has no screen around it, so the language has
+ * to be asked for where the sentence is made. Nothing in the app's startup path calls this:
+ * an activity's base context is left exactly as the platform made it, because that is the one
+ * place a mistake leaves the app unopenable.
  */
 fun Context.inChosenLanguage(): Context {
     val chosen = LanguageStore(this).chosen()

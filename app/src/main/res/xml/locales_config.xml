@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The languages the app speaks, for the phone's own per-app language setting.
+
+  Android 13 and up keeps the app's language itself and applies it before any of the app's
+  code runs, which is why nothing here touches the activity while it is being attached. Only
+  languages listed here can be chosen, from this app or from the phone's settings.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="ar" />
+    <locale android:name="de" />
+</locale-config>

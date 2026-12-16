@@ -6,38 +6,25 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.activity.enableEdgeToEdge
 
 /** The single activity. All screens are Compose. */
 class MainActivity : ComponentActivity() {
 
-    /**
-     * The chosen language, applied to the activity itself.
-     *
-     * Every window the activity opens, a dialog included, is composed with this context, so
-     * this is the one place that decides which language the whole app speaks.
-     */
-    override fun attachBaseContext(newBase: android.content.Context) {
-        // Nothing may throw out of here: an exception in attachBaseContext is a process that
-        // dies before it can show anything, which is what an unopenable app looks like.
-        val base = runCatching { newBase.inChosenLanguage() }.getOrDefault(newBase)
-        super.attachBaseContext(base)
-    }
-
-    /**
-     * The chosen language reached a screen, so it is a choice that works.
-     *
-     * The mark that says "being applied" is cleared here, which is what tells the next launch
-     * apart from one that died trying to apply the same choice.
-     */
-    override fun onResume() {
-        super.onResume()
-        runCatching { LanguageStore(this).started() }
-    }
+    // The language is not applied here.
+    //
+    // It used to be, by wrapping this activity's base context, and that is the one place an
+    // app cannot recover from a mistake: it runs before anything is on screen, so a throw
+    // there means the app never opens, and it repeats on every launch because the choice is
+    // still saved. On Android 13 and up the phone keeps the app's own language and applies it
+    // before this class is even loaded; below that the screens apply it themselves (see
+    // [InLanguage]). Either way the platform's own attach path is left untouched.
 
     private var incomingArchive by mutableStateOf<Uri?>(null)
     /** The run a notification was about, so its page opens rather than the top of a list. */
@@ -76,6 +63,14 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
+            // A drawn screen is what proves the choice: the mark that says "being applied" is
+            // cleared only after a frame has been laid out and drawn, so a launch that dies
+            // anywhere before that leaves the mark for the next one to drop.
+            LaunchedEffect(Unit) {
+                withFrameNanos { }
+                withFrameNanos { }
+                runCatching { languageStore.started() }
+            }
             FileFlowTheme(
                 darkTheme = darkTheme,
                 accentSeed = shown.accentSeed,
@@ -112,11 +107,10 @@ class MainActivity : ComponentActivity() {
                     language = language,
                     onLanguageChange = { chosen ->
                         languageStore.save(chosen)
+                        // The screens read the choice from here, so they speak it on the next
+                        // frame. On Android 13 and up the phone also restarts the app for its
+                        // own language change, which is its job rather than a call of ours.
                         language = chosen
-                        // Rebuilding the activity is what makes the dialogs, the notification
-                        // text and the layout direction follow the new language; the choice
-                        // is already saved, so nothing is lost.
-                        recreate()
                     },
                     theme = theme,
                     onThemeChange = { chosen ->

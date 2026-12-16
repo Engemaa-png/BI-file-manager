@@ -19,14 +19,23 @@ import androidx.core.content.ContextCompat
  */
 object AllFilesAccess {
 
-    fun isGranted(context: Context): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        Environment.isExternalStorageManager()
-    } else {
-        ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE,
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+    /**
+     * Whether all files access is held.
+     *
+     * A check that cannot answer is answered "no": this runs while the app is opening, and an
+     * app that cannot open because a permission could not be read is worse than an app that
+     * offers the permission screen once too often.
+     */
+    fun isGranted(context: Context): Boolean = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            ) == PackageManager.PERMISSION_GRANTED
+        }
+    }.getOrDefault(false)
 
     /** Opens the screen where the permission is switched on for this app. */
     fun settingsIntent(context: Context): Intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

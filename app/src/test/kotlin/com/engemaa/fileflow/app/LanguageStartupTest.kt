@@ -1,22 +1,23 @@
 package com.engemaa.fileflow.app
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Opening the app after a language was chosen.
+ * What happens when the app is opened after a language was chosen.
  *
- * The screens are drawn in the chosen language, and the choice is saved, so the one moment
- * that matters is the next cold start: the activity has to come up in that language from the
- * first frame. These tests start the real activity from a saved choice rather than changing
- * the language inside a running app, because that is what a person does after they close it.
+ * The failure this guards against is not a wrong word on a screen: it is an app that will not
+ * open at all once a language has been picked, on every launch, until it is reinstalled. So
+ * these tests are about the two things that made that possible - the language being applied
+ * while the activity is attached, and a saved choice being trusted without proof - and about
+ * a new process reading a choice and building a context it can read in.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -24,35 +25,56 @@ class LanguageStartupTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    private fun startApp(): MainActivity {
-        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        val activity = controller.get()
-        assertNotNull("the activity came up", activity)
-        controller.pause().stop().destroy()
-        return activity
+    private fun savedLanguage(): String? =
+        context.getSharedPreferences("catfe_language", Context.MODE_PRIVATE)
+            .getString("language", null)
+
+    @Test
+    fun `the app does not apply a language while the activity is being attached`() {
+        // This is the regression: attachBaseContext runs before anything is on screen, so a
+        // mistake there is an app that never opens, on every launch, because the choice is
+        // still saved. The activity must not override it at all.
+        val overridden = runCatching {
+            MainActivity::class.java.getDeclaredMethod("attachBaseContext", Context::class.java)
+        }.getOrNull()
+
+        assertNull("the activity applies no language while it is attached", overridden)
     }
 
     @Test
-    fun `the app opens in the chosen language after a cold start`() {
+    fun `a new process reads a saved language and builds a context it can read in`() {
+        LanguageStore(context).save(AppLanguage.GERMAN)
+        // A screen came up in it, so the choice is proven, and then the process ended.
+        LanguageStore(context).started()
+        LanguageStore.forgetTheProcess()
+
+        assertEquals(AppLanguage.GERMAN, LanguageStore(context).chosen())
+        val inGerman = context.inChosenLanguage()
+        assertEquals("de", inGerman.resources.configuration.locales[0].language)
+    }
+
+    @Test
+    fun `the screens read in the chosen language`() {
         LanguageStore(context).save(AppLanguage.ARABIC)
 
-        val activity = startApp()
+        val inArabic = context.inChosenLanguage()
 
-        // The activity's own base context is what every window it opens is built with, so
-        // this is the language the whole app is speaking, dialogs included.
-        assertEquals("ar", activity.resources.configuration.locales[0].language)
-        // Reaching a screen proves the choice, so the next start does not treat it as a
-        // language that killed the last one.
-        assertEquals(AppLanguage.ARABIC, LanguageStore(context).chosen())
+        assertEquals("ar", inArabic.resources.configuration.locales[0].language)
+        assertEquals(
+            Configuration.SCREENLAYOUT_LAYOUTDIR_RTL,
+            inArabic.resources.configuration.screenLayout and Configuration.SCREENLAYOUT_LAYOUTDIR_MASK,
+        )
     }
 
     @Test
-    fun `each language the app offers opens`() {
-        listOf(AppLanguage.ENGLISH, AppLanguage.GERMAN, AppLanguage.ARABIC).forEach { language ->
-            LanguageStore(context).save(language)
-            val activity = startApp()
-            assertEquals(language.name, language.tag, activity.resources.configuration.locales[0].language)
-        }
+    fun `a language that cannot be applied leaves the app in the phone's language`() {
+        // A choice nothing can resolve - the shape of a saved language whose resources are
+        // not there. It must read as "follow the phone", not take the app down.
+        context.getSharedPreferences("catfe_language", Context.MODE_PRIVATE)
+            .edit().putString("language", "zz").commit()
+
+        assertEquals(AppLanguage.SYSTEM, LanguageStore(context).chosen())
+        assertEquals(context, context.inChosenLanguage())
     }
 
     @Test
@@ -64,19 +86,14 @@ class LanguageStartupTest {
 
         assertEquals(AppLanguage.SYSTEM, LanguageStore(context).chosen())
         // Dropped for good, so the app opens in the phone's language from now on.
+        assertNull(savedLanguage())
         assertEquals(AppLanguage.SYSTEM, LanguageStore(context).chosen())
-
-        val activity = startApp()
-        assertEquals(
-            java.util.Locale.getDefault().language,
-            activity.resources.configuration.locales[0].language,
-        )
+        assertEquals(context, context.inChosenLanguage())
     }
 
     @Test
     fun `following the phone needs no context of its own`() {
         LanguageStore(context).save(AppLanguage.SYSTEM)
-        val same = context.inChosenLanguage()
-        assertEquals(context, same)
+        assertEquals(context, context.inChosenLanguage())
     }
 }

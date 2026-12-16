@@ -82,11 +82,15 @@ everything else is listed as not built yet.
 - Language: English, Arabic or German, from Settings, and Arabic turns the whole interface
   right to left. A number and its unit stay together in that direction: "39.1 MB" and "45%"
   read the same way in Arabic as in English, instead of the unit sliding in front of the
-  number. A choice is proven before it is trusted: a language is written down as being applied
-  and marked done when a screen comes up in it, so a choice that a launch did not survive is
-  dropped on the next start and the phone's language is used instead. Nothing in that path can
-  throw: a language that cannot be built falls back to the phone's own. The choice is applied to the activity itself, so dialogs, notifications and
-  every other window speak it too, not only the screen behind them. Each language is named in itself in the list. The Settings list and the
+  number. The choice is handed to the phone on Android 13 and up, which keeps the app's own
+  language and applies it before any of the app's code has run; below that the screens apply
+  it themselves. Nothing about a language touches the activity while it is being attached,
+  which is the one moment a mistake cannot be caught and the app would never open again. A
+  choice is also proven before it is trusted: it is written down as being applied and marked
+  done only after a frame has been drawn in it, so a choice that a launch did not survive is
+  dropped on the next start, here and on the phone, and the phone's language is used instead.
+  A saved language nothing can resolve reads as "follow the phone" rather than taking the app
+  down. Each language is named in itself in the list. The Settings list and the
   language section read from the app's string resources in all three languages, and so does
   the History page, down to the month names in its dates, and the file menu with the questions
   it opens (rename, delete, paste, archive password, the two-file comparison), and the browser
