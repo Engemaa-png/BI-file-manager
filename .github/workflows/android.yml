@@ -53,13 +53,32 @@ jobs:
           mkdir -p "$DIR"
           VERSIONS=$(grep -E '^robolectricAndroidAll=' gradle.properties | cut -d= -f2)
           IFS=',' read -ra LIST <<< "$VERSIONS"
+          # Two hosts, because one of them throttles a hosted runner often enough to hold a
+          # run for half an hour: Maven Central itself, then Google's mirror of the same
+          # artifacts. A 4-minute cap on each attempt keeps a stuck download from eating the
+          # run, and the retries make a slow one finish.
           for version in "${LIST[@]}"; do
             name="android-all-instrumented-$version"
             echo "Fetching $name"
-            curl -fL --retry 6 --retry-delay 3 --retry-all-errors --connect-timeout 20 \
-              --max-time 600 -o "$DIR/$name.jar" \
-              "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$version/$name.jar"
-            unzip -t "$DIR/$name.jar" > /dev/null
+            got=""
+            for base in \
+              https://repo1.maven.org/maven2 \
+              https://maven-central.storage-download.googleapis.com/maven2
+            do
+              if curl -fL --retry 8 --retry-delay 3 --retry-all-errors --connect-timeout 20 \
+                   --max-time 240 -o "$DIR/$name.jar" \
+                   "$base/org/robolectric/android-all-instrumented/$version/$name.jar" \
+                 && unzip -t "$DIR/$name.jar" > /dev/null 2>&1
+              then
+                got="$base"
+                break
+              fi
+              echo "$name did not come whole from $base"
+            done
+            if [ -z "$got" ]; then
+              echo "::error::$name could not be fetched from either host"
+              exit 1
+            fi
             echo "$name is whole: $(du -h "$DIR/$name.jar" | cut -f1)"
           done
 
