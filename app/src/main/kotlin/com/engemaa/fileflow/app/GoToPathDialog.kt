@@ -1,10 +1,14 @@
 package com.engemaa.fileflow.app
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -12,12 +16,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
-import com.engemaa.fileflow.feature.browser.DialogBody
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import java.io.File
 
 /**
@@ -31,6 +35,10 @@ import java.io.File
  * addresses folders by their real path, so the path he types is the path it opens. Under a
  * single granted folder Android hands out opaque document ids instead, and a typed path there
  * would be a promise the app cannot keep.
+ *
+ * It is drawn as its own surface rather than as an alert dialog: an alert measures its body by
+ * asking for the smallest it can be, and a text field cannot answer that question about
+ * itself, so the two of them ask each other forever.
  */
 @Composable
 internal fun GoToPathDialog(
@@ -46,13 +54,22 @@ internal fun GoToPathDialog(
         exists = { candidate -> File(candidate).exists() },
         isDirectory = { candidate -> File(candidate).isDirectory },
     )
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Go to a folder by path") },
-        text = {
-            // The same body the other dialogs use: a plain Column in this slot is measured
-            // with its intrinsic height and a text field inside it can loop forever.
-            DialogBody {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 6.dp,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Go to a folder by path",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
                 OutlinedTextField(
                     value = typed,
                     onValueChange = { typed = it },
@@ -73,18 +90,19 @@ internal fun GoToPathDialog(
                     } else {
                         MaterialTheme.colorScheme.error
                     },
-                    modifier = Modifier.padding(top = 8.dp),
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = onDismiss) { Text("Cancel") }
+                    TextButton(
+                        enabled = result == TypedPathResult.OK,
+                        onClick = { onGo(path) },
+                    ) { Text("Open") }
+                }
             }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = result == TypedPathResult.OK,
-                onClick = { onGo(path) },
-            ) { Text("Open") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        },
-    )
+        }
+    }
 }
