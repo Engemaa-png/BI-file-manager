@@ -222,10 +222,12 @@ internal fun BrowserControls(
  */
 @Composable
 private fun MenuLines() {
+    // Read before the semantics block: what is said about a view is not composed.
+    val places = stringResource(R.string.chrome_places)
     Column(
         modifier = Modifier
             .size(width = 18.dp, height = 20.dp)
-            .semantics { contentDescription = stringResource(R.string.chrome_places) },
+            .semantics { contentDescription = places },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
