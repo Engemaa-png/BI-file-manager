@@ -3,6 +3,7 @@ package com.engemaa.fileflow.app
 import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.operations.SearchHit
 import com.engemaa.fileflow.core.index.SearchMode
+import com.engemaa.fileflow.core.model.FileProperties
 import com.engemaa.fileflow.core.model.IndexAge
 import com.engemaa.fileflow.core.model.SearchNote
 import android.graphics.Bitmap
@@ -671,6 +672,37 @@ class ScreenShotsTest {
         )
         val bitmap = render("tabs-ar") { BrowserScreen(state = state, actions = quietActions()) }
         report("tabs-ar", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the details sheet in Arabic`() {
+        // Everything on this sheet is a word the app chooses: the labels, what kind of file
+        // it is, the size, what a folder holds, and the day.
+        val state = BrowserUiState(
+            folderId = "root/DCIM",
+            crumbs = listOf(Crumb("root", "Internal storage"), Crumb("root/DCIM", "DCIM")),
+            items = listOf(file("photo.png", "image/png")),
+            deviceStorageRootId = "root",
+            properties = FileProperties(
+                name = "photo.png",
+                isDirectory = false,
+                extension = "png",
+                sizeLabel = com.engemaa.fileflow.core.model.Numbers.withUnit("2.4 MB"),
+                modifiedAt = 1_700_000_000_000L,
+                location = "Internal storage / DCIM",
+                mimeType = "image/png",
+                readable = true,
+                writable = true,
+                contents = null,
+            ),
+        )
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                BrowserScreen(state = state, actions = quietActions())
+            }
+        }
+        report("properties-ar", saveDialog("properties-ar"))
     }
 
     @Test

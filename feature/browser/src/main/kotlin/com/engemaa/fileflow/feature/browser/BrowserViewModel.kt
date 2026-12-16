@@ -1684,7 +1684,6 @@ class BrowserViewModel(
             file = file,
             location = location,
             capabilities = current.capabilities,
-            modifiedFormatter = { millis -> ItemFormatting.date(millis) },
         )
         _state.update { it.copy(properties = properties) }
         if (file.isDirectory) {
@@ -1693,7 +1692,7 @@ class BrowserViewModel(
             trackedLaunch {
                 try {
                     val summary = fileTools.summarize(file.id)
-                    val label = FilePropertyBuilder.contentsLabel(
+                    val contents = FilePropertyBuilder.contents(
                         bytes = summary.bytes,
                         files = summary.files,
                         folders = summary.folders,
@@ -1702,7 +1701,7 @@ class BrowserViewModel(
                     _state.update { current ->
                         current.properties
                             ?.takeIf { open -> open.name == file.name }
-                            ?.let { open -> current.copy(properties = open.copy(contentsLabel = label)) }
+                            ?.let { open -> current.copy(properties = open.copy(contents = contents)) }
                             ?: current
                     }
                 } catch (error: Exception) {

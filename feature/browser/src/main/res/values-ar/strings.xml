@@ -264,4 +264,36 @@
     <!-- The strip of open folders. -->
     <string name="tab_close">إغلاق %1$s</string>
     <string name="tab_open_another">فتح تبويب آخر</string>
+
+    <!-- What one item is, for the details sheet. -->
+    <string name="props_type">النوع</string>
+    <string name="props_size">الحجم</string>
+    <string name="props_holds">المحتويات</string>
+    <string name="props_modified">آخر تعديل</string>
+    <string name="props_location">الموقع</string>
+    <string name="props_mime">نوع MIME</string>
+    <string name="props_permissions">الأذونات</string>
+    <string name="props_read_write">قراءة وكتابة</string>
+    <string name="props_read_only">قراءة فقط</string>
+    <string name="props_close">إغلاق</string>
+    <string name="props_folder">مجلد</string>
+    <string name="props_kind_file">ملف</string>
+    <string name="props_kind_extension">ملف %1$s</string>
+    <string name="props_size_unknown">غير معروف</string>
+    <string name="props_contents">%1$s في %2$s، %3$s</string>
+    <string name="props_contents_at_least">%1$s على الأقل في %2$s، %3$s</string>
+    <plurals name="props_files">
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%1$d ملفات</item>
+        <item quantity="many">%1$d ملفاً</item>
+        <item quantity="other">%1$d ملف</item>
+    </plurals>
+    <plurals name="props_folders">
+        <item quantity="one">مجلد واحد</item>
+        <item quantity="two">مجلدان</item>
+        <item quantity="few">%1$d مجلدات</item>
+        <item quantity="many">%1$d مجلداً</item>
+        <item quantity="other">%1$d مجلد</item>
+    </plurals>
 </resources>

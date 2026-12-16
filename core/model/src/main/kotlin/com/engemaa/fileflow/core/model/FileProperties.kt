@@ -1,64 +1,64 @@
 package com.engemaa.fileflow.core.model
 
 /**
- * What the details sheet shows for one item, already worded for a person.
+ * What a folder holds, counted.
  *
- * Built here rather than in the screen, so the wording can be tested without
- * Android and every provider describes an item the same way.
+ * The counts, not a sentence: the screen that shows them words them in the language the app
+ * is speaking, and this module has no strings of its own.
+ */
+data class FolderContents(
+    val bytes: Long,
+    val files: Int,
+    val folders: Int,
+    /** Whether the walk stopped before it had counted everything it holds. */
+    val truncated: Boolean = false,
+)
+
+/**
+ * One item, described in facts.
+ *
+ * Everything here is something a screen can say in any language: a size already written the
+ * way the app writes sizes, a day as a moment in time, a flag for a folder. The words - "PDF
+ * file", "Folder", "1 file in 2 folders" - belong to the screen, because only it knows which
+ * language is on.
  */
 data class FileProperties(
     val name: String,
-    val kind: String,
+    val isDirectory: Boolean,
+    /** The file's own ending, empty for a file without one. */
+    val extension: String,
+    /** The size as the app writes one, empty for a folder or a size nobody knows. */
     val sizeLabel: String,
-    val modifiedLabel: String?,
+    val modifiedAt: Long?,
     val location: String,
-    val mimeLabel: String?,
+    val mimeType: String?,
     val readable: Boolean,
     val writable: Boolean,
     /** What a folder holds, once the walk that counts it has finished. */
-    val contentsLabel: String? = null,
+    val contents: FolderContents? = null,
 )
 
 object FilePropertyBuilder {
 
     /**
      * @param location the folder path as the user sees it, such as "Internal storage / Download"
-     * @param modifiedFormatter turns a timestamp into the date wording the app uses
      */
     fun describe(
         file: StorageFile,
         location: String,
         capabilities: ProviderCapabilities,
-        modifiedFormatter: (Long) -> String,
-        contentsLabel: String? = null,
     ): FileProperties = FileProperties(
         name = file.name,
-        kind = kindOf(file),
-        sizeLabel = if (file.isDirectory) "Folder" else formatSize(file.size).ifEmpty { "Unknown" },
-        modifiedLabel = file.modifiedAt?.let(modifiedFormatter),
+        isDirectory = file.isDirectory,
+        extension = file.extension,
+        sizeLabel = file.displaySize,
+        modifiedAt = file.modifiedAt,
         location = location,
-        mimeLabel = file.mimeType?.takeIf { it.isNotBlank() && it != "application/octet-stream" },
+        mimeType = file.mimeType?.takeIf { it.isNotBlank() && it != "application/octet-stream" },
         readable = capabilities.canRead,
         writable = capabilities.canWrite,
-        contentsLabel = contentsLabel,
     )
 
-    /**
-     * The wording for what a folder holds.
-     *
-     * Counts are worded rather than dumped as numbers with no noun, and a partial
-     * walk says so: "at least" is the honest word for a figure that stopped early.
-     */
-    fun contentsLabel(bytes: Long, files: Int, folders: Int, truncated: Boolean): String {
-        val prefix = if (truncated) "At least " else ""
-        val items = if (files == 1) "1 file" else files.toString() + " files"
-        val subfolders = if (folders == 1) "1 folder" else folders.toString() + " folders"
-        return prefix + items + " in " + subfolders + ", " + formatSize(bytes)
-    }
-
-    fun kindOf(file: StorageFile): String {
-        if (file.isDirectory) return "Folder"
-        val extension = file.extension.uppercase()
-        return if (extension.isEmpty()) "File" else extension + " file"
-    }
+    fun contents(bytes: Long, files: Int, folders: Int, truncated: Boolean): FolderContents =
+        FolderContents(bytes = bytes, files = files, folders = folders, truncated = truncated)
 }

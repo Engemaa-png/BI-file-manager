@@ -235,4 +235,30 @@
     <!-- The strip of open folders. -->
     <string name="tab_close">Close %1$s</string>
     <string name="tab_open_another">Open another tab</string>
+
+    <!-- What one item is, for the details sheet. -->
+    <string name="props_type">Type</string>
+    <string name="props_size">Size</string>
+    <string name="props_holds">Holds</string>
+    <string name="props_modified">Modified</string>
+    <string name="props_location">Location</string>
+    <string name="props_mime">MIME type</string>
+    <string name="props_permissions">Permissions</string>
+    <string name="props_read_write">Read and write</string>
+    <string name="props_read_only">Read only</string>
+    <string name="props_close">Close</string>
+    <string name="props_folder">Folder</string>
+    <string name="props_kind_file">File</string>
+    <string name="props_kind_extension">%1$s file</string>
+    <string name="props_size_unknown">Unknown</string>
+    <string name="props_contents">%1$s in %2$s, %3$s</string>
+    <string name="props_contents_at_least">At least %1$s in %2$s, %3$s</string>
+    <plurals name="props_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="props_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
 </resources>

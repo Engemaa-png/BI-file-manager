@@ -1,10 +1,17 @@
 package com.engemaa.fileflow.core.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * What the details sheet is handed.
+ *
+ * The sheet words these facts in the language the app is speaking, so the facts themselves
+ * carry no words: a size already written the app's way, a moment in time, a flag.
+ */
 class FilePropertiesTest {
 
     private fun file(
@@ -27,53 +34,58 @@ class FilePropertiesTest {
     private val readable = ProviderCapabilities()
 
     @Test
-    fun `a file reports its kind, size and mime type`() {
+    fun `a file reports its name, ending, size and moment`() {
         val properties = FilePropertyBuilder.describe(
             file = file("photo.png"),
             location = "Internal storage / DCIM",
             capabilities = readable,
-            modifiedFormatter = { "12 Dec 2026" },
         )
 
         assertEquals("photo.png", properties.name)
-        assertEquals("PNG file", properties.kind)
+        assertFalse(properties.isDirectory)
+        assertEquals("png", properties.extension)
         assertEquals(Numbers.withUnit("2.0 KB"), properties.sizeLabel)
-        assertEquals("12 Dec 2026", properties.modifiedLabel)
+        assertEquals(1_700_000_000_000L, properties.modifiedAt)
         assertEquals("Internal storage / DCIM", properties.location)
-        assertEquals("image/png", properties.mimeLabel)
+        assertEquals("image/png", properties.mimeType)
         assertTrue(properties.readable)
         assertTrue(properties.writable)
     }
 
     @Test
-    fun `a folder reports itself as a folder and hides the mime type`() {
+    fun `a folder has no size of its own and hides the mime type`() {
         val properties = FilePropertyBuilder.describe(
             file = file("Download", directory = true, size = null, mime = null),
             location = "Internal storage",
             capabilities = readable,
-            modifiedFormatter = { "1 Jan 2026" },
         )
 
-        assertEquals("Folder", properties.kind)
-        assertEquals("Folder", properties.sizeLabel)
-        assertNull(properties.mimeLabel)
+        assertTrue(properties.isDirectory)
+        assertEquals("", properties.sizeLabel)
+        assertNull(properties.mimeType)
     }
 
     @Test
-    fun `a file without an extension is just a file`() {
-        assertEquals("File", FilePropertyBuilder.kindOf(file("README", mime = null)))
-    }
-
-    @Test
-    fun `an unknown size says so instead of showing zero`() {
+    fun `an unknown size is left empty for the screen to word`() {
         val properties = FilePropertyBuilder.describe(
             file = file("mystery", size = null, mime = null),
             location = "Internal storage",
             capabilities = readable,
-            modifiedFormatter = { "" },
         )
 
-        assertEquals("Unknown", properties.sizeLabel)
+        assertEquals("", properties.sizeLabel)
+    }
+
+    @Test
+    fun `a file without an ending still reports itself`() {
+        val properties = FilePropertyBuilder.describe(
+            file = file("README", mime = null),
+            location = "Internal storage",
+            capabilities = readable,
+        )
+
+        assertEquals("", properties.extension)
+        assertFalse(properties.isDirectory)
     }
 
     @Test
@@ -82,11 +94,10 @@ class FilePropertiesTest {
             file = file("photo.png"),
             location = "Internal storage",
             capabilities = ProviderCapabilities.ReadOnly,
-            modifiedFormatter = { "" },
         )
 
         assertTrue(properties.readable)
-        assertTrue(!properties.writable)
+        assertFalse(properties.writable)
     }
 
     @Test
@@ -95,34 +106,23 @@ class FilePropertiesTest {
             file = file("data.bin", mime = "application/octet-stream"),
             location = "Internal storage",
             capabilities = readable,
-            modifiedFormatter = { "" },
         )
 
-        assertNull(properties.mimeLabel)
+        assertNull(properties.mimeType)
     }
 
     @Test
-    fun `a folder's contents are worded with nouns and a size`() {
-        assertEquals(
-            "3 files in 1 folder, " + Numbers.withUnit("1.5 MB"),
-            FilePropertyBuilder.contentsLabel(
-                bytes = 1536L * 1024L,
-                files = 3,
-                folders = 1,
-                truncated = false,
-            ),
-        )
-    }
-
-    @Test
-    fun `a partial walk says at least`() {
-        val label = FilePropertyBuilder.contentsLabel(
-            bytes = 0,
-            files = 1,
-            folders = 0,
-            truncated = true,
+    fun `a folder's contents are handed back as counts`() {
+        val contents = FilePropertyBuilder.contents(
+            bytes = 1536L * 1024L,
+            files = 3,
+            folders = 1,
+            truncated = false,
         )
 
-        assertTrue(label.startsWith("At least 1 file in 0 folders"))
+        assertEquals(1536L * 1024L, contents.bytes)
+        assertEquals(3, contents.files)
+        assertEquals(1, contents.folders)
+        assertFalse(contents.truncated)
     }
 }
