@@ -3,8 +3,12 @@
 An Android file manager. Kotlin, Jetpack Compose, Material 3.
 
 Catfe browses your storage, moves and organises files, and handles ZIP and 7z
-archives. It works on the device only: no account, no server, and the app
-holds no internet permission at all.
+archives. There is no account and no service behind it, and nothing about your
+files leaves the phone on its own. The app does hold the network permission,
+because two features you start yourself need it: dialling an SFTP server you
+saved, and reading a templates repository you point it at. What that permission
+is used for, and every place a connection can open, is listed under "Network"
+below.
 
 This is an early build. Everything under "What works today" is implemented;
 everything else is listed as not built yet.
@@ -1246,12 +1250,40 @@ Adding one is therefore: the type or the action spec, its place in the store's e
 decode, its place in `AutomationCapabilities`, the builder's field list, and a test. The rule
 schema version goes up only when an existing rule would be read differently.
 
-## SFTP credentials
+## Network
 
-The app asks for network access for exactly two things, both started by the user: dialling
-a saved SFTP server, and reading a templates repository. Nothing connects on its own, and a
-test reads the permission back from the merged manifest, because a missing one fails at the
-moment a server is dialled rather than at build time.
+The app declares `android.permission.INTERNET` and `android.permission.ACCESS_NETWORK_STATE`.
+Nothing in the app connects on its own: every connection below begins with something he
+presses, and none of them runs at launch, on a schedule, or from a background worker.
+
+Every path that can open a connection, read out of the code:
+
+1. **A saved SFTP server.** Opening a saved connection dials its host and port with the SSH
+   client in `app/src/main/kotlin/com/engemaa/fileflow/app/sftp/SftpStorageProvider.kt`. The
+   same provider is used by "Copy to a server" and "Save to a server" when he sends files to
+   it. Started by: tapping the server, or choosing it as a destination.
+2. **The SFTP editor's address check.** "Check the address" opens one TCP connection to the
+   host and port he typed and reads the server's SSH banner, in `checkServer` in
+   `app/src/main/kotlin/com/engemaa/fileflow/app/SftpSection.kt`. Started by: pressing that
+   button.
+3. **The SFTP editor's login test.** "Test" signs in to the host and port he typed with the
+   user and password or key he typed, and lists the top folder, in `testLogin` in the same
+   file. Started by: pressing that button.
+4. **A templates repository.** Looking at a repository sends one HTTP GET to the address he
+   typed, and one more for each template he opens, in
+   `app/src/main/kotlin/com/engemaa/fileflow/app/TemplateRepositoryClient.kt`. The request
+   carries an `Accept` header and `User-Agent: Catfe` and nothing else, and the reply is
+   capped at 512 KB. Started by: pressing "Look" or opening one template in the automations
+   templates dialog.
+
+That is the whole list. There is no analytics, no crash reporting, no advertising, no update
+check and no image loading from the network. The automation rules run by WorkManager are all
+local file actions (bin, delete, rename, copy, move, tag, favourites, collections, compress,
+extract, notify, report, reindex); none of them reaches the network.
+`ACCESS_NETWORK_STATE` is only used to ask the phone whether it is online, which is a read of
+a system setting and not a connection. A test reads both permissions back from the merged
+manifest, because a missing one fails at the moment a server is dialled rather than at build
+time.
 
 A saved SFTP connection keeps its host, port, user and name as ordinary settings.
 The password is kept apart, sealed with AES-GCM under a key that is generated on

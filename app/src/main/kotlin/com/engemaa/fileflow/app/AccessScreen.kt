@@ -73,7 +73,9 @@ internal fun AccessScreen(
             Text(
                 text = "All files access lets Catfe read and change every folder on internal " +
                     "storage and on the SD card, which is the access a file manager needs. " +
-                    "Nothing is uploaded anywhere: the app has no internet permission.",
+                    "Nothing is uploaded anywhere on its own. The app can reach the " +
+                    "network only when you dial a server you saved, or ask for a " +
+                    "templates repository.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
