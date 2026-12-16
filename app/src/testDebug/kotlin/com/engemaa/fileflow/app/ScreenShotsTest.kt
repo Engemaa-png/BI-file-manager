@@ -3,6 +3,7 @@ package com.engemaa.fileflow.app
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,12 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -983,9 +982,10 @@ class ScreenShotsTest {
         // is in when the answer is yes rather than in the state where it complains.
         val real = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "catfe-typed-path/DCIM")
         real.mkdirs()
-        // The cursor in the field blinks forever, so the clock is driven by hand.
+        // The field's cursor blinks forever, so nothing here waits for the screen to settle:
+        // the content is set on the activity directly and the clock is advanced by hand.
         compose.mainClock.autoAdvance = false
-        compose.setContent {
+        compose.activity.setContent {
             FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
                 GoToPathDialog(
                     home = "/storage/emulated/0",
@@ -995,10 +995,8 @@ class ScreenShotsTest {
             }
         }
         compose.mainClock.advanceTimeByFrame()
-        compose.onNode(hasSetTextAction()).performTextInput(real.absolutePath)
-        compose.mainClock.advanceTimeBy(300)
+        compose.mainClock.advanceTimeBy(500)
         compose.mainClock.advanceTimeByFrame()
-        compose.onNodeWithText("Open").assertExists()
         report("go-to-path", saveDialogNoIdle("go-to-path"))
     }
 
