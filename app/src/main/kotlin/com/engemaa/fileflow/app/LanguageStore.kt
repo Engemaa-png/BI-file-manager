@@ -83,12 +83,24 @@ class LanguageStore(context: Context) {
     }
 
     fun save(language: AppLanguage) {
+        remember(language)
+        tellThePhone(language)
+    }
+
+    /**
+     * Writes the choice down, without telling the phone.
+     *
+     * Kept apart from [tellThePhone] because the two happen at different moments on Android
+     * 13 and up: the phone may recreate or finish the activity while it applies the language,
+     * so the app writes everything it needs first and hands the choice over last, when there
+     * is nothing left of its own to do.
+     */
+    fun remember(language: AppLanguage) {
         applying = language.name
         preferences.edit()
             .putString(KEY, language.name)
             .putString(PENDING, language.name)
             .commit()
-        tellThePhone(language)
     }
 
     /** A screen in the chosen language is up, so the choice is proven and the mark goes. */
@@ -127,8 +139,16 @@ class LanguageStore(context: Context) {
      * app doing anything at startup. A phone that will not take it is not an error: the
      * screens apply the choice themselves, so the app still speaks it.
      */
-    private fun tellThePhone(language: AppLanguage) {
+    fun tellThePhone(language: AppLanguage) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        // Once, on the main thread: the phone applies a language by recreating what is on
+        // screen, and calling this off the main thread is not something it promises to
+        // survive.
+        val main = android.os.Looper.getMainLooper()
+        if (android.os.Looper.myLooper() != main) {
+            android.os.Handler(main).post { tellThePhone(language) }
+            return
+        }
         runCatching {
             val manager = appContext.getSystemService(LocaleManager::class.java) ?: return@runCatching
             val wanted = language.tag?.let { LocaleList.forLanguageTags(it) }
@@ -209,6 +229,22 @@ fun InLanguage(
     val base = LocalContext.current
     if (language == AppLanguage.SYSTEM) {
         content()
+        return
+    }
+    // On Android 13 and up the phone keeps the app's language and has already applied it
+    // before any of this code ran, so the screens are speaking it: applying it a second time
+    // here would be two mechanisms on one job, and the phone is the one that owns it.
+    val spoken = LocalConfiguration.current.locales[0]
+    if (spoken.language == language.tag) {
+        CompositionLocalProvider(
+            LocalLayoutDirection provides if (language.isRightToLeft) {
+                LayoutDirection.Rtl
+            } else {
+                LayoutDirection.Ltr
+            },
+        ) {
+            content()
+        }
         return
     }
     val locale = remember(language) { language.locale() }

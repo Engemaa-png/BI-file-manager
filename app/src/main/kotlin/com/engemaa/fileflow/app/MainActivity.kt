@@ -127,11 +127,12 @@ class MainActivity : ComponentActivity() {
                 FileFlowApp(
                     language = language,
                     onLanguageChange = { chosen ->
-                        languageStore.save(chosen)
-                        // The screens read the choice from here, so they speak it on the next
-                        // frame. On Android 13 and up the phone also restarts the app for its
-                        // own language change, which is its job rather than a call of ours.
+                        // Everything the app needs is written first, and the screens are told
+                        // next; the phone is handed the choice last, because applying it may
+                        // recreate this activity or finish it underneath us.
+                        languageStore.remember(chosen)
                         language = chosen
+                        languageStore.tellThePhone(chosen)
                     },
                     theme = theme,
                     onThemeChange = { chosen ->

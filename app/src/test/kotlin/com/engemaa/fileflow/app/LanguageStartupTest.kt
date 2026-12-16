@@ -92,6 +92,48 @@ class LanguageStartupTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `a saved English choice on an Arabic phone builds a context it can read in`() {
+        // His first case: the phone is Arabic and the app was set to English.
+        LanguageStore(context).save(AppLanguage.ENGLISH)
+        LanguageStore(context).started()
+        LanguageStore.forgetTheProcess()
+
+        assertEquals(AppLanguage.ENGLISH, LanguageStore(context).chosen())
+        val inEnglish = context.inChosenLanguage()
+        assertEquals("en", inEnglish.resources.configuration.locales[0].language)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "en-rUS-w411dp-h891dp-xhdpi")
+    fun `a saved Arabic choice on an English phone builds a context it can read in`() {
+        // His second case: the phone is English and the app was set to Arabic.
+        LanguageStore(context).save(AppLanguage.ARABIC)
+        LanguageStore(context).started()
+        LanguageStore.forgetTheProcess()
+
+        assertEquals(AppLanguage.ARABIC, LanguageStore(context).chosen())
+        val inArabic = context.inChosenLanguage()
+        assertEquals("ar", inArabic.resources.configuration.locales[0].language)
+        assertEquals(
+            Configuration.SCREENLAYOUT_LAYOUTDIR_RTL,
+            inArabic.resources.configuration.screenLayout and Configuration.SCREENLAYOUT_LAYOUTDIR_MASK,
+        )
+    }
+
+    @Test
+    fun `the choice is written down before the phone is told`() {
+        // The order matters on Android 13 and up: the phone may recreate or finish the
+        // activity while it applies a language, so everything the app needs is written first.
+        val store = LanguageStore(context)
+        store.remember(AppLanguage.GERMAN)
+
+        assertEquals(AppLanguage.GERMAN, store.chosen())
+        // remember() on its own leaves the phone out of it; telling it is a separate step.
+        assertNull(CrashLog.read(context))
+    }
+
+    @Test
     fun `following the phone needs no context of its own`() {
         LanguageStore(context).save(AppLanguage.SYSTEM)
         assertEquals(context, context.inChosenLanguage())

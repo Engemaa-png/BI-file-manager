@@ -91,9 +91,12 @@ everything else is listed as not built yet.
   number. The choice is handed to the phone on Android 13 and up, which keeps the app's own
   language and applies it before any of the app's code has run; below that the screens apply
   it themselves. Nothing about a language touches the activity while it is being attached,
-  which is the one moment a mistake cannot be caught and the app would never open again. A
-  choice is also proven before it is trusted: it is written down as being applied and marked
-  done only after a frame has been drawn in it, so a choice that a launch did not survive is
+  which is the one moment a mistake cannot be caught and the app would never open again. On
+  Android 13 and up the phone owns the language once it is set, so the app does not apply it a
+  second time on that path - one mechanism, not two - and the choice is written down before
+  the phone is told, because applying it can recreate or finish the activity underneath the
+  call. A choice is also proven before it is trusted: it is written down as being applied and
+  marked done only after a frame has been drawn in it, so a choice that a launch did not survive is
   dropped on the next start, here and on the phone, and the phone's language is used instead.
   A saved language nothing can resolve reads as "follow the phone" rather than taking the app
   down. Each language is named in itself in the list. The Settings list and the
