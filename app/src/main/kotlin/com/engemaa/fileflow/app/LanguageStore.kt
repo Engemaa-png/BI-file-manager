@@ -259,6 +259,12 @@ fun InLanguage(
     val localized = remember(language) {
         runCatching { base.createConfigurationContext(configuration) }.getOrDefault(base)
     }
+    // Read before the context is replaced. A context made with createConfigurationContext is
+    // not a wrapper around the activity, so its chain holds no Activity at all: anything that
+    // walks the context to find one - the activity-result launchers do exactly that - finds
+    // nothing and throws. The owner the activity already provides is handed on unchanged, so
+    // every launcher under this wrapper keeps working in any language.
+    val resultOwner = androidx.activity.compose.LocalActivityResultRegistryOwner.current
     CompositionLocalProvider(
         LocalContext provides localized,
         LocalConfiguration provides configuration,
@@ -268,6 +274,14 @@ fun InLanguage(
             LayoutDirection.Ltr
         },
     ) {
-        content()
+        if (resultOwner == null) {
+            content()
+        } else {
+            CompositionLocalProvider(
+                androidx.activity.compose.LocalActivityResultRegistryOwner provides resultOwner,
+            ) {
+                content()
+            }
+        }
     }
 }

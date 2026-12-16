@@ -99,7 +99,10 @@ everything else is listed as not built yet.
   Android 13 and up the phone owns the language once it is set, so the app does not apply it a
   second time on that path - one mechanism, not two - and the choice is written down before
   the phone is told, because applying it can recreate or finish the activity underneath the
-  call. A choice is also proven before it is trusted: it is written down as being applied and
+  call. The screens' language wrapper also keeps the activity reachable while it swaps in a
+  context for the chosen language: a context made for one language is not a wrapper around
+  the activity, and anything that walks the context to find one - the system pickers' launchers
+  do exactly that - would find nothing. A choice is also proven before it is trusted: it is written down as being applied and
   marked done only after a frame has been drawn in it, so a choice that a launch did not survive is
   dropped on the next start, here and on the phone, and the phone's language is used instead.
   A saved language nothing can resolve reads as "follow the phone" rather than taking the app
