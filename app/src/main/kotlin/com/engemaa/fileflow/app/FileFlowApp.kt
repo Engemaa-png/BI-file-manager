@@ -342,6 +342,7 @@ fun FileFlowApp(
                 repeatRequest = repeatRequest,
                 onRepeatHandled = { repeatRequest = null },
                 root = deviceRoot,
+                typedPaths = true,
                 automationRules = automationRules,
                 onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
                 automationCopyMemory = automationStore,

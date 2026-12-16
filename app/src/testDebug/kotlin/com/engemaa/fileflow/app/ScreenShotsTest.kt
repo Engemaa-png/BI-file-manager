@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -950,6 +952,27 @@ class ScreenShotsTest {
         }
         assertTrue(compose.onAllNodesWithText("Finish it").fetchSemanticsNodes().isEmpty())
         report("recovery-keep", saveDialog("recovery-keep"))
+    }
+
+    @Test
+    fun `going to a folder by path, with a path that is a folder`() {
+        // A folder that really exists in this test, so the dialog is drawn in the state it
+        // is in when the answer is yes rather than in the state where it complains.
+        val real = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "catfe-typed-path/DCIM")
+        real.mkdirs()
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                GoToPathDialog(
+                    home = "/storage/emulated/0",
+                    onDismiss = {},
+                    onGo = {},
+                )
+            }
+        }
+        compose.onNode(hasSetTextAction()).performTextInput(real.absolutePath)
+        compose.waitForIdle()
+        compose.onNodeWithText("Open").assertExists()
+        report("go-to-path", saveDialog("go-to-path"))
     }
 
 }

@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderShared
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -106,6 +107,11 @@ internal fun BrowserHost(
     provider: StorageProvider,
     /** An interrupted operation the recovery notice asked to finish, run once. */
     repeatRequest: RepeatRequest? = null,
+    /**
+     * Whether a folder here can be addressed by a typed path. True only where the app works
+     * with real paths; under a single granted folder Android hands out opaque ids instead.
+     */
+    typedPaths: Boolean = false,
     /** Told once it has been handed over, so it is not run twice. */
     onRepeatHandled: () -> Unit = {},
     bin: ProviderBinBridge? = null,
@@ -371,6 +377,9 @@ internal fun BrowserHost(
         viewModel.finishInterrupted(request)
         onRepeatHandled()
     }
+
+    // Typing where a folder is, instead of walking to it.
+    var goToPathOpen by remember { mutableStateOf(false) }
 
     var longOperationShown by remember { mutableStateOf(false) }
     val notificationAsk = rememberLauncherForActivityResult(
@@ -661,6 +670,18 @@ internal fun BrowserHost(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+
+    if (goToPathOpen) {
+        GoToPathDialog(
+            home = android.os.Environment.getExternalStorageDirectory()?.absolutePath,
+            onDismiss = { goToPathOpen = false },
+            onGo = { path ->
+                goToPathOpen = false
+                viewModel.openFolderById(path, TypedPath.folderName(path))
+            },
+        )
+    }
+
     BrowserScreen(
         archiveTypes = archiveTypes,
         toolsShown = toolsShown,
@@ -700,6 +721,12 @@ internal fun BrowserHost(
         sheetExtras = { close ->
             // The device folders used to have a section of their own here. They are
             // favourites now, in the Favourites list, where he can also remove one.
+            if (typedPaths) {
+                SheetEntry(Icons.Default.Edit, "Go to a folder by path") {
+                    close()
+                    goToPathOpen = true
+                }
+            }
             SheetEntry(Icons.Default.Restore, "Bin") {
                 close()
                 viewModel.openBin()

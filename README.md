@@ -75,6 +75,11 @@ everything else is listed as not built yet.
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list
   remembers (50, 100, 250 or 500, oldest dropped first).
+- Go to a folder by typing where it is, from the side sheet. With all files access the app
+  addresses folders by their real path, so the typed path is the folder it opens; the field
+  says what is wrong (not a full path, nothing there, a file rather than a folder) and "~"
+  stands for internal storage. Under a single granted folder Android hands out opaque document
+  ids, so the offer is not shown there: a typed path could not be honoured.
 - An operation that stopped halfway can be finished from the recovery notice. A copy or a
   move keeps the files and the place it was going, so the notice offers "Finish it", which runs
   the same files into the same place and leaves anything that already arrived alone rather than
