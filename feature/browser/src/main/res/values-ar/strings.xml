@@ -110,7 +110,6 @@
     <string name="tools_go_to_it">اذهب إليه</string>
     <string name="tools_delete_ticked">احذف المحدد: %1$d</string>
     <string name="tools_min_size">الملفات بهذا الحجم فأكثر فقط</string>
-    <string name="tools_size_bytes">الحجم بالبايت</string>
     <string name="tools_find_largest">ابحث عن أكبر الملفات</string>
     <string name="tools_run_space">شغّل المساحة من قائمة الأدوات ليمتلئ هذا.</string>
 
@@ -296,4 +295,7 @@
         <item quantity="many">%1$d مجلداً</item>
         <item quantity="other">%1$d مجلد</item>
     </plurals>
+
+    <string name="tools_size">الحجم</string>
+    <string name="tools_min_size_is">%1$s على الأقل</string>
 </resources>

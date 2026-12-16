@@ -67,7 +67,7 @@ everything else is listed as not built yet.
   or at everything under it, lists each empty folder with its path, goes to it, and deletes
   only the ones he ticks; each row says where the folder is, as a path from the folder he
   started at, because a folder's own id is a document id for a folder picked through the
-  system picker and that is not something to read; Largest files takes the size he types, in bytes, with three shortcuts;
+  system picker and that is not something to read; Largest files takes the size he types as a number with KB, MB or GB beside it - not in bytes, because not everyone deals in bytes - says underneath what size that means, and offers three shortcuts;
   Space gets the map at full height with the list under it. The sheet still runs every tool
   where it is, as before.
 - The backup is a zip now, and it carries the pictures chosen for icons: the json entry is the

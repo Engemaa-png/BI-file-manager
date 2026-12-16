@@ -110,7 +110,6 @@
     <string name="tools_go_to_it">Dorthin gehen</string>
     <string name="tools_delete_ticked">Die %1$d angehakten löschen</string>
     <string name="tools_min_size">Nur Dateien ab dieser Größe</string>
-    <string name="tools_size_bytes">Größe in Bytes</string>
     <string name="tools_find_largest">Die größten Dateien finden</string>
     <string name="tools_run_space">Starte Speicherplatz aus der Werkzeugliste, um das zu füllen.</string>
 
@@ -254,4 +253,7 @@
         <item quantity="one">%1$d Ordner</item>
         <item quantity="other">%1$d Ordner</item>
     </plurals>
+
+    <string name="tools_size">Größe</string>
+    <string name="tools_min_size_is">Mindestens %1$s</string>
 </resources>

@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -274,10 +275,46 @@ private fun EmptyFoldersBody(
     }
 }
 
+/**
+ * The units a size can be typed in.
+ *
+ * Not everyone deals in bytes: a number with a unit beside it is what a person means by "a
+ * hundred megabytes", and the bytes are the app's business, not his.
+ */
+private enum class SizeUnit(val bytes: Long, val label: String) {
+    KILOBYTES(1024L, "KB"),
+    MEGABYTES(1024L * 1024L, "MB"),
+    GIGABYTES(1024L * 1024L * 1024L, "GB"),
+    ;
+
+    /** The biggest unit this size is a whole number of, so a saved size reads as it was typed. */
+    companion object {
+        fun bestFor(bytes: Long): SizeUnit = when {
+            bytes > 0L && bytes % GIGABYTES.bytes == 0L -> GIGABYTES
+            bytes > 0L && bytes % MEGABYTES.bytes == 0L -> MEGABYTES
+            bytes > 0L && bytes % KILOBYTES.bytes == 0L -> KILOBYTES
+            else -> MEGABYTES
+        }
+
+        /** The number to show for a size in this unit, rounded up so it is never less than he asked. */
+        fun countFor(bytes: Long, unit: SizeUnit): Long =
+            if (bytes <= 0L) 0L else (bytes + unit.bytes - 1L) / unit.bytes
+    }
+}
+
 @Composable
 private fun LargestBody(state: ToolsState, onMinBytes: (Long) -> Unit, onRun: () -> Unit) {
-    var typed by remember(state.minBytes) {
-        mutableStateOf(if (state.minBytes > 0L) state.minBytes.toString() else "")
+    var unit by remember { mutableStateOf(SizeUnit.bestFor(state.minBytes)) }
+    var typed by remember {
+        mutableStateOf(
+            SizeUnit.countFor(state.minBytes, unit).takeIf { it > 0L }?.toString().orEmpty(),
+        )
+    }
+    // Everything that changes the size goes through here, so the number in the field and the
+    // size the scan uses can never disagree.
+    val setMinimum: (Long) -> Unit = { bytes ->
+        typed = SizeUnit.countFor(bytes, unit).takeIf { it > 0L }?.toString().orEmpty()
+        onMinBytes(bytes)
     }
     Column(
         modifier = Modifier
@@ -291,16 +328,37 @@ private fun LargestBody(state: ToolsState, onMinBytes: (Long) -> Unit, onRun: ()
             value = typed,
             onValueChange = { text ->
                 typed = text.filter { it.isDigit() }
-                onMinBytes(typed.toLongOrNull() ?: 0L)
+                onMinBytes((typed.toLongOrNull() ?: 0L) * unit.bytes)
             },
-            label = { Text(stringResource(R.string.tools_size_bytes)) },
+            label = { Text(stringResource(R.string.tools_size)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(1_000_000L, 10_000_000L, 100_000_000L).forEach { size ->
-                AssistChip(onClick = { onMinBytes(size) }, label = { Text(SizeFormat.of(size)) })
+            SizeUnit.entries.forEach { candidate ->
+                FilterChip(
+                    selected = candidate == unit,
+                    onClick = {
+                        // The size stays what it is; only the way it is written changes.
+                        val bytes = state.minBytes
+                        unit = candidate
+                        typed = SizeUnit.countFor(bytes, candidate).takeIf { it > 0L }?.toString().orEmpty()
+                    },
+                    label = { Text(candidate.label) },
+                )
+            }
+        }
+        if (state.minBytes > 0L) {
+            Text(
+                text = stringResource(R.string.tools_min_size_is, SizeFormat.of(state.minBytes)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(1_048_576L, 10_485_760L, 104_857_600L).forEach { size ->
+                AssistChip(onClick = { setMinimum(size) }, label = { Text(SizeFormat.of(size)) })
             }
         }
         Button(onClick = onRun) { Text(stringResource(R.string.tools_find_largest)) }

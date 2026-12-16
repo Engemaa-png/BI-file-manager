@@ -114,7 +114,6 @@
     <string name="tools_go_to_it">Go to it</string>
     <string name="tools_delete_ticked">Delete the %1$d ticked</string>
     <string name="tools_min_size">Only files at least this big</string>
-    <string name="tools_size_bytes">Size in bytes</string>
     <string name="tools_find_largest">Find the largest files</string>
     <string name="tools_run_space">Run Space from the tools list to fill this in.</string>
 
@@ -261,4 +260,7 @@
         <item quantity="one">%1$d folder</item>
         <item quantity="other">%1$d folders</item>
     </plurals>
+
+    <string name="tools_size">Size</string>
+    <string name="tools_min_size_is">At least %1$s</string>
 </resources>

@@ -734,6 +734,25 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the largest-files tool in Arabic`() {
+        // The size he types has a unit beside it now: a number and KB, MB or GB, and the line
+        // under it saying what size that means.
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("note.txt", "text/plain")),
+            deviceStorageRootId = "root",
+            tools = com.engemaa.fileflow.feature.browser.ToolsState(
+                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.LARGEST,
+                minBytes = 10L * 1024L * 1024L,
+            ),
+        )
+        val bitmap = render("largest-ar") { BrowserScreen(state = state, actions = quietActions()) }
+        report("largest-ar", bitmap)
+    }
+
+    @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {
             Column(
