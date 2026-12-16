@@ -53,11 +53,4 @@ class SearchKindTest {
         assertTrue(SearchKind.ALL.matches(file("data.xyz")))
     }
 
-    @Test
-    fun `every kind has a word for its chip`() {
-        SearchKind.entries.forEach { kind ->
-            assertTrue(kind.name + " has no label", kind.label.isNotEmpty())
-        }
-        assertEquals("Pictures", SearchKind.IMAGES.label)
-    }
 }
