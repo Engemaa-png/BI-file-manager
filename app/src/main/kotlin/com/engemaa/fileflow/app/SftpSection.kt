@@ -167,8 +167,8 @@ internal fun SftpSection(
                                 }
                                 if (!credentials.usable) {
                                     testResult = connection.id to LoginTest(
-                                        false,
-                                        context.getString(
+                                        signedIn = false,
+                                        failure = context.getString(
                                             if (connection.auth == SftpAuth.KEY) {
                                                 R.string.sftp_no_key_error
                                             } else {
