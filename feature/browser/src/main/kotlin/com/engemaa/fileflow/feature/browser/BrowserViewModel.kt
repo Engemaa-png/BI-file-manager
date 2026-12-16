@@ -58,6 +58,8 @@ import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
 import com.engemaa.fileflow.core.model.JournalEntry
+import com.engemaa.fileflow.core.model.RepeatKind
+import com.engemaa.fileflow.core.model.RepeatRequest
 import com.engemaa.fileflow.core.model.JournalState
 import com.engemaa.fileflow.core.model.OperationJournal
 import com.engemaa.fileflow.core.model.OperationReport
@@ -1019,6 +1021,16 @@ class BrowserViewModel(
                     source = clipboard.files.joinToString(", ") { it.name },
                     destination = _state.value.currentName,
                     total = clipboard.files.size,
+                    repeat = RepeatRequest(
+                        kind = if (clipboard.mode == ClipboardMode.COPY) {
+                            RepeatKind.COPY
+                        } else {
+                            RepeatKind.MOVE
+                        },
+                        destinationFolderId = folderId,
+                        destinationName = _state.value.currentName,
+                        files = clipboard.files,
+                    ),
                 ) { checkpoint ->
                     when (clipboard.mode) {
                         ClipboardMode.COPY -> engine.copy(clipboard.files, folderId, conflict) { progress ->
@@ -3069,6 +3081,64 @@ class BrowserViewModel(
     }
 
     /**
+     * Finishes an operation that stopped, from what the recovery notice kept.
+     *
+     * It runs the same files into the same place again with clashes skipped rather than
+     * renamed, so what already landed is left alone and only the rest is carried: the point
+     * is to end up with one copy of everything, not two of anything. The journal entry for
+     * this run carries the same request, so an interruption here can be finished too.
+     */
+    fun finishInterrupted(request: RepeatRequest) {
+        if (request.files.isEmpty()) {
+            setMessage("There was nothing left to run.")
+            return
+        }
+        val moving = request.kind == RepeatKind.MOVE
+        val label = if (moving) "Move" else "Copy"
+        trackedLaunch {
+            runAction("Finish the " + label.lowercase()) {
+                val report = journaledReport(
+                    operation = label,
+                    source = request.files.joinToString(", ") { it.name },
+                    destination = request.destinationName,
+                    total = request.files.size,
+                    repeat = request,
+                ) { checkpoint ->
+                    val onProgress: (TransferProgress) -> Unit = { progress ->
+                        _state.update { it.copy(progress = progress) }
+                        checkpoint(progress.itemIndex - 1, 0)
+                    }
+                    if (moving) {
+                        engine.move(request.files, request.destinationFolderId, ConflictPolicy.SKIP, onProgress)
+                    } else {
+                        engine.copy(request.files, request.destinationFolderId, ConflictPolicy.SKIP, onProgress)
+                    }
+                }
+                // A file that was skipped was already in the destination, which is what
+                // finishing looks like from here: say so rather than call it a failure.
+                val skipped = report.skipped
+                val done = report.succeeded
+                setMessage(
+                    when {
+                        report.failed > 0 && report.firstFailureMessage != null ->
+                            report.summary() + " " + report.firstFailureMessage
+
+                        skipped > 0 && done > 0 -> label + " finished: " + done +
+                            " carried, " + skipped + " were already there"
+
+                        skipped > 0 -> "Nothing was left to do: all " + skipped +
+                            " were already there"
+
+                        else -> label + " finished: " + done + " carried"
+                    },
+                )
+                val folderId = _state.value.folderId
+                if (folderId != null) loadNow(folderId)
+            }
+        }
+    }
+
+    /**
      * Writes down what is about to happen, before it happens.
      *
      * The journal is what makes an interrupted operation explainable: without
@@ -3080,6 +3150,7 @@ class BrowserViewModel(
         source: String,
         destination: String?,
         total: Int,
+        repeat: RepeatRequest? = null,
     ): String? {
         val journal = journal ?: return null
         val now = System.currentTimeMillis()
@@ -3096,6 +3167,7 @@ class BrowserViewModel(
                 completed = 0,
                 failed = 0,
                 state = JournalState.QUEUED,
+                repeat = repeat,
             ),
         )
         return id
@@ -3131,9 +3203,10 @@ class BrowserViewModel(
         source: String,
         destination: String?,
         total: Int,
+        repeat: RepeatRequest? = null,
         block: suspend (checkpoint: (Int, Int) -> Unit) -> OperationReport,
     ): OperationReport {
-        val id = journalStart(operation, source, destination, total)
+        val id = journalStart(operation, source, destination, total, repeat)
         // Progress is written down as it happens, so an operation that stops
         // halfway is described as halfway instead of as never started.
         val checkpoint: (Int, Int) -> Unit = { completed, failed ->

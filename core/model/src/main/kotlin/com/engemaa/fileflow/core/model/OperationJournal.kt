@@ -66,10 +66,14 @@ data class JournalEntry(
     /**
      * Enough of the request to run it again when that is safe, or null when it
      * is not. Only operations that can be repeated without losing anything
-     * carry one.
+     * carry one, and the request is what the notice runs when he asks it to
+     * finish the job.
      */
-    val repeatable: Boolean = false,
+    val repeat: RepeatRequest? = null,
 ) {
+    /** Whether the app can offer to finish this one. */
+    val repeatable: Boolean get() = repeat != null
+
     val isOpen: Boolean get() = state.isOpen
 
     /** Items the journal never saw finish or fail. */

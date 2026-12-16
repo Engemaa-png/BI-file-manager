@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.model.OperationJournal
+import com.engemaa.fileflow.core.model.RepeatRequest
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.index.IndexRebuildRules
 import com.engemaa.fileflow.app.sftp.DownloadsStorageProvider
@@ -75,6 +76,7 @@ import com.engemaa.fileflow.core.model.ThemeText
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageProvider
+import com.engemaa.fileflow.core.model.RepeatRequest
 import com.engemaa.fileflow.core.storage.StorageRoot
 import com.engemaa.fileflow.core.storage.android.SafStorageProvider
 import com.engemaa.fileflow.feature.browser.BrowserEvent
@@ -103,6 +105,10 @@ import com.engemaa.fileflow.feature.browser.rememberBrowserActions
 internal fun BrowserHost(
     root: StorageRoot,
     provider: StorageProvider,
+    /** An interrupted operation the recovery notice asked to finish, run once. */
+    repeatRequest: RepeatRequest? = null,
+    /** Told once it has been handed over, so it is not run twice. */
+    onRepeatHandled: () -> Unit = {},
     bin: ProviderBinBridge? = null,
     index: IndexBridge? = null,
     indexStore: SearchIndexStore? = null,
@@ -360,6 +366,13 @@ internal fun BrowserHost(
 
     // A long operation is kept alive while he is in another app, and only a long one: the
     // wait here is what keeps a two-second copy from flashing a notification at him.
+    // Finishing an interrupted operation: the notice asked for it, the engine here runs it.
+    LaunchedEffect(repeatRequest) {
+        val request = repeatRequest ?: return@LaunchedEffect
+        viewModel.finishInterrupted(request)
+        onRepeatHandled()
+    }
+
     var longOperationShown by remember { mutableStateOf(false) }
     val notificationAsk = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),

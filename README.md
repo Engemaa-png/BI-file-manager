@@ -75,6 +75,10 @@ everything else is listed as not built yet.
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list
   remembers (50, 100, 250 or 500, oldest dropped first).
+- An operation that stopped halfway can be finished from the recovery notice. A copy or a
+  move keeps the files and the place it was going, so the notice offers "Finish it", which runs
+  the same files into the same place and leaves anything that already arrived alone rather than
+  copying it twice. A delete keeps nothing: the items are gone, so it is not offered.
 - A long operation keeps running when he leaves the app: a copy, a move, a delete or an archive
   still going after four seconds becomes a foreground service with a quiet notification saying
   what is running and how far it has got. Anything shorter shows nothing, so a notification

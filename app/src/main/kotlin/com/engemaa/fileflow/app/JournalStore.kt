@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.engemaa.fileflow.core.model.JournalEntry
 import com.engemaa.fileflow.core.model.JournalState
+import com.engemaa.fileflow.core.model.RepeatRequest
 import com.engemaa.fileflow.core.model.OperationJournal
 
 /**
@@ -43,7 +44,8 @@ class JournalStore(context: Context) : OperationJournal {
                     $COL_FAILED INTEGER NOT NULL,
                     $COL_STATE TEXT NOT NULL,
                     $COL_MESSAGE TEXT,
-                    $COL_REPEATABLE INTEGER NOT NULL
+                    $COL_REPEATABLE INTEGER NOT NULL,
+                    $COL_REPEAT TEXT
                 )
                 """.trimIndent(),
             )
@@ -71,6 +73,7 @@ class JournalStore(context: Context) : OperationJournal {
             put(COL_STATE, entry.state.name)
             put(COL_MESSAGE, entry.lastMessage)
             put(COL_REPEATABLE, if (entry.repeatable) 1 else 0)
+            put(COL_REPEAT, entry.repeat?.encode())
         }
         runCatching { helper.writableDatabase.insertWithOnConflict(TABLE, null, values, SQLiteDatabase.CONFLICT_REPLACE) }
     }
@@ -183,12 +186,14 @@ class JournalStore(context: Context) : OperationJournal {
             cursor.getString(cursor.getColumnIndexOrThrow(COL_STATE)),
         ),
         lastMessage = cursor.getString(cursor.getColumnIndexOrThrow(COL_MESSAGE)),
-        repeatable = cursor.getInt(cursor.getColumnIndexOrThrow(COL_REPEATABLE)) == 1,
+        repeat = RepeatRequest.decode(
+            cursor.getString(cursor.getColumnIndexOrThrow(COL_REPEAT)),
+        ),
     )
 
     private companion object {
         const val DATABASE_NAME = "operation_journal.db"
-        const val DATABASE_VERSION = 1
+        const val DATABASE_VERSION = 2
         const val TABLE = "operations"
         const val COL_ID = "id"
         const val COL_OPERATION = "operation"
@@ -202,5 +207,6 @@ class JournalStore(context: Context) : OperationJournal {
         const val COL_STATE = "state"
         const val COL_MESSAGE = "last_message"
         const val COL_REPEATABLE = "repeatable"
+        const val COL_REPEAT = "repeat"
     }
 }

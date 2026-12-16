@@ -29,7 +29,27 @@ class OperationJournalTest {
         completed = completed,
         failed = failed,
         state = state,
-        repeatable = repeatable,
+        repeat = if (repeatable) {
+            RepeatRequest(
+                kind = RepeatKind.COPY,
+                destinationFolderId = "folder-1",
+                destinationName = "Downloads",
+                files = listOf(
+                    StorageFile(
+                        id = "file-1",
+                        name = "notes.txt",
+                        parentId = "folder-0",
+                        isDirectory = false,
+                        size = 12,
+                        modifiedAt = null,
+                        mimeType = "text/plain",
+                        providerId = "local",
+                    ),
+                ),
+            )
+        } else {
+            null
+        },
     )
 
     @Test

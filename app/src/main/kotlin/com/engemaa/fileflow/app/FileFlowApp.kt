@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.engemaa.fileflow.core.model.JournalState
 import com.engemaa.fileflow.core.model.RecoveryChoice
 import com.engemaa.fileflow.core.model.RecoveryRules
+import com.engemaa.fileflow.core.model.RepeatRequest
 import com.engemaa.fileflow.core.storage.StorageRoot
 import com.engemaa.fileflow.core.storage.android.SafRootStore
 import com.engemaa.fileflow.core.storage.android.SafStorageProvider
@@ -101,6 +102,9 @@ fun FileFlowApp(
     var openOperations by remember {
         mutableStateOf(journalStore.open())
     }
+    // An operation he asked the notice to finish. It is handed to the browser screen, which
+    // owns the engine that can carry it out.
+    var repeatRequest by remember { mutableStateOf<RepeatRequest?>(null) }
     val recoveryNotices = remember(openOperations) {
         val now = System.currentTimeMillis()
         openOperations.mapNotNull { RecoveryRules.noticeFor(it, now) }
@@ -282,6 +286,8 @@ fun FileFlowApp(
             )
         } else {
             BrowserHost(
+                repeatRequest = repeatRequest,
+                onRepeatHandled = { repeatRequest = null },
                 root = StorageRoot(
                     id = com.engemaa.fileflow.app.sftp.SftpPaths.ROOT,
                     displayName = sftpConnection.name,
@@ -333,6 +339,8 @@ fun FileFlowApp(
             val pane: @Composable (String?, CarryTarget?, (String, String) -> Unit) -> Unit =
                 { key, carry, report ->
                     BrowserHost(
+                repeatRequest = repeatRequest,
+                onRepeatHandled = { repeatRequest = null },
                 root = deviceRoot,
                 automationRules = automationRules,
                 onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
@@ -412,6 +420,8 @@ fun FileFlowApp(
         }
 
         savedRoot != null -> BrowserHost(
+            repeatRequest = repeatRequest,
+            onRepeatHandled = { repeatRequest = null },
             root = savedRoot,
             automationRules = automationRules,
             onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
@@ -489,6 +499,11 @@ fun FileFlowApp(
             notice = notice,
             onChoice = { choice ->
                 val entry = openOperations.firstOrNull { it.id == notice.entryId }
+                // Finishing is a new run with its own journal entry, so the notice that
+                // asked for it is closed here: it has been answered.
+                if (choice == RecoveryChoice.TRY_AGAIN) {
+                    repeatRequest = entry?.repeat
+                }
                 if (entry != null) {
                     // Closing the notice does not claim success: an operation
                     // that stopped halfway is recorded as partly done, and a
@@ -504,6 +519,7 @@ fun FileFlowApp(
                         failed = entry.failed,
                         lastMessage = when (choice) {
                             RecoveryChoice.KEEP_PARTIAL -> "Kept what finished"
+                            RecoveryChoice.TRY_AGAIN -> "Finishing it"
                             else -> "Dismissed"
                         },
                     )

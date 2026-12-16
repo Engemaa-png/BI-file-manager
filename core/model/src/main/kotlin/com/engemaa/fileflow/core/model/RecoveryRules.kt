@@ -63,7 +63,7 @@ object RecoveryRules {
         val choices = buildList {
             // Repeating is only safe for work that can run twice without harm,
             // and only when there is something left to do.
-            if (entry.repeatable && !allAttempted) add(RecoveryChoice.TRY_AGAIN)
+            if (entry.repeat != null && !allAttempted) add(RecoveryChoice.TRY_AGAIN)
             if (entry.completed > 0) add(RecoveryChoice.KEEP_PARTIAL)
             add(RecoveryChoice.DISMISS)
         }
