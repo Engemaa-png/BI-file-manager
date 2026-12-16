@@ -7,7 +7,13 @@ import java.util.Locale
 /** Date wording in one place, so every row and tile shows the same thing. */
 internal object ItemFormatting {
 
-    private val format = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
-
-    fun date(millis: Long): String = format.format(Date(millis))
+    /**
+     * A day, written in the language the app is speaking.
+     *
+     * The locale comes from the caller rather than from the phone: a screen in Arabic that
+     * named the month in English would be half translated, and the pieces of the line would
+     * be reordered around the English word by the text direction.
+     */
+    fun date(millis: Long, locale: Locale = Locale.getDefault()): String =
+        SimpleDateFormat("d MMM yyyy", locale).format(Date(millis))
 }

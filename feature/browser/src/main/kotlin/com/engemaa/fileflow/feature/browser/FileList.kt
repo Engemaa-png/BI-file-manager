@@ -192,6 +192,8 @@ private fun FileRow(
     details: DetailSettings = DetailSettings(),
     modifier: Modifier = Modifier,
 ) {
+    // The day on a row is written in the language the app is speaking, not the phone's.
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -222,7 +224,7 @@ private fun FileRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val detail = itemDetail(file, details)
+            val detail = itemDetail(file, details, locale)
             val inside = folderCount
             if (detail.isNotEmpty() || inside != null) {
                 Row(
@@ -273,11 +275,13 @@ private fun FileRow(
 internal fun itemDetail(
     file: StorageFile,
     settings: DetailSettings = DetailSettings(),
+    /** The language to write the day in, taken from the screen rather than the phone. */
+    locale: java.util.Locale = java.util.Locale.getDefault(),
 ): String {
     val parts = mutableListOf<String>()
     if (settings.shows(DetailField.SIZE)) parts += file.displaySize
     if (settings.shows(DetailField.DATE)) {
-        parts += file.modifiedAt?.let { ItemFormatting.date(it) }.orEmpty()
+        parts += file.modifiedAt?.let { ItemFormatting.date(it, locale) }.orEmpty()
     }
     if (settings.shows(DetailField.TYPE)) {
         parts += when {

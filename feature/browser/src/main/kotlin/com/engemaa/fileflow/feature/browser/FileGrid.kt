@@ -151,6 +151,8 @@ private fun FileTile(
     manualMode: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    // The day on a tile is written in the language the app is speaking, not the phone's.
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val colors = CardDefaults.cardColors(
         containerColor = if (selected) {
             MaterialTheme.colorScheme.secondaryContainer
@@ -190,7 +192,7 @@ private fun FileTile(
             // being cut to "15 Nov ..." in the middle of the date.
             listOfNotNull(
                 file.displaySize.takeIf { it.isNotBlank() },
-                file.modifiedAt?.let { ItemFormatting.date(it) },
+                file.modifiedAt?.let { ItemFormatting.date(it, locale) },
             ).forEach { line ->
                 Text(
                     text = line,
