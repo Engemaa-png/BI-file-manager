@@ -1,7 +1,10 @@
 package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.automation.AutomationCapabilities
+import com.engemaa.fileflow.core.automation.ActionIds
+import com.engemaa.fileflow.core.automation.ActionProblem
 import com.engemaa.fileflow.core.automation.AutomationRules
+import com.engemaa.fileflow.core.automation.RuleProblem
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -73,11 +76,17 @@ class RepositoryStarterTemplatesTest {
         }
 
         // The two that can run as they come have nothing wrong with them.
-        assertEquals(emptyList<String>(), problems["starter-old-apks"])
-        assertEquals(emptyList<String>(), problems["starter-big-files"])
+        assertEquals(emptyList<RuleProblem>(), problems["starter-old-apks"])
+        assertEquals(emptyList<RuleProblem>(), problems["starter-big-files"])
         // The screenshots one asks for a destination, which is the honest thing to do.
         val screenshots = problems["starter-screenshots"].orEmpty()
         assertEquals(1, screenshots.size)
-        assertTrue(screenshots.first(), screenshots.first().contains("folder to move into"))
+        assertEquals(
+            RuleProblem.BadAction(
+                ActionIds.MOVE_TO,
+                ActionProblem.FieldEmpty(ActionIds.DESTINATION),
+            ),
+            screenshots.first(),
+        )
     }
 }
