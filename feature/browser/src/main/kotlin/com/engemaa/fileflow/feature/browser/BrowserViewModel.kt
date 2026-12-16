@@ -234,24 +234,53 @@ class BrowserViewModel(
     private fun openStartFolder() {
         val start = startFolderId?.takeIf { it.isNotBlank() && it != rootFolderId }
         if (start == null) {
-            load(rootFolderId)
+            openRootAndSayIfTheHomeWasGuessed()
             return
         }
         viewModelScope.launch {
+            // What he saved is a path as the server writes it; the browser works in its own
+            // ids, which start at the account's home. Asking for the id first is what stops
+            // an absolute path from being read as one more folder under the home.
+            val id = try {
+                provider.startIdFor(start)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                null
+            }
+            if (id == null) {
+                _state.update { it.copy(startNotice = StartNotice.OUTSIDE_HOME) }
+                load(rootFolderId)
+                return@launch
+            }
             val folder = try {
-                provider.get(start)
+                provider.get(id)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 null
             }
             if (folder != null) {
-                _state.update { it.copy(crumbs = crumbsFor(start, folder.name)) }
-                load(start)
+                _state.update { it.copy(crumbs = crumbsFor(id, folder.name)) }
+                load(id)
             } else {
-                setMessage("The folder this server was saved to open is not there. The top folder is open instead.")
+                _state.update { it.copy(startNotice = StartNotice.FOLDER_MISSING) }
                 load(rootFolderId)
             }
+        }
+    }
+
+    /**
+     * The top folder, and the reason when the top is not really the account's home.
+     *
+     * A place that cannot say where its ids start is opened at its own root, which from the
+     * outside looks like the app ignoring the home. Saying it is the difference between a
+     * limit and a bug.
+     */
+    private fun openRootAndSayIfTheHomeWasGuessed() {
+        load(rootFolderId)
+        if (provider.startWasGuessed) {
+            _state.update { it.copy(startNotice = StartNotice.HOME_GUESSED) }
         }
     }
 
@@ -3032,7 +3061,7 @@ class BrowserViewModel(
     }
 
     fun dismissMessage() {
-        _state.update { it.copy(message = null, messageVerdict = null) }
+        _state.update { it.copy(message = null, messageVerdict = null, startNotice = null) }
     }
 
     fun dismissError() {

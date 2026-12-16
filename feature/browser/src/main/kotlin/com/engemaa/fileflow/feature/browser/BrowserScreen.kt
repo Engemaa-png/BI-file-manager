@@ -189,8 +189,9 @@ fun BrowserScreen(
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    LaunchedEffect(state.message, state.messageVerdict) {
+    LaunchedEffect(state.message, state.messageVerdict, state.startNotice) {
         val message = state.message
+            ?: state.startNotice?.let { notice -> context.getString(notice.messageRes) }
             ?: state.messageVerdict?.let { verdict -> SearchWords.verdict(context, verdict) }
         if (message != null) {
             snackbarHostState.showSnackbar(message)

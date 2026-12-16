@@ -1341,7 +1341,14 @@ Every path that can open a connection, read out of the code:
    leaving a folder that looks empty or a spinner that never stops. A connection opens on the
    account's home, which the server itself names (the SFTP realpath of "."), and the app's own
    "/" means that home: the top of a server is where its files are, and going up stops there.
-   A server that will not say where the home is gets the plain root, as before. A server has a
+   A server that will not say where the home is gets the plain root, and the screen says so
+   instead of leaving it unexplained. The folder a server is saved to open is a path as the
+   server writes it, so it is translated to the app's own id before it is used: a path under
+   the home becomes the id of that folder, a path written without a leading slash is read from
+   the home, and a path above the home is refused with its own sentence, because up from the
+   top of the home stays there. Reading one as the other put the home in front of an absolute
+   path, which is a folder that does not exist, and the browser then fell back to the top
+   without saying why. A server has a
    way out, at the bottom of its files: back to internal storage, and a Disconnect of its own
    that cuts the connection and lands on the list of servers. Settings is reachable from a
    server's side sheet too, which it was not before. Started by: tapping the server, or

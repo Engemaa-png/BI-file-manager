@@ -341,4 +341,7 @@
         <item quantity="many">%1$d مجلداً فارغاً</item>
         <item quantity="other">%1$d مجلد فارغ</item>
     </plurals>
+    <string name="start_folder_missing">المجلد الذي حُفظ هذا الخادم ليفتحه لم يعد موجوداً. فُتح المجلد الأعلى بدلاً منه.</string>
+    <string name="start_folder_outside_home">المجلد الذي حُفظ هذا الخادم ليفتحه خارج مجلد حسابك على الخادم. فُتح المجلد الأعلى بدلاً منه.</string>
+    <string name="start_home_guessed">لم يخبر الخادم بأي مجلد يبدأ منه حسابك، ففُتح أعلى الخادم.</string>
 </resources>

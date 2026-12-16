@@ -128,12 +128,29 @@ class SftpStorageProvider(
      */
     private fun homePath(): String {
         home?.let { return it }
-        val resolved = runCatching { SftpPaths.normalise(sftp().canonicalPath(".")) }
-            .getOrDefault(SftpPaths.ROOT)
-            .takeIf { it.isNotEmpty() }
-            ?: SftpPaths.ROOT
-        home = resolved
-        return resolved
+        val answered = runCatching { sftp().canonicalPath(".") }.getOrNull()
+        val resolved = answered?.let { SftpPaths.normalise(it) }?.takeIf { it.isNotEmpty() }
+        if (resolved == null) homeWasGuessed = true
+        val settled = resolved ?: SftpPaths.ROOT
+        home = settled
+        return settled
+    }
+
+    /**
+     * Whether the home had to be guessed because the server would not say.
+     *
+     * A guessed home is the server's own root, which is why a server that cannot answer
+     * "realpath ." looks as if the app opens at the root. The screen says so rather than
+     * leaving it unexplained.
+     */
+    var homeWasGuessed: Boolean = false
+        private set
+
+    override val startWasGuessed: Boolean get() = homeWasGuessed
+
+    override suspend fun startIdFor(path: String): String? = withContext(ioDispatcher) {
+        if (path.isBlank()) return@withContext SftpPaths.ROOT
+        SftpHome.browserId(homePath(), path)
     }
 
     /** The server path a browser id means, with the home standing in for the app's "/". */

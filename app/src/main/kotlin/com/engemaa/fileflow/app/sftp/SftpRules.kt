@@ -73,6 +73,41 @@ private fun SftpFingerprints.normaliseForDisplay(fingerprint: String): String =
  */
 internal object SftpHome {
 
+    /**
+     * The browser id a path he typed or saved stands for, or null when it is outside the home.
+     *
+     * A server's own paths are absolute, and the browser's ids are relative to the account's
+     * home, so a path saved in the connection's editor has to be translated before it is used
+     * as an id: an absolute path under the home becomes the id of that folder, a path without
+     * a leading slash is read from the home, and a path above the home has no id at all -
+     * because "up" from the top of the home stays there.
+     */
+    fun browserId(home: String, typed: String): String? {
+        val base = SftpPaths.normalise(home)
+        val server = resolve(home, typed)
+        if (server == base) return SftpPaths.ROOT
+        if (base == SftpPaths.ROOT) return server
+        return if (server.startsWith(base + "/")) server.removePrefix(base) else null
+    }
+
+    /** The server path a typed or saved path means, with "." and ".." settled. */
+    fun resolve(home: String, typed: String): String {
+        val base = SftpPaths.normalise(home)
+        val raw = typed.trim()
+        if (raw.isEmpty()) return base
+        val joined = if (raw.startsWith("/")) SftpPaths.normalise(raw) else SftpPaths.join(base, raw)
+        val parts = joined.split("/").filter { it.isNotEmpty() }
+        val settled = mutableListOf<String>()
+        parts.forEach { part ->
+            when (part) {
+                "." -> Unit
+                ".." -> if (settled.isNotEmpty()) settled.removeAt(settled.size - 1)
+                else -> settled.add(part)
+            }
+        }
+        return "/" + settled.joinToString("/")
+    }
+
     fun serverPath(home: String, id: String): String {
         val clean = SftpPaths.normalise(id)
         val base = SftpPaths.normalise(home)

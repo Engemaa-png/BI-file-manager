@@ -94,20 +94,22 @@ class SftpStartFolderTest {
     }
 
     @Test
-    fun `a saved folder that has gone opens the top one and says so`() = runTest {
+    fun `a saved folder that has gone opens the top one and says why`() = runTest {
         val model = browser(File(root, "no-such-folder").absolutePath)
         awaitCondition("the top folder is open") { model.state.value.folderId == root.absolutePath }
-        assertTrue(
-            "it says why: " + model.state.value.message,
-            model.state.value.message.orEmpty().contains("not there"),
+        // The reason is a fact the screen words, not an English sentence built here.
+        assertEquals(
+            com.engemaa.fileflow.feature.browser.StartNotice.FOLDER_MISSING,
+            model.state.value.startNotice,
         )
     }
 
     @Test
-    fun `no saved folder opens the top one`() = runTest {
+    fun `no saved folder opens the top one and says nothing`() = runTest {
         val model = browser(null)
         awaitCondition("the top folder is open") { model.state.value.folderId == root.absolutePath }
         assertTrue(model.state.value.message.isNullOrEmpty())
+        assertEquals(null, model.state.value.startNotice)
     }
 
     @Test

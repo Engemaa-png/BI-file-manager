@@ -28,6 +28,7 @@ import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.TransferProgress
 import com.engemaa.fileflow.core.model.formatSize
+import androidx.annotation.StringRes
 
 enum class ViewMode { LIST, GRID }
 
@@ -37,6 +38,24 @@ enum class ClipboardMode { COPY, MOVE }
 data class Clipboard(val files: List<StorageFile>, val mode: ClipboardMode)
 
 /** One step of the path shown above the list. */
+/**
+ * Why a place did not open the folder it was saved to open.
+ *
+ * The reason is a fact, not a sentence: the screen words it, because only the screen knows
+ * which language is on. A silent fall back to the top folder is what made a working server
+ * look broken.
+ */
+enum class StartNotice(@StringRes val messageRes: Int) {
+    /** The saved folder is gone from the server. */
+    FOLDER_MISSING(R.string.start_folder_missing),
+
+    /** The saved path is outside the account's home, where the browser cannot reach. */
+    OUTSIDE_HOME(R.string.start_folder_outside_home),
+
+    /** The server would not say where the account starts, so the top of the server is open. */
+    HOME_GUESSED(R.string.start_home_guessed),
+}
+
 data class Crumb(val id: String, val name: String)
 
 /**
@@ -155,6 +174,9 @@ data class BrowserUiState(
 
     /** A message that is a fact about a result, said in the phone's language. */
     val messageVerdict: RevalidationVerdict? = null,
+
+    /** Why a saved starting folder did not open, said in the phone's language. */
+    val startNotice: StartNotice? = null,
     val selection: Set<String> = emptySet(),
     val selectionMode: Boolean = false,
     val clipboard: Clipboard? = null,

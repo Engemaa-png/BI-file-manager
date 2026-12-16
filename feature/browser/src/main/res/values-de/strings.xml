@@ -283,4 +283,7 @@
         <item quantity="one">%1$d leerer Ordner</item>
         <item quantity="other">%1$d leere Ordner</item>
     </plurals>
+    <string name="start_folder_missing">Der Ordner, den dieser Server öffnen sollte, ist nicht mehr da. Stattdessen ist der oberste Ordner offen.</string>
+    <string name="start_folder_outside_home">Der Ordner, den dieser Server öffnen sollte, liegt außerhalb des Stammordners deines Kontos auf dem Server. Stattdessen ist der oberste Ordner offen.</string>
+    <string name="start_home_guessed">Der Server hat nicht gesagt, in welchem Ordner dein Konto beginnt, deshalb ist die oberste Ebene des Servers offen.</string>
 </resources>

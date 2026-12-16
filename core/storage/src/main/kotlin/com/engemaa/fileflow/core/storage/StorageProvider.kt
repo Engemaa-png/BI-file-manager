@@ -81,6 +81,18 @@ interface StorageProvider {
         mimeType: String? = null,
     ): OutputStream
 
+    /**
+     * The id a saved starting path stands for, or null when this place cannot reach it.
+     *
+     * A place whose ids are paths of its own (a server, whose ids are relative to the
+     * account's home) has to translate what was saved before the browser uses it as an id.
+     * Every other place's ids already are its paths, so the default is the path itself.
+     */
+    suspend fun startIdFor(path: String): String? = path
+
+    /** Whether this place had to guess where its ids start, so the screen can say so. */
+    val startWasGuessed: Boolean get() = false
+
     /** Whether [parentId] already holds an entry called [name]. */
     suspend fun exists(parentId: String, name: String): Boolean {
         return list(parentId).any { it.name.equals(name, ignoreCase = true) }
