@@ -532,6 +532,37 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the rule builder in Arabic`() {
+        // The builder is the densest screen in the app: chips that have to wrap, a picker in
+        // every row, and a field label beside a button. Arabic is where a row that fits in
+        // English runs out of room.
+        val rule = rule().copy(
+            blocks = listOf(
+                ConditionBlock(
+                    listOf(
+                        Condition.Hash(""),
+                        Condition.FolderPath(TextComparison.IS, "/storage/emulated/0/Download"),
+                    ),
+                ),
+            ),
+        )
+        render("builder-ar-behind") {
+            AutomationsSection(
+                rules = listOf(rule),
+                onRulesChange = {},
+                startFolder = "/storage/emulated/0/Download",
+            )
+        }
+        // The button is matched by the word the app is speaking, not by the English one.
+        compose.onNodeWithText(compose.activity.getString(R.string.automation_open)).performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.automation_pick_file))
+            .performScrollTo()
+        val bitmap = capture("builder-ar")
+        report("builder-ar", bitmap)
+    }
+
+    @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {
             Column(

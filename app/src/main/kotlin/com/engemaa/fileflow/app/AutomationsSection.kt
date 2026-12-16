@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -1066,17 +1067,24 @@ private fun RuleBuilder(
             modifier = Modifier.fillMaxWidth(),
         ) {
             IconButton(onClick = onCancel) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the list")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.automation_builder_back),
+                )
             }
             Text(
-                text = if (rule.name.isBlank()) "New automation" else rule.name,
+                text = if (rule.name.isBlank()) {
+                    stringResource(R.string.automation_new)
+                } else {
+                    rule.name
+                },
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
             TextButton(
                 onClick = { onSave(draft) },
                 enabled = problems.isEmpty(),
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.automation_save)) }
         }
 
         Column(
@@ -1090,7 +1098,7 @@ private fun RuleBuilder(
             OutlinedTextField(
                 value = draft.name,
                 onValueChange = { draft = draft.copy(name = it) },
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.automation_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -1099,16 +1107,15 @@ private fun RuleBuilder(
                 OutlinedButton(onClick = { showingVersions = !showingVersions }) {
                     Text(
                         if (showingVersions) {
-                            "Hide the earlier versions"
+                            stringResource(R.string.automation_hide_versions)
                         } else {
-                            "Earlier versions (" + versions.size + ")"
+                            stringResource(R.string.automation_earlier_versions, versions.size)
                         },
                     )
                 }
                 if (showingVersions) {
                     Text(
-                        text = "Each one is the rule as it was before a save that changed it. " +
-                            "Restoring puts it in this form; nothing is saved until you save.",
+                        text = stringResource(R.string.automation_versions_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1121,20 +1128,25 @@ private fun RuleBuilder(
                                 modifier = Modifier.weight(1f),
                             )
                             TextButton(onClick = { draft = version.rule.copy(id = draft.id) }) {
-                                Text("Restore")
+                                Text(stringResource(R.string.automation_restore))
                             }
                         }
                     }
                 }
             }
 
-            Text("When it runs", style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.automation_when_it_runs),
+                style = MaterialTheme.typography.titleSmall,
+            )
             TriggerEditor(trigger = draft.trigger) { draft = draft.copy(trigger = it) }
 
-            Text("If the name is already there", style = MaterialTheme.typography.titleSmall)
             Text(
-                text = "What a move does when the folder it is moving into already has a " +
-                    "file with that name. Nothing is ever replaced.",
+                stringResource(R.string.automation_name_taken_heading),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(R.string.automation_name_taken_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1146,8 +1158,13 @@ private fun RuleBuilder(
                         label = {
                             Text(
                                 when (choice) {
-                                    OnNameTaken.REFUSE -> "Leave it where it is"
-                                    OnNameTaken.RENAME_INCOMING -> "Rename the one moving in"
+                                    OnNameTaken.REFUSE -> stringResource(
+                                        R.string.automation_name_taken_refuse,
+                                    )
+
+                                    OnNameTaken.RENAME_INCOMING -> stringResource(
+                                        R.string.automation_name_taken_rename,
+                                    )
                                 },
                             )
                         },
@@ -1155,22 +1172,32 @@ private fun RuleBuilder(
                 }
             }
 
-            Text("Folders it works in", style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.automation_folders_heading),
+                style = MaterialTheme.typography.titleSmall,
+            )
             draft.folders.forEach { folder ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(folder, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     IconButton(
                         onClick = { draft = draft.copy(folders = draft.folders - folder) },
-                    ) { Icon(Icons.Default.Delete, contentDescription = "Remove this folder") }
+                    ) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.automation_remove_folder),
+                        )
+                    }
                 }
             }
-            OutlinedButton(onClick = { picking = FolderTarget.RuleFolder }) { Text("Add a folder") }
+            OutlinedButton(onClick = { picking = FolderTarget.RuleFolder }) {
+                Text(stringResource(R.string.automation_add_folder))
+            }
             OutlinedButton(onClick = { picking = FolderTarget.Sandbox }) {
-                Text("Try it on a folder")
+                Text(stringResource(R.string.automation_try_folder))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Include what is inside subfolders",
+                    stringResource(R.string.automation_include_subfolders),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -1188,10 +1215,12 @@ private fun RuleBuilder(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            Text("What it matches", style = MaterialTheme.typography.titleSmall)
             Text(
-                text = "Conditions in a block all have to hold. A file matches when any one " +
-                    "block holds.",
+                stringResource(R.string.automation_what_it_matches),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(R.string.automation_what_it_matches_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1200,11 +1229,14 @@ private fun RuleBuilder(
                     Column(modifier = Modifier.padding(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                "Block " + (blockIndex + 1),
+                                stringResource(R.string.automation_block, blockIndex + 1),
                                 style = MaterialTheme.typography.titleSmall,
                                 modifier = Modifier.weight(1f),
                             )
-                            Text("Not", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                stringResource(R.string.automation_not),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                             Switch(
                                 checked = block.negate,
                                 onCheckedChange = { on ->
@@ -1219,7 +1251,14 @@ private fun RuleBuilder(
                                 onClick = {
                                     draft = draft.copy(blocks = draft.blocks - block)
                                 },
-                            ) { Icon(Icons.Default.Delete, contentDescription = "Remove this block") }
+                            ) {
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = stringResource(
+                                        R.string.automation_remove_block,
+                                    ),
+                                )
+                            }
                         }
                         block.conditions.forEachIndexed { conditionIndex, condition ->
                             ConditionEditor(
@@ -1260,16 +1299,19 @@ private fun RuleBuilder(
                                     },
                                 )
                             },
-                        ) { Text("Add a condition") }
+                        ) { Text(stringResource(R.string.automation_add_condition)) }
                     }
                 }
             }
             OutlinedButton(
                 onClick = { draft = draft.copy(blocks = draft.blocks + ConditionBlock()) },
-            ) { Text("Add a block") }
+            ) { Text(stringResource(R.string.automation_add_block)) }
 
             HorizontalDivider()
-            Text("What it does", style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.automation_what_it_does),
+                style = MaterialTheme.typography.titleSmall,
+            )
             draft.actions.forEachIndexed { index, action ->
                 ActionEditor(
                     action = action,
@@ -1283,11 +1325,13 @@ private fun RuleBuilder(
                     indexGroups = indexGroups,
                 )
             }
-            OutlinedButton(onClick = { addingAction = true }) { Text("Add an action") }
+            OutlinedButton(onClick = { addingAction = true }) {
+                Text(stringResource(R.string.automation_add_action))
+            }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Warn me before this rule deletes something for good",
+                    stringResource(R.string.automation_warn_delete),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -1298,7 +1342,7 @@ private fun RuleBuilder(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Copy each file only once",
+                    stringResource(R.string.automation_copy_once),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -1309,7 +1353,7 @@ private fun RuleBuilder(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Stop, touching nothing, if more than this many files match. Zero never stops.",
+                    stringResource(R.string.automation_stop_above),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -1327,18 +1371,31 @@ private fun RuleBuilder(
             }
 
             OutlinedButton(onClick = onRun, enabled = !running && draft.enabled) {
-                Text(if (running) "Running…" else "Run this rule now")
+                Text(
+                    stringResource(
+                        if (running) R.string.automation_running else R.string.automation_run_now,
+                    ),
+                )
             }
 
             OutlinedButton(
                 onClick = { previewing = true },
                 enabled = draft.folders.isNotEmpty() && draft.blocks.isNotEmpty() && !previewing,
-            ) { Text(if (previewing) "Looking…" else "Show what it would match") }
+            ) {
+                Text(
+                    stringResource(
+                        if (previewing) R.string.automation_looking else R.string.automation_show_match,
+                    ),
+                )
+            }
 
             if (problems.isNotEmpty()) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(10.dp)) {
-                        Text("Before this can be saved", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            stringResource(R.string.automation_before_save),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
                         problems.forEach { problem ->
                             Text(
                                 text = "· " + AutomationWords.problem(context, problem),
@@ -1400,7 +1457,7 @@ private fun RuleBuilder(
     if (addingAction) {
         AlertDialog(
             onDismissRequest = { addingAction = false },
-            title = { Text("Add an action") },
+            title = { Text(stringResource(R.string.automation_add_action)) },
             text = {
                 Column(
                     modifier = Modifier
@@ -1433,7 +1490,9 @@ private fun RuleBuilder(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { addingAction = false }) { Text("Close") }
+                TextButton(onClick = { addingAction = false }) {
+                    Text(stringResource(R.string.automation_close))
+                }
             },
         )
     }
@@ -1479,12 +1538,16 @@ private fun AutomationRule.withCondition(
 }
 
 /** What an index group is called in the rebuild action, or why it cannot be named. */
-private fun indexGroupLabel(id: String, groups: List<Pair<String, String>>): String {
+private fun indexGroupLabel(
+    context: android.content.Context,
+    id: String,
+    groups: List<Pair<String, String>>,
+): String {
     val known = groups.firstOrNull { it.first == id }
     return when {
         known != null -> known.second
-        id.isBlank() -> "Choose a group"
-        else -> "A group that is no longer there"
+        id.isBlank() -> context.getString(R.string.automation_choose_group)
+        else -> context.getString(R.string.automation_group_gone)
     }
 }
 
@@ -1497,42 +1560,42 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
         FilterChip(
             selected = trigger == AutomationTrigger.OnDemand,
             onClick = { onChange(AutomationTrigger.OnDemand) },
-            label = { Text("Run") },
+            label = { Text(stringResource(R.string.automation_run)) },
         )
         FilterChip(
             selected = trigger is AutomationTrigger.AtTime,
             onClick = { onChange(AutomationTrigger.AtTime(7, 0)) },
-            label = { Text("A time") },
+            label = { Text(stringResource(R.string.automation_trigger_time)) },
         )
         FilterChip(
             selected = trigger is AutomationTrigger.EveryHours,
             onClick = { onChange(AutomationTrigger.EveryHours(24)) },
-            label = { Text("Every N hours") },
+            label = { Text(stringResource(R.string.automation_trigger_every)) },
         )
         FilterChip(
             selected = trigger == AutomationTrigger.OnFolderChange,
             onClick = { onChange(AutomationTrigger.OnFolderChange) },
-            label = { Text("On change") },
+            label = { Text(stringResource(R.string.automation_trigger_on_change_chip)) },
         )
         FilterChip(
             selected = trigger == AutomationTrigger.OnCharge,
             onClick = { onChange(AutomationTrigger.OnCharge) },
-            label = { Text("While charging") },
+            label = { Text(stringResource(R.string.automation_trigger_charging_chip)) },
         )
         FilterChip(
             selected = trigger is AutomationTrigger.OnLowStorage,
             onClick = { onChange(AutomationTrigger.OnLowStorage(2)) },
-            label = { Text("Low storage") },
+            label = { Text(stringResource(R.string.automation_trigger_low_chip)) },
         )
         FilterChip(
             selected = trigger is AutomationTrigger.OnFileCount,
             onClick = { onChange(AutomationTrigger.OnFileCount(500)) },
-            label = { Text("Too many files") },
+            label = { Text(stringResource(R.string.automation_trigger_files_chip)) },
         )
         FilterChip(
             selected = trigger == AutomationTrigger.AfterIndexScan,
             onClick = { onChange(AutomationTrigger.AfterIndexScan) },
-            label = { Text("After a scan") },
+            label = { Text(stringResource(R.string.automation_trigger_scan_chip)) },
         )
     }
     when (trigger) {
@@ -1541,17 +1604,19 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                NumberField("Hour", trigger.hour.toString()) { value ->
+                NumberField(stringResource(R.string.automation_trigger_hour), trigger.hour.toString()) { value ->
                     onChange(trigger.copy(hour = value))
                 }
-                NumberField("Minute", trigger.minute.toString()) { value ->
+                NumberField(stringResource(R.string.automation_trigger_minute), trigger.minute.toString()) { value ->
                     onChange(trigger.copy(minute = value))
                 }
-                Text("once, at that time", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.automation_trigger_once_at),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             Text(
-                text = "Android decides when it really wakes up, so it can be later than " +
-                    "the time you set, and a sleeping phone can put it off much longer.",
+                text = stringResource(R.string.automation_trigger_at_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1561,24 +1626,23 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                NumberField("Hours", trigger.hours.toString()) { value ->
+                NumberField(stringResource(R.string.automation_trigger_hours), trigger.hours.toString()) { value ->
                     onChange(trigger.copy(hours = value))
                 }
-                Text("hours apart", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.automation_trigger_hours_apart),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             Text(
-                text = "Android will not run it more often than every 15 minutes, and it " +
-                    "decides when it really happens, so it can be later than the interval.",
+                text = stringResource(R.string.automation_trigger_interval_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         AutomationTrigger.AfterIndexScan -> {
             Text(
-                text = "Runs when an index scan finishes. The scan happens in the app, so a " +
-                    "scan that finishes while the app is closed cannot run anything: the next " +
-                    "scan that finishes is the one that runs this rule. A scan that stopped at " +
-                    "its own limit counts as finished.",
+                text = stringResource(R.string.automation_trigger_scan_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1588,15 +1652,16 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                NumberField("Files", trigger.files.toString()) { value ->
+                NumberField(stringResource(R.string.automation_trigger_files), trigger.files.toString()) { value ->
                     onChange(trigger.copy(files = value))
                 }
-                Text("or more in the folders", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.automation_trigger_or_more),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             Text(
-                text = "Every file counts, not only the ones this rule would match. The app " +
-                    "counts on its own clock, at most every 15 minutes and it can be later, " +
-                    "and it stops counting as soon as it knows there are more than that.",
+                text = stringResource(R.string.automation_trigger_files_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1606,25 +1671,23 @@ private fun TriggerEditor(trigger: AutomationTrigger, onChange: (AutomationTrigg
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                NumberField("GB free", trigger.freeGigabytes.toString()) { value ->
+                NumberField(stringResource(R.string.automation_trigger_gb), trigger.freeGigabytes.toString()) { value ->
                     onChange(trigger.copy(freeGigabytes = value))
                 }
-                Text("or less left", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.automation_trigger_or_less),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             Text(
-                text = "Android does not tell apps when storage is low any more, so the app " +
-                    "checks free space on its own clock: at most every 15 minutes, and it can " +
-                    "be later. The rule runs when the storage its folders sit on has less than " +
-                    "that much free.",
+                text = stringResource(R.string.automation_trigger_space_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         AutomationTrigger.OnCharge -> {
             Text(
-                text = "Android runs this while the phone is charging, at its own pace: at " +
-                    "most once an hour, and it can hold it for a maintenance window. It never " +
-                    "runs on battery, and if the phone is never charged it never runs.",
+                text = stringResource(R.string.automation_trigger_charge_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1656,15 +1719,18 @@ private fun ConditionEditor(
         Column(modifier = Modifier.padding(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Picker(
-                    label = "Field",
+                    label = stringResource(R.string.automation_condition_field),
                     selected = fieldOf(condition),
                     options = ConditionField.entries,
-                    labelOf = { it.title },
+                    labelOf = { stringResource(it.title) },
                     onPick = { field -> onChange(defaultCondition(field)) },
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onRemove) {
-                    Icon(Icons.Default.Delete, contentDescription = "Remove this condition")
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.automation_remove_condition),
+                    )
                 }
             }
             when (condition) {
@@ -1672,7 +1738,7 @@ private fun ConditionEditor(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             TextValue(
-                                label = "SHA-256 hash",
+                                label = stringResource(R.string.automation_condition_hash),
                                 value = condition.value,
                                 onChange = { onChange(condition.copy(value = it)) },
                             )
@@ -1680,29 +1746,28 @@ private fun ConditionEditor(
                         OutlinedButton(
                             onClick = { onPickFile(condition) },
                             modifier = Modifier.padding(start = 8.dp),
-                        ) { Text("Pick a file") }
+                        ) { Text(stringResource(R.string.automation_pick_file)) }
                     }
                     Text(
-                        text = "Pick a file and its SHA-256 is filled in for you, or paste a " +
-                            "hash you were given.",
+                        text = stringResource(R.string.automation_condition_hash_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 is Condition.Name -> TextValue(
-                    label = "Name",
+                    label = stringResource(R.string.automation_condition_name),
                     value = condition.text,
                     onChange = { onChange(condition.copy(text = it)) },
                 )
                 is Condition.Extension -> TextValue(
-                    label = "Type",
+                    label = stringResource(R.string.automation_condition_type),
                     value = condition.text,
                     onChange = { onChange(condition.copy(text = it)) },
                 )
                 is Condition.FolderPath -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         TextValue(
-                            label = "Folder path",
+                            label = stringResource(R.string.automation_condition_folder),
                             value = condition.text,
                             onChange = { onChange(condition.copy(text = it)) },
                         )
@@ -1710,52 +1775,72 @@ private fun ConditionEditor(
                     OutlinedButton(
                         onClick = { onPickFolder(condition) },
                         modifier = Modifier.padding(start = 8.dp),
-                    ) { Text("Pick") }
+                    ) { Text(stringResource(R.string.automation_pick)) }
                 }
                 is Condition.Size -> {
                     Picker(
-                        label = "Comparison",
+                        label = stringResource(R.string.automation_condition_comparison),
                         selected = condition.comparison,
                         options = NumberComparison.entries,
-                        labelOf = { numberLabel(it) },
+                        labelOf = { stringResource(numberLabel(it)) },
                         onPick = { onChange(condition.copy(comparison = it)) },
                     )
-                    NumberField("Size in MB", (condition.bytes / (1024 * 1024)).toString()) { value ->
+                    NumberField(
+                        stringResource(R.string.automation_condition_size_mb),
+                        (condition.bytes / (1024 * 1024)).toString(),
+                    ) { value ->
                         onChange(condition.copy(bytes = value.toLong() * 1024 * 1024))
                     }
                 }
                 is Condition.Modified -> {
                     Picker(
-                        label = "Comparison",
+                        label = stringResource(R.string.automation_condition_comparison),
                         selected = condition.comparison,
                         options = TimeComparison.entries,
-                        labelOf = { timeLabel(it) },
+                        labelOf = { stringResource(timeLabel(it)) },
                         onPick = { onChange(condition.copy(comparison = it)) },
                     )
-                    NumberField("Amount", condition.amount.toString()) { value ->
+                    NumberField(
+                        stringResource(R.string.automation_condition_amount),
+                        condition.amount.toString(),
+                    ) { value ->
                         onChange(condition.copy(amount = value))
                     }
                     Picker(
-                        label = "Unit",
+                        label = stringResource(R.string.automation_condition_unit),
                         selected = condition.unit,
                         options = AgeUnit.entries,
-                        labelOf = { if (it == AgeUnit.DAYS) "days" else "months" },
+                        labelOf = {
+                            stringResource(
+                                if (it == AgeUnit.DAYS) {
+                                    R.string.automation_condition_days
+                                } else {
+                                    R.string.automation_condition_months
+                                },
+                            )
+                        },
                         onPick = { onChange(condition.copy(unit = it)) },
                     )
                 }
                 is Condition.Deletion -> {
                     Picker(
-                        label = "Where",
+                        label = stringResource(R.string.automation_condition_where),
                         selected = condition.kind,
                         options = DeletionKind.entries,
-                        labelOf = { if (it == DeletionKind.IN_BIN) "In the bin" else "Deleted for good" },
+                        labelOf = {
+                            stringResource(
+                                if (it == DeletionKind.IN_BIN) {
+                                    R.string.automation_condition_in_bin
+                                } else {
+                                    R.string.automation_condition_deleted
+                                },
+                            )
+                        },
                         onPick = { onChange(condition.copy(kind = it)) },
                     )
                     if (condition.kind == DeletionKind.PERMANENT) {
                         Text(
-                            text = "A file deleted for good no longer exists, so this condition " +
-                                "cannot act on anything. It is kept as a record of what you asked " +
-                                "for; use the bin condition to act on a deleted file.",
+                            text = stringResource(R.string.automation_condition_permanent_note),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -1764,10 +1849,10 @@ private fun ConditionEditor(
             }
             if (condition !is Condition.Deletion) {
                 Picker(
-                    label = "Comparison",
+                    label = stringResource(R.string.automation_condition_comparison),
                     selected = textComparisonOf(condition),
                     options = TextComparison.entries,
-                    labelOf = { textLabel(it) },
+                    labelOf = { stringResource(textLabel(it)) },
                     onPick = { comparison ->
                         onChange(withComparison(condition, comparison))
                     },
@@ -1778,15 +1863,15 @@ private fun ConditionEditor(
 }
 
 /** Which field a condition is about, for the picker. */
-private enum class ConditionField(val title: String) {
-    NAME("Name"),
-    EXTENSION("Type"),
-    FOLDER("Folder"),
-    SIZE("Size"),
-    MODIFIED("Modified"),
-    IN_BIN("In the bin"),
-    PERMANENT("Deleted for good"),
-    HASH("Contents"),
+private enum class ConditionField(@StringRes val title: Int) {
+    NAME(R.string.automation_condition_name),
+    EXTENSION(R.string.automation_condition_type),
+    FOLDER(R.string.automation_condition_folder),
+    SIZE(R.string.automation_condition_size),
+    MODIFIED(R.string.automation_condition_modified),
+    IN_BIN(R.string.automation_condition_in_bin),
+    PERMANENT(R.string.automation_condition_deleted),
+    HASH(R.string.automation_condition_contents),
 }
 
 private fun fieldOf(condition: Condition): ConditionField = when (condition) {
@@ -1827,25 +1912,28 @@ private fun withComparison(condition: Condition, comparison: TextComparison): Co
         else -> condition
     }
 
-private fun textLabel(comparison: TextComparison): String = when (comparison) {
-    TextComparison.IS -> "is"
-    TextComparison.IS_NOT -> "is not"
-    TextComparison.CONTAINS -> "contains"
-    TextComparison.DOES_NOT_CONTAIN -> "does not contain"
-    TextComparison.STARTS_WITH -> "starts with"
-    TextComparison.ENDS_WITH -> "ends with"
-    TextComparison.MATCHES -> "matches"
+@StringRes
+private fun textLabel(comparison: TextComparison): Int = when (comparison) {
+    TextComparison.IS -> R.string.automation_cmp_is
+    TextComparison.IS_NOT -> R.string.automation_cmp_is_not
+    TextComparison.CONTAINS -> R.string.automation_cmp_contains
+    TextComparison.DOES_NOT_CONTAIN -> R.string.automation_cmp_does_not_contain
+    TextComparison.STARTS_WITH -> R.string.automation_cmp_starts_with
+    TextComparison.ENDS_WITH -> R.string.automation_cmp_ends_with
+    TextComparison.MATCHES -> R.string.automation_cmp_matches
 }
 
-private fun numberLabel(comparison: NumberComparison): String = when (comparison) {
-    NumberComparison.GREATER -> "bigger than"
-    NumberComparison.LESS -> "smaller than"
-    NumberComparison.EQUALS -> "exactly"
+@StringRes
+private fun numberLabel(comparison: NumberComparison): Int = when (comparison) {
+    NumberComparison.GREATER -> R.string.automation_cmp_bigger
+    NumberComparison.LESS -> R.string.automation_cmp_smaller
+    NumberComparison.EQUALS -> R.string.automation_cmp_exactly
 }
 
-private fun timeLabel(comparison: TimeComparison): String = when (comparison) {
-    TimeComparison.OLDER_THAN -> "older than"
-    TimeComparison.NEWER_THAN -> "newer than"
+@StringRes
+private fun timeLabel(comparison: TimeComparison): Int = when (comparison) {
+    TimeComparison.OLDER_THAN -> R.string.automation_cmp_older
+    TimeComparison.NEWER_THAN -> R.string.automation_cmp_newer
 }
 
 @Composable
@@ -1879,7 +1967,10 @@ private fun ActionEditor(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onRemove) {
-                    Icon(Icons.Default.Delete, contentDescription = "Remove this action")
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.automation_remove_action),
+                    )
                 }
             }
             if (spec != null) {
@@ -1900,7 +1991,9 @@ private fun ActionEditor(
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.weight(1f),
                             )
-                            OutlinedButton(onClick = { onPickFolder(field) }) { Text("Pick") }
+                            OutlinedButton(onClick = { onPickFolder(field) }) {
+                                Text(stringResource(R.string.automation_pick))
+                            }
                         }
                         ActionFieldKind.INDEX_GROUP -> {
                             // Chosen from the groups that exist, not typed: a group's id is
@@ -1909,7 +2002,7 @@ private fun ActionEditor(
                                 label = AutomationWords.label(context, action.id, field.key),
                                 selected = action.value(field.key),
                                 options = indexGroups.map { it.first },
-                                labelOf = { id -> indexGroupLabel(id, indexGroups) },
+                                labelOf = { id -> indexGroupLabel(context, id, indexGroups) },
                                 onPick = { id ->
                                     onChange(
                                         action.copy(values = action.values + (field.key to id)),
@@ -1918,8 +2011,7 @@ private fun ActionEditor(
                             )
                             if (indexGroups.isEmpty()) {
                                 Text(
-                                    "There are no index groups yet. Make one in Index groups " +
-                                        "first, then come back.",
+                                    stringResource(R.string.automation_no_index_groups),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
@@ -2028,9 +2120,7 @@ private fun FolderPickerDialog(
             ) {
                 if (folders.isEmpty()) {
                     Text(
-                        "No folder inside this one can be opened. If the app is working " +
-                            "inside one folder you picked in the system picker, automations " +
-                            "cannot reach it by path.",
+                        stringResource(R.string.automation_no_subfolder),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -2043,7 +2133,9 @@ private fun FolderPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onPick(current) }) { Text("Use this folder") }
+            TextButton(onClick = { onPick(current) }) {
+                Text(stringResource(R.string.automation_use_folder))
+            }
         },
         dismissButton = {
             Row {
@@ -2052,8 +2144,8 @@ private fun FolderPickerDialog(
                         val parent = File(current).parent
                         if (parent != null) current = parent
                     },
-                ) { Text("Up") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                ) { Text(stringResource(R.string.automation_up)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.automation_cancel)) }
             }
         },
     )
@@ -2170,7 +2262,7 @@ private fun PreviewDialog(
                 }
                 if (rule.actions.any { it.id == ActionIds.DELETE } && rule.warnBeforePermanentDelete) {
                     Text(
-                        "The permanent delete will ask before it runs.",
+                        stringResource(R.string.automation_permanent_asks),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -2211,9 +2303,16 @@ private fun RunResultDialog(rule: AutomationRule, result: RunResult, onDismiss: 
                     Text(result.problem)
                 } else {
                     Text(
-                        text = result.changed.toString() + " done, " + result.refused +
-                            " refused, out of " + result.looked + " files looked at" +
-                            if (result.truncated) ". The walk stopped at its limit." else ".",
+                        text = stringResource(
+                            if (result.truncated) {
+                                R.string.automation_run_result_stopped
+                            } else {
+                                R.string.automation_run_result
+                            },
+                            result.changed,
+                            result.refused,
+                            result.looked,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
