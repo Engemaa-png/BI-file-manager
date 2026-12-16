@@ -1201,9 +1201,11 @@ class ScreenShotsTest {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ThemeModeAccentEditor(theme = theme, onThemeChange = {})
-                ThemeTextLettersEditor(theme = theme, onThemeChange = {})
+                // The picture and the transparency first, because the sentence under the
+                // slider is the one that has a figure in it, and a figure is where Arabic
+                // and English part company.
                 ThemeBackgroundEditor(theme = theme, onThemeChange = {})
+                ThemeModeAccentEditor(theme = theme, onThemeChange = {})
             }
         }
         report("theme-ar", bitmap)

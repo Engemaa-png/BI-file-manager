@@ -1056,9 +1056,15 @@ private fun ColourSliders(colour: Int, onChange: (Int) -> Unit) {
                 .background(Color(colour)),
         )
         Column(modifier = Modifier.padding(start = 12.dp)) {
-            ColourSlider("Red", red) { onChange(seedOf(it, green, blue)) }
-            ColourSlider("Green", green) { onChange(seedOf(red, it, blue)) }
-            ColourSlider("Blue", blue) { onChange(seedOf(red, green, it)) }
+            ColourSlider(stringResource(R.string.theme_red), red) {
+                onChange(seedOf(it, green, blue))
+            }
+            ColourSlider(stringResource(R.string.theme_green), green) {
+                onChange(seedOf(red, it, blue))
+            }
+            ColourSlider(stringResource(R.string.theme_blue), blue) {
+                onChange(seedOf(red, green, it))
+            }
         }
     }
 }
