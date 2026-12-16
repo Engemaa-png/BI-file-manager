@@ -40,6 +40,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Cache the Android runtimes the tests use
+        # The jars are 336 MB and they never change for a given version. A run that has
+        # fetched them once hands them to the next one, so the step below stops being a
+        # place where a throttled host can hold a whole run for half an hour.
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/robolectric-deps
+          key: robolectric-${{ hashFiles('gradle.properties') }}-v1
+
       - name: Fetch the Android runtimes the tests use
         # Robolectric downloads its android-all jars from Maven Central while the tests
         # run, and that download fails often enough on a hosted runner to redden a run for
@@ -47,6 +56,11 @@ jobs:
         # fetched here instead: with retries, checked to be whole jars, and the tests then
         # run offline against exactly these, so a version that no longer matches fails the
         # build instead of being fetched quietly mid-run.
+        #
+        # A jar already in the cache is not fetched at all, and the whole step is capped:
+        # when the host will not serve the files, the run fails in twelve minutes and a
+        # fresh run gets a different runner, instead of hanging for an hour.
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           DIR="$RUNNER_TEMP/robolectric-deps"
@@ -59,6 +73,10 @@ jobs:
           # run, and the retries make a slow one finish.
           for version in "${LIST[@]}"; do
             name="android-all-instrumented-$version"
+            if [ -f "$DIR/$name.jar" ] && unzip -t "$DIR/$name.jar" > /dev/null 2>&1; then
+              echo "$name came from the cache: $(du -h "$DIR/$name.jar" | cut -f1)"
+              continue
+            fi
             echo "Fetching $name"
             got=""
             for base in \
