@@ -227,9 +227,9 @@ internal fun SettingsScreen(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = if (section != null) {
-                        "Back to settings"
+                        stringResource(R.string.settings_back_to_settings)
                     } else {
-                        "Back to the files"
+                        stringResource(R.string.settings_back_to_files)
                     },
                 )
             }
@@ -350,7 +350,7 @@ internal fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { editingExtension = null }) { Text("Close") }
+                TextButton(onClick = { editingExtension = null }) { Text(stringResource(R.string.settings_close)) }
             },
         )
     }
@@ -368,9 +368,9 @@ private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = "Keep deleted files", style = MaterialTheme.typography.bodyLarge)
+            Text(text = stringResource(R.string.bin_keep), style = MaterialTheme.typography.bodyLarge)
             Text(
-                text = "A delete moves the file into the bin instead of removing it.",
+                text = stringResource(R.string.bin_keep_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -378,7 +378,7 @@ private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
         Switch(checked = policy.enabled, onCheckedChange = { onPolicyChange(policy.copy(enabled = it)) })
     }
 
-    SectionTitle("How long to keep them")
+    SectionTitle(stringResource(R.string.bin_how_long))
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -390,9 +390,9 @@ private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
                 label = {
                     Text(
                         when (days) {
-                            0 -> "Until emptied"
-                            1 -> "1 day"
-                            else -> days.toString() + " days"
+                            0 -> stringResource(R.string.bin_until_emptied)
+                            1 -> stringResource(R.string.bin_one_day)
+                            else -> stringResource(R.string.bin_days, days)
                         },
                     )
                 },
@@ -400,16 +400,15 @@ private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
         }
     }
 
-    SectionTitle("What else counts as a delete")
+    SectionTitle(stringResource(R.string.bin_what_else))
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = "A move", style = MaterialTheme.typography.bodyLarge)
+            Text(text = stringResource(R.string.bin_a_move), style = MaterialTheme.typography.bodyLarge)
             Text(
-                text = "A cut that is pasted keeps a note pointing at the file where it went, " +
-                    "not a copy of it.",
+                text = stringResource(R.string.bin_move_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -424,9 +423,9 @@ private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = "A rename", style = MaterialTheme.typography.bodyLarge)
+            Text(text = stringResource(R.string.bin_a_rename), style = MaterialTheme.typography.bodyLarge)
             Text(
-                text = "A rename keeps a note under the old name, so the old name can come back.",
+                text = stringResource(R.string.bin_rename_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -437,8 +436,7 @@ private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
         )
     }
     Text(
-        text = "Compressed kinds such as pictures and videos are stored as they are; the bin only " +
-            "compresses what actually gets smaller, and says on the row which happened.",
+        text = stringResource(R.string.bin_compress_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -459,8 +457,7 @@ private fun ArchiveSection(
     onOptionsChange: (ArchiveOptions) -> Unit,
 ) {
     Text(
-        text = "When you compress something, Catfe asks which type to use. Switch a type off and " +
-            "it stops appearing in that question; leave only one on and the question is not asked.",
+        text = stringResource(R.string.archive_intro),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -472,7 +469,7 @@ private fun ArchiveSection(
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = type.label, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = "Files ending in ." + type.extension,
+                    text = stringResource(R.string.archive_extension, type.extension),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -485,10 +482,9 @@ private fun ArchiveSection(
         }
     }
 
-    SectionTitle("When compressing")
+    SectionTitle(stringResource(R.string.archive_when_compressing))
     Text(
-        text = "Put the files inside a folder named after the archive, or compress them as " +
-            "they are.",
+        text = stringResource(R.string.archive_wrap_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -499,19 +495,18 @@ private fun ArchiveSection(
         FilterChip(
             selected = options.wrapOnCreate,
             onClick = { onOptionsChange(options.copy(wrapOnCreate = true)) },
-            label = { Text("Inside a folder") },
+            label = { Text(stringResource(R.string.archive_inside_folder)) },
         )
         FilterChip(
             selected = !options.wrapOnCreate,
             onClick = { onOptionsChange(options.copy(wrapOnCreate = false)) },
-            label = { Text("As they are") },
+            label = { Text(stringResource(R.string.archive_as_they_are)) },
         )
     }
 
-    SectionTitle("When two files have the same name")
+    SectionTitle(stringResource(R.string.archive_when_same_name))
     Text(
-        text = "Inside the archive, two files can end up with one name. This is what happens " +
-            "without asking; renaming always asks, because the new name has to come from you.",
+        text = stringResource(R.string.archive_same_name_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -523,15 +518,14 @@ private fun ArchiveSection(
             FilterChip(
                 selected = options.conflictDefault == option,
                 onClick = { onOptionsChange(options.copy(conflictDefault = option)) },
-                label = { Text(option.label) },
+                label = { Text(stringResource(option.labelRes())) },
             )
         }
     }
 
-    SectionTitle("When extracting")
+    SectionTitle(stringResource(R.string.archive_when_extracting))
     Text(
-        text = "Take the contents out into a folder named after the archive, or straight into " +
-            "the folder you are in.",
+        text = stringResource(R.string.archive_extract_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -542,12 +536,12 @@ private fun ArchiveSection(
         FilterChip(
             selected = options.wrapOnExtract,
             onClick = { onOptionsChange(options.copy(wrapOnExtract = true)) },
-            label = { Text("Inside a folder") },
+            label = { Text(stringResource(R.string.archive_inside_folder)) },
         )
         FilterChip(
             selected = !options.wrapOnExtract,
             onClick = { onOptionsChange(options.copy(wrapOnExtract = false)) },
-            label = { Text("Straight out") },
+            label = { Text(stringResource(R.string.archive_straight_out)) },
         )
     }
 }
@@ -564,8 +558,7 @@ private fun RowsSection(
     onChange: (DetailField, Boolean) -> Unit,
 ) {
     Text(
-        text = "A row under a file name can say its size, the date it changed and what kind " +
-            "of file it is. Turn off what you do not need.",
+        text = stringResource(R.string.rows_intro),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -575,7 +568,7 @@ private fun RowsSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = field.label,
+                text = stringResource(field.label),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f),
             )
@@ -644,16 +637,13 @@ private fun IconsSection(
     onRemove: (String) -> Unit,
 ) {
     Text(
-        text = "An icon set here applies to every file of that kind, in every folder. " +
-            "One file's own icon still wins over it.",
+        text = stringResource(R.string.icons_intro),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (overrides.byExtension.isEmpty()) {
         Text(
-            text = "Nothing is set for a kind of file yet. Open a file's menu, choose " +
-                "Icon, and the second half of that sheet sets the icon for every file of " +
-                "its kind; it appears here afterwards.",
+            text = stringResource(R.string.icons_none_yet),
             style = MaterialTheme.typography.bodyMedium,
         )
     } else {
@@ -669,11 +659,14 @@ private fun IconsSection(
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { onEdit(extension) }) { Text("Change") }
+                TextButton(onClick = { onEdit(extension) }) { Text(stringResource(R.string.icons_change)) }
                 IconButton(onClick = { onRemove(extension) }) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Remove the icon for " + extensionLabel(extension),
+                        contentDescription = stringResource(
+                            R.string.icons_remove,
+                            extensionLabel(extension),
+                        ),
                     )
                 }
             }
@@ -1348,4 +1341,19 @@ private fun LanguageSection(
             }
         }
     }
+}
+
+/** The archive types, as words the app can say in the language it is speaking. */
+@StringRes
+internal fun ArchiveType.labelRes(): Int = when (this) {
+    ArchiveType.ZIP -> R.string.archive_type_zip
+    ArchiveType.SEVEN_Z -> R.string.archive_type_seven_z
+}
+
+/** What happens inside an archive when two entries want one name. */
+@StringRes
+internal fun ArchiveConflictDefault.labelRes(): Int = when (this) {
+    ArchiveConflictDefault.RENAME -> R.string.archive_conflict_rename
+    ArchiveConflictDefault.REPLACE -> R.string.archive_conflict_replace
+    ArchiveConflictDefault.SKIP -> R.string.archive_conflict_skip
 }

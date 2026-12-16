@@ -37,4 +37,42 @@
     <!-- Settings: language. -->
     <string name="language_system">Same as the phone</string>
     <string name="language_rtl_note">Arabic reads right to left, so the interface turns around with it</string>
+
+    <!-- Settings: the sections that describe what the app does. -->
+    <string name="settings_back_to_settings">Back to settings</string>
+    <string name="settings_back_to_files">Back to the files</string>
+    <string name="settings_close">Close</string>
+    <string name="bin_keep">Keep deleted files</string>
+    <string name="bin_keep_note">A delete moves the file into the bin instead of removing it.</string>
+    <string name="bin_how_long">How long to keep them</string>
+    <string name="bin_until_emptied">Until emptied</string>
+    <string name="bin_one_day">1 day</string>
+    <string name="bin_days">%1$d days</string>
+    <string name="bin_what_else">What else counts as a delete</string>
+    <string name="bin_a_move">A move</string>
+    <string name="bin_move_note">A cut that is pasted keeps a note pointing at the file where it went, not a copy of it.</string>
+    <string name="bin_a_rename">A rename</string>
+    <string name="bin_rename_note">A rename keeps a note under the old name, so the old name can come back.</string>
+    <string name="bin_compress_note">Compressed kinds such as pictures and videos are stored as they are; the bin only compresses what actually gets smaller, and says on the row which happened.</string>
+    <string name="archive_intro">When you compress something, Catfe asks which type to use. Switch a type off and it stops appearing in that question; leave only one on and the question is not asked.</string>
+    <string name="archive_extension">Files ending in .%1$s</string>
+    <string name="archive_type_zip">ZIP</string>
+    <string name="archive_type_seven_z">7z</string>
+    <string name="archive_when_compressing">When compressing</string>
+    <string name="archive_wrap_note">Put the files inside a folder named after the archive, or compress them as they are.</string>
+    <string name="archive_inside_folder">Inside a folder</string>
+    <string name="archive_as_they_are">As they are</string>
+    <string name="archive_when_same_name">When two files have the same name</string>
+    <string name="archive_same_name_note">Inside the archive, two files can end up with one name. This is what happens without asking; renaming always asks, because the new name has to come from you.</string>
+    <string name="archive_conflict_rename">Rename</string>
+    <string name="archive_conflict_replace">Replace</string>
+    <string name="archive_conflict_skip">Skip</string>
+    <string name="archive_when_extracting">When extracting</string>
+    <string name="archive_extract_note">Take the contents out into a folder named after the archive, or straight into the folder you are in.</string>
+    <string name="archive_straight_out">Straight out</string>
+    <string name="rows_intro">A row under a file name can say its size, the date it changed and what kind of file it is. Turn off what you do not need.</string>
+    <string name="icons_intro">An icon set here applies to every file of that kind, in every folder. One file's own icon still wins over it.</string>
+    <string name="icons_none_yet">Nothing is set for a kind of file yet. Open a file's menu, choose Icon, and the second half of that sheet sets the icon for every file of its kind; it appears here afterwards.</string>
+    <string name="icons_change">Change</string>
+    <string name="icons_remove">Remove the icon for %1$s</string>
 </resources>

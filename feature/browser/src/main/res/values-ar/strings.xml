@@ -125,4 +125,8 @@
     <string name="tool_space">المساحة</string>
     <string name="tool_space_detail">ما تشغله المجلدات هنا، كخريطة وقائمة</string>
     <string name="tools_open_full">افتح %1$s بملء الشاشة</string>
+
+    <string name="detail_size">الحجم</string>
+    <string name="detail_date">التاريخ</string>
+    <string name="detail_type">النوع</string>
 </resources>

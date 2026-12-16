@@ -33,4 +33,41 @@
 
     <string name="language_system">Wie das Telefon</string>
     <string name="language_rtl_note">Arabisch liest sich von rechts nach links, die Oberfläche dreht sich mit</string>
+
+    <string name="settings_back_to_settings">Zurück zu den Einstellungen</string>
+    <string name="settings_back_to_files">Zurück zu den Dateien</string>
+    <string name="settings_close">Schließen</string>
+    <string name="bin_keep">Gelöschtes aufbewahren</string>
+    <string name="bin_keep_note">Löschen verschiebt die Datei in den Papierkorb, statt sie zu entfernen.</string>
+    <string name="bin_how_long">Wie lange aufbewahrt wird</string>
+    <string name="bin_until_emptied">Bis zum Leeren</string>
+    <string name="bin_one_day">1 Tag</string>
+    <string name="bin_days">%1$d Tage</string>
+    <string name="bin_what_else">Was sonst als Löschen gilt</string>
+    <string name="bin_a_move">Ein Verschieben</string>
+    <string name="bin_move_note">Ein ausgeschnittener und eingefügter Eintrag hinterlässt einen Hinweis auf die Datei, keine Kopie.</string>
+    <string name="bin_a_rename">Ein Umbenennen</string>
+    <string name="bin_rename_note">Ein Umbenennen hinterlässt einen Hinweis unter dem alten Namen, damit der alte Name zurückkommen kann.</string>
+    <string name="bin_compress_note">Bereits komprimierte Arten wie Bilder und Videos werden so abgelegt, wie sie sind; der Papierkorb komprimiert nur, was wirklich kleiner wird, und sagt in der Zeile, was geschah.</string>
+    <string name="archive_intro">Beim Komprimieren fragt Catfe nach dem Typ. Schalte einen Typ aus, verschwindet er aus der Frage; bleibt nur einer an, wird nicht gefragt.</string>
+    <string name="archive_extension">Dateien mit der Endung .%1$s</string>
+    <string name="archive_type_zip">ZIP</string>
+    <string name="archive_type_seven_z">7z</string>
+    <string name="archive_when_compressing">Beim Komprimieren</string>
+    <string name="archive_wrap_note">Lege die Dateien in einen Ordner mit dem Namen des Archivs, oder komprimiere sie so, wie sie sind.</string>
+    <string name="archive_inside_folder">In einem Ordner</string>
+    <string name="archive_as_they_are">So wie sie sind</string>
+    <string name="archive_when_same_name">Wenn zwei Dateien denselben Namen haben</string>
+    <string name="archive_same_name_note">Im Archiv können zwei Dateien auf einen Namen kommen. Das geschieht ohne Nachfrage; Umbenennen fragt immer, weil der neue Name von dir kommen muss.</string>
+    <string name="archive_conflict_rename">Umbenennen</string>
+    <string name="archive_conflict_replace">Ersetzen</string>
+    <string name="archive_conflict_skip">Überspringen</string>
+    <string name="archive_when_extracting">Beim Entpacken</string>
+    <string name="archive_extract_note">Lege den Inhalt in einen Ordner mit dem Namen des Archivs, oder direkt in den Ordner, in dem du bist.</string>
+    <string name="archive_straight_out">Direkt heraus</string>
+    <string name="rows_intro">Eine Zeile unter dem Dateinamen kann Größe, Änderungsdatum und Art nennen. Schalte aus, was du nicht brauchst.</string>
+    <string name="icons_intro">Ein hier gesetztes Symbol gilt für jede Datei dieser Art, in jedem Ordner. Das eigene Symbol einer Datei bleibt stärker.</string>
+    <string name="icons_none_yet">Für eine Dateiart ist noch nichts gesetzt. Öffne das Menü einer Datei, wähle Symbol, und die zweite Hälfte jener Ansicht setzt das Symbol für jede Datei ihrer Art; danach erscheint es hier.</string>
+    <string name="icons_change">Ändern</string>
+    <string name="icons_remove">Symbol für %1$s entfernen</string>
 </resources>

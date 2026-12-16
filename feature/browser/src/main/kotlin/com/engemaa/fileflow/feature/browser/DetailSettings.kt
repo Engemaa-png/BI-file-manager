@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
+import androidx.annotation.StringRes
+
 /**
  * The small details under a file name, and which of them he wants to see.
  *
@@ -7,10 +9,25 @@ package com.engemaa.fileflow.feature.browser
  * all three at once is a lot of small text, so the list is his to thin out. Nothing
  * here is about the file itself, only about what the list prints.
  */
-enum class DetailField(val label: String) {
-    SIZE("Size"),
-    DATE("Date"),
-    TYPE("Type"),
+enum class DetailField {
+    SIZE,
+    DATE,
+    TYPE,
+    ;
+
+    /**
+     * The word for this field, as a resource id.
+     *
+     * A field says its own name in the language the app is speaking, so the word cannot be
+     * English on the enum: the screen asks for it and resolves it.
+     */
+    @get:StringRes
+    val label: Int
+        get() = when (this) {
+            SIZE -> R.string.detail_size
+            DATE -> R.string.detail_date
+            TYPE -> R.string.detail_type
+        }
 }
 
 data class DetailSettings(val fields: Set<DetailField> = setOf(DetailField.SIZE, DetailField.DATE)) {

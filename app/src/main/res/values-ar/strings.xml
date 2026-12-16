@@ -33,4 +33,41 @@
 
     <string name="language_system">مثل الهاتف</string>
     <string name="language_rtl_note">العربية تُقرأ من اليمين إلى اليسار، فتتحول الواجهة معها</string>
+
+    <string name="settings_back_to_settings">رجوع إلى الإعدادات</string>
+    <string name="settings_back_to_files">رجوع إلى الملفات</string>
+    <string name="settings_close">إغلاق</string>
+    <string name="bin_keep">احفظ المحذوفات</string>
+    <string name="bin_keep_note">الحذف ينقل الملف إلى المهملات بدل إزالته.</string>
+    <string name="bin_how_long">كم تُحفظ</string>
+    <string name="bin_until_emptied">حتى الإفراغ</string>
+    <string name="bin_one_day">يوم واحد</string>
+    <string name="bin_days">%1$d أيام</string>
+    <string name="bin_what_else">ما يُعدّ حذفاً أيضاً</string>
+    <string name="bin_a_move">النقل</string>
+    <string name="bin_move_note">القص واللصق يحفظ إشارة إلى الملف حيث ذهب، لا نسخة منه.</string>
+    <string name="bin_a_rename">إعادة التسمية</string>
+    <string name="bin_rename_note">إعادة التسمية تحفظ إشارة تحت الاسم القديم، فيمكن أن يعود الاسم القديم.</string>
+    <string name="bin_compress_note">الأنواع المضغوطة كالصور والفيديو تُحفظ كما هي؛ والمهملات لا تضغط إلا ما يصغر فعلاً، وتقول في السطر أي الأمرين حدث.</string>
+    <string name="archive_intro">عند الضغط يسأل Catfe أي نوع تريد. أوقف نوعاً فيختفي من السؤال؛ وأبقِ نوعاً واحداً فقط فلا يُطرح السؤال.</string>
+    <string name="archive_extension">ملفات تنتهي بـ .%1$s</string>
+    <string name="archive_type_zip">ZIP</string>
+    <string name="archive_type_seven_z">7z</string>
+    <string name="archive_when_compressing">عند الضغط</string>
+    <string name="archive_wrap_note">ضع الملفات داخل مجلد باسم الأرشيف، أو اضغطها كما هي.</string>
+    <string name="archive_inside_folder">داخل مجلد</string>
+    <string name="archive_as_they_are">كما هي</string>
+    <string name="archive_when_same_name">عندما يتشابه اسمان</string>
+    <string name="archive_same_name_note">داخل الأرشيف قد ينتهي ملفان إلى اسم واحد. هذا ما يحدث دون سؤال؛ وإعادة التسمية تسأل دائماً، لأن الاسم الجديد يأتي منك.</string>
+    <string name="archive_conflict_rename">إعادة تسمية</string>
+    <string name="archive_conflict_replace">استبدال</string>
+    <string name="archive_conflict_skip">تخطٍّ</string>
+    <string name="archive_when_extracting">عند الاستخراج</string>
+    <string name="archive_extract_note">أخرج المحتويات إلى مجلد باسم الأرشيف، أو مباشرة إلى المجلد الذي أنت فيه.</string>
+    <string name="archive_straight_out">مباشرة</string>
+    <string name="rows_intro">يمكن لسطر تحت اسم الملف أن يقول حجمه وتاريخ تغيّره ونوعه. أوقف ما لا تحتاجه.</string>
+    <string name="icons_intro">الأيقونة المحددة هنا تسري على كل ملف من ذلك النوع، في كل مجلد. وأيقونة الملف نفسه تبقى أقوى منها.</string>
+    <string name="icons_none_yet">لم يُحدَّد شيء لنوع من الملفات بعد. افتح قائمة ملف واختر الأيقونة، والنصف الثاني من تلك القائمة يحدد أيقونة كل ملف من نوعه؛ فتظهر هنا بعدها.</string>
+    <string name="icons_change">تغيير</string>
+    <string name="icons_remove">إزالة أيقونة %1$s</string>
 </resources>

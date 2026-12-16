@@ -130,4 +130,8 @@
     <string name="tool_space">Space</string>
     <string name="tool_space_detail">What the folders here take up, as a map and a list</string>
     <string name="tools_open_full">Open %1$s full screen</string>
+
+    <string name="detail_size">Size</string>
+    <string name="detail_date">Date</string>
+    <string name="detail_type">Type</string>
 </resources>

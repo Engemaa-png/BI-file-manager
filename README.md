@@ -88,7 +88,9 @@ everything else is listed as not built yet.
   the History page, down to the month names in its dates, and the file menu with the questions
   it opens (rename, delete, paste, archive password, the two-file comparison), and the browser
   chrome (the search field, the grid and list switches, the selection actions and the side
-  sheet), and the tools as full screens; the rest of the screens still say their words in code and are being moved over a
+  sheet), the tools as full screens, and the Settings sections that describe what the app does
+  (the bin, the archive types and their two questions, what a row shows, the icons for a kind
+  of file); the rest of the screens still say their words in code and are being moved over a
   screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,

@@ -125,4 +125,8 @@
     <string name="tool_space">Speicherplatz</string>
     <string name="tool_space_detail">Was die Ordner hier belegen, als Karte und als Liste</string>
     <string name="tools_open_full">%1$s im Vollbild öffnen</string>
+
+    <string name="detail_size">Größe</string>
+    <string name="detail_date">Datum</string>
+    <string name="detail_type">Typ</string>
 </resources>
