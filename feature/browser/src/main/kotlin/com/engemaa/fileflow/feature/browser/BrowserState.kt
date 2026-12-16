@@ -79,6 +79,13 @@ data class ToolsState(
     val duplicateWastedBytes: Long? = null,
     /** What the empty-folder scan found, as facts. A null count means it has not run. */
     val emptyFolderCount: Int? = null,
+    /**
+     * Where that scan started, as the trail of folders it was run on.
+     *
+     * Kept because the scan can finish after he has walked somewhere else, and each row's
+     * trail is read from where the scan began, not from where he is now.
+     */
+    val emptyFolderRoot: List<Crumb> = emptyList(),
     val emptyFoldersStoppedEarly: Boolean = false,
     /** What the largest-files scan found, as facts. Null entries seen means it has not run. */
     val largest: List<LargestFileView> = emptyList(),

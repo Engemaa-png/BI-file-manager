@@ -71,7 +71,7 @@ class FileTools(
             children.filter { it.isDirectory }.forEach { folder ->
                 currentCoroutineContext().ensureActive()
                 val inside = provider.list(folder.id)
-                if (inside.isEmpty()) empty += EmptyFolder(folder, "")
+                if (inside.isEmpty()) empty += EmptyFolder(folder)
             }
             return@withContext EmptyFolderScan(empty, foldersSeen, truncated)
         }
@@ -95,7 +95,7 @@ class FileTools(
                     mimeType = null,
                     providerId = provider.providerId,
                 )
-                empty += EmptyFolder(folder, trail.joinToString(" / "))
+                empty += EmptyFolder(folder, trail)
                 visited += folderId
                 return
             }
@@ -348,8 +348,13 @@ class FileTools(
  */
 data class EmptyFolder(
     val file: StorageFile,
-    /** The folders above it, from the one the scan started at, joined with " / ". */
-    val path: String,
+    /**
+     * The folders above it, outermost first, from the one the scan started at.
+     *
+     * Pieces rather than one joined line: the folder the scan started at may be internal
+     * storage, and only the screen knows what this phone calls that in the language that is on.
+     */
+    val trail: List<String> = emptyList(),
 )
 
 data class EmptyFolderScan(

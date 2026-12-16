@@ -60,6 +60,9 @@ fun ToolFullScreen(
     state: ToolsState,
     files: List<StorageFile>,
     folderPath: String,
+    /** What this phone calls internal storage in the language that is on. */
+    storageRootWord: String = "",
+    deviceStorageRootId: String? = null,
     onPickFile: (StorageFile) -> Unit,
     onCopyChecksum: () -> Unit,
     onScope: (EmptyFolderScope) -> Unit,
@@ -114,6 +117,8 @@ fun ToolFullScreen(
                 )
                 BrowserTool.EMPTY_FOLDERS -> EmptyFoldersBody(
                     state = state,
+                    storageRootWord = storageRootWord,
+                    deviceStorageRootId = deviceStorageRootId,
                     onScope = onScope,
                     onRun = onRunEmptyFolders,
                     onToggle = onToggleFolder,
@@ -196,6 +201,8 @@ private fun ChecksumBody(
 @Composable
 private fun EmptyFoldersBody(
     state: ToolsState,
+    storageRootWord: String,
+    deviceStorageRootId: String?,
     onScope: (EmptyFolderScope) -> Unit,
     onRun: () -> Unit,
     onToggle: (String) -> Unit,
@@ -253,8 +260,13 @@ private fun EmptyFoldersBody(
                         Text(folder.file.name, style = MaterialTheme.typography.bodyMedium)
                         // Where it is, not what it is called: the trail from the folder he
                         // chose, cut in the middle when it is long so both ends stay readable.
+                        // Where it is, read from where the scan started: the folders between
+                        // that and the row, with internal storage named in the language on.
+                        val above = state.emptyFolderRoot.map { crumb ->
+                            if (crumb.id == deviceStorageRootId) storageRootWord else crumb.name
+                        } + folder.trail
                         Text(
-                            text = folder.path.ifBlank { folder.file.name },
+                            text = above.joinToString(" / ").ifBlank { folder.file.name },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

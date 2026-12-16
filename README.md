@@ -917,7 +917,11 @@ everything else is listed as not built yet.
   folder found is one empty folder. Arabic gets its full set of forms, since it counts one, two, a
   few and many differently. The line above a tool's result names the folder it
   was run on, with internal storage called what the language calls it rather
-  than the English name the system gives it.
+  than the English name the system gives it, and the trail under each empty
+  folder row is built the same way: the folders between where the scan started
+  and the row, with that same name at the front. The trail is stored as the
+  pieces it is made of, so it still reads from where the scan began after he has
+  walked somewhere else.
 
 **Archives**
 

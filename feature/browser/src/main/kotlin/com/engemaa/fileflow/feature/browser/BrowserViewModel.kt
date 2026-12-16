@@ -2902,7 +2902,7 @@ class BrowserViewModel(
         trackedLaunch {
             _state.update { it.copy(tools = it.tools?.copy(running = "Empty folders", error = null)) }
             try {
-                val here = _state.value.crumbs.joinToString(" / ") { it.name }
+                val here = _state.value.crumbs
                 val scan = fileTools.emptyFolders(
                     folderId,
                     descendants = (_state.value.tools?.scope ?: EmptyFolderScope.EVERYTHING) ==
@@ -2915,16 +2915,8 @@ class BrowserViewModel(
                             lines = emptyList(),
                             emptyFolderCount = scan.folders.size,
                             emptyFoldersStoppedEarly = scan.truncated,
-                            emptyFolders = scan.folders.map { found ->
-                        // The scan knows the trail inside what it looked at; the screen knows
-                        // where that started, so the two together are a path he can read.
-                        com.engemaa.fileflow.core.operations.EmptyFolder(
-                            file = found.file,
-                            path = listOf(here, found.path)
-                                .filter { it.isNotBlank() }
-                                .joinToString(" / "),
-                        )
-                    },
+                            emptyFolderRoot = here,
+                            emptyFolders = scan.folders,
                         ),
                     )
                 }

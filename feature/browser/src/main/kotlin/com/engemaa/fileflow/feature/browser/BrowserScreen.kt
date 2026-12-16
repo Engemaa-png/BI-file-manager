@@ -631,6 +631,8 @@ fun BrowserScreen(
             folderPath = state.crumbs.joinToString(" / ") { crumb ->
                 if (crumb.id == state.deviceStorageRootId) storageRootWord else crumb.name
             },
+            storageRootWord = storageRootWord,
+            deviceStorageRootId = state.deviceStorageRootId,
             onPickFile = actions.runChecksumFor,
             onCopyChecksum = actions.copyChecksum,
             onScope = actions.setEmptyFolderScope,

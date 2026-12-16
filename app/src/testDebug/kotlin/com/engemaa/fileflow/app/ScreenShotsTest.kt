@@ -828,6 +828,7 @@ class ScreenShotsTest {
             deviceStorageRootId = "root",
             tools = com.engemaa.fileflow.feature.browser.ToolsState(
                 fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.LARGEST,
+                minBytes = 10L * 1024L * 1024L,
                 largest = listOf(
                     com.engemaa.fileflow.feature.browser.LargestFileView(
                         name = "video.mp4",
@@ -857,7 +858,7 @@ class ScreenShotsTest {
                 mimeType = "vnd.android.document/directory",
                 providerId = "device",
             ),
-            path = "Internal storage / Pictures / Screenshots",
+            trail = listOf("Pictures", "Screenshots"),
         )
         val state = BrowserUiState(
             folderId = "root",
@@ -867,6 +868,7 @@ class ScreenShotsTest {
             tools = com.engemaa.fileflow.feature.browser.ToolsState(
                 fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.EMPTY_FOLDERS,
                 emptyFolders = listOf(found),
+                emptyFolderRoot = listOf(Crumb("root", "Internal storage")),
                 emptyFolderCount = 1,
                 emptyFoldersStoppedEarly = true,
             ),
@@ -1192,11 +1194,13 @@ class ScreenShotsTest {
         // Each row is a name and, under it, where the folder is: the two are never the same
         // line, which is what he asked for and what the first render got wrong.
         val empty = listOf(
-            EmptyFolder(file("Old downloads", "inode/directory"), "Internal storage / Download"),
-            EmptyFolder(file("Screenshots", "inode/directory"), "Internal storage / DCIM / Camera"),
+            EmptyFolder(file("Old downloads", "inode/directory"), listOf("Download")),
+            EmptyFolder(file("Screenshots", "inode/directory"), listOf("DCIM", "Camera")),
         )
         val state = ToolsState(
             emptyFolders = empty,
+            emptyFolderRoot = listOf(Crumb("root", "Internal storage")),
+            emptyFolderCount = empty.size,
             scope = EmptyFolderScope.THIS_FOLDER,
             emptyChosen = setOf(empty[0].file.id),
         )
@@ -1206,6 +1210,8 @@ class ScreenShotsTest {
                 state = state,
                 files = emptyList(),
                 folderPath = "Internal storage / DCIM",
+                storageRootWord = "Internal storage",
+                deviceStorageRootId = "root",
                 onPickFile = {},
                 onCopyChecksum = {},
                 onScope = {},
@@ -1504,11 +1510,13 @@ class ScreenShotsTest {
         // The device is in Arabic, which is what reaches a screen's own resources as well as
         // the layout direction: right to left, with the buttons where the hand expects them.
         val empty = listOf(
-            EmptyFolder(file("Old downloads", "inode/directory"), "Internal storage / Download"),
-            EmptyFolder(file("Screenshots", "inode/directory"), "Internal storage / DCIM / Camera"),
+            EmptyFolder(file("Old downloads", "inode/directory"), listOf("Download")),
+            EmptyFolder(file("Screenshots", "inode/directory"), listOf("DCIM", "Camera")),
         )
         val state = ToolsState(
             emptyFolders = empty,
+            emptyFolderRoot = listOf(Crumb("root", "Internal storage")),
+            emptyFolderCount = empty.size,
             scope = EmptyFolderScope.THIS_FOLDER,
             emptyChosen = setOf(empty[0].file.id),
         )
@@ -1518,6 +1526,8 @@ class ScreenShotsTest {
                 state = state,
                 files = emptyList(),
                 folderPath = "Internal storage / DCIM",
+                storageRootWord = "Internal storage",
+                deviceStorageRootId = "root",
                 onPickFile = {},
                 onCopyChecksum = {},
                 onScope = {},
