@@ -168,7 +168,9 @@ internal object AutomationWords {
         return context.getString(
             R.string.automation_action_with_values,
             title,
-            details.joinToString(context.getString(R.string.automation_list_separator)),
+            // The separator is the comma alone; the space after it is added here, so a
+            // resource compiler that trims trailing space cannot glue two words together.
+            details.joinToString(context.getString(R.string.automation_list_separator) + " "),
         )
     }
 

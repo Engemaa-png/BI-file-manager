@@ -451,5 +451,5 @@
     <string name="automation_category_storage">Speicher</string>
     <string name="automation_category_organization">Organisation</string>
     <string name="automation_action_with_values">%1$s: %2$s</string>
-    <string name="automation_list_separator">", "</string>
+    <string name="automation_list_separator">,</string>
 </resources>

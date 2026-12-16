@@ -482,5 +482,5 @@
     <string name="automation_category_storage">التخزين</string>
     <string name="automation_category_organization">التنظيم</string>
     <string name="automation_action_with_values">%1$s: %2$s</string>
-    <string name="automation_list_separator">"، "</string>
+    <string name="automation_list_separator">،</string>
 </resources>
