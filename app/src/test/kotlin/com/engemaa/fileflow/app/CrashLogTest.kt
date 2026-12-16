@@ -32,6 +32,19 @@ class CrashLogTest {
     }
 
     @Test
+    fun `the entry says which build, which phone and which language`() {
+        LanguageStore(context).remember(AppLanguage.GERMAN)
+
+        CrashLog.write(context, Thread.currentThread(), IllegalStateException("language"))
+
+        val trace = CrashLog.read(context)!!
+        assertTrue(trace.contains("Catfe "))
+        assertTrue(trace.contains("Android "))
+        assertTrue(trace.contains("language: chosen=GERMAN"))
+        assertTrue(trace.contains("pending=GERMAN"))
+    }
+
+    @Test
     fun `a trace is shown once and then forgotten`() {
         CrashLog.write(context, Thread.currentThread(), RuntimeException("once"))
         assertNotNull(CrashLog.read(context))

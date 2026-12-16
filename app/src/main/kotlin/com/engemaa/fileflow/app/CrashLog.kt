@@ -65,6 +65,8 @@ object CrashLog {
             PrintWriter(writer).use { error.printStackTrace(it) }
         }.toString()
         val entry = buildString {
+            append(describe(context))
+            append('\n')
             append(stamp)
             append("  ")
             append(thread.name)
@@ -84,6 +86,53 @@ object CrashLog {
                 ?.forEach { it.delete() }
         }
     }
+
+    /**
+     * What the app was when it stopped: the build, the phone, and the language it was
+     * carrying.
+     *
+     * A stack trace alone does not say which of those mattered. This is the part that makes
+     * a crash on somebody else's phone something that can be acted on, especially when the
+     * language is the thing that changed.
+     */
+    internal fun describe(context: Context): String = buildString {
+        append("Catfe ")
+        append(runCatching {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            val code = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode.toLong()
+            }
+            info.versionName + " (" + code + ")"
+        }.getOrDefault("unknown"))
+        append("\nAndroid ")
+        append(android.os.Build.VERSION.RELEASE)
+        append(" (API ")
+        append(android.os.Build.VERSION.SDK_INT)
+        append("), ")
+        append(android.os.Build.MANUFACTURER)
+        append(' ')
+        append(android.os.Build.MODEL)
+        append('\n')
+        append(languageState(context))
+    }
+
+    /** The language the app was carrying: what it was set to, and whether it was proving it. */
+    private fun languageState(context: Context): String = runCatching {
+        val preferences =
+            context.applicationContext.getSharedPreferences("catfe_language", Context.MODE_PRIVATE)
+        val chosen = preferences.getString("language", null) ?: "SYSTEM"
+        val pending = preferences.getString("language_pending", null) ?: "none"
+        val phone = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            val manager = context.getSystemService(android.app.LocaleManager::class.java)
+            manager?.applicationLocales?.toLanguageTags().orEmpty().ifEmpty { "none" }
+        } else {
+            "none (below Android 13)"
+        }
+        "language: chosen=" + chosen + " pending=" + pending + " phone=" + phone
+    }.getOrDefault("language: unknown")
 
     private fun directory(context: Context): File = File(context.filesDir, DIRECTORY)
 }

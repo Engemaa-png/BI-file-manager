@@ -78,7 +78,11 @@ everything else is listed as not built yet.
 - If the app stops before it can show anything, it writes the trace to its own storage and
   shows it on the next launch, in the phone's language rather than the app's (a crash may be
   the language's fault, and the screen that explains it must not repeat the same choice), with
-  a Copy button and a way to carry on. The newest three are kept. A crash that happens before
+  a Copy button and a way to carry on. The entry says what the app was when it stopped - the
+  build, the Android version, the maker and model of the phone, and the language it was
+  carrying (what it was set to, whether it was still proving it, and what the phone kept) -
+  because a stack trace on its own does not say which of those mattered. The newest three are
+  kept. A crash that happens before
   a screen is otherwise impossible to describe, and guessing at one twice is worse than
   reading it once.
 - History is a page of its own, not a dialog: each operation with what it touched, when it
