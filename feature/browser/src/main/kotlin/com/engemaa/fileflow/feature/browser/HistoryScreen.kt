@@ -33,6 +33,14 @@ import com.engemaa.fileflow.core.model.OperationLogRules
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.engemaa.fileflow.core.model.LoggedOperationKind
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 
 /**
  * The record of what the app did, as a page rather than a dialog.
@@ -42,6 +50,33 @@ import java.util.Locale
  * choices that decide what the record is: whether it records at all, and how far back it
  * remembers. The undo stays where it was, next to the operation it belongs to.
  */
+/**
+ * What the history page is showing: everything, or one kind of thing.
+ *
+ * [kind] of null is "all". The kinds offered are the ones the record actually holds, so a
+ * filter never sits there with nothing behind it.
+ */
+object HistoryFilters {
+
+    fun kinds(history: List<LoggedOperation>): List<LoggedOperationKind> =
+        LoggedOperationKind.entries.filter { kind -> history.any { it.kind == kind } }
+
+    fun matching(history: List<LoggedOperation>, kind: LoggedOperationKind?): List<LoggedOperation> =
+        if (kind == null) history else history.filter { it.kind == kind }
+
+    /** The word for one kind, in the language that is on. */
+    @StringRes
+    fun label(kind: LoggedOperationKind): Int = when (kind) {
+        LoggedOperationKind.CREATE -> R.string.history_kind_create
+        LoggedOperationKind.RENAME -> R.string.history_kind_rename
+        LoggedOperationKind.COPY -> R.string.history_kind_copy
+        LoggedOperationKind.MOVE -> R.string.history_kind_move
+        LoggedOperationKind.ZIP -> R.string.history_kind_zip
+        LoggedOperationKind.DELETE -> R.string.history_kind_delete
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HistoryScreen(
     history: List<LoggedOperation>,
@@ -55,6 +90,7 @@ fun HistoryScreen(
     onBack: () -> Unit,
 ) {
     val undoable = history.count { it.undoable }
+    var chosen by remember { mutableStateOf<LoggedOperationKind?>(null) }
     // Dates follow the language the app is speaking rather than the phone's own.
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     Surface(
@@ -149,12 +185,55 @@ fun HistoryScreen(
                     )
                 }
 
-                history.forEach { operation ->
+                if (history.isNotEmpty()) {
+                    // One chip per kind the record holds, with "All" first: a filter that
+                    // offers a kind nothing was ever done of is a filter that leads nowhere.
+                    Text(
+                        text = stringResource(R.string.history_filter),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        AssistChip(
+                            onClick = { chosen = null },
+                            label = { Text(stringResource(R.string.history_filter_all)) },
+                            leadingIcon = if (chosen == null) {
+                                { Text("✓") }
+                            } else {
+                                null
+                            },
+                        )
+                        HistoryFilters.kinds(history).forEach { kind ->
+                            AssistChip(
+                                onClick = { chosen = kind },
+                                label = { Text(stringResource(HistoryFilters.label(kind))) },
+                                leadingIcon = if (chosen == kind) {
+                                    { Text("✓") }
+                                } else {
+                                    null
+                                },
+                            )
+                        }
+                    }
+                    val shown = HistoryFilters.matching(history, chosen)
+                    if (shown.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.history_filter_none),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                HistoryFilters.matching(history, chosen).forEach { operation ->
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(operation.summary, style = MaterialTheme.typography.bodyLarge)
                         Text(
                             text = whenItHappened(operation.atMillis, locale) + " · " +
-                                operation.kind.name.lowercase(Locale.ROOT),
+                                stringResource(HistoryFilters.label(operation.kind)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -299,4 +299,13 @@
     <string name="error_connection_lost">The connection to the server dropped. Try again.</string>
     <string name="error_timeout">The server stopped answering. Try again, or check the connection.</string>
     <string name="error_not_found">That is not there any more.</string>
+    <string name="history_filter">Show</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_none">Nothing of that kind has been done yet.</string>
+    <string name="history_kind_create">New</string>
+    <string name="history_kind_rename">Renamed</string>
+    <string name="history_kind_copy">Copied</string>
+    <string name="history_kind_move">Moved</string>
+    <string name="history_kind_zip">Compressed</string>
+    <string name="history_kind_delete">Deleted</string>
 </resources>

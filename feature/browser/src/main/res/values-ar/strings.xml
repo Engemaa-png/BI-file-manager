@@ -350,4 +350,13 @@
     <string name="error_connection_lost">انقطع الاتصال بالخادم. حاول مرة أخرى.</string>
     <string name="error_timeout">توقف الخادم عن الإجابة. حاول مرة أخرى أو تحقق من الاتصال.</string>
     <string name="error_not_found">هذا لم يعد موجوداً.</string>
+    <string name="history_filter">اعرض</string>
+    <string name="history_filter_all">الكل</string>
+    <string name="history_filter_none">لم يُنفَّذ شيء من هذا النوع بعد.</string>
+    <string name="history_kind_create">جديد</string>
+    <string name="history_kind_rename">أُعيدت تسميته</string>
+    <string name="history_kind_copy">نُسخ</string>
+    <string name="history_kind_move">نُقل</string>
+    <string name="history_kind_zip">ضُغط</string>
+    <string name="history_kind_delete">حُذف</string>
 </resources>

@@ -292,4 +292,13 @@
     <string name="error_connection_lost">Die Verbindung zum Server ist abgebrochen. Versuch es noch einmal.</string>
     <string name="error_timeout">Der Server hat aufgehört zu antworten. Versuch es noch einmal oder prüfe die Verbindung.</string>
     <string name="error_not_found">Das ist nicht mehr da.</string>
+    <string name="history_filter">Zeigen</string>
+    <string name="history_filter_all">Alle</string>
+    <string name="history_filter_none">Davon wurde noch nichts gemacht.</string>
+    <string name="history_kind_create">Neu</string>
+    <string name="history_kind_rename">Umbenannt</string>
+    <string name="history_kind_copy">Kopiert</string>
+    <string name="history_kind_move">Verschoben</string>
+    <string name="history_kind_zip">Gepackt</string>
+    <string name="history_kind_delete">Gelöscht</string>
 </resources>

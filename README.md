@@ -88,7 +88,10 @@ everything else is listed as not built yet.
 - History is a page of its own, not a dialog: each operation with what it touched, when it
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list
-  remembers (50, 100, 250 or 500, oldest dropped first).
+  remembers (50, 100, 250 or 500, oldest dropped first). It can be read one kind at a time:
+  All, or whichever of new, renamed, copied, moved, compressed and deleted the record actually
+  holds, so the chips never offer a kind with nothing behind it. Each row names its kind in
+  the language that is on rather than with the name the code gives it.
 - Language: English, Arabic or German, from Settings, and Arabic turns the whole interface
   right to left. A number and its unit stay together in that direction: "39.1 MB" and "45%"
   read the same way in Arabic as in English, instead of the unit sliding in front of the
