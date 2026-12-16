@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.storage.StorageProvider
@@ -89,7 +90,7 @@ internal fun IndexGroupsSheet(
                 .padding(bottom = 16.dp),
         ) {
             Text(
-                text = "Index groups",
+                text = stringResource(R.string.index_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
@@ -97,7 +98,7 @@ internal fun IndexGroupsSheet(
 
             if (groups.isEmpty()) {
                 Text(
-                    text = "No index yet. Make one, choose what it covers, and build it.",
+                    text = stringResource(R.string.index_none),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
@@ -112,18 +113,18 @@ internal fun IndexGroupsSheet(
                 ) {
                     Text(text = group.name, style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        text = group.describe(),
+                        text = group.describe(context),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = group.state.describe(now),
+                        text = group.state.describe(context, now),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (buildingId == group.id) {
                         Text(
-                            text = "Building " + group.name + "...",
+                            text = stringResource(R.string.index_building, group.name),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -149,17 +150,17 @@ internal fun IndexGroupsSheet(
                                         },
                                     )
                                     buildingId = null
-                                    resultLine = buildReportLine(group, built)
+                                    resultLine = buildReportLine(context, group, built)
                                     reload()
                                     onBuilt()
                                 }
                             },
                             enabled = buildingId == null,
-                        ) { Text("Rebuild") }
+                        ) { Text(stringResource(R.string.index_rebuild)) }
                         TextButton(
                             onClick = { editing = group },
                             enabled = buildingId == null,
-                        ) { Text("Change") }
+                        ) { Text(stringResource(R.string.index_change)) }
                         TextButton(
                             onClick = {
                                 store.deleteGroup(group.id)
@@ -167,7 +168,7 @@ internal fun IndexGroupsSheet(
                                 onBuilt()
                             },
                             enabled = buildingId == null,
-                        ) { Text("Delete") }
+                        ) { Text(stringResource(R.string.index_delete)) }
                     }
                 }
                 HorizontalDivider()
@@ -192,9 +193,9 @@ internal fun IndexGroupsSheet(
                 Button(
                     onClick = { creating = true },
                     enabled = buildingId == null,
-                ) { Text("New index") }
+                ) { Text(stringResource(R.string.index_new)) }
                 TextButton(onClick = { leave(onOpenFullPage) }) {
-                    Text("Open the full page")
+                    Text(stringResource(R.string.index_open_page))
                 }
             }
         }

@@ -95,8 +95,10 @@ everything else is listed as not built yet.
   dimming, the transparency of the panels, and the menu and Settings colours), down to the
   names of the starting colours, which a screen reader speaks on a swatch, and the backup with
   the question that brings one back (what each part holds, what the file holds, and what a
-  restore did, counts included); the rest of the screens still say their words in code and
-  are being moved over a screen at a time.
+  restore did, counts included), and the index groups page with its sheet and its form (what a
+  group covers, how old its build is, when it rebuilds, why a name is refused, and the line a
+  rebuild reports); the rest of the screens still say their words in code and are being moved
+  over a screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents
@@ -1216,10 +1218,9 @@ Deliberately absent, so nothing here is mistaken for a promise:
   saved template can be used, shared as a file and deleted, but not renamed or edited in
   place. A templates repository can be read but not written to, and private repositories
   are not supported: only a public one is read.
-- Localisation of the screens named above as still saying their words in code: the index
-  groups page, the SFTP section, the automations section, the notification and the
-  storage-error sentences, and the summaries the history records. Everything else reads in
-  all three languages.
+- Localisation of the screens named above as still saying their words in code: the SFTP
+  section, the automations section, the notification and the storage-error sentences, and the
+  summaries the history records. Everything else reads in all three languages.
 
 ## Looking at a screen without a phone
 CI keeps the pictures a run renders: the workflow uploads `app/build/shots` as the

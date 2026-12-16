@@ -207,4 +207,109 @@
     </plurals>
 
     <string name="tools_intro">الأدوات التي تعرضها صفحة الأدوات. الأداة الموقفة لا تُحذف: تعود في اللحظة التي تشغّلها فيها.</string>
+
+    <string name="index_title">مجموعات الفهرس</string>
+    <string name="index_back">رجوع</string>
+    <string name="index_intro">الفهرس صورة لبعض ملفاتك، محفوظة على الجهاز ليستطيع البحث أن يجيب دون المرور على كل مجلد. والبحث الذكي يسأل الفهارس أولاً، ولا يمر على المجلدات إلا إذا لم تجد شيئاً.</string>
+    <string name="index_none">لا فهرس بعد. أنشئ واحداً، واختر ما يغطيه، وابنِه.</string>
+    <string name="index_building">يُبنى %1$s...</string>
+    <string name="index_rebuild">أعد البناء</string>
+    <string name="index_change">غيّر</string>
+    <string name="index_delete">احذف</string>
+    <string name="index_new">فهرس جديد</string>
+    <string name="index_change_title">تغيير الفهرس</string>
+    <string name="index_open_page">افتح الصفحة كاملة</string>
+    <string name="index_name">الاسم</string>
+    <string name="index_covers">ما يغطيه</string>
+    <string name="index_scope_everything_chip">كل شيء</string>
+    <string name="index_scope_folder_chip">هذا المجلد</string>
+    <string name="index_scope_types_chip">هذه الأنواع</string>
+    <string name="index_everything_note">كل مجلد يستطيع التطبيق الوصول إليه.</string>
+    <string name="index_no_folder_yet">لا مجلد بعد. أضف المجلد الذي أنت فيه، ثم اذهب إلى مجلد آخر وأضفه أيضاً.</string>
+    <string name="index_remove">إزالة</string>
+    <string name="index_choose_folders">اختر المجلدات</string>
+    <string name="index_add_current">أضف الذي أنا فيه</string>
+    <string name="index_types_field">الأنواع، مثل py و txt</string>
+    <string name="index_when_rebuilds">متى يُعاد بناؤه</string>
+    <string name="index_save">احفظ</string>
+    <string name="index_cancel">إلغاء</string>
+    <string name="index_up_one">مجلد واحد للأعلى</string>
+    <string name="index_storage_root">هذه المساحة (%1$s)</string>
+    <string name="index_added">أُضيف</string>
+    <string name="index_reading">يُقرأ...</string>
+    <string name="index_none_inside">لا مجلدات داخل هذا</string>
+    <string name="index_done">تم</string>
+    <string name="index_folder_unreadable">لم يُقرأ ذلك المجلد</string>
+
+    <string name="index_scope_everything">كل ما يستطيع التطبيق الوصول إليه</string>
+    <string name="index_scope_no_folder">لم يُختر مجلد بعد</string>
+    <string name="index_scope_no_types">لم تُختر امتدادات بعد</string>
+    <string name="index_scope_only_types">فقط %1$s</string>
+    <string name="index_scope_separator">"، "</string>
+    <string name="index_state_none">لا فهرس بعد</string>
+    <string name="index_built_moment">قبل لحظة</string>
+    <string name="index_built">%1$s، بُني %2$s</string>
+    <string name="index_describe">%1$s، %2$s</string>
+    <string name="index_update_manual">يُعاد بناؤه فقط حين أطلب</string>
+    <string name="index_rebuilt_on_open">يُعاد بناؤه في كل فتح للتطبيق</string>
+    <string name="index_rebuilt_hourly">يُعاد بناؤه كل ساعة</string>
+    <string name="index_rebuilt_daily">يُعاد بناؤه كل يوم</string>
+    <string name="index_rebuilt_weekly">يُعاد بناؤه كل أسبوع</string>
+    <string name="index_update_manual_label">فقط حين أعيد بناءه</string>
+    <string name="index_update_auto_label">أعِد بناءه عني</string>
+    <string name="index_freq_on_open">في كل فتح للتطبيق</string>
+    <string name="index_freq_hourly">كل ساعة</string>
+    <string name="index_freq_daily">كل يوم</string>
+    <string name="index_freq_weekly">كل أسبوع</string>
+    <string name="index_problem_blank">أعطِ الفهرس اسماً</string>
+    <string name="index_problem_long">هذا الاسم طويل جداً</string>
+    <string name="index_problem_taken">يوجد فهرس بهذا الاسم: %1$s</string>
+    <string name="index_default_name">فهرس %1$d</string>
+    <string name="index_report">%1$s: %2$s</string>
+    <string name="index_report_stopped">%1$s، توقف عند الحد</string>
+    <string name="index_report_and">%1$s، %2$s</string>
+    <string name="index_rebuild_gone">مجموعة الفهرس هذه لم تعد موجودة</string>
+    <string name="index_rebuild_foreign">بُنيت هذه المجموعة في مكان لا يصل إليه هذا التشغيل</string>
+    <plurals name="index_scope_folders">
+        <item quantity="one">مجلد واحد</item>
+        <item quantity="two">مجلدان</item>
+        <item quantity="few">%1$d مجلدات</item>
+        <item quantity="many">%1$d مجلداً</item>
+        <item quantity="other">%1$d مجلد</item>
+    </plurals>
+    <plurals name="index_items">
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصراً</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <plurals name="index_folders_unread">
+        <item quantity="one">تعذّرت قراءة مجلد واحد</item>
+        <item quantity="two">تعذّرت قراءة مجلدين</item>
+        <item quantity="few">تعذّرت قراءة %1$d مجلدات</item>
+        <item quantity="many">تعذّرت قراءة %1$d مجلداً</item>
+        <item quantity="other">تعذّرت قراءة %1$d مجلد</item>
+    </plurals>
+    <plurals name="index_built_minutes">
+        <item quantity="one">قبل دقيقة</item>
+        <item quantity="two">قبل دقيقتين</item>
+        <item quantity="few">قبل %1$d دقائق</item>
+        <item quantity="many">قبل %1$d دقيقة</item>
+        <item quantity="other">قبل %1$d دقيقة</item>
+    </plurals>
+    <plurals name="index_built_hours">
+        <item quantity="one">قبل ساعة</item>
+        <item quantity="two">قبل ساعتين</item>
+        <item quantity="few">قبل %1$d ساعات</item>
+        <item quantity="many">قبل %1$d ساعة</item>
+        <item quantity="other">قبل %1$d ساعة</item>
+    </plurals>
+    <plurals name="index_built_days">
+        <item quantity="one">قبل يوم</item>
+        <item quantity="two">قبل يومين</item>
+        <item quantity="few">قبل %1$d أيام</item>
+        <item quantity="many">قبل %1$d يوماً</item>
+        <item quantity="other">قبل %1$d يوم</item>
+    </plurals>
 </resources>

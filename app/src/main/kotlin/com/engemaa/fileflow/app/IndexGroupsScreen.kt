@@ -34,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.index.IndexFolder
 import com.engemaa.fileflow.core.index.IndexFrequency
@@ -93,7 +94,7 @@ internal fun IndexGroupsScreen(
                 AutomationOnIndexScan.afterScan(context)
             }
             buildingId = null
-            resultLine = buildReportLine(group, built)
+            resultLine = buildReportLine(context, group, built)
             reload()
             onBuilt()
         }
@@ -113,10 +114,13 @@ internal fun IndexGroupsScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.index_back),
                 )
             }
-            Text(text = "Index groups", style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = stringResource(R.string.index_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
         }
 
         Column(
@@ -127,16 +131,14 @@ internal fun IndexGroupsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "An index is a picture of some of your files, kept on the device so " +
-                    "a search can answer without walking every folder. A smart scan asks " +
-                    "the indexes first and only walks the folders when they have nothing.",
+                text = stringResource(R.string.index_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             if (groups.isEmpty()) {
                 Text(
-                    text = "No index yet. Make one, choose what it covers, and build it.",
+                    text = stringResource(R.string.index_none),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -145,18 +147,18 @@ internal fun IndexGroupsScreen(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(text = group.name, style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        text = group.describe(),
+                        text = group.describe(context),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = group.state.describe(now),
+                        text = group.state.describe(context, now),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (buildingId == group.id) {
                         Text(
-                            text = "Building " + group.name + "...",
+                            text = stringResource(R.string.index_building, group.name),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -169,11 +171,11 @@ internal fun IndexGroupsScreen(
                         TextButton(
                             onClick = { rebuild(group) },
                             enabled = buildingId == null,
-                        ) { Text("Rebuild") }
+                        ) { Text(stringResource(R.string.index_rebuild)) }
                         TextButton(
                             onClick = { editing = group },
                             enabled = buildingId == null,
-                        ) { Text("Change") }
+                        ) { Text(stringResource(R.string.index_change)) }
                         TextButton(
                             onClick = {
                                 store.deleteGroup(group.id)
@@ -181,7 +183,7 @@ internal fun IndexGroupsScreen(
                                 onBuilt()
                             },
                             enabled = buildingId == null,
-                        ) { Text("Delete") }
+                        ) { Text(stringResource(R.string.index_delete)) }
                     }
                 }
                 HorizontalDivider()
@@ -198,7 +200,7 @@ internal fun IndexGroupsScreen(
             Button(
                 onClick = { creating = true },
                 enabled = buildingId == null,
-            ) { Text("New index") }
+            ) { Text(stringResource(R.string.index_new)) }
         }
     }
 
@@ -242,7 +244,10 @@ internal fun IndexGroupDialog(
     onSave: (IndexGroup) -> Unit,
 ) {
     val others = existing.filter { it.id != group?.id }
-    var name by remember { mutableStateOf(group?.name ?: IndexGroupRules.nextName(existing)) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var name by remember {
+        mutableStateOf(group?.name ?: defaultIndexName(context, existing))
+    }
     var kind by remember { mutableStateOf(group?.scope?.kind ?: IndexScopeKind.EVERYTHING) }
     var folders by remember { mutableStateOf(group?.scope?.folders ?: emptyList()) }
     var picking by remember { mutableStateOf(false) }
@@ -252,6 +257,7 @@ internal fun IndexGroupDialog(
     var updateMode by remember { mutableStateOf(group?.updateMode ?: IndexUpdateMode.MANUAL) }
     var frequency by remember { mutableStateOf(group?.frequency ?: IndexFrequency.DAILY) }
     val problem = IndexGroupRules.nameProblem(name, others, ignoreId = group?.id)
+    val problemLine = problem?.describe(context, name)
 
     val scope = when (kind) {
         IndexScopeKind.EVERYTHING -> IndexScope(kind = IndexScopeKind.EVERYTHING)
@@ -271,19 +277,25 @@ internal fun IndexGroupDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (group == null) "New index" else "Change the index") },
+        title = {
+            Text(
+                stringResource(
+                    if (group == null) R.string.index_new else R.string.index_change_title,
+                ),
+            )
+        },
         text = {
             DialogBody {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.index_name)) },
                     singleLine = true,
                     isError = problem != null,
-                    supportingText = problem?.let { { Text(it) } },
+                    supportingText = problemLine?.let { said -> { Text(said) } },
                 )
 
-                SectionTitle("What it covers")
+                SectionTitle(stringResource(R.string.index_covers))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -291,26 +303,25 @@ internal fun IndexGroupDialog(
                     FilterChip(
                         selected = kind == IndexScopeKind.EVERYTHING,
                         onClick = { kind = IndexScopeKind.EVERYTHING },
-                        label = { Text("Everything") },
+                        label = { Text(stringResource(R.string.index_scope_everything_chip)) },
                     )
                     FilterChip(
                         selected = kind == IndexScopeKind.FOLDER,
                         onClick = { kind = IndexScopeKind.FOLDER },
                         enabled = currentFolderId != null,
-                        label = { Text("This folder") },
+                        label = { Text(stringResource(R.string.index_scope_folder_chip)) },
                     )
                     FilterChip(
                         selected = kind == IndexScopeKind.EXTENSIONS,
                         onClick = { kind = IndexScopeKind.EXTENSIONS },
-                        label = { Text("These types") },
+                        label = { Text(stringResource(R.string.index_scope_types_chip)) },
                     )
                 }
                 when (kind) {
                     IndexScopeKind.FOLDER -> Column {
                         if (folders.isEmpty()) {
                             Text(
-                                text = "No folder yet. Add the one you are in, then go to " +
-                                    "another folder and add that too.",
+                                text = stringResource(R.string.index_no_folder_yet),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -327,11 +338,13 @@ internal fun IndexGroupDialog(
                                 )
                                 TextButton(
                                     onClick = { folders = folders.filterNot { it.id == folder.id } },
-                                ) { Text("Remove") }
+                                ) { Text(stringResource(R.string.index_remove)) }
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            TextButton(onClick = { picking = true }) { Text("Choose folders") }
+                            TextButton(onClick = { picking = true }) {
+                                Text(stringResource(R.string.index_choose_folders))
+                            }
                             TextButton(
                                 onClick = {
                                     if (currentFolderId != null &&
@@ -346,26 +359,26 @@ internal fun IndexGroupDialog(
                                     }
                                 },
                                 enabled = currentFolderId != null,
-                            ) { Text("Add the one I am in") }
+                            ) { Text(stringResource(R.string.index_add_current)) }
                         }
                     }
 
                     IndexScopeKind.EXTENSIONS -> OutlinedTextField(
                         value = extensions,
                         onValueChange = { extensions = it },
-                        label = { Text("Types, e.g. py, txt") },
+                        label = { Text(stringResource(R.string.index_types_field)) },
                         singleLine = true,
                         isError = scope.extensions.isEmpty(),
                     )
 
                     IndexScopeKind.EVERYTHING -> Text(
-                        text = "Every folder the app can reach.",
+                        text = stringResource(R.string.index_everything_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
-                SectionTitle("When it rebuilds")
+                SectionTitle(stringResource(R.string.index_when_rebuilds))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -374,7 +387,7 @@ internal fun IndexGroupDialog(
                         FilterChip(
                             selected = updateMode == mode,
                             onClick = { updateMode = mode },
-                            label = { Text(mode.label) },
+                            label = { Text(stringResource(mode.labelRes())) },
                         )
                     }
                 }
@@ -387,7 +400,7 @@ internal fun IndexGroupDialog(
                             FilterChip(
                                 selected = frequency == option,
                                 onClick = { frequency = option },
-                                label = { Text(option.label) },
+                                label = { Text(stringResource(option.labelRes())) },
                             )
                         }
                     }
@@ -409,10 +422,10 @@ internal fun IndexGroupDialog(
                     )
                 },
                 enabled = canSave,
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.index_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.index_cancel)) }
         },
     )
 
@@ -451,6 +464,7 @@ private fun FolderPickerDialog(
     onToggle: (IndexFolder, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var stack by remember { mutableStateOf(listOf(rootFolderName to rootFolderId)) }
     var children by remember { mutableStateOf<List<StorageFile>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -464,7 +478,7 @@ private fun FolderPickerDialog(
                 .filter { it.isDirectory }
                 .sortedBy { it.name.lowercase() }
         } catch (failure: Exception) {
-            error = "That folder could not be read"
+            error = context.getString(R.string.index_folder_unreadable)
             emptyList()
         }
         loading = false
@@ -472,7 +486,7 @@ private fun FolderPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choose folders") },
+        title = { Text(stringResource(R.string.index_choose_folders)) },
         text = {
             DialogBody {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -484,7 +498,7 @@ private fun FolderPickerDialog(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Up one folder",
+                            contentDescription = stringResource(R.string.index_up_one),
                         )
                     }
                     Text(
@@ -518,18 +532,21 @@ private fun FolderPickerDialog(
                         },
                     )
                     Text(
-                        text = "This storage (" + rootFolderName + ")",
+                        text = stringResource(R.string.index_storage_root, rootFolderName),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        text = if (rootPicked) "Added" else "",
+                        text = if (rootPicked) stringResource(R.string.index_added) else "",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 if (loading) {
-                    Text(text = "Reading...", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = stringResource(R.string.index_reading),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
                 if (error.isNotEmpty()) {
                     Text(
@@ -569,7 +586,7 @@ private fun FolderPickerDialog(
                             modifier = Modifier.weight(1f),
                         )
                         Text(
-                            text = if (picked) "Added" else "",
+                            text = if (picked) stringResource(R.string.index_added) else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -577,7 +594,7 @@ private fun FolderPickerDialog(
                 }
                 if (!loading && error.isEmpty() && children.isEmpty()) {
                     Text(
-                        text = "No folders inside this one",
+                        text = stringResource(R.string.index_none_inside),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -585,7 +602,7 @@ private fun FolderPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Done") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.index_done)) }
         },
     )
 }

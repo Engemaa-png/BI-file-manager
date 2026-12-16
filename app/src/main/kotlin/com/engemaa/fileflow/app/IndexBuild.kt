@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.app
 
+import android.content.Context
 import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.storage.StorageProvider
 import kotlinx.coroutines.Dispatchers
@@ -28,22 +29,38 @@ internal suspend fun buildIndexGroup(
     built
 }
 
-/** What a build did, in one line, for the page and for the report. */
-internal fun buildReportLine(group: IndexGroup, built: IndexBuildResult): String = buildString {
-    append(group.name)
-    append(": ")
-    append(built.entries.size)
-    append(if (built.entries.size == 1) " item" else " items")
-    if (built.stoppedEarly) append(", stopped at the limit")
+/**
+ * What a build did, in one line, for the page and for the report.
+ *
+ * It takes a Context because it is written in a coroutine, when the build finishes, and
+ * only then shown; the counts go through the plural resources so a language that says two
+ * differently from three gets its own word.
+ */
+internal fun buildReportLine(
+    context: Context,
+    group: IndexGroup,
+    built: IndexBuildResult,
+): String {
+    var line = context.getString(
+        R.string.index_report,
+        group.name,
+        context.resources.getQuantityString(
+            R.plurals.index_items,
+            built.entries.size,
+            built.entries.size,
+        ),
+    )
+    if (built.stoppedEarly) line = context.getString(R.string.index_report_stopped, line)
     if (built.foldersSkipped > 0) {
-        append(", ")
-        append(built.foldersSkipped)
-        append(
-            if (built.foldersSkipped == 1) {
-                " folder could not be read"
-            } else {
-                " folders could not be read"
-            },
+        line = context.getString(
+            R.string.index_report_and,
+            line,
+            context.resources.getQuantityString(
+                R.plurals.index_folders_unread,
+                built.foldersSkipped,
+                built.foldersSkipped,
+            ),
         )
     }
+    return line
 }

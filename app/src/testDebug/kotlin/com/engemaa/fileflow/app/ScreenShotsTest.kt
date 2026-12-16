@@ -1249,4 +1249,33 @@ class ScreenShotsTest {
         report("settings-backup-ar", bitmap)
     }
 
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the form for a new index in Arabic`() {
+        // The form is where the words are densest on this page: the name field, the three
+        // things an index can cover, and the two questions about rebuilding it.
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val provider = com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider(
+            context = context,
+            shareAuthority = context.packageName + ".files",
+        )
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                IndexGroupDialog(
+                    group = null,
+                    existing = emptyList(),
+                    provider = provider,
+                    rootFolderId = "/storage/emulated/0",
+                    rootFolderName = "Internal storage",
+                    currentFolderId = "/storage/emulated/0/Download",
+                    currentFolderPath = "/storage/emulated/0/Download",
+                    onDismiss = {},
+                    onSave = {},
+                )
+            }
+        }
+        report("index-form-ar", saveDialogNoIdle("index-form-ar"))
+    }
+
 }

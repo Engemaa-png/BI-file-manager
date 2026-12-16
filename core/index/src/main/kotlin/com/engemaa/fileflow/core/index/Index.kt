@@ -76,21 +76,6 @@ data class IndexScope(
         IndexScopeKind.EXTENSIONS -> !entry.isDirectory && entry.extension in extensions
     }
 
-    fun describe(): String = when (kind) {
-        IndexScopeKind.EVERYTHING -> "Everything the app can reach"
-        IndexScopeKind.FOLDER -> when (folders.size) {
-            0 -> "No folder chosen yet"
-            1 -> folders[0].name
-            else -> folders.size.toString() + " folders"
-        }
-
-        IndexScopeKind.EXTENSIONS ->
-            if (extensions.isEmpty()) {
-                "No extensions chosen yet"
-            } else {
-                "Only " + extensions.sorted().joinToString(", ") { "." + it }
-            }
-    }
 
     /**
      * The folders as one line, for the column that stores them.
@@ -122,10 +107,15 @@ data class IndexScope(
     }
 }
 
-/** Whether a group waits to be told, or keeps itself up to date. */
-enum class IndexUpdateMode(val label: String) {
-    MANUAL("Only when I rebuild it"),
-    AUTOMATIC("Rebuild it for me"),
+/**
+ * Whether a group waits to be told, or keeps itself up to date.
+ *
+ * The words for these two are resource ids in the app: an enum carrying English puts that
+ * English on an Arabic screen.
+ */
+enum class IndexUpdateMode {
+    MANUAL,
+    AUTOMATIC,
 }
 
 /**
@@ -135,12 +125,12 @@ enum class IndexUpdateMode(val label: String) {
  * different question from how often, and mixing the two made the setting read as
  * one list where one entry was not a frequency at all.
  */
-enum class IndexFrequency(val label: String, val millis: Long) {
+enum class IndexFrequency(val millis: Long) {
     /** Rebuilt the next time the app opens, however long that takes. */
-    ON_OPEN("Every time the app opens", 0L),
-    HOURLY("Every hour", 60L * 60L * 1000L),
-    DAILY("Every day", 24L * 60L * 60L * 1000L),
-    WEEKLY("Every week", 7L * 24L * 60L * 60L * 1000L),
+    ON_OPEN(0L),
+    HOURLY(60L * 60L * 1000L),
+    DAILY(24L * 60L * 60L * 1000L),
+    WEEKLY(7L * 24L * 60L * 60L * 1000L),
 }
 
 /** What a group knows about its last build. */
@@ -149,25 +139,6 @@ data class IndexState(
     val entries: Int = 0,
 ) {
     val exists: Boolean get() = builtAt > 0L
-
-    /** The line saying how old this group's build is. */
-    fun describe(now: Long): String {
-        if (!exists) return "No index yet"
-        val age = now - builtAt
-        val whenText = when {
-            age < MINUTE -> "a moment ago"
-            age < HOUR -> (age / MINUTE).toString() + " minutes ago"
-            age < DAY -> (age / HOUR).toString() + if (age / HOUR == 1L) " hour ago" else " hours ago"
-            else -> (age / DAY).toString() + if (age / DAY == 1L) " day ago" else " days ago"
-        }
-        return entries.toString() + " items, built " + whenText
-    }
-
-    private companion object {
-        const val MINUTE = 60L * 1000L
-        const val HOUR = 60L * MINUTE
-        const val DAY = 24L * HOUR
-    }
 }
 
 /**
@@ -192,15 +163,6 @@ data class IndexGroup(
             IndexFrequency.ON_OPEN -> false
             else -> !state.exists || now - state.builtAt >= frequency.millis
         }
-    }
-
-    /** One line for the row in the side sheet and in Settings. */
-    fun describe(): String {
-        val update = when (updateMode) {
-            IndexUpdateMode.MANUAL -> "rebuilt only when I ask"
-            IndexUpdateMode.AUTOMATIC -> "rebuilt " + frequency.label.lowercase()
-        }
-        return scope.describe() + ", " + update
     }
 }
 
@@ -241,12 +203,30 @@ object IndexRebuildRules {
 /** Rules for the list of groups itself, kept here so every screen agrees. */
 object IndexGroupRules {
 
-    /** The name a new group gets, counting up until it is not taken. */
-    fun nextName(existing: List<IndexGroup>): String {
+    /**
+     * The first number a new group can be given.
+     *
+     * The name itself is made where it is shown, in the language the app is speaking, so
+     * the caller says how a number becomes a name and the rule counts until that name is
+     * free.
+     */
+    fun nextNumber(existing: List<IndexGroup>, nameOf: (Int) -> String): Int {
         val taken = existing.map { it.name.lowercase() }.toSet()
         var number = 1
-        while (("index " + number) in taken) number++
-        return "Index " + number
+        while (nameOf(number).lowercase() in taken) number++
+        return number
+    }
+
+    /** Why a name cannot be used, as a reason rather than as a sentence. */
+    enum class NameProblem {
+        /** Nothing was typed. */
+        BLANK,
+
+        /** Longer than a row can show. */
+        TOO_LONG,
+
+        /** Another group already answers to it. */
+        TAKEN,
     }
 
     /**
@@ -255,12 +235,16 @@ object IndexGroupRules {
      * Null means yes. A blank name leaves a row nobody can recognise, and a
      * duplicate makes two groups look like one.
      */
-    fun nameProblem(name: String, existing: List<IndexGroup>, ignoreId: String? = null): String? {
+    fun nameProblem(
+        name: String,
+        existing: List<IndexGroup>,
+        ignoreId: String? = null,
+    ): NameProblem? {
         val trimmed = name.trim()
-        if (trimmed.isEmpty()) return "Give the index a name"
-        if (trimmed.length > 40) return "That name is too long"
+        if (trimmed.isEmpty()) return NameProblem.BLANK
+        if (trimmed.length > 40) return NameProblem.TOO_LONG
         val clash = existing.any { it.id != ignoreId && it.name.equals(trimmed, ignoreCase = true) }
-        if (clash) return "There is already an index called " + trimmed
+        if (clash) return NameProblem.TAKEN
         return null
     }
 }

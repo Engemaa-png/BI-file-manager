@@ -35,7 +35,10 @@ internal object IndexGroupRebuild {
         override suspend fun rebuild(groupId: String): ReindexOutcome {
             val store = SearchIndexStore(context)
             val group = store.group(groupId)
-                ?: return ReindexOutcome(false, "that index group is no longer there")
+                ?: return ReindexOutcome(
+                    false,
+                    context.getString(R.string.index_rebuild_gone),
+                )
             // A group whose files came from another place (a server) is not rebuilt over
             // the phone's storage: it would replace its entries with the wrong ones.
             val foreign = store.search(listOf(groupId), IndexQuery(text = ""), limit = 1)
@@ -43,7 +46,7 @@ internal object IndexGroupRebuild {
             if (foreign != null) {
                 return ReindexOutcome(
                     false,
-                    "this group was built somewhere this run cannot reach",
+                    context.getString(R.string.index_rebuild_foreign),
                 )
             }
             val built = buildIndexGroup(
@@ -54,7 +57,7 @@ internal object IndexGroupRebuild {
                 group = group,
                 onScanFinished = onScanFinished,
             )
-            return ReindexOutcome(true, buildReportLine(group, built))
+            return ReindexOutcome(true, buildReportLine(context, group, built))
         }
     }
 

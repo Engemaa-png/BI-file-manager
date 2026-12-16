@@ -211,4 +211,93 @@
 
     <!-- Settings: the tools the Tools page offers. -->
     <string name="tools_intro">The tools the Tools page offers. A tool that is switched off is not deleted: it comes back the moment you switch it on again.</string>
+
+    <!-- Index groups: the page, the sheet and the form. -->
+    <string name="index_title">Index groups</string>
+    <string name="index_back">Back</string>
+    <string name="index_intro">An index is a picture of some of your files, kept on the device so a search can answer without walking every folder. A smart scan asks the indexes first and only walks the folders when they have nothing.</string>
+    <string name="index_none">No index yet. Make one, choose what it covers, and build it.</string>
+    <string name="index_building">Building %1$s...</string>
+    <string name="index_rebuild">Rebuild</string>
+    <string name="index_change">Change</string>
+    <string name="index_delete">Delete</string>
+    <string name="index_new">New index</string>
+    <string name="index_change_title">Change the index</string>
+    <string name="index_open_page">Open the full page</string>
+    <string name="index_name">Name</string>
+    <string name="index_covers">What it covers</string>
+    <string name="index_scope_everything_chip">Everything</string>
+    <string name="index_scope_folder_chip">This folder</string>
+    <string name="index_scope_types_chip">These types</string>
+    <string name="index_everything_note">Every folder the app can reach.</string>
+    <string name="index_no_folder_yet">No folder yet. Add the one you are in, then go to another folder and add that too.</string>
+    <string name="index_remove">Remove</string>
+    <string name="index_choose_folders">Choose folders</string>
+    <string name="index_add_current">Add the one I am in</string>
+    <string name="index_types_field">Types, e.g. py, txt</string>
+    <string name="index_when_rebuilds">When it rebuilds</string>
+    <string name="index_save">Save</string>
+    <string name="index_cancel">Cancel</string>
+    <string name="index_up_one">Up one folder</string>
+    <string name="index_storage_root">This storage (%1$s)</string>
+    <string name="index_added">Added</string>
+    <string name="index_reading">Reading...</string>
+    <string name="index_none_inside">No folders inside this one</string>
+    <string name="index_done">Done</string>
+    <string name="index_folder_unreadable">That folder could not be read</string>
+
+    <!-- Index groups: what a group says about itself. -->
+    <string name="index_scope_everything">Everything the app can reach</string>
+    <string name="index_scope_no_folder">No folder chosen yet</string>
+    <string name="index_scope_no_types">No extensions chosen yet</string>
+    <string name="index_scope_only_types">Only %1$s</string>
+    <string name="index_scope_separator">", "</string>
+    <string name="index_state_none">No index yet</string>
+    <string name="index_built_moment">a moment ago</string>
+    <string name="index_built">%1$s, built %2$s</string>
+    <string name="index_describe">%1$s, %2$s</string>
+    <string name="index_update_manual">rebuilt only when I ask</string>
+    <string name="index_rebuilt_on_open">rebuilt every time the app opens</string>
+    <string name="index_rebuilt_hourly">rebuilt every hour</string>
+    <string name="index_rebuilt_daily">rebuilt every day</string>
+    <string name="index_rebuilt_weekly">rebuilt every week</string>
+    <string name="index_update_manual_label">Only when I rebuild it</string>
+    <string name="index_update_auto_label">Rebuild it for me</string>
+    <string name="index_freq_on_open">Every time the app opens</string>
+    <string name="index_freq_hourly">Every hour</string>
+    <string name="index_freq_daily">Every day</string>
+    <string name="index_freq_weekly">Every week</string>
+    <string name="index_problem_blank">Give the index a name</string>
+    <string name="index_problem_long">That name is too long</string>
+    <string name="index_problem_taken">There is already an index called %1$s</string>
+    <string name="index_default_name">Index %1$d</string>
+    <string name="index_report">%1$s: %2$s</string>
+    <string name="index_report_stopped">%1$s, stopped at the limit</string>
+    <string name="index_report_and">%1$s, %2$s</string>
+    <string name="index_rebuild_gone">That index group is no longer there</string>
+    <string name="index_rebuild_foreign">This group was built somewhere this run cannot reach</string>
+    <plurals name="index_scope_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="index_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="index_folders_unread">
+        <item quantity="one">%1$d folder could not be read</item>
+        <item quantity="other">%1$d folders could not be read</item>
+    </plurals>
+    <plurals name="index_built_minutes">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="index_built_hours">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="index_built_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>

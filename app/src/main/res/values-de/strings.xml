@@ -201,4 +201,91 @@
     </plurals>
 
     <string name="tools_intro">Die Werkzeuge, die die Werkzeugseite anbietet. Ein ausgeschaltetes Werkzeug wird nicht gelöscht: es ist wieder da, sobald du es einschaltest.</string>
+
+    <string name="index_title">Indexgruppen</string>
+    <string name="index_back">Zurück</string>
+    <string name="index_intro">Ein Index ist ein Abbild eines Teils deiner Dateien, auf dem Gerät behalten, damit eine Suche antworten kann, ohne jeden Ordner zu durchlaufen. Ein intelligenter Scan fragt zuerst die Indizes und durchläuft die Ordner nur, wenn sie nichts haben.</string>
+    <string name="index_none">Noch kein Index. Leg einen an, wähle, was er umfasst, und bau ihn.</string>
+    <string name="index_building">Baue %1$s...</string>
+    <string name="index_rebuild">Neu bauen</string>
+    <string name="index_change">Ändern</string>
+    <string name="index_delete">Löschen</string>
+    <string name="index_new">Neuer Index</string>
+    <string name="index_change_title">Index ändern</string>
+    <string name="index_open_page">Die ganze Seite öffnen</string>
+    <string name="index_name">Name</string>
+    <string name="index_covers">Was er umfasst</string>
+    <string name="index_scope_everything_chip">Alles</string>
+    <string name="index_scope_folder_chip">Dieser Ordner</string>
+    <string name="index_scope_types_chip">Diese Typen</string>
+    <string name="index_everything_note">Jeder Ordner, den die App erreichen kann.</string>
+    <string name="index_no_folder_yet">Noch kein Ordner. Füge den hinzu, in dem du bist, geh dann in einen anderen und füge den auch hinzu.</string>
+    <string name="index_remove">Entfernen</string>
+    <string name="index_choose_folders">Ordner wählen</string>
+    <string name="index_add_current">Den hier hinzufügen</string>
+    <string name="index_types_field">Typen, z. B. py, txt</string>
+    <string name="index_when_rebuilds">Wann er neu gebaut wird</string>
+    <string name="index_save">Speichern</string>
+    <string name="index_cancel">Abbrechen</string>
+    <string name="index_up_one">Eine Ebene höher</string>
+    <string name="index_storage_root">Dieser Speicher (%1$s)</string>
+    <string name="index_added">Hinzugefügt</string>
+    <string name="index_reading">Lese...</string>
+    <string name="index_none_inside">Keine Ordner in diesem</string>
+    <string name="index_done">Fertig</string>
+    <string name="index_folder_unreadable">Dieser Ordner ließ sich nicht lesen</string>
+
+    <string name="index_scope_everything">Alles, was die App erreichen kann</string>
+    <string name="index_scope_no_folder">Noch kein Ordner gewählt</string>
+    <string name="index_scope_no_types">Noch keine Endungen gewählt</string>
+    <string name="index_scope_only_types">Nur %1$s</string>
+    <string name="index_scope_separator">", "</string>
+    <string name="index_state_none">Noch kein Index</string>
+    <string name="index_built_moment">vor einem Augenblick</string>
+    <string name="index_built">%1$s, gebaut %2$s</string>
+    <string name="index_describe">%1$s, %2$s</string>
+    <string name="index_update_manual">neu gebaut nur, wenn ich es sage</string>
+    <string name="index_rebuilt_on_open">neu gebaut bei jedem Start der App</string>
+    <string name="index_rebuilt_hourly">neu gebaut jede Stunde</string>
+    <string name="index_rebuilt_daily">neu gebaut jeden Tag</string>
+    <string name="index_rebuilt_weekly">neu gebaut jede Woche</string>
+    <string name="index_update_manual_label">Nur wenn ich neu baue</string>
+    <string name="index_update_auto_label">Bau ihn für mich neu</string>
+    <string name="index_freq_on_open">Bei jedem Start der App</string>
+    <string name="index_freq_hourly">Jede Stunde</string>
+    <string name="index_freq_daily">Jeden Tag</string>
+    <string name="index_freq_weekly">Jede Woche</string>
+    <string name="index_problem_blank">Gib dem Index einen Namen</string>
+    <string name="index_problem_long">Dieser Name ist zu lang</string>
+    <string name="index_problem_taken">Es gibt schon einen Index namens %1$s</string>
+    <string name="index_default_name">Index %1$d</string>
+    <string name="index_report">%1$s: %2$s</string>
+    <string name="index_report_stopped">%1$s, am Limit gestoppt</string>
+    <string name="index_report_and">%1$s, %2$s</string>
+    <string name="index_rebuild_gone">Diese Indexgruppe gibt es nicht mehr</string>
+    <string name="index_rebuild_foreign">Diese Gruppe wurde an einem Ort gebaut, den dieser Lauf nicht erreicht</string>
+    <plurals name="index_scope_folders">
+        <item quantity="one">%1$d Ordner</item>
+        <item quantity="other">%1$d Ordner</item>
+    </plurals>
+    <plurals name="index_items">
+        <item quantity="one">%1$d Eintrag</item>
+        <item quantity="other">%1$d Einträge</item>
+    </plurals>
+    <plurals name="index_folders_unread">
+        <item quantity="one">%1$d Ordner war nicht lesbar</item>
+        <item quantity="other">%1$d Ordner waren nicht lesbar</item>
+    </plurals>
+    <plurals name="index_built_minutes">
+        <item quantity="one">vor %1$d Minute</item>
+        <item quantity="other">vor %1$d Minuten</item>
+    </plurals>
+    <plurals name="index_built_hours">
+        <item quantity="one">vor %1$d Stunde</item>
+        <item quantity="other">vor %1$d Stunden</item>
+    </plurals>
+    <plurals name="index_built_days">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
 </resources>
