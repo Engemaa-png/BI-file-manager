@@ -1,6 +1,5 @@
 package com.engemaa.fileflow.app
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -18,6 +17,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
+import com.engemaa.fileflow.feature.browser.DialogBody
 import java.io.File
 
 /**
@@ -50,7 +50,9 @@ internal fun GoToPathDialog(
         onDismissRequest = onDismiss,
         title = { Text("Go to a folder by path") },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            // The same body the other dialogs use: a plain Column in this slot is measured
+            // with its intrinsic height and a text field inside it can loop forever.
+            DialogBody {
                 OutlinedTextField(
                     value = typed,
                     onValueChange = { typed = it },
