@@ -1260,7 +1260,10 @@ class ScreenShotsTest {
             context = context,
             shareAuthority = context.packageName + ".files",
         )
-        compose.setContent {
+        // The name field's cursor blinks forever, so nothing here waits for the screen to
+        // settle: the content is set on the activity and the clock advanced by hand.
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
             FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
                 IndexGroupDialog(
                     group = null,
@@ -1275,6 +1278,9 @@ class ScreenShotsTest {
                 )
             }
         }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
         report("index-form-ar", saveDialogNoIdle("index-form-ar"))
     }
 
