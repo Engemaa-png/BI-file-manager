@@ -22,7 +22,9 @@ class NumbersTest {
         val characters = text.map { it.toString() }.toTypedArray()
         val levels = ByteArray(text.length) { bidi.getLevelAt(it).toByte() }
         Bidi.reorderVisually(levels, 0, characters, 0, characters.size)
-        return characters.joinToString("")
+        // The isolate marks are invisible markup, and reordering swaps their ends; what
+        // matters is the order of the letters, digits and units he actually sees.
+        return characters.joinToString("").replace("\u2066", "").replace("\u2069", "")
     }
 
     @Test

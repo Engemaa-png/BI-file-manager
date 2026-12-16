@@ -35,7 +35,11 @@ object SizeFormat {
  * The number and its unit are wrapped so they keep their order in a right-to-left line: an
  * Arabic screen that drew "MB 1.4" would be saying something else.
  */
-fun formatSize(bytes: Long?): String = Numbers.withUnit(sizeText(bytes))
+fun formatSize(bytes: Long?): String {
+    val said = sizeText(bytes)
+    // No size at all is not a size of zero: it stays empty so a caller can say "Unknown".
+    return if (said.isEmpty()) "" else Numbers.withUnit(said)
+}
 
 /** The size in words, before the direction wrapping. */
 private fun sizeText(bytes: Long?): String {

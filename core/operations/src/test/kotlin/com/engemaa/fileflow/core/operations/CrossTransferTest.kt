@@ -118,7 +118,7 @@ class CrossTransferTest {
         assertTrue(outcome.copied)
         assertEquals("notes.txt", outcome.landedAs)
         assertEquals("hello there", server.body("notes.txt"))
-        assertEquals("Copied 11 B.", outcome.note)
+        assertEquals("Copied " + com.engemaa.fileflow.core.model.Numbers.withUnit("11 B") + ".", outcome.note)
     }
 
     @Test

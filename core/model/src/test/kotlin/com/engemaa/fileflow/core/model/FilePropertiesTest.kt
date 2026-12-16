@@ -37,7 +37,7 @@ class FilePropertiesTest {
 
         assertEquals("photo.png", properties.name)
         assertEquals("PNG file", properties.kind)
-        assertEquals("2.0 KB", properties.sizeLabel)
+        assertEquals(Numbers.withUnit("2.0 KB"), properties.sizeLabel)
         assertEquals("12 Dec 2026", properties.modifiedLabel)
         assertEquals("Internal storage / DCIM", properties.location)
         assertEquals("image/png", properties.mimeLabel)
@@ -104,7 +104,7 @@ class FilePropertiesTest {
     @Test
     fun `a folder's contents are worded with nouns and a size`() {
         assertEquals(
-            "3 files in 1 folder, 1.5 MB",
+            "3 files in 1 folder, " + Numbers.withUnit("1.5 MB"),
             FilePropertyBuilder.contentsLabel(
                 bytes = 1536L * 1024L,
                 files = 3,
