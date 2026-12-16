@@ -57,6 +57,8 @@ import com.engemaa.fileflow.core.model.OperationLogRules
 import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
+import com.engemaa.fileflow.core.model.ClashSide
+import com.engemaa.fileflow.core.model.ConflictRules
 import com.engemaa.fileflow.core.model.JournalEntry
 import com.engemaa.fileflow.core.model.RepeatKind
 import com.engemaa.fileflow.core.model.RepeatRequest
@@ -987,7 +989,80 @@ class BrowserViewModel(
 
     /** He said no, or closed it: nothing happens. */
     fun dismissPaste() {
-        _state.update { it.copy(pasteConfirm = null) }
+        _state.update { it.copy(pasteConfirm = null, clash = null) }
+    }
+
+    /**
+     * Works out whether the file coming in is the same file as the one already here.
+     *
+     * The size is read for both, and so is the SHA-256: a name clash is a question about
+     * contents, and a fingerprint is the only answer that settles it. It is a long read on a
+     * big file, which is why it runs as an operation with a line of its own rather than as
+     * something that happens while he watches the dialog.
+     */
+    fun compareClash(file: StorageFile) {
+        val existing = _state.value.items.firstOrNull { it.name == file.name && it.id != file.id }
+        if (existing == null) {
+            setMessage("Nothing here has that name any more, so there is nothing to compare.")
+            return
+        }
+        trackedLaunch {
+            runAction("Compare") {
+                val incomingHash = if (file.isDirectory) null else runCatching {
+                    fileTools.sha256(file.id)
+                }.getOrNull()
+                val existingHash = if (existing.isDirectory) null else runCatching {
+                    fileTools.sha256(existing.id)
+                }.getOrNull()
+                val comparison = ConflictRules.compare(
+                    incoming = ClashSide(
+                        name = file.name,
+                        size = file.size,
+                        modifiedAt = file.modifiedAt,
+                        sha256 = incomingHash,
+                    ),
+                    existing = ClashSide(
+                        name = existing.name,
+                        size = existing.size,
+                        modifiedAt = existing.modifiedAt,
+                        sha256 = existingHash,
+                    ),
+                )
+                _state.update { it.copy(clash = comparison) }
+            }
+        }
+    }
+
+    /** Leaves the copy out, because the file already there is the same file. */
+    fun skipClash() {
+        val clash = _state.value.clash ?: return
+        _state.update { state ->
+            val request = state.pasteConfirm ?: return@update state.copy(clash = null)
+            state.copy(
+                clash = null,
+                pasteConfirm = request.copy(skipped = request.skipped + clash.incoming.name),
+            )
+        }
+    }
+
+    /** Deletes the file already there, so the copy takes its name. */
+    fun replaceClash() {
+        val clash = _state.value.clash ?: return
+        _state.update { state ->
+            val request = state.pasteConfirm ?: return@update state.copy(clash = null)
+            state.copy(
+                clash = null,
+                pasteConfirm = request.copy(
+                    replacements = request.replacements + clash.incoming.name,
+                    skipped = request.skipped - clash.incoming.name,
+                ),
+            )
+        }
+    }
+
+    /** Keeps both: the copy is given a number instead, which is what the plan said. */
+    fun keepBoth() {
+        _state.update { it.copy(clash = null) }
     }
 
     fun copyFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.COPY)
@@ -1021,11 +1096,42 @@ class BrowserViewModel(
 
     /** He said yes to the paste he was shown. */
     fun confirmPaste() {
-        _state.update { it.copy(pasteConfirm = null) }
+        val request = _state.value.pasteConfirm
+        _state.update { it.copy(pasteConfirm = null, clash = null) }
         val clipboard = _state.value.clipboard ?: return
         val folderId = _state.value.folderId ?: return
+        // What he decided about the names that were taken: a file he asked to leave out is
+        // not carried, and a file he asked to replace has the one already here deleted first
+        // so the copy takes the name rather than a number.
+        val skipped = request?.skipped ?: emptySet()
+        val replacements = request?.replacements ?: emptySet()
+        val carrying = clipboard.files.filterNot { it.name in skipped }
+        if (carrying.isEmpty()) {
+            setMessage("Nothing was carried: the files that were going are the same as the ones here.")
+            return
+        }
+        val here = _state.value.items
         trackedLaunch {
             runAction("Paste") {
+                if (replacements.isNotEmpty()) {
+                    val out = here.filter { it.name in replacements }
+                    if (out.isNotEmpty()) {
+                        // The copy takes the name only when the file holding it goes, and a
+                        // file the bin keeps is not gone: it is put aside where he can still
+                        // reach it. Only what the bin will not hold is deleted outright.
+                        val path = _state.value.crumbs.joinToString("/") { it.name }
+                        val held = out.filter { file ->
+                            binBridge?.keep(
+                                file = file,
+                                folderId = folderId,
+                                path = path + "/" + file.name,
+                                trigger = BinTrigger.DELETE,
+                            ) == true
+                        }
+                        val gone = out.filterNot { file -> held.any { it.id == file.id } }
+                        if (gone.isNotEmpty()) engine.delete(gone) { }
+                    }
+                }
                 val conflict = ConflictPolicy.RENAME
                 val report = journaledReport(
                     operation = if (clipboard.mode == ClipboardMode.COPY) "Copy" else "Move",
@@ -1044,11 +1150,11 @@ class BrowserViewModel(
                     ),
                 ) { checkpoint ->
                     when (clipboard.mode) {
-                        ClipboardMode.COPY -> engine.copy(clipboard.files, folderId, conflict) { progress ->
+                        ClipboardMode.COPY -> engine.copy(carrying, folderId, conflict) { progress ->
                             _state.update { it.copy(progress = progress) }
                             checkpoint(progress.itemIndex - 1, 0)
                         }
-                        ClipboardMode.MOVE -> engine.move(clipboard.files, folderId, conflict) { progress ->
+                        ClipboardMode.MOVE -> engine.move(carrying, folderId, conflict) { progress ->
                             _state.update { it.copy(progress = progress) }
                             checkpoint(progress.itemIndex - 1, 0)
                         }

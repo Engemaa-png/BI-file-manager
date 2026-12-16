@@ -75,6 +75,12 @@ everything else is listed as not built yet.
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list
   remembers (50, 100, 250 or 500, oldest dropped first).
+- Compare the two files when a name is taken. The paste question marks each file whose name is
+  already there and offers "Compare the two files": the two are shown side by side with size,
+  date and whether their SHA-256 fingerprints match, and the app says plainly when the contents
+  were not compared instead of implying they are the same. From there he can leave the copy
+  out, replace the one that is there (it goes to the bin when the bin keeps it), or keep both,
+  which gives the copy a number as before.
 - Bookmark a single file, not just a folder. A file's menu offers "Bookmark this file" and the
   side sheet lists it with its own icon; opening the bookmark goes to the folder that holds the
   file and marks it there, because a bookmark to one file has to land on the file. Favourites

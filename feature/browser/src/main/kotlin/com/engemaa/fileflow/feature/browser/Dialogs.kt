@@ -51,6 +51,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import com.engemaa.fileflow.core.model.ClashComparison
+import com.engemaa.fileflow.core.model.ClashSide
+import com.engemaa.fileflow.core.model.ClashVerdict
+import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
 
@@ -329,7 +333,11 @@ private fun SheetAction(
  * that scrolls silently looks like it showed everything.
  */
 @Composable
-private fun PlannedFileList(steps: List<PlannedFile>) {
+private fun PlannedFileList(
+    steps: List<PlannedFile>,
+    /** Offered only for a name that is taken: nothing else has a second file to compare. */
+    onCompare: ((PlannedFile) -> Unit)? = null,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -343,6 +351,14 @@ private fun PlannedFileList(steps: List<PlannedFile>) {
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(bottom = 6.dp),
             )
+            if (step.taken && onCompare != null) {
+                TextButton(
+                    onClick = { onCompare(step) },
+                    modifier = Modifier.padding(bottom = 6.dp),
+                ) {
+                    Text("Compare the two files")
+                }
+            }
         }
         val hidden = steps.size - OperationPlan.SHOWN
         if (hidden > 0) {
@@ -366,6 +382,8 @@ fun PasteDialog(
     request: PasteConfirm,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    /** Asked about one name that is taken, so the two files can be put side by side. */
+    onCompare: ((String) -> Unit)? = null,
 ) {
     val verb = if (request.moving) "Move" else "Copy"
     val count = request.files.size
@@ -387,7 +405,12 @@ fun PasteDialog(
                     },
                 )
                 Spacer(Modifier.height(10.dp))
-                PlannedFileList(steps = request.steps)
+                PlannedFileList(
+                    steps = request.steps.filterNot { it.name in request.skipped },
+                    onCompare = onCompare?.let { ask ->
+                        { step: PlannedFile -> ask(step.name) }
+                    },
+                )
             }
         },
         confirmButton = {
@@ -444,3 +467,89 @@ fun ArchivePasswordDialog(
         },
     )
 }
+
+/**
+ * Two files that want the same name, put side by side.
+ *
+ * A name clash is a question about contents, and the app answers it with the facts it has:
+ * the size and date of each, and whether the SHA-256 fingerprints match. It says plainly when
+ * the contents were not compared rather than implying they match, and each choice it offers
+ * says what happens to the file that is already there.
+ */
+@Composable
+fun ClashDialog(
+    comparison: ClashComparison,
+    onSkip: () -> Unit,
+    onReplace: () -> Unit,
+    onKeepBoth: () -> Unit,
+) {
+    val identical = comparison.verdict == ClashVerdict.IDENTICAL
+    AlertDialog(
+        onDismissRequest = onKeepBoth,
+        title = { Text("Two files want the name \"" + comparison.incoming.name + "\"") },
+        text = {
+            DialogBody {
+                Text(comparison.sentence, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(10.dp))
+                SideBySide(label = "Coming in", side = comparison.incoming)
+                Spacer(Modifier.height(8.dp))
+                SideBySide(label = "Already here", side = comparison.existing)
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    comparison.advice,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            // What is worth doing first depends on what the comparison found: the same file
+            // twice makes leaving it out the useful choice, and different files make the
+            // question which one he wants.
+            if (identical) {
+                TextButton(onClick = onSkip) { Text("Leave the copy out") }
+            } else {
+                TextButton(onClick = onReplace) { Text("Replace the one here") }
+            }
+        },
+        dismissButton = {
+            Row {
+                if (!identical) {
+                    TextButton(onClick = onSkip) { Text("Leave the copy out") }
+                }
+                TextButton(onClick = onKeepBoth) { Text("Keep both") }
+            }
+        },
+    )
+}
+
+/** One file's facts, labelled, with the fingerprint shortened to something readable. */
+@Composable
+private fun SideBySide(label: String, side: ClashSide) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(side.name, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = SizeFormat.of(side.size) + "  ·  " + whenItWas(side.modifiedAt),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            text = side.sha256?.let { "SHA-256 " + it.take(16) + "…" } ?: "Fingerprint not taken",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** A date a person reads, or a plain sentence when the provider did not give one. */
+private fun whenItWas(at: Long?): String =
+    if (at == null || at <= 0) {
+        "date not known"
+    } else {
+        java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.getDefault())
+            .format(java.util.Date(at))
+    }

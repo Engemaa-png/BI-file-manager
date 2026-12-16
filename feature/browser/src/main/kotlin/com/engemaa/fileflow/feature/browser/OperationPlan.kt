@@ -7,6 +7,11 @@ data class PlannedFile(
     val name: String,
     /** The line under the name: what happens to this one file, in his words. */
     val outcome: String,
+    /**
+     * Whether something already holds this name in the folder it is going to. Only then is
+     * there a second file to compare it with, so only then is comparing offered.
+     */
+    val taken: Boolean = false,
 )
 
 /**
@@ -39,13 +44,14 @@ object OperationPlan {
             val wanted = file.name
             if (wanted !in used) {
                 used += wanted
-                PlannedFile(wanted, verb + " as it is")
+                PlannedFile(wanted, verb + " as it is", taken = false)
             } else {
                 val free = freeName(wanted, used)
                 used += free
                 PlannedFile(
                     wanted,
                     verb + " as \"" + free + "\", because that name is already there",
+                    taken = true,
                 )
             }
         }

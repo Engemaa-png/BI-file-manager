@@ -43,6 +43,7 @@ import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.ThemeAccents
+import com.engemaa.fileflow.feature.browser.ClashDialog
 import com.engemaa.fileflow.feature.browser.DeleteDialog
 import com.engemaa.fileflow.feature.browser.HistoryScreen
 import com.engemaa.fileflow.feature.browser.EmptyFolderScope
@@ -1008,6 +1009,37 @@ class ScreenShotsTest {
         compose.mainClock.advanceTimeBy(500)
         compose.mainClock.advanceTimeByFrame()
         report("go-to-path", saveDialogNoIdle("go-to-path"))
+    }
+
+    @Test
+    fun `two files that want the same name, compared`() {
+        val comparison = com.engemaa.fileflow.core.model.ConflictRules.compare(
+            incoming = com.engemaa.fileflow.core.model.ClashSide(
+                name = "holiday.mp4",
+                size = 41_000_000L,
+                modifiedAt = 1_700_000_000_000L,
+                sha256 = "9f2c8a1b3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8",
+            ),
+            existing = com.engemaa.fileflow.core.model.ClashSide(
+                name = "holiday.mp4",
+                size = 39_800_000L,
+                modifiedAt = 1_690_000_000_000L,
+                sha256 = "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+            ),
+        )
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                ClashDialog(
+                    comparison = comparison,
+                    onSkip = {},
+                    onReplace = {},
+                    onKeepBoth = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Replace the one here").assertExists()
+        compose.onNodeWithText("Keep both").assertExists()
+        report("clash", saveDialog("clash"))
     }
 
 }

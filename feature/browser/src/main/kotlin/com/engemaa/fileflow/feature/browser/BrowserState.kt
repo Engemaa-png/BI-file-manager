@@ -10,6 +10,7 @@ import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.DiffLine
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.SearchKind
+import com.engemaa.fileflow.core.model.ClashComparison
 import com.engemaa.fileflow.core.model.JournalEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.FileSorter
@@ -138,6 +139,9 @@ data class BrowserUiState(
     val history: List<LoggedOperation> = emptyList(),
     /** Operations the journal knows about that did not simply succeed. */
     val unfinishedOperations: List<JournalEntry> = emptyList(),
+
+    /** The two files behind a name that is taken, while he decides about them. */
+    val clash: ClashComparison? = null,
     val historyOpen: Boolean = false,
     /** How many operations the history keeps, and whether it records any. */
     val historyKeep: Int = com.engemaa.fileflow.core.model.OperationLogRules.MAX_ENTRIES,
@@ -309,6 +313,10 @@ data class PasteConfirm(
     val files: List<StorageFile>,
     val moving: Boolean,
     val steps: List<PlannedFile>,
+    /** Names he asked to leave out, because the file already there is the same file. */
+    val skipped: Set<String> = emptySet(),
+    /** Names whose file already there should be deleted first, so the copy takes the name. */
+    val replacements: Set<String> = emptySet(),
 )
 
 /**

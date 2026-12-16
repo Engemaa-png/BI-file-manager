@@ -53,6 +53,18 @@ class BrowserActions(
     val dismissProperties: () -> Unit,
     val cancelOperation: () -> Unit,
     val toggleFavourite: (StorageFile) -> Unit,
+
+    /** Puts the file coming in and the one already holding its name side by side. */
+    val compareClash: (StorageFile) -> Unit,
+
+    /** Leaves the copy out, because the file already here is the same file. */
+    val skipClash: () -> Unit,
+
+    /** Deletes the file already here, so the copy takes its name. */
+    val replaceClash: () -> Unit,
+
+    /** Keeps both: the copy is given a number instead. */
+    val keepBoth: () -> Unit,
     val moveItem: (Int, Int) -> Unit,
     val openFolderById: (String, String) -> Unit,
     val closeSearch: () -> Unit,
@@ -188,6 +200,10 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         dismissProperties = viewModel::dismissProperties,
         cancelOperation = viewModel::cancelOperation,
         toggleFavourite = viewModel::toggleFavourite,
+        compareClash = viewModel::compareClash,
+        skipClash = viewModel::skipClash,
+        replaceClash = viewModel::replaceClash,
+        keepBoth = viewModel::keepBoth,
         moveItem = viewModel::moveItem,
         openFolderById = viewModel::openFolderById,
         closeSearch = viewModel::closeSearch,

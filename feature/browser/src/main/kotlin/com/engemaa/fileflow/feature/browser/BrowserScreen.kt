@@ -695,7 +695,21 @@ fun BrowserScreen(
             request = request,
             onConfirm = actions.confirmPaste,
             onDismiss = actions.dismissPaste,
+            onCompare = { name ->
+                // The file coming in is the one the clipboard holds under that name.
+                request.files.firstOrNull { it.name == name }?.let(actions.compareClash)
+            },
         )
+        // Composed after the question it came from, so the comparison is the one on top:
+        // a dialog drawn behind the question that opened it would be a dialog he cannot read.
+        state.clash?.let { comparison ->
+            ClashDialog(
+                comparison = comparison,
+                onSkip = actions.skipClash,
+                onReplace = actions.replaceClash,
+                onKeepBoth = actions.keepBoth,
+            )
+        }
     }
 
     actionsFor?.let { file ->
