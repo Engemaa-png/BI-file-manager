@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -134,6 +136,29 @@ class ScreenShotsTest {
      * A dialog is its own window, so it is not part of the activity's view tree: it has to be
      * found and drawn on its own, which is what this does.
      */
+
+    /**
+     * Draws the dialog without waiting for the screen to go idle.
+     *
+     * A text field's cursor blinks forever, so a screen holding one never reports itself
+     * idle and anything that waits for that waits for a minute and then fails. The clock is
+     * advanced by hand instead, which is enough to lay the dialog out and draw it.
+     */
+    private fun saveDialogNoIdle(name: String): Bitmap {
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        val view = dialog.window!!.decorView
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
+        File(shots, name + ".png").outputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        return bitmap
+    }
+
     private fun saveDialog(name: String): Bitmap {
         compose.waitForIdle()
         val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
@@ -950,6 +975,31 @@ class ScreenShotsTest {
         }
         assertTrue(compose.onAllNodesWithText("Finish it").fetchSemanticsNodes().isEmpty())
         report("recovery-keep", saveDialog("recovery-keep"))
+    }
+
+    @Test
+    fun `going to a folder by path, with a path that is a folder`() {
+        // A folder that really exists in this test, so the dialog is drawn in the state it
+        // is in when the answer is yes rather than in the state where it complains.
+        val real = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "catfe-typed-path/DCIM")
+        real.mkdirs()
+        // The cursor in the field blinks forever, so the clock is driven by hand.
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                GoToPathDialog(
+                    home = "/storage/emulated/0",
+                    onDismiss = {},
+                    onGo = {},
+                )
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNode(hasSetTextAction()).performTextInput(real.absolutePath)
+        compose.mainClock.advanceTimeBy(300)
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithText("Open").assertExists()
+        report("go-to-path", saveDialogNoIdle("go-to-path"))
     }
 
 }
