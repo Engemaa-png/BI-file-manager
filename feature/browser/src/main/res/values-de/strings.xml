@@ -92,4 +92,25 @@
     <string name="chrome_tools">Werkzeuge</string>
     <string name="chrome_favourites">Favoriten</string>
     <string name="chrome_remove_favourite">%1$s aus den Favoriten entfernen</string>
+
+    <string name="tools_back">Zurück zu den Werkzeugen</string>
+    <string name="tools_this_folder">Dieser Ordner</string>
+    <string name="tools_working_fingerprint">Fingerabdruck wird berechnet</string>
+    <string name="tools_no_fingerprint">Noch nicht berechnet</string>
+    <string name="tools_copy_fingerprint">Fingerabdruck kopieren</string>
+    <string name="tools_pick_file">Datei für den Fingerabdruck wählen</string>
+    <string name="tools_pick_another">Andere Datei wählen</string>
+    <string name="tools_picked">Gewählt</string>
+    <string name="tools_where_to_look">Wo gesucht wird</string>
+    <string name="tools_only_this_folder">Nur dieser Ordner</string>
+    <string name="tools_everything_under">Alles darunter</string>
+    <string name="tools_look_for_empty">Leere Ordner suchen</string>
+    <string name="tools_tick_all">Alle anhaken</string>
+    <string name="tools_untick_all">Alle abwählen</string>
+    <string name="tools_go_to_it">Dorthin gehen</string>
+    <string name="tools_delete_ticked">Die %1$d angehakten löschen</string>
+    <string name="tools_min_size">Nur Dateien ab dieser Größe</string>
+    <string name="tools_size_bytes">Größe in Bytes</string>
+    <string name="tools_find_largest">Die größten Dateien finden</string>
+    <string name="tools_run_space">Starte Speicherplatz aus der Werkzeugliste, um das zu füllen.</string>
 </resources>

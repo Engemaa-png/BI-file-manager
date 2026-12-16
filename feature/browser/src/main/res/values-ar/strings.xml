@@ -92,4 +92,25 @@
     <string name="chrome_tools">الأدوات</string>
     <string name="chrome_favourites">المفضلة</string>
     <string name="chrome_remove_favourite">إزالة %1$s من المفضلة</string>
+
+    <string name="tools_back">رجوع إلى الأدوات</string>
+    <string name="tools_this_folder">هذا المجلد</string>
+    <string name="tools_working_fingerprint">جارٍ حساب البصمة</string>
+    <string name="tools_no_fingerprint">لم تُحسب بعد</string>
+    <string name="tools_copy_fingerprint">انسخ البصمة</string>
+    <string name="tools_pick_file">اختر الملف الذي تُؤخذ بصمته</string>
+    <string name="tools_pick_another">اختر ملفاً آخر</string>
+    <string name="tools_picked">مختار</string>
+    <string name="tools_where_to_look">أين يبحث</string>
+    <string name="tools_only_this_folder">هذا المجلد فقط</string>
+    <string name="tools_everything_under">كل ما تحته</string>
+    <string name="tools_look_for_empty">ابحث عن المجلدات الفارغة</string>
+    <string name="tools_tick_all">حدّد الكل</string>
+    <string name="tools_untick_all">ألغِ تحديد الكل</string>
+    <string name="tools_go_to_it">اذهب إليه</string>
+    <string name="tools_delete_ticked">احذف المحدد: %1$d</string>
+    <string name="tools_min_size">الملفات بهذا الحجم فأكثر فقط</string>
+    <string name="tools_size_bytes">الحجم بالبايت</string>
+    <string name="tools_find_largest">ابحث عن أكبر الملفات</string>
+    <string name="tools_run_space">شغّل المساحة من قائمة الأدوات ليمتلئ هذا.</string>
 </resources>

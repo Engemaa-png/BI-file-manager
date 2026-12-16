@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.StorageFile
@@ -87,13 +88,13 @@ fun ToolFullScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back to the tools",
+                        contentDescription = stringResource(R.string.tools_back),
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(tool.title, style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = folderPath.ifBlank { "This folder" },
+                        text = folderPath.ifBlank { stringResource(R.string.tools_this_folder) },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -145,18 +146,26 @@ private fun ChecksumBody(
                     Text(chosen.name, style = MaterialTheme.typography.titleSmall)
                     val digest = state.checksum
                     Text(
-                        text = digest ?: if (state.running != null) "Working out the fingerprint" else "Not worked out yet",
+                        text = digest ?: if (state.running != null) {
+                            stringResource(R.string.tools_working_fingerprint)
+                        } else {
+                            stringResource(R.string.tools_no_fingerprint)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (digest != null) {
-                        TextButton(onClick = onCopy) { Text("Copy the fingerprint") }
+                        TextButton(onClick = onCopy) { Text(stringResource(R.string.tools_copy_fingerprint)) }
                     }
                 }
             }
         }
         Text(
-            text = if (chosen == null) "Pick the file to fingerprint" else "Pick another file",
+            text = if (chosen == null) {
+                stringResource(R.string.tools_pick_file)
+            } else {
+                stringResource(R.string.tools_pick_another)
+            },
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
         )
@@ -171,7 +180,7 @@ private fun ChecksumBody(
                 ) {
                     Text(file.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Text(
-                        text = if (file.id == chosen?.id) "Picked" else "",
+                        text = if (file.id == chosen?.id) stringResource(R.string.tools_picked) else "",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -199,11 +208,11 @@ private fun EmptyFoldersBody(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Where to look", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.tools_where_to_look), style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AssistChip(
                 onClick = { onScope(EmptyFolderScope.THIS_FOLDER) },
-                label = { Text("Only this folder") },
+                label = { Text(stringResource(R.string.tools_only_this_folder)) },
                 leadingIcon = if (state.scope == EmptyFolderScope.THIS_FOLDER) {
                     { Text("✓") }
                 } else {
@@ -212,7 +221,7 @@ private fun EmptyFoldersBody(
             )
             AssistChip(
                 onClick = { onScope(EmptyFolderScope.EVERYTHING) },
-                label = { Text("Everything under it") },
+                label = { Text(stringResource(R.string.tools_everything_under)) },
                 leadingIcon = if (state.scope == EmptyFolderScope.EVERYTHING) {
                     { Text("✓") }
                 } else {
@@ -220,14 +229,14 @@ private fun EmptyFoldersBody(
                 },
             )
         }
-        Button(onClick = onRun) { Text("Look for empty folders") }
+        Button(onClick = onRun) { Text(stringResource(R.string.tools_look_for_empty)) }
         if (state.running != null) {
             Text(state.running, style = MaterialTheme.typography.bodySmall)
         }
         if (state.emptyFolders.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { onChooseAll(true) }) { Text("Tick them all") }
-                TextButton(onClick = { onChooseAll(false) }) { Text("Untick them all") }
+                TextButton(onClick = { onChooseAll(true) }) { Text(stringResource(R.string.tools_tick_all)) }
+                TextButton(onClick = { onChooseAll(false) }) { Text(stringResource(R.string.tools_untick_all)) }
             }
             state.emptyFolders.forEach { folder ->
                 Row(
@@ -250,12 +259,12 @@ private fun EmptyFoldersBody(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    TextButton(onClick = { onOpenFolder(folder.file) }) { Text("Go to it") }
+                    TextButton(onClick = { onOpenFolder(folder.file) }) { Text(stringResource(R.string.tools_go_to_it)) }
                 }
                 HorizontalDivider()
             }
             Button(onClick = onDeleteChosen) {
-                Text("Delete the " + state.emptyChosen.size + " ticked")
+                Text(stringResource(R.string.tools_delete_ticked, state.emptyChosen.size))
             }
         }
         state.error?.let { message ->
@@ -277,14 +286,14 @@ private fun LargestBody(state: ToolsState, onMinBytes: (Long) -> Unit, onRun: ()
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Only files at least this big", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.tools_min_size), style = MaterialTheme.typography.titleSmall)
         OutlinedTextField(
             value = typed,
             onValueChange = { text ->
                 typed = text.filter { it.isDigit() }
                 onMinBytes(typed.toLongOrNull() ?: 0L)
             },
-            label = { Text("Size in bytes") },
+            label = { Text(stringResource(R.string.tools_size_bytes)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -294,7 +303,7 @@ private fun LargestBody(state: ToolsState, onMinBytes: (Long) -> Unit, onRun: ()
                 AssistChip(onClick = { onMinBytes(size) }, label = { Text(SizeFormat.of(size)) })
             }
         }
-        Button(onClick = onRun) { Text("Find the largest files") }
+        Button(onClick = onRun) { Text(stringResource(R.string.tools_find_largest)) }
         if (state.running != null) {
             Text(state.running, style = MaterialTheme.typography.bodySmall)
         }
@@ -316,7 +325,7 @@ private fun SpaceBody(state: ToolsState) {
     ) {
         if (state.treemap.isEmpty()) {
             Text(
-                text = "Run Space from the tools list to fill this in.",
+                text = stringResource(R.string.tools_run_space),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -95,4 +95,26 @@
     <string name="chrome_tools">Tools</string>
     <string name="chrome_favourites">Favourites</string>
     <string name="chrome_remove_favourite">Remove %1$s from favourites</string>
+
+    <!-- The tools, as full screens. -->
+    <string name="tools_back">Back to the tools</string>
+    <string name="tools_this_folder">This folder</string>
+    <string name="tools_working_fingerprint">Working out the fingerprint</string>
+    <string name="tools_no_fingerprint">Not worked out yet</string>
+    <string name="tools_copy_fingerprint">Copy the fingerprint</string>
+    <string name="tools_pick_file">Pick the file to fingerprint</string>
+    <string name="tools_pick_another">Pick another file</string>
+    <string name="tools_picked">Picked</string>
+    <string name="tools_where_to_look">Where to look</string>
+    <string name="tools_only_this_folder">Only this folder</string>
+    <string name="tools_everything_under">Everything under it</string>
+    <string name="tools_look_for_empty">Look for empty folders</string>
+    <string name="tools_tick_all">Tick them all</string>
+    <string name="tools_untick_all">Untick them all</string>
+    <string name="tools_go_to_it">Go to it</string>
+    <string name="tools_delete_ticked">Delete the %1$d ticked</string>
+    <string name="tools_min_size">Only files at least this big</string>
+    <string name="tools_size_bytes">Size in bytes</string>
+    <string name="tools_find_largest">Find the largest files</string>
+    <string name="tools_run_space">Run Space from the tools list to fill this in.</string>
 </resources>
