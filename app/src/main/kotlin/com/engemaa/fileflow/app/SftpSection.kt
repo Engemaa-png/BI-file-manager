@@ -121,7 +121,10 @@ internal fun SftpSection(
                         text = connection.lastUsedAt?.let { used ->
                             stringResource(
                                 R.string.sftp_last_opened,
-                                ListingAge.of(used, System.currentTimeMillis()).describe(context),
+                                ListingAge.words(
+                                    context,
+                                    ListingAge.of(used, System.currentTimeMillis()),
+                                ),
                             )
                         } ?: stringResource(R.string.sftp_never_opened),
                         style = MaterialTheme.typography.bodySmall,

@@ -63,35 +63,35 @@ object ListingAge {
             else -> Age(seconds / 86_400L, Age.Unit.DAYS)
         }
     }
-}
 
-/**
- * The age of a listing, in the language the app is speaking.
- *
- * Public rather than internal because the SFTP servers section in the app module shows the
- * same line for a saved server.
- */
-fun ListingAge.Age.describe(context: android.content.Context): String = when (unit) {
-    ListingAge.Age.Unit.MOMENT -> context.getString(R.string.age_moment)
-    ListingAge.Age.Unit.ONE_MINUTE -> context.getString(R.string.age_one_minute)
-    ListingAge.Age.Unit.MINUTES -> context.resources.getQuantityString(
-        R.plurals.age_minutes,
-        amount.toInt(),
-        amount.toInt(),
-    )
+    /**
+     * The age of a listing, in the language the app is speaking.
+     *
+     * It is on the object rather than an extension so the app module, which shows the same line
+     * for a saved server, calls it by its own name.
+     */
+    fun words(context: android.content.Context, age: Age): String = when (age.unit) {
+        Age.Unit.MOMENT -> context.getString(R.string.age_moment)
+        Age.Unit.ONE_MINUTE -> context.getString(R.string.age_one_minute)
+        Age.Unit.MINUTES -> context.resources.getQuantityString(
+            R.plurals.age_minutes,
+            age.amount.toInt(),
+            age.amount.toInt(),
+        )
 
-    ListingAge.Age.Unit.ONE_HOUR -> context.getString(R.string.age_one_hour)
-    ListingAge.Age.Unit.HOURS -> context.resources.getQuantityString(
-        R.plurals.age_hours,
-        amount.toInt(),
-        amount.toInt(),
-    )
+        Age.Unit.ONE_HOUR -> context.getString(R.string.age_one_hour)
+        Age.Unit.HOURS -> context.resources.getQuantityString(
+            R.plurals.age_hours,
+            age.amount.toInt(),
+            age.amount.toInt(),
+        )
 
-    ListingAge.Age.Unit.DAYS -> context.resources.getQuantityString(
-        R.plurals.age_days,
-        amount.toInt(),
-        amount.toInt(),
-    )
+        Age.Unit.DAYS -> context.resources.getQuantityString(
+            R.plurals.age_days,
+            age.amount.toInt(),
+            age.amount.toInt(),
+        )
+    }
 }
 
 /** The line above the list, saying what is on screen and what is happening. */
@@ -102,7 +102,7 @@ fun ListingAge.notice(
     reading: Boolean,
     failed: Boolean,
 ): String {
-    val whenItWas = context.getString(R.string.notice_read, of(readAt, now).describe(context))
+    val whenItWas = context.getString(R.string.notice_read, words(context, of(readAt, now)))
     return when {
         failed -> context.getString(R.string.notice_failed, whenItWas)
         reading -> context.getString(R.string.notice_reading, whenItWas)
