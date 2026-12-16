@@ -66,6 +66,11 @@ everything else is listed as not built yet.
   system picker and that is not something to read; Largest files takes the size he types, in bytes, with three shortcuts;
   Space gets the map at full height with the list under it. The sheet still runs every tool
   where it is, as before.
+- The backup is a zip now, and it carries the pictures chosen for icons: the json entry is the
+  same file it always was, each picture sits in a `.catfe` folder inside the zip, and the json
+  names the entry each icon belongs to. Bringing a backup back writes the pictures into the
+  app's own folder again and points the icons at their new copies, because a path on one phone
+  is not a path on the next. A plain json backup from an older build is still read.
 - History is a page of its own, not a dialog: each operation with what it touched, when it
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list

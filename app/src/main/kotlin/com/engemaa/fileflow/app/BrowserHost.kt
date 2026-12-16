@@ -206,6 +206,8 @@ internal fun BrowserHost(
     var backupChosen by remember { mutableStateOf(AppBackup.Part.entries.toSet()) }
     // A file that has been read and is waiting for him to choose what to bring back.
     var restoreReady by remember { mutableStateOf<String?>(null) }
+    /** The pictures inside a zip backup, waiting for the restore to put them back. */
+    var restorePictures by remember { mutableStateOf<Map<String, ByteArray>>(emptyMap()) }
     var restoreChosen by remember { mutableStateOf<Set<AppBackup.Part>>(emptySet()) }
     val backupScope = rememberCoroutineScope()
     val backupOpener = rememberLauncherForActivityResult(
@@ -213,13 +215,16 @@ internal fun BrowserHost(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         backupScope.launch {
-            val read = runCatching {
+            val bytes = runCatching {
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { stream ->
-                        stream.readBytes().toString(Charsets.UTF_8)
+                        stream.readBytes()
                     }
                 }
             }.getOrNull()
+            // A backup that holds icons is a zip, so the bytes are kept: the pictures inside
+            // are what the icons will point at once they are back.
+            val read = bytes?.let { AppBackup.jsonOf(it) }
             if (read == null) {
                 backupMessage = "That file could not be read."
                 return@launch
@@ -230,27 +235,29 @@ internal fun BrowserHost(
                 return@launch
             }
             restoreChosen = held.toSet()
+            restorePictures = bytes?.let { AppBackup.picturesIn(it) }.orEmpty()
             restoreReady = read
         }
     }
     val backupSaver = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json"),
+        contract = ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         backupScope.launch {
             val chosen = backupChosen
             val written = runCatching {
-                val text = AppBackup.write(
+                // A zip, so the pictures chosen for icons travel with the json that names them.
+                val bytes = AppBackup.writeZip(
                     context = context,
                     chosen = chosen,
                     groups = indexStore?.groups() ?: emptyList(),
                 )
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri)?.use { stream ->
-                        stream.write(text.toByteArray())
+                        stream.write(bytes)
                     } ?: error("The phone would not open the file it was given.")
                 }
-                AppBackup.labelsIn(text)
+                AppBackup.labelsIn(AppBackup.jsonOf(bytes))
             }
             backupMessage = written.fold(
                 onSuccess = { saved ->
@@ -539,6 +546,7 @@ internal fun BrowserHost(
                             json = json,
                             chosen = chosen,
                             store = indexStore,
+                            pictures = restorePictures,
                         )
                         backupMessage = result.describe()
                         restoreReady = null

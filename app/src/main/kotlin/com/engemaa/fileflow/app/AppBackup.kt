@@ -8,6 +8,13 @@ import com.engemaa.fileflow.core.index.IndexScope
 import com.engemaa.fileflow.core.index.IndexScopeKind
 import com.engemaa.fileflow.core.index.IndexState
 import com.engemaa.fileflow.core.index.IndexUpdateMode
+import com.engemaa.fileflow.core.model.FileIconChoice
+import com.engemaa.fileflow.feature.browser.ICON_PICTURE_DIRECTORY
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -47,6 +54,11 @@ object AppBackup {
             preferences = listOf("sftp-connections"),
             overwrites = "the saved servers and the host key each one remembers; their " +
                 "passwords are not in the file and are typed once on a new phone",
+        ),
+        ICONS(
+            label = "File icons",
+            preferences = listOf("catfe_icons"),
+            overwrites = "the icon chosen for each kind of file, and the pictures chosen for them",
         ),
         GENERAL(
             label = "App settings",
@@ -105,6 +117,139 @@ object AppBackup {
         }.toString(2)
     }
 
+    /** The entry a zip backup keeps its json in. */
+    private const val ENTRY_JSON = "catfe-backup.json"
+
+    /** The folder inside the zip that holds the pictures chosen for icons. */
+    const val PICTURE_FOLDER = ".catfe"
+
+    /**
+     * The same backup as a zip, with the pictures chosen for icons inside it.
+     *
+     * The json alone cannot carry a picture, so a backup that holds icons is a zip: the json
+     * entry is the file it always was, and each picture sits in [PICTURE_FOLDER] beside it. The
+     * json says which entry belongs to which icon, so reading it back does not have to guess.
+     */
+    fun writeZip(
+        context: Context,
+        chosen: Set<Part> = Part.entries.toSet(),
+        groups: List<IndexGroup> = emptyList(),
+        now: Long = System.currentTimeMillis(),
+    ): ByteArray {
+        val json = JSONObject(write(context, chosen, groups, now))
+        val pictures = if (Part.ICONS in chosen) iconPictures(context) else emptyList()
+        val entries = JSONObject()
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use { zip ->
+            pictures.forEachIndexed { index, file ->
+                val entry = PICTURE_FOLDER + "/" + index + "-" + file.name
+                entries.put(file.absolutePath, entry)
+                zip.putNextEntry(ZipEntry(entry))
+                runCatching { zip.write(file.readBytes()) }
+                zip.closeEntry()
+            }
+            json.put("iconPictures", entries)
+            zip.putNextEntry(ZipEntry(ENTRY_JSON))
+            zip.write(json.toString(2).toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+        }
+        return bytes.toByteArray()
+    }
+
+    /** Whether these bytes are a zip rather than a plain json backup. */
+    fun isZip(bytes: ByteArray): Boolean =
+        bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
+
+    /** The json inside a backup, whether it arrived as a zip or as the text it used to be. */
+    fun jsonOf(bytes: ByteArray): String {
+        if (!isZip(bytes)) return bytes.toString(Charsets.UTF_8)
+        return readZip(bytes).first ?: ""
+    }
+
+    /** The pictures a zip backup holds, by the entry name the json gives them. */
+    fun picturesIn(bytes: ByteArray): Map<String, ByteArray> =
+        if (isZip(bytes)) readZip(bytes).second else emptyMap()
+
+    private fun readZip(bytes: ByteArray): Pair<String?, Map<String, ByteArray>> {
+        var json: String? = null
+        val pictures = mutableMapOf<String, ByteArray>()
+        runCatching {
+            ZipInputStream(bytes.inputStream()).use { zip ->
+                var entry = zip.nextEntry
+                while (entry != null) {
+                    val name = entry.name
+                    val content = zip.readBytes()
+                    if (name == ENTRY_JSON) {
+                        json = content.toString(Charsets.UTF_8)
+                    } else if (name.startsWith(PICTURE_FOLDER + "/")) {
+                        pictures[name] = content
+                    }
+                    zip.closeEntry()
+                    entry = zip.nextEntry
+                }
+            }
+        }
+        return json to pictures
+    }
+
+    /** The picture files the current icon choices point at. */
+    private fun iconPictures(context: Context): List<File> {
+        val overrides = IconStore(context).overrides()
+        return (overrides.byItem.values + overrides.byExtension.values)
+            .filterIsInstance<FileIconChoice.Picture>()
+            .map { File(it.uri) }
+            .filter { it.isFile }
+            .distinctBy { it.absolutePath }
+    }
+
+    /**
+     * Puts the pictures back and points the icons at their new copies.
+     *
+     * A path on this phone is not a path on the next one, so the pictures are written into
+     * the app's own folder again and every icon that pointed at the old path is pointed at
+     * the new one. A picture that did not travel is left as it was, rather than pointed at a
+     * file that is not there.
+     */
+    private fun restoreIconPictures(
+        context: Context,
+        json: String,
+        pictures: Map<String, ByteArray>,
+    ) {
+        val mapping = runCatching {
+            JSONObject(json).optJSONObject("iconPictures") ?: JSONObject()
+        }.getOrDefault(JSONObject())
+        if (mapping.length() == 0 || pictures.isEmpty()) return
+        val directory = File(context.applicationContext.filesDir, ICON_PICTURE_DIRECTORY)
+        directory.mkdirs()
+        val replaced = mutableMapOf<String, String>()
+        mapping.keys().asSequence().forEach { oldPath ->
+            val entry = mapping.optString(oldPath)
+            val content = pictures[entry] ?: return@forEach
+            val target = File(directory, "restored-" + System.nanoTime() + "-" + File(oldPath).name)
+            runCatching {
+                target.writeBytes(content)
+                replaced[oldPath] = target.absolutePath
+            }
+        }
+        if (replaced.isEmpty()) return
+        val preferences = context.applicationContext
+            .getSharedPreferences("catfe_icons", Context.MODE_PRIVATE)
+        val editor = preferences.edit()
+        listOf("item_icons", "extension_icons").forEach { key ->
+            val raw = preferences.getString(key, null) ?: return@forEach
+            var text = raw
+            replaced.forEach { (oldPath, newPath) ->
+                // The stored map is json, so its paths are written with escaped slashes: the
+                // old path has to be looked for in both forms or nothing is replaced.
+                text = text
+                    .replace(oldPath, newPath)
+                    .replace(oldPath.replace("/", "\\/"), newPath.replace("/", "\\/"))
+            }
+            if (text != raw) editor.putString(key, text)
+        }
+        editor.apply()
+    }
+
     /** The parts a file holds, in the order they are shown. */
     fun partsIn(json: String): List<Part> {
         val parts = partsObject(json) ?: return emptyList()
@@ -145,6 +290,7 @@ object AppBackup {
         json: String,
         chosen: Set<Part> = partsIn(json).toSet(),
         store: SearchIndexStore? = null,
+        pictures: Map<String, ByteArray> = emptyMap(),
     ): RestoreResult {
         val parts = partsObject(json)
         if (parts == null || parts.length() == 0) {
@@ -185,6 +331,13 @@ object AppBackup {
             }
             if (part == Part.AUTOMATIONS) rules = rules(json)
             done += part
+        }
+        // After the settings are back, not before: the part above writes the old paths in,
+        // and this is what points them at the copies that exist on this phone. It decides for
+        // itself whether there is anything to put back, so it does not depend on the icons
+        // part having been counted.
+        if (Part.ICONS in chosen) {
+            restoreIconPictures(context, json, pictures)
         }
         return RestoreResult(done, rules, groups, refused = done.isEmpty())
     }
