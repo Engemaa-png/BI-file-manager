@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import com.engemaa.fileflow.core.model.ClashComparison
@@ -104,12 +105,12 @@ internal fun NameDialog(
                     onValueChange = { value = it },
                     singleLine = true,
                     isError = !valid,
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.name_label)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (!valid) {
                     Text(
-                        text = "Use a name with no slashes.",
+                        text = stringResource(R.string.name_invalid),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -131,7 +132,7 @@ internal fun NameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -154,12 +155,19 @@ fun DeleteDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete " + subject + "?") },
+        title = {
+            Text(
+                if (count == 1) {
+                    stringResource(R.string.delete_one, files.first().name)
+                } else {
+                    stringResource(R.string.delete_many, count)
+                },
+            )
+        },
         text = {
             DialogBody {
                 Text(
-                    "This deletes them from the device straight away. Files deleted " +
-                        "from a folder the app manages cannot be recovered from inside Catfe.",
+                    stringResource(R.string.delete_warning),
                 )
                 Spacer(Modifier.height(10.dp))
                 // Which files, and what happens to each one: a count cannot be checked
@@ -168,10 +176,10 @@ fun DeleteDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text("Delete") }
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -253,17 +261,17 @@ internal fun FileActionsSheet(
             )
             HorizontalDivider()
             if (canRename) {
-                SheetAction(Icons.Default.DriveFileRenameOutline, "Rename", textColour) {
+                SheetAction(Icons.Default.DriveFileRenameOutline, stringResource(R.string.menu_rename), textColour) {
                     leave(onRename)
                 }
             }
-            SheetAction(Icons.Default.ContentCopy, "Copy", textColour) { leave(onCopy) }
-            SheetAction(Icons.Default.ContentCut, "Cut", textColour) { leave(onCut) }
+            SheetAction(Icons.Default.ContentCopy, stringResource(R.string.menu_copy), textColour) { leave(onCopy) }
+            SheetAction(Icons.Default.ContentCut, stringResource(R.string.menu_cut), textColour) { leave(onCut) }
             if (!file.isDirectory) {
-                SheetAction(Icons.Default.Share, "Share", textColour) { leave(onShare) }
+                SheetAction(Icons.Default.Share, stringResource(R.string.menu_share), textColour) { leave(onShare) }
             }
             if (canExtract) {
-                SheetAction(Icons.Default.Unarchive, "Extract here", textColour) { leave(onExtract) }
+                SheetAction(Icons.Default.Unarchive, stringResource(R.string.menu_extract_here), textColour) { leave(onExtract) }
             }
             // A folder is pinned and a single file is bookmarked: same list, different words,
             // because what he gets back differs. A folder is a place to open; a file is one
@@ -271,31 +279,31 @@ internal fun FileActionsSheet(
             SheetAction(
                 icon = if (file.isDirectory) Icons.Default.Star else Icons.Default.Bookmark,
                 label = when {
-                    file.isDirectory && isFavourite -> "Remove from favourites"
-                    file.isDirectory -> "Add to favourites"
-                    isFavourite -> "Remove bookmark"
-                    else -> "Bookmark this file"
+                    file.isDirectory && isFavourite -> stringResource(R.string.menu_favourite_remove)
+                    file.isDirectory -> stringResource(R.string.menu_favourite_add)
+                    isFavourite -> stringResource(R.string.menu_bookmark_remove)
+                    else -> stringResource(R.string.menu_bookmark_add)
                 },
                 colour = textColour,
                 onClick = { leave(onToggleFavourite) },
             )
             if (!file.isDirectory) {
-                SheetAction(Icons.Default.Visibility, "Preview", textColour) { leave(onPreview) }
+                SheetAction(Icons.Default.Visibility, stringResource(R.string.menu_preview), textColour) { leave(onPreview) }
             }
             SheetAction(
                 Icons.Default.CollectionsBookmark,
-                "Add to collection",
+                stringResource(R.string.menu_add_to_collection),
                 textColour,
                 onClick = { leave(onAddToCollection) },
             )
-            SheetAction(Icons.Default.Label, "Tags", textColour) { leave(onTags) }
-            SheetAction(Icons.Default.Link, "Copy path", textColour) { leave(onCopyPath) }
-            SheetAction(Icons.Default.Image, "Icon", textColour) { leave(onIcon) }
-            SheetAction(Icons.Default.Info, "Properties", textColour) { leave(onProperties) }
+            SheetAction(Icons.Default.Label, stringResource(R.string.menu_tags), textColour) { leave(onTags) }
+            SheetAction(Icons.Default.Link, stringResource(R.string.menu_copy_path), textColour) { leave(onCopyPath) }
+            SheetAction(Icons.Default.Image, stringResource(R.string.menu_icon), textColour) { leave(onIcon) }
+            SheetAction(Icons.Default.Info, stringResource(R.string.menu_properties), textColour) { leave(onProperties) }
             if (canDelete) {
                 SheetAction(
                     icon = Icons.Default.Delete,
-                    label = "Delete",
+                    label = stringResource(R.string.menu_delete),
                     colour = MaterialTheme.colorScheme.error,
                     onClick = { leave(onDelete) },
                 )
@@ -356,7 +364,7 @@ private fun PlannedFileList(
                     onClick = { onCompare(step) },
                     modifier = Modifier.padding(bottom = 6.dp),
                 ) {
-                    Text("Compare the two files")
+                    Text(stringResource(R.string.paste_compare))
                 }
             }
         }
@@ -385,7 +393,11 @@ fun PasteDialog(
     /** Asked about one name that is taken, so the two files can be put side by side. */
     onCompare: ((String) -> Unit)? = null,
 ) {
-    val verb = if (request.moving) "Move" else "Copy"
+    val verb = if (request.moving) {
+        stringResource(R.string.paste_move)
+    } else {
+        stringResource(R.string.paste_copy)
+    }
     val count = request.files.size
     val subject = if (count == 1) {
         "\"" + request.files.first().name + "\""
@@ -394,14 +406,22 @@ fun PasteDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(verb + " " + subject + " here?") },
+        title = {
+            Text(
+                if (count == 1) {
+                    stringResource(R.string.paste_one_title, verb, request.files.first().name)
+                } else {
+                    stringResource(R.string.paste_many_title, verb, count)
+                },
+            )
+        },
         text = {
             DialogBody {
                 Text(
                     if (request.moving) {
-                        "These leave the folder they are in now."
+                        stringResource(R.string.paste_move_note)
                     } else {
-                        "These stay where they are, and a copy of each lands here."
+                        stringResource(R.string.paste_copy_note)
                     },
                 )
                 Spacer(Modifier.height(10.dp))
@@ -417,7 +437,7 @@ fun PasteDialog(
             TextButton(onClick = onConfirm) { Text(verb) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -437,12 +457,11 @@ fun ArchivePasswordDialog(
     var typed by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Password for " + archiveName) },
+        title = { Text(stringResource(R.string.archive_password_title, archiveName)) },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "This archive is protected. The password is used once, for this " +
-                        "extraction, and is not saved.",
+                    stringResource(R.string.archive_password_note),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedTextField(
@@ -452,7 +471,7 @@ fun ArchivePasswordDialog(
                         .fillMaxWidth()
                         .padding(top = 12.dp),
                     singleLine = true,
-                    label = { Text("Password") },
+                    label = { Text(stringResource(R.string.archive_password_label)) },
                 )
             }
         },
@@ -460,10 +479,10 @@ fun ArchivePasswordDialog(
             TextButton(
                 onClick = { onConfirm(typed) },
                 enabled = typed.isNotEmpty(),
-            ) { Text("Extract") }
+            ) { Text(stringResource(R.string.archive_extract)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -486,17 +505,17 @@ fun ClashDialog(
     val identical = comparison.verdict == ClashVerdict.IDENTICAL
     AlertDialog(
         onDismissRequest = onKeepBoth,
-        title = { Text("Two files want the name \"" + comparison.incoming.name + "\"") },
+        title = { Text(stringResource(R.string.clash_title, comparison.incoming.name)) },
         text = {
             DialogBody {
-                Text(comparison.sentence, style = MaterialTheme.typography.bodyMedium)
+                Text(clashSentence(comparison), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(10.dp))
-                SideBySide(label = "Coming in", side = comparison.incoming)
+                SideBySide(label = stringResource(R.string.clash_coming_in), side = comparison.incoming)
                 Spacer(Modifier.height(8.dp))
-                SideBySide(label = "Already here", side = comparison.existing)
+                SideBySide(label = stringResource(R.string.clash_already_here), side = comparison.existing)
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    comparison.advice,
+                    clashAdvice(comparison.verdict),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -507,9 +526,9 @@ fun ClashDialog(
             // twice makes leaving it out the useful choice, and different files make the
             // question which one he wants.
             if (identical) {
-                TextButton(onClick = onSkip) { Text("Leave the copy out") }
+                TextButton(onClick = onSkip) { Text(stringResource(R.string.clash_skip)) }
             } else {
-                TextButton(onClick = onReplace) { Text("Replace the one here") }
+                TextButton(onClick = onReplace) { Text(stringResource(R.string.clash_replace)) }
             }
         },
         dismissButton = {
@@ -517,11 +536,45 @@ fun ClashDialog(
                 if (!identical) {
                     TextButton(onClick = onSkip) { Text("Leave the copy out") }
                 }
-                TextButton(onClick = onKeepBoth) { Text("Keep both") }
+                TextButton(onClick = onKeepBoth) { Text(stringResource(R.string.clash_keep_both)) }
             }
         },
     )
 }
+
+/** What the two files are, in the language the app is speaking. */
+@Composable
+private fun clashSentence(comparison: ClashComparison): String = when (comparison.verdict) {
+    ClashVerdict.IDENTICAL ->
+        stringResource(R.string.clash_same_file, clashSize(comparison.incoming.size))
+
+    ClashVerdict.DIFFERENT -> stringResource(R.string.clash_different_files)
+
+    ClashVerdict.SAME_SIZE_UNCHECKED ->
+        stringResource(R.string.clash_same_size, clashSize(comparison.incoming.size))
+
+    ClashVerdict.DIFFERENT_SIZE -> stringResource(
+        R.string.clash_different_sizes,
+        clashSize(comparison.incoming.size),
+        clashSize(comparison.existing.size),
+    )
+
+    ClashVerdict.UNKNOWN -> stringResource(R.string.clash_not_enough)
+}
+
+/** What that means for the decision in front of him. */
+@Composable
+private fun clashAdvice(verdict: ClashVerdict): String = when (verdict) {
+    ClashVerdict.IDENTICAL -> stringResource(R.string.clash_advice_identical)
+    ClashVerdict.DIFFERENT -> stringResource(R.string.clash_advice_different)
+    ClashVerdict.SAME_SIZE_UNCHECKED -> stringResource(R.string.clash_advice_same_size)
+    ClashVerdict.DIFFERENT_SIZE, ClashVerdict.UNKNOWN -> stringResource(R.string.clash_advice_unknown)
+}
+
+/** A size a person reads, or the plain words for not knowing one. */
+@Composable
+private fun clashSize(bytes: Long?): String =
+    if (bytes == null) stringResource(R.string.clash_unknown_size) else SizeFormat.of(bytes)
 
 /** One file's facts, labelled, with the fingerprint shortened to something readable. */
 @Composable
@@ -534,22 +587,28 @@ private fun SideBySide(label: String, side: ClashSide) {
         )
         Text(side.name, style = MaterialTheme.typography.bodyMedium)
         Text(
-            text = SizeFormat.of(side.size) + "  ·  " + whenItWas(side.modifiedAt),
+            text = clashSize(side.size) + "  ·  " + whenItWas(side.modifiedAt),
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
-            text = side.sha256?.let { "SHA-256 " + it.take(16) + "…" } ?: "Fingerprint not taken",
+            text = side.sha256?.let { "SHA-256 " + it.take(16) + "…" }
+                ?: stringResource(R.string.clash_no_fingerprint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
-/** A date a person reads, or a plain sentence when the provider did not give one. */
+/**
+ * A date a person reads, or plain words when the provider did not give one.
+ *
+ * The month name follows the language the app is speaking rather than the phone's.
+ */
+@Composable
 private fun whenItWas(at: Long?): String =
     if (at == null || at <= 0) {
-        "date not known"
+        stringResource(R.string.clash_date_unknown)
     } else {
-        java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.getDefault())
-            .format(java.util.Date(at))
+        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+        java.text.SimpleDateFormat("d MMM yyyy, HH:mm", locale).format(java.util.Date(at))
     }

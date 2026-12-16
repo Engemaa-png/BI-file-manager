@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.core.model
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -22,28 +21,26 @@ class ConflictRulesTest {
     fun `the same fingerprint is the same file`() {
         val result = ConflictRules.compare(side(sha = "abc"), side(sha = "ABC"))
         assertEquals(ClashVerdict.IDENTICAL, result.verdict)
-        assertTrue(result.sentence.contains("same file"))
     }
 
     @Test
     fun `fingerprints that differ mean different files, whatever the sizes say`() {
         val result = ConflictRules.compare(side(size = 10, sha = "aaa"), side(size = 10, sha = "bbb"))
         assertEquals(ClashVerdict.DIFFERENT, result.verdict)
-        assertTrue(result.advice.contains("Replacing"))
     }
 
     @Test
     fun `sizes that differ settle it without reading either file`() {
         val result = ConflictRules.compare(side(size = 10), side(size = 20))
         assertEquals(ClashVerdict.DIFFERENT_SIZE, result.verdict)
-        assertTrue(result.sentence.contains("coming in"))
+        assertEquals(10L, result.incoming.size)
+        assertEquals(20L, result.existing.size)
     }
 
     @Test
     fun `the same size alone is not the same file`() {
         val result = ConflictRules.compare(side(size = 10), side(size = 10))
         assertEquals(ClashVerdict.SAME_SIZE_UNCHECKED, result.verdict)
-        assertTrue(result.sentence.contains("not compared"))
     }
 
     @Test

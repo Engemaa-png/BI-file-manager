@@ -36,16 +36,14 @@ enum class ClashVerdict {
 /**
  * The answer to "are these the same file?".
  *
- * [sentence] is what the two files are, in one line, and [advice] is what that means for the
- * decision in front of him. They are kept apart because the facts stay true whatever he
- * chooses: the app says what it knows, and says plainly when it does not know.
+ * It holds the facts and the verdict and no words: the sentence he reads is written by the
+ * screen, in the language the app is speaking. A rule that wrote its own English would put
+ * that English on a screen in Arabic.
  */
 data class ClashComparison(
     val incoming: ClashSide,
     val existing: ClashSide,
     val verdict: ClashVerdict,
-    val sentence: String,
-    val advice: String,
 )
 
 /** Comparing a file that is coming in with the one already holding its name. */
@@ -68,56 +66,7 @@ object ConflictRules {
             else -> ClashVerdict.UNKNOWN
         }
 
-        return ClashComparison(
-            incoming = incoming,
-            existing = existing,
-            verdict = verdict,
-            sentence = sentenceFor(incoming, existing, verdict),
-            advice = adviceFor(verdict),
-        )
+        return ClashComparison(incoming = incoming, existing = existing, verdict = verdict)
     }
 
-    private fun sentenceFor(
-        incoming: ClashSide,
-        existing: ClashSide,
-        verdict: ClashVerdict,
-    ): String = when (verdict) {
-        ClashVerdict.IDENTICAL ->
-            "The same file: both are " + size(incoming.size) +
-                " and their SHA-256 fingerprints match exactly."
-
-        ClashVerdict.DIFFERENT ->
-            "Different files with the same name: the fingerprints do not match."
-
-        ClashVerdict.SAME_SIZE_UNCHECKED ->
-            "Both are " + size(incoming.size) +
-                ", but the contents were not compared."
-
-        ClashVerdict.DIFFERENT_SIZE ->
-            "Different files: " + size(incoming.size) + " coming in, " +
-                size(existing.size) + " already here."
-
-        ClashVerdict.UNKNOWN ->
-            "Not enough is known about these two to say whether they are the same."
-    }
-
-    private fun adviceFor(verdict: ClashVerdict): String = when (verdict) {
-        ClashVerdict.IDENTICAL ->
-            "Nothing is lost by skipping the copy: what is here is the same file."
-
-        ClashVerdict.DIFFERENT ->
-            "Replacing deletes the copy that is here now. Keeping both gives the copy a number."
-
-        ClashVerdict.SAME_SIZE_UNCHECKED ->
-            "The sizes agree, so only the fingerprints would settle it."
-
-        ClashVerdict.DIFFERENT_SIZE ->
-            "Replacing deletes the copy that is here now. Keeping both gives the copy a number."
-
-        ClashVerdict.UNKNOWN ->
-            "Replacing deletes the copy that is here now. Keeping both gives the copy a number."
-    }
-
-    private fun size(bytes: Long?): String =
-        if (bytes == null) "an unknown size" else formatSize(bytes)
 }
