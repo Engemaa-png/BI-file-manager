@@ -1353,7 +1353,8 @@ internal fun ArchiveType.labelRes(): Int = when (this) {
 /** What happens inside an archive when two entries want one name. */
 @StringRes
 internal fun ArchiveConflictDefault.labelRes(): Int = when (this) {
+    ArchiveConflictDefault.ASK -> R.string.archive_conflict_ask
     ArchiveConflictDefault.RENAME -> R.string.archive_conflict_rename
-    ArchiveConflictDefault.REPLACE -> R.string.archive_conflict_replace
-    ArchiveConflictDefault.SKIP -> R.string.archive_conflict_skip
+    ArchiveConflictDefault.OVERWRITE -> R.string.archive_conflict_overwrite
+    ArchiveConflictDefault.SUFFIX -> R.string.archive_conflict_suffix
 }

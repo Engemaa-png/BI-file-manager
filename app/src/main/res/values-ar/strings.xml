@@ -60,8 +60,6 @@
     <string name="archive_when_same_name">عندما يتشابه اسمان</string>
     <string name="archive_same_name_note">داخل الأرشيف قد ينتهي ملفان إلى اسم واحد. هذا ما يحدث دون سؤال؛ وإعادة التسمية تسأل دائماً، لأن الاسم الجديد يأتي منك.</string>
     <string name="archive_conflict_rename">إعادة تسمية</string>
-    <string name="archive_conflict_replace">استبدال</string>
-    <string name="archive_conflict_skip">تخطٍّ</string>
     <string name="archive_when_extracting">عند الاستخراج</string>
     <string name="archive_extract_note">أخرج المحتويات إلى مجلد باسم الأرشيف، أو مباشرة إلى المجلد الذي أنت فيه.</string>
     <string name="archive_straight_out">مباشرة</string>
@@ -70,4 +68,9 @@
     <string name="icons_none_yet">لم يُحدَّد شيء لنوع من الملفات بعد. افتح قائمة ملف واختر الأيقونة، والنصف الثاني من تلك القائمة يحدد أيقونة كل ملف من نوعه؛ فتظهر هنا بعدها.</string>
     <string name="icons_change">تغيير</string>
     <string name="icons_remove">إزالة أيقونة %1$s</string>
+
+    <string name="archive_conflict_ask">اسألني</string>
+    <string name="archive_conflict_rename">أعد تسمية أحدهما</string>
+    <string name="archive_conflict_overwrite">اكتب فوقه</string>
+    <string name="archive_conflict_suffix">أضف رقماً</string>
 </resources>

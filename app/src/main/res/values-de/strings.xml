@@ -60,8 +60,6 @@
     <string name="archive_when_same_name">Wenn zwei Dateien denselben Namen haben</string>
     <string name="archive_same_name_note">Im Archiv können zwei Dateien auf einen Namen kommen. Das geschieht ohne Nachfrage; Umbenennen fragt immer, weil der neue Name von dir kommen muss.</string>
     <string name="archive_conflict_rename">Umbenennen</string>
-    <string name="archive_conflict_replace">Ersetzen</string>
-    <string name="archive_conflict_skip">Überspringen</string>
     <string name="archive_when_extracting">Beim Entpacken</string>
     <string name="archive_extract_note">Lege den Inhalt in einen Ordner mit dem Namen des Archivs, oder direkt in den Ordner, in dem du bist.</string>
     <string name="archive_straight_out">Direkt heraus</string>
@@ -70,4 +68,9 @@
     <string name="icons_none_yet">Für eine Dateiart ist noch nichts gesetzt. Öffne das Menü einer Datei, wähle Symbol, und die zweite Hälfte jener Ansicht setzt das Symbol für jede Datei ihrer Art; danach erscheint es hier.</string>
     <string name="icons_change">Ändern</string>
     <string name="icons_remove">Symbol für %1$s entfernen</string>
+
+    <string name="archive_conflict_ask">Frag mich</string>
+    <string name="archive_conflict_rename">Einen davon umbenennen</string>
+    <string name="archive_conflict_overwrite">Überschreiben</string>
+    <string name="archive_conflict_suffix">Eine Nummer anhängen</string>
 </resources>
