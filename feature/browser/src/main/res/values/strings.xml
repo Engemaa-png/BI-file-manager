@@ -74,4 +74,25 @@
     <string name="clash_different_sizes">Different files: %1$s coming in, %2$s already here.</string>
     <string name="clash_not_enough">Not enough is known about these two to say whether they are the same.</string>
     <string name="clash_unknown_size">an unknown size</string>
+
+    <!-- The browser chrome: what the buttons say and what the sheet lists. -->
+    <string name="chrome_close_search">Close search</string>
+    <string name="chrome_search">Search</string>
+    <string name="chrome_grid">Switch to grid</string>
+    <string name="chrome_list">Switch to list</string>
+    <string name="chrome_select_files">Select files</string>
+    <string name="chrome_paste_here">Paste here</string>
+    <string name="chrome_refresh">Refresh</string>
+    <string name="chrome_places">Places and settings</string>
+    <string name="chrome_clear_selection">Clear selection</string>
+    <string name="chrome_compare_text_files">Compare two text files</string>
+    <string name="chrome_rename_by_pattern">Rename by pattern</string>
+    <string name="chrome_add_to_collection">Add to a collection</string>
+    <string name="chrome_create_archive">Create archive</string>
+    <string name="chrome_select_all">Select all</string>
+    <string name="chrome_collections">Collections</string>
+    <string name="chrome_internal_storage">Internal storage</string>
+    <string name="chrome_tools">Tools</string>
+    <string name="chrome_favourites">Favourites</string>
+    <string name="chrome_remove_favourite">Remove %1$s from favourites</string>
 </resources>

@@ -72,4 +72,24 @@
     <string name="clash_different_sizes">ملفان مختلفان: %1$s قادم، و%2$s موجود هنا.</string>
     <string name="clash_not_enough">لا يُعرف عن هذين ما يكفي للقول إن كانا متطابقين.</string>
     <string name="clash_unknown_size">حجم غير معروف</string>
+
+    <string name="chrome_close_search">إغلاق البحث</string>
+    <string name="chrome_search">بحث</string>
+    <string name="chrome_grid">التبديل إلى الشبكة</string>
+    <string name="chrome_list">التبديل إلى القائمة</string>
+    <string name="chrome_select_files">تحديد ملفات</string>
+    <string name="chrome_paste_here">لصق هنا</string>
+    <string name="chrome_refresh">تحديث</string>
+    <string name="chrome_places">الأماكن والإعدادات</string>
+    <string name="chrome_clear_selection">إلغاء التحديد</string>
+    <string name="chrome_compare_text_files">مقارنة ملفين نصيين</string>
+    <string name="chrome_rename_by_pattern">إعادة تسمية بنمط</string>
+    <string name="chrome_add_to_collection">إضافة إلى مجموعة</string>
+    <string name="chrome_create_archive">إنشاء أرشيف</string>
+    <string name="chrome_select_all">تحديد الكل</string>
+    <string name="chrome_collections">المجموعات</string>
+    <string name="chrome_internal_storage">التخزين الداخلي</string>
+    <string name="chrome_tools">الأدوات</string>
+    <string name="chrome_favourites">المفضلة</string>
+    <string name="chrome_remove_favourite">إزالة %1$s من المفضلة</string>
 </resources>

@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /** Height of the one row of controls above the path, kept small on purpose. */
@@ -144,7 +145,7 @@ internal fun BrowserControls(
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             )
             IconButton(onClick = { onSearchOpenChange(false) }) {
-                Icon(Icons.Default.Close, contentDescription = "Close search")
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chrome_close_search))
             }
             // The way into the places and settings stays in the row while
             // searching too: a search is exactly when a jump to another place is
@@ -162,7 +163,7 @@ internal fun BrowserControls(
             ) {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Search",
+                    contentDescription = stringResource(R.string.chrome_search),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -185,24 +186,24 @@ internal fun BrowserControls(
                     },
                 ) {
                     if (state.viewMode == ViewMode.LIST) {
-                        Icon(Icons.Default.GridView, contentDescription = "Switch to grid")
+                        Icon(Icons.Default.GridView, contentDescription = stringResource(R.string.chrome_grid))
                     } else {
                         Icon(
                             Icons.AutoMirrored.Filled.ViewList,
-                            contentDescription = "Switch to list",
+                            contentDescription = stringResource(R.string.chrome_list),
                         )
                     }
                 }
                 IconButton(onClick = actions.enterSelectionMode) {
-                    Icon(Icons.Default.SelectAll, contentDescription = "Select files")
+                    Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.chrome_select_files))
                 }
                 if (state.clipboard != null) {
                     IconButton(onClick = actions.paste) {
-                        Icon(Icons.Default.ContentPaste, contentDescription = "Paste here")
+                        Icon(Icons.Default.ContentPaste, contentDescription = stringResource(R.string.chrome_paste_here))
                     }
                 }
                 IconButton(onClick = actions.refresh) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.chrome_refresh))
                 }
             }
             // Outside the scrolling part on purpose: the way into the places and
@@ -224,7 +225,7 @@ private fun MenuLines() {
     Column(
         modifier = Modifier
             .size(width = 18.dp, height = 20.dp)
-            .semantics { contentDescription = "Places and settings" },
+            .semantics { contentDescription = stringResource(R.string.chrome_places) },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -259,7 +260,7 @@ private fun SelectionRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = actions.clearSelection) {
-            Icon(Icons.Default.Close, contentDescription = "Clear selection")
+            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chrome_clear_selection))
         }
         Text(
             text = state.selection.size.toString() + " selected",
@@ -273,30 +274,30 @@ private fun SelectionRow(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SelectionAction(Icons.Default.ContentCopy, "Copy") { actions.copy(state.selectedFiles) }
-            SelectionAction(Icons.Default.ContentCut, "Cut") { actions.cut(state.selectedFiles) }
+            SelectionAction(Icons.Default.ContentCopy, stringResource(R.string.menu_copy)) { actions.copy(state.selectedFiles) }
+            SelectionAction(Icons.Default.ContentCut, stringResource(R.string.menu_cut)) { actions.cut(state.selectedFiles) }
             SelectionAction(
                 Icons.Default.CompareArrows,
-                "Compare two text files",
+                stringResource(R.string.chrome_compare_text_files),
             ) { actions.compareSelection() }
             if (state.capabilities.canRename) {
                 SelectionAction(
                     Icons.Default.DriveFileRenameOutline,
-                    "Rename by pattern",
+                    stringResource(R.string.chrome_rename_by_pattern),
                 ) { actions.openBatchRename() }
             }
             SelectionAction(
                 Icons.Default.PlaylistAdd,
-                "Add to a collection",
+                stringResource(R.string.chrome_add_to_collection),
             ) { actions.startAddSelectionToCollection() }
-            SelectionAction(Icons.Default.FolderZip, "Create archive") { onCreateArchive() }
-            SelectionAction(Icons.Default.Share, "Share") { actions.share(state.selectedFiles) }
+            SelectionAction(Icons.Default.FolderZip, stringResource(R.string.chrome_create_archive)) { onCreateArchive() }
+            SelectionAction(Icons.Default.Share, stringResource(R.string.menu_share)) { actions.share(state.selectedFiles) }
             if (state.capabilities.canDelete) {
-                SelectionAction(Icons.Default.Delete, "Delete") {
+                SelectionAction(Icons.Default.Delete, stringResource(R.string.menu_delete)) {
                     actions.delete(state.selectedFiles)
                 }
             }
-            SelectionAction(Icons.Default.Check, "Select all") { actions.selectAll() }
+            SelectionAction(Icons.Default.Check, stringResource(R.string.chrome_select_all)) { actions.selectAll() }
         }
     }
 }
@@ -422,29 +423,29 @@ internal fun BrowserSideSheet(
                     // it, where it read as part of the status bar.
                     .padding(top = 40.dp, bottom = 12.dp),
             ) {
-                SheetEntry(Icons.Default.CollectionsBookmark, "Collections") {
+                SheetEntry(Icons.Default.CollectionsBookmark, stringResource(R.string.chrome_collections)) {
                     onDismiss()
                     actions.openCollections()
                 }
                 // A collection is a place of its own, so the way back has to be a
                 // row he can see rather than a gesture he has to find.
                 if (state.inCollectionPlace) {
-                    SheetEntry(Icons.Default.Storage, "Internal storage") {
+                    SheetEntry(Icons.Default.Storage, stringResource(R.string.chrome_internal_storage)) {
                         onDismiss()
                         actions.leaveCollection()
                     }
                 }
-                SheetEntry(Icons.Default.History, "History") {
+                SheetEntry(Icons.Default.History, stringResource(R.string.history_title)) {
                     onDismiss()
                     actions.openHistory()
                 }
-                SheetEntry(Icons.Default.Handyman, "Tools") {
+                SheetEntry(Icons.Default.Handyman, stringResource(R.string.chrome_tools)) {
                     onDismiss()
                     actions.openTools()
                 }
 
                 if (state.favourites.isNotEmpty() || state.autoFavourites.isNotEmpty()) {
-                    SheetHeading("Favourites")
+                    SheetHeading(stringResource(R.string.chrome_favourites))
                     state.favourites.forEach { favourite ->
                         SheetEntry(
                             icon = if (favourite.isFile) Icons.Default.Bookmark else Icons.Default.Star,
@@ -548,7 +549,7 @@ fun SheetEntry(
         IconButton(onClick = onRemove) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "Remove " + label + " from favourites",
+                contentDescription = stringResource(R.string.chrome_remove_favourite, label),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )

@@ -72,4 +72,24 @@
     <string name="clash_different_sizes">Verschiedene Dateien: %1$s kommt herein, %2$s liegt schon hier.</string>
     <string name="clash_not_enough">Über diese zwei ist zu wenig bekannt, um zu sagen, ob sie gleich sind.</string>
     <string name="clash_unknown_size">eine unbekannte Größe</string>
+
+    <string name="chrome_close_search">Suche schließen</string>
+    <string name="chrome_search">Suchen</string>
+    <string name="chrome_grid">Zur Kachelansicht</string>
+    <string name="chrome_list">Zur Listenansicht</string>
+    <string name="chrome_select_files">Dateien auswählen</string>
+    <string name="chrome_paste_here">Hier einfügen</string>
+    <string name="chrome_refresh">Aktualisieren</string>
+    <string name="chrome_places">Orte und Einstellungen</string>
+    <string name="chrome_clear_selection">Auswahl aufheben</string>
+    <string name="chrome_compare_text_files">Zwei Textdateien vergleichen</string>
+    <string name="chrome_rename_by_pattern">Nach Muster umbenennen</string>
+    <string name="chrome_add_to_collection">Zu einer Sammlung hinzufügen</string>
+    <string name="chrome_create_archive">Archiv erstellen</string>
+    <string name="chrome_select_all">Alles auswählen</string>
+    <string name="chrome_collections">Sammlungen</string>
+    <string name="chrome_internal_storage">Interner Speicher</string>
+    <string name="chrome_tools">Werkzeuge</string>
+    <string name="chrome_favourites">Favoriten</string>
+    <string name="chrome_remove_favourite">%1$s aus den Favoriten entfernen</string>
 </resources>

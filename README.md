@@ -86,8 +86,10 @@ everything else is listed as not built yet.
   every other window speak it too, not only the screen behind them. Each language is named in itself in the list. The Settings list and the
   language section read from the app's string resources in all three languages, and so does
   the History page, down to the month names in its dates, and the file menu with the questions
-  it opens (rename, delete, paste, archive password, the two-file comparison); the rest of the
-  screens still say their words in code and are being moved over a screen at a time.
+  it opens (rename, delete, paste, archive password, the two-file comparison), and the browser
+  chrome: the search field, the grid and list switches, the selection actions and the side
+  sheet; the rest of the screens still say their words in code and are being moved over a
+  screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents
