@@ -2908,19 +2908,13 @@ class BrowserViewModel(
                     descendants = (_state.value.tools?.scope ?: EmptyFolderScope.EVERYTHING) ==
                         EmptyFolderScope.EVERYTHING,
                 )
-                val lines = if (scan.folders.isEmpty()) {
-                    listOf("No empty folders here.")
-                } else {
-                    scan.folders.map { it.file.name } + listOf(
-                        scan.folders.size.toString() + " empty folders" +
-                            if (scan.truncated) ", scan stopped early" else "",
-                    )
-                }
                 _state.update {
                     it.copy(
                         tools = it.tools?.copy(
                             running = null,
-                            lines = lines,
+                            lines = emptyList(),
+                            emptyFolderCount = scan.folders.size,
+                            emptyFoldersStoppedEarly = scan.truncated,
                             emptyFolders = scan.folders.map { found ->
                         // The scan knows the trail inside what it looked at; the screen knows
                         // where that started, so the two together are a path he can read.
@@ -2952,15 +2946,18 @@ class BrowserViewModel(
                     folderId,
                     minBytes = _state.value.tools?.minBytes ?: 0L,
                 )
-                val lines = if (scan.files.isEmpty()) {
-                    listOf("No files here.")
-                } else {
-                    scan.files.map { it.name + "  " + it.displaySize } + listOf(
-                        scan.entriesSeen.toString() + " entries seen" +
-                            if (scan.truncated) ", stopped early" else "",
+                val largest = scan.files.map { LargestFileView(name = it.name, bytes = it.size ?: 0L) }
+                _state.update {
+                    it.copy(
+                        tools = it.tools?.copy(
+                            running = null,
+                            lines = emptyList(),
+                            largest = largest,
+                            largestEntriesSeen = scan.entriesSeen,
+                            largestStoppedEarly = scan.truncated,
+                        ),
                     )
                 }
-                _state.update { it.copy(tools = it.tools?.copy(running = null, lines = lines)) }
             } catch (error: Exception) {
                 _state.update {
                     it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))

@@ -271,4 +271,16 @@
         <item quantity="one">%1$d Kopie</item>
         <item quantity="other">%1$d Kopien</item>
     </plurals>
+    <string name="tools_file_size_line">%1$s  %2$s</string>
+    <string name="tools_entries_seen">Angesehene Einträge: %1$s</string>
+    <string name="tools_no_files_here">Hier gibt es keine Dateien.</string>
+    <string name="tools_no_empty_folders">Hier gibt es keine leeren Ordner.</string>
+    <plurals name="tools_entries">
+        <item quantity="one">%1$d Eintrag</item>
+        <item quantity="other">%1$d Einträge</item>
+    </plurals>
+    <plurals name="tools_empty_folders">
+        <item quantity="one">%1$d leerer Ordner</item>
+        <item quantity="other">%1$d leere Ordner</item>
+    </plurals>
 </resources>

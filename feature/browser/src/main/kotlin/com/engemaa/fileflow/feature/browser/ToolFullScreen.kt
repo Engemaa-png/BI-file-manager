@@ -272,7 +272,26 @@ private fun EmptyFoldersBody(
         state.error?.let { message ->
             Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
-        state.lines.forEach { line -> Text(line, style = MaterialTheme.typography.bodySmall) }
+        state.emptyFolderCount?.let { count ->
+            if (count == 0) {
+                Text(
+                    text = stringResource(R.string.tools_no_empty_folders),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            } else {
+                Text(
+                    text = pluralStringResource(R.plurals.tools_empty_folders, count, count),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        if (state.emptyFoldersStoppedEarly) {
+            Text(
+                text = stringResource(R.string.tools_scan_stopped),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -369,7 +388,39 @@ private fun LargestBody(state: ToolsState, onMinBytes: (Long) -> Unit, onRun: ()
         state.error?.let { message ->
             Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
-        state.lines.forEach { line -> Text(line, style = MaterialTheme.typography.bodySmall) }
+        state.largest.forEach { file ->
+            Text(
+                text = stringResource(
+                    R.string.tools_file_size_line,
+                    file.name,
+                    SizeFormat.of(file.bytes),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        state.largestEntriesSeen?.let { seen ->
+            Text(
+                text = stringResource(
+                    R.string.tools_entries_seen,
+                    pluralStringResource(R.plurals.tools_entries, seen, seen),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (state.largestEntriesSeen != null && state.largest.isEmpty()) {
+            Text(
+                text = stringResource(R.string.tools_no_files_here),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        if (state.largestStoppedEarly) {
+            Text(
+                text = stringResource(R.string.tools_scan_stopped),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

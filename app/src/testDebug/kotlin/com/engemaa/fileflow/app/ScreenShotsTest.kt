@@ -817,6 +817,65 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the largest-files tool in Arabic after a scan of one file`() {
+        // One entry seen has to read as one entry, and one file found as one file: the
+        // scan used to say "1 entries seen" in every language.
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("note.txt", "text/plain")),
+            deviceStorageRootId = "root",
+            tools = com.engemaa.fileflow.feature.browser.ToolsState(
+                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.LARGEST,
+                largest = listOf(
+                    com.engemaa.fileflow.feature.browser.LargestFileView(
+                        name = "video.mp4",
+                        bytes = 184_000_000L,
+                    ),
+                ),
+                largestEntriesSeen = 1,
+                largestStoppedEarly = true,
+            ),
+        )
+        val bitmap = render("largest-one-ar") { BrowserScreen(state = state, actions = quietActions()) }
+        report("largest-one-ar", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the empty-folder tool in Arabic after finding one folder`() {
+        // One folder found is one folder, not "1 empty folders".
+        val found = com.engemaa.fileflow.core.operations.EmptyFolder(
+            file = com.engemaa.fileflow.core.model.StorageFile(
+                id = "Screenshots",
+                name = "Screenshots",
+                parentId = "collection-1",
+                isDirectory = true,
+                size = null,
+                modifiedAt = 1_700_000_000_000L,
+                mimeType = "vnd.android.document/directory",
+                providerId = "device",
+            ),
+            path = "Internal storage / Pictures / Screenshots",
+        )
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("note.txt", "text/plain")),
+            deviceStorageRootId = "root",
+            tools = com.engemaa.fileflow.feature.browser.ToolsState(
+                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.EMPTY_FOLDERS,
+                emptyFolders = listOf(found),
+                emptyFolderCount = 1,
+                emptyFoldersStoppedEarly = true,
+            ),
+        )
+        val bitmap = render("empty-one-ar") { BrowserScreen(state = state, actions = quietActions()) }
+        report("empty-one-ar", bitmap)
+    }
+
+    @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {
             Column(

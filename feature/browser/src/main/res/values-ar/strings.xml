@@ -321,4 +321,24 @@
         <item quantity="many">%1$d نسخة</item>
         <item quantity="other">%1$d نسخة</item>
     </plurals>
+    <string name="tools_file_size_line">%1$s  %2$s</string>
+    <string name="tools_entries_seen">المداخل التي مرّ عليها: %1$s</string>
+    <string name="tools_no_files_here">لا توجد ملفات هنا.</string>
+    <string name="tools_no_empty_folders">لا توجد مجلدات فارغة هنا.</string>
+    <plurals name="tools_entries">
+        <item quantity="zero">%1$d مدخل</item>
+        <item quantity="one">%1$d مدخل</item>
+        <item quantity="two">%1$d مدخلان</item>
+        <item quantity="few">%1$d مداخل</item>
+        <item quantity="many">%1$d مدخلاً</item>
+        <item quantity="other">%1$d مدخل</item>
+    </plurals>
+    <plurals name="tools_empty_folders">
+        <item quantity="zero">%1$d مجلد فارغ</item>
+        <item quantity="one">%1$d مجلد فارغ</item>
+        <item quantity="two">%1$d مجلدان فارغان</item>
+        <item quantity="few">%1$d مجلدات فارغة</item>
+        <item quantity="many">%1$d مجلداً فارغاً</item>
+        <item quantity="other">%1$d مجلد فارغ</item>
+    </plurals>
 </resources>

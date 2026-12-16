@@ -912,8 +912,9 @@ everything else is listed as not built yet.
   thousands of entries cannot hang the app.
 - The tool results are worded by the screen, in the language that is on, and
   every count goes through the language's own plural rules: a folder holding one
-  file reads as one file, not "1 files", and a set of copies reads as one copy or
-  three copies. Arabic gets its full set of forms, since it counts one, two, a
+  file reads as one file, not "1 files", a set of copies reads as one copy or
+  three copies, a scan that looked at one entry says one entry, and one empty
+  folder found is one empty folder. Arabic gets its full set of forms, since it counts one, two, a
   few and many differently. The line above a tool's result names the folder it
   was run on, with internal storage called what the language calls it rather
   than the English name the system gives it.

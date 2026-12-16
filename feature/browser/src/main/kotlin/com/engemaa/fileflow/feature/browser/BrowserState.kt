@@ -52,6 +52,9 @@ enum class EmptyFolderScope { THIS_FOLDER, EVERYTHING }
 /** One folder in the space scan: what it is called, how much it holds, how many files. */
 data class FolderSpace(val name: String, val bytes: Long, val files: Int)
 
+/** One file in the largest-files scan: what it is called and how big it is. */
+data class LargestFileView(val name: String, val bytes: Long)
+
 /** One set of identical files: the name they share, how many copies, and how big each is. */
 data class DuplicateGroupView(val name: String, val copies: Int, val bytes: Long)
 
@@ -74,6 +77,13 @@ data class ToolsState(
     /** What the duplicate scan found, as facts. */
     val duplicates: List<DuplicateGroupView> = emptyList(),
     val duplicateWastedBytes: Long? = null,
+    /** What the empty-folder scan found, as facts. A null count means it has not run. */
+    val emptyFolderCount: Int? = null,
+    val emptyFoldersStoppedEarly: Boolean = false,
+    /** What the largest-files scan found, as facts. Null entries seen means it has not run. */
+    val largest: List<LargestFileView> = emptyList(),
+    val largestEntriesSeen: Int? = null,
+    val largestStoppedEarly: Boolean = false,
     /** Whether the empty-folder scan looks only at the folders he can see. */
     val scope: EmptyFolderScope = EmptyFolderScope.EVERYTHING,
     /** The size he typed for the largest-files tool, in bytes. Zero means every size. */
