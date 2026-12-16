@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.JournalEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
@@ -54,6 +55,8 @@ fun HistoryScreen(
     onBack: () -> Unit,
 ) {
     val undoable = history.count { it.undoable }
+    // Dates follow the language the app is speaking rather than the phone's own.
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -72,18 +75,17 @@ fun HistoryScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back to the files",
+                        contentDescription = stringResource(R.string.history_back),
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("History", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.history_title), style = MaterialTheme.typography.titleLarge)
                     Text(
                         text = when {
-                            history.isEmpty() -> "Nothing has been done yet."
-                            undoable == 0 -> history.size.toString() + " operations, none of them can still be undone"
-                            undoable == 1 -> history.size.toString() + " operations, one of them can still be undone"
-                            else -> history.size.toString() + " operations, " + undoable +
-                                " of them can still be undone"
+                            history.isEmpty() -> stringResource(R.string.history_empty)
+                            undoable == 0 -> stringResource(R.string.history_none_undoable, history.size)
+                            undoable == 1 -> stringResource(R.string.history_one_undoable, history.size)
+                            else -> stringResource(R.string.history_some_undoable, history.size, undoable)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -103,12 +105,12 @@ fun HistoryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Record what the app does", style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.history_record), style = MaterialTheme.typography.bodyLarge)
                         Text(
                             text = if (recording) {
-                                "New operations are added to the list below."
+                                stringResource(R.string.history_record_on)
                             } else {
-                                "Nothing new is added. What is already here stays."
+                                stringResource(R.string.history_record_off)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -117,7 +119,7 @@ fun HistoryScreen(
                     Switch(checked = recording, onCheckedChange = onRecording)
                 }
 
-                Text("How far back to remember", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.history_keep), style = MaterialTheme.typography.bodyLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OperationLogRules.KEEP_CHOICES.forEach { choice ->
                         AssistChip(
@@ -132,7 +134,7 @@ fun HistoryScreen(
                     }
                 }
                 Text(
-                    text = "The oldest are dropped first. Shortening the list drops them now.",
+                    text = stringResource(R.string.history_keep_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -141,7 +143,7 @@ fun HistoryScreen(
 
                 if (history.isEmpty()) {
                     Text(
-                        text = "Nothing has been done yet in this session.",
+                        text = stringResource(R.string.history_nothing_yet),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -151,7 +153,7 @@ fun HistoryScreen(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(operation.summary, style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            text = whenItHappened(operation.atMillis) + " · " +
+                            text = whenItHappened(operation.atMillis, locale) + " · " +
                                 operation.kind.name.lowercase(Locale.ROOT),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -160,20 +162,24 @@ fun HistoryScreen(
                             val names = operation.entries.take(6).joinToString(", ") { it.name }
                             val more = operation.entries.size - 6
                             Text(
-                                text = if (more > 0) names + " and " + more + " more" else names,
+                                text = if (more > 0) {
+                                    stringResource(R.string.history_and_more, names, more)
+                                } else {
+                                    names
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = operation.undoHint
-                                    ?: "Deleted for good: there is nothing left to put back.",
+                                    ?: stringResource(R.string.history_gone_for_good),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
                             )
                             if (operation.undoable) {
-                                TextButton(onClick = { onUndo(operation) }) { Text("Undo") }
+                                TextButton(onClick = { onUndo(operation) }) { Text(stringResource(R.string.history_undo)) }
                             }
                         }
                         HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
@@ -182,13 +188,12 @@ fun HistoryScreen(
 
                 if (unfinished.isNotEmpty()) {
                     Text(
-                        text = "Operations that did not simply finish",
+                        text = stringResource(R.string.history_unfinished),
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.padding(top = 12.dp),
                     )
                     Text(
-                        text = "From the operation journal, so a notice that was dismissed " +
-                            "is still here.",
+                        text = stringResource(R.string.history_unfinished_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -210,7 +215,7 @@ fun HistoryScreen(
 
                 if (history.isNotEmpty()) {
                     TextButton(onClick = onClear, modifier = Modifier.padding(top = 8.dp)) {
-                        Text("Clear the list")
+                        Text(stringResource(R.string.history_clear))
                     }
                 }
             }
@@ -218,6 +223,11 @@ fun HistoryScreen(
     }
 }
 
-/** When it happened, short enough for one line and exact enough to tell two apart. */
-private fun whenItHappened(atMillis: Long): String =
-    SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault()).format(Date(atMillis))
+/**
+ * When it happened, short enough for one line and exact enough to tell two apart.
+ *
+ * The month name is written in the language the app is speaking, not the phone's: a page in
+ * Arabic that names the month in English would be half translated.
+ */
+private fun whenItHappened(atMillis: Long, locale: Locale): String =
+    SimpleDateFormat("d MMM yyyy, HH:mm", locale).format(Date(atMillis))

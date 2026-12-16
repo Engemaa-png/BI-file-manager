@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Verlauf</string>
+    <string name="history_back">Zurück zu den Dateien</string>
+    <string name="history_empty">Es wurde noch nichts ausgeführt.</string>
+    <string name="history_none_undoable">%1$d Vorgänge, keiner lässt sich noch rückgängig machen</string>
+    <string name="history_one_undoable">%1$d Vorgänge, einer lässt sich noch rückgängig machen</string>
+    <string name="history_some_undoable">%1$d Vorgänge, %2$d davon lassen sich noch rückgängig machen</string>
+    <string name="history_record">Aufzeichnen, was die App tut</string>
+    <string name="history_record_on">Neue Vorgänge kommen in die Liste darunter.</string>
+    <string name="history_record_off">Es kommt nichts Neues hinzu. Was schon da ist, bleibt.</string>
+    <string name="history_keep">Wie weit zurück erinnert wird</string>
+    <string name="history_keep_note">Die ältesten fallen zuerst weg. Die Liste zu kürzen lässt sie jetzt wegfallen.</string>
+    <string name="history_nothing_yet">In dieser Sitzung wurde noch nichts ausgeführt.</string>
+    <string name="history_undo">Rückgängig</string>
+    <string name="history_unfinished">Vorgänge, die nicht einfach zu Ende gingen</string>
+    <string name="history_unfinished_note">Aus dem Vorgangsprotokoll, damit ein weggeklickter Hinweis hier bleibt.</string>
+    <string name="history_clear">Liste leeren</string>
+    <string name="history_gone_for_good">Endgültig gelöscht: es ist nichts mehr da, das zurückgelegt werden könnte.</string>
+    <string name="history_and_more">%1$s und %2$d weitere</string>
+</resources>

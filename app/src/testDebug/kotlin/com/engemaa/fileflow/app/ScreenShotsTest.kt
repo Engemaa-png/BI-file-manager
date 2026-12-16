@@ -1042,4 +1042,55 @@ class ScreenShotsTest {
         report("clash", saveDialog("clash"))
     }
 
+    /** Two operations, enough for the History page to have something to say. */
+    private fun sampleHistory(): List<LoggedOperation> = listOf(
+        LoggedOperation(
+            id = "a",
+            kind = LoggedOperationKind.COPY,
+            summary = "Copied 3 files to DCIM",
+            atMillis = 1_766_000_000_000,
+            destinationParentId = "root/DCIM",
+            entries = listOf(
+                LoggedEntry(name = "photo-1.jpg"),
+                LoggedEntry(name = "photo-2.jpg"),
+                LoggedEntry(name = "photo-3.jpg"),
+            ),
+        ),
+        LoggedOperation(
+            id = "b",
+            kind = LoggedOperationKind.DELETE,
+            summary = "Deleted old-notes.txt",
+            atMillis = 1_765_900_000_000,
+            entries = listOf(LoggedEntry(name = "old-notes.txt")),
+        ),
+    )
+
+    @Composable
+    private fun HistoryPage() {
+        HistoryScreen(
+            history = sampleHistory(),
+            keep = 100,
+            recording = true,
+            onUndo = {},
+            onClear = {},
+            onBack = {},
+        )
+    }
+
+    @Test
+    fun `the history page in Arabic, reading right to left`() {
+        val bitmap = render("history-ar") {
+            InLanguage(AppLanguage.ARABIC) { HistoryPage() }
+        }
+        report("history-ar", bitmap)
+    }
+
+    @Test
+    fun `the history page in German`() {
+        val bitmap = render("history-de") {
+            InLanguage(AppLanguage.GERMAN) { HistoryPage() }
+        }
+        report("history-de", bitmap)
+    }
+
 }

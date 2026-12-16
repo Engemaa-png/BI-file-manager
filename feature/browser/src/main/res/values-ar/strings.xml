@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">السجل</string>
+    <string name="history_back">رجوع إلى الملفات</string>
+    <string name="history_empty">لم يُنفَّذ شيء بعد.</string>
+    <string name="history_none_undoable">%1$d عمليات، ولا يمكن التراجع عن أي منها</string>
+    <string name="history_one_undoable">%1$d عمليات، ويمكن التراجع عن واحدة منها</string>
+    <string name="history_some_undoable">%1$d عمليات، ويمكن التراجع عن %2$d منها</string>
+    <string name="history_record">تسجيل ما يفعله التطبيق</string>
+    <string name="history_record_on">تُضاف العمليات الجديدة إلى القائمة أدناه.</string>
+    <string name="history_record_off">لا يُضاف شيء جديد. وما هو موجود يبقى.</string>
+    <string name="history_keep">إلى أي حدّ يعود التذكّر</string>
+    <string name="history_keep_note">تُحذف الأقدم أولاً. وتقصير القائمة يحذفها الآن.</string>
+    <string name="history_nothing_yet">لم يُنفَّذ شيء بعد في هذه الجلسة.</string>
+    <string name="history_undo">تراجع</string>
+    <string name="history_unfinished">عمليات لم تنتهِ ببساطة</string>
+    <string name="history_unfinished_note">من سجل العمليات، فالإشعار الذي أُغلق ما زال هنا.</string>
+    <string name="history_clear">إفراغ القائمة</string>
+    <string name="history_gone_for_good">حُذف نهائياً: لم يبقَ ما يمكن إعادته.</string>
+    <string name="history_and_more">%1$s و%2$d غيرها</string>
+</resources>
