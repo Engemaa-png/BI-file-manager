@@ -1186,15 +1186,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
   that runs on its own has nobody to ask, so the choice is made on the rule before it
   runs rather than in the middle of it.
 
-- A journal that finishes an interrupted operation by itself. The journal is written as an
-  operation runs and afterwards says what state it was left in ("Interrupted while
-  running", "Outcome unknown"), but nothing carries on from there: the files stay as they
-  were found and the history says so.
-- Bookmarks of individual files outside a collection. Collections, tags and
-  folder favourites all exist.
-- Nothing here yet for choosing folders by typing a path. The picker walks the
-  storage instead.
-- Re-running an interrupted operation from the recovery notice.
+- An operation that carries on by itself after it was interrupted. The journal is written as
+  an operation runs and afterwards says what state it was left in ("Interrupted while
+  running", "Outcome unknown"), and the recovery notice offers "Finish it", which runs the
+  operation again from the place it stopped; nothing resumes without that tap.
 - A plugin system.
 - TAR, RAR and the other archive formats: ZIP and 7z are the two the app makes
   and reads.
@@ -1219,7 +1214,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
   saved template can be used, shared as a file and deleted, but not renamed or edited in
   place. A templates repository can be read but not written to, and private repositories
   are not supported: only a public one is read.
-- Localisation. The interface is English only for now.
+- Localisation of the screens named above as still saying their words in code: the index
+  groups page, the SFTP section, the automations section, the notification and the
+  storage-error sentences, and the summaries the history records. Everything else reads in
+  all three languages.
 
 ## Looking at a screen without a phone
 CI keeps the pictures a run renders: the workflow uploads `app/build/shots` as the
