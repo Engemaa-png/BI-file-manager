@@ -22,7 +22,21 @@ class MainActivity : ComponentActivity() {
      * this is the one place that decides which language the whole app speaks.
      */
     override fun attachBaseContext(newBase: android.content.Context) {
-        super.attachBaseContext(newBase.inChosenLanguage())
+        // Nothing may throw out of here: an exception in attachBaseContext is a process that
+        // dies before it can show anything, which is what an unopenable app looks like.
+        val base = runCatching { newBase.inChosenLanguage() }.getOrDefault(newBase)
+        super.attachBaseContext(base)
+    }
+
+    /**
+     * The chosen language reached a screen, so it is a choice that works.
+     *
+     * The mark that says "being applied" is cleared here, which is what tells the next launch
+     * apart from one that died trying to apply the same choice.
+     */
+    override fun onResume() {
+        super.onResume()
+        runCatching { LanguageStore(this).started() }
     }
 
     private var incomingArchive by mutableStateOf<Uri?>(null)

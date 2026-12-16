@@ -82,7 +82,10 @@ everything else is listed as not built yet.
 - Language: English, Arabic or German, from Settings, and Arabic turns the whole interface
   right to left. A number and its unit stay together in that direction: "39.1 MB" and "45%"
   read the same way in Arabic as in English, instead of the unit sliding in front of the
-  number. The choice is applied to the activity itself, so dialogs, notifications and
+  number. A choice is proven before it is trusted: a language is written down as being applied
+  and marked done when a screen comes up in it, so a choice that a launch did not survive is
+  dropped on the next start and the phone's language is used instead. Nothing in that path can
+  throw: a language that cannot be built falls back to the phone's own. The choice is applied to the activity itself, so dialogs, notifications and
   every other window speak it too, not only the screen behind them. Each language is named in itself in the list. The Settings list and the
   language section read from the app's string resources in all three languages, and so does
   the History page, down to the month names in its dates, and the file menu with the questions
