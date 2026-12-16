@@ -769,20 +769,22 @@ internal fun BrowserHost(
             )
         },
         sheetExtras = { close ->
+            // A click handler is not a composable, so the labels it needs are read here.
+            val words = LocalContext.current
             // The device folders used to have a section of their own here. They are
             // favourites now, in the Favourites list, where he can also remove one.
             if (typedPaths) {
-                SheetEntry(Icons.Default.Edit, "Go to a folder by path") {
+                SheetEntry(Icons.Default.Edit, stringResource(R.string.sheet_go_to_path)) {
                     close()
                     goToPathOpen = true
                 }
             }
-            SheetEntry(Icons.Default.Restore, "Bin") {
+            SheetEntry(Icons.Default.Restore, stringResource(R.string.shortcut_bin)) {
                 close()
                 viewModel.openBin()
             }
             if (rootOptions.size > 1) {
-                SheetHeading("Storage")
+                SheetHeading(stringResource(R.string.sheet_storage))
                 rootOptions.forEach { option ->
                     SheetEntry(Icons.Default.Storage, option.displayName) {
                         close()
@@ -791,20 +793,20 @@ internal fun BrowserHost(
                 }
             }
             if (indexStore != null) {
-                SheetEntry(Icons.Default.Search, "Index groups") {
+                SheetEntry(Icons.Default.Search, stringResource(R.string.shortcut_index_groups)) {
                     close()
                     indexGroupsSheetOpen = true
                 }
             }
             if (phoneTransfer) {
-                SheetEntry(Icons.Default.Add, "Upload a file from the phone") {
+                SheetEntry(Icons.Default.Add, stringResource(R.string.sheet_upload_from_phone)) {
                     close()
                     uploadPicker.launch(arrayOf("*/*"))
                 }
                 if (DownloadsStorageProvider.available()) {
                     // Downloads is the target he reaches for most often, so it is
                     // the action itself rather than a folder picker every time.
-                    SheetEntry(Icons.Default.Download, "Save to Downloads") {
+                    SheetEntry(Icons.Default.Download, stringResource(R.string.sheet_save_to_downloads)) {
                         close()
                         val downloads = DownloadsStorageProvider(context)
                         val chosen = state.selectedFiles.ifEmpty {
@@ -814,26 +816,31 @@ internal fun BrowserHost(
                             files = chosen,
                             other = downloads,
                             intoFolderId = downloads.folderId,
-                            label = "Save to Downloads",
+                            label = words.getString(R.string.sheet_save_to_downloads),
                             where = "Downloads",
                             fromThisPlace = true,
                         )
                     }
                 }
-                SheetEntry(Icons.Default.FolderShared, "Save to a folder on the phone") {
+                SheetEntry(Icons.Default.FolderShared, stringResource(R.string.sheet_save_to_phone_folder)) {
                     close()
                     savePicker.launch(null)
                 }
             }
             SheetEntry(
                 Icons.Default.Visibility,
-                if (state.showHidden) "Hide hidden files" else "Show hidden files",
+                stringResource(
+                    if (state.showHidden) R.string.sheet_hide_hidden else R.string.sheet_show_hidden,
+                ),
             ) {
                 close()
                 viewModel.setShowHidden(!state.showHidden)
             }
             if (carryTarget != null) {
-                SheetEntry(Icons.Default.ContentCopy, "Copy to " + carryTarget.name) {
+                SheetEntry(
+                    Icons.Default.ContentCopy,
+                    stringResource(R.string.sheet_copy_to, carryTarget.name),
+                ) {
                     close()
                     val files = state.selectedFiles.ifEmpty {
                         state.items.filterNot { it.isDirectory }
@@ -842,25 +849,25 @@ internal fun BrowserHost(
                         files = files,
                         other = carryTarget.provider,
                         intoFolderId = carryTarget.folderId,
-                        label = "Copy to " + carryTarget.name,
+                        label = words.getString(R.string.sheet_copy_to, carryTarget.name),
                         where = carryTarget.name,
                         fromThisPlace = true,
                     )
                 }
             }
             if (sftpTargets != null && sftpProvider != null) {
-                SheetEntry(Icons.Default.CloudUpload, "Copy to a server") {
+                SheetEntry(Icons.Default.CloudUpload, stringResource(R.string.sheet_copy_to_server)) {
                     close()
                     choosingServer = true
                 }
             }
-            SheetEntry(Icons.Default.PlayCircle, "Automations") {
+            SheetEntry(Icons.Default.PlayCircle, stringResource(R.string.shortcut_automations)) {
                 close()
                 automationSheetOpen = true
             }
-            SheetHeading("Settings")
+            SheetHeading(stringResource(R.string.settings))
             if (onThemeChange != null) {
-                SheetEntry(Icons.Default.Settings, "Settings") {
+                SheetEntry(Icons.Default.Settings, stringResource(R.string.shortcut_settings)) {
                     close()
                     settingsOpen = true
                 }
@@ -872,7 +879,7 @@ internal fun BrowserHost(
                 }
             }
             if (onRequestAllFiles != null) {
-                SheetEntry(Icons.Default.LockOpen, "Allow all files access") {
+                SheetEntry(Icons.Default.LockOpen, stringResource(R.string.sheet_allow_all_files)) {
                     close()
                     onRequestAllFiles()
                 }
@@ -897,7 +904,7 @@ internal fun BrowserHost(
                         files = files,
                         other = other,
                         intoFolderId = SftpPaths.ROOT,
-                        label = "Copy to " + connection.name,
+                        label = context.getString(R.string.sheet_copy_to, connection.name),
                         where = connection.name,
                         fromThisPlace = true,
                     )

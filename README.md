@@ -902,6 +902,13 @@ everything else is listed as not built yet.
   here takes, largest first, with a total for the whole folder. A folder's figure
   includes everything inside it however deep, and files sitting in the folder
   itself count towards the total without belonging to any of the folders.
+- The side sheet's own labels come from the language files like every other
+  label: the way to a folder by path, the bin, the storage roots, index groups,
+  uploading from the phone and saving to it, showing or hiding hidden files,
+  copying to a folder or to a server, automations, settings and the all-files
+  permission are written in English, Arabic and German, and a test fails if one of
+  them is left in English in the other two. The favourite folders keep the names
+  the file system gives them, since those are the folders' names.
 - The Tools page is a list down the screen, one tool per line: its name, one line
   saying what it does, and a chevron, so a tool is read before it is run instead
   of guessed at from a row of buttons. A tool he never uses can be switched off in

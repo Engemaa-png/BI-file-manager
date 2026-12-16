@@ -22,6 +22,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.res.stringResource
 import java.io.File
 
 /**
@@ -67,7 +68,7 @@ internal fun GoToPathDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = "Go to a folder by path",
+                    text = stringResource(R.string.sheet_go_to_path),
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 OutlinedTextField(

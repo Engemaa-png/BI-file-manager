@@ -735,4 +735,16 @@
     <!-- The way out of a connected server. -->
     <string name="sftp_exit_storage">Internal storage</string>
     <string name="sftp_exit_disconnect">Disconnect</string>
+    <string name="sheet_go_to_path">Go to a folder by path</string>
+    <string name="sheet_storage">Storage</string>
+    <string name="sheet_upload_from_phone">Upload a file from the phone</string>
+    <string name="sheet_save_to_downloads">Save to Downloads</string>
+    <string name="sheet_save_to_phone_folder">Save to a folder on the phone</string>
+    <string name="sheet_show_hidden">Show hidden files</string>
+    <string name="sheet_hide_hidden">Hide hidden files</string>
+    <string name="sheet_copy_to">Copy to %1$s</string>
+    <string name="sheet_copy_to_server">Copy to a server</string>
+    <string name="sheet_allow_all_files">Allow all files access</string>
+    <string name="sheet_use_single_folder">Use a single folder instead</string>
+    <string name="sheet_use_all_files">Use all files access</string>
 </resources>

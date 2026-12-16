@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -387,7 +388,7 @@ fun FileFlowApp(
                 } else {
                     { folderModeChosen = true }
                 },
-                switchAccessLabel = "Use a single folder instead",
+                switchAccessLabel = stringResource(R.string.sheet_use_single_folder),
                 shortcuts = if (deviceRoot.id == Environment.getExternalStorageDirectory()?.absolutePath) {
                     StorageLocations.shortcuts()
                 } else {
@@ -475,7 +476,7 @@ fun FileFlowApp(
             } else {
                 null
             },
-            switchAccessLabel = "Use all files access",
+            switchAccessLabel = stringResource(R.string.sheet_use_all_files),
             onRequestAllFiles = if (allFilesGranted) null else askForAllFiles,
             offerAllFiles = !allFilesGranted && offerAllFiles,
             onOpenAccessSettings = {

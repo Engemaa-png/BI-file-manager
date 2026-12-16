@@ -710,4 +710,16 @@
     <!-- The way out of a connected server. -->
     <string name="sftp_exit_storage">Interner Speicher</string>
     <string name="sftp_exit_disconnect">Trennen</string>
+    <string name="sheet_go_to_path">Zu einem Ordner über den Pfad</string>
+    <string name="sheet_storage">Speicher</string>
+    <string name="sheet_upload_from_phone">Eine Datei vom Telefon hochladen</string>
+    <string name="sheet_save_to_downloads">In Downloads speichern</string>
+    <string name="sheet_save_to_phone_folder">In einen Ordner auf dem Telefon speichern</string>
+    <string name="sheet_show_hidden">Versteckte Dateien zeigen</string>
+    <string name="sheet_hide_hidden">Versteckte Dateien ausblenden</string>
+    <string name="sheet_copy_to">Nach %1$s kopieren</string>
+    <string name="sheet_copy_to_server">Auf einen Server kopieren</string>
+    <string name="sheet_allow_all_files">Zugriff auf alle Dateien erlauben</string>
+    <string name="sheet_use_single_folder">Stattdessen einen einzelnen Ordner verwenden</string>
+    <string name="sheet_use_all_files">Zugriff auf alle Dateien verwenden</string>
 </resources>

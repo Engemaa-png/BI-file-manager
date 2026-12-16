@@ -771,4 +771,16 @@
     <!-- The way out of a connected server. -->
     <string name="sftp_exit_storage">التخزين الداخلي</string>
     <string name="sftp_exit_disconnect">قطع الاتصال</string>
+    <string name="sheet_go_to_path">الانتقال إلى مجلد بالمسار</string>
+    <string name="sheet_storage">التخزين</string>
+    <string name="sheet_upload_from_phone">ارفع ملفاً من الهاتف</string>
+    <string name="sheet_save_to_downloads">احفظ في التنزيلات</string>
+    <string name="sheet_save_to_phone_folder">احفظ في مجلد على الهاتف</string>
+    <string name="sheet_show_hidden">أظهر الملفات المخفية</string>
+    <string name="sheet_hide_hidden">أخفِ الملفات المخفية</string>
+    <string name="sheet_copy_to">انسخ إلى %1$s</string>
+    <string name="sheet_copy_to_server">انسخ إلى خادم</string>
+    <string name="sheet_allow_all_files">اسمح بالوصول إلى كل الملفات</string>
+    <string name="sheet_use_single_folder">استخدم مجلداً واحداً بدلاً من ذلك</string>
+    <string name="sheet_use_all_files">استخدم الوصول إلى كل الملفات</string>
 </resources>
