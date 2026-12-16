@@ -139,6 +139,31 @@ data class IndexState(
     val entries: Int = 0,
 ) {
     val exists: Boolean get() = builtAt > 0L
+
+    /**
+     * How old this build is, in English.
+     *
+     * Only the search result lines use it, and that screen has not been moved to translated
+     * text yet: it is on the list. The index groups page builds its own line, in the language
+     * the app is speaking, in IndexWords.kt.
+     */
+    fun describe(now: Long): String {
+        if (!exists) return "No index yet"
+        val age = now - builtAt
+        val whenText = when {
+            age < MINUTE -> "a moment ago"
+            age < HOUR -> (age / MINUTE).toString() + " minutes ago"
+            age < DAY -> (age / HOUR).toString() + if (age / HOUR == 1L) " hour ago" else " hours ago"
+            else -> (age / DAY).toString() + if (age / DAY == 1L) " day ago" else " days ago"
+        }
+        return entries.toString() + " items, built " + whenText
+    }
+
+    private companion object {
+        const val MINUTE = 60L * 1000L
+        const val HOUR = 60L * MINUTE
+        const val DAY = 24L * HOUR
+    }
 }
 
 /**
@@ -289,22 +314,25 @@ object IndexSearchRules {
     fun order(groups: List<IndexGroup>): List<IndexGroup> =
         groups.filter { it.state.exists }.sortedByDescending { it.state.builtAt }
 
-    /** "1 match" or "7 matches", so the count never reads like a machine wrote it. */
+    /**
+     * The sentences the search screen shows.
+     *
+     * They are English and they are still used: the search results are one of the screens not
+     * yet moved to translated text. When it moves, these become data and the screen says them,
+     * the way the index groups page does now.
+     */
     fun matches(count: Int): String = if (count == 1) "1 match" else count.toString() + " matches"
 
-    /** The count line for a smart scan that found [hits] across [asked] groups. */
     fun acrossGroups(hits: Int, asked: Int): String = when {
         hits == 0 -> "No matches in the " + (if (asked == 1) "index" else asked.toString() + " indexes")
         else -> matches(hits) + " in the " + (if (asked == 1) "index" else asked.toString() + " indexes")
     }
 
-    /** The count line for a search inside one group. */
     fun inGroup(hits: Int, group: IndexGroup): String = when (hits) {
         0 -> "No matches in " + group.name
         else -> matches(hits) + " in " + group.name
     }
 
-    /** The line saying which groups answered, and how old the newest of them is. */
     fun acrossGroupsNote(asked: List<IndexGroup>, now: Long): String = when (asked.size) {
         0 -> ""
         1 -> "From " + asked[0].name + ": " + asked[0].state.describe(now)
@@ -312,11 +340,9 @@ object IndexSearchRules {
             asked.maxByOrNull { it.state.builtAt }!!.state.describe(now)
     }
 
-    /** The line saying which group answered. */
     fun inGroupNote(group: IndexGroup, now: Long): String =
         "From " + group.name + ": " + group.state.describe(now)
 
-    /** What a smart scan says when the indexes had nothing and the scan ran instead. */
     const val FELL_BACK: String =
         "Nothing in the indexes, so this is a live scan of the folders"
 }
