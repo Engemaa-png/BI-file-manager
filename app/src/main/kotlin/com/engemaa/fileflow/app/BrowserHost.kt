@@ -211,15 +211,6 @@ internal fun BrowserHost(
     var restorePictures by remember { mutableStateOf<Map<String, ByteArray>>(emptyMap()) }
     var restoreChosen by remember { mutableStateOf<Set<AppBackup.Part>>(emptySet()) }
     val backupScope = rememberCoroutineScope()
-    val notificationAsk = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        // Whether he allows it or not, the work goes on: the notification is how the system
-        // lets it, and a refusal only means he will not see it.
-        if (granted && longOperationShown) {
-            LongOperationService.show(context, state.operationLabel, state.progressLabel)
-        }
-    }
     val backupOpener = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -369,6 +360,15 @@ internal fun BrowserHost(
 
     // A long operation is kept alive while he is in another app, and only a long one: the
     // wait here is what keeps a two-second copy from flashing a notification at him.
+    val notificationAsk = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        // Whether he allows it or not, the work goes on: the notification is how the system
+        // lets it, and a refusal only means he will not see it.
+        if (granted && longOperationShown) {
+            LongOperationService.show(context, state.operationLabel, state.progressLabel)
+        }
+    }
     var longOperationShown by remember { mutableStateOf(false) }
     LaunchedEffect(state.isBusy) {
         if (!state.isBusy) {
