@@ -1222,4 +1222,31 @@ class ScreenShotsTest {
         )
     }
 
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the backup section in Arabic`() {
+        // What a part holds, the two buttons, and the line a restore writes - the last of
+        // the Settings page's English, in the language that turns it around.
+        val bitmap = render("settings-backup-ar") {
+            SettingsScreen(
+                toolsShown = BrowserTool.entries,
+                onToolShown = { _, _ -> },
+                theme = ThemeSettings(),
+                onThemeChange = {},
+                overrides = IconOverrides(),
+                onExtensionIcon = { _, _ -> },
+                bin = BinPolicy(),
+                onBinChange = {},
+                archiveTypes = emptyList(),
+                onArchiveTypeChange = { _, _ -> },
+                onArchiveOptionsChange = {},
+                openSection = "BACKUP",
+                onOpenIndexGroups = {},
+                onBack = {},
+            )
+        }
+        report("settings-backup-ar", bitmap)
+    }
+
 }
