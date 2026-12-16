@@ -17,9 +17,10 @@ class AutomationTemplatesTest {
 
     @Test
     fun `every template says which kind it is`() {
-        AutomationTemplates.all.forEach { template ->
-            assertTrue(template.name + " has no category", template.category.title.isNotBlank())
-        }
+        assertEquals(
+            AutomationTemplates.all.size,
+            AutomationTemplates.all.map { it.id }.distinct().size,
+        )
         assertEquals(
             AutomationTemplates.Category.STORAGE,
             AutomationTemplates.byId("old-apks")!!.category,
@@ -32,7 +33,7 @@ class AutomationTemplatesTest {
 
     @Test
     fun `old APKs is usable as it comes and watches the folder it was opened from`() {
-        val rule = AutomationTemplates.byId("old-apks")!!.build("/storage/emulated/0/Download")
+        val rule = AutomationTemplates.byId("old-apks")!!.build("/storage/emulated/0/Download", "Old APKs")
         assertTrue(AutomationRules.problems(rule).isEmpty())
         // A template is not his rule yet: it arrives switched off, and needs a dry run
         // before it may be switched on.
@@ -45,15 +46,22 @@ class AutomationTemplatesTest {
 
     @Test
     fun `screenshots asks for a destination instead of guessing one`() {
-        val rule = AutomationTemplates.byId("screenshots")!!.build("/storage/emulated/0/Pictures")
+        val rule = AutomationTemplates.byId("screenshots")!!.build("/storage/emulated/0/Pictures", "From a template")
         // A destination only he knows: the builder refuses it until he picks one.
         assertFalse(AutomationRules.problems(rule).isEmpty())
-        assertTrue(AutomationRules.problems(rule).any { it.contains("Choose a folder") })
+        assertTrue(
+            AutomationRules.problems(rule).contains(
+                RuleProblem.BadAction(
+                    ActionIds.MOVE_TO,
+                    ActionProblem.FieldEmpty(ActionIds.DESTINATION),
+                ),
+            ),
+        )
     }
 
     @Test
     fun `organize by date sorts into the year and the month`() {
-        val rule = AutomationTemplates.byId("by-date")!!.build("/storage/emulated/0/Pictures")
+        val rule = AutomationTemplates.byId("by-date")!!.build("/storage/emulated/0/Pictures", "From a template")
         assertTrue(AutomationRules.problems(rule).isEmpty())
         val destination = rule.actions.single { it.id == ActionIds.MOVE_TO }
             .value(ActionIds.DESTINATION)
@@ -64,7 +72,7 @@ class AutomationTemplatesTest {
     @Test
     fun `no template runs on its own`() {
         AutomationTemplates.all.forEach { template ->
-            val rule = template.build("/storage/emulated/0/Download")
+            val rule = template.build("/storage/emulated/0/Download", "Old APKs")
             assertEquals(AutomationTrigger.OnDemand, rule.trigger)
         }
     }

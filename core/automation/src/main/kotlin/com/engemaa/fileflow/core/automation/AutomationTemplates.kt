@@ -7,6 +7,10 @@ package com.engemaa.fileflow.core.automation
  * conditions and actions already in place, and the builder refuses it until
  * anything missing is filled in. Nothing here runs on its own, and nothing here
  * reaches his files until he presses Run.
+ *
+ * A template carries no words. Its id is what the app looks up in
+ * AutomationWords, which is where its name and its one-line summary are kept in
+ * each language, so the rule it builds is named in the language he is reading.
  */
 object AutomationTemplates {
 
@@ -14,32 +18,30 @@ object AutomationTemplates {
     private const val DOWNLOADS = "/storage/emulated/0/Download"
     private const val PICTURES = "/storage/emulated/0/Pictures"
 
-    /** What a template is for, in the words the list groups them under. */
-    enum class Category(val title: String) {
-        STORAGE("Storage"),
-        ORGANIZATION("Organization"),
+    /** What a template is for, which is how the list groups them. */
+    enum class Category {
+        STORAGE,
+        ORGANIZATION,
     }
 
     data class Template(
         val id: String,
-        val name: String,
-        val summary: String,
         val category: Category,
-        /** The rule it builds, watching [startFolder] when that is known. */
-        val build: (startFolder: String) -> AutomationRule,
+        /**
+         * The rule it builds, watching [startFolder] when that is known and named
+         * [name], which the app passes in his language.
+         */
+        val build: (startFolder: String, name: String) -> AutomationRule,
     )
 
     val all: List<Template> = listOf(
         Template(
             id = "old-apks",
-            name = "Old APKs",
-            summary = "APKs in the folder that have not changed for a week, into the bin, " +
-                "where they can be given back",
             category = Category.STORAGE,
-            build = { startFolder ->
+            build = { startFolder, name ->
                 AutomationRule(
                     id = java.util.UUID.randomUUID().toString(),
-                    name = "Old APKs",
+                    name = name,
                     enabled = false,
                     needsDryRun = true,
                     folders = listOf(startFolder.ifBlank { DOWNLOADS }),
@@ -57,13 +59,11 @@ object AutomationTemplates {
         ),
         Template(
             id = "screenshots",
-            name = "Screenshots",
-            summary = "Screenshots in the folder, moved into one place you choose",
             category = Category.ORGANIZATION,
-            build = { startFolder ->
+            build = { startFolder, name ->
                 AutomationRule(
                     id = java.util.UUID.randomUUID().toString(),
-                    name = "Screenshots",
+                    name = name,
                     enabled = false,
                     needsDryRun = true,
                     folders = listOf(startFolder.ifBlank { PICTURES }),
@@ -80,13 +80,11 @@ object AutomationTemplates {
         ),
         Template(
             id = "by-date",
-            name = "Organize by date",
-            summary = "Pictures into a folder for the year and the month each one was last changed",
             category = Category.ORGANIZATION,
-            build = { startFolder ->
+            build = { startFolder, name ->
                 AutomationRule(
                     id = java.util.UUID.randomUUID().toString(),
-                    name = "Organize by date",
+                    name = name,
                     enabled = false,
                     needsDryRun = true,
                     folders = listOf(startFolder.ifBlank { PICTURES }),

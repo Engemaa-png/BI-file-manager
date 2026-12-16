@@ -1,0 +1,252 @@
+package com.engemaa.fileflow.app
+
+import android.content.Context
+import androidx.annotation.StringRes
+import com.engemaa.fileflow.core.automation.ActionIds
+import com.engemaa.fileflow.core.automation.ActionProblem
+import com.engemaa.fileflow.core.automation.ActionRegistry
+import com.engemaa.fileflow.core.automation.AutomationAction
+import com.engemaa.fileflow.core.automation.AutomationRules
+import com.engemaa.fileflow.core.automation.AutomationTemplates
+import com.engemaa.fileflow.core.automation.ConditionSubject
+import com.engemaa.fileflow.core.automation.RuleProblem
+import com.engemaa.fileflow.core.model.Numbers
+
+/**
+ * The words of an automation.
+ *
+ * core/automation names an action, a field and a problem by id or by a reason, because it
+ * has no Android resources and does not know what language the phone is in. This is where
+ * those ids become sentences, in English, Arabic or German. A new action is a new entry in
+ * the two maps here; a new problem is a new line in [problem], and the `when` will not
+ * compile until it is there, so no language can quietly fall back to English.
+ *
+ * The functions take a Context rather than being composables because a run writes its
+ * report line in a coroutine, before anything is shown.
+ */
+internal object AutomationWords {
+
+    /** The action's name, or null when this build does not ship that action. */
+    @StringRes
+    fun titleOrNull(actionId: String): Int? = when (actionId) {
+        ActionIds.MOVE_TO_BIN -> R.string.automation_action_move_to_bin
+        ActionIds.DELETE -> R.string.automation_action_delete
+        ActionIds.RENAME -> R.string.automation_action_rename
+        ActionIds.COPY_TO -> R.string.automation_action_copy_to
+        ActionIds.MOVE_TO -> R.string.automation_action_move_to
+        ActionIds.ADD_TAG -> R.string.automation_action_add_tag
+        ActionIds.ADD_TO_FAVOURITES -> R.string.automation_action_add_to_favourites
+        ActionIds.ADD_TO_COLLECTION -> R.string.automation_action_add_to_collection
+        ActionIds.COMPRESS -> R.string.automation_action_compress
+        ActionIds.EXTRACT -> R.string.automation_action_extract
+        ActionIds.NOTIFY -> R.string.automation_action_notify
+        ActionIds.REPORT -> R.string.automation_action_report
+        ActionIds.REINDEX_GROUP -> R.string.automation_action_reindex_group
+        else -> null
+    }
+
+    /** The action's name, with the line that says so when this build does not know it. */
+    @StringRes
+    fun titleOrUnknown(actionId: String): Int =
+        titleOrNull(actionId) ?: R.string.automation_action_unknown
+
+    fun titleOrNull(context: Context, actionId: String): String? =
+        titleOrNull(actionId)?.let { context.getString(it) }
+
+    fun title(context: Context, actionId: String): String =
+        context.getString(titleOrUnknown(actionId))
+
+    /** One line on what the action is for, or null when this build does not know it. */
+    @StringRes
+    fun summaryOrNull(actionId: String): Int? = when (actionId) {
+        ActionIds.MOVE_TO_BIN -> R.string.automation_summary_move_to_bin
+        ActionIds.DELETE -> R.string.automation_summary_delete
+        ActionIds.RENAME -> R.string.automation_summary_rename
+        ActionIds.COPY_TO -> R.string.automation_summary_copy_to
+        ActionIds.MOVE_TO -> R.string.automation_summary_move_to
+        ActionIds.ADD_TAG -> R.string.automation_summary_add_tag
+        ActionIds.ADD_TO_FAVOURITES -> R.string.automation_summary_add_to_favourites
+        ActionIds.ADD_TO_COLLECTION -> R.string.automation_summary_add_to_collection
+        ActionIds.COMPRESS -> R.string.automation_summary_compress
+        ActionIds.EXTRACT -> R.string.automation_summary_extract
+        ActionIds.NOTIFY -> R.string.automation_summary_notify
+        ActionIds.REPORT -> R.string.automation_summary_report
+        ActionIds.REINDEX_GROUP -> R.string.automation_summary_reindex_group
+        else -> null
+    }
+
+    /** One line on what the action is for, with a line that says so when it is not known. */
+    @StringRes
+    fun summaryOrUnknown(actionId: String): Int =
+        summaryOrNull(actionId) ?: R.string.automation_action_unknown
+
+    /** What one field of one action is called. */
+    @StringRes
+    fun fieldLabel(actionId: String, fieldKey: String): Int = when (actionId to fieldKey) {
+        ActionIds.RENAME to ActionIds.PATTERN -> R.string.automation_field_rename_pattern
+        ActionIds.COPY_TO to ActionIds.DESTINATION -> R.string.automation_field_copy_to_destination
+        ActionIds.MOVE_TO to ActionIds.DESTINATION -> R.string.automation_field_move_to_destination
+        ActionIds.ADD_TAG to ActionIds.TAG -> R.string.automation_field_add_tag_tag
+        ActionIds.ADD_TO_COLLECTION to ActionIds.COLLECTION ->
+            R.string.automation_field_add_to_collection_collection
+        ActionIds.COMPRESS to ActionIds.FOLDER -> R.string.automation_field_compress_folder
+        ActionIds.EXTRACT to ActionIds.FOLDER -> R.string.automation_field_extract_folder
+        ActionIds.NOTIFY to ActionIds.TITLE -> R.string.automation_field_notify_title
+        ActionIds.NOTIFY to ActionIds.MESSAGE -> R.string.automation_field_notify_message
+        ActionIds.REPORT to ActionIds.FOLDER -> R.string.automation_field_report_folder
+        ActionIds.REPORT to ActionIds.NAME -> R.string.automation_field_report_name
+        ActionIds.REINDEX_GROUP to ActionIds.INDEX_GROUP ->
+            R.string.automation_field_reindex_group_index_group
+        else -> R.string.automation_field_unnamed
+    }
+
+    fun label(context: Context, actionId: String, fieldKey: String): String =
+        context.getString(fieldLabel(actionId, fieldKey))
+
+    /** The grey example a field shows while it is empty, or null when it shows none. */
+    @StringRes
+    fun placeholder(actionId: String, fieldKey: String): Int? = when (actionId to fieldKey) {
+        ActionIds.RENAME to ActionIds.PATTERN -> R.string.automation_placeholder_rename_pattern
+        ActionIds.COPY_TO to ActionIds.DESTINATION ->
+            R.string.automation_placeholder_copy_to_destination
+        ActionIds.MOVE_TO to ActionIds.DESTINATION ->
+            R.string.automation_placeholder_move_to_destination
+        ActionIds.ADD_TAG to ActionIds.TAG -> R.string.automation_placeholder_add_tag_tag
+        ActionIds.ADD_TO_COLLECTION to ActionIds.COLLECTION ->
+            R.string.automation_placeholder_add_to_collection_collection
+        ActionIds.COMPRESS to ActionIds.FOLDER -> R.string.automation_placeholder_compress_folder
+        ActionIds.EXTRACT to ActionIds.FOLDER -> R.string.automation_placeholder_extract_folder
+        ActionIds.NOTIFY to ActionIds.TITLE -> R.string.automation_placeholder_notify_title
+        ActionIds.NOTIFY to ActionIds.MESSAGE -> R.string.automation_placeholder_notify_message
+        ActionIds.REPORT to ActionIds.FOLDER -> R.string.automation_placeholder_report_folder
+        ActionIds.REPORT to ActionIds.NAME -> R.string.automation_placeholder_report_name
+        else -> null
+    }
+
+    /**
+     * A template's name, which is also the name of the rule it builds.
+     *
+     * The three ids are the only templates there are; the last line is a shape to copy when
+     * a fourth is added, so the list cannot come out blank while its words are missing.
+     */
+    @StringRes
+    fun templateName(templateId: String): Int = when (templateId) {
+        "old-apks" -> R.string.automation_template_old_apks
+        "screenshots" -> R.string.automation_template_screenshots
+        "by-date" -> R.string.automation_template_by_date
+        else -> R.string.automation_template_old_apks
+    }
+
+    @StringRes
+    fun templateSummary(templateId: String): Int = when (templateId) {
+        "old-apks" -> R.string.automation_template_old_apks_summary
+        "screenshots" -> R.string.automation_template_screenshots_summary
+        "by-date" -> R.string.automation_template_by_date_summary
+        else -> R.string.automation_template_old_apks_summary
+    }
+
+    @StringRes
+    fun categoryTitle(category: AutomationTemplates.Category): Int = when (category) {
+        AutomationTemplates.Category.STORAGE -> R.string.automation_category_storage
+        AutomationTemplates.Category.ORGANIZATION -> R.string.automation_category_organization
+    }
+
+    /**
+     * One action with its values, for a list: "Move to a folder: /storage/...".
+     *
+     * The separator is a resource because Arabic writes the comma the other way round, and
+     * the join happens here rather than inside a composable, where it would have to reach
+     * for a resource in the middle of a string.
+     */
+    fun describe(context: Context, action: AutomationAction): String {
+        val spec = ActionRegistry.specOf(action.id)
+            ?: return context.getString(R.string.automation_action_unknown)
+        val details = spec.fields.mapNotNull { field -> action.value(field.key).ifBlank { null } }
+        val title = context.getString(titleOrUnknown(action.id))
+        if (details.isEmpty()) return title
+        return context.getString(
+            R.string.automation_action_with_values,
+            title,
+            details.joinToString(context.getString(R.string.automation_list_separator)),
+        )
+    }
+
+    /** Every reason the builder is holding a rule back, in the phone's language. */
+    fun problems(context: Context, rule: AutomationRule): List<String> =
+        AutomationRules.problems(rule).map { problem -> problem(context, problem) }
+
+    /** One reason the builder is holding a rule back. */
+    fun problem(context: Context, problem: RuleProblem): String = when (problem) {
+        RuleProblem.NameBlank -> context.getString(R.string.automation_problem_name_blank)
+        RuleProblem.NeedsDryRun -> context.getString(R.string.automation_problem_needs_dry_run)
+        RuleProblem.NoFolders -> context.getString(R.string.automation_problem_no_folders)
+        RuleProblem.BlankFolder -> context.getString(R.string.automation_problem_blank_folder)
+        RuleProblem.NoBlocks -> context.getString(R.string.automation_problem_no_blocks)
+        is RuleProblem.EmptyBlock -> context.getString(
+            R.string.automation_problem_empty_block,
+            problem.number,
+        )
+
+        is RuleProblem.ConditionNeedsValue -> context.getString(
+            R.string.automation_problem_condition_value,
+            context.getString(subject(problem.subject)),
+        )
+
+        RuleProblem.ConditionNotARegex -> context.getString(R.string.automation_problem_not_a_regex)
+        RuleProblem.NegativeSize -> context.getString(R.string.automation_problem_negative_size)
+        RuleProblem.NegativeDate -> context.getString(R.string.automation_problem_negative_date)
+        RuleProblem.HashMissing -> context.getString(R.string.automation_problem_hash_missing)
+        RuleProblem.HashNotSha256 -> context.getString(R.string.automation_problem_hash_not_sha256)
+        RuleProblem.TriggerTimeImpossible ->
+            context.getString(R.string.automation_problem_trigger_time)
+
+        RuleProblem.TriggerTooFewHours ->
+            context.getString(R.string.automation_problem_trigger_hours)
+
+        is RuleProblem.TriggerTooLittleFreeSpace -> context.getString(
+            R.string.automation_problem_trigger_space,
+            Numbers.withUnit(problem.gigabytes.toString() + " GB"),
+        )
+
+        is RuleProblem.TriggerTooFewFiles -> context.resources.getQuantityString(
+            R.plurals.automation_problem_trigger_files,
+            problem.files,
+            problem.files,
+        )
+
+        RuleProblem.NoActions -> context.getString(R.string.automation_problem_no_actions)
+        is RuleProblem.BadAction -> actionProblem(context, problem.actionId, problem.problem)
+        is RuleProblem.CopyIntoWatchedFolder ->
+            context.getString(R.string.automation_problem_copy_loop, problem.folder)
+    }
+
+    /** What is wrong with one action, with its field named the way the builder names it. */
+    fun actionProblem(
+        context: Context,
+        actionId: String,
+        problem: ActionProblem,
+    ): String = when (problem) {
+        is ActionProblem.UnknownAction ->
+            context.getString(R.string.automation_problem_unknown_action)
+
+        is ActionProblem.FieldEmpty -> context.getString(
+            R.string.automation_problem_field_empty,
+            label(context, actionId, problem.fieldKey),
+        )
+
+        is ActionProblem.NotAFullPath -> context.getString(
+            R.string.automation_problem_not_full_path,
+            label(context, actionId, problem.fieldKey),
+        )
+
+        ActionProblem.PatternHasSlash ->
+            context.getString(R.string.automation_problem_pattern_slash)
+    }
+
+    @StringRes
+    private fun subject(subject: ConditionSubject): Int = when (subject) {
+        ConditionSubject.NAME -> R.string.automation_subject_name
+        ConditionSubject.TYPE -> R.string.automation_subject_type
+        ConditionSubject.FOLDER -> R.string.automation_subject_folder
+    }
+}

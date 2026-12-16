@@ -100,8 +100,11 @@ everything else is listed as not built yet.
   rebuild reports), and the SFTP section with the editor, its two questions and the two screens
   that refuse to open a server (the phone is offline, nothing is kept to sign in with), and the
   line above the file list that says how old what is on screen is ("read 12 minutes ago"), which
-  a saved server uses too; the rest of the screens still say their words in code and are being
-  moved over a screen at a time.
+  a saved server uses too, and the actions an automation can take with their fields, the
+  templates it can start from, and every reason the builder gives for refusing to save a rule
+  (core/automation keeps the ids and the reasons and none of the sentences, so a missing
+  translation cannot fall back to English: the compiler names it); the rest of the screens
+  still say their words in code and are being moved over a screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents
@@ -1222,8 +1225,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
   place. A templates repository can be read but not written to, and private repositories
   are not supported: only a public one is read.
 - Localisation of the screens named above as still saying their words in code: the automations
-  section, the search result lines, the notification and the storage-error sentences, and the
-  summaries the history records. Everything else reads in all three languages.
+  screen itself (the rules list, the builder, the trigger picker, the run history and the two
+  dialogs - the actions, fields, templates and refusal reasons it shows already read from the
+  string resources), the search result lines, the notification and the storage-error sentences,
+  and the summaries the history records. Everything else reads in all three languages.
 
 ## Looking at a screen without a phone
 CI keeps the pictures a run renders: the workflow uploads `app/build/shots` as the

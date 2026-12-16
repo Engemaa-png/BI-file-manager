@@ -32,6 +32,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.model.LoggedOperation
@@ -525,18 +526,29 @@ internal fun AutomationsSection(
         AutomationTemplates.all.forEach { template ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text(template.name, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = template.summary,
+                        stringResource(AutomationWords.templateName(template.id)),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = stringResource(AutomationWords.templateSummary(template.id)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = template.category.title + " · built in",
+                        text = stringResource(AutomationWords.categoryTitle(template.category)) +
+                            " · built in",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedButton(onClick = { editing = template.build(startFolder) }) {
+                    OutlinedButton(
+                        onClick = {
+                            editing = template.build(
+                                startFolder,
+                                context.getString(AutomationWords.templateName(template.id)),
+                            )
+                        },
+                    ) {
                         Text("Use this one")
                     }
                 }
@@ -691,6 +703,7 @@ private fun RepositoryDialog(
     var refused by remember { mutableStateOf<List<String>>(emptyList()) }
     var chosen by remember { mutableStateOf<Pair<TemplateManifest.Entry, AutomationRule>?>(null) }
     var looked by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     val where = TemplateRepository.parse(url)
 
@@ -840,7 +853,7 @@ private fun RepositoryDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    AutomationRules.problems(rule).forEach { problem ->
+                    AutomationWords.problems(context, rule).forEach { problem ->
                         Text(
                             text = problem,
                             style = MaterialTheme.typography.bodySmall,
@@ -1328,7 +1341,7 @@ private fun RuleBuilder(
                         Text("Before this can be saved", style = MaterialTheme.typography.titleSmall)
                         problems.forEach { problem ->
                             Text(
-                                text = "· " + problem,
+                                text = "· " + AutomationWords.problem(context, problem),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error,
                             )
@@ -1405,9 +1418,12 @@ private fun RuleBuilder(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
-                                Text(spec.title, style = MaterialTheme.typography.bodyMedium)
                                 Text(
-                                    spec.summary,
+                                    stringResource(AutomationWords.titleOrUnknown(spec.id)),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Text(
+                                    stringResource(AutomationWords.summaryOrUnknown(spec.id)),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -1853,11 +1869,12 @@ private fun ActionEditor(
     indexGroups: List<Pair<String, String>> = emptyList(),
 ) {
     val spec = ActionRegistry.specOf(action.id)
+    val context = LocalContext.current
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = spec?.title ?: "An action this version does not know",
+                    text = stringResource(AutomationWords.titleOrUnknown(action.id)),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -1867,15 +1884,19 @@ private fun ActionEditor(
             }
             if (spec != null) {
                 Text(
-                    spec.summary,
+                    stringResource(AutomationWords.summaryOrUnknown(action.id)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 spec.fields.forEach { field ->
                     when (field.kind) {
                         ActionFieldKind.FOLDER -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            val placeholder = AutomationWords
+                                .placeholder(action.id, field.key)
+                                ?.let { stringResource(it) }
+                                .orEmpty()
                             Text(
-                                text = action.value(field.key).ifBlank { field.placeholder },
+                                text = action.value(field.key).ifBlank { placeholder },
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.weight(1f),
                             )
@@ -1885,7 +1906,7 @@ private fun ActionEditor(
                             // Chosen from the groups that exist, not typed: a group's id is
                             // not something he should have to know or spell.
                             Picker(
-                                label = field.label,
+                                label = AutomationWords.label(context, action.id, field.key),
                                 selected = action.value(field.key),
                                 options = indexGroups.map { it.first },
                                 labelOf = { id -> indexGroupLabel(id, indexGroups) },
@@ -1905,25 +1926,30 @@ private fun ActionEditor(
                             }
                         }
                         ActionFieldKind.NUMBER -> NumberField(
-                            label = field.label,
+                            label = AutomationWords.label(context, action.id, field.key),
                             value = action.value(field.key).ifBlank { field.default },
                         ) { number ->
                             onChange(action.copy(values = action.values + (field.key to number.toString())))
                         }
-                        else -> OutlinedTextField(
-                            value = action.value(field.key),
-                            onValueChange = { text ->
-                                onChange(action.copy(values = action.values + (field.key to text)))
-                            },
-                            label = { Text(field.label) },
-                            placeholder = if (field.placeholder.isBlank()) {
-                                null
-                            } else {
-                                { Text(field.placeholder) }
-                            },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        else -> {
+                            val placeholderText = AutomationWords
+                                .placeholder(action.id, field.key)
+                                ?.let { stringResource(it) }
+                            OutlinedTextField(
+                                value = action.value(field.key),
+                                onValueChange = { text ->
+                                    onChange(
+                                        action.copy(values = action.values + (field.key to text)),
+                                    )
+                                },
+                                label = {
+                                    Text(AutomationWords.label(context, action.id, field.key))
+                                },
+                                placeholder = placeholderText?.let { text -> { Text(text) } },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
                 if (spec.warns && action.id == ActionIds.DELETE) {
@@ -2048,6 +2074,7 @@ private fun PreviewDialog(
     triedAgainst: String? = null,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("What this rule would match") },
@@ -2137,7 +2164,7 @@ private fun PreviewDialog(
                 Text("What it would do", style = MaterialTheme.typography.titleSmall)
                 rule.actions.forEach { action ->
                     Text(
-                        text = "· " + ActionRegistry.describe(action),
+                        text = "· " + AutomationWords.describe(context, action),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -2170,6 +2197,7 @@ internal fun humanBytes(bytes: Long): String {
 /** What a run did, file by file, including what it refused and why. */
 @Composable
 private fun RunResultDialog(rule: AutomationRule, result: RunResult, onDismiss: () -> Unit) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(rule.name) },
@@ -2198,7 +2226,9 @@ private fun RunResultDialog(rule: AutomationRule, result: RunResult, onDismiss: 
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "   " + ActionRegistry.specOf(change.action)?.title.orEmpty() + ": " + change.outcome,
+                        text = AutomationWords.titleOrNull(context, change.action)
+                            ?.let { it + ": " + change.outcome }
+                            ?: change.outcome,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (change.ok) {
                             MaterialTheme.colorScheme.onSurfaceVariant

@@ -35,49 +35,55 @@ class ActionRegistryTest {
     @Test
     fun `a copy folder has to be a full path`() {
         assertTrue(ActionRegistry.problems(Actions.copyTo("Documents")).isNotEmpty())
-        assertEquals(emptyList<String>(), ActionRegistry.problems(Actions.copyTo("/sdcard/x")))
+        assertEquals(emptyList<ActionProblem>(), ActionRegistry.problems(Actions.copyTo("/sdcard/x")))
     }
 
     @Test
     fun `a rename with an empty pattern is refused and a usable one is not`() {
         assertTrue(ActionRegistry.problems(Actions.rename("  ")).isNotEmpty())
-        assertEquals(emptyList<String>(), ActionRegistry.problems(Actions.rename("{name}-{n}")))
+        assertEquals(emptyList<ActionProblem>(), ActionRegistry.problems(Actions.rename("{name}-{n}")))
+    }
+
+    @Test
+    fun `a rename pattern with a slash is a problem of its own`() {
+        assertEquals(
+            listOf(ActionProblem.PatternHasSlash),
+            ActionRegistry.problems(Actions.rename("{name}/old")),
+        )
     }
 
     @Test
     fun `a report needs a folder and a name`() {
         assertTrue(ActionRegistry.problems(Actions.report("")).isNotEmpty())
         assertEquals(
-            emptyList<String>(),
+            emptyList<ActionProblem>(),
             ActionRegistry.problems(Actions.report("/storage/emulated/0/Documents")),
         )
     }
 
     @Test
     fun `a notification needs nothing at all`() {
-        assertEquals(emptyList<String>(), ActionRegistry.problems(Actions.notify()))
-        assertEquals(emptyList<String>(), ActionRegistry.problems(Actions.notify("Backup", "3 files")))
+        assertEquals(emptyList<ActionProblem>(), ActionRegistry.problems(Actions.notify()))
+        assertEquals(
+            emptyList<ActionProblem>(),
+            ActionRegistry.problems(Actions.notify("Backup", "3 files")),
+        )
     }
 
     @Test
     fun `the two actions with no fields are complete as they are`() {
-        assertEquals(emptyList<String>(), ActionRegistry.problems(Actions.moveToBin()))
-        assertEquals(emptyList<String>(), ActionRegistry.problems(Actions.delete()))
+        assertEquals(emptyList<ActionProblem>(), ActionRegistry.problems(Actions.moveToBin()))
+        assertEquals(emptyList<ActionProblem>(), ActionRegistry.problems(Actions.delete()))
     }
 
     @Test
     fun `an action this version does not know is reported, not dropped`() {
         val unknown = AutomationAction("from-a-later-version")
-        assertTrue(ActionRegistry.problems(unknown).isNotEmpty())
-        assertNull(ActionRegistry.specOf("from-a-later-version"))
-    }
-
-    @Test
-    fun `describing an action shows its title and its values`() {
-        assertEquals("Move to the bin", ActionRegistry.describe(Actions.moveToBin()))
-        assertTrue(
-            ActionRegistry.describe(Actions.copyTo("/sdcard/out")).contains("/sdcard/out"),
+        assertEquals(
+            listOf(ActionProblem.UnknownAction("from-a-later-version")),
+            ActionRegistry.problems(unknown),
         )
+        assertNull(ActionRegistry.specOf("from-a-later-version"))
     }
 
     @Test

@@ -36,14 +36,20 @@ class AutomationRulesTest {
         )
 
         assertEquals(1, problems.size)
-        assertTrue(problems.first().contains("folder to move into"))
+        assertEquals(
+            RuleProblem.BadAction(
+                ActionIds.MOVE_TO,
+                ActionProblem.FieldEmpty(ActionIds.DESTINATION),
+            ),
+            problems.first(),
+        )
     }
 
     @Test
     fun `a rule from a template cannot be switched on before a dry run`() {
         val fromTemplate = goodRule.copy(enabled = true, needsDryRun = true)
         assertTrue(
-            AutomationRules.problems(fromTemplate).any { it.contains("dry run") },
+            AutomationRules.problems(fromTemplate).contains(RuleProblem.NeedsDryRun),
         )
 
         // Looked at once, it can be switched on; and a rule he wrote is never asked.
@@ -79,7 +85,7 @@ class AutomationRulesTest {
 
     @Test
     fun `a complete rule has nothing wrong with it`() {
-        assertEquals(emptyList<String>(), AutomationRules.problems(goodRule))
+        assertEquals(emptyList<RuleProblem>(), AutomationRules.problems(goodRule))
         assertTrue(AutomationRules.isUsable(goodRule))
     }
 
@@ -103,7 +109,7 @@ class AutomationRulesTest {
         val problems = AutomationRules.problems(
             goodRule.copy(blocks = listOf(ConditionBlock(emptyList()))),
         )
-        assertTrue(problems.any { it.contains("Block 1") })
+        assertTrue(problems.contains(RuleProblem.EmptyBlock(1)))
     }
 
     @Test
@@ -111,7 +117,11 @@ class AutomationRulesTest {
         val problems = AutomationRules.problems(
             goodRule.copy(actions = listOf(Actions.rename("{name}/old"))),
         )
-        assertTrue(problems.any { it.contains("pattern") })
+        assertTrue(
+            problems.contains(
+                RuleProblem.BadAction(ActionIds.RENAME, ActionProblem.PatternHasSlash),
+            ),
+        )
     }
 
     @Test

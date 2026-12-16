@@ -371,4 +371,102 @@
         <item quantity="other">Signed in, and the top folder holds %1$d items.</item>
     </plurals>
     <string name="sftp_copy_to_server">Copy to a server</string>
+
+    <!-- The actions a rule can take. core/automation names an action by its id; these
+         are the words, so a new language is a new column here and nothing else. -->
+    <string name="automation_action_move_to_bin">Move to the bin</string>
+    <string name="automation_action_delete">Delete permanently</string>
+    <string name="automation_action_rename">Rename by pattern</string>
+    <string name="automation_action_copy_to">Copy to a folder</string>
+    <string name="automation_action_move_to">Move to a folder</string>
+    <string name="automation_action_add_tag">Add a tag</string>
+    <string name="automation_action_add_to_favourites">Add to favourites</string>
+    <string name="automation_action_add_to_collection">Add to a collection</string>
+    <string name="automation_action_compress">Compress into a ZIP</string>
+    <string name="automation_action_extract">Extract a ZIP</string>
+    <string name="automation_action_notify">Send a notification</string>
+    <string name="automation_action_report">Write a report</string>
+    <string name="automation_action_reindex_group">Rebuild an index group</string>
+    <string name="automation_action_unknown">An action this version does not know</string>
+    <string name="automation_summary_move_to_bin">The safe delete: the file can be given back from the bin.</string>
+    <string name="automation_summary_delete">Gone for good, with no bin to bring it back from.</string>
+    <string name="automation_summary_rename">The same pattern a rename in the browser takes: {name}, {ext}, {n}.</string>
+    <string name="automation_summary_copy_to">A copy stays where it is; the setting for copying once decides repeats.</string>
+    <string name="automation_summary_move_to">The file leaves where it is and lands in the folder you pick.</string>
+    <string name="automation_summary_add_tag">Marks the file with a tag. Nothing in the file is changed, and the tag can be removed again from the file itself.</string>
+    <string name="automation_summary_add_to_favourites">Puts the file in the favourites list, where it can be removed again.</string>
+    <string name="automation_summary_add_to_collection">Adds the file to a collection, making that collection if it is not there yet. Nothing is copied or moved.</string>
+    <string name="automation_summary_compress">Each file becomes its own ZIP in the folder you pick. The file itself stays where it is.</string>
+    <string name="automation_summary_extract">Each ZIP becomes a folder of what it holds, in the folder you pick. The archive itself stays where it is.</string>
+    <string name="automation_summary_notify">Tells you what the run did, which is what makes a deleted file worth watching.</string>
+    <string name="automation_summary_report">Saves a text file saying what the run did, file by file.</string>
+    <string name="automation_summary_reindex_group">Rebuilds one index group after the files are handled: the folders it covers are walked again and the group is replaced with what is there now. A rebuild started this way runs no rule, so a rule cannot set itself off by rebuilding. It is not free: the whole group is walked, which on a large folder is the slow part of the run.</string>
+
+    <!-- One action field, named by the action it belongs to and its key. -->
+    <string name="automation_field_rename_pattern">New name</string>
+    <string name="automation_field_copy_to_destination">Copy into</string>
+    <string name="automation_field_move_to_destination">Move into</string>
+    <string name="automation_field_add_tag_tag">Tag</string>
+    <string name="automation_field_add_to_collection_collection">Collection</string>
+    <string name="automation_field_compress_folder">Put the ZIPs in</string>
+    <string name="automation_field_extract_folder">Unpack into</string>
+    <string name="automation_field_notify_title">Title</string>
+    <string name="automation_field_notify_message">Message</string>
+    <string name="automation_field_report_folder">Write it in</string>
+    <string name="automation_field_report_name">File name</string>
+    <string name="automation_field_reindex_group_index_group">Group to rebuild</string>
+    <string name="automation_field_unnamed">Field</string>
+    <string name="automation_placeholder_rename_pattern">{name}-{n}</string>
+    <string name="automation_placeholder_copy_to_destination">/storage/emulated/0/Documents</string>
+    <string name="automation_placeholder_move_to_destination">/storage/emulated/0/Pictures</string>
+    <string name="automation_placeholder_add_tag_tag">to-review</string>
+    <string name="automation_placeholder_add_to_collection_collection">Old invoices</string>
+    <string name="automation_placeholder_compress_folder">/storage/emulated/0/Download/zips</string>
+    <string name="automation_placeholder_extract_folder">/storage/emulated/0/Download/unpacked</string>
+    <string name="automation_placeholder_notify_title">Catfe</string>
+    <string name="automation_placeholder_notify_message">Leave it empty to use the summary the run writes.</string>
+    <string name="automation_placeholder_report_folder">/storage/emulated/0/Documents</string>
+    <string name="automation_placeholder_report_name">automation-report-{date}.txt</string>
+
+    <!-- Why a rule cannot be saved. core/automation hands back the reason; these are the words. -->
+    <string name="automation_problem_name_blank">Give the rule a name.</string>
+    <string name="automation_problem_needs_dry_run">Run a dry run of this rule before switching it on: it came from a template.</string>
+    <string name="automation_problem_no_folders">Pick at least one folder for the rule to work in.</string>
+    <string name="automation_problem_blank_folder">One of the folders is empty.</string>
+    <string name="automation_problem_no_blocks">Add at least one block of conditions, or the rule would match nothing.</string>
+    <string name="automation_problem_empty_block">Block %1$d has no conditions in it.</string>
+    <string name="automation_problem_condition_value">A %1$s condition needs a value.</string>
+    <string name="automation_subject_name">name</string>
+    <string name="automation_subject_type">type</string>
+    <string name="automation_subject_folder">folder</string>
+    <string name="automation_problem_not_a_regex">That is not a regular expression the app can read.</string>
+    <string name="automation_problem_negative_size">A size condition cannot be negative.</string>
+    <string name="automation_problem_negative_date">A date condition cannot be negative.</string>
+    <string name="automation_problem_hash_missing">A content condition needs a hash to compare with.</string>
+    <string name="automation_problem_hash_not_sha256">A content condition needs a SHA-256 hash: 64 hexadecimal characters.</string>
+    <string name="automation_problem_trigger_time">Pick a time of day that exists.</string>
+    <string name="automation_problem_trigger_hours">Run it at least once an hour.</string>
+    <string name="automation_problem_trigger_space">Ask for at least %1$s of free space.</string>
+    <plurals name="automation_problem_trigger_files">
+        <item quantity="one">Ask for at least %1$d file.</item>
+        <item quantity="other">Ask for at least %1$d files.</item>
+    </plurals>
+    <string name="automation_problem_no_actions">Add at least one action for the rule to take.</string>
+    <string name="automation_problem_unknown_action">This rule holds an action this version of the app does not know.</string>
+    <string name="automation_problem_copy_loop">Copying into %1$s would copy the same files again on the next run. Pick a folder this rule does not watch.</string>
+    <string name="automation_problem_field_empty">%1$s is empty.</string>
+    <string name="automation_problem_not_full_path">%1$s has to be a full path that starts with /.</string>
+    <string name="automation_problem_pattern_slash">A rename pattern cannot hold a slash.</string>
+
+    <!-- The rules worth starting from, and the two kinds they are grouped by. -->
+    <string name="automation_template_old_apks">Old APKs</string>
+    <string name="automation_template_old_apks_summary">APKs in the folder that have not changed for a week, into the bin, where they can be given back</string>
+    <string name="automation_template_screenshots">Screenshots</string>
+    <string name="automation_template_screenshots_summary">Screenshots in the folder, moved into one place you choose</string>
+    <string name="automation_template_by_date">Organize by date</string>
+    <string name="automation_template_by_date_summary">Pictures into a folder for the year and the month each one was last changed</string>
+    <string name="automation_category_storage">Storage</string>
+    <string name="automation_category_organization">Organization</string>
+    <string name="automation_action_with_values">%1$s: %2$s</string>
+    <string name="automation_list_separator">", "</string>
 </resources>

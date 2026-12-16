@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.automation.ActionIds
-import com.engemaa.fileflow.core.automation.ActionRegistry
 import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationCopyGuard
@@ -351,8 +350,9 @@ internal class AutomationRunner(
             }
             changes += RunChange(
                 path = groupId,
-                action = ActionRegistry.specOf(ActionIds.REINDEX_GROUP)?.title
-                    ?: "Rebuild an index group",
+                // The id, not the words: the run's record outlives one language, and the
+                // screen says what the action was called when it is read.
+                action = ActionIds.REINDEX_GROUP,
                 outcome = outcome.line,
                 ok = outcome.ok,
             )

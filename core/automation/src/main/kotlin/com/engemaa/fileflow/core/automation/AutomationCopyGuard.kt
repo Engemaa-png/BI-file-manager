@@ -13,21 +13,26 @@ package com.engemaa.fileflow.core.automation
 object AutomationCopyGuard {
 
     /** Why a copy would loop, or null when it is safe. */
-    fun problem(rule: AutomationRule, destination: String): String? {
+    fun problem(rule: AutomationRule, destination: String): RuleProblem? {
         val target = AutomationMatcher.normalise(destination)
-        if (target.isEmpty()) return "Choose a folder to copy into."
-        if (!target.startsWith("/")) return "The copy destination has to be a full folder path."
+        if (target.isEmpty()) {
+            return RuleProblem.BadAction(
+                ActionIds.COPY_TO,
+                ActionProblem.FieldEmpty(ActionIds.DESTINATION),
+            )
+        }
+        if (!target.startsWith("/")) {
+            return RuleProblem.BadAction(
+                ActionIds.COPY_TO,
+                ActionProblem.NotAFullPath(ActionIds.DESTINATION),
+            )
+        }
         val looping = rule.folders
             .map { AutomationMatcher.normalise(it) }
             .firstOrNull { watched ->
                 watched.isNotEmpty() && (target == watched || target.startsWith(watched + "/"))
             }
-        return if (looping == null) {
-            null
-        } else {
-            "Copying into " + looping + " would copy the same files again on the next run. " +
-                "Pick a folder this rule does not watch."
-        }
+        return if (looping == null) null else RuleProblem.CopyIntoWatchedFolder(looping)
     }
 
     /**
@@ -48,7 +53,7 @@ object AutomationCopyGuard {
     }
 
     /** The same check for a whole rule, so the builder can refuse to save it. */
-    fun problems(rule: AutomationRule): List<String> = rule.actions.mapNotNull { action ->
+    fun problems(rule: AutomationRule): List<RuleProblem> = rule.actions.mapNotNull { action ->
         if (action.id == ActionIds.COPY_TO) {
             problem(rule, action.value(ActionIds.DESTINATION))
         } else {
