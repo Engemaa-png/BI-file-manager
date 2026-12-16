@@ -165,4 +165,50 @@
 
     <string name="icons_no_extension">Files with no extension</string>
     <string name="icons_every_file">Every .%1$s file</string>
+
+    <!-- Settings: the backup, and the question that brings one back. -->
+    <string name="backup_intro">A backup holds the parts you tick, and nothing else. It never holds a password, a private key or a key passphrase: those are sealed to this phone and cannot leave it, so a server you keep needs its secret typed once on the new phone.</string>
+    <string name="backup_save">Save the ticked parts</string>
+    <string name="backup_restore">Bring a backup back</string>
+    <string name="backup_part_themes">Themes</string>
+    <string name="backup_part_automations">Automations</string>
+    <string name="backup_part_index_groups">Index groups</string>
+    <string name="backup_part_servers">SFTP servers</string>
+    <string name="backup_part_icons">File icons</string>
+    <string name="backup_part_general">App settings</string>
+    <string name="backup_holds_themes">your colours, letter sizes and the background picture</string>
+    <string name="backup_holds_automations">every automation rule, and what each one has already copied</string>
+    <string name="backup_holds_index_groups">the named indexes and what each one covers; their contents are built again rather than copied</string>
+    <string name="backup_holds_servers">the saved servers and the host key each one remembers; their passwords are not in the file and are typed once on a new phone</string>
+    <string name="backup_holds_icons">the icon chosen for each kind of file, and the pictures chosen for them</string>
+    <string name="backup_holds_general">bin settings, archive types and options, what a row shows, favourites and collections</string>
+    <string name="backup_holds">It holds %1$s.</string>
+    <string name="backup_replaces">%1$s replaces %2$s.</string>
+    <string name="backup_holds_list">It holds: %1$s. It holds no passwords or keys.</string>
+    <string name="backup_saved">Saved %1$s. It holds no passwords or keys.</string>
+    <string name="backup_save_failed">The backup was not saved: %1$s.</string>
+    <string name="backup_unknown_reason">unknown reason</string>
+    <string name="backup_unreadable">That file is not a backup this app can read.</string>
+    <string name="backup_empty">That backup holds nothing.</string>
+    <string name="backup_file_unreadable">That file could not be read.</string>
+    <string name="backup_list_separator">", "</string>
+    <string name="backup_and">" and "</string>
+    <string name="restore_title">What should come back?</string>
+    <string name="restore_holds">The file holds: %1$s. Only the parts you tick are replaced; everything else on this phone stays as it is. Nothing on your files is touched.</string>
+    <string name="restore_confirm">Bring these back</string>
+    <string name="restore_keep">Keep what I have</string>
+    <string name="restore_refused">Nothing was put back: either nothing was chosen or the file held none of what was chosen.</string>
+    <string name="restore_done_reopen">Put back %1$s. Reopen the app so every screen reads the new settings.</string>
+    <string name="restore_done_counts_reopen">Put back %1$s. That includes %2$s. Reopen the app so every screen reads the new settings.</string>
+    <plurals name="backup_rules">
+        <item quantity="one">%1$d rule</item>
+        <item quantity="other">%1$d rules</item>
+    </plurals>
+    <plurals name="backup_index_groups">
+        <item quantity="one">%1$d index group</item>
+        <item quantity="other">%1$d index groups</item>
+    </plurals>
+
+    <!-- Settings: the tools the Tools page offers. -->
+    <string name="tools_intro">The tools the Tools page offers. A tool that is switched off is not deleted: it comes back the moment you switch it on again.</string>
 </resources>

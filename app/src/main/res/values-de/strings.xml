@@ -157,4 +157,48 @@
 
     <string name="icons_no_extension">Dateien ohne Endung</string>
     <string name="icons_every_file">Jede Datei mit der Endung .%1$s</string>
+
+    <string name="backup_intro">Eine Sicherung enthält die angekreuzten Teile und sonst nichts. Sie enthält nie ein Passwort, einen privaten Schlüssel oder eine Schlüsselpassphrase: die sind an dieses Telefon gebunden und können es nicht verlassen, ein eigener Server braucht sein Geheimnis also einmal getippt auf dem neuen Telefon.</string>
+    <string name="backup_save">Die angekreuzten Teile sichern</string>
+    <string name="backup_restore">Eine Sicherung zurückholen</string>
+    <string name="backup_part_themes">Designs</string>
+    <string name="backup_part_automations">Automatisierungen</string>
+    <string name="backup_part_index_groups">Indexgruppen</string>
+    <string name="backup_part_servers">SFTP-Server</string>
+    <string name="backup_part_icons">Dateisymbole</string>
+    <string name="backup_part_general">App-Einstellungen</string>
+    <string name="backup_holds_themes">deine Farben, Schriftgrößen und das Hintergrundbild</string>
+    <string name="backup_holds_automations">jede Automatisierungsregel und was jede bereits kopiert hat</string>
+    <string name="backup_holds_index_groups">die benannten Indizes und was jeder umfasst; ihr Inhalt wird neu aufgebaut statt kopiert</string>
+    <string name="backup_holds_servers">die gespeicherten Server und den Hostschlüssel, den jeder sich merkt; ihre Passwörter sind nicht in der Datei und werden auf einem neuen Telefon einmal getippt</string>
+    <string name="backup_holds_icons">das gewählte Symbol für jede Dateiart und die dafür gewählten Bilder</string>
+    <string name="backup_holds_general">Papierkorb, Archivtypen und -optionen, was eine Zeile zeigt, Favoriten und Sammlungen</string>
+    <string name="backup_holds">Enthalten sind %1$s.</string>
+    <string name="backup_replaces">%1$s ersetzt %2$s.</string>
+    <string name="backup_holds_list">Enthalten sind: %1$s. Passwörter oder Schlüssel sind nicht dabei.</string>
+    <string name="backup_saved">Gesichert: %1$s. Passwörter oder Schlüssel sind nicht dabei.</string>
+    <string name="backup_save_failed">Die Sicherung wurde nicht gespeichert: %1$s.</string>
+    <string name="backup_unknown_reason">unbekannter Grund</string>
+    <string name="backup_unreadable">Diese Datei ist keine Sicherung, die diese App lesen kann.</string>
+    <string name="backup_empty">Diese Sicherung enthält nichts.</string>
+    <string name="backup_file_unreadable">Diese Datei ließ sich nicht lesen.</string>
+    <string name="backup_list_separator">", "</string>
+    <string name="backup_and">" und "</string>
+    <string name="restore_title">Was soll zurückkommen?</string>
+    <string name="restore_holds">Die Datei enthält: %1$s. Ersetzt wird nur, was du ankreuzt; alles andere auf diesem Telefon bleibt, wie es ist. An deinen Dateien wird nichts angefasst.</string>
+    <string name="restore_confirm">Diese zurückholen</string>
+    <string name="restore_keep">Behalten, was ich habe</string>
+    <string name="restore_refused">Nichts wurde zurückgeholt: entweder war nichts angekreuzt oder die Datei enthielt nichts davon.</string>
+    <string name="restore_done_reopen">Zurückgeholt: %1$s. Starte die App neu, damit jede Seite die neuen Einstellungen liest.</string>
+    <string name="restore_done_counts_reopen">Zurückgeholt: %1$s. Darunter %2$s. Starte die App neu, damit jede Seite die neuen Einstellungen liest.</string>
+    <plurals name="backup_rules">
+        <item quantity="one">%1$d Regel</item>
+        <item quantity="other">%1$d Regeln</item>
+    </plurals>
+    <plurals name="backup_index_groups">
+        <item quantity="one">%1$d Indexgruppe</item>
+        <item quantity="other">%1$d Indexgruppen</item>
+    </plurals>
+
+    <string name="tools_intro">Die Werkzeuge, die die Werkzeugseite anbietet. Ein ausgeschaltetes Werkzeug wird nicht gelöscht: es ist wieder da, sobald du es einschaltest.</string>
 </resources>

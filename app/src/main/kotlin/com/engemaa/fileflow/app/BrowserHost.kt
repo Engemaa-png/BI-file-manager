@@ -53,6 +53,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -241,15 +242,15 @@ internal fun BrowserHost(
             // are what the icons will point at once they are back.
             val read = bytes?.let { AppBackup.jsonOf(it) }
             if (read == null) {
-                backupMessage = "That file could not be read."
+                backupMessage = context.getString(R.string.backup_file_unreadable)
                 return@launch
             }
-            val held = AppBackup.partsIn(read)
-            if (held.isEmpty()) {
-                backupMessage = AppBackup.describe(read)
+            val held = AppBackup.held(read)
+            if (held !is AppBackup.Held.Parts) {
+                backupMessage = held.describe(context)
                 return@launch
             }
-            restoreChosen = held.toSet()
+            restoreChosen = held.parts.toSet()
             restorePictures = bytes?.let { AppBackup.picturesIn(it) }.orEmpty()
             restoreReady = read
         }
@@ -272,14 +273,24 @@ internal fun BrowserHost(
                         stream.write(bytes)
                     } ?: error("The phone would not open the file it was given.")
                 }
-                AppBackup.labelsIn(AppBackup.jsonOf(bytes))
+                AppBackup.partsIn(AppBackup.jsonOf(bytes))
             }
             backupMessage = written.fold(
                 onSuccess = { saved ->
-                    "Saved " + saved.joinToString(", ") + ". It holds no passwords or keys."
+                    context.getString(
+                        R.string.backup_saved,
+                        saved.joinToString(context.getString(R.string.backup_list_separator)) {
+                            context.getString(it.labelRes())
+                        },
+                    )
                 },
                 onFailure = { error ->
-                    "The backup was not saved: " + (error.message ?: "unknown reason") + "."
+                    // The reason comes from the system, in whatever language it speaks;
+                    // only the sentence around it is ours to translate.
+                    context.getString(
+                        R.string.backup_save_failed,
+                        error.message ?: context.getString(R.string.backup_unknown_reason),
+                    )
                 },
             )
         }
@@ -549,7 +560,7 @@ internal fun BrowserHost(
         val held = AppBackup.partsIn(json)
         AlertDialog(
             onDismissRequest = { restoreReady = null },
-            title = { Text("What should come back?") },
+            title = { Text(stringResource(R.string.restore_title)) },
             text = {
                 Column(
                     modifier = Modifier
@@ -558,9 +569,12 @@ internal fun BrowserHost(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "The file holds: " + held.joinToString(", ") { it.label } +
-                            ". Only the parts you tick are replaced; everything else on this " +
-                            "phone stays as it is. Nothing on your files is touched.",
+                        text = stringResource(
+                            R.string.restore_holds,
+                            held.joinToString(stringResource(R.string.backup_list_separator)) {
+                                stringResource(it.labelRes())
+                            },
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     held.forEach { part ->
@@ -587,10 +601,17 @@ internal fun BrowserHost(
                                 },
                             )
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(part.label, style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    stringResource(part.labelRes()),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
                                 if (part in restoreChosen) {
                                     Text(
-                                        text = AppBackup.overwrites(part),
+                                        text = stringResource(
+                                            R.string.backup_replaces,
+                                            stringResource(part.labelRes()),
+                                            stringResource(part.holdsRes()),
+                                        ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -611,14 +632,16 @@ internal fun BrowserHost(
                             store = indexStore,
                             pictures = restorePictures,
                         )
-                        backupMessage = result.describe()
+                        backupMessage = result.describe(context)
                         restoreReady = null
                     },
                     enabled = restoreChosen.isNotEmpty(),
-                ) { Text("Bring these back") }
+                ) { Text(stringResource(R.string.restore_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { restoreReady = null }) { Text("Keep what I have") }
+                TextButton(onClick = { restoreReady = null }) {
+                    Text(stringResource(R.string.restore_keep))
+                }
             },
         )
     }

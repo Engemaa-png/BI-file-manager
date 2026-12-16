@@ -37,13 +37,9 @@ class AppBackupTest {
             AppBackup.Part.THEMES to JSONObject().put("catfe_theme", JSONObject().put("mode", "DARK")),
         )
         assertEquals(
-            listOf("Themes", "Automations"),
-            AppBackup.labelsIn(text),
+            AppBackup.Held.Parts(listOf(AppBackup.Part.THEMES, AppBackup.Part.AUTOMATIONS)),
+            AppBackup.held(text),
         )
-        val said = AppBackup.describe(text)
-        assertTrue(said.contains("Themes"))
-        assertTrue(said.contains("Automations"))
-        assertTrue(said.contains("no passwords or keys"))
     }
 
     @Test
@@ -93,13 +89,13 @@ class AppBackupTest {
         val future = JSONObject(file(AppBackup.Part.THEMES to JSONObject()))
             .put("format", 99)
             .toString()
-        assertEquals("That file is not a backup this app can read.", AppBackup.describe(future))
+        assertEquals(AppBackup.Held.Unreadable, AppBackup.held(future))
         assertTrue(AppBackup.partsIn(future).isEmpty())
     }
 
     @Test
     fun `something that is not a backup is refused`() {
-        assertEquals("That is not a backup file.", AppBackup.describe("hello"))
+        assertEquals(AppBackup.Held.Unreadable, AppBackup.held("hello"))
         assertTrue(AppBackup.partsIn("hello").isEmpty())
         assertEquals(0, AppBackup.rules("hello"))
     }
@@ -121,13 +117,4 @@ class AppBackupTest {
         assertEquals(2, AppBackup.rules(old))
     }
 
-    @Test
-    fun `every part says what it replaces, in words`() {
-        AppBackup.Part.entries.forEach { part ->
-            val said = AppBackup.overwrites(part)
-            assertTrue(said.startsWith(part.label))
-            assertTrue(said.endsWith("."))
-        }
-        assertTrue(AppBackup.overwrites(AppBackup.Part.SERVERS).contains("passwords are not in the file"))
-    }
 }

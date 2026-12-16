@@ -157,4 +157,54 @@
 
     <string name="icons_no_extension">ملفات بلا امتداد</string>
     <string name="icons_every_file">كل ملف بامتداد .%1$s</string>
+
+    <string name="backup_intro">النسخة تحوي الأجزاء التي تؤشر عليها، ولا شيء غيرها. ولا تحوي أبداً كلمة مرور أو مفتاحاً خاصاً أو عبارة مرور مفتاح: فهي مختومة على هذا الهاتف ولا تخرج منه، لذا يحتاج الخادم الذي تحتفظ به إلى كتابة سرّه مرة واحدة على الهاتف الجديد.</string>
+    <string name="backup_save">احفظ الأجزاء المؤشَّرة</string>
+    <string name="backup_restore">استعد نسخة</string>
+    <string name="backup_part_themes">المظهر</string>
+    <string name="backup_part_automations">الأتمتة</string>
+    <string name="backup_part_index_groups">مجموعات الفهرس</string>
+    <string name="backup_part_servers">خوادم SFTP</string>
+    <string name="backup_part_icons">أيقونات الملفات</string>
+    <string name="backup_part_general">إعدادات التطبيق</string>
+    <string name="backup_holds_themes">ألوانك وأحجام الحروف وصورة الخلفية</string>
+    <string name="backup_holds_automations">كل قاعدة أتمتة، وما نسخه كل منها حتى الآن</string>
+    <string name="backup_holds_index_groups">الفهارس المسمّاة وما يغطيه كل منها؛ ويُعاد بناء محتوياتها بدل نسخها</string>
+    <string name="backup_holds_servers">الخوادم المحفوظة ومفتاح المضيف الذي يتذكره كل منها؛ وكلمات مرورها ليست في الملف وتُكتب مرة واحدة على هاتف جديد</string>
+    <string name="backup_holds_icons">الأيقونة المختارة لكل نوع من الملفات، والصور المختارة لها</string>
+    <string name="backup_holds_general">إعدادات المهملات وأنواع الضغط وخياراته، وما يعرضه السطر، والمفضلة والمجموعات</string>
+    <string name="backup_holds">يحوي %1$s.</string>
+    <string name="backup_replaces">%1$s يستبدل %2$s.</string>
+    <string name="backup_holds_list">يحوي: %1$s. ولا يحوي كلمات مرور ولا مفاتيح.</string>
+    <string name="backup_saved">حُفظت: %1$s. ولا تحوي كلمات مرور ولا مفاتيح.</string>
+    <string name="backup_save_failed">لم تُحفظ النسخة: %1$s.</string>
+    <string name="backup_unknown_reason">سبب غير معروف</string>
+    <string name="backup_unreadable">هذا الملف ليس نسخة يستطيع هذا التطبيق قراءتها.</string>
+    <string name="backup_empty">هذه النسخة لا تحوي شيئاً.</string>
+    <string name="backup_file_unreadable">لم يُقرأ ذلك الملف.</string>
+    <string name="backup_list_separator">"، "</string>
+    <string name="backup_and">" و"</string>
+    <string name="restore_title">ما الذي يعود؟</string>
+    <string name="restore_holds">الملف يحوي: %1$s. ولا تُستبدل إلا الأجزاء التي تؤشر عليها؛ وكل ما على هذا الهاتف يبقى كما هو. ولا يُمس شيء من ملفاتك.</string>
+    <string name="restore_confirm">أعِد هذه</string>
+    <string name="restore_keep">أبقِ ما لدي</string>
+    <string name="restore_refused">لم يُعَد شيء: إما أنك لم تؤشر على شيء، أو أن الملف لم يحوِ ما أشرت عليه.</string>
+    <string name="restore_done_reopen">أُعيد: %1$s. أعد فتح التطبيق لتقرأ كل صفحة الإعدادات الجديدة.</string>
+    <string name="restore_done_counts_reopen">أُعيد: %1$s. ومنها %2$s. أعد فتح التطبيق لتقرأ كل صفحة الإعدادات الجديدة.</string>
+    <plurals name="backup_rules">
+        <item quantity="one">قاعدة واحدة</item>
+        <item quantity="two">قاعدتان</item>
+        <item quantity="few">%1$d قواعد</item>
+        <item quantity="many">%1$d قاعدة</item>
+        <item quantity="other">%1$d قاعدة</item>
+    </plurals>
+    <plurals name="backup_index_groups">
+        <item quantity="one">مجموعة فهرس واحدة</item>
+        <item quantity="two">مجموعتا فهرس</item>
+        <item quantity="few">%1$d مجموعات فهرس</item>
+        <item quantity="many">%1$d مجموعة فهرس</item>
+        <item quantity="other">%1$d مجموعة فهرس</item>
+    </plurals>
+
+    <string name="tools_intro">الأدوات التي تعرضها صفحة الأدوات. الأداة الموقفة لا تُحذف: تعود في اللحظة التي تشغّلها فيها.</string>
 </resources>

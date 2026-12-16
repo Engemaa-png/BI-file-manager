@@ -31,37 +31,21 @@ import org.json.JSONObject
  */
 object AppBackup {
 
-    /** One thing he can save, and the preferences files that hold it. */
-    enum class Part(val label: String, val preferences: List<String>, val overwrites: String) {
-        THEMES(
-            label = "Themes",
-            preferences = listOf("catfe_theme"),
-            overwrites = "your colours, letter sizes and the background picture",
-        ),
-        AUTOMATIONS(
-            label = "Automations",
-            preferences = listOf("automation-rules"),
-            overwrites = "every automation rule, and what each one has already copied",
-        ),
-        INDEX_GROUPS(
-            label = "Index groups",
-            preferences = emptyList(),
-            overwrites = "the named indexes and what each one covers; their contents are " +
-                "built again rather than copied",
-        ),
-        SERVERS(
-            label = "SFTP servers",
-            preferences = listOf("sftp-connections"),
-            overwrites = "the saved servers and the host key each one remembers; their " +
-                "passwords are not in the file and are typed once on a new phone",
-        ),
-        ICONS(
-            label = "File icons",
-            preferences = listOf("catfe_icons"),
-            overwrites = "the icon chosen for each kind of file, and the pictures chosen for them",
-        ),
+    /**
+     * One thing he can save, and the preferences files that hold it.
+     *
+     * The name of a part and the sentence saying what it holds are not here: they are
+     * words, and words live in the string resources, or an Arabic screen shows English.
+     * The two functions that read them are in SettingsScreen.kt, beside the screen that
+     * draws them.
+     */
+    enum class Part(val preferences: List<String>) {
+        THEMES(preferences = listOf("catfe_theme")),
+        AUTOMATIONS(preferences = listOf("automation-rules")),
+        INDEX_GROUPS(preferences = emptyList()),
+        SERVERS(preferences = listOf("sftp-connections")),
+        ICONS(preferences = listOf("catfe_icons")),
         GENERAL(
-            label = "App settings",
             preferences = listOf(
                 "bin-policy",
                 "archive-types",
@@ -70,8 +54,6 @@ object AppBackup {
                 "catfe_favourites",
                 "catfe_collections",
             ),
-            overwrites = "bin settings, archive types and options, what a row shows, " +
-                "favourites and collections",
         ),
     }
 
@@ -256,22 +238,32 @@ object AppBackup {
         return Part.entries.filter { parts.has(it.name) }
     }
 
-    fun labelsIn(json: String): List<String> = partsIn(json).map { it.label }
+    /**
+     * What a file holds, as data rather than as a sentence.
+     *
+     * The sentence is made where it is shown, in the language the app is speaking: a
+     * sentence built here would be English on an Arabic screen.
+     */
+    fun held(json: String): Held {
+        val read = runCatching { JSONObject(json) }.getOrNull() ?: return Held.Unreadable
+        if (read.optInt("format", 0) !in 1..FORMAT) return Held.Unreadable
+        val parts = partsIn(json)
+        return if (parts.isEmpty()) Held.Empty else Held.Parts(parts)
+    }
 
-    /** A short line for the screen: what the file holds, in words. */
-    fun describe(json: String): String {
-        val read = runCatching { JSONObject(json) }.getOrNull() ?: return "That is not a backup file."
-        if (read.optInt("format", 0) !in 1..FORMAT) {
-            return "That file is not a backup this app can read."
-        }
-        val held = labelsIn(json)
-        if (held.isEmpty()) return "That backup holds nothing."
-        return "It holds: " + held.joinToString(", ") + ". It holds no passwords or keys."
+    /** What a file holds, before anything is put back. */
+    sealed interface Held {
+        /** Not a backup at all, or one this app cannot read. */
+        data object Unreadable : Held
+
+        /** Readable, and holding nothing. */
+        data object Empty : Held
+
+        /** Readable, holding these parts. */
+        data class Parts(val parts: List<Part>) : Held
     }
 
     /** What choosing one part would replace, said before it happens. */
-    fun overwrites(part: Part): String = part.label + " replaces " + part.overwrites + "."
-
     /** How many automation rules a file holds, counted rather than guessed. */
     fun rules(json: String): Int = countIn(json, Part.AUTOMATIONS, "automation-rules", "rules")
 
@@ -342,33 +334,13 @@ object AppBackup {
         return RestoreResult(done, rules, groups, refused = done.isEmpty())
     }
 
-    /** What a restore did, in words the screen can use. */
+    /** What a restore did, as data: the screen puts it into words. */
     data class RestoreResult(
         val written: List<Part>,
         val rules: Int,
         val groups: Int,
         val refused: Boolean,
-    ) {
-        fun describe(): String = when {
-            refused -> "Nothing was put back: either nothing was chosen or the file held " +
-                "none of what was chosen."
-            else -> {
-                val said = "Put back " + written.joinToString(", ") { it.label } + "."
-                val counts = buildList {
-                    if (rules > 0) add(rules.toString() + if (rules == 1) " rule" else " rules")
-                    if (groups > 0) {
-                        add(groups.toString() + if (groups == 1) " index group" else " index groups")
-                    }
-                }
-                if (counts.isEmpty()) {
-                    said + " Reopen the app so every screen reads the new settings."
-                } else {
-                    said + " That includes " + counts.joinToString(" and ") +
-                        ". Reopen the app so every screen reads the new settings."
-                }
-            }
-        }
-    }
+    )
 
     /** Version 1 held every part at once, so every part it can be read as. */
     private fun partsObject(json: String): JSONObject? {

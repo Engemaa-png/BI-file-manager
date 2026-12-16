@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.app
 
 import androidx.activity.compose.BackHandler
+import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1262,10 +1263,7 @@ internal fun BackupSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "A backup holds the parts you tick, and nothing else. It never holds a " +
-                "password, a private key or a key passphrase: those are sealed to this " +
-                "phone and cannot leave it, so a server you keep needs its secret typed " +
-                "once on the new phone.",
+            text = stringResource(R.string.backup_intro),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1283,9 +1281,15 @@ internal fun BackupSection(
                     chosen = if (on) chosen + part else chosen - part
                 })
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(part.label, style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        text = "It holds " + part.overwrites + ".",
+                        stringResource(part.labelRes()),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.backup_holds,
+                            stringResource(part.holdsRes()),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1295,8 +1299,10 @@ internal fun BackupSection(
         Button(
             onClick = { onBackup(chosen) },
             enabled = chosen.isNotEmpty(),
-        ) { Text("Save the ticked parts") }
-        OutlinedButton(onClick = onRestore) { Text("Bring a backup back") }
+        ) { Text(stringResource(R.string.backup_save)) }
+        OutlinedButton(onClick = onRestore) {
+            Text(stringResource(R.string.backup_restore))
+        }
         message?.let { said ->
             Text(
                 text = said,
@@ -1350,8 +1356,7 @@ private fun ToolsSection(
     onShown: (BrowserTool, Boolean) -> Unit,
 ) {
     Text(
-        text = "The tools the Tools page offers. A tool that is switched off is not deleted: " +
-            "it comes back the moment you switch it on again.",
+        text = stringResource(R.string.tools_intro),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -1426,6 +1431,78 @@ private fun LanguageSection(
 internal fun ArchiveType.labelRes(): Int = when (this) {
     ArchiveType.ZIP -> R.string.archive_type_zip
     ArchiveType.SEVEN_Z -> R.string.archive_type_seven_z
+}
+
+/** The name of one part of a backup, in the language the app is speaking. */
+@StringRes
+internal fun AppBackup.Part.labelRes(): Int = when (this) {
+    AppBackup.Part.THEMES -> R.string.backup_part_themes
+    AppBackup.Part.AUTOMATIONS -> R.string.backup_part_automations
+    AppBackup.Part.INDEX_GROUPS -> R.string.backup_part_index_groups
+    AppBackup.Part.SERVERS -> R.string.backup_part_servers
+    AppBackup.Part.ICONS -> R.string.backup_part_icons
+    AppBackup.Part.GENERAL -> R.string.backup_part_general
+}
+
+/** What one part of a backup holds, in the language the app is speaking. */
+@StringRes
+internal fun AppBackup.Part.holdsRes(): Int = when (this) {
+    AppBackup.Part.THEMES -> R.string.backup_holds_themes
+    AppBackup.Part.AUTOMATIONS -> R.string.backup_holds_automations
+    AppBackup.Part.INDEX_GROUPS -> R.string.backup_holds_index_groups
+    AppBackup.Part.SERVERS -> R.string.backup_holds_servers
+    AppBackup.Part.ICONS -> R.string.backup_holds_icons
+    AppBackup.Part.GENERAL -> R.string.backup_holds_general
+}
+
+/**
+ * What a file holds, in the language the app is speaking.
+ *
+ * It takes a Context rather than being a composable because the message is made when a
+ * file is opened, in a coroutine, and only then shown.
+ */
+internal fun AppBackup.Held.describe(context: Context): String = when (this) {
+    AppBackup.Held.Unreadable -> context.getString(R.string.backup_unreadable)
+    AppBackup.Held.Empty -> context.getString(R.string.backup_empty)
+    is AppBackup.Held.Parts -> context.getString(
+        R.string.backup_holds_list,
+        parts.joinToString(context.getString(R.string.backup_list_separator)) {
+            context.getString(it.labelRes())
+        },
+    )
+}
+
+/** What a restore did, in the language the app is speaking. */
+internal fun AppBackup.RestoreResult.describe(context: Context): String {
+    if (refused) return context.getString(R.string.restore_refused)
+    val names = written.joinToString(context.getString(R.string.backup_list_separator)) {
+        context.getString(it.labelRes())
+    }
+    // A count of one is not the same word as a count of three, and Arabic has more
+    // shapes of it than that, so the counts come from the plural resources.
+    val counts = buildList {
+        if (rules > 0) {
+            add(context.resources.getQuantityString(R.plurals.backup_rules, rules, rules))
+        }
+        if (groups > 0) {
+            add(
+                context.resources.getQuantityString(
+                    R.plurals.backup_index_groups,
+                    groups,
+                    groups,
+                ),
+            )
+        }
+    }
+    return if (counts.isEmpty()) {
+        context.getString(R.string.restore_done_reopen, names)
+    } else {
+        context.getString(
+            R.string.restore_done_counts_reopen,
+            names,
+            counts.joinToString(context.getString(R.string.backup_and)),
+        )
+    }
 }
 
 /** What happens inside an archive when two entries want one name. */
