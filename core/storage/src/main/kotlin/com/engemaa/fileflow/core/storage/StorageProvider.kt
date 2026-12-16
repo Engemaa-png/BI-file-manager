@@ -12,6 +12,8 @@ enum class StorageErrorKind {
     NOT_SUPPORTED,
     NAME_CONFLICT,
     INVALID_NAME,
+    /** The place did not answer in the time the app was willing to wait. */
+    TIMEOUT,
     UNKNOWN,
 }
 

@@ -39,6 +39,7 @@ object SftpErrors {
 
     private fun wording(kind: StorageErrorKind, message: String): String = when (kind) {
         StorageErrorKind.NOT_FOUND -> "That is not on the server any more."
+        StorageErrorKind.TIMEOUT -> "The server stopped answering. Try again, or check the connection."
         StorageErrorKind.PERMISSION_DENIED ->
             if (message.lowercase().contains("auth")) {
                 "The server refused that password."

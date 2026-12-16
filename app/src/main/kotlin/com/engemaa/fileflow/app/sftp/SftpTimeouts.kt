@@ -16,6 +16,16 @@ object SftpTimeouts {
     /** The password or key exchange, after the connection is open. */
     const val AUTH_MILLIS = 20_000L
 
+    /**
+     * Reading a folder, and asking about one file.
+     *
+     * A server can accept the sign-in and then never answer the SFTP request itself - the
+     * subsystem never starts, or the network dies mid-question. Without this the screen sits
+     * on "Reading this folder" for ever, which tells him nothing; with it, the screen says
+     * the server stopped answering.
+     */
+    const val LIST_MILLIS = 30_000L
+
     /** How long a session may sit doing nothing before it is treated as gone. */
     const val IDLE_MILLIS = 45_000L
 

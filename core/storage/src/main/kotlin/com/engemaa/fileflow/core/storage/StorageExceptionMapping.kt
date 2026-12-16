@@ -14,6 +14,8 @@ object StorageErrors {
             StorageErrorKind.NOT_SUPPORTED -> "This location does not support that action."
             StorageErrorKind.NAME_CONFLICT -> "An item with that name is already there."
             StorageErrorKind.INVALID_NAME -> "That name cannot be used."
+            StorageErrorKind.TIMEOUT -> error.message?.takeIf { it.isNotBlank() }
+                ?: "That place did not answer in time. Try again."
             StorageErrorKind.UNKNOWN -> error.message ?: "Something went wrong."
         }
         else -> error.message ?: "Something went wrong."

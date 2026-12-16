@@ -1316,7 +1316,11 @@ Every path that can open a connection, read out of the code:
 1. **A saved SFTP server.** Opening a saved connection dials its host and port with the SSH
    client in `app/src/main/kotlin/com/engemaa/fileflow/app/sftp/SftpStorageProvider.kt`. The
    same provider is used by "Copy to a server" and "Save to a server" when he sends files to
-   it. Started by: tapping the server, or choosing it as a destination.
+   it. Every wait has an end: the dial and the sign-in are given a limit, and so is each
+   request afterwards (reading a folder, asking about one file). A server that accepts the
+   sign-in and then stops answering drops the session and the screen says so, rather than
+   leaving a folder that looks empty or a spinner that never stops. Started by: tapping the
+   server, or choosing it as a destination.
 2. **The SFTP editor's address check.** "Check the address" opens one TCP connection to the
    host and port he typed and reads the server's SSH banner, in `checkServer` in
    `app/src/main/kotlin/com/engemaa/fileflow/app/SftpSection.kt`. Started by: pressing that

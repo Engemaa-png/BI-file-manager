@@ -96,7 +96,25 @@ class SftpStorageProvider(
         )
 
     override suspend fun list(parentId: String): List<StorageFile> =
-        withContext(ioDispatcher) { listNow(parentId) }
+        withContext(ioDispatcher) { withinTheListingTime { listNow(parentId) } }
+
+    /**
+     * Runs one request against the server with an end to it.
+     *
+     * A blocking read cannot be cancelled from the outside, so a request that never comes
+     * back is answered by dropping the session: that unblocks the read, and the screen is
+     * told the server stopped answering instead of showing a spinner for ever.
+     */
+    private suspend fun <T> withinTheListingTime(request: suspend () -> T): T = try {
+        kotlinx.coroutines.withTimeout(SftpTimeouts.LIST_MILLIS) { request() }
+    } catch (timedOut: kotlinx.coroutines.TimeoutCancellationException) {
+        closeNow()
+        throw StorageException(
+            StorageErrorKind.TIMEOUT,
+            "The server stopped answering.",
+            timedOut,
+        )
+    }
 
     private fun listNow(parentId: String): List<StorageFile> {
         val path = SftpPaths.normalise(parentId)
@@ -138,7 +156,7 @@ class SftpStorageProvider(
     override suspend fun listInBatches(
         parentId: String,
         onBatch: suspend (items: List<StorageFile>, last: Boolean) -> Unit,
-    ) = withContext(ioDispatcher) {
+    ) = withContext(ioDispatcher) { withinTheListingTime {
         val path = SftpPaths.normalise(parentId)
         val pending = ArrayList<StorageFile>(BATCH_SIZE)
         try {
@@ -169,10 +187,10 @@ class SftpStorageProvider(
             throw SftpErrors.map(error)
         }
         onBatch(pending.toList(), true)
-    }
+    } }
 
     override suspend fun get(fileId: String): StorageFile? =
-        withContext(ioDispatcher) { getNow(fileId) }
+        withContext(ioDispatcher) { withinTheListingTime { getNow(fileId) } }
 
     private fun getNow(fileId: String): StorageFile? {
         val path = SftpPaths.normalise(fileId)
