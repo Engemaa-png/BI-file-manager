@@ -16,6 +16,13 @@ object StorageErrors {
             StorageErrorKind.INVALID_NAME -> "That name cannot be used."
             StorageErrorKind.TIMEOUT -> error.message?.takeIf { it.isNotBlank() }
                 ?: "That place did not answer in time. Try again."
+            StorageErrorKind.SIGN_IN_REFUSED ->
+                "The server refused the sign-in. Check the user name, the password or the key."
+            StorageErrorKind.HOST_KEY_CHANGED ->
+                "The server offered a different key than the one saved, so the connection was stopped."
+            StorageErrorKind.NO_ANSWER ->
+                "The server did not answer. Check the address and the port, and that the phone is online."
+            StorageErrorKind.CONNECTION_LOST -> "The connection to the server dropped. Try again."
             StorageErrorKind.UNKNOWN -> error.message ?: "Something went wrong."
         }
         else -> error.message ?: "Something went wrong."

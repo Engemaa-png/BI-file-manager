@@ -293,4 +293,10 @@
     <string name="start_folder_missing">The folder this server was saved to open is not there. The top folder is open instead.</string>
     <string name="start_folder_outside_home">The folder this server was saved to open is outside your account’s home on the server. The top folder is open instead.</string>
     <string name="start_home_guessed">The server did not say which folder your account starts in, so it was opened at the top of the server.</string>
+    <string name="error_sign_in_refused">The server refused the sign-in. Check the user name, the password or the key.</string>
+    <string name="error_host_key_changed">The server offered a different key than the one saved. That is what an intercepted connection looks like, so it was stopped. If the key really was changed on purpose, delete the connection and add it again.</string>
+    <string name="error_no_answer">The server did not answer. Check the address and the port, and that the phone is online.</string>
+    <string name="error_connection_lost">The connection to the server dropped. Try again.</string>
+    <string name="error_timeout">The server stopped answering. Try again, or check the connection.</string>
+    <string name="error_not_found">That is not there any more.</string>
 </resources>

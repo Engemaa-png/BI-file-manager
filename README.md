@@ -1349,7 +1349,12 @@ Every path that can open a connection, read out of the code:
    top of the home stays there. Reading one as the other put the home in front of an absolute
    path, which is a folder that does not exist, and the browser then fell back to the top
    without saying why. A server has a
-   way out, at the bottom of its files: back to internal storage, and a Disconnect of its own
+   What went wrong is named rather than generalised: a refused sign-in, a key that is not the
+   one saved, a server that never answered, a connection that dropped, a request that ran out
+   of time and a folder that is no longer there each get their own sentence, in English,
+   Arabic and German, worded by the screen from the kind of failure the data layer hands back.
+   A failure with no better name still shows what the provider said.
+   A server has a way out, at the bottom of its files: back to internal storage, and a Disconnect of its own
    that cuts the connection and lands on the list of servers. Settings is reachable from a
    server's side sheet too, which it was not before. Started by: tapping the server, or
    choosing it as a destination.

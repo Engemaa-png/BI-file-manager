@@ -14,6 +14,18 @@ enum class StorageErrorKind {
     INVALID_NAME,
     /** The place did not answer in the time the app was willing to wait. */
     TIMEOUT,
+
+    /** The server refused the sign-in: the user name, the password or the key. */
+    SIGN_IN_REFUSED,
+
+    /** The server offered a different key than the one saved, so the connection was stopped. */
+    HOST_KEY_CHANGED,
+
+    /** Nothing answered at that address and port. */
+    NO_ANSWER,
+
+    /** The connection opened and then went away. */
+    CONNECTION_LOST,
     UNKNOWN,
 }
 

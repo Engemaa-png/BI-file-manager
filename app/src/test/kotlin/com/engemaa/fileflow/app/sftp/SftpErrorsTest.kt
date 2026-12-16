@@ -18,7 +18,7 @@ class SftpErrorsTest {
     @Test
     fun `a refused password says so, and says nothing else`() {
         val mapped = SftpErrors.map(IOException("Auth fail"))
-        assertEquals(StorageErrorKind.PERMISSION_DENIED, mapped.kind)
+        assertEquals(StorageErrorKind.SIGN_IN_REFUSED, mapped.kind)
         assertEquals("The server refused that password.", mapped.message)
     }
 
@@ -55,7 +55,7 @@ class SftpErrorsTest {
         val closed = IOException("Connection is closed by foreign host")
         assertTrue(SftpErrors.isBrokenConnection(closed))
         val mapped = SftpErrors.map(closed)
-        assertEquals(StorageErrorKind.UNKNOWN, mapped.kind)
+        assertEquals(StorageErrorKind.CONNECTION_LOST, mapped.kind)
         assertTrue(mapped.message.orEmpty().contains("dropped"))
     }
 

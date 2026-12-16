@@ -27,8 +27,9 @@ object SftpErrors {
                 StorageErrorKind.NOT_FOUND
             lower.contains("permission denied") || lower.contains("access denied") ->
                 StorageErrorKind.PERMISSION_DENIED
-            lower.contains("auth fail") || lower.contains("authentication") ->
-                StorageErrorKind.PERMISSION_DENIED
+            lower.contains("auth fail") || lower.contains("authentication") ||
+                lower.contains("auth cancel") || lower.contains("too many") ->
+                StorageErrorKind.SIGN_IN_REFUSED
             lower.contains("no space") || lower.contains("quota") ->
                 StorageErrorKind.UNKNOWN
             lower.contains("already exists") -> StorageErrorKind.NAME_CONFLICT
@@ -46,6 +47,11 @@ object SftpErrors {
             } else {
                 "The server would not allow that."
             }
+        StorageErrorKind.SIGN_IN_REFUSED -> "The server refused that password."
+        StorageErrorKind.HOST_KEY_CHANGED ->
+            "The server offered a different key than the one saved, so the connection was stopped."
+        StorageErrorKind.NO_ANSWER -> "The server did not answer."
+        StorageErrorKind.CONNECTION_LOST -> "The connection to the server dropped. Try again."
         StorageErrorKind.NAME_CONFLICT -> "Something with that name is already there."
         else -> "The server could not be reached, or did not answer as expected."
     }
@@ -78,14 +84,14 @@ object SftpErrors {
 
     /** The connection went away mid-work, said plainly, with the way out. */
     fun dropped(error: Throwable): StorageException = StorageException(
-        StorageErrorKind.UNKNOWN,
+        StorageErrorKind.CONNECTION_LOST,
         "The connection to the server dropped. It is opened again when you try once more.",
         error,
     )
 
     /** A connection that never opened, said without the library's stack of text. */
     fun unreachable(error: Throwable): StorageException = StorageException(
-        StorageErrorKind.UNKNOWN,
+        StorageErrorKind.NO_ANSWER,
         "The server could not be reached.",
         error,
     )

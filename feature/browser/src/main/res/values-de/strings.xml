@@ -286,4 +286,10 @@
     <string name="start_folder_missing">Der Ordner, den dieser Server öffnen sollte, ist nicht mehr da. Stattdessen ist der oberste Ordner offen.</string>
     <string name="start_folder_outside_home">Der Ordner, den dieser Server öffnen sollte, liegt außerhalb des Stammordners deines Kontos auf dem Server. Stattdessen ist der oberste Ordner offen.</string>
     <string name="start_home_guessed">Der Server hat nicht gesagt, in welchem Ordner dein Konto beginnt, deshalb ist die oberste Ebene des Servers offen.</string>
+    <string name="error_sign_in_refused">Der Server hat die Anmeldung abgelehnt. Prüfe Benutzername, Passwort oder Schlüssel.</string>
+    <string name="error_host_key_changed">Der Server hat einen anderen Schlüssel angeboten als den gespeicherten. So sieht eine abgefangene Verbindung aus, deshalb wurde sie gestoppt. Wenn der Schlüssel wirklich geändert wurde, lösche die Verbindung und lege sie neu an.</string>
+    <string name="error_no_answer">Der Server hat nicht geantwortet. Prüfe Adresse und Port und ob das Telefon online ist.</string>
+    <string name="error_connection_lost">Die Verbindung zum Server ist abgebrochen. Versuch es noch einmal.</string>
+    <string name="error_timeout">Der Server hat aufgehört zu antworten. Versuch es noch einmal oder prüfe die Verbindung.</string>
+    <string name="error_not_found">Das ist nicht mehr da.</string>
 </resources>

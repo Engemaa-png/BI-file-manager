@@ -29,6 +29,7 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.TransferProgress
 import com.engemaa.fileflow.core.model.formatSize
 import androidx.annotation.StringRes
+import com.engemaa.fileflow.core.storage.StorageErrorKind
 
 enum class ViewMode { LIST, GRID }
 
@@ -170,6 +171,14 @@ data class BrowserUiState(
     val operationLabel: String? = null,
     val progress: TransferProgress? = null,
     val errorMessage: String? = null,
+
+    /**
+     * What kind of failure it was, when the message came from a storage call.
+     *
+     * The screen words the kind, because only the screen knows the language; [errorMessage]
+     * stays as the fallback for a failure that has no better name.
+     */
+    val errorKind: StorageErrorKind? = null,
     val message: String? = null,
 
     /** A message that is a fact about a result, said in the phone's language. */

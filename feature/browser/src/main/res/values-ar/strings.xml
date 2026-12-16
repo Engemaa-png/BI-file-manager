@@ -344,4 +344,10 @@
     <string name="start_folder_missing">المجلد الذي حُفظ هذا الخادم ليفتحه لم يعد موجوداً. فُتح المجلد الأعلى بدلاً منه.</string>
     <string name="start_folder_outside_home">المجلد الذي حُفظ هذا الخادم ليفتحه خارج مجلد حسابك على الخادم. فُتح المجلد الأعلى بدلاً منه.</string>
     <string name="start_home_guessed">لم يخبر الخادم بأي مجلد يبدأ منه حسابك، ففُتح أعلى الخادم.</string>
+    <string name="error_sign_in_refused">رفض الخادم تسجيل الدخول. تحقق من اسم المستخدم أو كلمة المرور أو المفتاح.</string>
+    <string name="error_host_key_changed">قدّم الخادم مفتاحاً مختلفاً عن المحفوظ. هذا ما تبدو عليه اتصالات مُعترَض عليها، لذا أُوقف الاتصال. إن كان المفتاح قد تغيّر فعلاً، فاحذف الاتصال وأضفه من جديد.</string>
+    <string name="error_no_answer">لم يجب الخادم. تحقق من العنوان والمنفذ ومن أن الهاتف متصل بالإنترنت.</string>
+    <string name="error_connection_lost">انقطع الاتصال بالخادم. حاول مرة أخرى.</string>
+    <string name="error_timeout">توقف الخادم عن الإجابة. حاول مرة أخرى أو تحقق من الاتصال.</string>
+    <string name="error_not_found">هذا لم يعد موجوداً.</string>
 </resources>

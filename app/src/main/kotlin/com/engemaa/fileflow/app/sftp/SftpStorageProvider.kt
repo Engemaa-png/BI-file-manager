@@ -389,7 +389,7 @@ class SftpStorageProvider(
             val fingerprint = SftpFingerprints.of(key.encoded)
             when (SftpHostKeys.decide(trust.remembered(), fingerprint)) {
                 HostKeyDecision.CHANGED -> throw StorageException(
-                    StorageErrorKind.PERMISSION_DENIED,
+                    StorageErrorKind.HOST_KEY_CHANGED,
                     SftpHostKeys.refusal(trust.remembered().orEmpty(), fingerprint),
                 )
                 HostKeyDecision.FIRST_TIME -> {

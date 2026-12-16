@@ -199,8 +199,8 @@ fun BrowserScreen(
         }
     }
 
-    LaunchedEffect(state.errorMessage) {
-        val error = state.errorMessage
+    LaunchedEffect(state.errorMessage, state.errorKind) {
+        val error = StorageWords.text(context, state.errorKind, state.errorMessage)
         if (error != null) {
             snackbarHostState.showSnackbar(error)
             actions.dismissError()

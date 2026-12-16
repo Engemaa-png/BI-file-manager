@@ -31,6 +31,7 @@ import com.engemaa.fileflow.core.model.TransferProgress
 import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageErrors
 import com.engemaa.fileflow.core.storage.StorageProvider
+import com.engemaa.fileflow.core.storage.StorageException
 import com.engemaa.fileflow.core.operations.CrossTransfer
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.operations.FileSearchEngine
@@ -3065,7 +3066,7 @@ class BrowserViewModel(
     }
 
     fun dismissError() {
-        _state.update { it.copy(errorMessage = null) }
+        _state.update { it.copy(errorMessage = null, errorKind = null) }
     }
 
     private fun setClipboard(files: List<StorageFile>, mode: ClipboardMode) {
@@ -3163,7 +3164,11 @@ class BrowserViewModel(
                 setMessage(StorageErrors.messageFor(error))
             } else {
                 _state.update {
-                    it.copy(isLoading = false, errorMessage = StorageErrors.messageFor(error))
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = StorageErrors.messageFor(error),
+                        errorKind = (error as? StorageException)?.kind,
+                    )
                 }
             }
         }
