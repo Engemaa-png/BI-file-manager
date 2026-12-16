@@ -1291,9 +1291,9 @@ private fun ToolsSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(tool.title, style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(tool.title), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = tool.detail,
+                    text = stringResource(tool.detail),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

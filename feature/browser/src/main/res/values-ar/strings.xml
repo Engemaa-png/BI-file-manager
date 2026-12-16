@@ -113,4 +113,16 @@
     <string name="tools_size_bytes">الحجم بالبايت</string>
     <string name="tools_find_largest">ابحث عن أكبر الملفات</string>
     <string name="tools_run_space">شغّل المساحة من قائمة الأدوات ليمتلئ هذا.</string>
+
+    <string name="tool_checksums">SHA-256</string>
+    <string name="tool_checksums_detail">بصمة لكل ملف هنا، لتقارنها بواحدة أُعطيت لك</string>
+    <string name="tool_empty_folders">المجلدات الفارغة</string>
+    <string name="tool_empty_folders_detail">مجلدات لا شيء داخلها، وطريقة لحذفها</string>
+    <string name="tool_largest">أكبر الملفات</string>
+    <string name="tool_largest_detail">أكبر الملفات تحت هذا المجلد، الأكبر أولاً</string>
+    <string name="tool_duplicates">المكرّرات</string>
+    <string name="tool_duplicates_detail">ملفات تحمل البايتات نفسها، تُوجد بالحجم أولاً</string>
+    <string name="tool_space">المساحة</string>
+    <string name="tool_space_detail">ما تشغله المجلدات هنا، كخريطة وقائمة</string>
+    <string name="tools_open_full">افتح %1$s بملء الشاشة</string>
 </resources>

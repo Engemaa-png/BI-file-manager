@@ -33,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /**
@@ -80,9 +81,9 @@ internal fun ToolsDialog(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(tool.title, style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(tool.title), style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    text = tool.detail,
+                                    text = stringResource(tool.detail),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -90,7 +91,7 @@ internal fun ToolsDialog(
                             IconButton(onClick = { onOpenFull(tool) }) {
                                 Icon(
                                     imageVector = Icons.Default.Fullscreen,
-                                    contentDescription = "Open " + tool.title + " full screen",
+                                    contentDescription = stringResource(R.string.tools_open_full, stringResource(tool.title)),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }

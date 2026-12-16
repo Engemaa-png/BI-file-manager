@@ -117,4 +117,17 @@
     <string name="tools_size_bytes">Size in bytes</string>
     <string name="tools_find_largest">Find the largest files</string>
     <string name="tools_run_space">Run Space from the tools list to fill this in.</string>
+
+    <!-- The tools themselves, by name. -->
+    <string name="tool_checksums">SHA-256</string>
+    <string name="tool_checksums_detail">A fingerprint for every file here, to compare with one you were given</string>
+    <string name="tool_empty_folders">Empty folders</string>
+    <string name="tool_empty_folders_detail">Folders with nothing inside them, and a way to delete them</string>
+    <string name="tool_largest">Largest files</string>
+    <string name="tool_largest_detail">The biggest files under this folder, biggest first</string>
+    <string name="tool_duplicates">Duplicates</string>
+    <string name="tool_duplicates_detail">Files that hold the same bytes, found by size first</string>
+    <string name="tool_space">Space</string>
+    <string name="tool_space_detail">What the folders here take up, as a map and a list</string>
+    <string name="tools_open_full">Open %1$s full screen</string>
 </resources>

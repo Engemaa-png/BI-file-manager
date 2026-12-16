@@ -1,36 +1,42 @@
 package com.engemaa.fileflow.feature.browser
 
+import androidx.annotation.StringRes
+
 /**
  * The tools the browser offers, in the order they are shown.
  *
  * One list, used by the tools dialog and by the Settings page that decides which of them
  * appear, so a tool cannot be offered in one place and missing from the other.
  */
-enum class BrowserTool(val id: String, val title: String, val detail: String) {
+enum class BrowserTool(
+    val id: String,
+    @StringRes val title: Int,
+    @StringRes val detail: Int,
+) {
     CHECKSUMS(
         id = "checksums",
-        title = "SHA-256",
-        detail = "A fingerprint for every file here, to compare with one you were given",
+        title = R.string.tool_checksums,
+        detail = R.string.tool_checksums_detail,
     ),
     EMPTY_FOLDERS(
         id = "emptyFolders",
-        title = "Empty folders",
-        detail = "Folders with nothing inside them, and a way to delete them",
+        title = R.string.tool_empty_folders,
+        detail = R.string.tool_empty_folders_detail,
     ),
     LARGEST(
         id = "largest",
-        title = "Largest files",
-        detail = "The biggest files under this folder, biggest first",
+        title = R.string.tool_largest,
+        detail = R.string.tool_largest_detail,
     ),
     DUPLICATES(
         id = "duplicates",
-        title = "Duplicates",
-        detail = "Files that hold the same bytes, found by size first",
+        title = R.string.tool_duplicates,
+        detail = R.string.tool_duplicates_detail,
     ),
     SPACE(
         id = "space",
-        title = "Space",
-        detail = "What the folders here take up, as a map and a list",
+        title = R.string.tool_space,
+        detail = R.string.tool_space_detail,
     ),
     ;
 

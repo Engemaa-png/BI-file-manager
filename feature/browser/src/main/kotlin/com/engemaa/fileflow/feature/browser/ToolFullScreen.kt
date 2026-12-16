@@ -92,7 +92,7 @@ fun ToolFullScreen(
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(tool.title, style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(tool.title), style = MaterialTheme.typography.titleLarge)
                     Text(
                         text = folderPath.ifBlank { stringResource(R.string.tools_this_folder) },
                         style = MaterialTheme.typography.bodySmall,
