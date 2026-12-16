@@ -298,4 +298,27 @@
 
     <string name="tools_size">الحجم</string>
     <string name="tools_min_size_is">%1$s على الأقل</string>
+    <string name="tools_space_line">%1$s  %2$s  (%3$s)</string>
+    <string name="tools_total_here">الإجمالي هنا: %1$s</string>
+    <string name="tools_scan_stopped">توقف الفحص مبكراً، فهذه الأرقام حدّ أدنى.</string>
+    <string name="tools_no_folders_here">لا توجد مجلدات هنا.</string>
+    <string name="tools_duplicate_line">%1$s من %2$s  %3$s</string>
+    <string name="tools_wasted_space">المساحة المهدورة: %1$s</string>
+    <string name="tools_no_duplicates">لا توجد ملفات مكررة هنا.</string>
+    <plurals name="tools_files">
+        <item quantity="zero">%1$d ملف</item>
+        <item quantity="one">%1$d ملف</item>
+        <item quantity="two">%1$d ملفان</item>
+        <item quantity="few">%1$d ملفات</item>
+        <item quantity="many">%1$d ملفاً</item>
+        <item quantity="other">%1$d ملف</item>
+    </plurals>
+    <plurals name="tools_copies">
+        <item quantity="zero">%1$d نسخ</item>
+        <item quantity="one">%1$d نسخة</item>
+        <item quantity="two">%1$d نسختان</item>
+        <item quantity="few">%1$d نسخ</item>
+        <item quantity="many">%1$d نسخة</item>
+        <item quantity="other">%1$d نسخة</item>
+    </plurals>
 </resources>

@@ -621,12 +621,16 @@ fun BrowserScreen(
     // A tool opened as a page takes the whole screen, the way the history page does: the
     // sheet is where a tool is chosen, the page is where its result is read.
     val fullTool = state.tools?.fullTool
+    // Read here, not inside the join: stringResource cannot be called from a plain lambda.
+    val storageRootWord = stringResource(R.string.chrome_internal_storage)
     if (fullTool != null && state.tools != null) {
         ToolFullScreen(
             tool = fullTool,
             state = state.tools,
             files = state.items.filterNot { it.isDirectory },
-            folderPath = state.crumbs.joinToString(" / ") { it.name },
+            folderPath = state.crumbs.joinToString(" / ") { crumb ->
+                if (crumb.id == state.deviceStorageRootId) storageRootWord else crumb.name
+            },
             onPickFile = actions.runChecksumFor,
             onCopyChecksum = actions.copyChecksum,
             onScope = actions.setEmptyFolderScope,

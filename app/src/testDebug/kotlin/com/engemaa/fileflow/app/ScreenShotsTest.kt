@@ -753,6 +753,70 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the duplicates tool in Arabic, with one copy and three`() {
+        // A count of one has to read as one. The scan used to build the sentence itself and
+        // said "1 files"; the screen words it now, so this render is the check.
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("report.pdf", "application/pdf")),
+            deviceStorageRootId = "root",
+            tools = com.engemaa.fileflow.feature.browser.ToolsState(
+                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.DUPLICATES,
+                duplicates = listOf(
+                    com.engemaa.fileflow.feature.browser.DuplicateGroupView(
+                        name = "report.pdf",
+                        copies = 3,
+                        bytes = 2_400_000L,
+                    ),
+                    com.engemaa.fileflow.feature.browser.DuplicateGroupView(
+                        name = "scan.jpg",
+                        copies = 1,
+                        bytes = 840_000L,
+                    ),
+                ),
+                duplicateWastedBytes = 3_240_000L,
+            ),
+        )
+        val bitmap = render("duplicates-ar") { BrowserScreen(state = state, actions = quietActions()) }
+        report("duplicates-ar", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the space tool in Arabic, with one file in a folder`() {
+        // The folder line under the picture counts files, so it has the same problem the
+        // duplicate line had: one file in a folder must not read as a plural.
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("note.txt", "text/plain")),
+            deviceStorageRootId = "root",
+            tools = com.engemaa.fileflow.feature.browser.ToolsState(
+                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.SPACE,
+                space = listOf(
+                    com.engemaa.fileflow.feature.browser.FolderSpace(
+                        name = "DCIM",
+                        bytes = 1_240_000_000L,
+                        files = 1,
+                    ),
+                    com.engemaa.fileflow.feature.browser.FolderSpace(
+                        name = "Download",
+                        bytes = 240_000_000L,
+                        files = 42,
+                    ),
+                ),
+                spaceTotalBytes = 1_480_000_000L,
+                spaceStoppedEarly = true,
+                treemap = listOf("DCIM" to 1_240_000_000L, "Download" to 240_000_000L),
+            ),
+        )
+        val bitmap = render("space-ar") { BrowserScreen(state = state, actions = quietActions()) }
+        report("space-ar", bitmap)
+    }
+
+    @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {
             Column(

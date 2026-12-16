@@ -49,6 +49,12 @@ data class Crumb(val id: String, val name: String)
 /** How far the empty-folder scan looks: the folders he can see, or everything under them. */
 enum class EmptyFolderScope { THIS_FOLDER, EVERYTHING }
 
+/** One folder in the space scan: what it is called, how much it holds, how many files. */
+data class FolderSpace(val name: String, val bytes: Long, val files: Int)
+
+/** One set of identical files: the name they share, how many copies, and how big each is. */
+data class DuplicateGroupView(val name: String, val copies: Int, val bytes: Long)
+
 data class ToolsState(
     val running: String? = null,
     val lines: List<String> = emptyList(),
@@ -56,6 +62,18 @@ data class ToolsState(
     val error: String? = null,
     /** Folders by size, ready for the treemap. Empty when there is nothing to draw. */
     val treemap: List<Pair<String, Long>> = emptyList(),
+    /**
+     * What the space scan found, as facts.
+     *
+     * Counts and sizes rather than finished sentences: the screen words them, because only it
+     * knows which language is on, and "1 files" is what a sentence built here looks like.
+     */
+    val space: List<FolderSpace> = emptyList(),
+    val spaceTotalBytes: Long? = null,
+    val spaceStoppedEarly: Boolean = false,
+    /** What the duplicate scan found, as facts. */
+    val duplicates: List<DuplicateGroupView> = emptyList(),
+    val duplicateWastedBytes: Long? = null,
     /** Whether the empty-folder scan looks only at the folders he can see. */
     val scope: EmptyFolderScope = EmptyFolderScope.EVERYTHING,
     /** The size he typed for the largest-files tool, in bytes. Zero means every size. */

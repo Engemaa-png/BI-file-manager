@@ -256,4 +256,19 @@
 
     <string name="tools_size">Größe</string>
     <string name="tools_min_size_is">Mindestens %1$s</string>
+    <string name="tools_space_line">%1$s  %2$s  (%3$s)</string>
+    <string name="tools_total_here">Insgesamt hier: %1$s</string>
+    <string name="tools_scan_stopped">Der Scan brach früh ab, die Zahlen sind also Mindestwerte.</string>
+    <string name="tools_no_folders_here">Hier gibt es keine Ordner.</string>
+    <string name="tools_duplicate_line">%1$s von %2$s  %3$s</string>
+    <string name="tools_wasted_space">Verschwendeter Platz: %1$s</string>
+    <string name="tools_no_duplicates">Hier gibt es keine Duplikate.</string>
+    <plurals name="tools_files">
+        <item quantity="one">%1$d Datei</item>
+        <item quantity="other">%1$d Dateien</item>
+    </plurals>
+    <plurals name="tools_copies">
+        <item quantity="one">%1$d Kopie</item>
+        <item quantity="other">%1$d Kopien</item>
+    </plurals>
 </resources>

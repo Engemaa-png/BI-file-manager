@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.SizeFormat
@@ -122,7 +123,7 @@ fun ToolFullScreen(
                 )
                 BrowserTool.LARGEST -> LargestBody(state = state, onMinBytes = onMinBytes, onRun = onRunLargest)
                 BrowserTool.SPACE -> SpaceBody(state = state)
-                BrowserTool.DUPLICATES -> LinesBody(state = state)
+                BrowserTool.DUPLICATES -> DuplicatesBody(state = state)
             }
         }
     }
@@ -395,12 +396,55 @@ private fun SpaceBody(state: ToolsState) {
                     .height(320.dp),
             )
         }
-        state.lines.forEach { line -> Text(line, style = MaterialTheme.typography.bodyMedium) }
+        if (state.running != null) {
+            Text(state.running, style = MaterialTheme.typography.bodySmall)
+        }
+        state.error?.let { message ->
+            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        }
+        // The counts are worded here, not in the scan: "1 files" is what a sentence built
+        // where the language is unknown looks like.
+        state.space.forEach { folder ->
+            Text(
+                text = stringResource(
+                    R.string.tools_space_line,
+                    folder.name,
+                    SizeFormat.of(folder.bytes),
+                    pluralStringResource(R.plurals.tools_files, folder.files, folder.files),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        state.spaceTotalBytes?.let { total ->
+            Text(
+                text = stringResource(R.string.tools_total_here, SizeFormat.of(total)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        if (state.spaceTotalBytes != null && state.space.isEmpty()) {
+            Text(
+                text = stringResource(R.string.tools_no_folders_here),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        if (state.spaceStoppedEarly) {
+            Text(
+                text = stringResource(R.string.tools_scan_stopped),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
+/**
+ * The duplicate scan's result: what the copies are, and what they cost.
+ *
+ * The scan hands back the facts and this words them, because a count built where the
+ * language is unknown reads "1 files" in every language.
+ */
 @Composable
-private fun LinesBody(state: ToolsState) {
+private fun DuplicatesBody(state: ToolsState) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -408,6 +452,34 @@ private fun LinesBody(state: ToolsState) {
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        state.lines.forEach { line -> Text(line, style = MaterialTheme.typography.bodyMedium) }
+        if (state.running != null) {
+            Text(state.running, style = MaterialTheme.typography.bodySmall)
+        }
+        state.error?.let { message ->
+            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        }
+        state.duplicates.forEach { group ->
+            Text(
+                text = stringResource(
+                    R.string.tools_duplicate_line,
+                    pluralStringResource(R.plurals.tools_copies, group.copies, group.copies),
+                    group.name,
+                    SizeFormat.of(group.bytes),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        state.duplicateWastedBytes?.let { wasted ->
+            Text(
+                text = stringResource(R.string.tools_wasted_space, SizeFormat.of(wasted)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        if (state.duplicateWastedBytes != null && state.duplicates.isEmpty()) {
+            Text(
+                text = stringResource(R.string.tools_no_duplicates),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }

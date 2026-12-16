@@ -263,4 +263,19 @@
 
     <string name="tools_size">Size</string>
     <string name="tools_min_size_is">At least %1$s</string>
+    <string name="tools_space_line">%1$s  %2$s  (%3$s)</string>
+    <string name="tools_total_here">Total here: %1$s</string>
+    <string name="tools_scan_stopped">The scan stopped early, so these numbers are a floor.</string>
+    <string name="tools_no_folders_here">There are no folders here.</string>
+    <string name="tools_duplicate_line">%1$s of %2$s  %3$s</string>
+    <string name="tools_wasted_space">Wasted space: %1$s</string>
+    <string name="tools_no_duplicates">No duplicates here.</string>
+    <plurals name="tools_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="tools_copies">
+        <item quantity="one">%1$d copy</item>
+        <item quantity="other">%1$d copies</item>
+    </plurals>
 </resources>

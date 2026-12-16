@@ -2976,18 +2976,23 @@ class BrowserViewModel(
             _state.update { it.copy(tools = it.tools?.copy(running = "Duplicates", error = null)) }
             try {
                 val scan = fileTools.duplicates(folderId)
-                val lines = if (scan.groups.isEmpty()) {
-                    listOf("No duplicates here.")
-                } else {
-                    scan.groups.map { group ->
-                        group.files.size.toString() + " copies of " + group.files.first().name +
-                            "  " + SizeFormat.of(group.size)
-                    } + listOf(
-                        "Wasted space: " + SizeFormat.of(scan.wastedBytes) +
-                            if (scan.truncated) ", scan stopped early" else "",
+                val duplicates = scan.groups.map { group ->
+                    DuplicateGroupView(
+                        name = group.files.first().name,
+                        copies = group.files.size,
+                        bytes = group.size,
                     )
                 }
-                _state.update { it.copy(tools = it.tools?.copy(running = null, lines = lines)) }
+                _state.update {
+                    it.copy(
+                        tools = it.tools?.copy(
+                            running = null,
+                            lines = emptyList(),
+                            duplicates = duplicates,
+                            duplicateWastedBytes = scan.wastedBytes,
+                        ),
+                    )
+                }
             } catch (error: Exception) {
                 _state.update {
                     it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
@@ -3003,23 +3008,23 @@ class BrowserViewModel(
             _state.update { it.copy(tools = it.tools?.copy(running = "Space", error = null)) }
             try {
                 val scan = fileTools.folderSizes(folderId)
-                val lines = if (scan.folders.isEmpty()) {
-                    listOf("There are no folders here.")
-                } else {
-                    scan.folders.map { size ->
-                        size.folder.name + "  " +
-                            SizeFormat.of(size.bytes) + "  (" +
-                            size.files + " files)"
-                    } + listOf(
-                        "Total here: " + SizeFormat.of(scan.totalBytes) +
-                            if (scan.truncated) ", scan stopped early" else "",
-                    )
+                val space = scan.folders.map { size ->
+                    FolderSpace(name = size.folder.name, bytes = size.bytes, files = size.files)
                 }
                 // The same numbers as a picture: a treemap is what makes a
                 // folder that is most of the space obvious at a glance.
                 val treemap = scan.folders.map { it.folder.name to it.bytes }
                 _state.update {
-                    it.copy(tools = it.tools?.copy(running = null, lines = lines, treemap = treemap))
+                    it.copy(
+                        tools = it.tools?.copy(
+                            running = null,
+                            lines = emptyList(),
+                            space = space,
+                            spaceTotalBytes = scan.totalBytes,
+                            spaceStoppedEarly = scan.truncated,
+                            treemap = treemap,
+                        ),
+                    )
                 }
             } catch (error: Exception) {
                 _state.update {
