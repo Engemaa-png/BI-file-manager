@@ -157,6 +157,8 @@ internal fun BrowserHost(
     sftpProvider: ((SftpConnection) -> SftpStorageProvider?)? = null,
     /** Which side of a two-pane screen this is, or null where there is only one. */
     paneKey: String? = null,
+    /** The folder this place opens on, when it has one in mind. */
+    startFolderId: String? = null,
     /** Whether the dot files are on screen, kept between visits. */
     hiddenFiles: com.engemaa.fileflow.feature.browser.HiddenFilesRepository? = null,
     /** The other folder on a screen that holds two, or null where there is only one. */
@@ -292,6 +294,7 @@ internal fun BrowserHost(
                 listingCache = listingCache,
                 rootFolderId = root.id,
                 rootFolderName = root.displayName,
+                startFolderId = startFolderId,
             )
         },
     )

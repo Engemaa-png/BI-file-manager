@@ -435,6 +435,20 @@ private fun SftpEditor(
                         modifier = Modifier.weight(1f),
                     )
                 }
+                OutlinedTextField(
+                    value = draft.startPath,
+                    onValueChange = { draft = draft.copy(startPath = it.trim()) },
+                    label = { Text("Folder to open") },
+                    placeholder = { Text("/home/user/files") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    text = "Leave it empty to open the server's top folder. The path is the " +
+                        "folder on the server, written the way the server writes it.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     "Sign in with",
                     style = MaterialTheme.typography.labelLarge,

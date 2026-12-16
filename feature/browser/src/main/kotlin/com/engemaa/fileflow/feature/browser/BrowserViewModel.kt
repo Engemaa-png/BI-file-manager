@@ -115,6 +115,8 @@ class BrowserViewModel(
     private val detailSettings: DetailSettingsRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
+    /** Where a place wants the browser to start, when it has a folder of its own in mind. */
+    private val startFolderId: String? = null,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
     private val sevenZReader: SevenZArchiveReader = SevenZArchiveReader(),
     private val sevenZExtractor: SevenZExtractor = SevenZExtractor(),
@@ -190,7 +192,7 @@ class BrowserViewModel(
         val saved = lastFolderRepository?.last(provider.providerId, rootFolderId).orEmpty()
         val lastId = saved.lastOrNull()?.first
         if (lastId == null) {
-            load(rootFolderId)
+            openStartFolder()
             return
         }
         viewModelScope.launch {
@@ -206,9 +208,64 @@ class BrowserViewModel(
                 load(lastId)
             } else {
                 lastFolderRepository?.save(provider.providerId, rootFolderId, emptyList())
+                openStartFolder()
+            }
+        }
+    }
+
+    /**
+     * Where this place asked to start, when he saved a folder for it.
+     *
+     * A saved server can name the folder it opens on. It is only a starting point: if the
+     * folder has gone, the top folder opens and the screen says why, rather than leaving him
+     * on a screen that cannot read anything.
+     */
+    private fun openStartFolder() {
+        val start = startFolderId?.takeIf { it.isNotBlank() && it != rootFolderId }
+        if (start == null) {
+            load(rootFolderId)
+            return
+        }
+        viewModelScope.launch {
+            val folder = try {
+                provider.get(start)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                null
+            }
+            if (folder != null) {
+                _state.update { it.copy(crumbs = crumbsFor(start, folder.name)) }
+                load(start)
+            } else {
+                setMessage("The folder this server was saved to open is not there. The top folder is open instead.")
                 load(rootFolderId)
             }
         }
+    }
+
+    /**
+     * The trail above a folder named by its path.
+     *
+     * A path is what a server understands, so each step of it becomes a crumb with its own
+     * name: "up" then means the folder above, rather than a jump to the top.
+     */
+    private fun crumbsFor(path: String, name: String): List<Crumb> {
+        val base = if (rootFolderId.endsWith("/")) rootFolderId else rootFolderId + "/"
+        val relative = when {
+            path == rootFolderId -> ""
+            path.startsWith(base) -> path.removePrefix(base)
+            // A folder that is not under this root cannot be described as a trail from it, so
+            // it is named as itself with the root above it.
+            else -> return listOf(Crumb(rootFolderId, rootFolderName), Crumb(path, name))
+        }
+        val crumbs = mutableListOf(Crumb(rootFolderId, rootFolderName))
+        var built = rootFolderId
+        relative.split('/').filter { it.isNotEmpty() }.forEach { part ->
+            built = if (built.endsWith("/")) built + part else built + "/" + part
+            crumbs += Crumb(built, part)
+        }
+        return crumbs
     }
 
     /** Remembers where the user is, so the next launch starts there. */

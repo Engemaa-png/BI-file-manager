@@ -289,6 +289,7 @@ fun FileFlowApp(
                 ),
                 provider = provider,
                 theme = theme,
+                startFolderId = sftpConnection.startPath.takeIf { it.isNotBlank() },
                 phoneTransfer = true,
                 hiddenFiles = hiddenFilesStore,
                 history = historyStore,

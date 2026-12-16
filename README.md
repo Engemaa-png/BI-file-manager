@@ -673,6 +673,10 @@ everything else is listed as not built yet.
   opens on the folders screen if nothing has been granted yet, because there is nothing
   else it can honestly show. A shortcut for a folder is not offered: a folder is a choice
   the app cannot make for him.
+- A saved server can name the folder it opens on: a "Folder to open" field in its editor, kept
+  with the connection, so a server is one tap away from the folder he actually uses. Left
+  empty it opens the top folder; a saved folder that has gone opens the top folder and says so
+  rather than showing a screen that cannot read anything.
 - A server that does not answer ends in a plain sentence rather than a screen that never
   changes: opening, listing and reading all give up on their own, a close never makes the
   screen wait on a socket, and a call that was cancelled stays cancelled instead of being

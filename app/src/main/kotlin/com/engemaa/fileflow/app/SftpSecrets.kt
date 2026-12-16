@@ -146,6 +146,8 @@ data class SftpConnection(
     val keyLabel: String? = null,
     /** Whether the imported key was saved with a passphrase of its own. */
     val keyHasPassphrase: Boolean = false,
+    /** The folder the browser opens on this server, or empty for the top folder. */
+    val startPath: String = "",
     /** The host key fingerprint this connection first saw, if it has connected. */
     val fingerprint: String? = null,
     val lastUsedAt: Long? = null,
@@ -276,6 +278,7 @@ class SftpConnectionStore(
         put("host", connection.host)
         put("port", connection.port)
         put("user", connection.user)
+        if (connection.startPath.isNotBlank()) put("startPath", connection.startPath)
         put("auth", connection.auth.name)
         connection.keyLabel?.let { put("keyLabel", it) }
         if (connection.keyHasPassphrase) put("keyHasPassphrase", true)
@@ -291,6 +294,7 @@ class SftpConnectionStore(
             host = json.optString("host"),
             port = json.optInt("port", 22),
             user = json.optString("user"),
+            startPath = json.optString("startPath"),
             auth = runCatching { SftpAuth.valueOf(json.optString("auth")) }
                 .getOrDefault(SftpAuth.PASSWORD),
             keyLabel = json.optString("keyLabel").takeIf { it.isNotEmpty() },
