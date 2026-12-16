@@ -27,6 +27,7 @@ internal fun PropertiesDialog(
     // is the same rule the rows follow.
     val locale = LocalConfiguration.current.locales[0]
     val folderWord = stringResource(R.string.props_folder)
+    val rootWord = stringResource(R.string.chrome_internal_storage)
     val unknownWord = stringResource(R.string.props_size_unknown)
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -54,7 +55,18 @@ internal fun PropertiesDialog(
                         value = ItemFormatting.date(at, locale),
                     )
                 }
-                PropertyRow(stringResource(R.string.props_location), properties.location)
+                PropertyRow(
+                    label = stringResource(R.string.props_location),
+                    value = properties.location
+                        .mapIndexed { index, name ->
+                            if (index == 0 && properties.locationStartsWithDeviceRoot) {
+                                rootWord
+                            } else {
+                                name
+                            }
+                        }
+                        .joinToString(" / "),
+                )
                 properties.mimeType?.let {
                     PropertyRow(stringResource(R.string.props_mime), it)
                 }

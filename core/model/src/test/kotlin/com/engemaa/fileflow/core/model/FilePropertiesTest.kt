@@ -37,7 +37,7 @@ class FilePropertiesTest {
     fun `a file reports its name, ending, size and moment`() {
         val properties = FilePropertyBuilder.describe(
             file = file("photo.png"),
-            location = "Internal storage / DCIM",
+            location = listOf("Internal storage", "DCIM"),
             capabilities = readable,
         )
 
@@ -46,7 +46,7 @@ class FilePropertiesTest {
         assertEquals("png", properties.extension)
         assertEquals(Numbers.withUnit("2.0 KB"), properties.sizeLabel)
         assertEquals(1_700_000_000_000L, properties.modifiedAt)
-        assertEquals("Internal storage / DCIM", properties.location)
+        assertEquals(listOf("Internal storage", "DCIM"), properties.location)
         assertEquals("image/png", properties.mimeType)
         assertTrue(properties.readable)
         assertTrue(properties.writable)
@@ -56,7 +56,7 @@ class FilePropertiesTest {
     fun `a folder has no size of its own and hides the mime type`() {
         val properties = FilePropertyBuilder.describe(
             file = file("Download", directory = true, size = null, mime = null),
-            location = "Internal storage",
+            location = listOf("Internal storage"),
             capabilities = readable,
         )
 
@@ -69,7 +69,7 @@ class FilePropertiesTest {
     fun `an unknown size is left empty for the screen to word`() {
         val properties = FilePropertyBuilder.describe(
             file = file("mystery", size = null, mime = null),
-            location = "Internal storage",
+            location = listOf("Internal storage"),
             capabilities = readable,
         )
 
@@ -80,7 +80,7 @@ class FilePropertiesTest {
     fun `a file without an ending still reports itself`() {
         val properties = FilePropertyBuilder.describe(
             file = file("README", mime = null),
-            location = "Internal storage",
+            location = listOf("Internal storage"),
             capabilities = readable,
         )
 
@@ -92,7 +92,7 @@ class FilePropertiesTest {
     fun `a read only provider is reported as read only`() {
         val properties = FilePropertyBuilder.describe(
             file = file("photo.png"),
-            location = "Internal storage",
+            location = listOf("Internal storage"),
             capabilities = ProviderCapabilities.ReadOnly,
         )
 
@@ -104,7 +104,7 @@ class FilePropertiesTest {
     fun `the generic octet-stream type is not shown`() {
         val properties = FilePropertyBuilder.describe(
             file = file("data.bin", mime = "application/octet-stream"),
-            location = "Internal storage",
+            location = listOf("Internal storage"),
             capabilities = readable,
         )
 

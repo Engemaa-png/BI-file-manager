@@ -1679,11 +1679,12 @@ class BrowserViewModel(
     /** Opens the details sheet for one item, worded for a person. */
     fun showProperties(file: StorageFile) {
         val current = _state.value
-        val location = current.crumbs.joinToString(" / ") { it.name }
         val properties = FilePropertyBuilder.describe(
             file = file,
-            location = location,
+            location = current.crumbs.map { it.name },
             capabilities = current.capabilities,
+            locationStartsWithDeviceRoot = current.crumbs.firstOrNull()?.id ==
+                current.deviceStorageRootId,
         )
         _state.update { it.copy(properties = properties) }
         if (file.isDirectory) {

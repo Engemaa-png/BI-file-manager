@@ -101,7 +101,7 @@ everything else is listed as not built yet.
   A saved language nothing can resolve reads as "follow the phone" rather than taking the app
   down. Each language is named in itself in the list. The Settings list and the
   language section read from the app's string resources in all three languages, and so does
-  the History page, down to the month names in its dates, the day on a file row and on a file tile, and the details sheet (its labels, what kind of file it is, the size, what a folder holds with the counts in the shapes the language asks for, the day and the permissions), and the file menu with the questions
+  the History page, down to the month names in its dates, the day on a file row and on a file tile, and the details sheet (its labels, what kind of file it is, the size, what a folder holds with the counts in the shapes the language asks for, the day, the permissions, and the place it sits in - the phone's own storage is named in the app's language there too), and the file menu with the questions
   it opens (rename, delete, paste, archive password, the two-file comparison), and the browser
   chrome (the search field, the grid and list switches, the selection actions and the side
   sheet), the New button with the empty-folder message and its two ways to fill it, the path above the list and the strip of open folders (the phone's own storage is named by the app, so it is said in the app's language rather than in the provider's English), the tools as full screens, and the Settings sections that describe what the app does

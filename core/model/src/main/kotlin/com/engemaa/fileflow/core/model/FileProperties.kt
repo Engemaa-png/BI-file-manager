@@ -30,7 +30,15 @@ data class FileProperties(
     /** The size as the app writes one, empty for a folder or a size nobody knows. */
     val sizeLabel: String,
     val modifiedAt: Long?,
-    val location: String,
+    /** The folder path, outermost first, as the provider names each folder. */
+    val location: List<String>,
+    /**
+     * Whether the first of those is the phone's own storage.
+     *
+     * Its name is the app's own word, in English, in the module that finds it: the screen
+     * says its own word for it, so an Arabic screen is not told "Internal storage".
+     */
+    val locationStartsWithDeviceRoot: Boolean = false,
     val mimeType: String?,
     val readable: Boolean,
     val writable: Boolean,
@@ -45,8 +53,9 @@ object FilePropertyBuilder {
      */
     fun describe(
         file: StorageFile,
-        location: String,
+        location: List<String>,
         capabilities: ProviderCapabilities,
+        locationStartsWithDeviceRoot: Boolean = false,
     ): FileProperties = FileProperties(
         name = file.name,
         isDirectory = file.isDirectory,
@@ -54,6 +63,7 @@ object FilePropertyBuilder {
         sizeLabel = file.displaySize,
         modifiedAt = file.modifiedAt,
         location = location,
+        locationStartsWithDeviceRoot = locationStartsWithDeviceRoot,
         mimeType = file.mimeType?.takeIf { it.isNotBlank() && it != "application/octet-stream" },
         readable = capabilities.canRead,
         writable = capabilities.canWrite,
