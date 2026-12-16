@@ -80,7 +80,8 @@ everything else is listed as not built yet.
   its own two choices, whether new operations are recorded at all and how far back the list
   remembers (50, 100, 250 or 500, oldest dropped first).
 - Language: English, Arabic or German, from Settings, and Arabic turns the whole interface
-  right to left. Each language is named in itself in the list. The Settings list and the
+  right to left. The choice is applied to the activity itself, so dialogs, notifications and
+  every other window speak it too, not only the screen behind them. Each language is named in itself in the list. The Settings list and the
   language section read from the app's string resources in all three languages, and so does
   the History page, down to the month names in its dates, and the file menu with the questions
   it opens (rename, delete, paste, archive password, the two-file comparison); the rest of the

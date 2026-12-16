@@ -15,6 +15,16 @@ import androidx.activity.enableEdgeToEdge
 /** The single activity. All screens are Compose. */
 class MainActivity : ComponentActivity() {
 
+    /**
+     * The chosen language, applied to the activity itself.
+     *
+     * Every window the activity opens, a dialog included, is composed with this context, so
+     * this is the one place that decides which language the whole app speaks.
+     */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(newBase.inChosenLanguage())
+    }
+
     private var incomingArchive by mutableStateOf<Uri?>(null)
     /** The run a notification was about, so its page opens rather than the top of a list. */
     private var openAutomationRun by mutableStateOf<String?>(null)
@@ -89,6 +99,10 @@ class MainActivity : ComponentActivity() {
                     onLanguageChange = { chosen ->
                         languageStore.save(chosen)
                         language = chosen
+                        // Rebuilding the activity is what makes the dialogs, the notification
+                        // text and the layout direction follow the new language; the choice
+                        // is already saved, so nothing is lost.
+                        recreate()
                     },
                     theme = theme,
                     onThemeChange = { chosen ->

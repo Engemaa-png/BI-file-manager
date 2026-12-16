@@ -1094,7 +1094,11 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi-ar-rSA-ldrtl")
     fun `the two-file comparison in Arabic`() {
+        // The device itself is in Arabic for this one. A dialog is a window of its own,
+        // composed with the activity's context rather than with anything a screen wraps
+        // around itself, so the language has to be the device's to reach it.
         val comparison = com.engemaa.fileflow.core.model.ConflictRules.compare(
             incoming = com.engemaa.fileflow.core.model.ClashSide(
                 name = "holiday.mp4",
@@ -1111,18 +1115,14 @@ class ScreenShotsTest {
         )
         compose.setContent {
             FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
-                InLanguage(AppLanguage.ARABIC) {
-                    ClashDialog(
-                        comparison = comparison,
-                        onSkip = {},
-                        onReplace = {},
-                        onKeepBoth = {},
-                    )
-                }
+                ClashDialog(
+                    comparison = comparison,
+                    onSkip = {},
+                    onReplace = {},
+                    onKeepBoth = {},
+                )
             }
         }
-        // No text assertion here: the picture is the evidence, and the Arabic letters with
-        // their diacritics are not something to match byte for byte in a test.
         report("clash-ar", saveDialog("clash-ar"))
     }
 

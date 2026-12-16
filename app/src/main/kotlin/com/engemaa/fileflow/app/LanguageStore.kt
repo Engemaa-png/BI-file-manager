@@ -53,6 +53,26 @@ class LanguageStore(context: Context) {
     }
 }
 
+/**
+ * The context an activity should run in for the chosen language.
+ *
+ * A dialog is a window of its own, composed with the activity's context rather than with
+ * whatever a screen wrapped around itself, so a language chosen only inside the composition
+ * would leave every dialog in the phone's language. Wrapping the activity's own base context
+ * is what makes the whole app - screens, dialogs, notifications and the layout direction that
+ * comes with them - speak the chosen language.
+ */
+fun Context.inChosenLanguage(): Context {
+    val chosen = LanguageStore(this).chosen()
+    if (chosen == AppLanguage.SYSTEM) return this
+    val locale = chosen.locale()
+    val configuration = Configuration(resources.configuration).apply {
+        setLocale(locale)
+        setLayoutDirection(locale)
+    }
+    return createConfigurationContext(configuration)
+}
+
 /** The locale a choice means, or the phone's when it means "same as the phone". */
 fun AppLanguage.locale(): Locale =
     tag?.let(Locale::forLanguageTag) ?: Locale.getDefault()
