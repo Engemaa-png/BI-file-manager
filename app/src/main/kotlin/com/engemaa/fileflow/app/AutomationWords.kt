@@ -6,6 +6,7 @@ import com.engemaa.fileflow.core.automation.ActionIds
 import com.engemaa.fileflow.core.automation.ActionProblem
 import com.engemaa.fileflow.core.automation.ActionRegistry
 import com.engemaa.fileflow.core.automation.AutomationAction
+import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationRules
 import com.engemaa.fileflow.core.automation.AutomationTemplates
 import com.engemaa.fileflow.core.automation.ConditionSubject

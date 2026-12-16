@@ -51,7 +51,10 @@ class AutomationStorageTest {
             trigger = AutomationTrigger.OnLowStorage(0),
         )
 
-        assertTrue(AutomationRules.problems(rule).any { it.contains("1 GB") })
+        assertTrue(
+            AutomationRules.problems(rule)
+                .contains(RuleProblem.TriggerTooLittleFreeSpace(0)),
+        )
         assertTrue(
             AutomationRules.problems(rule.copy(trigger = AutomationTrigger.OnLowStorage(2))).isEmpty(),
         )

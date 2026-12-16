@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.automation.AutomationFile
 import com.engemaa.fileflow.core.automation.AutomationHashes
 import com.engemaa.fileflow.core.automation.AutomationMatcher
 import com.engemaa.fileflow.core.automation.AutomationPaths
+import com.engemaa.fileflow.core.automation.RuleProblem
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationRuns
@@ -715,7 +716,13 @@ internal class AutomationRunner(
         val entry = file.toAutomationFile()
         val destination = dated(action.value(ActionIds.DESTINATION), file)
         AutomationCopyGuard.problem(rule, destination)?.let { problem ->
-            return refused(entry, action, problem) to null
+            // A run has no words of its own: it records what happened, and the sentence it
+            // writes is the one the result shows. The loop case names the folder, because
+            // that is the part he has to change.
+            val outcome = (problem as? RuleProblem.CopyIntoWatchedFolder)?.folder
+                ?.let { folder -> "would copy into " + folder + ", which this rule watches" }
+                ?: "the copy has no usable destination"
+            return refused(entry, action, outcome) to null
         }
         val hash = if (file.isFile) hashOf(file) else null
         AutomationCopyGuard.alreadyCopied(rule, hash, memory)?.let { problem ->

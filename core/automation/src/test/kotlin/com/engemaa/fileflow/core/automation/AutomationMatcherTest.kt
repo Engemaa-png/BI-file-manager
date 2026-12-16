@@ -224,9 +224,9 @@ class AutomationRegexConditionTest {
 
     @Test
     fun `the builder refuses to save a pattern that does not compile`() {
-        assertTrue(AutomationRules.problems(rule("[unclosed")).any {
-            it.contains("not a regular expression")
-        })
+        assertTrue(
+            AutomationRules.problems(rule("[unclosed")).contains(RuleProblem.ConditionNotARegex),
+        )
         assertTrue(AutomationRules.problems(rule("^screenshot")).isEmpty())
     }
 

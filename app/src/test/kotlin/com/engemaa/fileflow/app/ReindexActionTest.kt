@@ -3,6 +3,7 @@ package com.engemaa.fileflow.app
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.engemaa.fileflow.core.automation.ActionIds
+import com.engemaa.fileflow.core.automation.ActionProblem
 import com.engemaa.fileflow.core.automation.ActionRegistry
 import com.engemaa.fileflow.core.automation.Actions
 import com.engemaa.fileflow.core.automation.AutomationAction
@@ -178,12 +179,19 @@ class ReindexActionTest {
     }
 
     @Test
-    fun `a rebuild with no group chosen is refused in words, not silently`() {
+    fun `a rebuild with no group chosen is refused, and says which field is missing`() {
         val action = AutomationAction(ActionIds.REINDEX_GROUP)
-        val problems = ActionRegistry.problems(action)
-        assertTrue(
-            "the builder says what is missing: " + problems,
-            problems.any { it.contains("index group", ignoreCase = true) },
+        assertEquals(
+            listOf(ActionProblem.FieldEmpty(ActionIds.INDEX_GROUP)),
+            ActionRegistry.problems(action),
         )
+        // The sentence the builder shows names the field, in the phone's language.
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val words = AutomationWords.actionProblem(
+            context,
+            ActionIds.REINDEX_GROUP,
+            ActionProblem.FieldEmpty(ActionIds.INDEX_GROUP),
+        )
+        assertTrue(words, words.contains("Group to rebuild"))
     }
 }

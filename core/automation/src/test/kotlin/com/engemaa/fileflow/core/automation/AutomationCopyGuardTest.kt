@@ -54,7 +54,7 @@ class AutomationCopyGuardTest {
     fun `the whole rule reports the looping copy`() {
         val problems = AutomationCopyGuard.problems(rule(downloads + "/Sorted"))
         assertTrue(problems.size == 1)
-        assertTrue(problems.first().contains("next run"))
+        assertTrue(problems.first() is RuleProblem.CopyIntoWatchedFolder)
     }
 }
 
