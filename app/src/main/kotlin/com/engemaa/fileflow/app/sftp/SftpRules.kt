@@ -62,6 +62,25 @@ private fun SftpFingerprints.normaliseForDisplay(fingerprint: String): String =
     fingerprint.trim().trimEnd('=')
 
 /** Remote paths, which always use a forward slash and start at the root. */
+/**
+ * Where a browser id sits on the server.
+ *
+ * The browser's root is the account's home, because that is where every other SFTP client
+ * opens and because a server can refuse - or answer empty - for a "/" the account cannot
+ * list. So the app's own "/" means the home, and everything under it is relative to it:
+ * going up from the top of the home stops there instead of walking into the server's own
+ * folders.
+ */
+internal object SftpHome {
+
+    fun serverPath(home: String, id: String): String {
+        val clean = SftpPaths.normalise(id)
+        val base = SftpPaths.normalise(home)
+        if (clean == SftpPaths.ROOT) return base
+        return if (base == SftpPaths.ROOT) clean else base + clean
+    }
+}
+
 object SftpPaths {
 
     const val ROOT = "/"

@@ -1319,8 +1319,11 @@ Every path that can open a connection, read out of the code:
    it. Every wait has an end: the dial and the sign-in are given a limit, and so is each
    request afterwards (reading a folder, asking about one file). A server that accepts the
    sign-in and then stops answering drops the session and the screen says so, rather than
-   leaving a folder that looks empty or a spinner that never stops. Started by: tapping the
-   server, or choosing it as a destination.
+   leaving a folder that looks empty or a spinner that never stops. A connection opens on the
+   account's home, which the server itself names (the SFTP realpath of "."), and the app's own
+   "/" means that home: the top of a server is where its files are, and going up stops there.
+   A server that will not say where the home is gets the plain root, as before. Started by:
+   tapping the server, or choosing it as a destination.
 2. **The SFTP editor's address check.** "Check the address" opens one TCP connection to the
    host and port he typed and reads the server's SSH banner, in `checkServer` in
    `app/src/main/kotlin/com/engemaa/fileflow/app/SftpSection.kt`. Started by: pressing that

@@ -71,6 +71,10 @@ class SftpStorageProvider(
 
     private var client: SshClient? = null
     private var session: ClientSession? = null
+
+    /** The account's home on this server, once the server has said where it is. */
+    @Volatile
+    private var home: String? = null
     private var sftp: SftpClient? = null
 
     /** One open or close at a time: two calls must never open two sessions or close one twice. */
@@ -116,10 +120,29 @@ class SftpStorageProvider(
         )
     }
 
+    /**
+     * The account's home on this server, as the server itself answers.
+     *
+     * Asked once per connection, and forgotten when the connection is: it is what the
+     * browser's "/" means, and a server that will not say gets the plain root as before.
+     */
+    private fun homePath(): String {
+        home?.let { return it }
+        val resolved = runCatching { SftpPaths.normalise(sftp().canonicalPath(".")) }
+            .getOrDefault(SftpPaths.ROOT)
+            .takeIf { it.isNotEmpty() }
+            ?: SftpPaths.ROOT
+        home = resolved
+        return resolved
+    }
+
+    /** The server path a browser id means, with the home standing in for the app's "/". */
+    private fun serverPath(id: String): String = SftpHome.serverPath(homePath(), id)
+
     private fun listNow(parentId: String): List<StorageFile> {
         val path = SftpPaths.normalise(parentId)
         val entries = try {
-            sftp().readDir(path)
+            sftp().readDir(serverPath(path))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
@@ -160,7 +183,7 @@ class SftpStorageProvider(
         val path = SftpPaths.normalise(parentId)
         val pending = ArrayList<StorageFile>(BATCH_SIZE)
         try {
-            for (entry in sftp().readDir(path)) {
+            for (entry in sftp().readDir(serverPath(path))) {
                 val name = entry.filename
                 if (name == "." || name == "..") continue
                 val attributes = entry.attributes
@@ -195,7 +218,7 @@ class SftpStorageProvider(
     private fun getNow(fileId: String): StorageFile? {
         val path = SftpPaths.normalise(fileId)
         val attributes = try {
-            sftp().stat(path)
+            sftp().stat(serverPath(path))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
@@ -217,7 +240,7 @@ class SftpStorageProvider(
     override suspend fun openRead(fileId: String): InputStream =
         withContext(ioDispatcher) {
             try {
-                sftp().read(SftpPaths.normalise(fileId))
+                sftp().read(serverPath(SftpPaths.normalise(fileId)))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
@@ -232,7 +255,7 @@ class SftpStorageProvider(
     private fun createDirectoryNow(parentId: String, name: String): StorageFile {
         val path = SftpPaths.join(parentId, name)
         try {
-            sftp().mkdir(path)
+            sftp().mkdir(serverPath(path))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
@@ -258,7 +281,7 @@ class SftpStorageProvider(
         val from = SftpPaths.normalise(fileId)
         val to = SftpPaths.join(SftpPaths.parentOf(from), newName)
         try {
-            sftp().rename(from, to)
+            sftp().rename(serverPath(from), serverPath(to))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
@@ -286,8 +309,9 @@ class SftpStorageProvider(
             // A folder is emptied first: SFTP's remove is for files, and rmdir only
             // removes an empty folder, so a folder with anything in it would fail
             // halfway and leave a half-deleted tree behind.
-            val attributes = sftp().stat(path)
-            if (attributes.isDirectory) deleteFolder(path) else sftp().remove(path)
+            val server = serverPath(path)
+            val attributes = sftp().stat(server)
+            if (attributes.isDirectory) deleteFolder(server) else sftp().remove(server)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
@@ -313,7 +337,7 @@ class SftpStorageProvider(
     ): OutputStream = withContext(ioDispatcher) {
         val path = SftpPaths.join(parentId, name)
         try {
-            sftp().write(path)
+            sftp().write(serverPath(path))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
@@ -485,6 +509,9 @@ class SftpStorageProvider(
             sftp = null
             session = null
             client = null
+            // A new connection may be a different account, so where its home is has to be
+            // asked again rather than remembered.
+            home = null
         }
     }
 
