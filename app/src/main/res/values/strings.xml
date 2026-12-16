@@ -673,4 +673,55 @@
     <string name="automation_run_result_stopped">%1$d done, %2$d refused, out of %3$d files looked at. The walk stopped at its limit.</string>
 
     <string name="automation_add_action">Add an action</string>
+
+    <!-- Why a file was or was not taken, and the condition it was decided on. -->
+    <string name="automation_condition_text">the %1$s %2$s \"%3$s\"</string>
+    <string name="automation_condition_size_is">the size is %1$s %2$s</string>
+    <string name="automation_condition_bytes">%1$s bytes</string>
+    <string name="automation_condition_older">it changed more than %1$s ago</string>
+    <string name="automation_condition_newer">it changed within the last %1$s</string>
+    <string name="automation_condition_hash_is">the contents are \"%1$s\"</string>
+    <string name="automation_condition_was_deleted">it was deleted for good</string>
+    <string name="automation_condition_sits_in_bin">it is in the bin</string>
+    <string name="automation_condition_in_bin_older">it is in the bin and has been there more than %1$s</string>
+    <plurals name="automation_age_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="automation_age_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <string name="automation_reason_no_conditions">the rule has no conditions</string>
+    <string name="automation_reason_not">not %1$s</string>
+    <string name="automation_reason_none_held">none of these held: %1$s</string>
+    <string name="automation_reason_stopped">stopped by %1$s</string>
+    <string name="automation_reason_block">block %1$d: %2$s</string>
+    <string name="automation_reason_block_of">block %1$d of %2$d: %3$s</string>
+    <string name="automation_reason_and_more"> (and %1$d more)</string>
+
+    <string name="automation_preview_title">What this rule would match</string>
+    <string name="automation_preview_actions">What it would do</string>
+    <string name="automation_preview_tried">Tried against %1$s without adding it to the rule, and without changing a single file.</string>
+    <string name="automation_preview_nothing">Nothing matches right now. %1$d files were looked at.</string>
+    <string name="automation_preview_count">%1$d files match, out of %2$d looked at.</string>
+    <string name="automation_preview_count_one">%1$d file matches, out of %2$d looked at.</string>
+    <string name="automation_preview_truncated"> The folder is bigger than the walk goes.</string>
+    <string name="automation_preview_and_more">…and %1$d more.</string>
+    <string name="automation_preview_unreadable">These folders could not be read, so their files are not in the count: %1$s</string>
+    <string name="automation_preview_together">Together they are %1$s.</string>
+    <string name="automation_preview_conflict_one">1 name is already taken in the destination, so that file would be refused: %1$s</string>
+    <string name="automation_preview_conflict_many">%1$d names are already taken in the destination, so those files would be refused: %2$s</string>
+
+    <string name="automation_repo_title">Templates from a repository</string>
+    <string name="automation_repo_intro">A public GitHub repository with a manifest.json at its root. Nothing in it runs when it is read.</string>
+    <string name="automation_repo_address">Repository (owner/name or its address)</string>
+    <string name="automation_repo_address_refused">That is not a GitHub repository address. Use owner/name, or https://github.com/owner/name.</string>
+    <string name="automation_repo_look">Look</string>
+    <string name="automation_repo_look_again">Look again</string>
+    <string name="automation_repo_look_at">Look at it</string>
+    <string name="automation_repo_imported">You imported version %1$s of this on %2$s.</string>
+    <string name="automation_repo_imported_newer">You imported version %1$s of this on %2$s. The repository has version %3$d now.</string>
+    <string name="automation_repo_import_note">Importing opens it in the builder, switched off and not saved: nothing acts until you save it and press Run.</string>
+    <string name="automation_repo_import">Import as a draft</string>
 </resources>

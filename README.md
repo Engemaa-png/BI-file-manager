@@ -109,8 +109,11 @@ everything else is listed as not built yet.
   switch, the summary on a clock, the templates, and the two questions that delete a rule or
   keep one as a template, and the rule builder: its headings and switches, the eight trigger
   chips with the note under each, the condition editor (the field, the comparison, the unit,
-  the size and the date) and the folder picker; the rest of the screens still say their words
-  in code and are being moved over a screen at a time.
+  the size and the date) and the folder picker, and the dialogs it opens: what a rule would
+  match (the count, the reason for each file - "the type is \"apk\", it changed more than 7
+  days ago" - and the actions it would take), what a run did, and the templates repository;
+  the rest of the screens still say their words in code and are being moved over a screen at
+  a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents
@@ -1230,11 +1233,10 @@ Deliberately absent, so nothing here is mistaken for a promise:
   saved template can be used, shared as a file and deleted, but not renamed or edited in
   place. A templates repository can be read but not written to, and private repositories
   are not supported: only a public one is read.
-- Localisation of the screens named above as still saying their words in code: the three
-  automation dialogs (what a rule would match and the sentence it gives per file, the templates
-  repository, and the line a run writes for itself), the search result lines, the notification
-  and the storage-error sentences, and the summaries the history records. Everything else
-  reads in all three languages.
+- Localisation of the screens named above as still saying their words in code: the sentence a
+  run writes for itself about each file it touched (it is recorded in the run's own words, not
+  the screen's), the search result lines, the notification and the storage-error sentences,
+  and the summaries the history records. Everything else reads in all three languages.
 
 ## Looking at a screen without a phone
 CI keeps the pictures a run renders: the workflow uploads `app/build/shots` as the

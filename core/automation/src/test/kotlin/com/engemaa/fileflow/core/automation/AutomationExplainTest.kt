@@ -43,8 +43,17 @@ class AutomationExplainTest {
             ),
         )
         val reason = AutomationExplainer.reason(explained, file(), now)
-        assertTrue(reason.contains("the type is \"apk\""))
-        assertTrue(reason.contains("more than 7 days ago"))
+        assertTrue(reason is MatchReason.Matched)
+        val matched = reason as MatchReason.Matched
+        assertEquals(1, matched.blockNumber)
+        assertEquals(1, matched.blocks)
+        assertEquals(0, matched.others)
+        assertEquals(2, matched.verdicts.size)
+        assertTrue(matched.verdicts.all { it.holds })
+        assertEquals(
+            Condition.Extension(TextComparison.IS, "apk"),
+            matched.verdicts.first().condition,
+        )
     }
 
     @Test
@@ -60,8 +69,15 @@ class AutomationExplainTest {
             ),
         )
         val reason = AutomationExplainer.reason(explained, file(daysOld = 2), now)
-        assertTrue(reason.contains("stopped by"))
-        assertTrue(reason.contains("more than 30 days ago"))
+        assertTrue(reason is MatchReason.NotMatched)
+        val stopped = reason as MatchReason.NotMatched
+        assertEquals(1, stopped.blockNumber)
+        val failing = stopped.verdicts.filterNot { it.holds }
+        assertEquals(1, failing.size)
+        assertEquals(
+            Condition.Modified(TimeComparison.OLDER_THAN, 30, AgeUnit.DAYS),
+            failing.first().condition,
+        )
     }
 
     @Test
@@ -73,7 +89,10 @@ class AutomationExplainTest {
             ),
         )
         val reason = AutomationExplainer.reason(explained, file(), now)
-        assertTrue(reason.contains("block 2 of 2"))
+        assertTrue(reason is MatchReason.Matched)
+        val matched = reason as MatchReason.Matched
+        assertEquals(2, matched.blockNumber)
+        assertEquals(2, matched.blocks)
     }
 
     @Test
@@ -87,13 +106,14 @@ class AutomationExplainTest {
             ),
         )
         val reason = AutomationExplainer.reason(explained, file(), now)
-        assertTrue(reason.contains("none of these held"))
+        assertTrue(reason is MatchReason.Matched)
+        assertTrue((reason as MatchReason.Matched).negated)
+        assertTrue(reason.verdicts.none { it.holds })
     }
 
     @Test
     fun `a rule with no conditions explains itself instead of saying nothing`() {
-        val reason = AutomationExplainer.reason(rule(emptyList()), file(), now)
-        assertEquals("the rule has no conditions", reason)
+        assertEquals(MatchReason.NoConditions, AutomationExplainer.reason(rule(emptyList()), file(), now))
     }
 
     @Test
@@ -112,11 +132,11 @@ class AutomationExplainTest {
         val big = file(size = 5000)
         assertEquals(
             AutomationMatcher.matches(explained, small, now),
-            !AutomationExplainer.reason(explained, small, now).contains("stopped by"),
+            AutomationExplainer.reason(explained, small, now) is MatchReason.Matched,
         )
         assertEquals(
             AutomationMatcher.matches(explained, big, now),
-            !AutomationExplainer.reason(explained, big, now).contains("stopped by"),
+            AutomationExplainer.reason(explained, big, now) is MatchReason.Matched,
         )
     }
 }

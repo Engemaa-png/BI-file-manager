@@ -563,6 +563,41 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the preview dialog in Arabic`() {
+        // The dialog that says what a rule would do before it does it: the count, the reason
+        // for each file, and the actions listed underneath.
+        val rule = rule().copy(
+            blocks = listOf(
+                ConditionBlock(listOf(Condition.Extension(TextComparison.IS, "apk"))),
+            ),
+        )
+        val file = com.engemaa.fileflow.core.automation.AutomationFile(
+            id = "/storage/emulated/0/Download/old.apk",
+            name = "old.apk",
+            folderPath = "/storage/emulated/0/Download",
+            size = 2048,
+        )
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                PreviewDialog(
+                    result = PreviewResult(
+                        matched = listOf(file),
+                        reasons = listOf(
+                            com.engemaa.fileflow.core.automation.AutomationExplainer.reason(rule, file),
+                        ),
+                        looked = 3,
+                        bytes = 2048,
+                    ),
+                    rule = rule,
+                    onDismiss = {},
+                )
+            }
+        }
+        report("preview-ar", saveDialogNoIdle("preview-ar"))
+    }
+
+    @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {
             Column(

@@ -649,4 +649,54 @@
     <string name="automation_run_result_stopped">%1$d erledigt, %2$d abgelehnt, von %3$d angesehenen Dateien. Der Durchlauf hat an seiner Grenze angehalten.</string>
 
     <string name="automation_add_action">Aktion hinzufügen</string>
+
+    <string name="automation_condition_text">%1$s %2$s \"%3$s\"</string>
+    <string name="automation_condition_size_is">die Größe ist %1$s %2$s</string>
+    <string name="automation_condition_bytes">%1$s Byte</string>
+    <string name="automation_condition_older">sie wurde vor mehr als %1$s geändert</string>
+    <string name="automation_condition_newer">sie wurde in den letzten %1$s geändert</string>
+    <string name="automation_condition_hash_is">der Inhalt ist \"%1$s\"</string>
+    <string name="automation_condition_was_deleted">sie wurde endgültig gelöscht</string>
+    <string name="automation_condition_sits_in_bin">sie ist im Papierkorb</string>
+    <string name="automation_condition_in_bin_older">sie ist im Papierkorb und seit mehr als %1$s darin</string>
+    <plurals name="automation_age_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tagen</item>
+    </plurals>
+    <plurals name="automation_age_months">
+        <item quantity="one">%1$d Monat</item>
+        <item quantity="other">%1$d Monaten</item>
+    </plurals>
+    <string name="automation_reason_no_conditions">die Regel hat keine Bedingungen</string>
+    <string name="automation_reason_not">nicht %1$s</string>
+    <string name="automation_reason_none_held">nichts davon traf zu: %1$s</string>
+    <string name="automation_reason_stopped">gestoppt durch %1$s</string>
+    <string name="automation_reason_block">Block %1$d: %2$s</string>
+    <string name="automation_reason_block_of">Block %1$d von %2$d: %3$s</string>
+    <string name="automation_reason_and_more"> (und %1$d weitere)</string>
+
+    <string name="automation_preview_title">Was diese Regel treffen würde</string>
+    <string name="automation_preview_actions">Was sie tun würde</string>
+    <string name="automation_preview_tried">An %1$s probiert, ohne ihn zur Regel hinzuzufügen und ohne eine einzige Datei zu ändern.</string>
+    <string name="automation_preview_nothing">Im Moment passt nichts. %1$d Dateien wurden angesehen.</string>
+    <string name="automation_preview_count">%1$d Dateien passen, von %2$d angesehenen.</string>
+    <string name="automation_preview_count_one">%1$d Datei passt, von %2$d angesehenen.</string>
+    <string name="automation_preview_truncated"> Der Ordner ist größer, als der Durchlauf reicht.</string>
+    <string name="automation_preview_and_more">…und %1$d weitere.</string>
+    <string name="automation_preview_unreadable">Diese Ordner konnten nicht gelesen werden, ihre Dateien fehlen in der Zahl: %1$s</string>
+    <string name="automation_preview_together">Zusammen sind sie %1$s.</string>
+    <string name="automation_preview_conflict_one">1 Name ist im Ziel schon vergeben, diese Datei würde also abgelehnt: %1$s</string>
+    <string name="automation_preview_conflict_many">%1$d Namen sind im Ziel schon vergeben, diese Dateien würden also abgelehnt: %2$s</string>
+
+    <string name="automation_repo_title">Vorlagen aus einem Repository</string>
+    <string name="automation_repo_intro">Ein öffentliches GitHub-Repository mit einer manifest.json im Wurzelverzeichnis. Nichts darin läuft beim Lesen.</string>
+    <string name="automation_repo_address">Repository (owner/name oder seine Adresse)</string>
+    <string name="automation_repo_address_refused">Das ist keine GitHub-Repository-Adresse. Nutze owner/name oder https://github.com/owner/name.</string>
+    <string name="automation_repo_look">Ansehen</string>
+    <string name="automation_repo_look_again">Noch einmal ansehen</string>
+    <string name="automation_repo_look_at">Ansehen</string>
+    <string name="automation_repo_imported">Du hast Version %1$s davon am %2$s importiert.</string>
+    <string name="automation_repo_imported_newer">Du hast Version %1$s davon am %2$s importiert. Das Repository hat jetzt Version %3$d.</string>
+    <string name="automation_repo_import_note">Der Import öffnet sie im Editor, ausgeschaltet und nicht gespeichert: nichts wirkt, bis du sie speicherst und Starten drückst.</string>
+    <string name="automation_repo_import">Als Entwurf importieren</string>
 </resources>

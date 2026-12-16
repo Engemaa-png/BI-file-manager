@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.automation.AutomationExplainer
+import com.engemaa.fileflow.core.automation.MatchReason
 import com.engemaa.fileflow.core.automation.ActionIds
 import com.engemaa.fileflow.core.automation.AutomationFile
 import com.engemaa.fileflow.core.automation.AutomationRule
@@ -39,7 +40,7 @@ internal class FileFolderSource : FolderSource {
 internal data class PreviewResult(
     val matched: List<AutomationFile> = emptyList(),
     /** Why each matched file matched, in the same order. */
-    val reasons: List<String> = emptyList(),
+    val reasons: List<MatchReason> = emptyList(),
     val looked: Int = 0,
     val truncated: Boolean = false,
     val problem: String? = null,

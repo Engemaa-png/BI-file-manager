@@ -10,7 +10,15 @@ import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationRules
 import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.automation.AutomationTemplates
+import com.engemaa.fileflow.core.automation.AgeUnit
+import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionSubject
+import com.engemaa.fileflow.core.automation.ConditionVerdict
+import com.engemaa.fileflow.core.automation.DeletionKind
+import com.engemaa.fileflow.core.automation.MatchReason
+import com.engemaa.fileflow.core.automation.NumberComparison
+import com.engemaa.fileflow.core.automation.TextComparison
+import com.engemaa.fileflow.core.automation.TimeComparison
 import com.engemaa.fileflow.core.automation.HealthNote
 import com.engemaa.fileflow.core.automation.RuleProblem
 import com.engemaa.fileflow.core.model.Numbers
@@ -342,4 +350,141 @@ internal object AutomationWords {
             note.files,
         )
     }
+
+    /**
+     * One condition in the words the builder uses: "the type is \"apk\"".
+     *
+     * The subject and the comparison are their own words, so one sentence covers every
+     * combination instead of one per pair. A size and an age go through [Numbers] so their
+     * figures keep their order in Arabic.
+     */
+    fun condition(context: Context, condition: Condition): String = when (condition) {
+        is Condition.Name -> context.getString(
+            R.string.automation_condition_text,
+            context.getString(R.string.automation_subject_name),
+            comparison(context, condition.comparison),
+            condition.text,
+        )
+
+        is Condition.Extension -> context.getString(
+            R.string.automation_condition_text,
+            context.getString(R.string.automation_subject_type),
+            comparison(context, condition.comparison),
+            condition.text,
+        )
+
+        is Condition.FolderPath -> context.getString(
+            R.string.automation_condition_text,
+            context.getString(R.string.automation_subject_folder),
+            comparison(context, condition.comparison),
+            condition.text,
+        )
+
+        is Condition.Size -> context.getString(
+            R.string.automation_condition_size_is,
+            context.getString(
+                when (condition.comparison) {
+                    NumberComparison.GREATER -> R.string.automation_cmp_bigger
+                    NumberComparison.LESS -> R.string.automation_cmp_smaller
+                    NumberComparison.EQUALS -> R.string.automation_cmp_exactly
+                },
+            ),
+            context.getString(
+                R.string.automation_condition_bytes,
+                Numbers.withUnit(condition.bytes.toString()),
+            ),
+        )
+
+        is Condition.Modified -> context.getString(
+            if (condition.comparison == TimeComparison.OLDER_THAN) {
+                R.string.automation_condition_older
+            } else {
+                R.string.automation_condition_newer
+            },
+            age(context, condition.amount, condition.unit),
+        )
+
+        is Condition.Hash -> context.getString(R.string.automation_condition_hash_is, condition.value)
+        is Condition.Deletion -> when (condition.kind) {
+            DeletionKind.PERMANENT -> context.getString(R.string.automation_condition_was_deleted)
+            DeletionKind.IN_BIN -> if (condition.olderThan == null || condition.olderThan < 0) {
+                context.getString(R.string.automation_condition_sits_in_bin)
+            } else {
+                context.getString(
+                    R.string.automation_condition_in_bin_older,
+                    age(context, condition.olderThan, condition.unit),
+                )
+            }
+        }
+    }
+
+    /** Why a file was or was not taken, in the words the preview shows. */
+    fun matchReason(context: Context, reason: MatchReason): String = when (reason) {
+        MatchReason.NoConditions -> context.getString(R.string.automation_reason_no_conditions)
+        is MatchReason.Matched -> {
+            val line = if (reason.negated) {
+                context.getString(
+                    R.string.automation_reason_none_held,
+                    verdicts(context, reason.verdicts),
+                )
+            } else {
+                verdicts(context, reason.verdicts)
+            }
+            val body = if (reason.blocks > 1) {
+                context.getString(
+                    R.string.automation_reason_block_of,
+                    reason.blockNumber,
+                    reason.blocks,
+                    line,
+                )
+            } else {
+                line
+            }
+            if (reason.others > 0) {
+                body + context.getString(R.string.automation_reason_and_more, reason.others)
+            } else {
+                body
+            }
+        }
+
+        is MatchReason.NotMatched -> {
+            // The one that stopped it, or the whole block when the block itself was negated.
+            val stopped = reason.verdicts.filterNot { it.holds }.ifEmpty { reason.verdicts }
+            val line = context.getString(
+                R.string.automation_reason_stopped,
+                verdicts(context, stopped),
+            )
+            context.getString(R.string.automation_reason_block, reason.blockNumber, line)
+        }
+    }
+
+    private fun verdicts(context: Context, verdicts: List<ConditionVerdict>): String =
+        verdicts.joinToString(context.getString(R.string.automation_list_separator) + " ") { verdict ->
+            val text = condition(context, verdict.condition)
+            if (verdict.holds) text else context.getString(R.string.automation_reason_not, text)
+        }
+
+    private fun comparison(context: Context, comparison: TextComparison): String =
+        context.getString(
+            when (comparison) {
+                TextComparison.IS -> R.string.automation_cmp_is
+                TextComparison.IS_NOT -> R.string.automation_cmp_is_not
+                TextComparison.CONTAINS -> R.string.automation_cmp_contains
+                TextComparison.DOES_NOT_CONTAIN -> R.string.automation_cmp_does_not_contain
+                TextComparison.STARTS_WITH -> R.string.automation_cmp_starts_with
+                TextComparison.ENDS_WITH -> R.string.automation_cmp_ends_with
+                TextComparison.MATCHES -> R.string.automation_cmp_matches
+            },
+        )
+
+    private fun age(context: Context, amount: Int, unit: AgeUnit): String =
+        context.resources.getQuantityString(
+            if (unit == AgeUnit.DAYS) {
+                R.plurals.automation_age_days
+            } else {
+                R.plurals.automation_age_months
+            },
+            amount,
+            amount,
+        )
 }

@@ -233,6 +233,10 @@ class AutomationRegexConditionTest {
     @Test
     fun `the explanation says the name matched a pattern`() {
         val reason = AutomationExplainer.reason(rule("^screenshot"), file("screenshot_1.png"))
-        assertTrue(reason.contains("matches the pattern"))
+        assertTrue(reason is MatchReason.Matched)
+        assertEquals(
+            Condition.Name(TextComparison.MATCHES, "^screenshot"),
+            (reason as MatchReason.Matched).verdicts.first().condition,
+        )
     }
 }

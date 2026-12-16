@@ -704,4 +704,60 @@
     <string name="automation_run_result_stopped">تم %1$d، ورُفض %2$d، من أصل %3$d ملفًا جرى فحصها. توقف المرور عند حدّه.</string>
 
     <string name="automation_add_action">إضافة إجراء</string>
+
+    <string name="automation_condition_text">%1$s %2$s \"%3$s\"</string>
+    <string name="automation_condition_size_is">الحجم %1$s %2$s</string>
+    <string name="automation_condition_bytes">%1$s بايت</string>
+    <string name="automation_condition_older">تغيّر قبل أكثر من %1$s</string>
+    <string name="automation_condition_newer">تغيّر خلال آخر %1$s</string>
+    <string name="automation_condition_hash_is">المحتوى \"%1$s\"</string>
+    <string name="automation_condition_was_deleted">حُذف نهائيًا</string>
+    <string name="automation_condition_sits_in_bin">في سلة المحذوفات</string>
+    <string name="automation_condition_in_bin_older">في سلة المحذوفات ومنذ أكثر من %1$s</string>
+    <plurals name="automation_age_days">
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومين</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="automation_age_months">
+        <item quantity="one">شهر واحد</item>
+        <item quantity="two">شهرين</item>
+        <item quantity="few">%1$d أشهر</item>
+        <item quantity="many">%1$d شهرًا</item>
+        <item quantity="other">%1$d شهر</item>
+    </plurals>
+    <string name="automation_reason_no_conditions">لا شروط في القاعدة</string>
+    <string name="automation_reason_not">ليس %1$s</string>
+    <string name="automation_reason_none_held">لم يتحقق أي منها: %1$s</string>
+    <string name="automation_reason_stopped">أوقفه %1$s</string>
+    <string name="automation_reason_block">الكتلة %1$d: %2$s</string>
+    <string name="automation_reason_block_of">الكتلة %1$d من %2$d: %3$s</string>
+    <string name="automation_reason_and_more"> (و%1$d غيرها)</string>
+
+    <string name="automation_preview_title">ما ستطابقه هذه القاعدة</string>
+    <string name="automation_preview_actions">ما ستفعله</string>
+    <string name="automation_preview_tried">جُرّبت على %1$s دون إضافته إلى القاعدة، ودون تغيير أي ملف.</string>
+    <string name="automation_preview_nothing">لا يطابق شيء الآن. جرى فحص %1$d ملفًا.</string>
+    <string name="automation_preview_count">تطابق %1$d ملفات، من أصل %2$d جرى فحصها.</string>
+    <string name="automation_preview_count_one">يطابق ملف واحد، من أصل %2$d جرى فحصها.</string>
+    <string name="automation_preview_truncated"> المجلد أكبر من مدى المرور.</string>
+    <string name="automation_preview_and_more">…و%1$d غيرها.</string>
+    <string name="automation_preview_unreadable">لم يُقرأ بعض هذه المجلدات، فملفاتها ليست في العدد: %1$s</string>
+    <string name="automation_preview_together">ومجموعها %1$s.</string>
+    <string name="automation_preview_conflict_one">اسم واحد مأخوذ سلفًا في الوجهة، فسيُرفض ذلك الملف: %1$s</string>
+    <string name="automation_preview_conflict_many">%1$d أسماء مأخوذة سلفًا في الوجهة، فستُرفض تلك الملفات: %2$s</string>
+
+    <string name="automation_repo_title">قوالب من مستودع</string>
+    <string name="automation_repo_intro">مستودع GitHub عام فيه ملف manifest.json في جذره. لا يعمل شيء فيه حين يُقرأ.</string>
+    <string name="automation_repo_address">المستودع (owner/name أو عنوانه)</string>
+    <string name="automation_repo_address_refused">هذا ليس عنوان مستودع GitHub. استخدم owner/name أو https://github.com/owner/name.</string>
+    <string name="automation_repo_look">انظر</string>
+    <string name="automation_repo_look_again">انظر مرة أخرى</string>
+    <string name="automation_repo_look_at">اطّلع عليه</string>
+    <string name="automation_repo_imported">استوردت النسخة %1$s من هذا في %2$s.</string>
+    <string name="automation_repo_imported_newer">استوردت النسخة %1$s من هذا في %2$s. والمستودع فيه النسخة %3$d الآن.</string>
+    <string name="automation_repo_import_note">الاستيراد يفتحه في المُنشئ متوقفًا وغير محفوظ: لا يعمل شيء حتى تحفظه وتضغط تشغيل.</string>
+    <string name="automation_repo_import">استيراد كمسودة</string>
 </resources>

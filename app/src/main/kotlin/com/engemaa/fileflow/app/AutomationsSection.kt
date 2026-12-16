@@ -35,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.model.Numbers
 import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.model.LoggedOperation
 import kotlinx.coroutines.Dispatchers
@@ -783,39 +784,43 @@ private fun RepositoryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Templates from a repository") },
+        title = { Text(stringResource(R.string.automation_repo_title)) },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "A public GitHub repository with a manifest.json at its root. " +
-                        "Nothing in it runs when it is read.",
+                    text = stringResource(R.string.automation_repo_intro),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
-                    label = { Text("Repository (owner/name or its address)") },
+                    label = { Text(stringResource(R.string.automation_repo_address)) },
                     singleLine = true,
                     isError = url.isNotBlank() && where == null,
                 )
                 if (url.isNotBlank() && where == null) {
                     Text(
-                        text = "That is not a GitHub repository address. Use owner/name, or " +
-                            "https://github.com/owner/name.",
+                        text = stringResource(R.string.automation_repo_address_refused),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { look() }, enabled = where != null && !busy) {
-                        Text(if (busy) "Looking…" else "Look")
+                        Text(
+                            stringResource(
+                                if (busy) R.string.automation_looking else R.string.automation_repo_look,
+                            ),
+                        )
                     }
                     if (looked) {
-                        TextButton(onClick = { look() }, enabled = !busy) { Text("Look again") }
+                        TextButton(onClick = { look() }, enabled = !busy) {
+                            Text(stringResource(R.string.automation_repo_look_again))
+                        }
                     }
                 }
                 message?.let { line ->
@@ -848,19 +853,26 @@ private fun RepositoryDialog(
                             }
                             if (already != null) {
                                 Text(
-                                    text = "You imported version " + already.version + " of this " +
-                                        "on " + whenItWas(already.importedAtMillis) +
-                                        if (entry.version > already.version) {
-                                            ". The repository has version " + entry.version + " now."
-                                        } else {
-                                            "."
-                                        },
+                                    text = if (entry.version > already.version) {
+                                        stringResource(
+                                            R.string.automation_repo_imported_newer,
+                                            already.version,
+                                            whenItWas(already.importedAtMillis),
+                                            entry.version,
+                                        )
+                                    } else {
+                                        stringResource(
+                                            R.string.automation_repo_imported,
+                                            already.version,
+                                            whenItWas(already.importedAtMillis),
+                                        )
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             OutlinedButton(onClick = { lookAt(entry) }, enabled = !busy) {
-                                Text("Look at it")
+                                Text(stringResource(R.string.automation_repo_look_at))
                             }
                         }
                     }
@@ -888,8 +900,7 @@ private fun RepositoryDialog(
                         )
                     }
                     Text(
-                        text = "Importing opens it in the builder, switched off and not saved: " +
-                            "nothing acts until you save it and press Run.",
+                        text = stringResource(R.string.automation_repo_import_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -913,10 +924,10 @@ private fun RepositoryDialog(
                     }
                 },
                 enabled = ready != null,
-            ) { Text("Import as a draft") }
+            ) { Text(stringResource(R.string.automation_repo_import)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.automation_close)) }
         },
     )
 }
@@ -2160,7 +2171,7 @@ private fun FolderPickerDialog(
  * order they would happen, so the last look before a run is the whole rule.
  */
 @Composable
-private fun PreviewDialog(
+internal fun PreviewDialog(
     result: PreviewResult,
     rule: AutomationRule,
     /** Set when the preview looked at a folder the rule does not watch. */
@@ -2170,7 +2181,7 @@ private fun PreviewDialog(
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("What this rule would match") },
+        title = { Text(stringResource(R.string.automation_preview_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -2179,8 +2190,7 @@ private fun PreviewDialog(
             ) {
                 if (triedAgainst != null) {
                     Text(
-                        text = "Tried against " + triedAgainst + " without adding it to the " +
-                            "rule, and without changing a single file.",
+                        text = stringResource(R.string.automation_preview_tried, triedAgainst),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -2188,14 +2198,23 @@ private fun PreviewDialog(
                 when {
                     result.problem != null -> Text(result.problem)
                     result.matched.isEmpty() -> Text(
-                        "Nothing matches right now. " + result.looked + " files were looked at.",
+                        stringResource(R.string.automation_preview_nothing, result.looked),
                     )
                     else -> {
                         Text(
-                            text = result.matched.size.toString() +
-                                (if (result.matched.size == 1) " file matches" else " files match") +
-                                ", out of " + result.looked + " looked at." +
-                                if (result.truncated) " The folder is bigger than the walk goes." else "",
+                            text = stringResource(
+                                if (result.matched.size == 1) {
+                                    R.string.automation_preview_count_one
+                                } else {
+                                    R.string.automation_preview_count
+                                },
+                                result.matched.size,
+                                result.looked,
+                            ) + if (result.truncated) {
+                                stringResource(R.string.automation_preview_truncated)
+                            } else {
+                                ""
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -2210,7 +2229,7 @@ private fun PreviewDialog(
                             // run uses, so the reason shown is the reason it acts on.
                             result.reasons.getOrNull(index)?.let { reason ->
                                 Text(
-                                    text = "    " + reason,
+                                    text = "    " + AutomationWords.matchReason(context, reason),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -2218,28 +2237,39 @@ private fun PreviewDialog(
                         }
                         if (result.bytes > 0) {
                             Text(
-                                text = "Together they are " + humanBytes(result.bytes) + ".",
+                                text = stringResource(
+                                    R.string.automation_preview_together,
+                                    humanBytes(context, result.bytes),
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (result.conflicts.isNotEmpty()) {
                             Text(
-                                text = buildString {
-                                    append(result.conflicts.size.toString())
-                                    append(if (result.conflicts.size == 1) " name is" else " names are")
-                                    append(" already taken in the destination, so those files would ")
-                                    append("be refused: ")
-                                    append(result.conflicts.take(5).joinToString(", "))
-                                    if (result.conflicts.size > 5) append("…")
-                                },
+                                text = stringResource(
+                                    if (result.conflicts.size == 1) {
+                                        R.string.automation_preview_conflict_one
+                                    } else {
+                                        R.string.automation_preview_conflict_many
+                                    },
+                                    if (result.conflicts.size == 1) {
+                                        result.conflicts.take(5).joinToString(", ")
+                                    } else {
+                                        result.conflicts.size
+                                    },
+                                    result.conflicts.take(5).joinToString(", "),
+                                ) + if (result.conflicts.size > 5) "…" else "",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error,
                             )
                         }
                         if (result.matched.size > 200) {
                             Text(
-                                "…and " + (result.matched.size - 200) + " more.",
+                                stringResource(
+                                    R.string.automation_preview_and_more,
+                                    result.matched.size - 200,
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
@@ -2247,14 +2277,19 @@ private fun PreviewDialog(
                 }
                 if (result.unreadable.isNotEmpty()) {
                     Text(
-                        text = "These folders could not be read, so their files are not in " +
-                            "the count: " + result.unreadable.joinToString(", "),
+                        text = stringResource(
+                            R.string.automation_preview_unreadable,
+                            result.unreadable.joinToString(", "),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                Text("What it would do", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(R.string.automation_preview_actions),
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 rule.actions.forEach { action ->
                     Text(
                         text = "· " + AutomationWords.describe(context, action),
@@ -2275,8 +2310,10 @@ private fun PreviewDialog(
 }
 
 /** Bytes in the words a person reads: 1.2 GB rather than 1288490188. */
-internal fun humanBytes(bytes: Long): String {
-    if (bytes < 1024) return bytes.toString() + " bytes"
+internal fun humanBytes(context: android.content.Context, bytes: Long): String {
+    if (bytes < 1024) {
+        return context.getString(R.string.automation_condition_bytes, Numbers.withUnit(bytes.toString()))
+    }
     val units = listOf("KB", "MB", "GB", "TB")
     var value = bytes.toDouble() / 1024
     var unit = 0
@@ -2284,7 +2321,7 @@ internal fun humanBytes(bytes: Long): String {
         value /= 1024
         unit++
     }
-    return String.format("%.1f %s", value, units[unit])
+    return Numbers.withUnit(String.format(java.util.Locale.US, "%.1f %s", value, units[unit]))
 }
 
 /** What a run did, file by file, including what it refused and why. */
