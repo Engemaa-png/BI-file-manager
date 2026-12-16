@@ -35,19 +35,19 @@ class AutomationHealthTest {
 
     @Test
     fun `a healthy rule with a clean last run says nothing`() {
-        assertEquals(emptyList<String>(), AutomationHealth.of(rule(), listOf(run())))
+        assertEquals(emptyList<HealthNote>(), AutomationHealth.of(rule(), listOf(run())))
     }
 
     @Test
     fun `a rule that has never run says so`() {
-        assertTrue(AutomationHealth.of(rule(), emptyList()).single().contains("has not run yet"))
+        assertEquals(listOf(HealthNote.NotRunYet), AutomationHealth.of(rule(), emptyList()))
     }
 
     @Test
     fun `a rule that no longer passes its own checks says which check`() {
         val broken = rule().copy(actions = emptyList())
         val lines = AutomationHealth.of(broken, listOf(run()))
-        assertTrue(lines.any { it.contains("no longer passes its own checks") })
+        assertTrue(lines.any { it is HealthNote.FailsItsOwnChecks })
     }
 
     @Test
@@ -56,7 +56,7 @@ class AutomationHealthTest {
             rule(),
             listOf(run(matched = 0, unreadable = listOf("/closed"))),
         )
-        assertTrue(lines.any { it.contains("could not read 1 folder") })
+        assertTrue(lines.contains(HealthNote.FoldersUnreadable(1)))
     }
 
     @Test
@@ -65,7 +65,7 @@ class AutomationHealthTest {
             rule(),
             listOf(run(finishedAt = null, state = RunState.NEEDS_REVIEW)),
         )
-        assertTrue(lines.any { it.contains("stopped before finishing") })
+        assertTrue(lines.contains(HealthNote.StoppedBeforeFinishing(1, 1)))
     }
 
     @Test
@@ -77,7 +77,7 @@ class AutomationHealthTest {
                 run(state = RunState.FAILED, items = listOf(RunItem("/b", "moveToBin", "no", false))),
             ),
         )
-        assertEquals(1, lines.count { it.contains("all had files they could not do") })
+        assertEquals(1, lines.count { it == HealthNote.RecentRunsAllFailed(2) })
     }
 
     @Test
@@ -92,12 +92,12 @@ class AutomationHealthTest {
                 ),
             ),
         )
-        assertTrue(lines.any { it.contains("matched nothing last time, after matching 12") })
+        assertTrue(lines.contains(HealthNote.MatchedNothingAfter(12)))
     }
 
     @Test
     fun `another rule's runs are not read as this rule's history`() {
         val other = run().copy(ruleId = "rule-2", state = RunState.FAILED)
-        assertEquals(emptyList<String>(), AutomationHealth.of(rule(), listOf(other, run())))
+        assertEquals(emptyList<HealthNote>(), AutomationHealth.of(rule(), listOf(other, run())))
     }
 }

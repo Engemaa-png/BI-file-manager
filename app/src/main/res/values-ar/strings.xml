@@ -483,4 +483,120 @@
     <string name="automation_category_organization">التنظيم</string>
     <string name="automation_action_with_values">%1$s: %2$s</string>
     <string name="automation_list_separator">،</string>
+
+    <string name="automation_intro">تحرس القاعدة مجلدات وتفعل شيئًا بما يطابقها. القاعدة المضبوطة على التشغيل عند التغيير تُراقب في الخلفية ما دام التطبيق مفتوحًا أو المراقبة تعمل، وتقول ذلك بإشعار هادئ واحد. وإيقاف التطبيق قسرًا يوقف المراقبة حتى يُفتح من جديد، ويمكن لأندرويد إيقافها عند نقص الذاكرة. والمجلد الذي لا يُفتح إلا بمنتقي المجلد الواحد لا يمكن مراقبته أصلًا. وخلف المراقبة فحص دوري يشغّله النظام، مرة كل 15 دقيقة في أفضل الأحوال وفقط حين لا تكون البطارية منخفضة: النظام يقرر متى يحدث فعلًا، وقد يتأخر كثيرًا على هاتف نائم.</string>
+    <string name="automation_running_now">يعمل الآن: %1$s</string>
+    <string name="automation_waiting">في الانتظار: %1$s</string>
+    <string name="automation_stop_every">إيقاف كل الأتمتة</string>
+    <string name="automation_paused_body">موقوفة. لا يعمل شيء: لا قاعدة تشغّلها، ولا مراقبة المجلدات، ولا الفحص الدوري. تبقى موقوفة حتى تلغي هذا.</string>
+    <string name="automation_pause_body">يوقف كل قاعدة دفعة واحدة، بما فيها التي تعمل من تلقاء نفسها.</string>
+    <string name="automation_stopping">الإيقاف…</string>
+    <string name="automation_stop">إيقاف</string>
+    <string name="automation_run">تشغيل</string>
+    <string name="automation_open">فتح</string>
+    <string name="automation_duplicate">نسخ</string>
+    <string name="automation_delete">حذف</string>
+    <string name="automation_none_yet">لا توجد أتمتة بعد.</string>
+    <string name="automation_new">أتمتة جديدة</string>
+    <string name="automation_what_rules_did">ما فعلته القواعد</string>
+    <string name="automation_summary_heading">ملخص في موعده</string>
+    <string name="automation_summary_body">الملخص نفسه الذي تشاركه شاشة التشغيلات، يُكتب في مجلد تختاره. لا يُرسل شيء إلى أي مكان ولا خادم في الأمر. وأندرويد يقرر متى يعمل فعلًا، فقد يصل الملخص اليومي متأخرًا يومًا.</string>
+    <string name="automation_on">مفعّل</string>
+    <string name="automation_off">متوقف</string>
+    <string name="automation_choose_folder">اختر المجلد</string>
+    <string name="automation_no_folder">لم يُختر مجلد بعد</string>
+    <string name="automation_every_day">كل يوم</string>
+    <string name="automation_every_week">كل أسبوع</string>
+    <string name="automation_last_written">آخر كتابة %1$s</string>
+    <string name="automation_pick_folder_summary">اختر مجلدًا وتبدأ الملخصات.</string>
+    <string name="automation_export">تصدير القواعد</string>
+    <string name="automation_import">إحضار قواعد</string>
+    <string name="automation_templates_heading">ابدأ من قالب</string>
+    <string name="automation_templates_body">يُفتح القالب في المُنشئ وشروطه وإجراءاته مضبوطة سلفًا. لا يعمل شيء حتى تحفظه وتضغط تشغيل، ويقول المُنشئ ما ينقص بعد.</string>
+    <string name="automation_built_in">%1$s · جاهز</string>
+    <string name="automation_use_this">استخدم هذا</string>
+    <string name="automation_your_templates">قوالبك</string>
+    <string name="automation_yours_saved">لك · محفوظ %1$s</string>
+    <string name="automation_share_file">شاركه كملف</string>
+    <string name="automation_save_template">احفظ قاعدة كقالب</string>
+    <string name="automation_connect_repo">اربط مستودع GitHub</string>
+    <string name="automation_repo_body">مستودع قوالب يمكن القراءة منه: لا يعمل شيء فيه حين يُقرأ، وكل قالب يعرضه يجب أن يُقرأ ويُحفظ أولًا.</string>
+    <string name="automation_write_first">اكتب قاعدة أولًا: القالب هو إحدى قواعدك محفوظة كنقطة بداية.</string>
+    <string name="automation_delete_title">أتحذف هذه الأتمتة؟</string>
+    <string name="automation_delete_body">تذهب القاعدة وإعداداتها، وتبقى الملفات التي لمستها كما هي.</string>
+    <string name="automation_keep">أبقِ</string>
+    <string name="automation_template_pick_body">اختر القاعدة التي تريد حفظها. القالب نسخة: يُفتح في المُنشئ متوقفًا، وتبقى القاعدة التي جاء منها كما هي.</string>
+    <string name="automation_template_name">اسم القالب</string>
+    <string name="automation_template_summary">ما يفعله</string>
+    <string name="automation_save">حفظ</string>
+    <string name="automation_cancel">إلغاء</string>
+
+    <string name="automation_trigger_on_demand">يعمل عندما تضغط تشغيل</string>
+    <string name="automation_trigger_change">يعمل عندما يتغير مجلد</string>
+    <string name="automation_trigger_charge">يعمل والشاحن موصول</string>
+    <string name="automation_trigger_low_storage">يعمل حين تقل المساحة الحرة عن %1$s</string>
+    <string name="automation_trigger_scan">يعمل عند انتهاء فحص الفهرس</string>
+    <string name="automation_trigger_at_time">يعمل مرة واحدة في %1$s</string>
+    <plurals name="automation_trigger_file_count">
+        <item quantity="one">يعمل حين يحمل مجلد أكثر من ملف واحد</item>
+        <item quantity="two">يعمل حين يحمل مجلد أكثر من ملفين</item>
+        <item quantity="few">يعمل حين يحمل مجلد أكثر من %1$d ملفات</item>
+        <item quantity="many">يعمل حين يحمل مجلد أكثر من %1$d ملفًا</item>
+        <item quantity="other">يعمل حين يحمل مجلد أكثر من %1$d ملف</item>
+    </plurals>
+    <plurals name="automation_trigger_every_hours">
+        <item quantity="one">يعمل كل ساعة</item>
+        <item quantity="two">يعمل كل ساعتين</item>
+        <item quantity="few">يعمل كل %1$d ساعات</item>
+        <item quantity="many">يعمل كل %1$d ساعة</item>
+        <item quantity="other">يعمل كل %1$d ساعة</item>
+    </plurals>
+    <plurals name="automation_conditions">
+        <item quantity="one">شرط واحد</item>
+        <item quantity="two">شرطان</item>
+        <item quantity="few">%1$d شروط</item>
+        <item quantity="many">%1$d شرطًا</item>
+        <item quantity="other">%1$d شرط</item>
+    </plurals>
+    <plurals name="automation_actions">
+        <item quantity="one">إجراء واحد</item>
+        <item quantity="two">إجراءان</item>
+        <item quantity="few">%1$d إجراءات</item>
+        <item quantity="many">%1$d إجراءً</item>
+        <item quantity="other">%1$d إجراء</item>
+    </plurals>
+    <plurals name="automation_folders">
+        <item quantity="one">مجلد واحد</item>
+        <item quantity="two">مجلدان</item>
+        <item quantity="few">%1$d مجلدات</item>
+        <item quantity="many">%1$d مجلدًا</item>
+        <item quantity="other">%1$d مجلد</item>
+    </plurals>
+
+    <string name="automation_health_checks">هذه القاعدة لم تعد تجتاز فحوصها: %1$s</string>
+    <string name="automation_health_not_run">لم تعمل بعد.</string>
+    <string name="automation_health_last_failed">فشل التشغيل الأخير.</string>
+    <plurals name="automation_health_unreadable">
+        <item quantity="one">لم يستطع التشغيل الأخير قراءة مجلد واحد، فلم يُنظر إلى شيء فيه.</item>
+        <item quantity="two">لم يستطع التشغيل الأخير قراءة مجلدين، فلم يُنظر إلى شيء فيهما.</item>
+        <item quantity="few">لم يستطع التشغيل الأخير قراءة %1$d مجلدات، فلم يُنظر إلى شيء فيها.</item>
+        <item quantity="many">لم يستطع التشغيل الأخير قراءة %1$d مجلدًا، فلم يُنظر إلى شيء فيها.</item>
+        <item quantity="other">لم يستطع التشغيل الأخير قراءة %1$d مجلد، فلم يُنظر إلى شيء فيها.</item>
+    </plurals>
+    <string name="automation_health_unfinished_single">توقف التشغيل الأخير قبل أن ينتهي. الأرجح أن التطبيق أُغلق أثناء عمله.</string>
+    <string name="automation_health_unfinished">%1$d من آخر %2$d تشغيلات توقفت قبل أن تنتهي. الأرجح أن التطبيق أُغلق أثناء عملها.</string>
+    <plurals name="automation_health_all_failed">
+        <item quantity="one">التشغيل الأخير فيه ملفات لم يستطع إنجازها.</item>
+        <item quantity="two">التشغيلان الأخيران فيهما ملفات لم يستطع إنجازها.</item>
+        <item quantity="few">آخر %1$d تشغيلات فيها ملفات لم يستطع إنجازها.</item>
+        <item quantity="many">آخر %1$d تشغيلًا فيها ملفات لم يستطع إنجازها.</item>
+        <item quantity="other">آخر %1$d تشغيل فيها ملفات لم يستطع إنجازها.</item>
+    </plurals>
+    <plurals name="automation_health_matched_nothing">
+        <item quantity="one">لم يطابق شيئًا آخر مرة، بعد أن طابق ملفًا واحدًا في التشغيل الذي قبله.</item>
+        <item quantity="two">لم يطابق شيئًا آخر مرة، بعد أن طابق ملفين في التشغيل الذي قبله.</item>
+        <item quantity="few">لم يطابق شيئًا آخر مرة، بعد أن طابق %1$d ملفات في التشغيل الذي قبله.</item>
+        <item quantity="many">لم يطابق شيئًا آخر مرة، بعد أن طابق %1$d ملفًا في التشغيل الذي قبله.</item>
+        <item quantity="other">لم يطابق شيئًا آخر مرة، بعد أن طابق %1$d ملف في التشغيل الذي قبله.</item>
+    </plurals>
 </resources>

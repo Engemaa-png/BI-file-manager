@@ -469,4 +469,100 @@
     <string name="automation_category_organization">Organization</string>
     <string name="automation_action_with_values">%1$s: %2$s</string>
     <string name="automation_list_separator">,</string>
+
+    <!-- The automations page: the rules list, the pause switch, the summary on a clock, the
+         templates, and the two questions that delete a rule or save one as a template. -->
+    <string name="automation_intro">A rule watches folders and does something to what matches. A rule set to run on a change is watched in the background while the app is open or the watch is running, and says so with one quiet notification. A force-stop of the app stops the watch until the app is opened again, and Android can stop it when memory is short. A folder reached only through the single-folder picker cannot be watched at all. Behind the watch there is a periodic check the system runs, at best every 15 minutes and only when the battery is not low: the system decides when it really happens, and on a sleeping phone it can be much later.</string>
+    <string name="automation_running_now">Running now: %1$s</string>
+    <string name="automation_waiting">Waiting: %1$s</string>
+    <string name="automation_stop_every">Stop every automation</string>
+    <string name="automation_paused_body">Paused. Nothing runs: not a rule you press, not the folder watch, not the periodic check. It stays paused until you turn this off.</string>
+    <string name="automation_pause_body">Turns every rule off at once, including the ones that run on their own.</string>
+    <string name="automation_stopping">Stopping…</string>
+    <string name="automation_stop">Stop</string>
+    <string name="automation_run">Run</string>
+    <string name="automation_open">Open</string>
+    <string name="automation_duplicate">Duplicate</string>
+    <string name="automation_delete">Delete</string>
+    <string name="automation_none_yet">No automations yet.</string>
+    <string name="automation_new">New automation</string>
+    <string name="automation_what_rules_did">What the rules did</string>
+    <string name="automation_summary_heading">A summary on a clock</string>
+    <string name="automation_summary_body">The same summary the runs screen shares, written into a folder you pick. Nothing is sent anywhere and no server is involved. Android decides when it really runs, so a daily summary can arrive a day late.</string>
+    <string name="automation_on">On</string>
+    <string name="automation_off">Off</string>
+    <string name="automation_choose_folder">Choose the folder</string>
+    <string name="automation_no_folder">No folder chosen yet</string>
+    <string name="automation_every_day">Every day</string>
+    <string name="automation_every_week">Every week</string>
+    <string name="automation_last_written">Last written %1$s</string>
+    <string name="automation_pick_folder_summary">Pick a folder and the summaries start.</string>
+    <string name="automation_export">Export the rules</string>
+    <string name="automation_import">Bring rules in</string>
+    <string name="automation_templates_heading">Start from a template</string>
+    <string name="automation_templates_body">A template opens in the builder with its conditions and actions already set. Nothing runs until you save it and press Run, and the builder says what is still missing.</string>
+    <string name="automation_built_in">%1$s · built in</string>
+    <string name="automation_use_this">Use this one</string>
+    <string name="automation_your_templates">Your templates</string>
+    <string name="automation_yours_saved">Yours · saved %1$s</string>
+    <string name="automation_share_file">Share it as a file</string>
+    <string name="automation_save_template">Save a rule as a template</string>
+    <string name="automation_connect_repo">Connect a GitHub repository</string>
+    <string name="automation_repo_body">A repository of templates you can read from: nothing in it runs when it is read, and every template it offers has to be looked at and saved first.</string>
+    <string name="automation_write_first">Write a rule first: a template is one of your rules kept as a starting point.</string>
+    <string name="automation_delete_title">Delete this automation?</string>
+    <string name="automation_delete_body">The rule and its settings go; the files it already touched stay as they are.</string>
+    <string name="automation_keep">Keep</string>
+    <string name="automation_template_pick_body">Pick the rule to keep. The template is a copy: it opens in the builder switched off, and the rule it came from stays as it is.</string>
+    <string name="automation_template_name">Template name</string>
+    <string name="automation_template_summary">What it does</string>
+    <string name="automation_save">Save</string>
+    <string name="automation_cancel">Cancel</string>
+
+    <!-- What a rule's own line in the list says: when it runs, and how much it matches. -->
+    <string name="automation_trigger_on_demand">Runs when you press Run</string>
+    <string name="automation_trigger_change">Runs when a folder changes</string>
+    <string name="automation_trigger_charge">Runs while the phone is charging</string>
+    <string name="automation_trigger_low_storage">Runs when less than %1$s is free</string>
+    <string name="automation_trigger_scan">Runs when an index scan finishes</string>
+    <string name="automation_trigger_at_time">Runs once at %1$s</string>
+    <plurals name="automation_trigger_file_count">
+        <item quantity="one">Runs when a folder holds more than %1$d file</item>
+        <item quantity="other">Runs when a folder holds more than %1$d files</item>
+    </plurals>
+    <plurals name="automation_trigger_every_hours">
+        <item quantity="one">Runs every hour</item>
+        <item quantity="other">Runs every %1$d hours</item>
+    </plurals>
+    <plurals name="automation_conditions">
+        <item quantity="one">%1$d condition</item>
+        <item quantity="other">%1$d conditions</item>
+    </plurals>
+    <plurals name="automation_actions">
+        <item quantity="one">%1$d action</item>
+        <item quantity="other">%1$d actions</item>
+    </plurals>
+    <plurals name="automation_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+
+    <!-- What a rule's own line in the list says when something is worth a second look. -->
+    <string name="automation_health_checks">This rule no longer passes its own checks: %1$s</string>
+    <string name="automation_health_not_run">It has not run yet.</string>
+    <string name="automation_health_last_failed">The last run failed.</string>
+    <plurals name="automation_health_unreadable">
+        <item quantity="one">The last run could not read %1$d folder, so nothing in it was looked at.</item>
+        <item quantity="other">The last run could not read %1$d folders, so nothing in them was looked at.</item>
+    </plurals>
+    <string name="automation_health_unfinished_single">The last run stopped before finishing. The app was most likely closed while it was going.</string>
+    <string name="automation_health_unfinished">%1$d of the last %2$d runs stopped before finishing. The app was most likely closed while it was going.</string>
+    <plurals name="automation_health_all_failed">
+        <item quantity="one">The last run had files it could not do.</item>
+        <item quantity="other">The last %1$d runs all had files they could not do.</item>
+    </plurals>
+    <plurals name="automation_health_matched_nothing">
+        <item quantity="one">It matched nothing last time, after matching %1$d file the run before.</item>
+        <item quantity="other">It matched nothing last time, after matching %1$d files the run before.</item>
+    </plurals>
 </resources>

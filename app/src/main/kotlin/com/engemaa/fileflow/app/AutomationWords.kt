@@ -8,8 +8,10 @@ import com.engemaa.fileflow.core.automation.ActionRegistry
 import com.engemaa.fileflow.core.automation.AutomationAction
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationRules
+import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.automation.AutomationTemplates
 import com.engemaa.fileflow.core.automation.ConditionSubject
+import com.engemaa.fileflow.core.automation.HealthNote
 import com.engemaa.fileflow.core.automation.RuleProblem
 import com.engemaa.fileflow.core.model.Numbers
 
@@ -251,5 +253,93 @@ internal object AutomationWords {
         ConditionSubject.NAME -> R.string.automation_subject_name
         ConditionSubject.TYPE -> R.string.automation_subject_type
         ConditionSubject.FOLDER -> R.string.automation_subject_folder
+    }
+
+    /**
+     * One line for a rule in the list: when it runs, what it matches, what it does.
+     *
+     * The counts go through plural resources, because Arabic has a shape for one, for two
+     * and for a handful that English and German do not have.
+     */
+    fun ruleSummary(context: Context, rule: AutomationRule): String {
+        val conditions = rule.blocks.sumOf { it.conditions.size }
+        val actions = rule.actions.size
+        val folders = rule.folders.size
+        return listOf(
+            triggerSummary(context, rule.trigger),
+            context.resources.getQuantityString(R.plurals.automation_conditions, conditions, conditions),
+            context.resources.getQuantityString(R.plurals.automation_actions, actions, actions),
+            context.resources.getQuantityString(R.plurals.automation_folders, folders, folders),
+        ).joinToString(context.getString(R.string.automation_list_separator) + " ")
+    }
+
+    /** When a rule runs, as one line. */
+    fun triggerSummary(context: Context, trigger: AutomationTrigger): String = when (trigger) {
+        AutomationTrigger.OnDemand -> context.getString(R.string.automation_trigger_on_demand)
+        AutomationTrigger.OnFolderChange -> context.getString(R.string.automation_trigger_change)
+        AutomationTrigger.OnCharge -> context.getString(R.string.automation_trigger_charge)
+        is AutomationTrigger.OnLowStorage -> context.getString(
+            R.string.automation_trigger_low_storage,
+            Numbers.withUnit(trigger.freeGigabytes.toString() + " GB"),
+        )
+
+        is AutomationTrigger.OnFileCount -> context.resources.getQuantityString(
+            R.plurals.automation_trigger_file_count,
+            trigger.files,
+            trigger.files,
+        )
+
+        AutomationTrigger.AfterIndexScan -> context.getString(R.string.automation_trigger_scan)
+        is AutomationTrigger.AtTime -> context.getString(
+            R.string.automation_trigger_at_time,
+            two(trigger.hour) + ":" + two(trigger.minute),
+        )
+
+        is AutomationTrigger.EveryHours -> context.resources.getQuantityString(
+            R.plurals.automation_trigger_every_hours,
+            trigger.hours,
+            trigger.hours,
+        )
+    }
+
+    /** A clock time as two digits, so 7:05 is not written 7:5. */
+    private fun two(value: Int): String = value.toString().padStart(2, '0')
+
+    /** One line about a rule that is worth a second look, in the phone's language. */
+    fun health(context: Context, note: HealthNote): String = when (note) {
+        is HealthNote.FailsItsOwnChecks -> context.getString(
+            R.string.automation_health_checks,
+            problem(context, note.problem),
+        )
+
+        HealthNote.NotRunYet -> context.getString(R.string.automation_health_not_run)
+        is HealthNote.FoldersUnreadable -> context.resources.getQuantityString(
+            R.plurals.automation_health_unreadable,
+            note.folders,
+            note.folders,
+        )
+
+        is HealthNote.StoppedBeforeFinishing -> if (note.runs == 1) {
+            context.getString(R.string.automation_health_unfinished_single)
+        } else {
+            context.getString(
+                R.string.automation_health_unfinished,
+                note.unfinished,
+                note.runs,
+            )
+        }
+
+        is HealthNote.RecentRunsAllFailed -> context.resources.getQuantityString(
+            R.plurals.automation_health_all_failed,
+            note.runs,
+            note.runs,
+        )
+
+        HealthNote.LastRunFailed -> context.getString(R.string.automation_health_last_failed)
+        is HealthNote.MatchedNothingAfter -> context.resources.getQuantityString(
+            R.plurals.automation_health_matched_nothing,
+            note.files,
+            note.files,
+        )
     }
 }

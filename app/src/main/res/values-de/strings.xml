@@ -452,4 +452,96 @@
     <string name="automation_category_organization">Organisation</string>
     <string name="automation_action_with_values">%1$s: %2$s</string>
     <string name="automation_list_separator">,</string>
+
+    <string name="automation_intro">Eine Regel überwacht Ordner und tut etwas mit dem, was passt. Eine Regel, die auf eine Änderung gestellt ist, wird im Hintergrund überwacht, solange die App offen ist oder die Überwachung läuft, und sagt es mit einer leisen Benachrichtigung. Ein erzwungenes Beenden der App stoppt die Überwachung, bis die App wieder geöffnet wird, und Android kann sie bei knappem Speicher stoppen. Ein Ordner, der nur über die Einzelordner-Auswahl erreichbar ist, lässt sich gar nicht überwachen. Hinter der Überwachung steht eine regelmäßige Prüfung des Systems, bestenfalls alle 15 Minuten und nur bei nicht niedrigem Akkustand: wann sie wirklich läuft, entscheidet das System, und auf einem schlafenden Telefon kann es viel später sein.</string>
+    <string name="automation_running_now">Läuft jetzt: %1$s</string>
+    <string name="automation_waiting">Wartet: %1$s</string>
+    <string name="automation_stop_every">Alle Automatisierungen anhalten</string>
+    <string name="automation_paused_body">Angehalten. Nichts läuft: keine Regel, die du startest, keine Ordnerüberwachung, keine regelmäßige Prüfung. Es bleibt angehalten, bis du das ausschaltest.</string>
+    <string name="automation_pause_body">Schaltet jede Regel auf einmal aus, auch die, die von selbst laufen.</string>
+    <string name="automation_stopping">Wird angehalten…</string>
+    <string name="automation_stop">Anhalten</string>
+    <string name="automation_run">Starten</string>
+    <string name="automation_open">Öffnen</string>
+    <string name="automation_duplicate">Duplizieren</string>
+    <string name="automation_delete">Löschen</string>
+    <string name="automation_none_yet">Noch keine Automatisierung.</string>
+    <string name="automation_new">Neue Automatisierung</string>
+    <string name="automation_what_rules_did">Was die Regeln getan haben</string>
+    <string name="automation_summary_heading">Eine Zusammenfassung nach Zeitplan</string>
+    <string name="automation_summary_body">Dieselbe Zusammenfassung, die der Laufbildschirm teilt, in einen Ordner geschrieben, den du wählst. Nichts wird irgendwohin gesendet und kein Server ist beteiligt. Android entscheidet, wann sie wirklich läuft, eine tägliche Zusammenfassung kann also einen Tag später kommen.</string>
+    <string name="automation_on">An</string>
+    <string name="automation_off">Aus</string>
+    <string name="automation_choose_folder">Ordner wählen</string>
+    <string name="automation_no_folder">Noch kein Ordner gewählt</string>
+    <string name="automation_every_day">Jeden Tag</string>
+    <string name="automation_every_week">Jede Woche</string>
+    <string name="automation_last_written">Zuletzt geschrieben %1$s</string>
+    <string name="automation_pick_folder_summary">Wähle einen Ordner, dann beginnen die Zusammenfassungen.</string>
+    <string name="automation_export">Regeln exportieren</string>
+    <string name="automation_import">Regeln hereinholen</string>
+    <string name="automation_templates_heading">Mit einer Vorlage beginnen</string>
+    <string name="automation_templates_body">Eine Vorlage öffnet sich im Editor mit ihren Bedingungen und Aktionen. Nichts läuft, bis du sie speicherst und Starten drückst, und der Editor sagt, was noch fehlt.</string>
+    <string name="automation_built_in">%1$s · mitgeliefert</string>
+    <string name="automation_use_this">Diese nehmen</string>
+    <string name="automation_your_templates">Deine Vorlagen</string>
+    <string name="automation_yours_saved">Deine · gespeichert %1$s</string>
+    <string name="automation_share_file">Als Datei teilen</string>
+    <string name="automation_save_template">Eine Regel als Vorlage speichern</string>
+    <string name="automation_connect_repo">Ein GitHub-Repository verbinden</string>
+    <string name="automation_repo_body">Ein Repository mit Vorlagen zum Lesen: nichts darin läuft beim Lesen, und jede angebotene Vorlage muss erst angesehen und gespeichert werden.</string>
+    <string name="automation_write_first">Schreib zuerst eine Regel: eine Vorlage ist eine deiner Regeln als Ausgangspunkt.</string>
+    <string name="automation_delete_title">Diese Automatisierung löschen?</string>
+    <string name="automation_delete_body">Die Regel und ihre Einstellungen gehen, die Dateien, die sie schon berührt hat, bleiben wie sie sind.</string>
+    <string name="automation_keep">Behalten</string>
+    <string name="automation_template_pick_body">Wähle die Regel zum Behalten. Die Vorlage ist eine Kopie: sie öffnet sich im Editor ausgeschaltet, und die Regel, aus der sie kam, bleibt wie sie ist.</string>
+    <string name="automation_template_name">Name der Vorlage</string>
+    <string name="automation_template_summary">Was sie tut</string>
+    <string name="automation_save">Speichern</string>
+    <string name="automation_cancel">Abbrechen</string>
+
+    <string name="automation_trigger_on_demand">Läuft, wenn du Starten drückst</string>
+    <string name="automation_trigger_change">Läuft, wenn sich ein Ordner ändert</string>
+    <string name="automation_trigger_charge">Läuft, während das Telefon lädt</string>
+    <string name="automation_trigger_low_storage">Läuft, wenn weniger als %1$s frei ist</string>
+    <string name="automation_trigger_scan">Läuft, wenn ein Indexlauf endet</string>
+    <string name="automation_trigger_at_time">Läuft einmal um %1$s</string>
+    <plurals name="automation_trigger_file_count">
+        <item quantity="one">Läuft, wenn ein Ordner mehr als %1$d Datei enthält</item>
+        <item quantity="other">Läuft, wenn ein Ordner mehr als %1$d Dateien enthält</item>
+    </plurals>
+    <plurals name="automation_trigger_every_hours">
+        <item quantity="one">Läuft jede Stunde</item>
+        <item quantity="other">Läuft alle %1$d Stunden</item>
+    </plurals>
+    <plurals name="automation_conditions">
+        <item quantity="one">%1$d Bedingung</item>
+        <item quantity="other">%1$d Bedingungen</item>
+    </plurals>
+    <plurals name="automation_actions">
+        <item quantity="one">%1$d Aktion</item>
+        <item quantity="other">%1$d Aktionen</item>
+    </plurals>
+    <plurals name="automation_folders">
+        <item quantity="one">%1$d Ordner</item>
+        <item quantity="other">%1$d Ordner</item>
+    </plurals>
+
+    <string name="automation_health_checks">Diese Regel besteht ihre eigenen Prüfungen nicht mehr: %1$s</string>
+    <string name="automation_health_not_run">Sie ist noch nicht gelaufen.</string>
+    <string name="automation_health_last_failed">Der letzte Lauf ist fehlgeschlagen.</string>
+    <plurals name="automation_health_unreadable">
+        <item quantity="one">Der letzte Lauf konnte %1$d Ordner nicht lesen, deshalb wurde darin nichts angesehen.</item>
+        <item quantity="other">Der letzte Lauf konnte %1$d Ordner nicht lesen, deshalb wurde darin nichts angesehen.</item>
+    </plurals>
+    <string name="automation_health_unfinished_single">Der letzte Lauf hat vor dem Ende abgebrochen. Die App wurde dabei wahrscheinlich geschlossen.</string>
+    <string name="automation_health_unfinished">%1$d der letzten %2$d Läufe haben vor dem Ende abgebrochen. Die App wurde dabei wahrscheinlich geschlossen.</string>
+    <plurals name="automation_health_all_failed">
+        <item quantity="one">Der letzte Lauf hatte Dateien, die er nicht erledigen konnte.</item>
+        <item quantity="other">Die letzten %1$d Läufe hatten alle Dateien, die sie nicht erledigen konnten.</item>
+    </plurals>
+    <plurals name="automation_health_matched_nothing">
+        <item quantity="one">Sie hat letztes Mal nichts getroffen, nachdem sie im Lauf davor %1$d Datei getroffen hatte.</item>
+        <item quantity="other">Sie hat letztes Mal nichts getroffen, nachdem sie im Lauf davor %1$d Dateien getroffen hatte.</item>
+    </plurals>
 </resources>

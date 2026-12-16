@@ -103,8 +103,12 @@ everything else is listed as not built yet.
   a saved server uses too, and the actions an automation can take with their fields, the
   templates it can start from, and every reason the builder gives for refusing to save a rule
   (core/automation keeps the ids and the reasons and none of the sentences, so a missing
-  translation cannot fall back to English: the compiler names it); the rest of the screens
-  still say their words in code and are being moved over a screen at a time.
+  translation cannot fall back to English: the compiler names it), and the automations page
+  itself: the rules list with the line under each rule (when it runs, how much it matches,
+  what is worth a second look, with the counts in the shapes Arabic asks for), the pause
+  switch, the summary on a clock, the templates, and the two questions that delete a rule or
+  keep one as a template; the rest of the screens still say their words in code and are being
+  moved over a screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents
@@ -1224,11 +1228,11 @@ Deliberately absent, so nothing here is mistaken for a promise:
   saved template can be used, shared as a file and deleted, but not renamed or edited in
   place. A templates repository can be read but not written to, and private repositories
   are not supported: only a public one is read.
-- Localisation of the screens named above as still saying their words in code: the automations
-  screen itself (the rules list, the builder, the trigger picker, the run history and the two
-  dialogs - the actions, fields, templates and refusal reasons it shows already read from the
-  string resources), the search result lines, the notification and the storage-error sentences,
-  and the summaries the history records. Everything else reads in all three languages.
+- Localisation of the screens named above as still saying their words in code: the automation
+  builder (the trigger picker, the condition editor and the action cards' chrome), the two
+  dialogs it opens (what a rule would match, and what a run did), the search result lines, the
+  notification and the storage-error sentences, and the summaries the history records.
+  Everything else reads in all three languages.
 
 ## Looking at a screen without a phone
 CI keeps the pictures a run renders: the workflow uploads `app/build/shots` as the

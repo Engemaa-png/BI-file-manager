@@ -307,15 +307,7 @@ internal fun AutomationsSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "A rule watches folders and does something to what matches. A rule set to " +
-                "run on a change is watched in the background while the app is open or the " +
-                "watch is running, and says so with one quiet notification. A force-stop of " +
-                "the app stops the watch until the app is opened again, and Android can stop " +
-                "it when memory is short. A folder reached only through the single-folder " +
-                "picker cannot be watched at all. Behind the watch there is a periodic check " +
-                "the system runs, at best every 15 minutes and only when the battery is not " +
-                "low: the system decides when it really happens, and on a sleeping phone it " +
-                "can be much later.",
+            text = stringResource(R.string.automation_intro),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -324,10 +316,17 @@ internal fun AutomationsSection(
         if (queue.busy) {
             Text(
                 text = buildString {
-                    queue.running?.let { append("Running now: " + it) }
+                    queue.running?.let {
+                        append(context.getString(R.string.automation_running_now, it))
+                    }
                     if (queue.waiting.isNotEmpty()) {
                         if (isNotEmpty()) append(". ")
-                        append("Waiting: " + queue.waiting.joinToString(", "))
+                        append(
+                            context.getString(
+                                R.string.automation_waiting,
+                                queue.waiting.joinToString(", "),
+                            ),
+                        )
                     }
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -337,14 +336,14 @@ internal fun AutomationsSection(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Stop every automation", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = if (paused) {
-                        "Paused. Nothing runs: not a rule you press, not the folder watch, " +
-                            "not the periodic check. It stays paused until you turn this off."
-                    } else {
-                        "Turns every rule off at once, including the ones that run on their own."
-                    },
+                    stringResource(R.string.automation_stop_every),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(
+                        if (paused) R.string.automation_paused_body else R.string.automation_pause_body,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (paused) {
                         MaterialTheme.colorScheme.error
@@ -369,13 +368,13 @@ internal fun AutomationsSection(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(entry.name, style = MaterialTheme.typography.titleSmall)
                             Text(
-                                text = ruleSummary(entry),
+                                text = AutomationWords.ruleSummary(context, entry),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            AutomationHealth.of(entry, recentRuns).forEach { line ->
+                            AutomationHealth.of(entry, recentRuns).forEach { note ->
                                 Text(
-                                    text = line,
+                                    text = AutomationWords.health(context, note),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
@@ -400,18 +399,25 @@ internal fun AutomationsSection(
                             },
                         ) {
                             Text(
-                                when {
-                                    running == entry.id && stopRequested -> "Stopping…"
-                                    running == entry.id -> "Stop"
-                                    else -> "Run"
-                                },
+                                stringResource(
+                                    when {
+                                        running == entry.id && stopRequested ->
+                                            R.string.automation_stopping
+                                        running == entry.id -> R.string.automation_stop
+                                        else -> R.string.automation_run
+                                    },
+                                ),
                             )
                         }
-                        OutlinedButton(onClick = { editing = entry }) { Text("Open") }
+                        OutlinedButton(onClick = { editing = entry }) {
+                            Text(stringResource(R.string.automation_open))
+                        }
                         TextButton(
                             onClick = { onRulesChange(rules + AutomationRules.duplicated(entry)) },
-                        ) { Text("Duplicate") }
-                        TextButton(onClick = { deleting = entry }) { Text("Delete") }
+                        ) { Text(stringResource(R.string.automation_duplicate)) }
+                        TextButton(onClick = { deleting = entry }) {
+                            Text(stringResource(R.string.automation_delete))
+                        }
                     }
                 }
             }
@@ -419,7 +425,7 @@ internal fun AutomationsSection(
 
         if (rules.isEmpty()) {
             Text(
-                text = "No automations yet.",
+                text = stringResource(R.string.automation_none_yet),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -434,20 +440,21 @@ internal fun AutomationsSection(
                         folders = if (startFolder.isBlank()) emptyList() else listOf(startFolder),
                     )
                 },
-            ) { Text("New automation") }
+            ) { Text(stringResource(R.string.automation_new)) }
             OutlinedButton(
                 onClick = {
                     runs = runStore.runs()
                     showingRuns = true
                 },
-            ) { Text("What the rules did") }
+            ) { Text(stringResource(R.string.automation_what_rules_did)) }
         }
 
-        Text("A summary on a clock", style = MaterialTheme.typography.titleSmall)
         Text(
-            text = "The same summary the runs screen shares, written into a folder you pick. " +
-                "Nothing is sent anywhere and no server is involved. Android decides when it " +
-                "really runs, so a daily summary can arrive a day late.",
+            stringResource(R.string.automation_summary_heading),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            text = stringResource(R.string.automation_summary_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -459,15 +466,23 @@ internal fun AutomationsSection(
                 checked = reportSchedule.enabled,
                 onCheckedChange = { on -> saveReportSchedule(reportSchedule.copy(enabled = on)) },
             )
-            Text(if (reportSchedule.enabled) "On" else "Off")
+            Text(
+                stringResource(
+                    if (reportSchedule.enabled) R.string.automation_on else R.string.automation_off,
+                ),
+            )
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = { pickingReportFolder = true }) { Text("Choose the folder") }
+            OutlinedButton(onClick = { pickingReportFolder = true }) {
+                Text(stringResource(R.string.automation_choose_folder))
+            }
             Text(
-                text = reportSchedule.folder.ifBlank { "No folder chosen yet" },
+                text = reportSchedule.folder.ifBlank {
+                    stringResource(R.string.automation_no_folder)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -476,24 +491,27 @@ internal fun AutomationsSection(
             FilterChip(
                 selected = reportSchedule.everyDays == 1,
                 onClick = { saveReportSchedule(reportSchedule.copy(everyDays = 1)) },
-                label = { Text("Every day") },
+                label = { Text(stringResource(R.string.automation_every_day)) },
             )
             FilterChip(
                 selected = reportSchedule.everyDays == 7,
                 onClick = { saveReportSchedule(reportSchedule.copy(everyDays = 7)) },
-                label = { Text("Every week") },
+                label = { Text(stringResource(R.string.automation_every_week)) },
             )
         }
         if (reportSchedule.lastWrittenAt > 0) {
             Text(
-                text = "Last written " + whenItWas(reportSchedule.lastWrittenAt),
+                text = stringResource(
+                    R.string.automation_last_written,
+                    whenItWas(reportSchedule.lastWrittenAt),
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (reportSchedule.enabled && !reportSchedule.ready) {
             Text(
-                text = "Pick a folder and the summaries start.",
+                text = stringResource(R.string.automation_pick_folder_summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -501,10 +519,10 @@ internal fun AutomationsSection(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { exportRules.launch("catfe-rules.json") }) {
-                Text("Export the rules")
+                Text(stringResource(R.string.automation_export))
             }
             OutlinedButton(onClick = { importRules.launch(arrayOf("application/json", "*/*")) }) {
-                Text("Bring rules in")
+                Text(stringResource(R.string.automation_import))
             }
         }
         transferMessage?.let { message ->
@@ -515,11 +533,12 @@ internal fun AutomationsSection(
             )
         }
 
-        Text("Start from a template", style = MaterialTheme.typography.titleSmall)
         Text(
-            text = "A template opens in the builder with its conditions and actions " +
-                "already set. Nothing runs until you save it and press Run, and the " +
-                "builder says what is still missing.",
+            stringResource(R.string.automation_templates_heading),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            text = stringResource(R.string.automation_templates_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -536,8 +555,10 @@ internal fun AutomationsSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = stringResource(AutomationWords.categoryTitle(template.category)) +
-                            " · built in",
+                        text = stringResource(
+                            R.string.automation_built_in,
+                            stringResource(AutomationWords.categoryTitle(template.category)),
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -549,13 +570,16 @@ internal fun AutomationsSection(
                             )
                         },
                     ) {
-                        Text("Use this one")
+                        Text(stringResource(R.string.automation_use_this))
                     }
                 }
             }
         }
         if (savedTemplates.isNotEmpty()) {
-            Text("Your templates", style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.automation_your_templates),
+                style = MaterialTheme.typography.titleSmall,
+            )
             savedTemplates.forEach { template ->
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(12.dp)) {
@@ -566,13 +590,16 @@ internal fun AutomationsSection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = "Yours · saved " + whenItWas(template.savedAtMillis),
+                            text = stringResource(
+                                R.string.automation_yours_saved,
+                                whenItWas(template.savedAtMillis),
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = { editing = template.toRule() }) {
-                                Text("Use this one")
+                                Text(stringResource(R.string.automation_use_this))
                             }
                             TextButton(
                                 onClick = {
@@ -582,13 +609,13 @@ internal fun AutomationsSection(
                                             ".json",
                                     )
                                 },
-                            ) { Text("Share it as a file") }
+                            ) { Text(stringResource(R.string.automation_share_file)) }
                             TextButton(
                                 onClick = {
                                     templateStore.delete(template.id)
                                     savedTemplates = templateStore.read()
                                 },
-                            ) { Text("Delete") }
+                            ) { Text(stringResource(R.string.automation_delete)) }
                         }
                     }
                 }
@@ -597,19 +624,18 @@ internal fun AutomationsSection(
         OutlinedButton(
             onClick = { savingTemplate = true },
             enabled = rules.isNotEmpty(),
-        ) { Text("Save a rule as a template") }
+        ) { Text(stringResource(R.string.automation_save_template)) }
         OutlinedButton(onClick = { showingRepository = true }) {
-            Text("Connect a GitHub repository")
+            Text(stringResource(R.string.automation_connect_repo))
         }
         Text(
-            text = "A repository of templates he can read from: nothing in it runs when it is " +
-                "read, and every template it offers has to be looked at and saved first.",
+            text = stringResource(R.string.automation_repo_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (rules.isEmpty()) {
             Text(
-                text = "Write a rule first: a template is one of your rules kept as a starting point.",
+                text = stringResource(R.string.automation_write_first),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -658,11 +684,9 @@ internal fun AutomationsSection(
     deleting?.let { entry ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete this automation?") },
+            title = { Text(stringResource(R.string.automation_delete_title)) },
             text = {
-                Text(
-                    "The rule and its settings go; the files it already touched stay as they are.",
-                )
+                Text(stringResource(R.string.automation_delete_body))
             },
             confirmButton = {
                 TextButton(
@@ -670,10 +694,12 @@ internal fun AutomationsSection(
                         onRulesChange(rules.filterNot { it.id == entry.id })
                         deleting = null
                     },
-                ) { Text("Delete") }
+                ) { Text(stringResource(R.string.automation_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { deleting = null }) { Text("Keep") }
+                TextButton(onClick = { deleting = null }) {
+                    Text(stringResource(R.string.automation_keep))
+                }
             },
         )
     }
@@ -849,7 +875,7 @@ private fun RepositoryDialog(
                     HorizontalDivider()
                     Text(entry.name, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = ruleSummary(rule),
+                        text = AutomationWords.ruleSummary(context, rule),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -907,17 +933,17 @@ private fun SaveTemplateDialog(
     onSave: (SavedTemplate) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     var chosen by remember { mutableStateOf(rules.first()) }
     var name by remember { mutableStateOf(chosen.name) }
-    var summary by remember { mutableStateOf(ruleSummary(chosen)) }
+    var summary by remember { mutableStateOf(AutomationWords.ruleSummary(context, chosen)) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Save a rule as a template") },
+        title = { Text(stringResource(R.string.automation_save_template)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Pick the rule to keep. The template is a copy: it opens in the " +
-                        "builder switched off, and the rule it came from stays as it is.",
+                    text = stringResource(R.string.automation_template_pick_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -926,7 +952,7 @@ private fun SaveTemplateDialog(
                         onClick = {
                             chosen = rule
                             name = rule.name
-                            summary = ruleSummary(rule)
+                            summary = AutomationWords.ruleSummary(context, rule)
                         },
                     ) {
                         Text((if (rule.id == chosen.id) "• " else "") + rule.name)
@@ -935,13 +961,13 @@ private fun SaveTemplateDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Template name") },
+                    label = { Text(stringResource(R.string.automation_template_name)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = summary,
                     onValueChange = { summary = it },
-                    label = { Text("What it does") },
+                    label = { Text(stringResource(R.string.automation_template_summary)) },
                 )
             }
         },
@@ -959,40 +985,14 @@ private fun SaveTemplateDialog(
                     )
                 },
                 enabled = name.isNotBlank(),
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.automation_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.automation_cancel)) }
         },
     )
 }
 
-/** One line for the list: when it runs, what it matches and what it does. */
-internal fun ruleSummary(rule: AutomationRule): String {
-    val conditions = rule.blocks.sumOf { it.conditions.size }
-    val actions = rule.actions.size
-    return listOf(
-        triggerSummary(rule.trigger),
-        if (conditions == 1) "1 condition" else conditions.toString() + " conditions",
-        if (actions == 1) "1 action" else actions.toString() + " actions",
-        if (rule.folders.size == 1) "1 folder" else rule.folders.size.toString() + " folders",
-    ).joinToString(" · ")
-}
-
-internal fun triggerSummary(trigger: AutomationTrigger): String = when (trigger) {
-    AutomationTrigger.OnDemand -> "Runs when you press Run"
-    AutomationTrigger.OnFolderChange -> "Runs when a folder changes"
-    AutomationTrigger.OnCharge -> "Runs while the phone is charging"
-    is AutomationTrigger.OnLowStorage ->
-        "Runs when less than " + trigger.freeGigabytes + " GB is free"
-    is AutomationTrigger.OnFileCount ->
-        "Runs when a folder holds more than " + trigger.files + " files"
-    AutomationTrigger.AfterIndexScan -> "Runs when an index scan finishes"
-    is AutomationTrigger.AtTime -> "Runs once at " + two(trigger.hour) + ":" + two(trigger.minute)
-    is AutomationTrigger.EveryHours -> "Runs every " + trigger.hours + " hours"
-}
-
-private fun two(value: Int): String = value.toString().padStart(2, '0')
 
 @Composable
 private fun RuleBuilder(
@@ -1116,7 +1116,7 @@ private fun RuleBuilder(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = whenItWas(version.atMillis) + " · " +
-                                    ruleSummary(version.rule),
+                                    AutomationWords.ruleSummary(context, version.rule),
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.weight(1f),
                             )

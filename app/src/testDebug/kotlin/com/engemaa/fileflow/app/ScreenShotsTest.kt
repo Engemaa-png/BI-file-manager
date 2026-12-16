@@ -315,6 +315,27 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the automations section in Arabic`() {
+        // The rules list is where the words of a rule meet the words of the page: the line
+        // under a rule's name is built from counts, which Arabic shapes differently.
+        val bitmap = render("automations-ar") {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                AutomationsSection(
+                    rules = listOf(rule()),
+                    onRulesChange = {},
+                    startFolder = "/storage/emulated/0/Download",
+                )
+            }
+        }
+        report("automations-ar", bitmap)
+    }
+
+    @Test
     fun `a collection, with the way out at the bottom`() {
         val collection = BrowserUiState(
             folderId = "collection-1",
