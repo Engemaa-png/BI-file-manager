@@ -644,9 +644,33 @@ class ScreenShotsTest {
             folderId = "root/Empty",
             crumbs = listOf(Crumb("root", "Internal storage"), Crumb("root/Empty", "Empty")),
             items = emptyList(),
+            // The provider calls the root "Internal storage" in English; the screen says its
+            // own word for it, which is what this render is here to show.
+            deviceStorageRootId = "root",
         )
         val bitmap = render("empty-ar") { BrowserScreen(state = state, actions = quietActions()) }
         report("empty-ar", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the strip of open folders in Arabic`() {
+        // The strip is where a folder's name meets the app's own word for the phone's
+        // storage, and where the two things a tab says out loud are written.
+        val crumbs = listOf(Crumb("root", "Internal storage"), Crumb("root/One", "One"))
+        val state = BrowserUiState(
+            folderId = "root/One",
+            crumbs = crumbs,
+            items = listOf(file("note.txt", "text/plain")),
+            tabs = listOf(
+                BrowserTab(id = "a", folderId = "root/One", title = "One", crumbs = crumbs),
+                BrowserTab(id = "b", folderId = "root", title = "Internal storage", crumbs = crumbs),
+            ),
+            activeTabId = "a",
+            deviceStorageRootId = "root",
+        )
+        val bitmap = render("tabs-ar") { BrowserScreen(state = state, actions = quietActions()) }
+        report("tabs-ar", bitmap)
     }
 
     @Test

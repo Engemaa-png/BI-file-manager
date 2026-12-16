@@ -327,6 +327,10 @@ internal fun BrowserHost(
                 listingCache = listingCache,
                 rootFolderId = root.id,
                 rootFolderName = root.displayName,
+                // The device's own storage is named by the app, in English, in the module
+                // that finds it: the screen says its own word for it instead.
+                rootNameIsTheAppsOwn = root.providerId ==
+                    com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider.PROVIDER_ID,
                 startFolderId = startFolderId,
             )
         },

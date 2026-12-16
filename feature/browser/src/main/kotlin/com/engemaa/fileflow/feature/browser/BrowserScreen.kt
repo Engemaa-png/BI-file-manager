@@ -258,6 +258,7 @@ fun BrowserScreen(
                     onSwitch = actions.switchTab,
                     onClose = actions.closeTab,
                     onOpen = actions.openTab,
+                    deviceStorageRootId = state.deviceStorageRootId,
                 )
 
                 BrowserControls(
@@ -282,7 +283,11 @@ fun BrowserScreen(
                     },
                 )
 
-                PathStrip(crumbs = state.crumbs, onCrumbClick = actions.openCrumb)
+                PathStrip(
+                    crumbs = state.crumbs,
+                    onCrumbClick = actions.openCrumb,
+                    deviceStorageRootId = state.deviceStorageRootId,
+                )
 
                 if (state.allTags.isNotEmpty()) {
                     TagFilterRow(

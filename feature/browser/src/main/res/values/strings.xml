@@ -231,4 +231,8 @@
     <string name="browser_try_again">Try again</string>
     <string name="browser_empty_title">This folder is empty</string>
     <string name="browser_empty_detail">Make something here, or paste what you copied.</string>
+
+    <!-- The strip of open folders. -->
+    <string name="tab_close">Close %1$s</string>
+    <string name="tab_open_another">Open another tab</string>
 </resources>

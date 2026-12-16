@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /**
@@ -57,7 +58,10 @@ internal fun TabStrip(
     onSwitch: (String) -> Unit,
     onClose: (String) -> Unit,
     onOpen: () -> Unit,
+    /** The root folder, when the app says its own word for it instead of the given name. */
+    deviceStorageRootId: String? = null,
 ) {
+    val rootWord = stringResource(R.string.chrome_internal_storage)
     if (tabs.size < 2) return
     Row(
         modifier = Modifier
@@ -83,8 +87,9 @@ internal fun TabStrip(
                     .padding(start = 12.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val label = if (tab.folderId == deviceStorageRootId) rootWord else tabLabel(tab, tabs)
                 Text(
-                    text = tabLabel(tab, tabs),
+                    text = label,
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -92,14 +97,14 @@ internal fun TabStrip(
                 IconButton(onClick = { onClose(tab.id) }, modifier = Modifier.size(28.dp)) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close " + tabLabel(tab, tabs),
+                        contentDescription = stringResource(R.string.tab_close, label),
                         modifier = Modifier.size(16.dp),
                     )
                 }
             }
         }
         IconButton(onClick = onOpen, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Default.Add, contentDescription = "Open another tab")
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.tab_open_another))
         }
     }
 }

@@ -317,7 +317,13 @@ private fun SelectionAction(icon: ImageVector, label: String, onClick: () -> Uni
  * line and never two.
  */
 @Composable
-internal fun PathStrip(crumbs: List<Crumb>, onCrumbClick: (Crumb) -> Unit) {
+internal fun PathStrip(
+    crumbs: List<Crumb>,
+    onCrumbClick: (Crumb) -> Unit,
+    /** The root folder, when the app says its own word for it instead of the given name. */
+    deviceStorageRootId: String? = null,
+) {
+    val rootWord = stringResource(R.string.chrome_internal_storage)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -336,7 +342,7 @@ internal fun PathStrip(crumbs: List<Crumb>, onCrumbClick: (Crumb) -> Unit) {
             }
             val isCurrent = index == crumbs.lastIndex
             Text(
-                text = crumb.name,
+                text = if (crumb.id == deviceStorageRootId) rootWord else crumb.name,
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

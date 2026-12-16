@@ -260,4 +260,8 @@
     <string name="browser_try_again">إعادة المحاولة</string>
     <string name="browser_empty_title">هذا المجلد فارغ</string>
     <string name="browser_empty_detail">أنشئ شيئًا هنا، أو الصق ما نسخته.</string>
+
+    <!-- The strip of open folders. -->
+    <string name="tab_close">إغلاق %1$s</string>
+    <string name="tab_open_another">فتح تبويب آخر</string>
 </resources>

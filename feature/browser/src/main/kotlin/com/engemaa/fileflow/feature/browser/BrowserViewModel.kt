@@ -120,6 +120,8 @@ class BrowserViewModel(
     private val detailSettings: DetailSettingsRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
+    /** Whether the root's own name is the app's word for the phone's storage. */
+    private val rootNameIsTheAppsOwn: Boolean = false,
     /** Where a place wants the browser to start, when it has a folder of its own in mind. */
     private val startFolderId: String? = null,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
@@ -130,7 +132,11 @@ class BrowserViewModel(
     private val zipReader: ZipArchiveReader = ZipArchiveReader(),
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(BrowserUiState())
+    private val _state = MutableStateFlow(
+        BrowserUiState(
+            deviceStorageRootId = rootFolderId.takeIf { rootNameIsTheAppsOwn },
+        ),
+    )
     val state: StateFlow<BrowserUiState> = _state.asStateFlow()
 
     private val searchEngine = FileSearchEngine(provider)

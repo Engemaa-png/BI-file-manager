@@ -86,6 +86,15 @@ data class BrowserUiState(
     val activeTabId: String? = null,
     val folderId: String? = null,
     val crumbs: List<Crumb> = emptyList(),
+    /**
+     * The root folder, when its name is the app's own word for the phone's storage.
+     *
+     * The storage root is called "Internal storage" by the module that finds it, in English,
+     * because that module has no string resources. When this is set, the path and the tabs
+     * say the app's own word for the crumb or tab that sits on this folder, instead of the
+     * name the provider gave it.
+     */
+    val deviceStorageRootId: String? = null,
     val items: List<StorageFile> = emptyList(),
     /** Whether the files whose names begin with a dot are on screen. */
     val showHidden: Boolean = false,

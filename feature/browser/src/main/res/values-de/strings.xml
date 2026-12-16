@@ -224,4 +224,8 @@
     <string name="browser_try_again">Noch einmal versuchen</string>
     <string name="browser_empty_title">Dieser Ordner ist leer</string>
     <string name="browser_empty_detail">Erstelle hier etwas oder füge ein, was du kopiert hast.</string>
+
+    <!-- The strip of open folders. -->
+    <string name="tab_close">%1$s schließen</string>
+    <string name="tab_open_another">Weiteren Tab öffnen</string>
 </resources>
