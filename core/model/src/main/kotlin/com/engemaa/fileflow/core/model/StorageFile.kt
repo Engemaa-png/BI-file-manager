@@ -29,8 +29,16 @@ object SizeFormat {
     fun of(bytes: Long?): String = formatSize(bytes)
 }
 
-/** Human readable byte size, e.g. "1.4 MB". Kept here so every screen agrees. */
-fun formatSize(bytes: Long?): String {
+/**
+ * Human readable byte size, e.g. "1.4 MB". Kept here so every screen agrees.
+ *
+ * The number and its unit are wrapped so they keep their order in a right-to-left line: an
+ * Arabic screen that drew "MB 1.4" would be saying something else.
+ */
+fun formatSize(bytes: Long?): String = Numbers.withUnit(sizeText(bytes))
+
+/** The size in words, before the direction wrapping. */
+private fun sizeText(bytes: Long?): String {
     if (bytes == null || bytes < 0) return ""
     if (bytes < 1024) return "$bytes B"
     val units = listOf("KB", "MB", "GB", "TB")

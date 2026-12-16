@@ -119,10 +119,10 @@ class FileSorterTest {
 
     @Test
     fun `size formatting is readable`() {
-        assertEquals("0 B", formatSize(0))
-        assertEquals("512 B", formatSize(512))
-        assertEquals("1.0 KB", formatSize(1024))
-        assertEquals("1.5 MB", formatSize(1536L * 1024L))
+        assertEquals(Numbers.withUnit("0 B"), formatSize(0))
+        assertEquals(Numbers.withUnit("512 B"), formatSize(512))
+        assertEquals(Numbers.withUnit("1.0 KB"), formatSize(1024))
+        assertEquals(Numbers.withUnit("1.5 MB"), formatSize(1536L * 1024L))
         assertEquals("", formatSize(null))
     }
 }

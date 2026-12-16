@@ -274,7 +274,12 @@ data class BrowserUiState(
         get() {
             val current = progress ?: return operationLabel ?: "Working"
             val fraction = progressFraction
-            val percent = if (fraction != null) " " + (fraction * 100).toInt() + "%" else ""
+            // The number and the sign are one piece of text, or Arabic draws them apart.
+            val percent = if (fraction != null) {
+                " " + com.engemaa.fileflow.core.model.Numbers.withUnit((fraction * 100).toInt().toString() + "%")
+            } else {
+                ""
+            }
             val total = current.totalBytes
             val bytes = when {
                 total != null && total > 0 ->
