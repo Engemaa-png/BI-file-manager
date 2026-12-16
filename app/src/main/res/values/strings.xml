@@ -64,7 +64,6 @@
     <string name="archive_as_they_are">As they are</string>
     <string name="archive_when_same_name">When two files have the same name</string>
     <string name="archive_same_name_note">Inside the archive, two files can end up with one name. This is what happens without asking; renaming always asks, because the new name has to come from you.</string>
-    <string name="archive_conflict_rename">Rename</string>
     <string name="archive_when_extracting">When extracting</string>
     <string name="archive_extract_note">Take the contents out into a folder named after the archive, or straight into the folder you are in.</string>
     <string name="archive_straight_out">Straight out</string>

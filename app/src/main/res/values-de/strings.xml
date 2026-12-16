@@ -59,7 +59,6 @@
     <string name="archive_as_they_are">So wie sie sind</string>
     <string name="archive_when_same_name">Wenn zwei Dateien denselben Namen haben</string>
     <string name="archive_same_name_note">Im Archiv können zwei Dateien auf einen Namen kommen. Das geschieht ohne Nachfrage; Umbenennen fragt immer, weil der neue Name von dir kommen muss.</string>
-    <string name="archive_conflict_rename">Umbenennen</string>
     <string name="archive_when_extracting">Beim Entpacken</string>
     <string name="archive_extract_note">Lege den Inhalt in einen Ordner mit dem Namen des Archivs, oder direkt in den Ordner, in dem du bist.</string>
     <string name="archive_straight_out">Direkt heraus</string>
