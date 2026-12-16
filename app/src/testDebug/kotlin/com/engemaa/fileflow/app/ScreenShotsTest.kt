@@ -154,9 +154,13 @@ class ScreenShotsTest {
         // nothing at all. It is measured and placed by hand at the width of the screen.
         if (view.width == 0 || view.height == 0) {
             val width = compose.activity.window.decorView.width.coerceAtLeast(822)
+            // The height is the screen's, as a ceiling rather than as a suggestion: a body
+            // that scrolls inside the dialog measures itself to nothing at all when it is
+            // told its height is unbounded, which drew an empty box where the form should be.
+            val height = compose.activity.window.decorView.height.coerceAtLeast(1578)
             view.measure(
                 android.view.View.MeasureSpec.makeMeasureSpec(width, android.view.View.MeasureSpec.EXACTLY),
-                android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED),
+                android.view.View.MeasureSpec.makeMeasureSpec(height, android.view.View.MeasureSpec.AT_MOST),
             )
             view.layout(0, 0, view.measuredWidth, view.measuredHeight)
         }
