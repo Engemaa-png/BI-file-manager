@@ -90,8 +90,11 @@ everything else is listed as not built yet.
   chrome (the search field, the grid and list switches, the selection actions and the side
   sheet), the tools as full screens, and the Settings sections that describe what the app does
   (the bin, the archive types and their two questions, what a row shows, the icons for a kind
-  of file); the rest of the screens still say their words in code and are being moved over a
-  screen at a time.
+  of file), and the appearance editor with the theme editor around it (the mode, the accent,
+  the text colour, the letters, the surface behind the list, the background picture with its
+  dimming, the transparency of the panels, and the menu and Settings colours), down to the
+  names of the starting colours, which a screen reader speaks on a swatch; the rest of the
+  screens still say their words in code and are being moved over a screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents

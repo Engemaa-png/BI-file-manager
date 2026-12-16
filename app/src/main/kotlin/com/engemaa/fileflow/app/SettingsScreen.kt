@@ -79,6 +79,7 @@ import com.engemaa.fileflow.core.model.AppTypeface
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.model.LoggedOperation
+import com.engemaa.fileflow.core.model.Numbers
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.SurfaceTint
@@ -682,7 +683,7 @@ internal fun ThemeModeAccentEditor(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
 ) {
-    Text(text = "Mode", style = MaterialTheme.typography.titleSmall)
+    Text(text = stringResource(R.string.theme_mode), style = MaterialTheme.typography.titleSmall)
     // Wraps rather than overflowing: three chips fit a phone at the normal text
     // size, and at a large one the last of them, System, was pushed off the right
     // edge where it could not be chosen.
@@ -699,7 +700,7 @@ internal fun ThemeModeAccentEditor(
         }
     }
 
-    Text(text = "Accent", style = MaterialTheme.typography.titleSmall)
+    Text(text = stringResource(R.string.theme_accent), style = MaterialTheme.typography.titleSmall)
     SwatchRow(
         presets = ThemeAccents.presets.map { it.name to it.seed },
         selected = theme.accentSeed,
@@ -709,7 +710,6 @@ internal fun ThemeModeAccentEditor(
         colour = theme.accentSeed,
         onChange = { onThemeChange(theme.copy(accentSeed = it)) },
     )
-
 }
 
 /** The text colour, the letters and the surface behind the list. */
@@ -718,10 +718,12 @@ internal fun ThemeTextLettersEditor(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
 ) {
-    Text(text = "Text colour", style = MaterialTheme.typography.titleSmall)
     Text(
-        text = "The theme's own colour unless you pick one. A colour that cannot be read " +
-            "on the background is moved until it can, rather than refused.",
+        text = stringResource(R.string.theme_text_colour),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Text(
+        text = stringResource(R.string.theme_text_colour_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -729,7 +731,7 @@ internal fun ThemeTextLettersEditor(
         FilterChip(
             selected = theme.textColour == null,
             onClick = { onThemeChange(theme.copy(textColour = null)) },
-            label = { Text("Theme's own") },
+            label = { Text(stringResource(R.string.theme_own_colour)) },
         )
     }
     SwatchRow(
@@ -744,7 +746,7 @@ internal fun ThemeTextLettersEditor(
         )
     }
 
-    Text(text = "Letters", style = MaterialTheme.typography.titleSmall)
+    Text(text = stringResource(R.string.theme_letters), style = MaterialTheme.typography.titleSmall)
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -758,12 +760,15 @@ internal fun ThemeTextLettersEditor(
         }
     }
 
-    Text(text = "Surface behind the list", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = stringResource(R.string.theme_surface_behind_list),
+        style = MaterialTheme.typography.titleSmall,
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
             selected = theme.surfaceTint == null,
             onClick = { onThemeChange(theme.copy(surfaceTint = null)) },
-            label = { Text("None") },
+            label = { Text(stringResource(R.string.theme_none)) },
         )
     }
     SwatchRow(
@@ -777,7 +782,6 @@ internal fun ThemeTextLettersEditor(
             onChange = { onThemeChange(theme.copy(surfaceTint = it)) },
         )
     }
-
 }
 
 /** The picture behind the interface, and how far the panels let it through. */
@@ -786,14 +790,18 @@ internal fun ThemeBackgroundEditor(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
 ) {
-    Text(text = "Background picture", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = stringResource(R.string.theme_background_picture),
+        style = MaterialTheme.typography.titleSmall,
+    )
     BackgroundPictureSection(settings = theme, onChange = onThemeChange)
 
-    Text(text = "Transparency", style = MaterialTheme.typography.titleSmall)
     Text(
-        text = "How far the panels let a background picture through. It only shows while " +
-            "a picture is set; the closer to solid, the easier the text is to read over a " +
-            "busy one.",
+        text = stringResource(R.string.theme_transparency),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Text(
+        text = stringResource(R.string.theme_transparency_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -804,7 +812,12 @@ internal fun ThemeBackgroundEditor(
         modifier = Modifier.fillMaxWidth(),
     )
     Text(
-        text = "Panels are " + ((theme.panelAlpha * 100).roundToInt()) + "% solid",
+        // The number and its sign stay in that order in Arabic: the pair goes through
+        // Numbers, which is the one place that keeps a figure and its unit together.
+        text = stringResource(
+            R.string.theme_panels_solid,
+            Numbers.withUnit((theme.panelAlpha * 100).roundToInt().toString() + "%"),
+        ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -817,17 +830,19 @@ internal fun FileMenuSection(
     onThemeChange: (ThemeSettings) -> Unit,
 ) {
     Text(
-        text = "The sheet that rises from the bottom when a file is held. It can have a " +
-            "surface and a text colour of its own, apart from the rest of the app.",
+        text = stringResource(R.string.theme_menu_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Text(text = "Menu surface", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = stringResource(R.string.theme_menu_surface),
+        style = MaterialTheme.typography.titleSmall,
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
             selected = theme.menuSurface == null,
             onClick = { onThemeChange(theme.copy(menuSurface = null)) },
-            label = { Text("Theme's own") },
+            label = { Text(stringResource(R.string.theme_own_colour)) },
         )
     }
     SwatchRow(
@@ -842,12 +857,15 @@ internal fun FileMenuSection(
         )
     }
 
-    Text(text = "Menu text", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = stringResource(R.string.theme_menu_text),
+        style = MaterialTheme.typography.titleSmall,
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
             selected = theme.menuText == null,
             onClick = { onThemeChange(theme.copy(menuText = null)) },
-            label = { Text("Theme's own") },
+            label = { Text(stringResource(R.string.theme_own_colour)) },
         )
     }
     SwatchRow(
@@ -870,17 +888,19 @@ internal fun SettingsColoursSection(
     onThemeChange: (ThemeSettings) -> Unit,
 ) {
     Text(
-        text = "This page can wear a surface and a text colour of its own, so the settings " +
-            "are read against what suits them rather than what suits the file list.",
+        text = stringResource(R.string.theme_settings_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Text(text = "Settings surface", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = stringResource(R.string.theme_settings_surface),
+        style = MaterialTheme.typography.titleSmall,
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
             selected = theme.settingsSurface == null,
             onClick = { onThemeChange(theme.copy(settingsSurface = null)) },
-            label = { Text("Theme's own") },
+            label = { Text(stringResource(R.string.theme_own_colour)) },
         )
     }
     SwatchRow(
@@ -895,12 +915,15 @@ internal fun SettingsColoursSection(
         )
     }
 
-    Text(text = "Settings text", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = stringResource(R.string.theme_settings_text),
+        style = MaterialTheme.typography.titleSmall,
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
             selected = theme.settingsText == null,
             onClick = { onThemeChange(theme.copy(settingsText = null)) },
-            label = { Text("Theme's own") },
+            label = { Text(stringResource(R.string.theme_own_colour)) },
         )
     }
     SwatchRow(
@@ -917,14 +940,48 @@ internal fun SettingsColoursSection(
 }
 
 /** How a kind of file is named in this screen. */
+@Composable
 internal fun extensionLabel(extension: String): String =
-    if (extension.isEmpty()) "Files with no extension" else "Every ." + extension + " file"
+    if (extension.isEmpty()) {
+        stringResource(R.string.icons_no_extension)
+    } else {
+        stringResource(R.string.icons_every_file, extension)
+    }
 
+@Composable
 internal fun typefaceLabel(face: AppTypeface): String = when (face) {
-    AppTypeface.DEFAULT -> "The app's own"
-    AppTypeface.SANS -> "Sans"
-    AppTypeface.SERIF -> "Serif"
-    AppTypeface.MONO -> "Monospace"
+    AppTypeface.DEFAULT -> stringResource(R.string.theme_typeface_app)
+    AppTypeface.SANS -> stringResource(R.string.theme_typeface_sans)
+    AppTypeface.SERIF -> stringResource(R.string.theme_typeface_serif)
+    AppTypeface.MONO -> stringResource(R.string.theme_typeface_mono)
+}
+
+/**
+ * The word for a starting colour, in the language the app is speaking.
+ *
+ * The presets are named in code, in English, and their names are what a screen
+ * reader says on a swatch. A name with no word of its own comes back as 0 and the
+ * swatch keeps the name it was saved with, rather than showing nothing.
+ */
+@StringRes
+internal fun presetNameRes(name: String): Int = when (name) {
+    "Catfe" -> R.string.colour_catfe
+    "Forest" -> R.string.colour_forest
+    "Ocean" -> R.string.colour_ocean
+    "Violet" -> R.string.colour_violet
+    "Amber" -> R.string.colour_amber
+    "Rose" -> R.string.colour_rose
+    "Slate" -> R.string.colour_slate
+    "Ink" -> R.string.colour_ink
+    "Navy" -> R.string.colour_navy
+    "Plum" -> R.string.colour_plum
+    "Espresso" -> R.string.colour_espresso
+    "Steel" -> R.string.colour_steel
+    "Paper" -> R.string.colour_paper
+    "Sand" -> R.string.colour_sand
+    "Mint" -> R.string.colour_mint
+    "Sky" -> R.string.colour_sky
+    else -> 0
 }
 
 @Composable
@@ -951,6 +1008,10 @@ private fun SwatchRow(
     ) {
         presets.forEach { (name, colour) ->
             val isSelected = selected == colour
+            // The name is spoken rather than drawn, so it is spoken in the language
+            // the app is in.
+            val word = presetNameRes(name)
+            val spoken = if (word == 0) name else stringResource(word)
             // The circle is 40dp, the area a finger has to hit is 48dp: the
             // smallest target Android asks for. A swatch sized to its picture was
             // four pixels short of it on every side.
@@ -958,7 +1019,7 @@ private fun SwatchRow(
                 modifier = Modifier
                     .size(48.dp)
                     .clickable { onPick(colour) }
-                    .semantics { contentDescription = name },
+                    .semantics { contentDescription = spoken },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
@@ -1052,7 +1113,7 @@ internal fun BackgroundPictureSection(
             // alive, which is why a chosen picture used to vanish.
             val saved = store.save(uri)
             if (saved == null) {
-                problem = "That picture could not be read. Try another one."
+                problem = context.getString(R.string.theme_picture_problem)
             } else {
                 problem = null
                 onChange(settings.copy(backgroundUri = saved))
@@ -1066,7 +1127,15 @@ internal fun BackgroundPictureSection(
             BackgroundPreview(uriString = current)
         }
         TextButton(onClick = { picker.launch(arrayOf("image/*")) }) {
-            Text(if (settings.backgroundUri == null) "Choose a picture" else "Change picture")
+            Text(
+                stringResource(
+                    if (settings.backgroundUri == null) {
+                        R.string.theme_picture_choose
+                    } else {
+                        R.string.theme_picture_change
+                    },
+                ),
+            )
         }
         if (settings.backgroundUri != null) {
             TextButton(
@@ -1076,7 +1145,7 @@ internal fun BackgroundPictureSection(
                     onChange(settings.copy(backgroundUri = null))
                 },
             ) {
-                Text("Remove")
+                Text(stringResource(R.string.theme_picture_remove))
             }
         }
     }
@@ -1090,7 +1159,10 @@ internal fun BackgroundPictureSection(
     }
 
     if (settings.backgroundUri != null) {
-        Text(text = "Dimming", style = MaterialTheme.typography.bodySmall)
+        Text(
+            text = stringResource(R.string.theme_picture_dimming),
+            style = MaterialTheme.typography.bodySmall,
+        )
         Slider(
             value = settings.backgroundDim,
             onValueChange = { onChange(settings.copy(backgroundDim = it.coerceIn(0f, 1f))) },
@@ -1098,7 +1170,7 @@ internal fun BackgroundPictureSection(
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            text = "More dimming keeps the text easy to read over a busy picture.",
+            text = stringResource(R.string.theme_picture_dimming_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1141,14 +1213,14 @@ private fun BackgroundPreview(uriString: String) {
         when {
             bitmap != null -> Image(
                 bitmap = bitmap,
-                contentDescription = "The chosen background picture",
+                contentDescription = stringResource(R.string.theme_picture_chosen),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
 
             failed -> Icon(
                 imageVector = Icons.Default.BrokenImage,
-                contentDescription = "This picture cannot be read",
+                contentDescription = stringResource(R.string.theme_picture_broken),
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(20.dp),
             )
@@ -1156,10 +1228,11 @@ private fun BackgroundPreview(uriString: String) {
     }
 }
 
+@Composable
 internal fun themeModeLabel(mode: ThemeMode): String = when (mode) {
-    ThemeMode.SYSTEM -> "Follow the device"
-    ThemeMode.LIGHT -> "Light"
-    ThemeMode.DARK -> "Dark"
+    ThemeMode.SYSTEM -> stringResource(R.string.theme_mode_system)
+    ThemeMode.LIGHT -> stringResource(R.string.theme_mode_light)
+    ThemeMode.DARK -> stringResource(R.string.theme_mode_dark)
 }
 
 /**
@@ -1241,12 +1314,11 @@ internal fun ThemeEditorEntry(
     onQuickChange: (ThemeSettings) -> Unit,
 ) {
     Text(
-        text = "The theme is edited on a copy: nothing changes until you save it, and you " +
-            "can look at the old one and the new one before you decide.",
+        text = stringResource(R.string.theme_entry_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Text(text = "Mode", style = MaterialTheme.typography.titleSmall)
+    Text(text = stringResource(R.string.theme_mode), style = MaterialTheme.typography.titleSmall)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ThemeMode.entries.forEach { mode ->
             FilterChip(
@@ -1256,7 +1328,7 @@ internal fun ThemeEditorEntry(
             )
         }
     }
-    Button(onClick = onOpen) { Text("Open the theme editor") }
+    Button(onClick = onOpen) { Text(stringResource(R.string.theme_open_editor)) }
 }
 
 /**

@@ -77,4 +77,92 @@
     <string name="archive_conflict_rename">Rename one of them</string>
     <string name="archive_conflict_overwrite">Overwrite</string>
     <string name="archive_conflict_suffix">Add a number</string>
+
+    <!-- Settings: the appearance editor. -->
+    <string name="theme_mode">Mode</string>
+    <string name="theme_accent">Accent</string>
+    <string name="theme_own_colour">As the theme has it</string>
+    <string name="theme_none">None</string>
+    <string name="theme_mode_system">Follow the device</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_text_colour">Text colour</string>
+    <string name="theme_text_colour_note">The colour the theme chose, unless you pick one. A colour that cannot be read on the background is moved until it can, rather than refused.</string>
+    <string name="theme_letters">Letters</string>
+    <string name="theme_typeface_app">App default</string>
+    <string name="theme_typeface_sans">Sans</string>
+    <string name="theme_typeface_serif">Serif</string>
+    <string name="theme_typeface_mono">Monospace</string>
+    <string name="theme_surface_behind_list">Surface behind the list</string>
+    <string name="theme_background_picture">Background picture</string>
+    <string name="theme_picture_choose">Choose a picture</string>
+    <string name="theme_picture_change">Change picture</string>
+    <string name="theme_picture_remove">Remove</string>
+    <string name="theme_picture_problem">That picture could not be read. Try another one.</string>
+    <string name="theme_picture_chosen">The chosen background picture</string>
+    <string name="theme_picture_broken">This picture cannot be read</string>
+    <string name="theme_picture_dimming">Dimming</string>
+    <string name="theme_picture_dimming_note">More dimming keeps the text easy to read over a busy picture.</string>
+    <string name="theme_transparency">Transparency</string>
+    <string name="theme_transparency_note">How far the panels let a background picture through. It only shows while a picture is set; the closer to solid, the easier the text is to read over a busy one.</string>
+    <string name="theme_panels_solid">Panels are %1$s solid</string>
+    <string name="theme_red">Red</string>
+    <string name="theme_green">Green</string>
+    <string name="theme_blue">Blue</string>
+    <string name="theme_menu_note">The sheet that rises from the bottom when a file is held. It can have a surface and a text colour of its own, apart from the rest of the app.</string>
+    <string name="theme_menu_surface">Menu surface</string>
+    <string name="theme_menu_text">Menu text</string>
+    <string name="theme_settings_note">This page can wear a surface and a text colour of its own, so the settings are read against what suits them rather than what suits the file list.</string>
+    <string name="theme_settings_surface">Settings surface</string>
+    <string name="theme_settings_text">Settings text</string>
+    <string name="theme_entry_note">The theme is edited on a copy: nothing changes until you save it, and you can look at the old one and the new one before you decide.</string>
+    <string name="theme_open_editor">Open the theme editor</string>
+
+    <!-- Settings: the theme editor itself. -->
+    <string name="theme_editor_back">Back to settings</string>
+    <string name="theme_editor_back_to_theme">Back to the theme</string>
+    <string name="theme_editor_title">The theme</string>
+    <string name="theme_editor_changed">You have changes that are not saved yet.</string>
+    <string name="theme_editor_unchanged">Nothing is applied until you save.</string>
+    <string name="theme_editor_open">Open</string>
+    <string name="theme_editor_save">Save</string>
+    <string name="theme_editor_cancel">Cancel</string>
+    <string name="theme_editor_leave_title">Save your changes first?</string>
+    <string name="theme_editor_leave_text">The theme has changes that are not saved. Saving keeps them; leaving without saving puts the old theme back.</string>
+    <string name="theme_editor_leave">Leave without saving</string>
+    <string name="theme_editor_show_old">Show old</string>
+    <string name="theme_editor_show_new">Show new</string>
+    <string name="theme_editor_looking_saved">You are looking at the theme as it is now. Hold %1$s to see your changes, or tap it to keep them on screen.</string>
+    <string name="theme_editor_looking_draft">You are looking at your changes, which are not saved yet. Hold %1$s to compare with what you have now.</string>
+    <string name="theme_section_mode">Mode and accent</string>
+    <string name="theme_section_mode_summary">Light, dark or the same as the phone, and the colour the app builds from</string>
+    <string name="theme_section_text">Text and letters</string>
+    <string name="theme_section_text_summary">The text colour, the letter shapes and the surface behind the list</string>
+    <string name="theme_section_background">Background</string>
+    <string name="theme_section_background_summary">The picture behind the interface, and how far the panels let it through</string>
+    <string name="theme_section_menu">The file menu</string>
+    <string name="theme_section_menu_summary">The colours of the sheet that opens on a long press</string>
+    <string name="theme_section_settings">The Settings screen</string>
+    <string name="theme_section_settings_summary">The colours of this page, kept apart from the rest</string>
+
+    <!-- The names of the starting colours, which a screen reader says on a swatch. -->
+    <string name="colour_catfe">Catfe</string>
+    <string name="colour_forest">Forest</string>
+    <string name="colour_ocean">Ocean</string>
+    <string name="colour_violet">Violet</string>
+    <string name="colour_amber">Amber</string>
+    <string name="colour_rose">Rose</string>
+    <string name="colour_slate">Slate</string>
+    <string name="colour_ink">Ink</string>
+    <string name="colour_navy">Navy</string>
+    <string name="colour_plum">Plum</string>
+    <string name="colour_espresso">Espresso</string>
+    <string name="colour_steel">Steel</string>
+    <string name="colour_paper">Paper</string>
+    <string name="colour_sand">Sand</string>
+    <string name="colour_mint">Mint</string>
+    <string name="colour_sky">Sky</string>
+
+    <string name="icons_no_extension">Files with no extension</string>
+    <string name="icons_every_file">Every .%1$s file</string>
 </resources>

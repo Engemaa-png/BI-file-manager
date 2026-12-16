@@ -4,10 +4,12 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -1160,6 +1162,61 @@ class ScreenShotsTest {
             )
         }
         report("tool-empty-folders-ar", bitmap)
+    }
+
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `the appearance editor in German`() {
+        // Every word of the editor, in a language that makes a long word: the accent chips,
+        // the letters, the picture, the slider under it and the sentence that says how solid
+        // the panels are.
+        val theme = ThemeSettings(panelAlpha = 0.9f)
+        val bitmap = render("theme-de") {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ThemeModeAccentEditor(theme = theme, onThemeChange = {})
+                ThemeTextLettersEditor(theme = theme, onThemeChange = {})
+                ThemeBackgroundEditor(theme = theme, onThemeChange = {})
+            }
+        }
+        report("theme-de", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the appearance editor in Arabic, with the solid figure in its place`() {
+        val theme = ThemeSettings(panelAlpha = 0.9f)
+        val bitmap = render("theme-ar") {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ThemeModeAccentEditor(theme = theme, onThemeChange = {})
+                ThemeTextLettersEditor(theme = theme, onThemeChange = {})
+                ThemeBackgroundEditor(theme = theme, onThemeChange = {})
+            }
+        }
+        report("theme-ar", bitmap)
+
+        // The figure keeps its sign on its right in Arabic because it goes through Numbers;
+        // a plain concatenation would put the sign on the wrong side of the number.
+        val said = compose.activity.getString(
+            R.string.theme_panels_solid,
+            com.engemaa.fileflow.core.model.Numbers.withUnit("90%"),
+        )
+        assertTrue(
+            "the solid figure is drawn through Numbers",
+            compose.onAllNodesWithText(said).fetchSemanticsNodes().isNotEmpty(),
+        )
     }
 
 }

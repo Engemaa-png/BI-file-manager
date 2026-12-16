@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.app
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,16 +32,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.unit.dp
 
-/** One thing the theme editor can change, and where its editor lives. */
-internal enum class ThemeEditorSection(val label: String, val summary: String) {
-    MODE("Mode and accent", "Light, dark or the phone's own, and the colour the app builds from"),
-    TEXT("Text and letters", "The text colour, the letter shapes and the surface behind the list"),
-    BACKGROUND("Background", "The picture behind the interface, and how far the panels let it through"),
-    MENU("The file menu", "The colours of the sheet that opens on a long press"),
-    SETTINGS("The Settings screen", "The colours of this page, kept apart from the rest"),
+/**
+ * One thing the theme editor can change, and where its editor lives.
+ *
+ * The words live in the resources rather than on the enum: an enum that carries English
+ * puts that English on an Arabic screen, whatever the screen does with it.
+ */
+internal enum class ThemeEditorSection(
+    @StringRes val label: Int,
+    @StringRes val summary: Int,
+) {
+    MODE(R.string.theme_section_mode, R.string.theme_section_mode_summary),
+    TEXT(R.string.theme_section_text, R.string.theme_section_text_summary),
+    BACKGROUND(R.string.theme_section_background, R.string.theme_section_background_summary),
+    MENU(R.string.theme_section_menu, R.string.theme_section_menu_summary),
+    SETTINGS(R.string.theme_section_settings, R.string.theme_section_settings_summary),
 }
 
 /**
@@ -90,16 +100,20 @@ internal fun ThemeEditor(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (changed) askingToSave = true else onClose() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to settings")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.theme_editor_back),
+                )
             }
-            Text("The theme", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.theme_editor_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
         Text(
-            text = if (changed) {
-                "You have changes that are not saved yet."
-            } else {
-                "Nothing is applied until you save."
-            },
+            text = stringResource(
+                if (changed) R.string.theme_editor_changed else R.string.theme_editor_unchanged,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -114,14 +128,19 @@ internal fun ThemeEditor(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(entry.label, style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = entry.summary,
+                            stringResource(entry.label),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = stringResource(entry.summary),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    OutlinedButton(onClick = { editing = entry }) { Text("Open") }
+                    OutlinedButton(onClick = { editing = entry }) {
+                        Text(stringResource(R.string.theme_editor_open))
+                    }
                 }
             }
         }
@@ -132,23 +151,18 @@ internal fun ThemeEditor(
                     onSave(draft)
                 },
                 enabled = changed,
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.theme_editor_save)) }
             OutlinedButton(
                 onClick = { if (changed) askingToSave = true else onClose() },
-            ) { Text("Cancel") }
+            ) { Text(stringResource(R.string.theme_editor_cancel)) }
         }
     }
 
     if (askingToSave) {
         AlertDialog(
             onDismissRequest = { askingToSave = false },
-            title = { Text("Save your changes first?") },
-            text = {
-                Text(
-                    "The theme has changes that are not saved. Saving keeps them; leaving " +
-                        "without saving puts the old theme back.",
-                )
-            },
+            title = { Text(stringResource(R.string.theme_editor_leave_title)) },
+            text = { Text(stringResource(R.string.theme_editor_leave_text)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -156,7 +170,7 @@ internal fun ThemeEditor(
                         onPreview(null)
                         onSave(draft)
                     },
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.theme_editor_save)) }
             },
             dismissButton = {
                 TextButton(
@@ -165,7 +179,7 @@ internal fun ThemeEditor(
                         onPreview(null)
                         onClose()
                     },
-                ) { Text("Leave without saving") }
+                ) { Text(stringResource(R.string.theme_editor_leave)) }
             },
         )
     }
@@ -244,9 +258,15 @@ private fun ThemeSectionScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onPreview(null); onCancel() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the theme")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.theme_editor_back_to_theme),
+                )
             }
-            Text(section.label, style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(section.label),
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
         // The whole app takes the preview while it is on, so what he sees is the real
         // thing rather than a sample drawn in a box. Holding a button shows that version
@@ -254,13 +274,13 @@ private fun ThemeSectionScreen(
         // pins the one he tapped, so it stays while he looks around.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HoldToShowButton(
-                label = "Show old",
+                label = stringResource(R.string.theme_editor_show_old),
                 pinned = showingOld,
                 onHold = { down -> holding = if (down) true else null },
                 onTap = { showingOld = true },
             )
             HoldToShowButton(
-                label = "Show new",
+                label = stringResource(R.string.theme_editor_show_new),
                 pinned = !showingOld,
                 onHold = { down -> holding = if (down) false else null },
                 onTap = { showingOld = false },
@@ -268,11 +288,15 @@ private fun ThemeSectionScreen(
         }
         Text(
             text = if (shown == saved) {
-                "You are looking at the theme as it is now. Hold Show new to see your " +
-                    "changes, or tap it to keep them on screen."
+                stringResource(
+                    R.string.theme_editor_looking_saved,
+                    stringResource(R.string.theme_editor_show_new),
+                )
             } else {
-                "You are looking at your changes, which are not saved yet. Hold Show old to " +
-                    "compare with what you have now."
+                stringResource(
+                    R.string.theme_editor_looking_draft,
+                    stringResource(R.string.theme_editor_show_old),
+                )
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -298,8 +322,10 @@ private fun ThemeSectionScreen(
             Button(
                 onClick = { onPreview(null); onSave() },
                 enabled = draft != saved,
-            ) { Text("Save") }
-            OutlinedButton(onClick = { onPreview(null); onCancel() }) { Text("Cancel") }
+            ) { Text(stringResource(R.string.theme_editor_save)) }
+            OutlinedButton(onClick = { onPreview(null); onCancel() }) {
+                Text(stringResource(R.string.theme_editor_cancel))
+            }
         }
     }
 }
