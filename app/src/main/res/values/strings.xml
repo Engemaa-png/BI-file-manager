@@ -71,8 +71,8 @@
     <string name="archive_extract_note">Take the contents out into a folder named after the archive, or straight into the folder you are in.</string>
     <string name="archive_straight_out">Straight out</string>
     <string name="rows_intro">A row under a file name can say its size, the date it changed and what kind of file it is. Turn off what you do not need.</string>
-    <string name="icons_intro">An icon set here applies to every file of that kind, in every folder. One file's own icon still wins over it.</string>
-    <string name="icons_none_yet">Nothing is set for a kind of file yet. Open a file's menu, choose Icon, and the second half of that sheet sets the icon for every file of its kind; it appears here afterwards.</string>
+    <string name="icons_intro">An icon set here applies to every file of that kind, in every folder. The icon of one file itself still wins over it.</string>
+    <string name="icons_none_yet">Nothing is set for a kind of file yet. Open the menu of a file, choose Icon, and the second half of that sheet sets the icon for every file of its kind; it appears here afterwards.</string>
     <string name="icons_change">Change</string>
     <string name="icons_remove">Remove the icon for %1$s</string>
 </resources>
