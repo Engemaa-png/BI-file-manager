@@ -2305,7 +2305,9 @@ internal fun PreviewDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.automation_close)) }
+        },
     )
 }
 
@@ -2376,6 +2378,8 @@ private fun RunResultDialog(rule: AutomationRule, result: RunResult, onDismiss: 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.automation_close)) }
+        },
     )
 }
