@@ -534,7 +534,7 @@ fun ClashDialog(
         dismissButton = {
             Row {
                 if (!identical) {
-                    TextButton(onClick = onSkip) { Text("Leave the copy out") }
+                    TextButton(onClick = onSkip) { Text(stringResource(R.string.clash_skip)) }
                 }
                 TextButton(onClick = onKeepBoth) { Text(stringResource(R.string.clash_keep_both)) }
             }
