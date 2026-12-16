@@ -104,10 +104,13 @@ class AutomationWordsTest {
                 ActionProblem.FieldEmpty(ActionIds.DESTINATION),
             ).let { arabic(it) && it.contains("النسخ إلى") },
         )
-        // The separator between an action and its values is the Arabic comma.
-        assertTrue(
-            AutomationWords.describe(context, Actions.copyTo("/sdcard/out")).contains("، "),
+        // The separator between an action's two values is the Arabic comma. It takes two
+        // values to show one: a single value has nothing to be separated from.
+        val twoValues = AutomationWords.describe(
+            context,
+            Actions.report("/sdcard/out", "report.txt"),
         )
+        assertTrue(twoValues, twoValues.contains("، "))
         assertTrue(arabic(context.getString(AutomationWords.templateName("old-apks"))))
         assertTrue(arabic(context.getString(AutomationWords.summaryOrUnknown(ActionIds.DELETE))))
     }
