@@ -702,4 +702,6 @@
     <string name="automation_permanent_asks">الحذف النهائي سيسأل قبل أن يعمل.</string>
     <string name="automation_run_result">تم %1$d، ورُفض %2$d، من أصل %3$d ملفًا جرى فحصها.</string>
     <string name="automation_run_result_stopped">تم %1$d، ورُفض %2$d، من أصل %3$d ملفًا جرى فحصها. توقف المرور عند حدّه.</string>
+
+    <string name="automation_add_action">إضافة إجراء</string>
 </resources>

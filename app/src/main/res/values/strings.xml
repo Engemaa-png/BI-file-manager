@@ -671,4 +671,6 @@
     <string name="automation_permanent_asks">The permanent delete will ask before it runs.</string>
     <string name="automation_run_result">%1$d done, %2$d refused, out of %3$d files looked at.</string>
     <string name="automation_run_result_stopped">%1$d done, %2$d refused, out of %3$d files looked at. The walk stopped at its limit.</string>
+
+    <string name="automation_add_action">Add an action</string>
 </resources>

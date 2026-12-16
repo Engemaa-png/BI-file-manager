@@ -647,4 +647,6 @@
     <string name="automation_permanent_asks">Das endgültige Löschen fragt vorher nach.</string>
     <string name="automation_run_result">%1$d erledigt, %2$d abgelehnt, von %3$d angesehenen Dateien.</string>
     <string name="automation_run_result_stopped">%1$d erledigt, %2$d abgelehnt, von %3$d angesehenen Dateien. Der Durchlauf hat an seiner Grenze angehalten.</string>
+
+    <string name="automation_add_action">Aktion hinzufügen</string>
 </resources>

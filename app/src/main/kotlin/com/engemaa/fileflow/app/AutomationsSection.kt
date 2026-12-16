@@ -1715,6 +1715,7 @@ private fun ConditionEditor(
     onPickFolder: (Condition.FolderPath) -> Unit = {},
     onPickFile: (Condition.Hash) -> Unit = {},
 ) {
+    val context = LocalContext.current
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1722,7 +1723,7 @@ private fun ConditionEditor(
                     label = stringResource(R.string.automation_condition_field),
                     selected = fieldOf(condition),
                     options = ConditionField.entries,
-                    labelOf = { stringResource(it.title) },
+                    labelOf = { context.getString(it.title) },
                     onPick = { field -> onChange(defaultCondition(field)) },
                     modifier = Modifier.weight(1f),
                 )
@@ -1782,7 +1783,7 @@ private fun ConditionEditor(
                         label = stringResource(R.string.automation_condition_comparison),
                         selected = condition.comparison,
                         options = NumberComparison.entries,
-                        labelOf = { stringResource(numberLabel(it)) },
+                        labelOf = { context.getString(numberLabel(it)) },
                         onPick = { onChange(condition.copy(comparison = it)) },
                     )
                     NumberField(
@@ -1797,7 +1798,7 @@ private fun ConditionEditor(
                         label = stringResource(R.string.automation_condition_comparison),
                         selected = condition.comparison,
                         options = TimeComparison.entries,
-                        labelOf = { stringResource(timeLabel(it)) },
+                        labelOf = { context.getString(timeLabel(it)) },
                         onPick = { onChange(condition.copy(comparison = it)) },
                     )
                     NumberField(
@@ -1811,7 +1812,7 @@ private fun ConditionEditor(
                         selected = condition.unit,
                         options = AgeUnit.entries,
                         labelOf = {
-                            stringResource(
+                            context.getString(
                                 if (it == AgeUnit.DAYS) {
                                     R.string.automation_condition_days
                                 } else {
@@ -1828,7 +1829,7 @@ private fun ConditionEditor(
                         selected = condition.kind,
                         options = DeletionKind.entries,
                         labelOf = {
-                            stringResource(
+                            context.getString(
                                 if (it == DeletionKind.IN_BIN) {
                                     R.string.automation_condition_in_bin
                                 } else {
@@ -1852,7 +1853,7 @@ private fun ConditionEditor(
                     label = stringResource(R.string.automation_condition_comparison),
                     selected = textComparisonOf(condition),
                     options = TextComparison.entries,
-                    labelOf = { stringResource(textLabel(it)) },
+                    labelOf = { context.getString(textLabel(it)) },
                     onPick = { comparison ->
                         onChange(withComparison(condition, comparison))
                     },
