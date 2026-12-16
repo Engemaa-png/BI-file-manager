@@ -1288,4 +1288,60 @@ class ScreenShotsTest {
         report("index-form-ar", saveDialogNoIdle("index-form-ar"))
     }
 
+
+    /** A key-value store that lives in memory, for a store the render only reads. */
+    private class InMemoryStore : KeyValueStore {
+        private val values = mutableMapOf<String, String>()
+        override fun getString(key: String): String? = values[key]
+        override fun putString(key: String, value: String) {
+            values[key] = value
+        }
+        override fun remove(key: String) {
+            values.remove(key)
+        }
+        override fun clear() {
+            values.clear()
+        }
+        override fun keys(): Set<String> = values.keys.toSet()
+    }
+
+    /** Not encryption, and it does not need to be: nothing here leaves the test. */
+    private class PlainBox : SecretBox {
+        override fun seal(plain: String): String = "sealed:" + plain.reversed()
+        override fun open(sealed: String): String? =
+            sealed.removePrefix("sealed:").takeIf { sealed.startsWith("sealed:") }?.reversed()
+        override fun destroy() = Unit
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the sftp servers section in Arabic`() {
+        val store = SftpConnectionStore(InMemoryStore(), InMemoryStore(), PlainBox())
+        store.save(
+            SftpConnection(id = "c1", name = "الخادم البيتي", host = "example.test", port = 2222, user = "ahmed"),
+            password = "kept",
+        )
+        store.save(
+            SftpConnection(
+                id = "c2",
+                name = "عمل",
+                host = "work.example",
+                port = 22,
+                user = "ab",
+                auth = SftpAuth.KEY,
+            ),
+        )
+        store.markUsed("c1")
+        val bitmap = render("sftp-ar") {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                SftpSection(store = store)
+            }
+        }
+        report("sftp-ar", bitmap)
+    }
+
 }
