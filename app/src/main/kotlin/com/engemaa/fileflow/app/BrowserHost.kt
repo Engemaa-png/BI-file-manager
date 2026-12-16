@@ -143,6 +143,11 @@ internal fun BrowserHost(
     automationCopyMemory: CopyMemoryStore? = null,
     sftpConnections: SftpConnectionStore? = null,
     onBrowseSftp: (SftpConnection) -> Unit = {},
+    /** A bar at the bottom of the list, for a place that needs a way out of its own. */
+    footer: (@Composable () -> Unit)? = null,
+    /** A Settings section to open on arrival, and the signal that it has been opened. */
+    startSettingsSection: String? = null,
+    onSettingsSectionOpened: () -> Unit = {},
     /**
      * Offers carrying files between the phone and this place, for a place that
      * lives somewhere else. A folder on the phone leaves it off: there, a copy
@@ -445,6 +450,15 @@ internal fun BrowserHost(
     // Automations: a glance from the side sheet, the builder in Settings.
     var automationSheetOpen by rememberSaveable { mutableStateOf(false) }
     var settingsSection by rememberSaveable { mutableStateOf<String?>(null) }
+    // A section asked for from outside: what "Disconnect" opens, so the server list is where
+    // he lands rather than a page he has to find.
+    LaunchedEffect(startSettingsSection) {
+        if (startSettingsSection != null) {
+            settingsSection = startSettingsSection
+            settingsOpen = true
+            onSettingsSectionOpened()
+        }
+    }
     // A launcher shortcut lands here: the place it named opens once, and the request is
     // cleared, so coming back to the app later does not open it again.
     var searchOnStart by remember { mutableStateOf(false) }
@@ -722,6 +736,7 @@ internal fun BrowserHost(
         toolsShown = toolsShown,
         state = state,
         actions = actions,
+        footer = footer,
         searchOnStart = searchOnStart,
         onSearchStarted = { searchOnStart = false },
         // With a picture behind the app the screen keeps its own background

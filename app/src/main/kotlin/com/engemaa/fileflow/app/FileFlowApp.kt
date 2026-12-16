@@ -102,6 +102,9 @@ fun FileFlowApp(
         IconPictureFiles.prune(context, iconStore.overrides())
         true
     }
+    // A Settings section asked for from the server screen: "Disconnect" lands on the list of
+    // servers, which is where he would go to connect again.
+    var settingsSectionAsked by remember { mutableStateOf<String?>(null) }
     var openOperations by remember {
         mutableStateOf(journalStore.open())
     }
@@ -300,11 +303,26 @@ fun FileFlowApp(
                 ),
                 provider = provider,
                 theme = theme,
+                onThemeChange = onThemeChange,
+                onThemePreview = onThemePreview,
                 startFolderId = sftpConnection.startPath.takeIf { it.isNotBlank() },
                 phoneTransfer = true,
                 hiddenFiles = hiddenFilesStore,
                 history = historyStore,
                 historySettings = historyStore,
+                footer = {
+                    SftpExitBar(
+                        onInternalStorage = { browsingSftp = null },
+                        onDisconnect = {
+                            // Cutting the connection is its own act, and it lands on the list
+                            // of servers rather than on his files: that is where he would go
+                            // to connect again.
+                            provider.close()
+                            browsingSftp = null
+                            settingsSectionAsked = "SFTP"
+                        },
+                    )
+                },
             )
         }
         return
@@ -394,6 +412,8 @@ fun FileFlowApp(
                 onAutomationRunOpened = onAutomationRunOpened,
                 openPanel = openPanel,
                 onPanelOpened = onPanelOpened,
+                startSettingsSection = settingsSectionAsked,
+                onSettingsSectionOpened = { settingsSectionAsked = null },
                     paneKey = key,
                     carryTarget = carry,
                     onFolderChanged = report,
@@ -486,6 +506,8 @@ fun FileFlowApp(
             onAutomationRunOpened = onAutomationRunOpened,
             openPanel = openPanel,
             onPanelOpened = onPanelOpened,
+            startSettingsSection = settingsSectionAsked,
+            onSettingsSectionOpened = { settingsSectionAsked = null },
         )
 
         else -> AccessScreen(

@@ -118,6 +118,13 @@ fun BrowserScreen(
     listTint: Color? = null,
     /** Extra destinations for the side sheet, supplied by whoever owns them. */
     sheetExtras: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
+    /**
+     * A bar at the bottom of the list, for a place that is not the phone and needs a way out.
+     *
+     * It sits where a collection's way out sits, for the same reason: the bottom of the
+     * screen he is looking at is where he looks for it.
+     */
+    footer: (@Composable () -> Unit)? = null,
     /** The file menu's own surface colour, or null for the theme's. */
     menuSurface: Color? = null,
     /** The file menu's own text colour, or null for the theme's. */
@@ -471,6 +478,7 @@ fun BrowserScreen(
                 if (state.inCollectionPlace && state.searchQuery.isBlank()) {
                     CollectionExitBar(onLeave = actions.leaveCollection)
                 }
+                footer?.invoke()
             }
         }
 

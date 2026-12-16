@@ -723,6 +723,17 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the way out of a server in Arabic`() {
+        // Two different acts at the bottom of a server's files, in the place he looks for a
+        // way out, and wrapping rather than squeezing to a letter a line.
+        val bitmap = render("sftp-exit-ar") {
+            SftpExitBar(onInternalStorage = {}, onDisconnect = {})
+        }
+        report("sftp-exit-ar", bitmap)
+    }
+
+    @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {
             Column(

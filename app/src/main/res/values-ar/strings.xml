@@ -767,4 +767,8 @@
     <string name="crash_copy">نسخ التفاصيل</string>
     <string name="crash_copied">تم النسخ</string>
     <string name="crash_continue">المتابعة إلى التطبيق</string>
+
+    <!-- The way out of a connected server. -->
+    <string name="sftp_exit_storage">التخزين الداخلي</string>
+    <string name="sftp_exit_disconnect">قطع الاتصال</string>
 </resources>

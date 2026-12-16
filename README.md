@@ -1322,8 +1322,11 @@ Every path that can open a connection, read out of the code:
    leaving a folder that looks empty or a spinner that never stops. A connection opens on the
    account's home, which the server itself names (the SFTP realpath of "."), and the app's own
    "/" means that home: the top of a server is where its files are, and going up stops there.
-   A server that will not say where the home is gets the plain root, as before. Started by:
-   tapping the server, or choosing it as a destination.
+   A server that will not say where the home is gets the plain root, as before. A server has a
+   way out, at the bottom of its files: back to internal storage, and a Disconnect of its own
+   that cuts the connection and lands on the list of servers. Settings is reachable from a
+   server's side sheet too, which it was not before. Started by: tapping the server, or
+   choosing it as a destination.
 2. **The SFTP editor's address check.** "Check the address" opens one TCP connection to the
    host and port he typed and reads the server's SSH banner, in `checkServer` in
    `app/src/main/kotlin/com/engemaa/fileflow/app/SftpSection.kt`. Started by: pressing that

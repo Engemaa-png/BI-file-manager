@@ -706,4 +706,8 @@
     <string name="crash_copy">Einzelheiten kopieren</string>
     <string name="crash_copied">Kopiert</string>
     <string name="crash_continue">Weiter zur App</string>
+
+    <!-- The way out of a connected server. -->
+    <string name="sftp_exit_storage">Interner Speicher</string>
+    <string name="sftp_exit_disconnect">Trennen</string>
 </resources>

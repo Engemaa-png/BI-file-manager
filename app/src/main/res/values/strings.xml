@@ -731,4 +731,8 @@
     <string name="crash_copy">Copy the details</string>
     <string name="crash_copied">Copied</string>
     <string name="crash_continue">Carry on to the app</string>
+
+    <!-- The way out of a connected server. -->
+    <string name="sftp_exit_storage">Internal storage</string>
+    <string name="sftp_exit_disconnect">Disconnect</string>
 </resources>
