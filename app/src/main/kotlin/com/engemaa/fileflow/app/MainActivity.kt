@@ -40,6 +40,8 @@ class MainActivity : ComponentActivity() {
         IndexRebuildSchedule.sync(this)
         setContent {
             val themeStore = remember { ThemeStore(this) }
+            val languageStore = remember { LanguageStore(this) }
+            var language by remember { mutableStateOf(languageStore.chosen()) }
             var theme by remember { mutableStateOf(themeStore.settings()) }
             // A theme the editor is holding open but has not saved: it is what the app
             // draws with until he saves or leaves.
@@ -59,6 +61,7 @@ class MainActivity : ComponentActivity() {
                 typeface = shown.typeface,
                 panelAlpha = shown.panelAlpha,
             ) {
+                InLanguage(language) {
                 // What the status bar sits on: his background colour, or his picture
                 // under its scrim, so the icons can follow it rather than the phone.
                 val context = androidx.compose.ui.platform.LocalContext.current
@@ -82,6 +85,11 @@ class MainActivity : ComponentActivity() {
                 }
                 androidx.compose.runtime.CompositionLocalProvider(LocalBarBackdrop provides backdrop) {
                 FileFlowApp(
+                    language = language,
+                    onLanguageChange = { chosen ->
+                        languageStore.save(chosen)
+                        language = chosen
+                    },
                     theme = theme,
                     onThemeChange = { chosen ->
                         themeStore.save(chosen)
@@ -95,6 +103,7 @@ class MainActivity : ComponentActivity() {
                     openPanel = openPanel,
                     onPanelOpened = { openPanel = null },
                 )
+                }
                 }
             }
         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,6 +66,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.feature.browser.ArchiveOptions
 import com.engemaa.fileflow.feature.browser.DetailField
@@ -104,17 +107,21 @@ import androidx.compose.foundation.layout.windowInsetsPadding
  * names. Back goes up one level: from a section to the list, and from the list to
  * the files.
  */
-private enum class SettingsSection(val title: String, val summary: String) {
-    ICONS("File icons", "The icon for every kind of file"),
-    THEME("Themes", "Mode, colours, letters and the background picture"),
-    BIN("Bin", "Whether deletes are kept, and for how long"),
-    ARCHIVES("Archives", "Which types the Compress question offers"),
-    INDEXES("Index groups", "What each index covers, and when it rebuilds"),
-    ROWS("What a row shows", "Which details appear under a file name"),
-    AUTOMATIONS("Automations", "Rules that watch folders and act on what matches"),
-    TOOLS("Tools", "Which of the tools the Tools page offers"),
-    SFTP("SFTP servers", "Saved connections, and where their passwords are kept"),
-    BACKUP("Backup", "Save a copy of your rules and settings, or bring one back"),
+private enum class SettingsSection(
+    @StringRes val title: Int,
+    @StringRes val summary: Int,
+) {
+    ICONS(R.string.section_icons, R.string.section_icons_summary),
+    THEME(R.string.section_theme, R.string.section_theme_summary),
+    LANGUAGE(R.string.section_language, R.string.section_language_summary),
+    BIN(R.string.section_bin, R.string.section_bin_summary),
+    ARCHIVES(R.string.section_archives, R.string.section_archives_summary),
+    INDEXES(R.string.section_indexes, R.string.section_indexes_summary),
+    ROWS(R.string.section_rows, R.string.section_rows_summary),
+    AUTOMATIONS(R.string.section_automations, R.string.section_automations_summary),
+    TOOLS(R.string.section_tools, R.string.section_tools_summary),
+    SFTP(R.string.section_sftp, R.string.section_sftp_summary),
+    BACKUP(R.string.section_backup, R.string.section_backup_summary),
 }
 
 @Composable
@@ -150,6 +157,9 @@ internal fun SettingsScreen(
     /** A run a notification named, opened straight away. */
     openAutomationRun: String? = null,
     onAutomationRunOpened: () -> Unit = {},
+    /** The language the app speaks, and where a new choice goes. */
+    language: AppLanguage = AppLanguage.SYSTEM,
+    onLanguageChange: (AppLanguage) -> Unit = {},
     onRestore: () -> Unit = {},
     backupMessage: String? = null,
     onBack: () -> Unit,
@@ -224,7 +234,7 @@ internal fun SettingsScreen(
                 )
             }
             Text(
-                text = section?.title ?: "Settings",
+                text = section?.let { stringResource(it.title) } ?: stringResource(R.string.settings),
                 style = MaterialTheme.typography.titleLarge,
             )
         }
@@ -296,6 +306,11 @@ internal fun SettingsScreen(
                     SettingsSection.TOOLS -> ToolsSection(
                         shown = toolsShown,
                         onShown = onToolShown,
+                    )
+
+                    SettingsSection.LANGUAGE -> LanguageSection(
+                        language = language,
+                        onChange = onLanguageChange,
                     )
 
                     SettingsSection.ROWS -> RowsSection(
@@ -601,11 +616,11 @@ private fun SettingsList(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = section.title,
+                        text = stringResource(section.title),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Text(
-                        text = section.summary,
+                        text = stringResource(section.summary),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1284,6 +1299,53 @@ private fun ToolsSection(
                 )
             }
             Switch(checked = isShown, onCheckedChange = { on -> onShown(tool, on) })
+        }
+    }
+}
+
+/**
+ * Which language the app speaks.
+ *
+ * Each language is named in itself, so the row he needs is readable whatever the app is
+ * currently showing. Arabic turns the whole interface around, so the row says so rather than
+ * letting the change arrive as a surprise.
+ */
+@Composable
+private fun LanguageSection(
+    language: AppLanguage,
+    onChange: (AppLanguage) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        AppLanguage.entries.forEach { option ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onChange(option) }
+                    .padding(vertical = 12.dp, horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = option == language, onClick = { onChange(option) })
+                Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
+                    Text(
+                        text = if (option == AppLanguage.SYSTEM) {
+                            stringResource(R.string.language_system)
+                        } else {
+                            option.ownName
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    if (option.isRightToLeft) {
+                        Text(
+                            text = stringResource(R.string.language_rtl_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         }
     }
 }

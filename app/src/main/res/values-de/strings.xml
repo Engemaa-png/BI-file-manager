@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_search">Suchen</string>
+    <string name="shortcut_index_groups">Indexgruppen</string>
+    <string name="shortcut_automations">Automatisierungen</string>
+    <string name="shortcut_collections">Sammlungen</string>
+    <string name="shortcut_bin">Papierkorb</string>
+    <string name="shortcut_settings">Einstellungen</string>
+
+    <string name="settings">Einstellungen</string>
+    <string name="section_icons">Dateisymbole</string>
+    <string name="section_icons_summary">Das Symbol für jede Art von Datei</string>
+    <string name="section_theme">Erscheinungsbild</string>
+    <string name="section_theme_summary">Modus, Farben, Schriften und das Hintergrundbild</string>
+    <string name="section_language">Sprache</string>
+    <string name="section_language_summary">Englisch, Arabisch oder Deutsch, samt Schreibrichtung</string>
+    <string name="section_bin">Papierkorb</string>
+    <string name="section_bin_summary">Ob Gelöschtes aufbewahrt wird, und wie lange</string>
+    <string name="section_archives">Archive</string>
+    <string name="section_archives_summary">Welche Typen die Frage zum Komprimieren anbietet</string>
+    <string name="section_indexes">Indexgruppen</string>
+    <string name="section_indexes_summary">Was jeder Index umfasst, und wann er neu aufgebaut wird</string>
+    <string name="section_rows">Was eine Zeile zeigt</string>
+    <string name="section_rows_summary">Welche Angaben unter einem Dateinamen stehen</string>
+    <string name="section_automations">Automatisierungen</string>
+    <string name="section_automations_summary">Regeln, die Ordner beobachten und auf Treffer reagieren</string>
+    <string name="section_tools">Werkzeuge</string>
+    <string name="section_tools_summary">Welche Werkzeuge die Werkzeugseite anbietet</string>
+    <string name="section_sftp">SFTP-Server</string>
+    <string name="section_sftp_summary">Gespeicherte Verbindungen, und wo ihre Passwörter liegen</string>
+    <string name="section_backup">Sicherung</string>
+    <string name="section_backup_summary">Eine Kopie deiner Regeln und Einstellungen sichern oder zurückholen</string>
+
+    <string name="language_system">Wie das Telefon</string>
+    <string name="language_rtl_note">Arabisch liest sich von rechts nach links, die Oberfläche dreht sich mit</string>
+</resources>

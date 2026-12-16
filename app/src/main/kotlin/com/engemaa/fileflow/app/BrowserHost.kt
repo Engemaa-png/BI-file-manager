@@ -112,6 +112,9 @@ internal fun BrowserHost(
      * with real paths; under a single granted folder Android hands out opaque ids instead.
      */
     typedPaths: Boolean = false,
+    /** The language the app speaks, and where a new choice goes. */
+    language: AppLanguage = AppLanguage.SYSTEM,
+    onLanguageChange: (AppLanguage) -> Unit = {},
     /** Told once it has been handed over, so it is not run twice. */
     onRepeatHandled: () -> Unit = {},
     bin: ProviderBinBridge? = null,
@@ -477,6 +480,8 @@ internal fun BrowserHost(
 
     if (settingsOpen && onThemeChange != null) {
         SettingsScreen(
+            language = language,
+            onLanguageChange = onLanguageChange,
             toolsShown = toolsShown,
             onToolShown = { tool, shown ->
                 toolStore.setShown(tool, shown)

@@ -75,6 +75,10 @@ everything else is listed as not built yet.
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list
   remembers (50, 100, 250 or 500, oldest dropped first).
+- Language: English, Arabic or German, from Settings, and Arabic turns the whole interface
+  right to left. Each language is named in itself in the list. The Settings list and the
+  language section read from the app's string resources in all three languages; the rest of
+  the screens still say their words in code and are being moved over a screen at a time.
 - Compare the two files when a name is taken. The paste question marks each file whose name is
   already there and offers "Compare the two files": the two are shown side by side with size,
   date and whether their SHA-256 fingerprints match, and the app says plainly when the contents

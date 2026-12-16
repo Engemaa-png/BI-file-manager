@@ -8,4 +8,33 @@
     <string name="shortcut_collections">Collections</string>
     <string name="shortcut_bin">Bin</string>
     <string name="shortcut_settings">Settings</string>
+
+    <!-- Settings: the list of sections. -->
+    <string name="settings">Settings</string>
+    <string name="section_icons">File icons</string>
+    <string name="section_icons_summary">The icon for every kind of file</string>
+    <string name="section_theme">Themes</string>
+    <string name="section_theme_summary">Mode, colours, letters and the background picture</string>
+    <string name="section_language">Language</string>
+    <string name="section_language_summary">English, Arabic or German, and the direction that goes with it</string>
+    <string name="section_bin">Bin</string>
+    <string name="section_bin_summary">Whether deletes are kept, and for how long</string>
+    <string name="section_archives">Archives</string>
+    <string name="section_archives_summary">Which types the Compress question offers</string>
+    <string name="section_indexes">Index groups</string>
+    <string name="section_indexes_summary">What each index covers, and when it rebuilds</string>
+    <string name="section_rows">What a row shows</string>
+    <string name="section_rows_summary">Which details appear under a file name</string>
+    <string name="section_automations">Automations</string>
+    <string name="section_automations_summary">Rules that watch folders and act on what matches</string>
+    <string name="section_tools">Tools</string>
+    <string name="section_tools_summary">Which of the tools the Tools page offers</string>
+    <string name="section_sftp">SFTP servers</string>
+    <string name="section_sftp_summary">Saved connections, and where their passwords are kept</string>
+    <string name="section_backup">Backup</string>
+    <string name="section_backup_summary">Save a copy of your rules and settings, or bring one back</string>
+
+    <!-- Settings: language. -->
+    <string name="language_system">Same as the phone</string>
+    <string name="language_rtl_note">Arabic reads right to left, so the interface turns around with it</string>
 </resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_search">بحث</string>
+    <string name="shortcut_index_groups">مجموعات الفهرس</string>
+    <string name="shortcut_automations">الأتمتة</string>
+    <string name="shortcut_collections">المجموعات</string>
+    <string name="shortcut_bin">المهملات</string>
+    <string name="shortcut_settings">الإعدادات</string>
+
+    <string name="settings">الإعدادات</string>
+    <string name="section_icons">أيقونات الملفات</string>
+    <string name="section_icons_summary">أيقونة لكل نوع من الملفات</string>
+    <string name="section_theme">المظهر</string>
+    <string name="section_theme_summary">الوضع والألوان والخطوط وصورة الخلفية</string>
+    <string name="section_language">اللغة</string>
+    <string name="section_language_summary">الإنجليزية أو العربية أو الألمانية، والاتجاه الذي يتبعها</string>
+    <string name="section_bin">المهملات</string>
+    <string name="section_bin_summary">هل تُحفظ المحذوفات، ولكم من الوقت</string>
+    <string name="section_archives">الملفات المضغوطة</string>
+    <string name="section_archives_summary">الأنواع التي يعرضها سؤال الضغط</string>
+    <string name="section_indexes">مجموعات الفهرس</string>
+    <string name="section_indexes_summary">ما يغطيه كل فهرس، ومتى يُعاد بناؤه</string>
+    <string name="section_rows">ما يعرضه السطر</string>
+    <string name="section_rows_summary">التفاصيل التي تظهر تحت اسم الملف</string>
+    <string name="section_automations">الأتمتة</string>
+    <string name="section_automations_summary">قواعد تراقب المجلدات وتعمل على ما يطابقها</string>
+    <string name="section_tools">الأدوات</string>
+    <string name="section_tools_summary">أي الأدوات تعرضها صفحة الأدوات</string>
+    <string name="section_sftp">خوادم SFTP</string>
+    <string name="section_sftp_summary">الاتصالات المحفوظة، وأين تُحفظ كلمات مرورها</string>
+    <string name="section_backup">النسخ الاحتياطي</string>
+    <string name="section_backup_summary">احفظ نسخة من قواعدك وإعداداتك، أو استعد نسخة قديمة</string>
+
+    <string name="language_system">مثل الهاتف</string>
+    <string name="language_rtl_note">العربية تُقرأ من اليمين إلى اليسار، فتتحول الواجهة معها</string>
+</resources>

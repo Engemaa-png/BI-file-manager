@@ -46,6 +46,9 @@ import com.engemaa.fileflow.core.storage.filesystem.StorageLocations
 @Composable
 fun FileFlowApp(
     theme: ThemeSettings,
+    /** The language the app speaks, and where a new choice goes. */
+    language: AppLanguage = AppLanguage.SYSTEM,
+    onLanguageChange: (AppLanguage) -> Unit = {},
     onThemeChange: (ThemeSettings) -> Unit,
     /** Shows a theme that is not saved yet, or clears it with null. */
     onThemePreview: (ThemeSettings?) -> Unit = {},
@@ -288,6 +291,8 @@ fun FileFlowApp(
             BrowserHost(
                 repeatRequest = repeatRequest,
                 onRepeatHandled = { repeatRequest = null },
+                language = language,
+                onLanguageChange = onLanguageChange,
                 root = StorageRoot(
                     id = com.engemaa.fileflow.app.sftp.SftpPaths.ROOT,
                     displayName = sftpConnection.name,
@@ -341,6 +346,8 @@ fun FileFlowApp(
                     BrowserHost(
                 repeatRequest = repeatRequest,
                 onRepeatHandled = { repeatRequest = null },
+                language = language,
+                onLanguageChange = onLanguageChange,
                 root = deviceRoot,
                 typedPaths = true,
                 automationRules = automationRules,
@@ -423,6 +430,8 @@ fun FileFlowApp(
         savedRoot != null -> BrowserHost(
             repeatRequest = repeatRequest,
             onRepeatHandled = { repeatRequest = null },
+            language = language,
+            onLanguageChange = onLanguageChange,
             root = savedRoot,
             automationRules = automationRules,
             onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
