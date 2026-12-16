@@ -699,4 +699,11 @@
     <string name="automation_repo_imported_newer">Du hast Version %1$s davon am %2$s importiert. Das Repository hat jetzt Version %3$d.</string>
     <string name="automation_repo_import_note">Der Import öffnet sie im Editor, ausgeschaltet und nicht gespeichert: nichts wirkt, bis du sie speicherst und Starten drückst.</string>
     <string name="automation_repo_import">Als Entwurf importieren</string>
+
+    <!-- Shown on the launch after a crash. -->
+    <string name="crash_title">Die App wurde beim letzten Öffnen beendet</string>
+    <string name="crash_detail">Das sind die technischen Einzelheiten dazu. Kopiere sie und schicke sie weiter, dann geht es weiter.</string>
+    <string name="crash_copy">Einzelheiten kopieren</string>
+    <string name="crash_copied">Kopiert</string>
+    <string name="crash_continue">Weiter zur App</string>
 </resources>

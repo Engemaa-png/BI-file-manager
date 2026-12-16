@@ -38,6 +38,27 @@ class MainActivity : ComponentActivity() {
         // so it owns the whole window on every Android version, not only on 15 and up where
         // the system does this whether the app asks or not.
         enableEdgeToEdge()
+        // A launch that ended in a crash left its trace behind. It is shown before the app,
+        // in the phone's own language, so it can be copied and sent: a crash that happens
+        // before anything is on screen is otherwise impossible to describe.
+        val crash = runCatching { CrashLog.read(this) }.getOrNull()
+        if (crash != null) {
+            setContent {
+                FileFlowTheme(
+                    darkTheme = isSystemInDarkTheme(),
+                    accentSeed = com.engemaa.fileflow.core.model.ThemeAccents.DEFAULT_SEED,
+                ) {
+                    CrashScreen(
+                        trace = crash,
+                        onDismiss = {
+                            CrashLog.clear(this)
+                            recreate()
+                        },
+                    )
+                }
+            }
+            return
+        }
         // An archive opened from another app arrives as a view intent.
         incomingArchive = archiveFrom(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)

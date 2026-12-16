@@ -760,4 +760,11 @@
     <string name="automation_repo_imported_newer">استوردت النسخة %1$s من هذا في %2$s. والمستودع فيه النسخة %3$d الآن.</string>
     <string name="automation_repo_import_note">الاستيراد يفتحه في المُنشئ متوقفًا وغير محفوظ: لا يعمل شيء حتى تحفظه وتضغط تشغيل.</string>
     <string name="automation_repo_import">استيراد كمسودة</string>
+
+    <!-- Shown on the launch after a crash. -->
+    <string name="crash_title">توقف التطبيق آخر مرة فُتح فيها</string>
+    <string name="crash_detail">هذه تفاصيل ما حدث تقنيًا. انسخها وأرسلها، ثم تابع.</string>
+    <string name="crash_copy">نسخ التفاصيل</string>
+    <string name="crash_copied">تم النسخ</string>
+    <string name="crash_continue">المتابعة إلى التطبيق</string>
 </resources>

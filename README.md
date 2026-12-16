@@ -75,6 +75,12 @@ everything else is listed as not built yet.
   names the entry each icon belongs to. Bringing a backup back writes the pictures into the
   app's own folder again and points the icons at their new copies, because a path on one phone
   is not a path on the next. A plain json backup from an older build is still read.
+- If the app stops before it can show anything, it writes the trace to its own storage and
+  shows it on the next launch, in the phone's language rather than the app's (a crash may be
+  the language's fault, and the screen that explains it must not repeat the same choice), with
+  a Copy button and a way to carry on. The newest three are kept. A crash that happens before
+  a screen is otherwise impossible to describe, and guessing at one twice is worse than
+  reading it once.
 - History is a page of its own, not a dialog: each operation with what it touched, when it
   happened and whether it can still be undone, with Undo beside the ones that can. It carries
   its own two choices, whether new operations are recorded at all and how far back the list

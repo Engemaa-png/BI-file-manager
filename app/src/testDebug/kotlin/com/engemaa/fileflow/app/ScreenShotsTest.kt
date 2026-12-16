@@ -706,6 +706,22 @@ class ScreenShotsTest {
     }
 
     @Test
+    fun `the screen that shows a crash`() {
+        // The one screen that has to work when everything else did not: it is drawn in the
+        // phone's language, with the trace readable and copyable.
+        val trace = """
+            2026-12-16 20:14:03  main
+            java.lang.IllegalStateException: something the app could not do
+                at com.engemaa.fileflow.app.MainActivity.onCreate(MainActivity.kt:61)
+                at android.app.Activity.performCreate(Activity.java:8591)
+        """.trimIndent()
+        val bitmap = render("crash") {
+            CrashScreen(trace = trace, onDismiss = {})
+        }
+        report("crash", bitmap)
+    }
+
+    @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {
             Column(

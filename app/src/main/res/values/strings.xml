@@ -724,4 +724,11 @@
     <string name="automation_repo_imported_newer">You imported version %1$s of this on %2$s. The repository has version %3$d now.</string>
     <string name="automation_repo_import_note">Importing opens it in the builder, switched off and not saved: nothing acts until you save it and press Run.</string>
     <string name="automation_repo_import">Import as a draft</string>
+
+    <!-- Shown on the launch after a crash. -->
+    <string name="crash_title">The app stopped the last time it opened</string>
+    <string name="crash_detail">These are the technical details of what went wrong. Copy them and send them on, then carry on.</string>
+    <string name="crash_copy">Copy the details</string>
+    <string name="crash_copied">Copied</string>
+    <string name="crash_continue">Carry on to the app</string>
 </resources>
