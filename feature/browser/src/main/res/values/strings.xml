@@ -308,4 +308,11 @@
     <string name="history_kind_move">Moved</string>
     <string name="history_kind_zip">Compressed</string>
     <string name="history_kind_delete">Deleted</string>
+    <string name="props_watch_on">You follow this file. The app checks it each time it opens.</string>
+    <string name="props_watch_off">Follow this file and the app checks it each time it opens.</string>
+    <string name="props_watch_start">Follow this file</string>
+    <string name="props_watch_stop">Stop following</string>
+    <string name="watch_changed">%1$s changed outside the app.</string>
+    <string name="watch_moved">%1$s was moved to another folder.</string>
+    <string name="watch_gone">%1$s is gone.</string>
 </resources>

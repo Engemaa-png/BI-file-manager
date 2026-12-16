@@ -22,6 +22,9 @@ import com.engemaa.fileflow.core.model.formatSize
 internal fun PropertiesDialog(
     properties: FileProperties,
     onDismiss: () -> Unit,
+    /** Whether this file is one he follows, and the way to change that. */
+    watched: Boolean = false,
+    onToggleWatch: (() -> Unit)? = null,
 ) {
     // The day is written in the language the app is speaking rather than the phone's, which
     // is the same rule the rows follow.
@@ -78,6 +81,28 @@ internal fun PropertiesDialog(
                         stringResource(R.string.props_read_only)
                     },
                 )
+                if (onToggleWatch != null) {
+                    // Following a file is a check at open, not a watch in the background,
+                    // and the line above the button says so rather than leaving him to guess.
+                    Text(
+                        text = if (watched) {
+                            stringResource(R.string.props_watch_on)
+                        } else {
+                            stringResource(R.string.props_watch_off)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(onClick = onToggleWatch) {
+                        Text(
+                            if (watched) {
+                                stringResource(R.string.props_watch_stop)
+                            } else {
+                                stringResource(R.string.props_watch_start)
+                            },
+                        )
+                    }
+                }
             }
         },
         confirmButton = {

@@ -301,6 +301,8 @@ internal fun BrowserHost(
         }
     }
 
+    val watchedFiles = remember { WatchedFileStore(context) }
+
     val viewModel: BrowserViewModel = viewModel(
         // Two panes are two browsers on the same place, so they need two view models:
         // the key is what keeps one pane's folder out of the other's.
@@ -323,6 +325,7 @@ internal fun BrowserHost(
                 tagRepository = tags,
                 collectionRepository = collections,
                 historyRepository = history,
+                watchedFiles = watchedFiles,
                 historySettings = historySettings,
                 sortRepository = sort,
                 lastFolderRepository = lastFolder,

@@ -199,6 +199,23 @@ fun BrowserScreen(
         }
     }
 
+    // What became of the files he follows, said once when the place opens. Each notice is
+    // its own line, one after another, because two files changing are two things to know.
+    LaunchedEffect(state.watchNotices) {
+        state.watchNotices.forEach { notice ->
+            val text = context.getString(
+                when (notice.state) {
+                    WatchState.CHANGED -> R.string.watch_changed
+                    WatchState.MOVED -> R.string.watch_moved
+                    else -> R.string.watch_gone
+                },
+                notice.name,
+            )
+            snackbarHostState.showSnackbar(text)
+        }
+        if (state.watchNotices.isNotEmpty()) actions.dismissWatchNotices()
+    }
+
     LaunchedEffect(state.errorMessage, state.errorKind) {
         val error = StorageWords.text(context, state.errorKind, state.errorMessage)
         if (error != null) {
@@ -533,7 +550,12 @@ fun BrowserScreen(
         )
     }
     state.properties?.let { properties ->
-        PropertiesDialog(properties = properties, onDismiss = actions.dismissProperties)
+        PropertiesDialog(
+            properties = properties,
+            onDismiss = actions.dismissProperties,
+            watched = properties.fileId in state.watched,
+            onToggleWatch = actions.toggleWatch,
+        )
     }
 
     state.diff?.let { diff ->

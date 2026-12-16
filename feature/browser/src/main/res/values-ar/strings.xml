@@ -359,4 +359,11 @@
     <string name="history_kind_move">نُقل</string>
     <string name="history_kind_zip">ضُغط</string>
     <string name="history_kind_delete">حُذف</string>
+    <string name="props_watch_on">أنت تتابع هذا الملف. يتحقق منه التطبيق في كل مرة يُفتح فيها.</string>
+    <string name="props_watch_off">تابع هذا الملف ليتحقق منه التطبيق في كل مرة يُفتح فيها.</string>
+    <string name="props_watch_start">تابع هذا الملف</string>
+    <string name="props_watch_stop">أوقف المتابعة</string>
+    <string name="watch_changed">تغيّر %1$s من خارج التطبيق.</string>
+    <string name="watch_moved">نُقل %1$s إلى مجلد آخر.</string>
+    <string name="watch_gone">اختفى %1$s.</string>
 </resources>

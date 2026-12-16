@@ -92,6 +92,12 @@ everything else is listed as not built yet.
   All, or whichever of new, renamed, copied, moved, compressed and deleted the record actually
   holds, so the chips never offer a kind with nothing behind it. Each row names its kind in
   the language that is on rather than with the name the code gives it.
+- A file can be followed from its details sheet. The app remembers its size and the moment it
+  was last changed, and checks it once each time a place opens, saying on screen if it changed,
+  was moved or is gone. It is a check at open, not a watch in the background: nothing runs
+  while the app is closed, and a file on a server is only checked once he is signed in to that
+  server. Following and stopping are both in the sheet, with the line above the button saying
+  which of the two the app does.
 - Language: English, Arabic or German, from Settings, and Arabic turns the whole interface
   right to left. A number and its unit stay together in that direction: "39.1 MB" and "45%"
   read the same way in Arabic as in English, instead of the unit sliding in front of the

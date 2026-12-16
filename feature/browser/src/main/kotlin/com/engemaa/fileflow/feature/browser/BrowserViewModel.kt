@@ -114,6 +114,8 @@ class BrowserViewModel(
     /** The last reading of each folder, kept so a server folder opens instantly. */
     private val listingCache: ListingCache? = null,
     private val indexBridge: IndexBridge? = null,
+    /** The files he asked the app to keep an eye on, checked each time a place opens. */
+    private val watchedFiles: WatchedFilesRepository? = null,
     /** The folders the device already has, offered as favourites until he removes one. */
     private val deviceFolders: List<StorageFile> = emptyList(),
     private val autoFavourites: AutoFavouriteRepository? = null,
@@ -189,9 +191,82 @@ class BrowserViewModel(
                 showHidden = hiddenFilesRepository?.showHidden() ?: false,
                 indexGroups = indexBridge?.groups() ?: emptyList(),
                 detailSettings = detailSettings?.read() ?: DetailSettings(),
+                watched = watchedFiles?.all(provider.providerId)
+                    ?.map { watched -> watched.fileId }
+                    ?.toSet()
+                    ?: emptySet(),
             )
         }
         openLastFolder()
+        checkWatchedFiles()
+    }
+
+    /**
+     * Looks at the files he follows, once, when a place opens.
+     *
+     * A check at open, not a watch in the background: the app only knows what a file looks
+     * like when it is allowed to ask, so it asks once and says what changed. A file in a
+     * place he is not signed in to is left for the next time he is.
+     */
+    private fun checkWatchedFiles() {
+        val store = watchedFiles ?: return
+        val watched = store.all(provider.providerId)
+        if (watched.isEmpty()) return
+        viewModelScope.launch {
+            val notices = mutableListOf<WatchNotice>()
+            watched.forEach { one ->
+                val now = try {
+                    provider.get(one.fileId)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    // A place that will not answer is not a file that went away.
+                    return@forEach
+                }
+                when (val state = WatchedFiles.stateOf(one, now)) {
+                    WatchState.UNCHANGED -> Unit
+                    else -> notices += WatchNotice(name = now?.name ?: one.name, state = state)
+                }
+            }
+            if (notices.isNotEmpty()) {
+                _state.update { it.copy(watchNotices = notices) }
+            }
+        }
+    }
+
+    /** Starts or stops following the file the details sheet is showing. */
+    fun toggleWatch() {
+        val properties = _state.value.properties ?: return
+        val store = watchedFiles ?: return
+        val id = properties.fileId
+        if (id.isBlank()) return
+        val already = id in _state.value.watched
+        if (already) {
+            store.remove(provider.providerId, id)
+        } else {
+            val file = _state.value.items.firstOrNull { it.id == id }
+            store.add(
+                if (file != null) {
+                    WatchedFiles.record(provider.providerId, file)
+                } else {
+                    WatchedFile(
+                        providerId = provider.providerId,
+                        fileId = id,
+                        name = properties.name,
+                        size = null,
+                        modifiedAt = properties.modifiedAt,
+                        parentId = null,
+                    )
+                },
+            )
+        }
+        _state.update {
+            it.copy(watched = if (already) it.watched - id else it.watched + id)
+        }
+    }
+
+    fun dismissWatchNotices() {
+        _state.update { it.copy(watchNotices = emptyList()) }
     }
 
     /**

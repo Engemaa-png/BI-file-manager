@@ -158,6 +158,9 @@ class BrowserActions(
     val runEmptyFolderScan: () -> Unit,
     val runLargestFileScan: () -> Unit,
     val runDuplicateScan: () -> Unit,
+    /** Starts or stops following the file the details sheet is showing. */
+    val toggleWatch: () -> Unit = {},
+    val dismissWatchNotices: () -> Unit = {},
     val runStorageScan: () -> Unit,
     val deleteEmptyFolders: () -> Unit,
     val dismissMessage: () -> Unit,
@@ -273,6 +276,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         runEmptyFolderScan = viewModel::runEmptyFolderScan,
         runLargestFileScan = viewModel::runLargestFileScan,
         runDuplicateScan = viewModel::runDuplicateScan,
+        toggleWatch = viewModel::toggleWatch,
+        dismissWatchNotices = viewModel::dismissWatchNotices,
         runStorageScan = viewModel::runStorageScan,
         deleteEmptyFolders = viewModel::deleteEmptyFolders,
         dismissMessage = viewModel::dismissMessage,

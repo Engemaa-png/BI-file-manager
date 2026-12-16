@@ -301,4 +301,11 @@
     <string name="history_kind_move">Verschoben</string>
     <string name="history_kind_zip">Gepackt</string>
     <string name="history_kind_delete">Gelöscht</string>
+    <string name="props_watch_on">Du folgst dieser Datei. Die App prüft sie bei jedem Öffnen.</string>
+    <string name="props_watch_off">Dieser Datei folgen, dann prüft die App sie bei jedem Öffnen.</string>
+    <string name="props_watch_start">Dieser Datei folgen</string>
+    <string name="props_watch_stop">Nicht mehr folgen</string>
+    <string name="watch_changed">%1$s wurde außerhalb der App geändert.</string>
+    <string name="watch_moved">%1$s wurde in einen anderen Ordner verschoben.</string>
+    <string name="watch_gone">%1$s ist nicht mehr da.</string>
 </resources>

@@ -23,6 +23,8 @@ data class FolderContents(
  * language is on.
  */
 data class FileProperties(
+    /** The provider's own id for the item, so the sheet can act on the file it describes. */
+    val fileId: String = "",
     val name: String,
     val isDirectory: Boolean,
     /** The file's own ending, empty for a file without one. */
@@ -57,6 +59,7 @@ object FilePropertyBuilder {
         capabilities: ProviderCapabilities,
         locationStartsWithDeviceRoot: Boolean = false,
     ): FileProperties = FileProperties(
+        fileId = file.id,
         name = file.name,
         isDirectory = file.isDirectory,
         extension = file.extension,

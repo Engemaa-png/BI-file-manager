@@ -57,6 +57,9 @@ enum class StartNotice(@StringRes val messageRes: Int) {
     HOME_GUESSED(R.string.start_home_guessed),
 }
 
+/** One watched file and what became of it, for the screen to word. */
+data class WatchNotice(val name: String, val state: WatchState)
+
 data class Crumb(val id: String, val name: String)
 
 /**
@@ -186,6 +189,12 @@ data class BrowserUiState(
 
     /** Why a saved starting folder did not open, said in the phone's language. */
     val startNotice: StartNotice? = null,
+
+    /** The files in this place he follows, by id, so the details sheet can offer to stop. */
+    val watched: Set<String> = emptySet(),
+
+    /** What became of them since he picked them, said on screen once the place is open. */
+    val watchNotices: List<WatchNotice> = emptyList(),
     val selection: Set<String> = emptySet(),
     val selectionMode: Boolean = false,
     val clipboard: Clipboard? = null,

@@ -1,0 +1,77 @@
+package com.engemaa.fileflow.app
+
+import android.content.Context
+import com.engemaa.fileflow.feature.browser.WatchedFile
+import com.engemaa.fileflow.feature.browser.WatchedFilesRepository
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * The files he follows, kept in the app's own preferences.
+ *
+ * A small list of facts, not a service: nothing runs in the background. The browser reads it
+ * when a place opens, asks the place about each file once, and says what changed.
+ */
+class WatchedFileStore(context: Context) : WatchedFilesRepository {
+
+    private val prefs = context.applicationContext
+        .getSharedPreferences("watched-files", Context.MODE_PRIVATE)
+
+    override fun all(providerId: String): List<WatchedFile> = read()
+        .filter { it.providerId == providerId }
+
+    override fun add(file: WatchedFile) {
+        val kept = read().filterNot { it.providerId == file.providerId && it.fileId == file.fileId }
+        write(kept + file)
+    }
+
+    override fun remove(providerId: String, fileId: String) {
+        write(read().filterNot { it.providerId == providerId && it.fileId == fileId })
+    }
+
+    override fun isWatched(providerId: String, fileId: String): Boolean =
+        read().any { it.providerId == providerId && it.fileId == fileId }
+
+    private fun read(): List<WatchedFile> {
+        val text = prefs.getString(KEY, null) ?: return emptyList()
+        val array = runCatching { JSONArray(text) }.getOrNull() ?: return emptyList()
+        return (0 until array.length()).mapNotNull { index ->
+            val row = array.optJSONObject(index) ?: return@mapNotNull null
+            val providerId = row.optString("providerId").takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            val fileId = row.optString("fileId").takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            WatchedFile(
+                providerId = providerId,
+                fileId = fileId,
+                name = row.optString("name"),
+                size = if (row.has("size") && !row.isNull("size")) row.optLong("size") else null,
+                modifiedAt = if (row.has("modifiedAt") && !row.isNull("modifiedAt")) {
+                    row.optLong("modifiedAt")
+                } else {
+                    null
+                },
+                parentId = row.optString("parentId").takeIf { it.isNotEmpty() },
+            )
+        }
+    }
+
+    private fun write(files: List<WatchedFile>) {
+        val array = JSONArray()
+        files.forEach { file ->
+            array.put(
+                JSONObject().apply {
+                    put("providerId", file.providerId)
+                    put("fileId", file.fileId)
+                    put("name", file.name)
+                    put("size", file.size ?: JSONObject.NULL)
+                    put("modifiedAt", file.modifiedAt ?: JSONObject.NULL)
+                    put("parentId", file.parentId ?: "")
+                },
+            )
+        }
+        prefs.edit().putString(KEY, array.toString()).apply()
+    }
+
+    private companion object {
+        const val KEY = "files"
+    }
+}
