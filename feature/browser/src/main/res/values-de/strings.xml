@@ -413,4 +413,49 @@
     <string name="bin_row_reference">Noch auf dem Gerät unter %1$s</string>
     <string name="bin_row_reference_unknown">dem Ordner, in den es verschoben wurde</string>
     <string name="bin_row_reference_gone">Nicht mehr da: erneut verschoben oder gelöscht, es gibt nichts zurückzulegen</string>
+
+    <string name="collections_title">Sammlungen</string>
+    <string name="collections_intro">Eine Sammlung ist eine Reihe von Verknüpfungen zu Dateien in verschiedenen Ordnern. Nichts wird kopiert oder verschoben.</string>
+    <string name="collections_none">Noch keine Sammlungen.</string>
+    <plurals name="collection_entries">
+        <item quantity="one">%1$d Eintrag</item>
+        <item quantity="other">%1$d Einträge</item>
+    </plurals>
+    <string name="collection_creates_in">Erstellt in %1$s</string>
+    <string name="collection_no_folder">Noch kein Ordner: darin kann nichts erstellt werden</string>
+    <string name="collection_folder">Ordner</string>
+    <string name="collections_new">Eine neue Sammlung</string>
+    <string name="collection_name">Name</string>
+    <string name="collection_no_folder_chosen">Kein Ordner gewählt</string>
+    <string name="collection_create">Erstellen</string>
+    <string name="chooser_for_new_collection">Ordner für die neue Sammlung</string>
+    <string name="chooser_for_collection">Ordner für %1$s</string>
+    <string name="add_to_collection_title">%1$s zu einer Sammlung hinzufügen</string>
+    <string name="add_to_collection_none">Es gibt noch keine Sammlungen. Öffne Sammlungen in der oberen Leiste, um eine zu erstellen.</string>
+    <string name="icon_title">Symbol für %1$s</string>
+    <string name="icon_this_item">Nur dieses Element</string>
+    <string name="icon_this_item_note">Eine Datei, welcher Art auch immer.</string>
+    <string name="icon_every_folder">Jeder Ordner</string>
+    <string name="icon_every_no_extension">Jede Datei ohne Endung</string>
+    <string name="icon_every_extension">Jede %1$s-Datei</string>
+    <string name="icon_every_kind_note">Jede Datei dieser Art, in jedem Ordner. Das eigene Symbol des Elements geht vor.</string>
+    <string name="icon_use_picture">Ein Bild verwenden</string>
+    <string name="icon_picture_in_use">Das verwendete Bild</string>
+    <string name="icon_chosen_picture">Gewähltes Bild</string>
+    <string name="icon_none_chosen">Kein Symbol gewählt</string>
+    <string name="icon_use_default">Standard verwenden</string>
+    <string-array name="icon_names">
+        <item>Ordner</item>
+        <item>Dokument</item>
+        <item>Bild</item>
+        <item>Musik</item>
+        <item>Video</item>
+        <item>Archiv</item>
+        <item>PDF</item>
+        <item>Code</item>
+        <item>Stern</item>
+        <item>Herz</item>
+        <item>Buch</item>
+        <item>Schloss</item>
+    </string-array>
 </resources>

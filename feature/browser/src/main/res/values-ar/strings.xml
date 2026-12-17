@@ -503,4 +503,53 @@
     <string name="bin_row_reference">لا يزال على الجهاز في %1$s</string>
     <string name="bin_row_reference_unknown">المجلد الذي نُقل إليه</string>
     <string name="bin_row_reference_gone">لم يعد موجوداً: نُقل مرة أخرى أو حُذف، فلا يوجد ما يُعاد</string>
+
+    <string name="collections_title">المجموعات</string>
+    <string name="collections_intro">المجموعة اختصارات إلى ملفات في مجلدات مختلفة. لا يُنسخ شيء ولا يُنقل.</string>
+    <string name="collections_none">لا توجد مجموعات بعد.</string>
+    <plurals name="collection_entries">
+        <item quantity="zero">لا مدخلات</item>
+        <item quantity="one">مدخل واحد</item>
+        <item quantity="two">%1$d مدخلين</item>
+        <item quantity="few">%1$d مدخلات</item>
+        <item quantity="many">%1$d مدخلاً</item>
+        <item quantity="other">%1$d مدخل</item>
+    </plurals>
+    <string name="collection_creates_in">يُنشئ في %1$s</string>
+    <string name="collection_no_folder">لا مجلد بعد: لا يمكن إنشاء شيء بداخلها</string>
+    <string name="collection_folder">المجلد</string>
+    <string name="collections_new">مجموعة جديدة</string>
+    <string name="collection_name">الاسم</string>
+    <string name="collection_no_folder_chosen">لم يُختر مجلد</string>
+    <string name="collection_create">إنشاء</string>
+    <string name="chooser_for_new_collection">مجلد المجموعة الجديدة</string>
+    <string name="chooser_for_collection">مجلد %1$s</string>
+    <string name="add_to_collection_title">أضف %1$s إلى مجموعة</string>
+    <string name="add_to_collection_none">لا توجد مجموعات بعد. افتح المجموعات من الشريط العلوي لإنشاء واحدة.</string>
+    <string name="icon_title">أيقونة %1$s</string>
+    <string name="icon_this_item">هذا العنصر فقط</string>
+    <string name="icon_this_item_note">ملف واحد، أيّاً كان نوعه.</string>
+    <string name="icon_every_folder">كل مجلد</string>
+    <string name="icon_every_no_extension">كل ملف بلا امتداد</string>
+    <string name="icon_every_extension">كل ملف %1$s</string>
+    <string name="icon_every_kind_note">كل ملف من هذا النوع، في كل مجلد. أيقونة العنصر نفسه تسبق هذه.</string>
+    <string name="icon_use_picture">استخدم صورة</string>
+    <string name="icon_picture_in_use">الصورة المستخدمة</string>
+    <string name="icon_chosen_picture">صورة مختارة</string>
+    <string name="icon_none_chosen">لا أيقونة مختارة</string>
+    <string name="icon_use_default">استخدم الافتراضي</string>
+    <string-array name="icon_names">
+        <item>مجلد</item>
+        <item>مستند</item>
+        <item>صورة</item>
+        <item>موسيقى</item>
+        <item>فيديو</item>
+        <item>أرشيف</item>
+        <item>PDF</item>
+        <item>شيفرة</item>
+        <item>نجمة</item>
+        <item>قلب</item>
+        <item>كتاب</item>
+        <item>قفل</item>
+    </string-array>
 </resources>

@@ -42,6 +42,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -61,7 +63,6 @@ fun IconChoicePicker(
     selected: FileIconChoice?,
     onPick: (FileIconChoice?) -> Unit,
     modifier: Modifier = Modifier,
-    pictureLabel: String = "Use a picture",
 ) {
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(
@@ -85,12 +86,17 @@ fun IconChoicePicker(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.size(6.dp))
-                Text(pictureLabel)
+                Text(stringResource(R.string.icon_use_picture))
             }
             if (selected is FileIconChoice.Picture) {
-                PictureSwatch(uriString = selected.uri, label = "The picture in use")
+                PictureSwatch(
+                    uriString = selected.uri,
+                    label = stringResource(R.string.icon_picture_in_use),
+                )
             }
-            TextButton(onClick = { onPick(null) }) { Text("Use the default") }
+            TextButton(onClick = { onPick(null) }) {
+                Text(stringResource(R.string.icon_use_default))
+            }
         }
     }
 }
@@ -98,6 +104,9 @@ fun IconChoicePicker(
 /** The built-in drawings, one tap each. */
 @Composable
 internal fun IconGrid(selected: FileIconChoice?, onPick: (FileIconKey) -> Unit) {
+    // The drawings carry their names for a screen reader, and a name is a word:
+    // it comes from the language on, in the same order the drawings are listed.
+    val names = stringArrayResource(R.array.icon_names)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 56.dp),
         // Bounded on purpose: the picker is used twice in one dialog, and an
@@ -132,7 +141,9 @@ internal fun IconGrid(selected: FileIconChoice?, onPick: (FileIconKey) -> Unit) 
                         shape = CircleShape,
                     )
                     .clickable { onPick(key) }
-                    .semantics { contentDescription = FileIcons.label(key) },
+                    .semantics {
+                        contentDescription = names.getOrNull(key.ordinal) ?: key.name
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -209,18 +220,22 @@ internal fun keepPicture(context: Context, uri: Uri): String {
  */
 @Composable
 fun IconChoiceSwatch(choice: FileIconChoice?, size: androidx.compose.ui.unit.Dp = 28.dp) {
+    val names = stringArrayResource(R.array.icon_names)
     when (choice) {
-        is FileIconChoice.Picture -> PictureSwatch(uriString = choice.uri, label = "Chosen picture")
+        is FileIconChoice.Picture -> PictureSwatch(
+            uriString = choice.uri,
+            label = stringResource(R.string.icon_chosen_picture),
+        )
         is FileIconChoice.Builtin -> Icon(
             imageVector = FileIcons.vectorFor(choice.key),
-            contentDescription = FileIcons.label(choice.key),
+            contentDescription = names.getOrNull(choice.key.ordinal) ?: choice.key.name,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(size),
         )
 
         null -> Icon(
             imageVector = Icons.Default.Image,
-            contentDescription = "No icon chosen",
+            contentDescription = stringResource(R.string.icon_none_chosen),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(size),
         )

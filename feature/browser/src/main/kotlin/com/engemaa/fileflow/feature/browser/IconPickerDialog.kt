@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
@@ -27,7 +28,7 @@ import com.engemaa.fileflow.core.model.StorageFile
  * the same tap on every file. The item's own icon wins when both are set.
  */
 @Composable
-internal fun IconPickerDialog(
+fun IconPickerDialog(
     file: StorageFile,
     overrides: IconOverrides,
     onItemIcon: (FileIconChoice?) -> Unit,
@@ -36,20 +37,20 @@ internal fun IconPickerDialog(
 ) {
     val extension = IconRules.extensionKey(file.name, file.isDirectory)
     // Read as the start of a sentence, so the heading says "Every .txt file"
-    // rather than "All every .txt file".
-    val extensionLabel = if (file.isDirectory) {
-        "Every folder"
-    } else if (extension.isEmpty()) {
-        "Every file with no extension"
-    } else {
-        "Every ." + extension + " file"
+    // rather than "All every .txt file". The wording lives in the language's own
+    // strings: a language that puts the extension first cannot take an English
+    // sentence with a name dropped into it.
+    val extensionLabel = when {
+        file.isDirectory -> stringResource(R.string.icon_every_folder)
+        extension.isEmpty() -> stringResource(R.string.icon_every_no_extension)
+        else -> stringResource(R.string.icon_every_extension, "." + extension)
     }
     val itemChoice = overrides.byItem[IconRules.itemKey(file.providerId, file.id)]
     val extensionChoice = overrides.byExtension[extension]
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Icon for " + file.name) },
+        title = { Text(stringResource(R.string.icon_title, file.name)) },
         text = {
             Column(
                 modifier = Modifier
@@ -61,9 +62,12 @@ internal fun IconPickerDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(text = "This item only", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "One file, whatever kind it is.",
+                    text = stringResource(R.string.icon_this_item),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(R.string.icon_this_item_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -73,8 +77,7 @@ internal fun IconPickerDialog(
 
                 Text(text = extensionLabel, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "Every file of this kind, in every folder. The item's own " +
-                        "icon wins over this one.",
+                    text = stringResource(R.string.icon_every_kind_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -82,7 +85,7 @@ internal fun IconPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
         },
     )
 }

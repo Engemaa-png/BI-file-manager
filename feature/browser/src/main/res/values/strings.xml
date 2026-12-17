@@ -420,4 +420,49 @@
     <string name="bin_row_reference">Still on the device at %1$s</string>
     <string name="bin_row_reference_unknown">the folder it was moved to</string>
     <string name="bin_row_reference_gone">No longer there: it has moved again or been deleted, so there is nothing to put back</string>
+
+    <string name="collections_title">Collections</string>
+    <string name="collections_intro">A collection is a set of shortcuts to files in different folders. Nothing is copied or moved.</string>
+    <string name="collections_none">No collections yet.</string>
+    <plurals name="collection_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="collection_creates_in">Creates in %1$s</string>
+    <string name="collection_no_folder">No folder yet: nothing can be created inside it</string>
+    <string name="collection_folder">Folder</string>
+    <string name="collections_new">A new collection</string>
+    <string name="collection_name">Name</string>
+    <string name="collection_no_folder_chosen">No folder chosen</string>
+    <string name="collection_create">Create</string>
+    <string name="chooser_for_new_collection">Folder for the new collection</string>
+    <string name="chooser_for_collection">Folder for %1$s</string>
+    <string name="add_to_collection_title">Add %1$s to a collection</string>
+    <string name="add_to_collection_none">There are no collections yet. Open Collections from the top bar to make one.</string>
+    <string name="icon_title">Icon for %1$s</string>
+    <string name="icon_this_item">This item only</string>
+    <string name="icon_this_item_note">One file, whatever kind it is.</string>
+    <string name="icon_every_folder">Every folder</string>
+    <string name="icon_every_no_extension">Every file with no extension</string>
+    <string name="icon_every_extension">Every %1$s file</string>
+    <string name="icon_every_kind_note">Every file of this kind, in every folder. The item’s own icon wins over this one.</string>
+    <string name="icon_use_picture">Use a picture</string>
+    <string name="icon_picture_in_use">The picture in use</string>
+    <string name="icon_chosen_picture">Chosen picture</string>
+    <string name="icon_none_chosen">No icon chosen</string>
+    <string name="icon_use_default">Use the default</string>
+    <string-array name="icon_names">
+        <item>Folder</item>
+        <item>Document</item>
+        <item>Image</item>
+        <item>Music</item>
+        <item>Video</item>
+        <item>Archive</item>
+        <item>PDF</item>
+        <item>Code</item>
+        <item>Star</item>
+        <item>Heart</item>
+        <item>Book</item>
+        <item>Lock</item>
+    </string-array>
 </resources>

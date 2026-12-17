@@ -1903,4 +1903,110 @@ class ScreenShotsTest {
         report("sftp-ar", bitmap)
     }
 
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the collections dialog in Arabic`() {
+        val made = listOf(
+            com.engemaa.fileflow.core.model.Collection(
+                id = "c1",
+                name = "فواتير قديمة",
+                entries = listOf(
+                    com.engemaa.fileflow.core.model.CollectionEntry("local", "f1", "invoice-2024.pdf", false),
+                    com.engemaa.fileflow.core.model.CollectionEntry("local", "f2", "invoice-2025.pdf", false),
+                    com.engemaa.fileflow.core.model.CollectionEntry("local", "f3", "receipts", true),
+                ),
+                destinationFolderId = "/storage/emulated/0/Documents",
+                destinationFolderName = "Documents",
+            ),
+            com.engemaa.fileflow.core.model.Collection(id = "c2", name = "صور العائلة"),
+        )
+        render("collections-ar") {
+            com.engemaa.fileflow.feature.browser.CollectionsDialog(
+                collections = made,
+                onOpen = {},
+                onCreate = { _, _, _ -> },
+                onSetFolder = { _, _, _ -> },
+                onDelete = {},
+                onDismiss = {},
+            )
+        }
+        report("collections-ar", saveDialog("collections-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `the collections dialog in German`() {
+        val made = listOf(
+            com.engemaa.fileflow.core.model.Collection(
+                id = "c1",
+                name = "Alte Rechnungen",
+                entries = listOf(
+                    com.engemaa.fileflow.core.model.CollectionEntry("local", "f1", "rechnung-2024.pdf", false),
+                ),
+                destinationFolderId = "/storage/emulated/0/Documents",
+                destinationFolderName = "Dokumente",
+            ),
+            com.engemaa.fileflow.core.model.Collection(id = "c2", name = "Familienfotos"),
+        )
+        render("collections-de") {
+            com.engemaa.fileflow.feature.browser.CollectionsDialog(
+                collections = made,
+                onOpen = {},
+                onCreate = { _, _, _ -> },
+                onSetFolder = { _, _, _ -> },
+                onDelete = {},
+                onDismiss = {},
+            )
+        }
+        report("collections-de", saveDialog("collections-de"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the icon picker in Arabic, for one text file`() {
+        render("icon-picker-ar") {
+            com.engemaa.fileflow.feature.browser.IconPickerDialog(
+                file = com.engemaa.fileflow.core.model.StorageFile(
+                    id = "f9",
+                    name = "report.txt",
+                    parentId = "/storage/emulated/0/Documents",
+                    isDirectory = false,
+                    size = 2048L,
+                    modifiedAt = 1_700_000_000_000L,
+                    mimeType = "text/plain",
+                    providerId = "local",
+                ),
+                overrides = com.engemaa.fileflow.core.model.IconOverrides(),
+                onItemIcon = {},
+                onExtensionIcon = {},
+                onDismiss = {},
+            )
+        }
+        report("icon-picker-ar", saveDialog("icon-picker-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `the icon picker in German, for one text file`() {
+        render("icon-picker-de") {
+            com.engemaa.fileflow.feature.browser.IconPickerDialog(
+                file = com.engemaa.fileflow.core.model.StorageFile(
+                    id = "f9",
+                    name = "report.txt",
+                    parentId = "/storage/emulated/0/Documents",
+                    isDirectory = false,
+                    size = 2048L,
+                    modifiedAt = 1_700_000_000_000L,
+                    mimeType = "text/plain",
+                    providerId = "local",
+                ),
+                overrides = com.engemaa.fileflow.core.model.IconOverrides(),
+                onItemIcon = {},
+                onExtensionIcon = {},
+                onDismiss = {},
+            )
+        }
+        report("icon-picker-de", saveDialog("icon-picker-de"))
+    }
+
 }

@@ -124,6 +124,13 @@ everything else is listed as not built yet.
   comes out as an empty frame, which is how the first attempt at these three looked. The
   chooser's current-folder line is drawn left to right even in Arabic: a path read in the
   screen's direction puts its slash at the end, and that is a different path.
+- The collections dialogs and the icon picker say everything in the language that is on: the
+  heading, what a collection is, the count of entries in the language's own plural forms
+  ("مدخلان" is a dual, not a plural), where a collection creates things, the folder chooser's
+  title for a new or an existing collection, and in the icon picker the two headings, the
+  line about which icon wins, the picture and default buttons, and the names the drawings
+  carry for a screen reader. Each of the two dialogs has its own render in Arabic and in
+  German.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs

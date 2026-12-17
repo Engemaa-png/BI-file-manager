@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
@@ -38,7 +40,7 @@ import com.engemaa.fileflow.core.model.CollectionRules
  * entries are shortcuts, and the files stay where they are.
  */
 @Composable
-internal fun CollectionsDialog(
+fun CollectionsDialog(
     collections: List<Collection>,
     onOpen: (String) -> Unit,
     onCreate: (String, String?, String?) -> Unit,
@@ -57,7 +59,7 @@ internal fun CollectionsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Collections") },
+        title = { Text(stringResource(R.string.collections_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -67,15 +69,14 @@ internal fun CollectionsDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "A collection is a set of shortcuts to files in different " +
-                        "folders. Nothing is copied or moved.",
+                    text = stringResource(R.string.collections_intro),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 if (collections.isEmpty()) {
                     Text(
-                        text = "No collections yet.",
+                        text = stringResource(R.string.collections_none),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -100,32 +101,43 @@ internal fun CollectionsDialog(
                                     style = MaterialTheme.typography.bodyLarge,
                                 )
                                 Text(
-                                    text = collection.entries.size.toString() +
-                                        if (collection.entries.size == 1) " entry" else " entries",
+                                    text = pluralStringResource(
+                                        R.plurals.collection_entries,
+                                        collection.entries.size,
+                                        collection.entries.size,
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Text(
-                                    text = collection.destinationFolderName?.let { "Creates in " + it }
-                                        ?: "No folder yet: nothing can be created inside it",
+                                    text = collection.destinationFolderName
+                                        ?.let { stringResource(R.string.collection_creates_in, it) }
+                                        ?: stringResource(R.string.collection_no_folder),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            TextButton(onClick = { choosingFor = collection }) { Text("Folder") }
-                            TextButton(onClick = { onDelete(collection.id) }) { Text("Delete") }
+                            TextButton(onClick = { choosingFor = collection }) {
+                                Text(stringResource(R.string.collection_folder))
+                            }
+                            TextButton(onClick = { onDelete(collection.id) }) {
+                                Text(stringResource(R.string.menu_delete))
+                            }
                         }
                         HorizontalDivider()
                     }
                 }
 
-                Text(text = "A new collection", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = stringResource(R.string.collections_new),
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
                     isError = name.isNotEmpty() && !valid,
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.collection_name)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(
@@ -134,12 +146,16 @@ internal fun CollectionsDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = newFolder?.second?.let { "Creates in " + it } ?: "No folder chosen",
+                            text = newFolder?.second
+                                ?.let { stringResource(R.string.collection_creates_in, it) }
+                                ?: stringResource(R.string.collection_no_folder_chosen),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    TextButton(onClick = { choosingNew = true }) { Text("Folder") }
+                    TextButton(onClick = { choosingNew = true }) {
+                        Text(stringResource(R.string.collection_folder))
+                    }
                 }
                 TextButton(
                     enabled = valid,
@@ -149,19 +165,19 @@ internal fun CollectionsDialog(
                         newFolder = null
                     },
                 ) {
-                    Text("Create")
+                    Text(stringResource(R.string.collection_create))
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
         },
     )
 
     if (choosingNew) {
         FolderChooserDialog(
             startFolder = startFolder,
-            title = "Folder for the new collection",
+            title = stringResource(R.string.chooser_for_new_collection),
             onPick = { id, folderName ->
                 newFolder = id to folderName
                 choosingNew = false
@@ -172,7 +188,7 @@ internal fun CollectionsDialog(
     choosingFor?.let { collection ->
         FolderChooserDialog(
             startFolder = collection.destinationFolderId ?: startFolder,
-            title = "Folder for " + collection.name,
+            title = stringResource(R.string.chooser_for_collection, collection.name),
             onPick = { id, folderName ->
                 onSetFolder(collection.id, id, folderName)
                 choosingFor = null
@@ -184,7 +200,7 @@ internal fun CollectionsDialog(
 
 /** Chooses which collection an item joins. */
 @Composable
-internal fun AddToCollectionDialog(
+fun AddToCollectionDialog(
     fileName: String,
     collections: List<Collection>,
     onPick: (String) -> Unit,
@@ -192,7 +208,7 @@ internal fun AddToCollectionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add " + fileName + " to a collection") },
+        title = { Text(stringResource(R.string.add_to_collection_title, fileName)) },
         text = {
             Column(
                 modifier = Modifier
@@ -202,8 +218,7 @@ internal fun AddToCollectionDialog(
             ) {
                 if (collections.isEmpty()) {
                     Text(
-                        text = "There are no collections yet. Open Collections from the top bar " +
-                            "to make one.",
+                        text = stringResource(R.string.add_to_collection_none),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -219,7 +234,7 @@ internal fun AddToCollectionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
     )
 }
