@@ -188,6 +188,10 @@ fun BrowserScreen(
     }
 
     val context = androidx.compose.ui.platform.LocalContext.current
+    // Read once, here: the breadcrumb, the tool page, the folder suggestions and the
+    // empty-folder trail all name the top of the place, and a plain lambda cannot call
+    // stringResource itself.
+    val storageRootWord = stringResource(R.string.chrome_internal_storage)
 
     LaunchedEffect(state.message, state.messageVerdict, state.startNotice) {
         val message = state.message
@@ -425,6 +429,8 @@ fun BrowserScreen(
                             PathEntry.looksLikeAPath(state.searchQuery) -> PathSuggestions(
                             suggestions = state.pathSuggestions,
                             onOpen = actions.openPathSuggestion,
+                            storageRootWord = storageRootWord,
+                            deviceStorageRootId = state.deviceStorageRootId,
                         )
                         state.searchQuery.isNotBlank() -> SearchResults(
                             hits = state.searchHits,
@@ -665,8 +671,7 @@ fun BrowserScreen(
     // A tool opened as a page takes the whole screen, the way the history page does: the
     // sheet is where a tool is chosen, the page is where its result is read.
     val fullTool = state.tools?.fullTool
-    // Read here, not inside the join: stringResource cannot be called from a plain lambda.
-    val storageRootWord = stringResource(R.string.chrome_internal_storage)
+
     if (fullTool != null && state.tools != null) {
         ToolFullScreen(
             tool = fullTool,

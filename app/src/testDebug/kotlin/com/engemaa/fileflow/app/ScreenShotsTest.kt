@@ -893,17 +893,17 @@ class ScreenShotsTest {
                 com.engemaa.fileflow.feature.browser.PathSuggestion(
                     id = "/DCIM",
                     name = "DCIM",
-                    trail = listOf("Internal storage"),
+                    trail = listOf(Crumb("root", "Internal storage")),
                 ),
                 com.engemaa.fileflow.feature.browser.PathSuggestion(
                     id = "/Download",
                     name = "Download",
-                    trail = listOf("Internal storage"),
+                    trail = listOf(Crumb("root", "Internal storage")),
                 ),
                 com.engemaa.fileflow.feature.browser.PathSuggestion(
                     id = "/Documents",
                     name = "Documents",
-                    trail = listOf("Internal storage"),
+                    trail = listOf(Crumb("root", "Internal storage")),
                 ),
             ),
         )
@@ -926,18 +926,18 @@ class ScreenShotsTest {
                 com.engemaa.fileflow.feature.browser.PathSuggestion(
                     id = "/DCIM/Camera",
                     name = "Camera",
-                    trail = listOf("Internal storage", "DCIM"),
+                    trail = listOf(Crumb("root", "Internal storage"), Crumb("/DCIM", "DCIM")),
                 ),
                 com.engemaa.fileflow.feature.browser.PathSuggestion(
                     id = "/DCIM/Camera/2025",
                     name = "Camera 2025 - der ganze Sommerurlaub am Meer und in den Bergen",
                     trail = listOf(
-                        "Internal storage",
-                        "DCIM",
-                        "Camera",
-                        "Familie",
-                        "Sommerurlaub",
-                        "2025",
+                        Crumb("root", "Internal storage"),
+                        Crumb("/DCIM", "DCIM"),
+                        Crumb("/DCIM/Camera", "Camera"),
+                        Crumb("/DCIM/Camera/Familie", "Familie"),
+                        Crumb("/DCIM/Camera/Familie/Sommerurlaub", "Sommerurlaub"),
+                        Crumb("/DCIM/Camera/Familie/Sommerurlaub/2025", "2025"),
                     ),
                 ),
             ),

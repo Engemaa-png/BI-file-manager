@@ -1863,7 +1863,7 @@ class BrowserViewModel(
         pathJob?.cancel()
         pathJob = viewModelScope.launch {
             var at = start
-            val walked = mutableListOf<String>()
+            val walked = mutableListOf<Crumb>()
             for (part in PathEntry.settledParts(query)) {
                 val child = try {
                     provider.list(at).firstOrNull {
@@ -1879,7 +1879,7 @@ class BrowserViewModel(
                     return@launch
                 }
                 at = child.id
-                walked += child.name
+                walked += Crumb(child.id, child.name)
             }
             val prefix = PathEntry.prefixOf(query)
             val found = try {
@@ -1892,7 +1892,7 @@ class BrowserViewModel(
             } catch (error: Exception) {
                 emptyList()
             }
-            val trail = _state.value.crumbs.map { it.name } + walked
+            val trail = _state.value.crumbs + walked
             _state.update {
                 it.copy(
                     pathSuggestions = found.map { folder ->

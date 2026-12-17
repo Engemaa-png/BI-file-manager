@@ -61,8 +61,8 @@ enum class StartNotice(@StringRes val messageRes: Int) {
 data class PathSuggestion(
     val id: String,
     val name: String,
-    /** The trail to it, for the line under the name. */
-    val trail: List<String>,
+    /** The trail to it, for the line under the name. Folders, not names: the screen words them. */
+    val trail: List<Crumb>,
 )
 
 /** One watched file and what became of it, for the screen to word. */

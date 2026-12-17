@@ -27,6 +27,9 @@ fun PathSuggestions(
     suggestions: List<PathSuggestion>,
     onOpen: (PathSuggestion) -> Unit,
     modifier: Modifier = Modifier,
+    /** What this phone calls the top of the place, and which folder that is. */
+    storageRootWord: String = "",
+    deviceStorageRootId: String? = null,
 ) {
     if (suggestions.isEmpty()) {
         Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
@@ -49,8 +52,11 @@ fun PathSuggestions(
             ) {
                 Text(suggestion.name, style = MaterialTheme.typography.bodyLarge)
                 if (suggestion.trail.isNotEmpty()) {
+                    val trail = suggestion.trail.joinToString(" / ") { crumb ->
+                        if (crumb.id == deviceStorageRootId) storageRootWord else crumb.name
+                    }
                     Text(
-                        text = suggestion.trail.joinToString(" / "),
+                        text = trail,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
