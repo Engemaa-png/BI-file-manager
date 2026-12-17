@@ -258,8 +258,8 @@ fun FileFlowApp(
      * A connection whose password or key was never saved is not offered as a place to
      * carry a file to: the picker would be promising something it cannot do.
      */
-    fun canSignIn(connection: com.engemaa.fileflow.app.SftpConnection): Boolean =
-        if (connection.auth == com.engemaa.fileflow.app.SftpAuth.KEY) {
+    fun canSignIn(connection: com.engemaa.fileflow.app.sftp.SftpConnection): Boolean =
+        if (connection.auth == com.engemaa.fileflow.app.sftp.SftpAuth.KEY) {
             sftpStore.keyText(connection.id) != null
         } else {
             sftpStore.password(connection.id) != null
@@ -267,9 +267,9 @@ fun FileFlowApp(
 
     /** Opens one saved server, the same way the server's own screen does. */
     fun providerFor(
-        connection: com.engemaa.fileflow.app.SftpConnection,
+        connection: com.engemaa.fileflow.app.sftp.SftpConnection,
     ): com.engemaa.fileflow.app.sftp.SftpStorageProvider? {
-        val credentials = if (connection.auth == com.engemaa.fileflow.app.SftpAuth.KEY) {
+        val credentials = if (connection.auth == com.engemaa.fileflow.app.sftp.SftpAuth.KEY) {
             com.engemaa.fileflow.app.sftp.SftpCredentials(
                 keyText = sftpStore.keyText(connection.id),
                 keyPassphrase = sftpStore.keyPassphrase(connection.id),
@@ -300,7 +300,7 @@ fun FileFlowApp(
     }
 
     /** The servers a file can be carried to from the phone, in the order he saved them. */
-    val sftpTargets: () -> List<com.engemaa.fileflow.app.SftpConnection> = {
+    val sftpTargets: () -> List<com.engemaa.fileflow.app.sftp.SftpConnection> = {
         sftpStore.all().filter { connection -> canSignIn(connection) }
     }
 
