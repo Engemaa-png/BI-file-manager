@@ -201,6 +201,13 @@ fun BrowserScreen(
 
     // What became of the files he follows, said once when the place opens. Each notice is
     // its own line, one after another, because two files changing are two things to know.
+    LaunchedEffect(state.pathMissing) {
+        if (state.pathMissing) {
+            snackbarHostState.showSnackbar(context.getString(R.string.path_missing))
+            actions.dismissPathMissing()
+        }
+    }
+
     LaunchedEffect(state.undoneNotice) {
         if (state.undoneNotice) {
             snackbarHostState.showSnackbar(context.getString(R.string.history_undone))
@@ -412,6 +419,13 @@ fun BrowserScreen(
                         ),
                 ) {
                     when {
+                        // A typed path is answered with folders, not with files that match the
+                        // words: it is a place to go, not something to look for.
+                        state.searchQuery.isNotBlank() &&
+                            PathEntry.looksLikeAPath(state.searchQuery) -> PathSuggestions(
+                            suggestions = state.pathSuggestions,
+                            onOpen = actions.openPathSuggestion,
+                        )
                         state.searchQuery.isNotBlank() -> SearchResults(
                             hits = state.searchHits,
                             summary = state.searchSummary,

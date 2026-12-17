@@ -77,6 +77,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 
 /** Height of the one row of controls above the path, kept small on purpose. */
 private val ControlRowHeight = 56.dp
@@ -136,13 +139,17 @@ internal fun BrowserControls(
                     .focusRequester(focusRequester),
                 singleLine = true,
                 placeholder = {
+                    // One field for both: a word looks, and a path goes. Saying so is the
+                    // difference between a field he can use for a path and one he has to guess at.
                     Text(
-                        text = "Search in " + state.currentName,
+                        text = stringResource(R.string.chrome_search_or_path, state.currentName),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { actions.submitTypedPath() }),
             )
             IconButton(onClick = { onSearchOpenChange(false) }) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chrome_close_search))

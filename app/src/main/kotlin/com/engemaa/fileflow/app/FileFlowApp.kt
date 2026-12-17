@@ -368,7 +368,6 @@ fun FileFlowApp(
                 language = language,
                 onLanguageChange = onLanguageChange,
                 root = deviceRoot,
-                typedPaths = true,
                 automationRules = automationRules,
                 onAutomationRules = { rules -> automationStore.write(rules); automationRules = rules },
                 automationCopyMemory = automationStore,

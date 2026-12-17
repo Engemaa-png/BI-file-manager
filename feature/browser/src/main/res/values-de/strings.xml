@@ -364,4 +364,7 @@
     <string name="journal_never_started">Nie gestartet</string>
     <string name="journal_progress">%1$d von %2$d Elementen fertig</string>
     <string name="journal_failed_count">%1$d fehlgeschlagen</string>
+    <string name="chrome_search_or_path">In %1$s suchen oder einen Pfad tippen: / für oben, ~ für diesen Ort, ./ hier, ../ darüber</string>
+    <string name="path_no_folder">Hier beginnt kein Ordner damit.</string>
+    <string name="path_missing">An diesem Pfad gibt es keinen Ordner.</string>
 </resources>

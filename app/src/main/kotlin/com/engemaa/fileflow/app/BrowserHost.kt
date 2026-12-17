@@ -112,7 +112,6 @@ internal fun BrowserHost(
      * Whether a folder here can be addressed by a typed path. True only where the app works
      * with real paths; under a single granted folder Android hands out opaque ids instead.
      */
-    typedPaths: Boolean = false,
     /** The language the app speaks, and where a new choice goes. */
     language: AppLanguage = AppLanguage.SYSTEM,
     onLanguageChange: (AppLanguage) -> Unit = {},
@@ -405,7 +404,6 @@ internal fun BrowserHost(
     }
 
     // Typing where a folder is, instead of walking to it.
-    var goToPathOpen by remember { mutableStateOf(false) }
 
     var longOperationShown by remember { mutableStateOf(false) }
     val notificationAsk = rememberLauncherForActivityResult(
@@ -723,17 +721,6 @@ internal fun BrowserHost(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-    if (goToPathOpen) {
-        GoToPathDialog(
-            home = android.os.Environment.getExternalStorageDirectory()?.absolutePath,
-            onDismiss = { goToPathOpen = false },
-            onGo = { path ->
-                goToPathOpen = false
-                viewModel.openFolderById(path, TypedPath.folderName(path))
-            },
-        )
-    }
-
     BrowserScreen(
         archiveTypes = archiveTypes,
         toolsShown = toolsShown,
@@ -776,12 +763,8 @@ internal fun BrowserHost(
             val words = LocalContext.current
             // The device folders used to have a section of their own here. They are
             // favourites now, in the Favourites list, where he can also remove one.
-            if (typedPaths) {
-                SheetEntry(Icons.Default.Edit, stringResource(R.string.sheet_go_to_path)) {
-                    close()
-                    goToPathOpen = true
-                }
-            }
+            // The way to a folder by path lives in the search field now: a path typed there
+            // is answered with folders. A second control for the same thing was one too many.
             SheetEntry(Icons.Default.Restore, stringResource(R.string.shortcut_bin)) {
                 close()
                 viewModel.openBin()

@@ -1366,30 +1366,6 @@ class ScreenShotsTest {
     }
 
     @Test
-    fun `going to a folder by path, with a path that is a folder`() {
-        // A folder that really exists in this test, so the dialog is drawn in the state it
-        // is in when the answer is yes rather than in the state where it complains.
-        val real = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "catfe-typed-path/DCIM")
-        real.mkdirs()
-        // The field's cursor blinks forever, so nothing here waits for the screen to settle:
-        // the content is set on the activity directly and the clock is advanced by hand.
-        compose.mainClock.autoAdvance = false
-        compose.activity.setContent {
-            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
-                GoToPathDialog(
-                    home = "/storage/emulated/0",
-                    onDismiss = {},
-                    onGo = {},
-                )
-            }
-        }
-        compose.mainClock.advanceTimeByFrame()
-        compose.mainClock.advanceTimeBy(500)
-        compose.mainClock.advanceTimeByFrame()
-        report("go-to-path", saveDialogNoIdle("go-to-path"))
-    }
-
-    @Test
     fun `two files that want the same name, compared`() {
         val comparison = com.engemaa.fileflow.core.model.ConflictRules.compare(
             incoming = com.engemaa.fileflow.core.model.ClashSide(

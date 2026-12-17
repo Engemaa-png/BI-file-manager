@@ -159,6 +159,8 @@ class BrowserViewModel(
     )
     private val fileTools = FileTools(provider)
     private var searchJob: Job? = null
+    /** The walk behind the folders a typed path offers. */
+    private var pathJob: Job? = null
     /** Where a collection place was opened from, so back returns there. */
     private var placeReturn: Pair<List<Crumb>, String?>? = null
     private var operationJob: Job? = null
@@ -1832,7 +1834,115 @@ class BrowserViewModel(
 
     fun updateSearchQuery(text: String) {
         _state.update { it.copy(searchQuery = text) }
+        // A path is not a search: it goes somewhere, so the field offers folders as he types
+        // rather than files that match the words.
+        if (PathEntry.looksLikeAPath(text)) {
+            searchJob?.cancel()
+            // The hits follow the outcome, so clearing it clears the list.
+            _state.update { it.copy(searching = false, searchOutcome = null) }
+            suggestPaths(text)
+            return
+        }
+        _state.update { it.copy(pathSuggestions = emptyList()) }
         startSearch(text.trim())
+    }
+
+    /**
+     * The folders a typed path could mean.
+     *
+     * The parts he has finished are walked one listing at a time, then the last part is a
+     * prefix: only folders are offered, because a path leads to a folder.
+     */
+    private fun suggestPaths(text: String) {
+        val query = PathEntry.parse(text) ?: return
+        val start = when (query.base) {
+            PathQuery.Base.TOP -> rootFolderId
+            PathQuery.Base.CURRENT -> _state.value.folderId ?: rootFolderId
+            PathQuery.Base.PARENT -> _state.value.crumbs.dropLast(1).lastOrNull()?.id ?: rootFolderId
+        }
+        pathJob?.cancel()
+        pathJob = viewModelScope.launch {
+            var at = start
+            val walked = mutableListOf<String>()
+            for (part in PathEntry.settledParts(query)) {
+                val child = try {
+                    provider.list(at).firstOrNull {
+                        it.isDirectory && it.name.equals(part, ignoreCase = true)
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    null
+                }
+                if (child == null) {
+                    _state.update { it.copy(pathSuggestions = emptyList()) }
+                    return@launch
+                }
+                at = child.id
+                walked += child.name
+            }
+            val prefix = PathEntry.prefixOf(query)
+            val found = try {
+                provider.list(at)
+                    .filter { it.isDirectory && it.name.startsWith(prefix, ignoreCase = true) }
+                    .sortedBy { it.name.lowercase() }
+                    .take(PATH_SUGGESTIONS)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                emptyList()
+            }
+            val trail = _state.value.crumbs.map { it.name } + walked
+            _state.update {
+                it.copy(
+                    pathSuggestions = found.map { folder ->
+                        PathSuggestion(id = folder.id, name = folder.name, trail = trail)
+                    },
+                )
+            }
+        }
+    }
+
+    /** Opens one of the folders the typed path offered. */
+    fun openPathSuggestion(suggestion: PathSuggestion) {
+        pathJob?.cancel()
+        _state.update {
+            it.copy(
+                searchQuery = "",
+                pathSuggestions = emptyList(),
+                searchOutcome = null,
+                searching = false,
+            )
+        }
+        _state.update { it.copy(crumbs = crumbsFor(suggestion.id, suggestion.name)) }
+        load(suggestion.id)
+    }
+
+    /**
+     * Enter on a typed path.
+     *
+     * One folder offered is the answer; a name typed in full opens even if it is the only one
+     * that matches; anything else says the folder is not here rather than searching for the
+     * words, which is what a path was never meant to be.
+     */
+    fun submitTypedPath() {
+        val text = _state.value.searchQuery
+        if (!PathEntry.looksLikeAPath(text)) return
+        val offered = _state.value.pathSuggestions
+        val typed = PathEntry.parse(text)?.parts?.lastOrNull().orEmpty()
+        val chosen = when {
+            offered.size == 1 -> offered.first()
+            else -> offered.firstOrNull { it.name.equals(typed, ignoreCase = true) }
+        }
+        if (chosen != null) {
+            openPathSuggestion(chosen)
+        } else {
+            _state.update { it.copy(pathMissing = true) }
+        }
+    }
+
+    fun dismissPathMissing() {
+        _state.update { it.copy(pathMissing = false) }
     }
 
     /** Widens or narrows a search that is already running, without retyping it. */
@@ -3598,6 +3708,9 @@ class BrowserViewModel(
 
         /** How many subfolders are worth a separate listing just to count them. */
         const val COUNT_LIMIT = 30
+
+        /** How many folders a typed path offers at once. */
+        const val PATH_SUGGESTIONS = 8
     }
 
     class Factory(private val create: () -> BrowserViewModel) : ViewModelProvider.Factory {

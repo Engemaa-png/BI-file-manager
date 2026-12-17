@@ -98,6 +98,14 @@ everything else is listed as not built yet.
   that language too. Storing a finished sentence is what made every row English. A row recorded
   before that change still carries its own sentence, and the page shows it rather than showing
   nothing: an old row with no line at all reads as broken.
+- One field for both looking and going. A word in the search field searches; a path goes to a
+  folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
+  top said another way, "./" is the folder he is looking at and "../" the one above it. While he
+  types a path the field offers folders that start with what he has typed, each with its trail
+  under the name, and the keyboard's Go opens the one that is left or the one typed in full. A
+  path that leads nowhere says so instead of searching for the words. The separate "Go to a
+  folder by path" entry is gone from the side sheet: the field does that now, and a second
+  control for the same thing was one too many.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs

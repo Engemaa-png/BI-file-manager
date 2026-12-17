@@ -57,6 +57,14 @@ enum class StartNotice(@StringRes val messageRes: Int) {
     HOME_GUESSED(R.string.start_home_guessed),
 }
 
+/** A folder a typed path could mean: where it is, what it is called and how to open it. */
+data class PathSuggestion(
+    val id: String,
+    val name: String,
+    /** The trail to it, for the line under the name. */
+    val trail: List<String>,
+)
+
 /** One watched file and what became of it, for the screen to word. */
 data class WatchNotice(val name: String, val state: WatchState)
 
@@ -198,6 +206,12 @@ data class BrowserUiState(
 
     /** An undo that just happened, for the screen to say in the language that is on. */
     val undoneNotice: Boolean = false,
+
+    /** Folders the typed path could mean, offered while he types. */
+    val pathSuggestions: List<PathSuggestion> = emptyList(),
+
+    /** A typed path that leads nowhere, for the screen to say in the language that is on. */
+    val pathMissing: Boolean = false,
     val selection: Set<String> = emptySet(),
     val selectionMode: Boolean = false,
     val clipboard: Clipboard? = null,
