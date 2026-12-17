@@ -5,9 +5,9 @@ import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
 import com.engemaa.fileflow.feature.browser.Favourite
-import com.engemaa.fileflow.app.CollectionStore
-import com.engemaa.fileflow.app.FavouritesStore
-import com.engemaa.fileflow.app.TagStore
+import com.engemaa.fileflow.app.data.CollectionStore
+import com.engemaa.fileflow.app.data.FavouritesStore
+import com.engemaa.fileflow.app.data.TagStore
 
 /**
  * The app's own lists, as a rule can reach them.

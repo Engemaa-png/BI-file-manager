@@ -23,8 +23,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import com.engemaa.fileflow.app.BinPolicyStore
-import com.engemaa.fileflow.app.BinStore
+import com.engemaa.fileflow.app.data.BinPolicyStore
+import com.engemaa.fileflow.app.data.BinStore
 import com.engemaa.fileflow.app.IndexGroupRebuild
 import com.engemaa.fileflow.app.R
 
