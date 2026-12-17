@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.automation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -74,6 +74,10 @@ import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.automation.TimeComparison
 import java.io.File
 import java.util.UUID
+import com.engemaa.fileflow.app.IndexGroupRebuild
+import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.app.SearchIndexStore
+import com.engemaa.fileflow.app.describe
 
 /**
  * The automation rules: the list, and the builder for one rule.

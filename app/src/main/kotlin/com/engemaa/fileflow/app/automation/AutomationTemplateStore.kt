@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.automation
 
 import android.content.Context
 import com.engemaa.fileflow.core.automation.AutomationRule

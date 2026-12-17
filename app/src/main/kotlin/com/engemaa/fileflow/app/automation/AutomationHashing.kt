@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.automation
 
 import com.engemaa.fileflow.core.automation.AutomationFile
 import java.io.File

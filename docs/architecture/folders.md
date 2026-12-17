@@ -52,19 +52,33 @@ which is why a dialog, a row or a plan has its own file.
 
 ## Inside `app`
 
-One package, `com.engemaa.fileflow.app`, plus `app/sftp` for the server client. Read by role:
+The package `com.engemaa.fileflow.app`, with two folders inside it: `automation/` for the
+rules engine and its screens, and `sftp/` for the server client. Read by role:
 
 | Role | Files |
 | --- | --- |
 | Entry and shell | `MainActivity`, `CatfeApplication`, `FileFlowApp`, `FileFlowTheme`, `SystemBars`, `BackgroundImage`, `BackgroundLayer`, `CarryTarget`, `ShortcutTarget` |
 | The browser's host | `BrowserHost` - builds the view model, the actions, and handles its events |
 | Screens | `SettingsScreen`, `ThemeEditor`, `AccessScreen`, `RevokedAccessScreen`, `CrashScreen`, `CrashLog`, `IndexGroupsScreen`, `IndexGroupsSheet`, `BinIntroOverlay`, `RecoveryDialog`, `SftpSection`, `SftpExitBar`, `AutomationsSection`, `AutomationSheet`, `AutomationRunScreens` |
-| The automations runner | `AutomationRunner`, `AutomationCatalog`, `AutomationHashing`, `AutomationIndexScan`, `AutomationNotifications`, `AutomationPause`, `AutomationPreview`, `AutomationReconcile`, `AutomationReportSchedule`, `AutomationTransfer`, `AutomationWatchService`, `AutomationWords`, `TemplateRepositoryClient` |
 | The index on this device | `IndexBuild`, `IndexBuilder`, `IndexGroupRebuild`, `IndexRebuildSchedule`, `IndexWords`, `SearchIndexBridge` |
 | Work that outlives the screen | `LongOperationService`, `LongOperationPolicy`, `ProviderArchiveBridge`, `ProviderBinBridge` |
 | Stores: one file each, one thing remembered | `SortStore`, `ViewModeStore`, `HiddenFilesStore`, `LastFolderStore`, `FavouritesStore`, `AutoFavouriteStore`, `IconStore`, `IconPictureFiles`, `TagStore`, `CollectionStore`, `OperationHistoryStore`, `JournalStore`, `WatchedFileStore`, `BinStore`, `SearchIndexStore`, `ThemeStore`, `BackgroundPictureStore`, `LanguageStore`, `DetailSettingsStore`, `SheetItemStore`, `ToolVisibilityStore`, `ArchiveOptionsStore`, `ArchiveTypeStore`, `AccessHintStore`, `ManualOrderStore`, `PreferencesListingCache`, `ListingSnapshot`, `FavouriteEntry` |
 | Backup | `AppBackup` |
 | SFTP | `app/sftp/` - the client, its keys, its rules and its errors - plus `SftpSecrets`, `SftpSection`, `SftpExitBar` |
+
+### `app/automation`
+
+The rules engine, everything it does on the device, and the screens that show it. It has a
+folder of its own because it is a whole feature that the browser only reaches through a
+button: nothing in `feature:browser` depends on it.
+
+| Role | Files |
+| --- | --- |
+| Running a rule | `AutomationRunner`, `AutomationCatalog`, `AutomationPause`, `AutomationReconcile`, `AutomationPreview`, `AutomationTransfer`, `AutomationHashing` |
+| Keeping a rule and its runs | `AutomationRuleStore`, `AutomationRunStore`, `AutomationTemplateStore`, `TemplateRepositoryClient` |
+| On the device | `AutomationWatchService`, `AutomationNotifications`, `AutomationReportSchedule`, `AutomationIndexScan` |
+| Screens | `AutomationsSection`, `AutomationSheet`, `AutomationRunScreens` |
+| Words | `AutomationWords` |
 
 A store is the only kind of file that writes to the device, and it implements an interface
 declared in `feature/browser`. If a new setting needs remembering, it gets a `*Repository`

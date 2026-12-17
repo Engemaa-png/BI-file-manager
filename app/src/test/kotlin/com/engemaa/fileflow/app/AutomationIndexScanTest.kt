@@ -17,6 +17,8 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
+import com.engemaa.fileflow.app.automation.AutomationRuleStore
 
 /**
  * The rules that asked to run when a scan finishes.

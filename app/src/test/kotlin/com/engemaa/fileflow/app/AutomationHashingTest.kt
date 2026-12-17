@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.engemaa.fileflow.app.automation.contentHashOf
 
 /**
  * The hash a contents condition compares against.

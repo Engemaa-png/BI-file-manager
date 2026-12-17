@@ -21,6 +21,11 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.engemaa.fileflow.app.automation.AutomationPauseStore
+import com.engemaa.fileflow.app.automation.AutomationQueue
+import com.engemaa.fileflow.app.automation.AutomationRunStore
+import com.engemaa.fileflow.app.automation.AutomationRunner
+import com.engemaa.fileflow.app.automation.CopyMemoryStore
 
 /**
  * Stopping: the switch, the gate, and a run that can be stopped between files.

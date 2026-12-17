@@ -13,6 +13,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.engemaa.fileflow.app.automation.AutomationTransfer
+import com.engemaa.fileflow.app.automation.TemplateManifest
 
 /**
  * The starter templates this repository offers, read the way the app reads a repository.
