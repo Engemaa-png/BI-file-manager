@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.core.model
 
 /**
-import com.engemaa.fileflow.app.describe
  * What a folder holds, counted.
  *
  * The counts, not a sentence: the screen that shows them words them in the language the app

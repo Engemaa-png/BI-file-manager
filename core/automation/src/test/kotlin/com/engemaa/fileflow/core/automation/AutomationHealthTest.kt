@@ -3,7 +3,6 @@ package com.engemaa.fileflow.core.automation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.engemaa.fileflow.app.read
 
 class AutomationHealthTest {
 

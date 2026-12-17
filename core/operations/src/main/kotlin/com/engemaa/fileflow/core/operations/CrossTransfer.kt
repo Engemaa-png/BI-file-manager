@@ -14,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import com.engemaa.fileflow.app.read
 
 /** What happened to one file carried between the phone and a server. */
 data class TransferOutcome(

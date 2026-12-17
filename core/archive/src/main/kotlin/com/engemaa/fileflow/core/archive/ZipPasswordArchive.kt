@@ -4,7 +4,6 @@ import java.io.BufferedInputStream
 import java.io.InputStream
 import net.lingala.zip4j.io.inputstream.ZipInputStream
 import net.lingala.zip4j.exception.ZipException
-import com.engemaa.fileflow.app.read
 
 /**
  * A ZIP that is protected, read with a password.

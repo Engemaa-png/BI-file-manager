@@ -19,7 +19,6 @@ import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
 import com.engemaa.fileflow.core.model.StorageFile
-import com.engemaa.fileflow.app.extensionLabel
 
 /**
  * Chooses an icon for one item, or for every file with the same extension.

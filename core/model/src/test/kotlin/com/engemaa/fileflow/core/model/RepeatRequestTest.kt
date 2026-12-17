@@ -3,8 +3,6 @@ package com.engemaa.fileflow.core.model
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import com.engemaa.fileflow.app.back
-import com.engemaa.fileflow.app.read
 
 /**
  * The line the journal keeps so an interrupted copy can be finished later.

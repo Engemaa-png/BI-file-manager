@@ -6,7 +6,6 @@ import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.StorageFile
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.engemaa.fileflow.app.back
 
 /**
  * The rule the manual order has to keep: changing the active sort must never

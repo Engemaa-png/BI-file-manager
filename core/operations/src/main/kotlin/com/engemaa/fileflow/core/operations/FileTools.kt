@@ -8,7 +8,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.security.MessageDigest
-import com.engemaa.fileflow.app.read
 
 /** One file and its checksum. */
 data class FileChecksum(val file: StorageFile, val sha256: String)

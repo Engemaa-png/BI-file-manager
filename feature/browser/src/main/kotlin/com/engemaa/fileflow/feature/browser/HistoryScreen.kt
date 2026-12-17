@@ -43,7 +43,6 @@ import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.JournalState
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import com.engemaa.fileflow.app.locale
 
 /**
  * The record of what the app did, as a page rather than a dialog.

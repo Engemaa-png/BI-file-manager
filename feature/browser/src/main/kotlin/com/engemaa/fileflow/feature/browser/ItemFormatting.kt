@@ -3,7 +3,6 @@ package com.engemaa.fileflow.feature.browser
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.engemaa.fileflow.app.locale
 
 /** Date wording in one place, so every row and tile shows the same thing. */
 internal object ItemFormatting {

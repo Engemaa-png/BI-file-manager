@@ -3,7 +3,6 @@ package com.engemaa.fileflow.core.archive
 import java.io.BufferedInputStream
 import java.io.InputStream
 import java.util.zip.ZipInputStream
-import com.engemaa.fileflow.app.read
 
 /**
  * Extracts entries from a ZIP into a [ZipSink].

@@ -58,8 +58,6 @@ import com.engemaa.fileflow.core.model.ClashVerdict
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
-import com.engemaa.fileflow.app.automation.whenItWas
-import com.engemaa.fileflow.app.locale
 
 /**
  * The body of a dialog, kept inside the dialog whatever it holds.

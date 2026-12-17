@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import com.engemaa.fileflow.core.model.StorageFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.engemaa.fileflow.app.read
 
 /**
  * The small picture of an image or a video, so a folder of photos looks like

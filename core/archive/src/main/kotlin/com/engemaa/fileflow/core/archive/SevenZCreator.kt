@@ -5,7 +5,6 @@ import java.io.OutputStream
 import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry
 import org.apache.commons.compress.archivers.sevenz.SevenZMethod
 import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile
-import com.engemaa.fileflow.app.read
 
 /**
  * Writes a 7z archive from the same [ZipSource]s the ZIP creator takes.

@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.core.bin
 
 /**
-import com.engemaa.fileflow.app.describe
  * The recycle bin: what it keeps, for how long, and in what form.
  *
  * Kept free of Android so the decisions can be tested: the store that holds the

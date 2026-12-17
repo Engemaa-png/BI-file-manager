@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.res.stringResource
-import com.engemaa.fileflow.app.describe
 
 /**
  * What the bin holds, said in the language that is on.
