@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.screens
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog

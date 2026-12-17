@@ -83,6 +83,9 @@ import org.robolectric.annotation.GraphicsMode
 import com.engemaa.fileflow.app.automation.AutomationsSection
 import com.engemaa.fileflow.app.automation.PreviewResult
 import com.engemaa.fileflow.app.automation.PreviewDialog
+import com.engemaa.fileflow.app.screens.CrashScreen
+import com.engemaa.fileflow.app.screens.IndexGroupDialog
+import com.engemaa.fileflow.app.screens.RecoveryDialog
 
 /**
  * What the screens actually look like, and how readable they are.

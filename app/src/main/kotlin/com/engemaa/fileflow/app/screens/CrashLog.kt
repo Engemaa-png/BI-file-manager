@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.screens
 
 import android.content.Context
 import java.io.File
@@ -7,6 +7,7 @@ import java.io.StringWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.engemaa.fileflow.app.describe
 
 /**
  * What the app wrote down when it stopped.

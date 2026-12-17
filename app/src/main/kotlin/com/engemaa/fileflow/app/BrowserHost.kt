@@ -112,6 +112,9 @@ import com.engemaa.fileflow.app.data.SearchIndexStore
 import com.engemaa.fileflow.app.data.SheetItemStore
 import com.engemaa.fileflow.app.data.ToolVisibilityStore
 import com.engemaa.fileflow.app.data.WatchedFileStore
+import com.engemaa.fileflow.app.screens.BinIntroOverlay
+import com.engemaa.fileflow.app.screens.IndexGroupsScreen
+import com.engemaa.fileflow.app.screens.IndexGroupsSheet
 
 /**
  * Wires one storage root to the browser: provider, operation engine, ZIP
