@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app.screens
+package com.engemaa.fileflow.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

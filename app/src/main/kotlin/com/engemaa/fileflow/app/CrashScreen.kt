@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app.screens
+package com.engemaa.fileflow.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import com.engemaa.fileflow.app.R
 
 /**
  * What the app says the next time it opens after it stopped.

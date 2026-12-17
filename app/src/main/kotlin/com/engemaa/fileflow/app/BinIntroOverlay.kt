@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app.screens
+package com.engemaa.fileflow.app
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

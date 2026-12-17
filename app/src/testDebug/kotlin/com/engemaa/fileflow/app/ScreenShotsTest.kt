@@ -83,15 +83,6 @@ import org.robolectric.annotation.GraphicsMode
 import com.engemaa.fileflow.app.automation.AutomationsSection
 import com.engemaa.fileflow.app.automation.PreviewResult
 import com.engemaa.fileflow.app.automation.PreviewDialog
-import com.engemaa.fileflow.app.screens.CrashScreen
-import com.engemaa.fileflow.app.screens.IndexGroupDialog
-import com.engemaa.fileflow.app.screens.RecoveryDialog
-import com.engemaa.fileflow.app.screens.SettingsColoursSection
-import com.engemaa.fileflow.app.screens.SettingsScreen
-import com.engemaa.fileflow.app.screens.ThemeBackgroundEditor
-import com.engemaa.fileflow.app.screens.ThemeEditor
-import com.engemaa.fileflow.app.screens.ThemeModeAccentEditor
-import com.engemaa.fileflow.app.screens.ThemeTextLettersEditor
 
 /**
  * What the screens actually look like, and how readable they are.

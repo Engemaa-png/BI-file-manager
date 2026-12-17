@@ -25,9 +25,6 @@ import com.engemaa.fileflow.app.automation.AutomationRunsSection
 import com.engemaa.fileflow.app.automation.AutomationSheet
 import com.engemaa.fileflow.app.automation.AutomationsSection
 import com.engemaa.fileflow.app.automation.AutomationRunDetail
-import com.engemaa.fileflow.app.screens.BackupSection
-import com.engemaa.fileflow.app.screens.ThemeEditor
-import com.engemaa.fileflow.app.screens.ThemeEditorEntry
 
 /**
  * The screens a compile and a unit test cannot check: they open, or they take the app

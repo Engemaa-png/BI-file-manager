@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.app
 
 import android.app.Application
-import com.engemaa.fileflow.app.screens.CrashLog
 
 /**
  * The process itself, which exists only to keep a record of a crash.
