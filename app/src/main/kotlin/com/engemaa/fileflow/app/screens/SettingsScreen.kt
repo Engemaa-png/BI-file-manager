@@ -397,11 +397,6 @@ internal fun SettingsScreen(
 }
 
 /**
- * The bin's own settings: whether it is used at all, how long it keeps things,
- * and the two cases he named, each behind its own switch.
- */
-@OptIn(ExperimentalLayoutApi::class)
-/**
  * What the history keeps.
  *
  * These two lived on the history page itself, which is a record of what happened. He asked
@@ -454,6 +449,11 @@ private fun HistorySection(
     )
 }
 
+/**
+ * The bin's own settings: whether it is used at all, how long it keeps things,
+ * and the two cases he named, each behind its own switch.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
     Row(
