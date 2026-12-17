@@ -171,6 +171,12 @@ fun HistoryScreen(
     onKeep: (Int) -> Unit = {},
     onRecording: (Boolean) -> Unit = {},
     onUndo: (LoggedOperation) -> Unit,
+    /** Takes back the undo he just did, while the five minutes last. */
+    onRedo: () -> Unit = {},
+    /** The undo that can still be taken back, if there is one. */
+    redo: RedoOffer? = null,
+    /** Drops the offer without redoing anything. */
+    onDismissRedo: () -> Unit = {},
     onClear: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -311,6 +317,29 @@ fun HistoryScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
+
+                // What he just undid, with a way back: five minutes, and then it goes.
+                redo?.let { offer ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.history_undone) + " " +
+                                HistoryWords.line(offer.operation),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = onRedo) { Text(stringResource(R.string.history_redo)) }
+                        TextButton(onClick = onDismissRedo) {
+                            Text(stringResource(R.string.common_close))
+                        }
+                    }
+                    HorizontalDivider()
                 }
 
                 HistoryFilters.matching(history, chosen).forEach { operation ->
