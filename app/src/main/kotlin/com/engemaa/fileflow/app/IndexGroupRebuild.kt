@@ -7,6 +7,7 @@ import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
 import com.engemaa.fileflow.app.automation.IndexGroupRebuilder
 import com.engemaa.fileflow.app.automation.ReindexOutcome
+import com.engemaa.fileflow.app.data.SearchIndexStore
 
 /**
  * Rebuilding one index group from inside an automation run.

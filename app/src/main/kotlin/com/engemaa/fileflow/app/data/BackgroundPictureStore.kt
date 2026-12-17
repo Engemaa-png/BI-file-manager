@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.data
 
 import android.content.Context
 import android.graphics.BitmapFactory

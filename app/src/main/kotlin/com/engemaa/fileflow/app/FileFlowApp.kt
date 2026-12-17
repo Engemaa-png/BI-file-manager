@@ -37,6 +37,22 @@ import com.engemaa.fileflow.app.automation.AutomationReportSync
 import com.engemaa.fileflow.app.automation.AutomationRuleStore
 import com.engemaa.fileflow.app.automation.AutomationWatchService
 import com.engemaa.fileflow.app.automation.ReportScheduleStore
+import com.engemaa.fileflow.app.data.AccessHintStore
+import com.engemaa.fileflow.app.data.BinPolicyStore
+import com.engemaa.fileflow.app.data.BinStore
+import com.engemaa.fileflow.app.data.CollectionStore
+import com.engemaa.fileflow.app.data.FavouritesStore
+import com.engemaa.fileflow.app.data.HiddenFilesStore
+import com.engemaa.fileflow.app.data.IconPictureFiles
+import com.engemaa.fileflow.app.data.IconStore
+import com.engemaa.fileflow.app.data.JournalStore
+import com.engemaa.fileflow.app.data.LastFolderStore
+import com.engemaa.fileflow.app.data.ManualOrderStore
+import com.engemaa.fileflow.app.data.OperationHistoryStore
+import com.engemaa.fileflow.app.data.SearchIndexStore
+import com.engemaa.fileflow.app.data.SortStore
+import com.engemaa.fileflow.app.data.TagStore
+import com.engemaa.fileflow.app.data.ViewModeStore
 
 /**
  * The app shell.

@@ -25,6 +25,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.engemaa.fileflow.app.data.CollectionStore
 
 /**
  * Creating a file inside a collection.

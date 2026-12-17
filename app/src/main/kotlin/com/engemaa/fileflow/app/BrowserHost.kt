@@ -103,6 +103,15 @@ import com.engemaa.fileflow.app.automation.AutomationRuleStore
 import com.engemaa.fileflow.app.automation.AutomationSheet
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
 import com.engemaa.fileflow.app.automation.LastRun
+import com.engemaa.fileflow.app.data.ArchiveOptionsStore
+import com.engemaa.fileflow.app.data.ArchiveTypeStore
+import com.engemaa.fileflow.app.data.AutoFavouriteStore
+import com.engemaa.fileflow.app.data.DetailSettingsStore
+import com.engemaa.fileflow.app.data.PreferencesListingCache
+import com.engemaa.fileflow.app.data.SearchIndexStore
+import com.engemaa.fileflow.app.data.SheetItemStore
+import com.engemaa.fileflow.app.data.ToolVisibilityStore
+import com.engemaa.fileflow.app.data.WatchedFileStore
 
 /**
  * Wires one storage root to the browser: provider, operation engine, ZIP

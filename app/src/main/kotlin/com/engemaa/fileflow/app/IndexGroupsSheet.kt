@@ -31,6 +31,7 @@ import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.storage.StorageProvider
 import kotlinx.coroutines.launch
 import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
+import com.engemaa.fileflow.app.data.SearchIndexStore
 
 /**
  * The quick way into the index groups: a sheet from the side sheet, the way Tools

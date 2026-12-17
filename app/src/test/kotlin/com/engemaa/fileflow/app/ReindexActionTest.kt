@@ -35,6 +35,7 @@ import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 import com.engemaa.fileflow.app.automation.AutomationRuleStore
 import com.engemaa.fileflow.app.automation.AutomationWords
+import com.engemaa.fileflow.app.data.SearchIndexStore
 
 /**
  * Rebuilding an index group from a rule.

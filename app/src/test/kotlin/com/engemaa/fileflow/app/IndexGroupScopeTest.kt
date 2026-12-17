@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.index.IndexUpdateMode
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.engemaa.fileflow.app.data.IndexGroupScope
 
 class IndexGroupScopeTest {
 

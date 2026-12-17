@@ -17,6 +17,8 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import org.json.JSONArray
 import org.json.JSONObject
+import com.engemaa.fileflow.app.data.IconStore
+import com.engemaa.fileflow.app.data.SearchIndexStore
 
 /**
  * A file the user can keep, holding the parts of the app he chose to save.

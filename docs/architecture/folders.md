@@ -52,8 +52,9 @@ which is why a dialog, a row or a plan has its own file.
 
 ## Inside `app`
 
-The package `com.engemaa.fileflow.app`, with two folders inside it: `automation/` for the
-rules engine and its screens, and `sftp/` for the server client. Read by role:
+The package `com.engemaa.fileflow.app`, with three folders inside it: `automation/` for the
+rules engine and its screens, `data/` for the stores that write to the device, and `sftp/` for
+the server client. Read by role:
 
 | Role | Files |
 | --- | --- |
@@ -62,9 +63,28 @@ rules engine and its screens, and `sftp/` for the server client. Read by role:
 | Screens | `SettingsScreen`, `ThemeEditor`, `AccessScreen`, `RevokedAccessScreen`, `CrashScreen`, `CrashLog`, `IndexGroupsScreen`, `IndexGroupsSheet`, `BinIntroOverlay`, `RecoveryDialog`, `SftpSection`, `SftpExitBar`, `AutomationsSection`, `AutomationSheet`, `AutomationRunScreens` |
 | The index on this device | `IndexBuild`, `IndexBuilder`, `IndexGroupRebuild`, `IndexRebuildSchedule`, `IndexWords`, `SearchIndexBridge` |
 | Work that outlives the screen | `LongOperationService`, `LongOperationPolicy`, `ProviderArchiveBridge`, `ProviderBinBridge` |
-| Stores: one file each, one thing remembered | `SortStore`, `ViewModeStore`, `HiddenFilesStore`, `LastFolderStore`, `FavouritesStore`, `AutoFavouriteStore`, `IconStore`, `IconPictureFiles`, `TagStore`, `CollectionStore`, `OperationHistoryStore`, `JournalStore`, `WatchedFileStore`, `BinStore`, `SearchIndexStore`, `ThemeStore`, `BackgroundPictureStore`, `LanguageStore`, `DetailSettingsStore`, `SheetItemStore`, `ToolVisibilityStore`, `ArchiveOptionsStore`, `ArchiveTypeStore`, `AccessHintStore`, `ManualOrderStore`, `PreferencesListingCache`, `ListingSnapshot`, `FavouriteEntry` |
 | Backup | `AppBackup` |
 | SFTP | `app/sftp/` - the client, its keys, its rules and its errors - plus `SftpSecrets`, `SftpSection`, `SftpExitBar` |
+
+### `app/data`
+
+The stores. Each one implements an interface declared in `feature:browser`, and each one
+writes one thing to the device: a preference, a file in the app's own folder, or both.
+
+| Role | Files |
+| --- | --- |
+| What the browser remembers | `SortStore`, `ViewModeStore`, `HiddenFilesStore`, `LastFolderStore`, `DetailSettingsStore`, `SheetItemStore`, `ToolVisibilityStore`, `ListingSnapshot`, `PreferencesListingCache` |
+| Places and favourites | `FavouritesStore`, `FavouriteEntry`, `AutoFavouriteStore` |
+| What he attached to files | `IconStore`, `IconPictureFiles`, `TagStore`, `CollectionStore` |
+| The record of what happened | `OperationHistoryStore`, `JournalStore`, `WatchedFileStore` |
+| The bin | `BinStore` |
+| The index | `SearchIndexStore` |
+| Archives, access and onboarding | `ArchiveOptionsStore`, `ArchiveTypeStore`, `AccessHintStore` |
+| Manual order | `ManualOrderStore` |
+
+`ThemeStore`, `BackgroundPictureStore` and `LanguageStore` stay in the app package: they hold
+the theme, the background picture and the language switch, and each one draws as well as
+stores.
 
 ### `app/automation`
 

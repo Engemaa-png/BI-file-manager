@@ -96,6 +96,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.engemaa.fileflow.app.automation.AutomationsSection
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
+import com.engemaa.fileflow.app.data.BackgroundPictureStore
 
 /**
  * Everything that is about the app rather than about one folder.

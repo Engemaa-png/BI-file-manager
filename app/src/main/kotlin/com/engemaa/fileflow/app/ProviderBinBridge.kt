@@ -16,6 +16,8 @@ import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.feature.browser.BinBridge
 import java.io.File
 import com.engemaa.fileflow.core.bin.BinSummary
+import com.engemaa.fileflow.app.data.BinPolicyStore
+import com.engemaa.fileflow.app.data.BinStore
 
 /**
  * Connects the browser's delete to the bin.

@@ -21,6 +21,9 @@ import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.automation.AppCatalog
 import com.engemaa.fileflow.app.automation.AutomationRunner
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
+import com.engemaa.fileflow.app.data.CollectionStore
+import com.engemaa.fileflow.app.data.FavouritesStore
+import com.engemaa.fileflow.app.data.TagStore
 
 /**
  * A rule that marks files instead of touching them.

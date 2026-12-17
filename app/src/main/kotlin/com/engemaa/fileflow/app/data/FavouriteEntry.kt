@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.data
 
 import com.engemaa.fileflow.feature.browser.Favourite
 

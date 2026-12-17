@@ -5,6 +5,7 @@ import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.storage.StorageProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.engemaa.fileflow.app.data.SearchIndexStore
 
 /**
  * Building one group, in the one place both routes use.
