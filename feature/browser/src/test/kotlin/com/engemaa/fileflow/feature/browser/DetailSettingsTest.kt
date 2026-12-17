@@ -6,6 +6,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.engemaa.fileflow.feature.browser.list.itemDetail
+import com.engemaa.fileflow.feature.browser.ports.DetailField
+import com.engemaa.fileflow.feature.browser.ports.DetailSettings
 
 /**
  * Which small details a row shows.

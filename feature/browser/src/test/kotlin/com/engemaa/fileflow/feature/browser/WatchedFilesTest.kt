@@ -3,6 +3,9 @@ package com.engemaa.fileflow.feature.browser
 import com.engemaa.fileflow.core.model.StorageFile
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.engemaa.fileflow.feature.browser.ports.WatchState
+import com.engemaa.fileflow.feature.browser.ports.WatchedFile
+import com.engemaa.fileflow.feature.browser.ports.WatchedFiles
 
 /**
  * What the app says about a file he follows, the next time it opens.

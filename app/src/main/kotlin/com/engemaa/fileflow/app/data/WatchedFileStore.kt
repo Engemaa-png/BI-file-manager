@@ -1,8 +1,8 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
-import com.engemaa.fileflow.feature.browser.WatchedFile
-import com.engemaa.fileflow.feature.browser.WatchedFilesRepository
+import com.engemaa.fileflow.feature.browser.ports.WatchedFile
+import com.engemaa.fileflow.feature.browser.ports.WatchedFilesRepository
 import org.json.JSONArray
 import org.json.JSONObject
 

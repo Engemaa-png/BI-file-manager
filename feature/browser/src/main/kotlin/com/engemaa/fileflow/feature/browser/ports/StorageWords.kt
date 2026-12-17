@@ -1,8 +1,9 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.ports
 
 import android.content.Context
 import androidx.annotation.StringRes
 import com.engemaa.fileflow.core.storage.StorageErrorKind
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * What a storage failure is called on screen.

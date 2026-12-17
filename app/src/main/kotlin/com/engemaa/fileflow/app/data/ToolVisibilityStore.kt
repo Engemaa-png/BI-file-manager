@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
-import com.engemaa.fileflow.feature.browser.BrowserTool
+import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 
 /**
  * Which tools the Tools page offers.

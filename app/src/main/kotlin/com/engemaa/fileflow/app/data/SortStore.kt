@@ -4,7 +4,7 @@ import android.content.Context
 import com.engemaa.fileflow.core.model.SortDirection
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.SortSpec
-import com.engemaa.fileflow.feature.browser.SortRepository
+import com.engemaa.fileflow.feature.browser.ports.SortRepository
 
 /**
  * Remembers the chosen sort. One choice for the whole app, because somebody who

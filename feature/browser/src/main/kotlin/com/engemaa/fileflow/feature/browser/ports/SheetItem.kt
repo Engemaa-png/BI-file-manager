@@ -1,6 +1,7 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.ports
 
 import androidx.annotation.StringRes
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * A line the side sheet can offer, and whether he wants it there.

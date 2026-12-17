@@ -55,15 +55,15 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.ThemeAccents
 import com.engemaa.fileflow.feature.browser.dialogs.ClashDialog
 import com.engemaa.fileflow.feature.browser.dialogs.DeleteDialog
-import com.engemaa.fileflow.feature.browser.HistoryScreen
+import com.engemaa.fileflow.feature.browser.pages.HistoryScreen
 import com.engemaa.fileflow.feature.browser.EmptyFolderScope
-import com.engemaa.fileflow.feature.browser.ToolFullScreen
-import com.engemaa.fileflow.feature.browser.OperationPlan
+import com.engemaa.fileflow.feature.browser.pages.ToolFullScreen
+import com.engemaa.fileflow.feature.browser.ports.OperationPlan
 import com.engemaa.fileflow.feature.browser.PasteConfirm
 import com.engemaa.fileflow.feature.browser.dialogs.PasteDialog
 import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserTab
-import com.engemaa.fileflow.feature.browser.BrowserTool
+import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.feature.browser.ToolsState
 import com.engemaa.fileflow.feature.browser.ViewMode
 import com.engemaa.fileflow.feature.browser.BrowserUiState
@@ -104,6 +104,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.FolderChooserDialog
 import com.engemaa.fileflow.feature.browser.dialogs.IconPickerDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
+import com.engemaa.fileflow.feature.browser.pages.BinScreen
 
 /**
  * What the screens actually look like, and how readable they are.
@@ -789,7 +790,7 @@ class ScreenShotsTest {
             items = listOf(file("note.txt", "text/plain")),
             deviceStorageRootId = "root",
             tools = com.engemaa.fileflow.feature.browser.ToolsState(
-                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.LARGEST,
+                fullTool = com.engemaa.fileflow.feature.browser.pages.BrowserTool.LARGEST,
                 minBytes = 10L * 1024L * 1024L,
             ),
         )
@@ -808,7 +809,7 @@ class ScreenShotsTest {
             items = listOf(file("report.pdf", "application/pdf")),
             deviceStorageRootId = "root",
             tools = com.engemaa.fileflow.feature.browser.ToolsState(
-                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.DUPLICATES,
+                fullTool = com.engemaa.fileflow.feature.browser.pages.BrowserTool.DUPLICATES,
                 duplicates = listOf(
                     com.engemaa.fileflow.feature.browser.DuplicateGroupView(
                         name = "report.pdf",
@@ -839,7 +840,7 @@ class ScreenShotsTest {
             items = listOf(file("note.txt", "text/plain")),
             deviceStorageRootId = "root",
             tools = com.engemaa.fileflow.feature.browser.ToolsState(
-                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.SPACE,
+                fullTool = com.engemaa.fileflow.feature.browser.pages.BrowserTool.SPACE,
                 space = listOf(
                     com.engemaa.fileflow.feature.browser.FolderSpace(
                         name = "DCIM",
@@ -872,7 +873,7 @@ class ScreenShotsTest {
             items = listOf(file("note.txt", "text/plain")),
             deviceStorageRootId = "root",
             tools = com.engemaa.fileflow.feature.browser.ToolsState(
-                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.LARGEST,
+                fullTool = com.engemaa.fileflow.feature.browser.pages.BrowserTool.LARGEST,
                 minBytes = 10L * 1024L * 1024L,
                 largest = listOf(
                     com.engemaa.fileflow.feature.browser.LargestFileView(
@@ -911,7 +912,7 @@ class ScreenShotsTest {
             items = listOf(file("note.txt", "text/plain")),
             deviceStorageRootId = "root",
             tools = com.engemaa.fileflow.feature.browser.ToolsState(
-                fullTool = com.engemaa.fileflow.feature.browser.BrowserTool.EMPTY_FOLDERS,
+                fullTool = com.engemaa.fileflow.feature.browser.pages.BrowserTool.EMPTY_FOLDERS,
                 emptyFolders = listOf(found),
                 emptyFolderRoot = listOf(Crumb("root", "Internal storage")),
                 emptyFolderCount = 1,
@@ -1032,7 +1033,7 @@ class ScreenShotsTest {
         // Every line on this screen was English before: the title, the count, what each row
         // says about how the item is held, and the two buttons on a row.
         val bitmap = render("bin-ar") {
-            com.engemaa.fileflow.feature.browser.BinScreen(
+            com.engemaa.fileflow.feature.browser.pages.BinScreen(
                 items = binItems(),
                 summary = binSummary(),
                 gone = emptySet(),
@@ -1049,7 +1050,7 @@ class ScreenShotsTest {
     @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
     fun `the bin in German`() {
         val bitmap = render("bin-de") {
-            com.engemaa.fileflow.feature.browser.BinScreen(
+            com.engemaa.fileflow.feature.browser.pages.BinScreen(
                 items = binItems(),
                 summary = binSummary(),
                 gone = emptySet(),

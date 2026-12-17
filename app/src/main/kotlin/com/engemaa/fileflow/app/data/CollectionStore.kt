@@ -4,7 +4,7 @@ import android.content.Context
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.CollectionRules
-import com.engemaa.fileflow.feature.browser.CollectionRepository
+import com.engemaa.fileflow.feature.browser.ports.CollectionRepository
 import org.json.JSONArray
 import org.json.JSONObject
 

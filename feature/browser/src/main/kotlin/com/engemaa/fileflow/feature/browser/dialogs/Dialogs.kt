@@ -58,9 +58,9 @@ import com.engemaa.fileflow.core.model.ClashVerdict
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
-import com.engemaa.fileflow.feature.browser.OperationPlan
+import com.engemaa.fileflow.feature.browser.ports.OperationPlan
 import com.engemaa.fileflow.feature.browser.PasteConfirm
-import com.engemaa.fileflow.feature.browser.PlannedFile
+import com.engemaa.fileflow.feature.browser.ports.PlannedFile
 import com.engemaa.fileflow.feature.browser.R
 
 /**
