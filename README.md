@@ -330,6 +330,13 @@ Three files in `docs` describe it:
   are. The list is built when the place opens by asking the device for each file
   the collection points at, so a pointer whose file has gone is counted and named
   in a line instead of appearing as a row that opens into an error.
+- A collection can be made from what he picked, in the same dialog that offers the ones he
+  has: a name field and one button, and the files go in with it. Before, with no collection
+  to pick from, the only way in was to cancel the selection, make a collection and select
+  everything again.
+- A collection carries an "Add files" button that opens a walk of the storage from inside
+  the dialog: folders open, files are ticked, and one button puts them in. Before, filling a
+  collection meant leaving it, finding the folder and selecting there.
 - A whole selection goes into a collection in one action: the selection bar has "Add to a
   collection" (a list with a plus), which opens the same picker a single file uses and adds
   every selected item, then puts the selection away and says how many went in. Adding them

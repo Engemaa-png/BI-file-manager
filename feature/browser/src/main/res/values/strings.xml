@@ -442,7 +442,14 @@
     <string name="collection_creates_in">Creates in %1$s</string>
     <string name="collection_no_folder">No folder yet: nothing can be created inside it</string>
     <string name="collection_folder">Folder</string>
+    <string name="collection_add_files">Add files</string>
     <string name="collections_new">A new collection</string>
+    <string name="picker_up">Up one folder</string>
+    <string name="picker_title">Add files to the collection</string>
+    <plurals name="picker_add">
+        <item quantity="one">Add %1$d file</item>
+        <item quantity="other">Add %1$d files</item>
+    </plurals>
     <string name="collection_name">Name</string>
     <string name="collection_no_folder_chosen">No folder chosen</string>
     <string name="collection_create">Create</string>
@@ -450,6 +457,8 @@
     <string name="chooser_for_collection">Folder for %1$s</string>
     <string name="add_to_collection_title">Add %1$s to a collection</string>
     <string name="add_to_collection_none">There are no collections yet. Open Collections from the top bar to make one.</string>
+    <string name="add_to_collection_none_hint">There is nothing to pick from yet: name one below and it is made with what you picked in it.</string>
+    <string name="add_to_collection_create">Create it and add what I picked</string>
     <string name="icon_title">Icon for %1$s</string>
     <string name="icon_this_item">This item only</string>
     <string name="icon_this_item_note">One file, whatever kind it is.</string>

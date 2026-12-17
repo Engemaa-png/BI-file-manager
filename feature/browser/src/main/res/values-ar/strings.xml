@@ -532,7 +532,17 @@
     <string name="collection_creates_in">يُنشئ في %1$s</string>
     <string name="collection_no_folder">لا مجلد بعد: لا يمكن إنشاء شيء بداخلها</string>
     <string name="collection_folder">المجلد</string>
+    <string name="collection_add_files">أضف ملفات</string>
     <string name="collections_new">مجموعة جديدة</string>
+    <string name="picker_up">المجلد الأعلى</string>
+    <string name="picker_title">إضافة ملفات إلى المجموعة</string>
+    <plurals name="picker_add">
+        <item quantity="one">أضف ملفًا واحدًا</item>
+        <item quantity="two">أضف ملفين</item>
+        <item quantity="few">أضف %1$d ملفات</item>
+        <item quantity="many">أضف %1$d ملفًا</item>
+        <item quantity="other">أضف %1$d ملف</item>
+    </plurals>
     <string name="collection_name">الاسم</string>
     <string name="collection_no_folder_chosen">لم يُختر مجلد</string>
     <string name="collection_create">إنشاء</string>
@@ -540,6 +550,8 @@
     <string name="chooser_for_collection">مجلد %1$s</string>
     <string name="add_to_collection_title">أضف %1$s إلى مجموعة</string>
     <string name="add_to_collection_none">لا توجد مجموعات بعد. افتح المجموعات من الشريط العلوي لإنشاء واحدة.</string>
+    <string name="add_to_collection_none_hint">لا توجد مجموعة بعد: اكتب اسمها بالأسفل وتُنشأ بما اخترته.</string>
+    <string name="add_to_collection_create">أنشئها وأضف ما اخترته</string>
     <string name="icon_title">أيقونة %1$s</string>
     <string name="icon_this_item">هذا العنصر فقط</string>
     <string name="icon_this_item_note">ملف واحد، أيّاً كان نوعه.</string>

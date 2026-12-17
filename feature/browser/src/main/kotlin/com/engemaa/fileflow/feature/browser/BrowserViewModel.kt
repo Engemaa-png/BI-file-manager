@@ -750,6 +750,153 @@ class BrowserViewModel(
         }
     }
 
+    /**
+     * Makes a collection and puts what he picked into it in one step.
+     *
+     * He had to cancel the selection, make a collection, and select everything again,
+     * because the picker had nothing to offer when there were no collections yet.
+     */
+    fun createCollectionAndAdd(name: String) {
+        val repository = collectionRepository ?: return
+        val trimmed = name.trim()
+        if (!CollectionRules.isValid(trimmed)) return
+        val created = repository.create(trimmed)
+        val picked = _state.value.picked.values.map { it.file }
+        val single = _state.value.addToCollectionTarget
+        val files = if (picked.isNotEmpty()) picked else listOfNotNull(single)
+        files.forEach { file ->
+            repository.addEntry(
+                created.id,
+                CollectionEntry(
+                    providerId = file.providerId,
+                    fileId = file.id,
+                    name = file.name,
+                    isDirectory = file.isDirectory,
+                ),
+            )
+        }
+        _state.update {
+            it.copy(
+                collections = repository.all(),
+                addSelectionToCollection = false,
+                addToCollectionTarget = null,
+                selection = emptySet(),
+                picked = emptyMap(),
+                selectionMode = false,
+                message = files.size.toString() +
+                    (if (files.size == 1) " item added to " else " items added to ") +
+                    created.name,
+            )
+        }
+    }
+
+    /** Opens the picker that puts files into a collection, starting where he is standing. */
+    fun startAddFilesToCollection(collectionId: String) {
+        val state = _state.value
+        val folderId = state.folderId ?: state.crumbs.lastOrNull()?.id ?: return
+        val name = state.crumbs.lastOrNull()?.name.orEmpty()
+        _state.update {
+            it.copy(
+                addFilesPicker = AddFilesPicker(
+                    collectionId = collectionId,
+                    folderId = folderId,
+                    crumbs = listOf(Crumb(folderId, name)),
+                ),
+                collectionsOpen = false,
+            )
+        }
+        readPickerFolder(folderId)
+    }
+
+    private fun readPickerFolder(folderId: String) {
+        trackedLaunch {
+            val items = try {
+                provider.list(folderId).sortedWith(
+                    compareByDescending<StorageFile> { it.isDirectory }.thenBy { it.name.lowercase() },
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                emptyList()
+            }
+            _state.update { state ->
+                val picker = state.addFilesPicker ?: return@update state
+                if (picker.folderId != folderId) return@update state
+                state.copy(addFilesPicker = picker.copy(items = items))
+            }
+        }
+    }
+
+    /** Goes into a folder inside the picker, keeping what he has ticked. */
+    fun pickerOpenFolder(folder: StorageFile) {
+        if (!folder.isDirectory) return
+        _state.update { state ->
+            val picker = state.addFilesPicker ?: return@update state
+            state.copy(
+                addFilesPicker = picker.copy(
+                    folderId = folder.id,
+                    crumbs = picker.crumbs + Crumb(folder.id, folder.name),
+                    items = emptyList(),
+                ),
+            )
+        }
+        readPickerFolder(folder.id)
+    }
+
+    /** Goes up one folder inside the picker. */
+    fun pickerUp() {
+        val picker = _state.value.addFilesPicker ?: return
+        if (picker.crumbs.size <= 1) return
+        val crumbs = picker.crumbs.dropLast(1)
+        val target = crumbs.last()
+        _state.update { state ->
+            state.copy(
+                addFilesPicker = picker.copy(folderId = target.id, crumbs = crumbs, items = emptyList()),
+            )
+        }
+        readPickerFolder(target.id)
+    }
+
+    fun pickerToggle(file: StorageFile) {
+        if (file.isDirectory) return
+        _state.update { state ->
+            val picker = state.addFilesPicker ?: return@update state
+            val picked = if (file.id in picker.picked) picker.picked - file.id else picker.picked + file.id
+            state.copy(addFilesPicker = picker.copy(picked = picked))
+        }
+    }
+
+    /** Puts what he ticked into the collection and closes the picker. */
+    fun pickerAdd() {
+        val repository = collectionRepository ?: return
+        val picker = _state.value.addFilesPicker ?: return
+        val files = picker.pickedFiles
+        files.forEach { file ->
+            repository.addEntry(
+                picker.collectionId,
+                CollectionEntry(
+                    providerId = file.providerId,
+                    fileId = file.id,
+                    name = file.name,
+                    isDirectory = file.isDirectory,
+                ),
+            )
+        }
+        val name = _state.value.collections.firstOrNull { it.id == picker.collectionId }?.name.orEmpty()
+        _state.update {
+            it.copy(
+                collections = repository.all(),
+                addFilesPicker = null,
+                message = files.size.toString() +
+                    (if (files.size == 1) " item added to " else " items added to ") + name,
+            )
+        }
+    }
+
+    fun pickerCancel() {
+        _state.update { it.copy(addFilesPicker = null) }
+    }
+
     fun clearSelection() {
         _state.update {
             it.copy(selection = emptySet(), picked = emptyMap(), selectionMode = false, selectionListOpen = false)

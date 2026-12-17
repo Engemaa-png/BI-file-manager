@@ -144,6 +144,23 @@ data class ToolsState(
     val fullTool: BrowserTool? = null,
 )
 
+/**
+ * Picking files for a collection from inside the app.
+ *
+ * A collection needed files to be found in the list first, which meant walking to the
+ * folder, picking, and coming back. This is a walk of its own, opened from the collection,
+ * that ends by putting what was ticked into it.
+ */
+data class AddFilesPicker(
+    val collectionId: String,
+    val folderId: String,
+    val crumbs: List<Crumb>,
+    val items: List<StorageFile> = emptyList(),
+    val picked: Set<String> = emptySet(),
+) {
+    val pickedFiles: List<StorageFile> get() = items.filter { it.id in picked }
+}
+
 /** What is left of a selection once the storage has been asked about each file. */
 data class SettledSelection(
     val live: List<StorageFile>,
@@ -245,6 +262,8 @@ data class BrowserUiState(
     val picked: Map<String, PickedFile> = emptyMap(),
     /** Whether the list of what is selected is open. */
     val selectionListOpen: Boolean = false,
+    /** The picker adding files to a collection, when it is open. */
+    val addFilesPicker: AddFilesPicker? = null,
     val clipboard: Clipboard? = null,
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
     val properties: FileProperties? = null,

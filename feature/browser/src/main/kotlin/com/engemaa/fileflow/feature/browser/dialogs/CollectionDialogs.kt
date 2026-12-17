@@ -49,6 +49,13 @@ fun CollectionsDialog(
     onDelete: (String) -> Unit,
     onDismiss: () -> Unit,
     startFolder: String? = null,
+    /**
+     * Opens the picker that puts files into a collection.
+     *
+     * Reported from the phone: a collection could only be filled by finding its files in
+     * the list first, which meant leaving the collection and walking to the folder.
+     */
+    onAddFiles: (String) -> Unit = {},
 ) {
     var name by remember { mutableStateOf("") }
     val valid = CollectionRules.isValid(name)
@@ -117,6 +124,9 @@ fun CollectionsDialog(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                            }
+                            TextButton(onClick = { onAddFiles(collection.id) }) {
+                                Text(stringResource(R.string.collection_add_files))
                             }
                             TextButton(onClick = { choosingFor = collection }) {
                                 Text(stringResource(R.string.collection_folder))
@@ -206,7 +216,15 @@ fun AddToCollectionDialog(
     collections: List<Collection>,
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
+    /**
+     * Makes a collection and puts what he picked into it, without leaving the screen.
+     *
+     * Reported from the phone: with nothing to pick from, the only way in was to cancel the
+     * selection, make a collection, and select everything again.
+     */
+    onCreateAndAdd: (String) -> Unit = {},
 ) {
+    var newName by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add_to_collection_title, fileName)) },
@@ -219,7 +237,7 @@ fun AddToCollectionDialog(
             ) {
                 if (collections.isEmpty()) {
                     Text(
-                        text = stringResource(R.string.add_to_collection_none),
+                        text = stringResource(R.string.add_to_collection_none_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -231,6 +249,21 @@ fun AddToCollectionDialog(
                     ) {
                         Text(collection.name)
                     }
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it },
+                    label = { Text(stringResource(R.string.collections_new)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                TextButton(
+                    onClick = { onCreateAndAdd(newName.trim()) },
+                    enabled = CollectionRules.isValid(newName),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.add_to_collection_create))
                 }
             }
         },

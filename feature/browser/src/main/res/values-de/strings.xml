@@ -435,7 +435,14 @@
     <string name="collection_creates_in">Erstellt in %1$s</string>
     <string name="collection_no_folder">Noch kein Ordner: darin kann nichts erstellt werden</string>
     <string name="collection_folder">Ordner</string>
+    <string name="collection_add_files">Dateien hinzufügen</string>
     <string name="collections_new">Eine neue Sammlung</string>
+    <string name="picker_up">Eine Ebene höher</string>
+    <string name="picker_title">Dateien zur Sammlung hinzufügen</string>
+    <plurals name="picker_add">
+        <item quantity="one">%1$d Datei hinzufügen</item>
+        <item quantity="other">%1$d Dateien hinzufügen</item>
+    </plurals>
     <string name="collection_name">Name</string>
     <string name="collection_no_folder_chosen">Kein Ordner gewählt</string>
     <string name="collection_create">Erstellen</string>
@@ -443,6 +450,8 @@
     <string name="chooser_for_collection">Ordner für %1$s</string>
     <string name="add_to_collection_title">%1$s zu einer Sammlung hinzufügen</string>
     <string name="add_to_collection_none">Es gibt noch keine Sammlungen. Öffne Sammlungen in der oberen Leiste, um eine zu erstellen.</string>
+    <string name="add_to_collection_none_hint">Es gibt noch keine: gib unten einen Namen ein, sie wird mit deiner Auswahl angelegt.</string>
+    <string name="add_to_collection_create">Anlegen und die Auswahl hinzufügen</string>
     <string name="icon_title">Symbol für %1$s</string>
     <string name="icon_this_item">Nur dieses Element</string>
     <string name="icon_this_item_note">Eine Datei, welcher Art auch immer.</string>

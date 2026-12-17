@@ -84,6 +84,7 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.feature.browser.dialogs.AddToCollectionDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveConflictDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchivePasswordDialog
+import com.engemaa.fileflow.feature.browser.dialogs.AddFilesPickerDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveTypeDialog
 import com.engemaa.fileflow.feature.browser.dialogs.BatchRenameDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ClashDialog
@@ -689,6 +690,17 @@ fun BrowserScreen(
         )
     }
 
+    state.addFilesPicker?.let { picker ->
+        AddFilesPickerDialog(
+            picker = picker,
+            onOpenFolder = actions.pickerOpenFolder,
+            onUp = actions.pickerUp,
+            onToggle = actions.pickerToggle,
+            onAdd = actions.pickerAdd,
+            onDismiss = actions.pickerCancel,
+        )
+    }
+
     if (state.collectionsOpen) {
         CollectionsDialog(
             collections = state.collections,
@@ -698,6 +710,7 @@ fun BrowserScreen(
             onDelete = actions.deleteCollection,
             onDismiss = actions.closeCollections,
             startFolder = state.folderId,
+            onAddFiles = actions.startAddFilesToCollection,
         )
     }
 
@@ -713,6 +726,7 @@ fun BrowserScreen(
             collections = state.collections,
             onPick = actions.addToCollection,
             onDismiss = actions.cancelAddToCollection,
+            onCreateAndAdd = actions.createCollectionAndAdd,
         )
     }
 
