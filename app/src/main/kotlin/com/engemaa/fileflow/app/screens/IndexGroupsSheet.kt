@@ -35,7 +35,7 @@ import com.engemaa.fileflow.app.data.SearchIndexStore
 import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.app.services.buildIndexGroup
 import com.engemaa.fileflow.app.services.buildReportLine
-import com.engemaa.fileflow.app.describe
+import com.engemaa.fileflow.app.screens.describe
 
 /**
  * The quick way into the index groups: a sheet from the side sheet, the way Tools

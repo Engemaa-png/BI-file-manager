@@ -75,7 +75,7 @@ them knows about the browser's view model.
 | --- | --- |
 | The two access screens, for when Android will not let the app in | `AccessScreen`, `RevokedAccessScreen` |
 | A crash, and the log it writes | `CrashScreen`, `CrashLog` |
-| The index groups | `IndexGroupsScreen`, `IndexGroupsSheet` |
+| The index groups, and the words for one | `IndexGroupsScreen`, `IndexGroupsSheet`, `IndexWords` |
 | Settings, and the theme editor inside it | `SettingsScreen`, `ThemeEditor` |
 | The bin's first-run explanation | `BinIntroOverlay` |
 | The question after an interrupted operation | `RecoveryDialog` |
@@ -88,7 +88,7 @@ The work that outlives a screen, and the index on this device.
 | --- | --- |
 | An operation that keeps running | `LongOperationService`, `LongOperationPolicy` |
 | The two bridges the browser needs | `ProviderArchiveBridge`, `ProviderBinBridge` |
-| Building and keeping the index | `IndexBuild`, `IndexBuilder`, `IndexGroupRebuild`, `IndexRebuildSchedule`, `SearchIndexBridge`, `IndexWords` |
+| Building and keeping the index | `IndexBuild`, `IndexBuilder`, `IndexGroupRebuild`, `IndexRebuildSchedule`, `SearchIndexBridge` |
 
 ### `app/data`
 

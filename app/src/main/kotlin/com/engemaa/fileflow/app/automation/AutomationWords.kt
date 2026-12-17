@@ -23,7 +23,7 @@ import com.engemaa.fileflow.core.automation.HealthNote
 import com.engemaa.fileflow.core.automation.RuleProblem
 import com.engemaa.fileflow.core.model.Numbers
 import com.engemaa.fileflow.app.R
-import com.engemaa.fileflow.app.describe
+import com.engemaa.fileflow.app.screens.describe
 
 /**
  * The words of an automation.

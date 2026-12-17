@@ -57,9 +57,9 @@ import com.engemaa.fileflow.app.data.SearchIndexStore
 import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.app.services.buildIndexGroup
 import com.engemaa.fileflow.app.services.buildReportLine
-import com.engemaa.fileflow.app.services.defaultIndexName
-import com.engemaa.fileflow.app.describe
-import com.engemaa.fileflow.app.labelRes
+import com.engemaa.fileflow.app.screens.defaultIndexName
+import com.engemaa.fileflow.app.screens.describe
+import com.engemaa.fileflow.app.screens.labelRes
 
 /**
  * The index groups: one page, reached from the side sheet and from Settings.

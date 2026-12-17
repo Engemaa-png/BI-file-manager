@@ -7,7 +7,7 @@ import java.io.StringWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.engemaa.fileflow.app.describe
+import com.engemaa.fileflow.app.screens.describe
 
 /**
  * What the app wrote down when it stopped.

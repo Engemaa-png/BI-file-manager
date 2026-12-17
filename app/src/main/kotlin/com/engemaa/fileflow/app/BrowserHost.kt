@@ -124,6 +124,8 @@ import com.engemaa.fileflow.app.services.ProviderBinBridge
 import com.engemaa.fileflow.app.services.buildIndexGroup
 import com.engemaa.fileflow.app.sftp.SftpConnection
 import com.engemaa.fileflow.app.sftp.SftpConnectionStore
+import com.engemaa.fileflow.app.screens.describe
+import com.engemaa.fileflow.app.screens.labelRes
 
 /**
  * Wires one storage root to the browser: provider, operation engine, ZIP

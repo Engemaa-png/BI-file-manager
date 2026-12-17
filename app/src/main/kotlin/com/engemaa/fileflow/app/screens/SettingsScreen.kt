@@ -107,6 +107,9 @@ import com.engemaa.fileflow.app.ThemeSettings
 import com.engemaa.fileflow.app.activityBehind
 import com.engemaa.fileflow.app.applyBarIcons
 import com.engemaa.fileflow.app.isDarkBehind
+import com.engemaa.fileflow.app.sftp.SftpConnection
+import com.engemaa.fileflow.app.sftp.SftpConnectionStore
+import com.engemaa.fileflow.app.sftp.SftpSection
 
 /**
  * Everything that is about the app rather than about one folder.
