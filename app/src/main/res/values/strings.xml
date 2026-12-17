@@ -747,4 +747,7 @@
     <string name="sheet_allow_all_files">Allow all files access</string>
     <string name="sheet_use_single_folder">Use a single folder instead</string>
     <string name="sheet_use_all_files">Use all files access</string>
+    <string name="section_sheet">Side sheet</string>
+    <string name="section_sheet_summary">Which of its lines show</string>
+    <string name="sheet_intro">A line switched off here does not appear on the side sheet. The way to settings, the storage roots and the permission prompts always stay.</string>
 </resources>

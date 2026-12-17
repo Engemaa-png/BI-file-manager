@@ -783,4 +783,7 @@
     <string name="sheet_allow_all_files">اسمح بالوصول إلى كل الملفات</string>
     <string name="sheet_use_single_folder">استخدم مجلداً واحداً بدلاً من ذلك</string>
     <string name="sheet_use_all_files">استخدم الوصول إلى كل الملفات</string>
+    <string name="section_sheet">اللوحة الجانبية</string>
+    <string name="section_sheet_summary">أي سطورها تظهر</string>
+    <string name="sheet_intro">السطر المُوقف هنا لا يظهر في اللوحة الجانبية. أما الوصول إلى الإعدادات وجذور التخزين وطلبات الأذونات فتبقى دائماً.</string>
 </resources>

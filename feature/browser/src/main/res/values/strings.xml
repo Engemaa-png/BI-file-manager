@@ -374,4 +374,20 @@
     <string name="chrome_search_or_path">Search in %1$s, or type a path: / for the top, ~ for this place, ./ here, ../ above</string>
     <string name="path_no_folder">No folder here starts with that.</string>
     <string name="path_missing">There is no folder at that path.</string>
+    <string name="sheet_item_bin">Bin</string>
+    <string name="sheet_item_bin_detail">Opens the bin, where deleted files wait.</string>
+    <string name="sheet_item_index_groups">Index groups</string>
+    <string name="sheet_item_index_groups_detail">Builds and opens saved indexes for searching.</string>
+    <string name="sheet_item_upload">Upload from the phone</string>
+    <string name="sheet_item_upload_detail">Copies a file from the phone into this place.</string>
+    <string name="sheet_item_save_downloads">Save to Downloads</string>
+    <string name="sheet_item_save_downloads_detail">Sends files to the phone’s Downloads folder.</string>
+    <string name="sheet_item_save_phone">Save to a phone folder</string>
+    <string name="sheet_item_save_phone_detail">Sends files to a folder you pick on the phone.</string>
+    <string name="sheet_item_hidden">Show hidden files</string>
+    <string name="sheet_item_hidden_detail">The switch for files whose names start with a dot.</string>
+    <string name="sheet_item_copy_server">Copy to a server</string>
+    <string name="sheet_item_copy_server_detail">Copies files to one of the servers you saved.</string>
+    <string name="sheet_item_automations">Automations</string>
+    <string name="sheet_item_automations_detail">Rules that move, rename or clear out files for you.</string>
 </resources>

@@ -89,6 +89,7 @@ import com.engemaa.fileflow.feature.browser.BrowserTool
 import com.engemaa.fileflow.core.model.ThemeText
 import com.engemaa.fileflow.feature.browser.IconChoicePicker
 import com.engemaa.fileflow.feature.browser.IconChoiceSwatch
+import com.engemaa.fileflow.feature.browser.SheetItem
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -122,6 +123,7 @@ private enum class SettingsSection(
     ROWS(R.string.section_rows, R.string.section_rows_summary),
     AUTOMATIONS(R.string.section_automations, R.string.section_automations_summary),
     TOOLS(R.string.section_tools, R.string.section_tools_summary),
+    SHEET(R.string.section_sheet, R.string.section_sheet_summary),
     SFTP(R.string.section_sftp, R.string.section_sftp_summary),
     BACKUP(R.string.section_backup, R.string.section_backup_summary),
 }
@@ -130,6 +132,9 @@ private enum class SettingsSection(
 internal fun SettingsScreen(
     toolsShown: List<BrowserTool> = BrowserTool.entries,
     onToolShown: (BrowserTool, Boolean) -> Unit = { _, _ -> },
+    /** Which lines the side sheet offers, and where a change goes. */
+    sheetShown: List<SheetItem> = SheetItem.entries,
+    onSheetItemShown: (SheetItem, Boolean) -> Unit = { _, _ -> },
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
     overrides: IconOverrides,
@@ -310,6 +315,10 @@ internal fun SettingsScreen(
                         onShown = onToolShown,
                     )
 
+                    SettingsSection.SHEET -> SheetItemsSection(
+                        shown = sheetShown,
+                        onShown = onSheetItemShown,
+                    )
                     SettingsSection.LANGUAGE -> LanguageSection(
                         language = language,
                         onChange = onLanguageChange,
@@ -1375,6 +1384,41 @@ private fun ToolsSection(
                 )
             }
             Switch(checked = isShown, onCheckedChange = { on -> onShown(tool, on) })
+        }
+    }
+}
+
+/**
+ * Which lines the side sheet offers.
+ *
+ * The same shape as the tools' own choice, and the same rule: nothing is deleted, a line
+ * switched off is one switch away from coming back.
+ */
+@Composable
+private fun SheetItemsSection(
+    shown: List<SheetItem>,
+    onShown: (SheetItem, Boolean) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.sheet_intro),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    SheetItem.entries.forEach { item ->
+        val isShown = shown.any { it.id == item.id }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(item.title), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = stringResource(item.detail),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = isShown, onCheckedChange = { on -> onShown(item, on) })
         }
     }
 }

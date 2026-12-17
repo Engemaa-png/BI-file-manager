@@ -449,4 +449,20 @@
     <string name="chrome_search_or_path">ابحث في %1$s، أو اكتب مساراً: / للأعلى، ~ لهذا المكان، ./ هنا، ../ لما فوقه</string>
     <string name="path_no_folder">لا يوجد مجلد هنا يبدأ بهذا.</string>
     <string name="path_missing">لا يوجد مجلد على هذا المسار.</string>
+    <string name="sheet_item_bin">المهملات</string>
+    <string name="sheet_item_bin_detail">يفتح المهملات حيث تنتظر الملفات المحذوفة.</string>
+    <string name="sheet_item_index_groups">مجموعات الفهرس</string>
+    <string name="sheet_item_index_groups_detail">ينشئ ويفتح فهارس محفوظة للبحث.</string>
+    <string name="sheet_item_upload">ارفع من الهاتف</string>
+    <string name="sheet_item_upload_detail">ينسخ ملفاً من الهاتف إلى هذا المكان.</string>
+    <string name="sheet_item_save_downloads">احفظ في التنزيلات</string>
+    <string name="sheet_item_save_downloads_detail">يرسل الملفات إلى مجلد التنزيلات في الهاتف.</string>
+    <string name="sheet_item_save_phone">احفظ في مجلد على الهاتف</string>
+    <string name="sheet_item_save_phone_detail">يرسل الملفات إلى مجلد تختاره على الهاتف.</string>
+    <string name="sheet_item_hidden">أظهر الملفات المخفية</string>
+    <string name="sheet_item_hidden_detail">مفتاح الملفات التي تبدأ أسماؤها بنقطة.</string>
+    <string name="sheet_item_copy_server">انسخ إلى خادم</string>
+    <string name="sheet_item_copy_server_detail">ينسخ الملفات إلى أحد الخوادم المحفوظة.</string>
+    <string name="sheet_item_automations">الأتمتة</string>
+    <string name="sheet_item_automations_detail">قواعد تنقل الملفات أو تعيد تسميتها أو تنظفها بدلاً منك.</string>
 </resources>

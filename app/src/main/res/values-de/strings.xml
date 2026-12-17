@@ -722,4 +722,7 @@
     <string name="sheet_allow_all_files">Zugriff auf alle Dateien erlauben</string>
     <string name="sheet_use_single_folder">Stattdessen einen einzelnen Ordner verwenden</string>
     <string name="sheet_use_all_files">Zugriff auf alle Dateien verwenden</string>
+    <string name="section_sheet">Seitenleiste</string>
+    <string name="section_sheet_summary">Welche ihrer Zeilen erscheinen</string>
+    <string name="sheet_intro">Eine hier abgeschaltete Zeile erscheint nicht in der Seitenleiste. Der Weg zu den Einstellungen, die Speicherorte und die Berechtigungsfragen bleiben immer.</string>
 </resources>

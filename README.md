@@ -927,6 +927,11 @@ everything else is listed as not built yet.
   here takes, largest first, with a total for the whole folder. A folder's figure
   includes everything inside it however deep, and files sitting in the folder
   itself count towards the total without belonging to any of the folders.
+- Which lines the side sheet offers is a choice, in Settings under Side sheet, the same shape
+  as the tools' own choice: each of the eight everyday lines (bin, index groups, uploading from
+  the phone, saving to Downloads or to a phone folder, hidden files, copying to a server,
+  automations) can be switched off and comes back the same way. The way to settings, the storage
+  roots and the permission prompts are not on the list: losing those is losing the way out.
 - The side sheet's own labels come from the language files like every other
   label: the way to a folder by path, the bin, the storage roots, index groups,
   uploading from the phone and saving to it, showing or hiding hidden files,

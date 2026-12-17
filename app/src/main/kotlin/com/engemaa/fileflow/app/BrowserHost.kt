@@ -96,6 +96,7 @@ import com.engemaa.fileflow.feature.browser.CollectionRepository
 import com.engemaa.fileflow.feature.browser.TagRepository
 import com.engemaa.fileflow.feature.browser.ManualOrderRepository
 import com.engemaa.fileflow.feature.browser.rememberBrowserActions
+import com.engemaa.fileflow.feature.browser.SheetItem
 
 /**
  * Wires one storage root to the browser: provider, operation engine, ZIP
@@ -191,6 +192,13 @@ internal fun BrowserHost(
     val toolStore = remember { ToolVisibilityStore(context) }
     var toolsVersion by remember { mutableStateOf(0) }
     val toolsShown = remember(toolsVersion) { toolStore.shown() }
+    // Which lines the side sheet offers, read the same way and re-read when he changes it.
+    val sheetStore = remember { SheetItemStore(context) }
+    var sheetVersion by remember { mutableStateOf(0) }
+    val sheetShown = remember(sheetVersion) { sheetStore.shown() }
+    val shows: (SheetItem) -> Boolean = { item ->
+        sheetShown.any { it.id == item.id }
+    }
     val engine = remember(provider) { FileOperationEngine(provider) }
     val bridge = remember(provider) { ProviderArchiveBridge(provider) }
     // The folders the device already has are offered as favourites until he
@@ -517,6 +525,11 @@ internal fun BrowserHost(
                 toolStore.setShown(tool, shown)
                 toolsVersion++
             },
+            sheetShown = sheetShown,
+            onSheetItemShown = { item, shown ->
+                sheetStore.setShown(item, shown)
+                sheetVersion++
+            },
             theme = theme,
             onThemeChange = onThemeChange,
             onPreviewTheme = { shown -> onThemePreview?.invoke(shown) },
@@ -765,9 +778,11 @@ internal fun BrowserHost(
             // favourites now, in the Favourites list, where he can also remove one.
             // The way to a folder by path lives in the search field now: a path typed there
             // is answered with folders. A second control for the same thing was one too many.
-            SheetEntry(Icons.Default.Restore, stringResource(R.string.shortcut_bin)) {
-                close()
-                viewModel.openBin()
+            if (shows(SheetItem.BIN)) {
+                SheetEntry(Icons.Default.Restore, stringResource(R.string.shortcut_bin)) {
+                    close()
+                    viewModel.openBin()
+                }
             }
             if (rootOptions.size > 1) {
                 SheetHeading(stringResource(R.string.sheet_storage))
@@ -778,18 +793,20 @@ internal fun BrowserHost(
                     }
                 }
             }
-            if (indexStore != null) {
+            if (indexStore != null && shows(SheetItem.INDEX_GROUPS)) {
                 SheetEntry(Icons.Default.Search, stringResource(R.string.shortcut_index_groups)) {
                     close()
                     indexGroupsSheetOpen = true
                 }
             }
             if (phoneTransfer) {
-                SheetEntry(Icons.Default.Add, stringResource(R.string.sheet_upload_from_phone)) {
-                    close()
-                    uploadPicker.launch(arrayOf("*/*"))
+                if (shows(SheetItem.UPLOAD_FROM_PHONE)) {
+                    SheetEntry(Icons.Default.Add, stringResource(R.string.sheet_upload_from_phone)) {
+                        close()
+                        uploadPicker.launch(arrayOf("*/*"))
+                    }
                 }
-                if (DownloadsStorageProvider.available()) {
+                if (DownloadsStorageProvider.available() && shows(SheetItem.SAVE_TO_DOWNLOADS)) {
                     // Downloads is the target he reaches for most often, so it is
                     // the action itself rather than a folder picker every time.
                     SheetEntry(Icons.Default.Download, stringResource(R.string.sheet_save_to_downloads)) {
@@ -808,19 +825,23 @@ internal fun BrowserHost(
                         )
                     }
                 }
-                SheetEntry(Icons.Default.FolderShared, stringResource(R.string.sheet_save_to_phone_folder)) {
-                    close()
-                    savePicker.launch(null)
+                if (shows(SheetItem.SAVE_TO_PHONE_FOLDER)) {
+                    SheetEntry(Icons.Default.FolderShared, stringResource(R.string.sheet_save_to_phone_folder)) {
+                        close()
+                        savePicker.launch(null)
+                    }
                 }
             }
-            SheetEntry(
-                Icons.Default.Visibility,
-                stringResource(
-                    if (state.showHidden) R.string.sheet_hide_hidden else R.string.sheet_show_hidden,
-                ),
-            ) {
-                close()
-                viewModel.setShowHidden(!state.showHidden)
+            if (shows(SheetItem.HIDDEN_FILES)) {
+                SheetEntry(
+                    Icons.Default.Visibility,
+                    stringResource(
+                        if (state.showHidden) R.string.sheet_hide_hidden else R.string.sheet_show_hidden,
+                    ),
+                ) {
+                    close()
+                    viewModel.setShowHidden(!state.showHidden)
+                }
             }
             if (carryTarget != null) {
                 SheetEntry(
@@ -841,15 +862,17 @@ internal fun BrowserHost(
                     )
                 }
             }
-            if (sftpTargets != null && sftpProvider != null) {
+            if (sftpTargets != null && sftpProvider != null && shows(SheetItem.COPY_TO_SERVER)) {
                 SheetEntry(Icons.Default.CloudUpload, stringResource(R.string.sheet_copy_to_server)) {
                     close()
                     choosingServer = true
                 }
             }
-            SheetEntry(Icons.Default.PlayCircle, stringResource(R.string.shortcut_automations)) {
-                close()
-                automationSheetOpen = true
+            if (shows(SheetItem.AUTOMATIONS)) {
+                SheetEntry(Icons.Default.PlayCircle, stringResource(R.string.shortcut_automations)) {
+                    close()
+                    automationSheetOpen = true
+                }
             }
             SheetHeading(stringResource(R.string.settings))
             if (onThemeChange != null) {
