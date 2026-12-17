@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.sftp
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -58,6 +58,7 @@ import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import com.engemaa.fileflow.app.R
 
 /**
  * The SFTP connections: a list, an editor, and nothing that pretends to be more.

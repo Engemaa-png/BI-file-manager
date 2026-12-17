@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.services
 
 import com.engemaa.fileflow.core.archive.ZipSink
 import com.engemaa.fileflow.core.archive.ZipSource

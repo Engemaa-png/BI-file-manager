@@ -33,8 +33,8 @@ import kotlinx.coroutines.launch
 import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 import com.engemaa.fileflow.app.data.SearchIndexStore
 import com.engemaa.fileflow.app.R
-import com.engemaa.fileflow.app.buildIndexGroup
-import com.engemaa.fileflow.app.buildReportLine
+import com.engemaa.fileflow.app.services.buildIndexGroup
+import com.engemaa.fileflow.app.services.buildReportLine
 import com.engemaa.fileflow.app.describe
 
 /**

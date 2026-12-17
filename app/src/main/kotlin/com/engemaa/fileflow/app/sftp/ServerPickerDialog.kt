@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.engemaa.fileflow.app.SftpConnection
+import com.engemaa.fileflow.app.sftp.SftpConnection
 
 /**
  * Which server to carry the picked files to.

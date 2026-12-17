@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.services
 
 /**
  * When a long operation is worth a notification, and what it says.

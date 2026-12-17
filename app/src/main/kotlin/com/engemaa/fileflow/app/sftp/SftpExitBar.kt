@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.sftp
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.app.R
 
 /**
  * The way out of a server, at the bottom of the server's files.

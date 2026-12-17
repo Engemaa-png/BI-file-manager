@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.services
 
 import android.content.Context
 import androidx.annotation.StringRes
@@ -9,6 +9,7 @@ import com.engemaa.fileflow.core.index.IndexScope
 import com.engemaa.fileflow.core.index.IndexScopeKind
 import com.engemaa.fileflow.core.index.IndexState
 import com.engemaa.fileflow.core.index.IndexUpdateMode
+import com.engemaa.fileflow.app.R
 
 /**
  * The words of an index group.

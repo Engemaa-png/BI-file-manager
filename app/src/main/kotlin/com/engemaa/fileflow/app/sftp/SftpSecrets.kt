@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.sftp
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec

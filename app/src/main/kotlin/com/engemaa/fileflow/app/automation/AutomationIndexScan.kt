@@ -9,7 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.engemaa.fileflow.app.data.BinPolicyStore
 import com.engemaa.fileflow.app.data.BinStore
-import com.engemaa.fileflow.app.IndexGroupRebuild
+import com.engemaa.fileflow.app.services.IndexGroupRebuild
 
 /**
  * The rules that asked to run when an index scan finishes.

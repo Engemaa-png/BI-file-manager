@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.services
 
 import android.content.Context
 import android.os.Environment
@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
 import com.engemaa.fileflow.app.automation.IndexGroupRebuilder
 import com.engemaa.fileflow.app.automation.ReindexOutcome
 import com.engemaa.fileflow.app.data.SearchIndexStore
+import com.engemaa.fileflow.app.R
 
 /**
  * Rebuilding one index group from inside an automation run.

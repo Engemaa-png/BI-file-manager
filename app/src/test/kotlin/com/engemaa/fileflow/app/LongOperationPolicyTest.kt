@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.engemaa.fileflow.app.services.LongOperationPolicy
 
 /**
  * When a long operation earns a notification, and what it says.

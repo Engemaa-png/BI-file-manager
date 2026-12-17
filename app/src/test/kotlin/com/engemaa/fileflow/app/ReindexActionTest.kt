@@ -36,6 +36,8 @@ import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 import com.engemaa.fileflow.app.automation.AutomationRuleStore
 import com.engemaa.fileflow.app.automation.AutomationWords
 import com.engemaa.fileflow.app.data.SearchIndexStore
+import com.engemaa.fileflow.app.services.IndexGroupRebuild
+import com.engemaa.fileflow.app.services.buildIndexGroup
 
 /**
  * Rebuilding an index group from a rule.

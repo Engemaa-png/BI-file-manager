@@ -23,6 +23,8 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.engemaa.fileflow.app.sftp.SftpConnection
+import com.engemaa.fileflow.app.sftp.SftpConnectionStore
 
 /**
  * The folder a saved server opens on.

@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.services
 
 import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.bin.BinKeeper

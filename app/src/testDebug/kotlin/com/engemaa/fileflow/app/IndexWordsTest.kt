@@ -19,6 +19,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.engemaa.fileflow.app.services.IndexBuildResult
+import com.engemaa.fileflow.app.services.buildReportLine
+import com.engemaa.fileflow.app.services.defaultIndexName
 
 /**
  * What an index group says about itself, in all three languages.

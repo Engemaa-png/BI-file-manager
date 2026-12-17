@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.screens
 
 import androidx.activity.compose.BackHandler
 import android.content.Context
@@ -97,6 +97,16 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import com.engemaa.fileflow.app.automation.AutomationsSection
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
 import com.engemaa.fileflow.app.data.BackgroundPictureStore
+import com.engemaa.fileflow.app.AppBackup
+import com.engemaa.fileflow.app.AppLanguage
+import com.engemaa.fileflow.app.BackgroundImage
+import com.engemaa.fileflow.app.LocalBarBackdrop
+import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.app.ThemeMode
+import com.engemaa.fileflow.app.ThemeSettings
+import com.engemaa.fileflow.app.activityBehind
+import com.engemaa.fileflow.app.applyBarIcons
+import com.engemaa.fileflow.app.isDarkBehind
 
 /**
  * Everything that is about the app rather than about one folder.

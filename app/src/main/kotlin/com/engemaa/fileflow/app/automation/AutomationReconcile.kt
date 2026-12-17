@@ -19,7 +19,7 @@ import com.engemaa.fileflow.core.bin.BinKeeper
 import java.util.concurrent.TimeUnit
 import com.engemaa.fileflow.app.data.BinPolicyStore
 import com.engemaa.fileflow.app.data.BinStore
-import com.engemaa.fileflow.app.IndexGroupRebuild
+import com.engemaa.fileflow.app.services.IndexGroupRebuild
 
 /**
  * The safety net under the folder watch.

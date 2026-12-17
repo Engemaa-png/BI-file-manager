@@ -74,7 +74,7 @@ import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.automation.TimeComparison
 import java.io.File
 import java.util.UUID
-import com.engemaa.fileflow.app.IndexGroupRebuild
+import com.engemaa.fileflow.app.services.IndexGroupRebuild
 import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.app.data.SearchIndexStore
 import com.engemaa.fileflow.app.describe

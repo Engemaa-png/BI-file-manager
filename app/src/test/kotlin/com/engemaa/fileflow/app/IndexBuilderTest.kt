@@ -15,6 +15,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.InputStream
 import java.io.OutputStream
+import com.engemaa.fileflow.app.services.IndexBuildLimits
+import com.engemaa.fileflow.app.services.IndexBuilder
 
 /**
  * The walk that builds the index, against a fake storage.

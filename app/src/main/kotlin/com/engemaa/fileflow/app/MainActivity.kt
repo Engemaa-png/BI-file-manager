@@ -17,6 +17,7 @@ import com.engemaa.fileflow.app.automation.AutomationNotifications
 import com.engemaa.fileflow.app.automation.AutomationRunStore
 import com.engemaa.fileflow.app.screens.CrashLog
 import com.engemaa.fileflow.app.screens.CrashScreen
+import com.engemaa.fileflow.app.services.IndexRebuildSchedule
 
 /** The single activity. All screens are Compose. */
 class MainActivity : ComponentActivity() {

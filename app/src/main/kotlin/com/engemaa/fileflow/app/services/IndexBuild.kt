@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.services
 
 import android.content.Context
 import com.engemaa.fileflow.core.index.IndexGroup
@@ -6,6 +6,7 @@ import com.engemaa.fileflow.core.storage.StorageProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.engemaa.fileflow.app.data.SearchIndexStore
+import com.engemaa.fileflow.app.R
 
 /**
  * Building one group, in the one place both routes use.

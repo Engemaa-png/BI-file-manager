@@ -52,19 +52,19 @@ which is why a dialog, a row or a plan has its own file.
 
 ## Inside `app`
 
-The package `com.engemaa.fileflow.app`, with four folders inside it: `automation/` for the
+The package `com.engemaa.fileflow.app`, with five folders inside it: `automation/` for the
 rules engine and its screens, `data/` for the stores that write to the device, `screens/` for
-the pages that are not the browser, and `sftp/` for the server client. Read by role:
+the pages that are not the browser, `services/` for the work that outlives a screen and the
+index on this device, and `sftp/` for the server client. Read by role:
 
 | Role | Files |
 | --- | --- |
 | Entry and shell | `MainActivity`, `CatfeApplication`, `FileFlowApp`, `FileFlowTheme`, `SystemBars`, `BackgroundImage`, `BackgroundLayer`, `CarryTarget`, `ShortcutTarget` |
 | The browser's host | `BrowserHost` - builds the view model, the actions, and handles its events |
-| Settings, and the theme editor inside it | `SettingsScreen`, `ThemeEditor` |
 | The index on this device | `IndexBuild`, `IndexBuilder`, `IndexGroupRebuild`, `IndexRebuildSchedule`, `IndexWords`, `SearchIndexBridge` |
 | Work that outlives the screen | `LongOperationService`, `LongOperationPolicy`, `ProviderArchiveBridge`, `ProviderBinBridge` |
 | Backup | `AppBackup` |
-| SFTP | `app/sftp/` - the client, its keys, its rules and its errors - plus `SftpSecrets`, `SftpSection`, `SftpExitBar` |
+| SFTP | `app/sftp/` - the client, its keys, its rules and its errors, the secrets store, and the server screen with its way out |
 
 ### `app/screens`
 
@@ -76,12 +76,19 @@ them knows about the browser's view model.
 | The two access screens, for when Android will not let the app in | `AccessScreen`, `RevokedAccessScreen` |
 | A crash, and the log it writes | `CrashScreen`, `CrashLog` |
 | The index groups | `IndexGroupsScreen`, `IndexGroupsSheet` |
+| Settings, and the theme editor inside it | `SettingsScreen`, `ThemeEditor` |
 | The bin's first-run explanation | `BinIntroOverlay` |
 | The question after an interrupted operation | `RecoveryDialog` |
 
-Settings stays in the app package for now, with the theme editor it opens. Moving it takes
-two extension functions called `describe` with it, and three others of the same name stay
-behind; one file cannot import both names, so it moves once those are told apart.
+### `app/services`
+
+The work that outlives a screen, and the index on this device.
+
+| Role | Files |
+| --- | --- |
+| An operation that keeps running | `LongOperationService`, `LongOperationPolicy` |
+| The two bridges the browser needs | `ProviderArchiveBridge`, `ProviderBinBridge` |
+| Building and keeping the index | `IndexBuild`, `IndexBuilder`, `IndexGroupRebuild`, `IndexRebuildSchedule`, `SearchIndexBridge`, `IndexWords` |
 
 ### `app/data`
 

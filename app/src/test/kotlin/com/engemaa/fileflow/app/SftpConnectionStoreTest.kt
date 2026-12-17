@@ -5,6 +5,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.engemaa.fileflow.app.sftp.KeyValueStore
+import com.engemaa.fileflow.app.sftp.SecretBox
+import com.engemaa.fileflow.app.sftp.SftpConnection
+import com.engemaa.fileflow.app.sftp.SftpConnectionStore
 
 class SftpConnectionStoreTest {
 
