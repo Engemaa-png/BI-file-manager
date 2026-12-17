@@ -123,6 +123,31 @@ jobs:
         # on the latest release is signed with the app's own key.
         run: ./gradlew --no-daemon assembleDebug
 
+      - name: Run the release variant's tests
+        # The debug run above covers both variants through `test`, but the release variant
+        # is the one that ships: it excludes the smoke tests that need the debug-only host
+        # activity, and it compiles without the debug shortcuts. Run it by name so a
+        # release-only failure cannot hide behind the debug pass.
+        env:
+          ROBOLECTRIC_DEPENDENCY_DIR: ${{ runner.temp }}/robolectric-deps
+        run: ./gradlew --no-daemon testReleaseUnitTest
+
+      - name: Build the release APK
+        # Unsigned on purpose: the key never leaves the machine that publishes. The runner
+        # produces the bytes, the release is signed with the app's own key afterwards, and
+        # the signature is checked before anything is uploaded.
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Collect the release APK
+        run: cp app/build/outputs/apk/release/app-release-unsigned.apk Catfe-release-unsigned.apk
+
+      - name: Upload the unsigned release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: catfe-release-unsigned-apk
+          path: Catfe-release-unsigned.apk
+          if-no-files-found: error
+
       - name: Collect the APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Catfe-debug.apk
 
