@@ -749,7 +749,7 @@ class BrowserViewModel(
 
     fun clearSelection() {
         _state.update {
-            it.copy(selection = emptySet(), picked = emptyMap(), picked = emptyMap(), selectionMode = false, selectionListOpen = false)
+            it.copy(selection = emptySet(), picked = emptyMap(), selectionMode = false, selectionListOpen = false)
         }
     }
 
