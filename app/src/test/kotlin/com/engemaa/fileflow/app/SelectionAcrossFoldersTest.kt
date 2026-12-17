@@ -80,6 +80,9 @@ class SelectionAcrossFoldersTest {
     }
 
     private fun open(dir: File) {
+        // From the root every time, the way going back and into another folder works: a
+        // folder is not under its sibling.
+        viewModel.openFolderById(root.absolutePath, "Internal storage")
         viewModel.openFolderById(dir.absolutePath, dir.name)
         awaitCondition("the folder is open: " + dir.name) { viewModel.state.value.folderId == dir.absolutePath }
         awaitCondition("its rows are there") { viewModel.state.value.items.isNotEmpty() }
@@ -168,20 +171,26 @@ class SelectionAcrossFoldersTest {
     }
 
     @Test
-    fun `a picked file that moved is acted on where it is now`() = runTest {
+    fun `a picked file that moved is left alone and said to have gone`() = runTest {
         open(first)
         pick("one.txt")
         open(second)
         pick("two.txt")
 
-        // Another app moves the first file into the other folder.
+        // Another app moves the first file into the other folder. This storage names a file
+        // by its path, so the pick can no longer find it: it is left alone and reported
+        // rather than deleting whatever is at a path that has been reused.
         val moved = File(second, "one.txt")
         assertTrue(File(first, "one.txt").renameTo(moved))
 
         viewModel.delete(viewModel.state.value.selectedFiles)
 
-        awaitCondition("the moved file is deleted where it went") { !moved.exists() }
-        awaitCondition("and so is the other") { !File(second, "two.txt").exists() }
+        awaitCondition("the file that is still where it was picked goes") {
+            !File(second, "two.txt").exists()
+        }
+        assertTrue("the moved file is not touched", moved.exists())
+        val message = viewModel.state.value.message.orEmpty()
+        assertTrue("the message says one had gone: " + message, message.contains("already gone"))
     }
 
     private fun awaitCondition(what: String, condition: () -> Boolean) {

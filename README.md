@@ -343,8 +343,10 @@ Three files in `docs` describe it:
   more, and the bar keeps counting all of it. The list button beside the count opens what
   is picked with the folder each item came from and an X on each row to take one back out.
   Because those files live in different folders, delete, copy and cut ask the storage for
-  each one again first: a file another app removed in the meantime is dropped from the
-  selection and counted in the message, and one that moved is acted on where it is now.
+  each one again first. A file another app removed, or moved to another folder, is dropped
+  from the selection and counted in the message: this storage names a file by its path, so
+  a moved file cannot be followed, and deleting whatever is at a reused path would be
+  worse than saying it had gone.
 - Deleting inside a collection takes the pointer away and leaves the file alone,
   and the message says so: a collection is a set of shortcuts, not a place where
   files disappear. The back arrow leaves the collection and returns to the folder

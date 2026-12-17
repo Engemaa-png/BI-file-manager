@@ -144,6 +144,12 @@ data class ToolsState(
     val fullTool: BrowserTool? = null,
 )
 
+/** What is left of a selection once the storage has been asked about each file. */
+data class SettledSelection(
+    val live: List<StorageFile>,
+    val gone: Int,
+)
+
 /** One picked file, and the folder it was in when he picked it. */
 data class PickedFile(
     val file: StorageFile,

@@ -774,7 +774,7 @@ class BrowserViewModel(
      * screen to be checked. Each one is asked for again: what is gone leaves the selection
      * and is counted, and what moved is acted on where it is now.
      */
-    private suspend fun settlePicked(files: List<StorageFile>): List<StorageFile> {
+    private suspend fun settlePicked(files: List<StorageFile>): SettledSelection {
         val live = mutableListOf<StorageFile>()
         val gone = mutableSetOf<String>()
         files.forEach { file ->
@@ -795,16 +795,8 @@ class BrowserViewModel(
                     selectionMode = (current.picked - gone).isNotEmpty(),
                 )
             }
-            setMessage(
-                gone.size.toString() +
-                    if (gone.size == 1) {
-                        " item had already gone, so it was left out"
-                    } else {
-                        " items had already gone, so they were left out"
-                    },
-            )
         }
-        return live
+        return SettledSelection(live = live, gone = gone.size)
     }
 
     fun setViewMode(mode: ViewMode) {
@@ -1032,11 +1024,11 @@ class BrowserViewModel(
                 val settled = settlePicked(files)
                 val outcomes = mutableMapOf<String, BinKeep>()
                 if (binBridge?.keeps(BinTrigger.DELETE) == true) {
-                    settled.forEach { file ->
+                    settled.live.forEach { file ->
                         outcomes[file.id] = binBridge.keep(file, folderId, path + "/" + file.name, BinTrigger.DELETE)
                     }
                 }
-                val plan = planDelete(settled, outcomes)
+                val plan = planDelete(settled.live, outcomes)
                 val toDelete = plan.toDelete
                 val report = if (toDelete.isEmpty()) {
                     null
@@ -1061,7 +1053,7 @@ class BrowserViewModel(
                 }
                 loadNow(folderId)
                 _state.update { it.copy(selection = emptySet(), picked = emptyMap(), selectionMode = false) }
-                setMessage(deleteSummary(plan, report?.summary()))
+                setMessage(deleteSummary(plan, report?.summary(), settled.gone))
             }
         }
     }
@@ -1100,7 +1092,7 @@ class BrowserViewModel(
     }
 
     /** Says what went to the bin and what was left alone. */
-    private fun deleteSummary(plan: DeletePlan, removed: String?): String {
+    private fun deleteSummary(plan: DeletePlan, removed: String?, goneAlready: Int = 0): String {
         val parts = mutableListOf<String>()
         if (plan.held.isNotEmpty()) {
             parts += plan.held.size.toString() + (if (plan.held.size == 1) " item in the bin" else " items in the bin")
@@ -1111,6 +1103,14 @@ class BrowserViewModel(
         if (plan.leftAlone.isNotEmpty()) {
             parts += plan.leftAlone.size.toString() +
                 (if (plan.leftAlone.size == 1) " item could not be put in the bin and was left alone" else " items could not be put in the bin and were left alone")
+        }
+        if (goneAlready > 0) {
+            parts += goneAlready.toString() +
+                (if (goneAlready == 1) {
+                    " item had already gone"
+                } else {
+                    " items had already gone"
+                })
         }
         if (parts.isEmpty()) return removed ?: "Nothing to delete"
         return parts.joinToString(", ")
@@ -1342,11 +1342,32 @@ class BrowserViewModel(
     // removed while it sat in the selection is left out and counted rather than copied from
     // nowhere, and one that moved is carried from where it is now.
     fun copyFiles(files: List<StorageFile>) {
-        trackedLaunch { setClipboard(settlePicked(files), ClipboardMode.COPY) }
+        trackedLaunch {
+            val settled = settlePicked(files)
+            sayWhatWasGone(settled)
+            setClipboard(settled.live, ClipboardMode.COPY)
+        }
     }
 
     fun cutFiles(files: List<StorageFile>) {
-        trackedLaunch { setClipboard(settlePicked(files), ClipboardMode.MOVE) }
+        trackedLaunch {
+            val settled = settlePicked(files)
+            sayWhatWasGone(settled)
+            setClipboard(settled.live, ClipboardMode.MOVE)
+        }
+    }
+
+    /** For a copy or a cut, which have no summary of their own to carry this. */
+    private fun sayWhatWasGone(settled: SettledSelection) {
+        if (settled.gone == 0) return
+        setMessage(
+            settled.gone.toString() +
+                if (settled.gone == 1) {
+                    " item had already gone, so it was left out"
+                } else {
+                    " items had already gone, so they were left out"
+                },
+        )
     }
 
     fun paste() {
