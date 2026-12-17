@@ -70,14 +70,16 @@ class IndexBuildRunnerTest {
         val finished = awaitFinished()
         assertFalse("it says it is done", finished.running)
         assertFalse("it did not fail", finished.failed)
-        assertEquals(3, finished.scanned)
+        // Two files and a folder at the top, and one file inside the folder: the walk writes
+        // the folders down as well as the files.
+        assertEquals(4, finished.scanned)
         assertEquals(
             "the rows are in the index",
-            3,
+            4,
             store.search(listOf(group.id), IndexQuery(text = ""), limit = 50).size,
         )
         assertNotNull("the result is kept for the line", runner.lastResult)
-        assertEquals(3, store.group(group.id)?.state?.entries)
+        assertEquals(4, store.group(group.id)?.state?.entries)
     }
 
     @Test
