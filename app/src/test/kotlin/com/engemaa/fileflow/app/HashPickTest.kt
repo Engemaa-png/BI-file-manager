@@ -7,6 +7,8 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.engemaa.fileflow.app.automation.sha256Of
+import com.engemaa.fileflow.app.automation.sha256OfFile
 
 /**
  * The hash a picked file fills in.

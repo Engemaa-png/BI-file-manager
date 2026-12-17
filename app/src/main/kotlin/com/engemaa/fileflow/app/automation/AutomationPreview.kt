@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.automation
 
 import com.engemaa.fileflow.core.automation.AutomationExplainer
 import com.engemaa.fileflow.core.automation.MatchReason

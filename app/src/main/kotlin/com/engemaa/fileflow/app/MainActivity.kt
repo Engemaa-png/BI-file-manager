@@ -13,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.activity.enableEdgeToEdge
+import com.engemaa.fileflow.app.automation.AutomationNotifications
+import com.engemaa.fileflow.app.automation.AutomationRunStore
 
 /** The single activity. All screens are Compose. */
 class MainActivity : ComponentActivity() {

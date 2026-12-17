@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.storage.StorageProvider
 import kotlinx.coroutines.launch
+import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 
 /**
  * The quick way into the index groups: a sheet from the side sheet, the way Tools

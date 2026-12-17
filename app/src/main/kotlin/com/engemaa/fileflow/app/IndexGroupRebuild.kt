@@ -5,6 +5,8 @@ import android.os.Environment
 import com.engemaa.fileflow.core.index.IndexQuery
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
+import com.engemaa.fileflow.app.automation.IndexGroupRebuilder
+import com.engemaa.fileflow.app.automation.ReindexOutcome
 
 /**
  * Rebuilding one index group from inside an automation run.

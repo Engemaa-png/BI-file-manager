@@ -97,6 +97,11 @@ import com.engemaa.fileflow.feature.browser.TagRepository
 import com.engemaa.fileflow.feature.browser.ManualOrderRepository
 import com.engemaa.fileflow.feature.browser.rememberBrowserActions
 import com.engemaa.fileflow.feature.browser.SheetItem
+import com.engemaa.fileflow.app.automation.AutomationNotifications
+import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
+import com.engemaa.fileflow.app.automation.AutomationRuleStore
+import com.engemaa.fileflow.app.automation.CopyMemoryStore
+import com.engemaa.fileflow.app.automation.LastRun
 
 /**
  * Wires one storage root to the browser: provider, operation engine, ZIP

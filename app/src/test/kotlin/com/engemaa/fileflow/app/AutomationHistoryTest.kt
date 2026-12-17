@@ -16,6 +16,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.engemaa.fileflow.app.automation.AutomationRunner
+import com.engemaa.fileflow.app.automation.CopyMemoryStore
 
 class AutomationHistoryTest {
 

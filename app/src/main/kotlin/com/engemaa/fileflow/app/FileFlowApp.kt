@@ -32,6 +32,11 @@ import com.engemaa.fileflow.core.storage.android.SafStorageProvider
 import com.engemaa.fileflow.core.storage.filesystem.AllFilesAccess
 import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
 import com.engemaa.fileflow.core.storage.filesystem.StorageLocations
+import com.engemaa.fileflow.app.automation.AutomationReconcile
+import com.engemaa.fileflow.app.automation.AutomationReportSync
+import com.engemaa.fileflow.app.automation.AutomationRuleStore
+import com.engemaa.fileflow.app.automation.AutomationWatchService
+import com.engemaa.fileflow.app.automation.ReportScheduleStore
 
 /**
  * The app shell.

@@ -15,6 +15,10 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.engemaa.fileflow.app.automation.AutomationReportWrite
+import com.engemaa.fileflow.app.automation.AutomationRunStore
+import com.engemaa.fileflow.app.automation.ReportSchedule
+import com.engemaa.fileflow.app.automation.ReportScheduleStore
 
 /**
  * The summary written on a clock.

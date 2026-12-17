@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.engemaa.fileflow.core.index.IndexRebuildRules
 import java.util.concurrent.TimeUnit
+import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 
 /**
  * The clock that keeps an automatic index group up to date while the app is closed.

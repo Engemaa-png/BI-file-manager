@@ -15,6 +15,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.engemaa.fileflow.app.automation.AutomationRunner
+import com.engemaa.fileflow.app.automation.CopyMemoryStore
+import com.engemaa.fileflow.app.automation.copiesProblem
 
 /**
  * A delete for good after a copy in the same run.

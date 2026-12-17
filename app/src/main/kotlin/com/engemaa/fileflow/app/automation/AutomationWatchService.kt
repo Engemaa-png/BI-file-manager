@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.automation
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
