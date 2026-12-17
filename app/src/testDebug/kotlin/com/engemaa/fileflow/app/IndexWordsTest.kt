@@ -22,6 +22,7 @@ import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.services.IndexBuildResult
 import com.engemaa.fileflow.app.services.buildReportLine
 import com.engemaa.fileflow.app.screens.defaultIndexName
+import com.engemaa.fileflow.app.screens.describe
 
 /**
  * What an index group says about itself, in all three languages.

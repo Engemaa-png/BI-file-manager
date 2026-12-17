@@ -11,6 +11,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.screens.holdsRes
+import com.engemaa.fileflow.app.screens.describe
+import com.engemaa.fileflow.app.screens.labelRes
 
 /**
  * The words of a backup, in all three languages.
