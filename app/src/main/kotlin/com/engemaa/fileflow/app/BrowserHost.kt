@@ -211,7 +211,7 @@ internal fun BrowserHost(
     /** The folder this place opens on, when it has one in mind. */
     startFolderId: String? = null,
     /** Whether the dot files are on screen, kept between visits. */
-    hiddenFiles: com.engemaa.fileflow.feature.browser.HiddenFilesRepository? = null,
+    hiddenFiles: com.engemaa.fileflow.feature.browser.list.HiddenFilesRepository? = null,
     /** The other folder on a screen that holds two, or null where there is only one. */
     carryTarget: CarryTarget? = null,
     /** Where this screen is, so the other side can be told what to copy into. */
