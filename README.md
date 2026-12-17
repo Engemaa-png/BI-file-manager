@@ -121,7 +121,9 @@ everything else is listed as not built yet.
   Close button and the folder chooser's labels come from the same place. Each of the three has
   its own render in Arabic and in German. Those three draw in their own window rather than in
   the screen behind them, so the renders capture that window; a render of the screen alone
-  comes out as an empty frame, which is how the first attempt at these three looked.
+  comes out as an empty frame, which is how the first attempt at these three looked. The
+  chooser's current-folder line is drawn left to right even in Arabic: a path read in the
+  screen's direction puts its slash at the end, and that is a different path.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs
