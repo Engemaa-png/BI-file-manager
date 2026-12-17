@@ -11,6 +11,7 @@ import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
 import com.engemaa.fileflow.feature.browser.ports.ArchiveBridge
 import java.io.File
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -37,6 +38,7 @@ import org.robolectric.annotation.Config
  * opens under the collection and the collection's crumb goes back to the collection's own
  * list.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CollectionPlaceTest {

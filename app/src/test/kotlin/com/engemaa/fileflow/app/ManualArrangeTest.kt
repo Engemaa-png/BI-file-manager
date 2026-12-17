@@ -11,6 +11,7 @@ import com.engemaa.fileflow.feature.browser.ports.ArchiveBridge
 import com.engemaa.fileflow.core.archive.ZipSink
 import com.engemaa.fileflow.core.archive.ZipSource
 import java.io.File
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -35,6 +36,7 @@ import org.robolectric.annotation.Config
  * now lands in the item's own group, and the arrangement is saved for the whole folder
  * rather than only for the rows on screen.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ManualArrangeTest {

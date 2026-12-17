@@ -17,6 +17,7 @@ import com.engemaa.fileflow.core.archive.ZipSink
 import com.engemaa.fileflow.core.archive.ZipSource
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -39,6 +40,7 @@ import org.robolectric.annotation.Config
  * see in the folder never came back because the index had been built before it existed.
  * The index's results now come first and the folders are walked for the rest.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class SearchMergeTest {
@@ -114,7 +116,7 @@ class SearchMergeTest {
     fun `a smart search gives the index's results first and the folder's after`() = runTest {
         viewModel.updateSearchQuery("txt")
 
-        awaitCondition("both files come back") {
+        awaitCondition(testScheduler, "both files come back") {
             viewModel.state.value.searchOutcome?.hits?.size == 2
         }
         val hits = viewModel.state.value.searchOutcome?.hits.orEmpty().map { it.file.name }
@@ -125,9 +127,17 @@ class SearchMergeTest {
         )
     }
 
-    private fun awaitCondition(what: String, condition: () -> Boolean) {
+    private fun awaitCondition(
+        scheduler: kotlinx.coroutines.test.TestCoroutineScheduler,
+        what: String,
+        condition: () -> Boolean,
+    ) {
         val deadline = System.currentTimeMillis() + 10_000
         while (System.currentTimeMillis() < deadline) {
+            // The search waits a moment before it runs, so the test moves that clock forward
+            // rather than sleeping on it: sleeping holds the one test thread and the wait
+            // would never end.
+            scheduler.advanceUntilIdle()
             if (condition()) return
             Thread.sleep(20)
         }
