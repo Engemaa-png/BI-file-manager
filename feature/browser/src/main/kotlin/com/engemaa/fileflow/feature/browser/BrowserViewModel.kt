@@ -3568,6 +3568,10 @@ class BrowserViewModel(
                 if (batch.isNotEmpty()) collected = collected + batch
                 val shown = collected
                 _state.update { state ->
+                    // A batch for a folder he has already left is dropped, the same as the
+                    // cached read above: two folders opened in a row must not paint the
+                    // first one's rows over the second.
+                    if (state.folderId != folderId) return@update state
                     state.copy(
                         folderId = folderId,
                         items = visibleFiles(shown, state.showHidden),
