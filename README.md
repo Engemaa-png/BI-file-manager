@@ -105,7 +105,9 @@ everything else is listed as not built yet.
   under the name, and the keyboard's Go opens the one that is left or the one typed in full. A
   path that leads nowhere says so instead of searching for the words. The separate "Go to a
   folder by path" entry is gone from the side sheet: the field does that now, and a second
-  control for the same thing was one too many.
+  control for the same thing was one too many. The suggestion rows have their own renders, in
+  Arabic and in German, one of them with a deep folder so the trail under a long name is seen
+  wrapping rather than read about.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs

@@ -878,6 +878,75 @@ class ScreenShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `a typed path in Arabic, with three folders offered`() {
+        // The field takes a path and answers with folders. The harness cannot type, so the
+        // state a typed path leaves behind is set here and drawn: this is the picture that
+        // says whether the rows read right in a right-to-left list.
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("note.txt", "text/plain")),
+            deviceStorageRootId = "root",
+            searchQuery = "/D",
+            pathSuggestions = listOf(
+                com.engemaa.fileflow.feature.browser.PathSuggestion(
+                    id = "/DCIM",
+                    name = "DCIM",
+                    trail = listOf("Internal storage"),
+                ),
+                com.engemaa.fileflow.feature.browser.PathSuggestion(
+                    id = "/Download",
+                    name = "Download",
+                    trail = listOf("Internal storage"),
+                ),
+                com.engemaa.fileflow.feature.browser.PathSuggestion(
+                    id = "/Documents",
+                    name = "Documents",
+                    trail = listOf("Internal storage"),
+                ),
+            ),
+        )
+        val bitmap = render("path-suggest-ar") { BrowserScreen(state = state, actions = quietActions()) }
+        report("path-suggest-ar", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `a typed path in German, with a long trail under one folder`() {
+        // The trail is where wrapping shows: a deep folder has to stay readable under its name
+        // rather than pushing the row apart.
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("note.txt", "text/plain")),
+            deviceStorageRootId = "root",
+            searchQuery = "~/DCIM/Ca",
+            pathSuggestions = listOf(
+                com.engemaa.fileflow.feature.browser.PathSuggestion(
+                    id = "/DCIM/Camera",
+                    name = "Camera",
+                    trail = listOf("Internal storage", "DCIM"),
+                ),
+                com.engemaa.fileflow.feature.browser.PathSuggestion(
+                    id = "/DCIM/Camera/2025",
+                    name = "Camera 2025 - der ganze Sommerurlaub am Meer und in den Bergen",
+                    trail = listOf(
+                        "Internal storage",
+                        "DCIM",
+                        "Camera",
+                        "Familie",
+                        "Sommerurlaub",
+                        "2025",
+                    ),
+                ),
+            ),
+        )
+        val bitmap = render("path-suggest-de") { BrowserScreen(state = state, actions = quietActions()) }
+        report("path-suggest-de", bitmap)
+    }
+
+    @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {
             Column(
