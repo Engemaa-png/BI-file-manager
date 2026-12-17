@@ -82,6 +82,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import com.engemaa.fileflow.app.automation.AutomationsSection
 import com.engemaa.fileflow.app.automation.PreviewResult
+import com.engemaa.fileflow.app.automation.PreviewDialog
 
 /**
  * What the screens actually look like, and how readable they are.

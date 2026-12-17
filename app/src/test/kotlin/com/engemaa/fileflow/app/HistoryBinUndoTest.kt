@@ -12,6 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.engemaa.fileflow.app.automation.RunChange
+import com.engemaa.fileflow.app.automation.historyOf
 
 /**
  * What the history promises about a delete.
