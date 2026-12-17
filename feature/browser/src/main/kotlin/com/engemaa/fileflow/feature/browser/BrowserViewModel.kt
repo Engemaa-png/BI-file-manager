@@ -201,6 +201,9 @@ class BrowserViewModel(
     )
     private val fileTools = FileTools(provider)
     private var searchJob: Job? = null
+
+    /** The folder whose rows the list is waiting for, which is the last one opened. */
+    private var askedFolderId: String? = null
     /** The walk behind the folders a typed path offers. */
     private var pathJob: Job? = null
     /** Where a collection place was opened from, so back returns there. */
@@ -3518,6 +3521,9 @@ class BrowserViewModel(
     }
 
     private fun load(folderId: String) {
+        // The folder he asked for last. A read that comes back for an earlier one is dropped:
+        // the list must show where he is, not where he was a moment ago.
+        askedFolderId = folderId
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, errorMessage = null) }
             try {
@@ -3542,7 +3548,7 @@ class BrowserViewModel(
                 // He may have opened another folder while this read was on its way. A late
                 // answer must not put the folder he left back on the screen, which is what
                 // made a quick walk down two folders land on the wrong one.
-                if (state.folderId != folderId) return@update state
+                if (askedFolderId != folderId) return@update state
                 state.copy(
                     folderId = folderId,
                     items = visibleFiles(kept.files, state.showHidden),
@@ -3571,7 +3577,7 @@ class BrowserViewModel(
                     // A batch for a folder he has already left is dropped, the same as the
                     // cached read above: two folders opened in a row must not paint the
                     // first one's rows over the second.
-                    if (state.folderId != folderId) return@update state
+                    if (askedFolderId != folderId) return@update state
                     state.copy(
                         folderId = folderId,
                         items = visibleFiles(shown, state.showHidden),
