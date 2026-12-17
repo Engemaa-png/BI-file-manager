@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser.ports
+package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.model.TagAssignment
 

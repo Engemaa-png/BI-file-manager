@@ -5,9 +5,9 @@ import com.engemaa.fileflow.core.model.LoggedEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.OperationLogRules
-import com.engemaa.fileflow.feature.browser.pages.HistorySettingsRepository
-import com.engemaa.fileflow.feature.browser.ports.OperationHistoryRepository
-import com.engemaa.fileflow.feature.browser.pages.keptCount
+import com.engemaa.fileflow.feature.browser.HistorySettingsRepository
+import com.engemaa.fileflow.feature.browser.OperationHistoryRepository
+import com.engemaa.fileflow.feature.browser.keptCount
 import org.json.JSONArray
 import org.json.JSONObject
 

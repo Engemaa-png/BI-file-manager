@@ -1,6 +1,6 @@
 package com.engemaa.fileflow.app.data
 
-import com.engemaa.fileflow.feature.browser.ports.Favourite
+import com.engemaa.fileflow.feature.browser.Favourite
 
 /**
  * One favourite as the single line of text the app keeps in its preferences.

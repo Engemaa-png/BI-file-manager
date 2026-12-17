@@ -1,9 +1,8 @@
-package com.engemaa.fileflow.feature.browser.ports
+package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.IconOverrides
-import com.engemaa.fileflow.feature.browser.ViewMode
 
 /**
  * A folder or a file the user pinned. Stored with its provider id so a path from one

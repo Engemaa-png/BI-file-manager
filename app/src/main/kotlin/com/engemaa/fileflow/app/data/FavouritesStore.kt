@@ -1,8 +1,8 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
-import com.engemaa.fileflow.feature.browser.ports.Favourite
-import com.engemaa.fileflow.feature.browser.ports.FavouritesRepository
+import com.engemaa.fileflow.feature.browser.Favourite
+import com.engemaa.fileflow.feature.browser.FavouritesRepository
 
 /**
  * Favourites kept in the app's own preferences.

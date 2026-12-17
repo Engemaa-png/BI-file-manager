@@ -69,7 +69,6 @@ import com.engemaa.fileflow.app.sftp.SftpNoPasswordScreen
 import com.engemaa.fileflow.app.sftp.SftpOfflineScreen
 import com.engemaa.fileflow.app.sftp.SftpPaths
 import com.engemaa.fileflow.app.sftp.SftpStorageProvider
-import com.engemaa.fileflow.feature.browser.ports.IncomingArchive
 
 /**
  * The app shell.
@@ -244,7 +243,7 @@ fun FileFlowApp(
     // this is what that registration is for. Nothing is copied and nothing is
     // unpacked; the contents are listed.
     incomingArchive?.let { uri ->
-        com.engemaa.fileflow.feature.browser.ports.IncomingArchive(
+        com.engemaa.fileflow.feature.browser.IncomingArchive(
             uri = uri,
             onDismiss = onIncomingArchiveDismissed,
         )

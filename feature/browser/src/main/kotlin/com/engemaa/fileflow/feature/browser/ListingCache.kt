@@ -1,7 +1,6 @@
-package com.engemaa.fileflow.feature.browser.ports
+package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.model.StorageFile
-import com.engemaa.fileflow.feature.browser.R
 
 /** What one folder looked like when it was last read, and when that was. */
 data class CachedListing(val files: List<StorageFile>, val readAt: Long)

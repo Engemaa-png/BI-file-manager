@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.feature.browser.BrowserScreen
-import com.engemaa.fileflow.feature.browser.pages.BrowserTool
+import com.engemaa.fileflow.feature.browser.BrowserTool
 import com.engemaa.fileflow.feature.browser.BrowserUiState
 import com.engemaa.fileflow.feature.browser.Crumb
 import com.engemaa.fileflow.feature.browser.ToolsState

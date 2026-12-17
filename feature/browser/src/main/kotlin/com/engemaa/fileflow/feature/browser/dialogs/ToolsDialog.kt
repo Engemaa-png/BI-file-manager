@@ -35,7 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.engemaa.fileflow.feature.browser.pages.BrowserTool
+import com.engemaa.fileflow.feature.browser.BrowserTool
 import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.feature.browser.ToolsState
 

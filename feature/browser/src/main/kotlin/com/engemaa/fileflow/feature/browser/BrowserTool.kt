@@ -1,7 +1,6 @@
-package com.engemaa.fileflow.feature.browser.pages
+package com.engemaa.fileflow.feature.browser
 
 import androidx.annotation.StringRes
-import com.engemaa.fileflow.feature.browser.R
 
 /**
  * The tools the browser offers, in the order they are shown.

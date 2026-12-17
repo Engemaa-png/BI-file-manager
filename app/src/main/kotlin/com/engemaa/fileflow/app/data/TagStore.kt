@@ -3,7 +3,7 @@ package com.engemaa.fileflow.app.data
 import android.content.Context
 import com.engemaa.fileflow.core.model.TagAssignment
 import com.engemaa.fileflow.core.model.TagRules
-import com.engemaa.fileflow.feature.browser.ports.TagRepository
+import com.engemaa.fileflow.feature.browser.TagRepository
 import org.json.JSONObject
 
 /**

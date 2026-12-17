@@ -3,7 +3,7 @@ package com.engemaa.fileflow.app.services
 import com.engemaa.fileflow.core.index.IndexEntry
 import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.index.IndexQuery
-import com.engemaa.fileflow.feature.browser.ports.IndexBridge
+import com.engemaa.fileflow.feature.browser.IndexBridge
 import com.engemaa.fileflow.app.data.SearchIndexStore
 
 /**

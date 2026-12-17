@@ -13,7 +13,7 @@ import com.engemaa.fileflow.core.storage.android.collectZipSources
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageProvider
-import com.engemaa.fileflow.feature.browser.ports.BinBridge
+import com.engemaa.fileflow.feature.browser.BinBridge
 import java.io.File
 import com.engemaa.fileflow.core.bin.BinSummary
 import com.engemaa.fileflow.app.data.BinPolicyStore

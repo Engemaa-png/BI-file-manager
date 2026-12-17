@@ -1,6 +1,6 @@
 package com.engemaa.fileflow.app
 
-import com.engemaa.fileflow.feature.browser.ports.Favourite
+import com.engemaa.fileflow.feature.browser.Favourite
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

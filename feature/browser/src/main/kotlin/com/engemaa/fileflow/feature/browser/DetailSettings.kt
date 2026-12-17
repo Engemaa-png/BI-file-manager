@@ -1,7 +1,6 @@
-package com.engemaa.fileflow.feature.browser.ports
+package com.engemaa.fileflow.feature.browser
 
 import androidx.annotation.StringRes
-import com.engemaa.fileflow.feature.browser.R
 
 /**
  * The small details under a file name, and which of them he wants to see.

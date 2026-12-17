@@ -4,7 +4,7 @@ import android.content.Context
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
-import com.engemaa.fileflow.feature.browser.ports.IconRepository
+import com.engemaa.fileflow.feature.browser.IconRepository
 import org.json.JSONObject
 
 /**

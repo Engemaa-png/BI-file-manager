@@ -2,8 +2,8 @@ package com.engemaa.fileflow.app.data
 
 import android.content.Context
 import com.engemaa.fileflow.core.model.StorageFile
-import com.engemaa.fileflow.feature.browser.ports.CachedListing
-import com.engemaa.fileflow.feature.browser.ports.ListingCache
+import com.engemaa.fileflow.feature.browser.CachedListing
+import com.engemaa.fileflow.feature.browser.ListingCache
 import org.json.JSONObject
 
 /**

@@ -4,7 +4,6 @@ import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.LoggedOperationKind
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.engemaa.fileflow.feature.browser.pages.HistoryFilters
 
 /**
  * The filter on the history page.

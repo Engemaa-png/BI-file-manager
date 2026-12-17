@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
-import com.engemaa.fileflow.feature.browser.ports.AutoFavouriteRepository
+import com.engemaa.fileflow.feature.browser.AutoFavouriteRepository
 
 /**
  * Which automatic favourites he removed.

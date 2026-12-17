@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
-import com.engemaa.fileflow.feature.browser.ports.SheetItem
+import com.engemaa.fileflow.feature.browser.SheetItem
 
 /**
  * Which lines the side sheet offers.

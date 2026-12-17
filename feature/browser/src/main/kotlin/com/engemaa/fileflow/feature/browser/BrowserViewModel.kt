@@ -95,34 +95,6 @@ import com.engemaa.fileflow.feature.browser.list.visibleFiles
 import com.engemaa.fileflow.feature.browser.search.PathEntry
 import com.engemaa.fileflow.feature.browser.search.PathQuery
 import com.engemaa.fileflow.feature.browser.search.SearchScope
-import com.engemaa.fileflow.feature.browser.pages.BrowserTool
-import com.engemaa.fileflow.feature.browser.pages.HistorySettingsRepository
-import com.engemaa.fileflow.feature.browser.ports.ArchiveBridge
-import com.engemaa.fileflow.feature.browser.ports.ArchiveOptions
-import com.engemaa.fileflow.feature.browser.ports.ArchiveOptionsRepository
-import com.engemaa.fileflow.feature.browser.ports.AutoFavouriteRepository
-import com.engemaa.fileflow.feature.browser.ports.AutoFavourites
-import com.engemaa.fileflow.feature.browser.ports.BinBridge
-import com.engemaa.fileflow.feature.browser.ports.CollectionRepository
-import com.engemaa.fileflow.feature.browser.ports.DetailField
-import com.engemaa.fileflow.feature.browser.ports.DetailSettings
-import com.engemaa.fileflow.feature.browser.ports.DetailSettingsRepository
-import com.engemaa.fileflow.feature.browser.ports.Favourite
-import com.engemaa.fileflow.feature.browser.ports.FavouritesRepository
-import com.engemaa.fileflow.feature.browser.ports.IconRepository
-import com.engemaa.fileflow.feature.browser.ports.IndexBridge
-import com.engemaa.fileflow.feature.browser.ports.LastFolderRepository
-import com.engemaa.fileflow.feature.browser.ports.ListingCache
-import com.engemaa.fileflow.feature.browser.ports.OperationHistoryRepository
-import com.engemaa.fileflow.feature.browser.ports.OperationPlan
-import com.engemaa.fileflow.feature.browser.ports.SortRepository
-import com.engemaa.fileflow.feature.browser.ports.TagRepository
-import com.engemaa.fileflow.feature.browser.ports.ViewModeRepository
-import com.engemaa.fileflow.feature.browser.ports.WatchState
-import com.engemaa.fileflow.feature.browser.ports.WatchedFile
-import com.engemaa.fileflow.feature.browser.ports.WatchedFiles
-import com.engemaa.fileflow.feature.browser.ports.WatchedFilesRepository
-import com.engemaa.fileflow.feature.browser.ports.asSearchHit
 
 /**
  * Holds the state of one browser session: where the user is, what is there,

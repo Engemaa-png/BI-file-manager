@@ -83,20 +83,20 @@ import com.engemaa.fileflow.core.storage.android.SafStorageProvider
 import com.engemaa.fileflow.feature.browser.BrowserEvent
 import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
-import com.engemaa.fileflow.feature.browser.ports.FavouritesRepository
-import com.engemaa.fileflow.feature.browser.ports.IndexBridge
-import com.engemaa.fileflow.feature.browser.ports.IconRepository
-import com.engemaa.fileflow.feature.browser.ports.LastFolderRepository
-import com.engemaa.fileflow.feature.browser.ports.ViewModeRepository
-import com.engemaa.fileflow.feature.browser.ports.OperationHistoryRepository
+import com.engemaa.fileflow.feature.browser.FavouritesRepository
+import com.engemaa.fileflow.feature.browser.IndexBridge
+import com.engemaa.fileflow.feature.browser.IconRepository
+import com.engemaa.fileflow.feature.browser.LastFolderRepository
+import com.engemaa.fileflow.feature.browser.ViewModeRepository
+import com.engemaa.fileflow.feature.browser.OperationHistoryRepository
 import com.engemaa.fileflow.feature.browser.SheetEntry
 import com.engemaa.fileflow.feature.browser.SheetHeading
-import com.engemaa.fileflow.feature.browser.ports.SortRepository
-import com.engemaa.fileflow.feature.browser.ports.CollectionRepository
-import com.engemaa.fileflow.feature.browser.ports.TagRepository
+import com.engemaa.fileflow.feature.browser.SortRepository
+import com.engemaa.fileflow.feature.browser.CollectionRepository
+import com.engemaa.fileflow.feature.browser.TagRepository
 import com.engemaa.fileflow.feature.browser.list.ManualOrderRepository
 import com.engemaa.fileflow.feature.browser.rememberBrowserActions
-import com.engemaa.fileflow.feature.browser.ports.SheetItem
+import com.engemaa.fileflow.feature.browser.SheetItem
 import com.engemaa.fileflow.app.automation.AutomationNotifications
 import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 import com.engemaa.fileflow.app.automation.AutomationRuleStore
@@ -127,7 +127,6 @@ import com.engemaa.fileflow.app.sftp.SftpConnectionStore
 import com.engemaa.fileflow.app.screens.describe
 import com.engemaa.fileflow.app.screens.labelRes
 import com.engemaa.fileflow.feature.browser.list.HiddenFilesRepository
-import com.engemaa.fileflow.feature.browser.pages.HistorySettingsRepository
 
 /**
  * Wires one storage root to the browser: provider, operation engine, ZIP
@@ -168,7 +167,7 @@ internal fun BrowserHost(
     collections: CollectionRepository? = null,
     history: OperationHistoryRepository? = null,
     /** What the history keeps, and whether it keeps anything. */
-    historySettings: com.engemaa.fileflow.feature.browser.pages.HistorySettingsRepository? = null,
+    historySettings: com.engemaa.fileflow.feature.browser.HistorySettingsRepository? = null,
     automationRules: List<AutomationRule> = emptyList(),
     onAutomationRules: (List<AutomationRule>) -> Unit = {},
     automationCopyMemory: CopyMemoryStore? = null,

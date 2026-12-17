@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
-import com.engemaa.fileflow.feature.browser.ports.LastFolderRepository
+import com.engemaa.fileflow.feature.browser.LastFolderRepository
 
 /**
  * Remembers where the app was left in each storage root.
