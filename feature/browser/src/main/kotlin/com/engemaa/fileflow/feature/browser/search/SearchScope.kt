@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.search
 
 /**
  * How far a search reaches.

@@ -31,15 +31,16 @@ screen.
 
 ## Inside `feature/browser`
 
-The package `com.engemaa.fileflow.feature.browser`, with a `dialogs/` folder inside it for
-every dialog the browser opens. Read by role:
+The package `com.engemaa.fileflow.feature.browser`, with three folders inside it: `dialogs/`
+for every dialog the browser opens, `list/` for the rows and the things a row draws, and
+`search/` for the search and the path field. Read by role:
 
 | Role | Files |
 | --- | --- |
 | The screen and its state | `BrowserScreen`, `BrowserChrome`, `BrowserState`, `BrowserActions`, `BrowserViewModel`, `BrowserTool`, `TabStrip` |
-| The list and one row | `FileList`, `FileGrid`, `ItemIcon`, `FileIcons`, `Thumbnails`, `ItemFormatting`, `HiddenFiles`, `SortMenu`, `ManualOrder`, `SearchKindRow` |
+| The list and one row | `list/` - `FileList`, `FileGrid`, `ItemIcon`, `FileIcons`, `Thumbnails`, `ItemFormatting`, `HiddenFiles`, `SortMenu`, `ManualOrder` |
 | Dialogs | `dialogs/` - `Dialogs`, `PreviewDialog`, `PropertiesDialog`, `TagDialog`, `DiffDialog`, `BatchRenameDialog`, `ArchiveConflictDialog`, `ArchiveTypeDialog`, `FolderChooser`, `IconPickerDialog`, `IconChoicePicker`, `CollectionDialogs`, `ToolsDialog` |
-| Search and the path field | `PathEntry`, `PathSuggestions`, `SearchResults`, `SearchWords`, `SearchScope` |
+| Search and the path field | `search/` - `PathEntry`, `PathSuggestions`, `SearchResults`, `SearchWords`, `SearchScope`, `SearchKindRow` |
 | Pages inside the browser | `HistoryScreen`, `HistorySettings`, `BinScreen`, `ToolFullScreen` |
 | Collections | `Collections`, `CollectionDialogs`, `CollectionExitBar` |
 | Ports the app implements | `ArchiveBridge`, `BinBridge`, `IndexBridge`, `Favourites`, `AutoFavourites`, `Tags`, `Collections`, `DetailSettings`, `WatchedFiles`, `SheetItem`, `ListingCache`, `OperationHistory`, `ArchiveOptions`, `IncomingArchive` |

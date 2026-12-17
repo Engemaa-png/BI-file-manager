@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.engemaa.fileflow.feature.browser.search.PathEntry
+import com.engemaa.fileflow.feature.browser.search.PathQuery
 
 /**
  * A path typed into the search field.

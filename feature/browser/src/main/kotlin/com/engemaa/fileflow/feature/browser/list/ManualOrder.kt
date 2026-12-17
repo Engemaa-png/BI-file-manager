@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.list
 
 /**
  * The order the user arranged by hand, kept per folder and per provider.

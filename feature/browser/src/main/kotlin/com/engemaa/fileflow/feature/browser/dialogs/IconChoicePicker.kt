@@ -49,8 +49,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.FileIconKey
-import com.engemaa.fileflow.feature.browser.FileIcons
-import com.engemaa.fileflow.feature.browser.IconPictures
+import com.engemaa.fileflow.feature.browser.list.FileIcons
+import com.engemaa.fileflow.feature.browser.list.IconPictures
 import com.engemaa.fileflow.feature.browser.R
 
 /**

@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.search
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.horizontalScroll

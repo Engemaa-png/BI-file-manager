@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.search
 
 import android.content.Context
 import com.engemaa.fileflow.core.index.RevalidationVerdict
@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.model.IndexAge
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SearchNote
 import com.engemaa.fileflow.core.model.SearchSummary
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * The words of a search.

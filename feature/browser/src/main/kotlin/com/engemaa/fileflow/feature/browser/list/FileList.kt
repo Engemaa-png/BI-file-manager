@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.list
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -42,6 +42,8 @@ import androidx.compose.ui.zIndex
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.StorageFile
 import kotlin.math.roundToInt
+import com.engemaa.fileflow.feature.browser.DetailField
+import com.engemaa.fileflow.feature.browser.DetailSettings
 
 /**
  * Row height at the default font size.

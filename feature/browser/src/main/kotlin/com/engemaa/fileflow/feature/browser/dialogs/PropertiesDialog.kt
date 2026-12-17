@@ -16,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.FileProperties
 import com.engemaa.fileflow.core.model.formatSize
-import com.engemaa.fileflow.feature.browser.ItemFormatting
+import com.engemaa.fileflow.feature.browser.list.ItemFormatting
 import com.engemaa.fileflow.feature.browser.R
 
 /** Details for one item: what it is, how big, where it lives. */

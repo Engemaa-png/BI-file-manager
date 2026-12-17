@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
-import com.engemaa.fileflow.feature.browser.HiddenFilesRepository
+import com.engemaa.fileflow.feature.browser.list.HiddenFilesRepository
 
 /** Whether he wants the dot files on screen, kept across restarts. */
 class HiddenFilesStore(context: Context) : HiddenFilesRepository {

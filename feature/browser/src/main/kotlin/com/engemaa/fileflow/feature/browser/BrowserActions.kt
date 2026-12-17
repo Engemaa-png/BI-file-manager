@@ -12,6 +12,7 @@ import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.feature.browser.search.SearchScope
 
 /**
  * Everything the screen can ask for, in one object, so the screen itself stays

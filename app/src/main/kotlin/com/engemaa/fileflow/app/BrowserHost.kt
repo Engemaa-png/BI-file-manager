@@ -94,7 +94,7 @@ import com.engemaa.fileflow.feature.browser.SheetHeading
 import com.engemaa.fileflow.feature.browser.SortRepository
 import com.engemaa.fileflow.feature.browser.CollectionRepository
 import com.engemaa.fileflow.feature.browser.TagRepository
-import com.engemaa.fileflow.feature.browser.ManualOrderRepository
+import com.engemaa.fileflow.feature.browser.list.ManualOrderRepository
 import com.engemaa.fileflow.feature.browser.rememberBrowserActions
 import com.engemaa.fileflow.feature.browser.SheetItem
 import com.engemaa.fileflow.app.automation.AutomationNotifications
@@ -126,6 +126,7 @@ import com.engemaa.fileflow.app.sftp.SftpConnection
 import com.engemaa.fileflow.app.sftp.SftpConnectionStore
 import com.engemaa.fileflow.app.screens.describe
 import com.engemaa.fileflow.app.screens.labelRes
+import com.engemaa.fileflow.feature.browser.list.HiddenFilesRepository
 
 /**
  * Wires one storage root to the browser: provider, operation engine, ZIP

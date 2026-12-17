@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.search
 
 import com.engemaa.fileflow.core.model.SearchSummary
 import com.engemaa.fileflow.core.model.SearchNote

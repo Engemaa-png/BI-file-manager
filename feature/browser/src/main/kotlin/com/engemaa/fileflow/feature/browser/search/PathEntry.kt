@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.search
 
 /**
  * A path typed into the search field, read the way a Linux shell reads one.

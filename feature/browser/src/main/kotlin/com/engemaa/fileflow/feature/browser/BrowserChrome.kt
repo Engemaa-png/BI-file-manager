@@ -81,6 +81,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.CompositionLocalProvider
+import com.engemaa.fileflow.feature.browser.list.SortMenu
+import com.engemaa.fileflow.feature.browser.search.PathEntry
 
 /** Height of the one row of controls above the path, kept small on purpose. */
 private val ControlRowHeight = 56.dp

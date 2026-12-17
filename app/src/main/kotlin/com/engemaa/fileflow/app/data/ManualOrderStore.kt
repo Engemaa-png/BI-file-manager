@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
-import com.engemaa.fileflow.feature.browser.ManualOrderRepository
+import com.engemaa.fileflow.feature.browser.list.ManualOrderRepository
 
 /**
  * Manual arrangements, one per folder, kept in the app's own preferences.
