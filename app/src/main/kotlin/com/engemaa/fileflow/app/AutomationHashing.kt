@@ -1,10 +1,9 @@
-package com.engemaa.fileflow.app.automation
+package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.automation.AutomationFile
 import java.io.File
 import java.io.InputStream
 import java.security.MessageDigest
-import com.engemaa.fileflow.app.read
 
 /**
  * The content hash a contents condition compares against, or null when it cannot be read.

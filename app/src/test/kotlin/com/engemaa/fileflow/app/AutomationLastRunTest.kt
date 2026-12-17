@@ -2,8 +2,6 @@ package com.engemaa.fileflow.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.engemaa.fileflow.app.automation.LastRun
-import com.engemaa.fileflow.app.automation.lastRunLine
 
 class AutomationLastRunTest {
 

@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.app.sftp
 
 /**
-import com.engemaa.fileflow.core.automation.attempt
  * How long each part of a connection is allowed to take, and how often a
  * connection that never opened is tried again.
  *

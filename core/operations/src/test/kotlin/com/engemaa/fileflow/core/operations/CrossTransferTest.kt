@@ -19,8 +19,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.engemaa.fileflow.core.model.Numbers
-import com.engemaa.fileflow.core.storage.StorageErrorKind
 
 /** A place that keeps its files in memory, so a transfer can be watched end to end. */
 private class MapProvider(

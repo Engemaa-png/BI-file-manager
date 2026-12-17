@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app.automation
+package com.engemaa.fileflow.app
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -10,8 +10,6 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.engemaa.fileflow.app.R
-import com.engemaa.fileflow.app.MainActivity
 
 /**
  * The notification a rule can send.

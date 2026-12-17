@@ -20,11 +20,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import com.engemaa.fileflow.app.automation.AutomationRunDetail
-import com.engemaa.fileflow.app.automation.AutomationRunStore
-import com.engemaa.fileflow.app.automation.AutomationRunsSection
-import com.engemaa.fileflow.app.automation.AutomationSheet
-import com.engemaa.fileflow.app.automation.AutomationsSection
 
 /**
  * The screens a compile and a unit test cannot check: they open, or they take the app

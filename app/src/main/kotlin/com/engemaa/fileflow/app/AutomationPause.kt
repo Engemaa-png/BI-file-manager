@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app.automation
+package com.engemaa.fileflow.app
 
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow

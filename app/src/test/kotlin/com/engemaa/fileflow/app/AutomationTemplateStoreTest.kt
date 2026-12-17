@@ -13,12 +13,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import com.engemaa.fileflow.app.automation.AutomationTemplateStore
-import com.engemaa.fileflow.app.automation.AutomationTransfer
-import com.engemaa.fileflow.app.automation.SavedTemplate
-import com.engemaa.fileflow.app.automation.TemplateManifest
-import com.engemaa.fileflow.app.automation.storeImport
-import com.engemaa.fileflow.app.automation.toRule
 
 /**
  * Templates he saved himself.

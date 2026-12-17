@@ -10,7 +10,6 @@ import com.engemaa.fileflow.core.storage.StorageException
 import com.engemaa.fileflow.core.storage.StorageProvider
 import java.io.InputStream
 import java.io.OutputStream
-import com.engemaa.fileflow.app.read
 
 /**
  * One file the user picked with the system file picker, shown as a place with

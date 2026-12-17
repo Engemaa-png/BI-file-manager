@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app.automation
+package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.automation.ActionIds
 import com.engemaa.fileflow.core.automation.Actions
@@ -38,7 +38,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.engemaa.fileflow.app.read
 
 /** Where the copy-once memory lives, so the runner can be tested without Android. */
 internal interface CopyMemoryStore {

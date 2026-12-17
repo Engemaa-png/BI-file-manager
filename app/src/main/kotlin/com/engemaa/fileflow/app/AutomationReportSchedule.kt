@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app.automation
+package com.engemaa.fileflow.app
 
 import android.content.Context
 import androidx.work.Constraints
@@ -14,7 +14,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
-import com.engemaa.fileflow.app.read
 
 /**
  * The summary written by itself, on a clock he sets.

@@ -5,7 +5,6 @@ import com.engemaa.fileflow.core.automation.RunItem
 import com.engemaa.fileflow.core.automation.RunState
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.engemaa.fileflow.app.automation.runAsText
 
 /** The run as text: the same record, in a form that survives leaving the app. */
 class AutomationRunTextTest {

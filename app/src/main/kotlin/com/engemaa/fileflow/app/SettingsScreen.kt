@@ -94,8 +94,6 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import com.engemaa.fileflow.app.automation.AutomationsSection
-import com.engemaa.fileflow.app.automation.CopyMemoryStore
 
 /**
  * Everything that is about the app rather than about one folder.

@@ -32,9 +32,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
-import com.engemaa.fileflow.app.automation.AutomationRuleStore
-import com.engemaa.fileflow.app.automation.AutomationWords
 
 /**
  * Rebuilding an index group from a rule.

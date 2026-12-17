@@ -3,7 +3,6 @@ package com.engemaa.fileflow.app.sftp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import com.engemaa.fileflow.app.read
 
 /**
  * Where a browser id sits on a server.

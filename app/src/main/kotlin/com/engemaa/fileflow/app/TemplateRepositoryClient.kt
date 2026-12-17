@@ -1,11 +1,10 @@
-package com.engemaa.fileflow.app.automation
+package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.automation.AutomationCapabilities
 import com.engemaa.fileflow.core.automation.AutomationRule
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
-import com.engemaa.fileflow.app.read
 
 /**
  * Reading a templates repository over the network.

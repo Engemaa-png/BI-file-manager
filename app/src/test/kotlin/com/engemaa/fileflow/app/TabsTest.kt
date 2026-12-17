@@ -23,8 +23,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import com.engemaa.fileflow.core.archive.ZipSource
-import com.engemaa.fileflow.core.model.StorageFile
 
 /**
  * Keeping more than one folder open.

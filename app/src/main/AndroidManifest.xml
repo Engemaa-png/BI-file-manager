@@ -94,7 +94,7 @@
         <!-- Lets another app read one file the user chose to open or share,
              without handing over filesystem access. -->
         <service
-            android:name=".automation.AutomationWatchService"
+            android:name=".AutomationWatchService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 

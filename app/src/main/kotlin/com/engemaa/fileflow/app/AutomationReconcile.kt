@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app.automation
+package com.engemaa.fileflow.app
 
 import android.content.Context
 import androidx.work.Constraints
@@ -17,10 +17,6 @@ import com.engemaa.fileflow.core.automation.AutomationStorage
 import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.bin.BinKeeper
 import java.util.concurrent.TimeUnit
-import com.engemaa.fileflow.app.BinPolicyStore
-import com.engemaa.fileflow.app.BinStore
-import com.engemaa.fileflow.app.IndexGroupRebuild
-import com.engemaa.fileflow.app.read
 
 /**
  * The safety net under the folder watch.

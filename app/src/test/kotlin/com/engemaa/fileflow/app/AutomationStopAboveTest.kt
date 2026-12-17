@@ -17,9 +17,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import com.engemaa.fileflow.app.automation.AutomationRunner
-import com.engemaa.fileflow.app.automation.CopyMemoryStore
-import com.engemaa.fileflow.app.automation.RunRecorder
 
 /**
  * The count that stops a run by itself.

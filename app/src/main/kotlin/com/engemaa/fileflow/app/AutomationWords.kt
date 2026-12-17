@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app.automation
+package com.engemaa.fileflow.app
 
 import android.content.Context
 import androidx.annotation.StringRes
@@ -22,8 +22,6 @@ import com.engemaa.fileflow.core.automation.TimeComparison
 import com.engemaa.fileflow.core.automation.HealthNote
 import com.engemaa.fileflow.core.automation.RuleProblem
 import com.engemaa.fileflow.core.model.Numbers
-import com.engemaa.fileflow.app.R
-import com.engemaa.fileflow.app.describe
 
 /**
  * The words of an automation.

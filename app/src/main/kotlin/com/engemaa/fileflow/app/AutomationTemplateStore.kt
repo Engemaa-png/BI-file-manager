@@ -1,10 +1,9 @@
-package com.engemaa.fileflow.app.automation
+package com.engemaa.fileflow.app
 
 import android.content.Context
 import com.engemaa.fileflow.core.automation.AutomationRule
 import org.json.JSONArray
 import org.json.JSONObject
-import com.engemaa.fileflow.app.read
 
 /**
  * A template he saved himself: one of his rules kept as a starting point.

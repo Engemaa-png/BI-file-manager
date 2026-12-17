@@ -18,11 +18,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import com.engemaa.fileflow.app.automation.AppCatalog
-import com.engemaa.fileflow.app.automation.AutomationRunner
-import com.engemaa.fileflow.app.automation.CopyMemoryStore
-import com.engemaa.fileflow.core.automation.ActionRegistry
-import com.engemaa.fileflow.core.automation.AutomationAction
 
 /**
  * A rule that marks files instead of touching them.
