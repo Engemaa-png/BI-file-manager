@@ -74,6 +74,7 @@ import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.automation.TimeComparison
 import java.io.File
 import java.util.UUID
+import com.engemaa.fileflow.app.R
 
 /**
  * The automation rules: the list, and the builder for one rule.

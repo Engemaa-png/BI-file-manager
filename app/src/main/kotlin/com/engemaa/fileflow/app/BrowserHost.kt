@@ -102,6 +102,7 @@ import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 import com.engemaa.fileflow.app.automation.AutomationRuleStore
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
 import com.engemaa.fileflow.app.automation.LastRun
+import com.engemaa.fileflow.app.automation.AutomationSheet
 
 /**
  * Wires one storage root to the browser: provider, operation engine, ZIP
