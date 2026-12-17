@@ -14,6 +14,7 @@ import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.feature.browser.ports.BinBridge
+import com.engemaa.fileflow.feature.browser.ports.BinBridge.BinKeep
 import java.io.File
 import com.engemaa.fileflow.core.bin.BinSummary
 import com.engemaa.fileflow.app.data.BinPolicyStore
@@ -68,12 +69,15 @@ class ProviderBinBridge(
         folderId: String,
         path: String,
         trigger: BinTrigger,
-    ): Boolean {
-        val provider = this.provider ?: return false
+    ): BinKeep {
+        val provider = this.provider ?: return BinKeep.FAILED
+        // The settings are read here rather than by the caller, because a copy is
+        // only worth making when the bin will keep it.
+        if (!keeps(trigger)) return BinKeep.REFUSED
         val copy = try {
             File.createTempFile("catfe-bin-", if (file.isDirectory) ".zip" else ".tmp")
         } catch (error: Exception) {
-            return false
+            return BinKeep.FAILED
         }
         return try {
             if (file.isDirectory) {
@@ -99,9 +103,12 @@ class ProviderBinBridge(
                 originalBytes = copy.length(),
                 trigger = trigger,
             ) { output -> copy.inputStream().use { input -> input.copyTo(output) } }
-            outcome is BinOutcome.Kept
+            when (outcome) {
+                is BinOutcome.Kept -> BinKeep.KEPT
+                is BinOutcome.NotKept -> BinKeep.REFUSED
+            }
         } catch (error: Exception) {
-            false
+            BinKeep.FAILED
         } finally {
             copy.delete()
         }

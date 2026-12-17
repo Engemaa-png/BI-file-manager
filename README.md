@@ -1064,6 +1064,12 @@ Three files in `docs` describe it:
   only noted, and whether it can come back: a note whose file has moved again or
   gone says so and shows no restore button. Emptying the bin is one press, and it
   says how many went.
+- A delete with the bin on copies the file into the bin and then removes it from the
+  folder it was in, so the file is gone from where it was and still in the bin to give
+  back; with the bin off it is deleted outright. A permanent delete from the bin takes
+  the copy off the device as well, so nothing is left behind at the old path. When the
+  copy cannot be made, the file stays where it is and the message says so instead of
+  the file being lost.
 - The recycle bin is off until it is turned on. The rules, the keeper, the index,
   the storage, its own screen and its Settings section all exist and are tested,
   and a delete goes through them, but the switch starts off, which is what he

@@ -8,26 +8,39 @@ import com.engemaa.fileflow.core.bin.BinSummary
 /**
  * The browser knows a delete should be recoverable but not where the bin keeps
  * its files, so the app supplies this. A delete asks here first: when the bin
- * holds the file, the delete can go ahead; when it cannot be held, the file is
- * left where it is rather than removed for good.
+ * takes a copy, the delete removes the original; when the settings do not keep
+ * that kind of work, the file goes for good; and when the copy fails, the file
+ * stays where it is rather than being lost.
  */
 interface BinBridge {
+
+    /** What became of one file offered to the bin. */
+    enum class BinKeep {
+        /** The bin has a copy, so the file can be removed from where it was. */
+        KEPT,
+        /** The user's settings do not keep this kind of work. */
+        REFUSED,
+        /** The copy could not be made, so the file must stay where it is. */
+        FAILED,
+    }
 
     /** Whether work of this kind goes to the bin under the user's settings. */
     fun keeps(trigger: BinTrigger): Boolean
 
     /**
-     * Offers one file to the bin and says whether it is held there now.
+     * Offers one file to the bin and says what became of it.
      *
      * A folder is held as one archive of its contents, so a delete of a folder is
-     * recoverable in the same way a file is.
+     * recoverable in the same way a file is. A caller removes the file only when
+     * the answer is [BinKeep.KEPT]: a refused file goes for good by the caller's
+     * own rules, and a failed copy leaves the file where it is.
      */
     suspend fun keep(
         file: StorageFile,
         folderId: String,
         path: String,
         trigger: BinTrigger,
-    ): Boolean
+    ): BinKeep
 
     /**
      * Records that a file was moved or renamed rather than removed.

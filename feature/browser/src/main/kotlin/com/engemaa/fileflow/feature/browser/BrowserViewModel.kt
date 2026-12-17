@@ -103,6 +103,8 @@ import com.engemaa.fileflow.feature.browser.ports.ArchiveOptionsRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavouriteRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavourites
 import com.engemaa.fileflow.feature.browser.ports.BinBridge
+import com.engemaa.fileflow.feature.browser.ports.BinBridge.BinKeep
+import com.engemaa.fileflow.feature.browser.ports.DeletePlan
 import com.engemaa.fileflow.feature.browser.ports.CollectionRepository
 import com.engemaa.fileflow.feature.browser.ports.DetailField
 import com.engemaa.fileflow.feature.browser.ports.DetailSettings
@@ -123,6 +125,7 @@ import com.engemaa.fileflow.feature.browser.ports.WatchedFile
 import com.engemaa.fileflow.feature.browser.ports.WatchedFiles
 import com.engemaa.fileflow.feature.browser.ports.WatchedFilesRepository
 import com.engemaa.fileflow.feature.browser.ports.asSearchHit
+import com.engemaa.fileflow.feature.browser.ports.planDelete
 
 /**
  * Holds the state of one browser session: where the user is, what is there,
@@ -904,20 +907,15 @@ class BrowserViewModel(
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
             runAction("Delete") {
-                val keeping = binBridge?.keeps(BinTrigger.DELETE) == true
                 val path = _state.value.crumbs.joinToString("/") { it.name }
-                val held = mutableListOf<StorageFile>()
-                val refused = mutableListOf<StorageFile>()
-                if (keeping) {
+                val outcomes = mutableMapOf<String, BinKeep>()
+                if (binBridge?.keeps(BinTrigger.DELETE) == true) {
                     files.forEach { file ->
-                        val offered = binBridge?.keep(file, folderId, path + "/" + file.name, BinTrigger.DELETE) == true
-                        if (offered) held += file else refused += file
+                        outcomes[file.id] = binBridge.keep(file, folderId, path + "/" + file.name, BinTrigger.DELETE)
                     }
-                } else {
-                    refused += files
                 }
-
-                val toDelete = refused
+                val plan = planDelete(files, outcomes)
+                val toDelete = plan.toDelete
                 val report = if (toDelete.isEmpty()) {
                     null
                 } else {
@@ -941,7 +939,7 @@ class BrowserViewModel(
                 }
                 loadNow(folderId)
                 _state.update { it.copy(selection = emptySet(), selectionMode = false) }
-                setMessage(deleteSummary(held, refused, report?.summary()))
+                setMessage(deleteSummary(plan, report?.summary()))
             }
         }
     }
@@ -980,18 +978,17 @@ class BrowserViewModel(
     }
 
     /** Says what went to the bin and what was left alone. */
-    private fun deleteSummary(
-        held: List<StorageFile>,
-        refused: List<StorageFile>,
-        removed: String?,
-    ): String {
+    private fun deleteSummary(plan: DeletePlan, removed: String?): String {
         val parts = mutableListOf<String>()
-        if (held.isNotEmpty()) {
-            parts += held.size.toString() + (if (held.size == 1) " item in the bin" else " items in the bin")
+        if (plan.held.isNotEmpty()) {
+            parts += plan.held.size.toString() + (if (plan.held.size == 1) " item in the bin" else " items in the bin")
         }
-        if (refused.isNotEmpty()) {
-            parts += refused.size.toString() +
-                (if (refused.size == 1) " item could not be kept and was left alone" else " items could not be kept and were left alone")
+        if (plan.gone.isNotEmpty()) {
+            parts += plan.gone.size.toString() + (if (plan.gone.size == 1) " item deleted" else " items deleted")
+        }
+        if (plan.leftAlone.isNotEmpty()) {
+            parts += plan.leftAlone.size.toString() +
+                (if (plan.leftAlone.size == 1) " item could not be put in the bin and was left alone" else " items could not be put in the bin and were left alone")
         }
         if (parts.isEmpty()) return removed ?: "Nothing to delete"
         return parts.joinToString(", ")
@@ -1271,19 +1268,23 @@ class BrowserViewModel(
                     val out = here.filter { it.name in replacements }
                     if (out.isNotEmpty()) {
                         // The copy takes the name only when the file holding it goes, and a
-                        // file the bin keeps is not gone: it is put aside where he can still
-                        // reach it. Only what the bin will not hold is deleted outright.
+                        // file the bin keeps is put aside where he can still reach it and then
+                        // removed from the folder. A file the bin could not copy stays, and the
+                        // copy takes a number instead of its name.
                         val path = _state.value.crumbs.joinToString("/") { it.name }
-                        val held = out.filter { file ->
-                            binBridge?.keep(
-                                file = file,
-                                folderId = folderId,
-                                path = path + "/" + file.name,
-                                trigger = BinTrigger.DELETE,
-                            ) == true
+                        val outcomes = mutableMapOf<String, BinKeep>()
+                        if (binBridge?.keeps(BinTrigger.DELETE) == true) {
+                            out.forEach { file ->
+                                outcomes[file.id] = binBridge.keep(
+                                    file = file,
+                                    folderId = folderId,
+                                    path = path + "/" + file.name,
+                                    trigger = BinTrigger.DELETE,
+                                )
+                            }
                         }
-                        val gone = out.filterNot { file -> held.any { it.id == file.id } }
-                        if (gone.isNotEmpty()) engine.delete(gone) { }
+                        val toDelete = planDelete(out, outcomes).toDelete
+                        if (toDelete.isNotEmpty()) engine.delete(toDelete) { }
                     }
                 }
                 val conflict = ConflictPolicy.RENAME
