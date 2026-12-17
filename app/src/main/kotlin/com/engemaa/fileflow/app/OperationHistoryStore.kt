@@ -70,6 +70,8 @@ class OperationHistoryStore(context: Context) :
                     destinationName = json.optString("destinationName")
                         .takeIf { it.isNotEmpty() },
                     madeFolder = json.optBoolean("madeFolder"),
+                    // Rows written before the record kept facts carry a finished sentence.
+                    legacySummary = json.optString("summary").takeIf { it.isNotEmpty() },
                     entries = (0 until entries.length()).mapNotNull { entryIndex ->
                         val entry = entries.optJSONObject(entryIndex) ?: return@mapNotNull null
                         LoggedEntry(

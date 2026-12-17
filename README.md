@@ -95,7 +95,9 @@ everything else is listed as not built yet.
 - The record holds facts, not sentences: the kind, how many, the names it touched and the name
   of the folder it went to. The page writes the line from those facts in the language that is
   on, so an Arabic history reads in Arabic, and the line above Undo says what undo will do in
-  that language too. Storing a finished sentence is what made every row English.
+  that language too. Storing a finished sentence is what made every row English. A row recorded
+  before that change still carries its own sentence, and the page shows it rather than showing
+  nothing: an old row with no line at all reads as broken.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs

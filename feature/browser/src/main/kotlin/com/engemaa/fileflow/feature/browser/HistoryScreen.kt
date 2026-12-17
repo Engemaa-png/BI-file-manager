@@ -63,6 +63,9 @@ object HistoryWords {
 
     @Composable
     fun line(operation: LoggedOperation): String {
+        // A row recorded before the facts were kept has its own sentence, in the language the
+        // app spoke then. Showing it is better than showing nothing.
+        operation.legacySummary?.let { return it }
         val count = operation.entries.size
         val first = operation.entries.firstOrNull()?.name.orEmpty()
         val to = operation.destinationName

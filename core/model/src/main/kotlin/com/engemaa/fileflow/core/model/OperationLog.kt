@@ -41,6 +41,13 @@ data class LoggedOperation(
     val destinationName: String? = null,
     /** A create that made a folder rather than a file, which the count cannot say. */
     val madeFolder: Boolean = false,
+    /**
+     * The sentence an older build stored with this row, kept so it still says what happened.
+     *
+     * New rows leave it empty and are worded from their facts in the language that is on. A
+     * row with neither would show nothing at all, which reads as broken.
+     */
+    val legacySummary: String? = null,
     val entries: List<LoggedEntry> = emptyList(),
 ) {
     /**
