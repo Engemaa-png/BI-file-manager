@@ -134,6 +134,7 @@ private enum class SettingsSection(
     THEME(R.string.section_theme, R.string.section_theme_summary),
     LANGUAGE(R.string.section_language, R.string.section_language_summary),
     BIN(R.string.section_bin, R.string.section_bin_summary),
+    HISTORY(R.string.section_history, R.string.section_history_summary),
     ARCHIVES(R.string.section_archives, R.string.section_archives_summary),
     INDEXES(R.string.section_indexes, R.string.section_indexes_summary),
     ROWS(R.string.section_rows, R.string.section_rows_summary),
@@ -157,6 +158,11 @@ internal fun SettingsScreen(
     onExtensionIcon: (String, FileIconChoice?) -> Unit,
     bin: BinPolicy,
     onBinChange: (BinPolicy) -> Unit,
+    /** What the history keeps and whether it keeps anything, moved here from its page. */
+    historyKeep: Int = OperationLogRules.MAX_ENTRIES,
+    historyRecording: Boolean = true,
+    onHistoryKeep: (Int) -> Unit = {},
+    onHistoryRecording: (Boolean) -> Unit = {},
     archiveTypes: List<ArchiveType>,
     onArchiveTypeChange: (ArchiveType, Boolean) -> Unit,
     archiveOptions: ArchiveOptions = ArchiveOptions(),
@@ -300,6 +306,12 @@ internal fun SettingsScreen(
                         )
                     }
 
+                    SettingsSection.HISTORY -> HistorySection(
+                        keep = historyKeep,
+                        recording = historyRecording,
+                        onKeep = onHistoryKeep,
+                        onRecording = onHistoryRecording,
+                    )
                     SettingsSection.BIN -> BinSection(
                         policy = bin,
                         onPolicyChange = onBinChange,
@@ -388,6 +400,58 @@ internal fun SettingsScreen(
  * and the two cases he named, each behind its own switch.
  */
 @OptIn(ExperimentalLayoutApi::class)
+/**
+ * What the history keeps.
+ *
+ * These two lived on the history page itself, which is a record of what happened. He asked
+ * for them here, with the rest of the settings, so the page stays a page of events.
+ */
+@Composable
+private fun HistorySection(
+    keep: Int,
+    recording: Boolean,
+    onKeep: (Int) -> Unit,
+    onRecording: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.history_record), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = if (recording) {
+                    stringResource(R.string.history_record_on)
+                } else {
+                    stringResource(R.string.history_record_off)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = recording, onCheckedChange = onRecording)
+    }
+
+    SectionTitle(stringResource(R.string.history_keep))
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        OperationLogRules.KEEP_CHOICES.forEach { choice ->
+            FilterChip(
+                selected = choice == keep,
+                onClick = { onKeep(choice) },
+                label = { Text(choice.toString()) },
+            )
+        }
+    }
+    Text(
+        text = stringResource(R.string.history_keep_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 @Composable
 private fun BinSection(policy: BinPolicy, onPolicyChange: (BinPolicy) -> Unit) {
     Row(

@@ -18,6 +18,8 @@
     <string name="section_language">Language</string>
     <string name="section_language_summary">English, Arabic or German, and the direction that goes with it</string>
     <string name="section_bin">Bin</string>
+    <string name="section_history_summary">Whether the app keeps a record of what it did, and how much of it</string>
+    <string name="section_history">History</string>
     <string name="section_bin_summary">Whether deletes are kept, and for how long</string>
     <string name="section_archives">Archives</string>
     <string name="section_archives_summary">Which types the Compress question offers</string>

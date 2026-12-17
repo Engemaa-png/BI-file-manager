@@ -227,41 +227,10 @@ fun HistoryScreen(
                     .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.history_record), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            text = if (recording) {
-                                stringResource(R.string.history_record_on)
-                            } else {
-                                stringResource(R.string.history_record_off)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(checked = recording, onCheckedChange = onRecording)
-                }
-
-                Text(stringResource(R.string.history_keep), style = MaterialTheme.typography.bodyLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OperationLogRules.KEEP_CHOICES.forEach { choice ->
-                        AssistChip(
-                            onClick = { onKeep(choice) },
-                            label = { Text(choice.toString()) },
-                            leadingIcon = if (choice == keep) {
-                                { Text("✓") }
-                            } else {
-                                null
-                            },
-                        )
-                    }
-                }
+                // The two settings this page used to carry live in Settings now, where the
+                // rest of them are: he said a page that is a record should not also be a form.
                 Text(
-                    text = stringResource(R.string.history_keep_note),
+                    text = stringResource(R.string.history_settings_in_settings),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

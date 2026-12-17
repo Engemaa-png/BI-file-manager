@@ -11,6 +11,7 @@
     <string name="history_record_off">Es kommt nichts Neues hinzu. Was schon da ist, bleibt.</string>
     <string name="history_keep">Wie weit zurück erinnert wird</string>
     <string name="history_keep_note">Die ältesten fallen zuerst weg. Die Liste zu kürzen lässt sie jetzt wegfallen.</string>
+    <string name="history_settings_in_settings">Seine Einstellungen stehen in den Einstellungen unter Verlauf.</string>
     <string name="history_nothing_yet">In dieser Sitzung wurde noch nichts ausgeführt.</string>
     <string name="history_undo">Rückgängig</string>
     <string name="history_redo">Wiederholen</string>

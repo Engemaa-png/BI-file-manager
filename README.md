@@ -450,6 +450,9 @@ Three files in `docs` describe it:
   index, shows its name as a chip, and answers from that index alone with no
   falling back, because that is what it says. Pointing "Scan in" at nothing says
   "Choose an index to search in" instead of searching somewhere else.
+- The history page is a page of events: whether the app keeps a record at all, and how many
+  operations it keeps, moved into Settings under History, where the rest of the settings are.
+  The page still says where they went.
 - Undoing something leaves it redoable for five minutes: the history page shows what was
   just undone with a Redo button, and the redo does the same work again from the facts the
   history kept - a rename renamed back, a move or a copy made again from where the files

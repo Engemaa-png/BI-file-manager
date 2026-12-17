@@ -15,6 +15,8 @@
     <string name="section_language">اللغة</string>
     <string name="section_language_summary">الإنجليزية أو العربية أو الألمانية، والاتجاه الذي يتبعها</string>
     <string name="section_bin">المهملات</string>
+    <string name="section_history_summary">هل يحتفظ التطبيق بسجل لما فعله، وكم منه</string>
+    <string name="section_history">السجل</string>
     <string name="section_bin_summary">هل تُحفظ المحذوفات، ولكم من الوقت</string>
     <string name="section_archives">الملفات المضغوطة</string>
     <string name="section_archives_summary">الأنواع التي يعرضها سؤال الضغط</string>
