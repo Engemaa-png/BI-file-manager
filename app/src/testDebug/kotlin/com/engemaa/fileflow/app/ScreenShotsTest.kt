@@ -1127,7 +1127,7 @@ class ScreenShotsTest {
             LoggedOperation(
                 id = "a",
                 kind = LoggedOperationKind.COPY,
-                summary = "Copied 3 files to DCIM",
+                destinationName = "DCIM",
                 atMillis = 1_766_000_000_000,
                 destinationParentId = "root/DCIM",
                 entries = listOf(
@@ -1139,7 +1139,7 @@ class ScreenShotsTest {
             LoggedOperation(
                 id = "b",
                 kind = LoggedOperationKind.DELETE,
-                summary = "Deleted old-notes.txt",
+
                 atMillis = 1_765_900_000_000,
                 entries = listOf(LoggedEntry(name = "old-notes.txt")),
             ),
@@ -1425,7 +1425,7 @@ class ScreenShotsTest {
         LoggedOperation(
             id = "a",
             kind = LoggedOperationKind.COPY,
-            summary = "Copied 3 files to DCIM",
+            destinationName = "DCIM",
             atMillis = 1_766_000_000_000,
             destinationParentId = "root/DCIM",
             entries = listOf(
@@ -1437,7 +1437,7 @@ class ScreenShotsTest {
         LoggedOperation(
             id = "b",
             kind = LoggedOperationKind.DELETE,
-            summary = "Deleted old-notes.txt",
+
             atMillis = 1_765_900_000_000,
             entries = listOf(LoggedEntry(name = "old-notes.txt")),
         ),

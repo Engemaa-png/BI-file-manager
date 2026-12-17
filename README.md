@@ -92,6 +92,10 @@ everything else is listed as not built yet.
   All, or whichever of new, renamed, copied, moved, compressed and deleted the record actually
   holds, so the chips never offer a kind with nothing behind it. Each row names its kind in
   the language that is on rather than with the name the code gives it.
+- The record holds facts, not sentences: the kind, how many, the names it touched and the name
+  of the folder it went to. The page writes the line from those facts in the language that is
+  on, so an Arabic history reads in Arabic, and the line above Undo says what undo will do in
+  that language too. Storing a finished sentence is what made every row English.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs

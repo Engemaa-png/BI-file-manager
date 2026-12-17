@@ -94,7 +94,7 @@ class AutomationHistoryTest {
         val entry = result.history.single()
         assertEquals(LoggedOperationKind.DELETE, entry.kind)
         assertFalse(entry.undoable)
-        assertTrue(entry.summary.contains("deleted for good"))
+        assertEquals(listOf("note.txt"), entry.entries.map { it.name })
     }
 
     @Test
@@ -117,14 +117,17 @@ class AutomationHistoryTest {
     }
 
     @Test
-    fun `the run's summary names the rule`() = runBlocking {
+    fun `the record says where the copies went, as a name rather than a sentence`() = runBlocking {
         val source = folder.newFolder("source")
         val destination = folder.newFolder("destination")
         File(source, "note.txt").apply { writeText("hello") }
         val result = AutomationRunner(Memory()).run(
             rule(source, listOf(Actions.copyTo(destination.absolutePath))),
         )
-        assertTrue(result.history.single().summary.startsWith("Tidy:"))
+        val entry = result.history.single()
+        assertEquals(LoggedOperationKind.COPY, entry.kind)
+        assertEquals(destination.absolutePath, entry.destinationParentId)
+        assertEquals(listOf("note.txt"), entry.entries.map { it.name })
     }
 
     @Test

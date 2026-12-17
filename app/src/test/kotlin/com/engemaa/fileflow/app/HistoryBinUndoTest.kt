@@ -50,14 +50,12 @@ class HistoryBinUndoTest {
         ).single()
 
         assertEquals(LoggedOperationKind.DELETE, entry.kind)
-        assertTrue("the summary says where they went: " + entry.summary, entry.summary.contains("bin"))
         assertEquals(listOf("bin-1", "bin-2"), entry.entries.map { it.fileId })
         assertEquals(
             "/storage/emulated/0/Download",
             entry.entries.first().originalParentId,
         )
         assertTrue("it can be put back", entry.undoable)
-        assertEquals("Puts it back from the bin", entry.undoHint)
     }
 
     @Test
@@ -68,10 +66,8 @@ class HistoryBinUndoTest {
             atMillis = 1L,
         ).single()
 
-        assertTrue("the summary says it is for good: " + entry.summary, entry.summary.contains("for good"))
         assertNull("nothing to restore", entry.entries.single().fileId)
         assertFalse("and no undo is offered", entry.undoable)
-        assertNull(entry.undoHint)
     }
 
     @Test
@@ -80,7 +76,6 @@ class HistoryBinUndoTest {
         val old = LoggedOperation(
             id = "old",
             kind = LoggedOperationKind.DELETE,
-            summary = "Old APKs: 1 file moved to the bin",
             atMillis = 1L,
             entries = listOf(LoggedEntry(name = "a.apk")),
         )

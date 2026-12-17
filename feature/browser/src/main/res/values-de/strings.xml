@@ -308,4 +308,60 @@
     <string name="watch_changed">%1$s wurde außerhalb der App geändert.</string>
     <string name="watch_moved">%1$s wurde in einen anderen Ordner verschoben.</string>
     <string name="watch_gone">%1$s ist nicht mehr da.</string>
+    <string name="history_made_folder">Neuer Ordner %1$s</string>
+    <string name="history_made_file">Neue Datei %1$s</string>
+    <string name="history_renamed_one">%1$s umbenannt</string>
+    <string name="history_copied_one">%1$s kopiert</string>
+    <string name="history_copied_one_to">%1$s nach %2$s kopiert</string>
+    <string name="history_moved_one">%1$s verschoben</string>
+    <string name="history_moved_one_to">%1$s nach %2$s verschoben</string>
+    <string name="history_deleted_one">%1$s gelöscht</string>
+    <string name="history_undo_rename">Setzt den alten Namen zurück</string>
+    <string name="history_undo_move">Schiebt es zurück</string>
+    <string name="history_undo_copy">Löscht die gemachten Kopien</string>
+    <string name="history_undo_create">Löscht das Angelegte</string>
+    <string name="history_undo_zip">Löscht das gemachte Archiv</string>
+    <string name="history_undo_delete">Holt es aus dem Papierkorb</string>
+    <string name="history_undone">Rückgängig gemacht.</string>
+    <plurals name="history_renamed">
+        <item quantity="one">%1$d Datei umbenannt</item>
+        <item quantity="other">%1$d Dateien umbenannt</item>
+    </plurals>
+    <plurals name="history_copied">
+        <item quantity="one">%1$d Datei nach %2$s kopiert</item>
+        <item quantity="other">%1$d Dateien nach %2$s kopiert</item>
+    </plurals>
+    <plurals name="history_copied_anywhere">
+        <item quantity="one">%1$d Datei kopiert</item>
+        <item quantity="other">%1$d Dateien kopiert</item>
+    </plurals>
+    <plurals name="history_moved">
+        <item quantity="one">%1$d Datei nach %2$s verschoben</item>
+        <item quantity="other">%1$d Dateien nach %2$s verschoben</item>
+    </plurals>
+    <plurals name="history_moved_anywhere">
+        <item quantity="one">%1$d Datei verschoben</item>
+        <item quantity="other">%1$d Dateien verschoben</item>
+    </plurals>
+    <plurals name="history_compressed">
+        <item quantity="one">%1$d Datei in %2$s gepackt</item>
+        <item quantity="other">%1$d Dateien in %2$s gepackt</item>
+    </plurals>
+    <plurals name="history_compressed_anywhere">
+        <item quantity="one">%1$d Datei gepackt</item>
+        <item quantity="other">%1$d Dateien gepackt</item>
+    </plurals>
+    <plurals name="history_deleted">
+        <item quantity="one">%1$d Datei gelöscht</item>
+        <item quantity="other">%1$d Dateien gelöscht</item>
+    </plurals>
+    <string name="journal_succeeded">Fertig</string>
+    <string name="journal_partly">Teilweise fertig</string>
+    <string name="journal_failed">Fehlgeschlagen</string>
+    <string name="journal_stopped">Gestoppt</string>
+    <string name="journal_unknown">Ergebnis unbekannt</string>
+    <string name="journal_interrupted">Während des Laufs unterbrochen</string>
+    <string name="journal_never_started">Nie gestartet</string>
+    <string name="journal_progress">%1$d von %2$d Elementen fertig</string>
+    <string name="journal_failed_count">%1$d fehlgeschlagen</string>
 </resources>

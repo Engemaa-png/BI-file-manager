@@ -17,7 +17,6 @@ class HistoryFiltersTest {
     private fun operation(id: String, kind: LoggedOperationKind) = LoggedOperation(
         id = id,
         kind = kind,
-        summary = id,
         atMillis = 1_766_000_000_000,
     )
 

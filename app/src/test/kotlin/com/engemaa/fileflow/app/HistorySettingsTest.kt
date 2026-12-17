@@ -31,7 +31,6 @@ class HistorySettingsTest {
     private fun operation(number: Int) = LoggedOperation(
         id = "op-" + number,
         kind = LoggedOperationKind.COPY,
-        summary = "Copied " + number + " files",
         atMillis = 1_000L * number,
         entries = listOf(LoggedEntry(name = "file-" + number)),
     )

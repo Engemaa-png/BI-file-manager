@@ -29,9 +29,18 @@ data class LoggedEntry(
 data class LoggedOperation(
     val id: String,
     val kind: LoggedOperationKind,
-    val summary: String,
     val atMillis: Long,
     val destinationParentId: String? = null,
+    /**
+     * What the destination is called, when the operation had one.
+     *
+     * A name, not a sentence: the page words the whole line, because only the page knows
+     * which language is on. Storing "Copied 3 files to DCIM" made every history row English
+     * on an Arabic screen.
+     */
+    val destinationName: String? = null,
+    /** A create that made a folder rather than a file, which the count cannot say. */
+    val madeFolder: Boolean = false,
     val entries: List<LoggedEntry> = emptyList(),
 ) {
     /**
@@ -48,18 +57,6 @@ data class LoggedOperation(
     val undoable: Boolean
         get() = entries.isNotEmpty() && (kind != LoggedOperationKind.DELETE || fromBin)
 
-    /** What undo will do, said plainly, or null when there is nothing to undo. */
-    val undoHint: String?
-        get() = when {
-            !undoable -> null
-            kind == LoggedOperationKind.RENAME -> "Puts the old name back"
-            kind == LoggedOperationKind.MOVE -> "Moves it back where it was"
-            kind == LoggedOperationKind.COPY -> "Deletes the copies this made"
-            kind == LoggedOperationKind.CREATE -> "Deletes what was created"
-            kind == LoggedOperationKind.ZIP -> "Deletes the archive this made"
-            kind == LoggedOperationKind.DELETE -> "Puts it back from the bin"
-            else -> null
-        }
 }
 
 /** How many operations the history keeps. */

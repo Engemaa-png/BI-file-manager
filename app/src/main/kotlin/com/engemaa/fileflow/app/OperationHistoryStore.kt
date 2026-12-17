@@ -64,10 +64,12 @@ class OperationHistoryStore(context: Context) :
                     kind = LoggedOperationKind.entries.firstOrNull {
                         it.name == json.optString("kind")
                     } ?: return@mapNotNull null,
-                    summary = json.optString("summary"),
                     atMillis = json.optLong("atMillis"),
                     destinationParentId = json.optString("destinationParentId")
                         .takeIf { it.isNotEmpty() },
+                    destinationName = json.optString("destinationName")
+                        .takeIf { it.isNotEmpty() },
+                    madeFolder = json.optBoolean("madeFolder"),
                     entries = (0 until entries.length()).mapNotNull { entryIndex ->
                         val entry = entries.optJSONObject(entryIndex) ?: return@mapNotNull null
                         LoggedEntry(
@@ -103,9 +105,10 @@ class OperationHistoryStore(context: Context) :
                 JSONObject()
                     .put("id", operation.id)
                     .put("kind", operation.kind.name)
-                    .put("summary", operation.summary)
                     .put("atMillis", operation.atMillis)
                     .put("destinationParentId", operation.destinationParentId ?: "")
+                    .put("destinationName", operation.destinationName ?: "")
+                    .put("madeFolder", operation.madeFolder)
                     .put("entries", entries),
             )
         }

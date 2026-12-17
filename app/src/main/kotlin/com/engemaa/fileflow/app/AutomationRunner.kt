@@ -103,8 +103,6 @@ internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis:
             entries += LoggedOperation(
                 id = java.util.UUID.randomUUID().toString(),
                 kind = LoggedOperationKind.COPY,
-                summary = rule.name + ": copied " + copies.size +
-                    (if (copies.size == 1) " file" else " files"),
                 atMillis = atMillis,
                 destinationParentId = destination,
                 entries = copies.map { LoggedEntry(fileId = it.path, name = it.newName.orEmpty()) },
@@ -117,8 +115,6 @@ internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis:
             entries += LoggedOperation(
                 id = java.util.UUID.randomUUID().toString(),
                 kind = LoggedOperationKind.ZIP,
-                summary = rule.name + ": made " + zips.size +
-                    (if (zips.size == 1) " ZIP" else " ZIPs"),
                 atMillis = atMillis,
                 destinationParentId = destination,
                 entries = zips.map { zip ->
@@ -133,8 +129,6 @@ internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis:
             entries += LoggedOperation(
                 id = java.util.UUID.randomUUID().toString(),
                 kind = LoggedOperationKind.MOVE,
-                summary = rule.name + ": moved " + moves.size +
-                    (if (moves.size == 1) " file" else " files"),
                 atMillis = atMillis,
                 destinationParentId = destination,
                 entries = moves.map { move ->
@@ -153,8 +147,6 @@ internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis:
         entries += LoggedOperation(
             id = java.util.UUID.randomUUID().toString(),
             kind = LoggedOperationKind.RENAME,
-            summary = rule.name + ": renamed " + renames.size +
-                (if (renames.size == 1) " file" else " files"),
             atMillis = atMillis,
             entries = renames.map {
                 LoggedEntry(
@@ -172,9 +164,6 @@ internal fun historyOf(rule: AutomationRule, changes: List<RunChange>, atMillis:
         entries += LoggedOperation(
             id = java.util.UUID.randomUUID().toString(),
             kind = LoggedOperationKind.DELETE,
-            summary = rule.name + ": " + removed.size +
-                (if (removed.size == 1) " file" else " files") +
-                if (toBin == removed.size) " moved to the bin" else " deleted for good",
             atMillis = atMillis,
             entries = removed.map { change ->
                 LoggedEntry(

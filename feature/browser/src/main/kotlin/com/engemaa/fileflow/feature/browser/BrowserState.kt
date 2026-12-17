@@ -195,6 +195,9 @@ data class BrowserUiState(
 
     /** What became of them since he picked them, said on screen once the place is open. */
     val watchNotices: List<WatchNotice> = emptyList(),
+
+    /** An undo that just happened, for the screen to say in the language that is on. */
+    val undoneNotice: Boolean = false,
     val selection: Set<String> = emptySet(),
     val selectionMode: Boolean = false,
     val clipboard: Clipboard? = null,

@@ -12,14 +12,14 @@ class OperationLogRulesTest {
         id: String,
         kind: LoggedOperationKind = LoggedOperationKind.RENAME,
         entries: List<LoggedEntry> = listOf(LoggedEntry(name = "a.txt")),
-    ) = LoggedOperation(id = id, kind = kind, summary = id, atMillis = 0L, entries = entries)
+    ) = LoggedOperation(id = id, kind = kind, atMillis = 0L, entries = entries)
 
     @Test
     fun `a delete is never undoable, because there is no recycle bin`() {
         val deleted = operation("d", LoggedOperationKind.DELETE)
 
         assertFalse(deleted.undoable)
-        assertNull(deleted.undoHint)
+        assertFalse(deleted.undoable)
     }
 
     @Test
@@ -27,18 +27,6 @@ class OperationLogRulesTest {
         assertFalse(operation("x", entries = emptyList()).undoable)
     }
 
-    @Test
-    fun `undo says what it will do`() {
-        assertEquals("Puts the old name back", operation("r").undoHint)
-        assertEquals(
-            "Deletes the copies this made",
-            operation("c", LoggedOperationKind.COPY).undoHint,
-        )
-        assertEquals(
-            "Deletes the archive this made",
-            operation("z", LoggedOperationKind.ZIP).undoHint,
-        )
-    }
 
     @Test
     fun `the newest operation comes first and the oldest falls off`() {

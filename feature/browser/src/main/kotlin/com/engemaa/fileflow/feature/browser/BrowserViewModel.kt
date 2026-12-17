@@ -265,6 +265,10 @@ class BrowserViewModel(
         }
     }
 
+    fun dismissUndone() {
+        _state.update { it.copy(undoneNotice = false) }
+    }
+
     fun dismissWatchNotices() {
         _state.update { it.copy(watchNotices = emptyList()) }
     }
@@ -769,9 +773,9 @@ class BrowserViewModel(
                     engine.createFile(target, name)
                 }
                 record(
-                    LoggedOperationKind.CREATE,
-                    (if (folder) "New folder " else "New file ") + created.name,
-                    listOf(LoggedEntry(fileId = created.id, name = created.name)),
+                    kind = LoggedOperationKind.CREATE,
+                    entries = listOf(LoggedEntry(fileId = created.id, name = created.name)),
+                    madeFolder = folder,
                 )
                 if (collection != null) {
                     collectionRepository?.addEntry(
@@ -815,7 +819,6 @@ class BrowserViewModel(
                 }
                 record(
                     LoggedOperationKind.RENAME,
-                    "Rename " + file.name + " to " + renamed.name,
                     listOf(
                         LoggedEntry(
                             fileId = renamed.id,
@@ -893,7 +896,6 @@ class BrowserViewModel(
                 if (toDelete.isNotEmpty()) {
                     record(
                         LoggedOperationKind.DELETE,
-                        "Delete " + toDelete.joinToString(", ") { it.name },
                         toDelete.map { LoggedEntry(fileId = it.id, name = it.name) },
                     )
                 }
@@ -1070,7 +1072,7 @@ class BrowserViewModel(
                 }
                 record(
                     kind = LoggedOperationKind.COPY,
-                    summary = label + ": " + where,
+                    destinationName = where,
                     entries = report.items
                         .filter { it.destinationName != null }
                         .map { item ->
@@ -1281,11 +1283,7 @@ class BrowserViewModel(
                     } else {
                         LoggedOperationKind.MOVE
                     },
-                    summary = if (clipboard.mode == ClipboardMode.COPY) {
-                        "Copy into " + _state.value.currentName
-                    } else {
-                        "Move into " + _state.value.currentName
-                    },
+                    destinationName = _state.value.currentName,
                     entries = report.items
                         .filter { it.destinationName != null }
                         .map { item ->
@@ -1472,10 +1470,10 @@ class BrowserViewModel(
         }
         record(
             LoggedOperationKind.ZIP,
-            type.label + " " + targetName,
             provider.list(folderId)
                 .filter { it.name == targetName }
                 .map { LoggedEntry(fileId = it.id, name = it.name) },
+            destinationName = targetName,
         )
         loadNow(folderId)
         _state.update { it.copy(selection = emptySet()) }
@@ -2697,7 +2695,7 @@ class BrowserViewModel(
                 repository.remove(operation.id)
                 _state.update { it.copy(history = repository.all()) }
                 folderId?.let { loadNow(it) }
-                setMessage("Undone: " + operation.summary)
+                _state.update { it.copy(undoneNotice = true) }
             }
         }
     }
@@ -2766,7 +2764,7 @@ class BrowserViewModel(
                         )
                     }
                 }
-                record(LoggedOperationKind.RENAME, "Batch rename", done)
+                record(LoggedOperationKind.RENAME, done)
                 _state.update { it.copy(batchRenameOpen = false, selection = emptySet(), selectionMode = false) }
                 loadNow(folderId)
                 setMessage("Renamed " + done.size + " items")
@@ -3299,9 +3297,10 @@ class BrowserViewModel(
     /** Adds one finished operation to the history, when a history is configured. */
     private fun record(
         kind: LoggedOperationKind,
-        summary: String,
         entries: List<LoggedEntry>,
         destinationParentId: String? = null,
+        destinationName: String? = null,
+        madeFolder: Boolean = false,
     ) {
         val repository = historyRepository ?: return
         if (entries.isEmpty()) return
@@ -3309,9 +3308,10 @@ class BrowserViewModel(
             LoggedOperation(
                 id = kind.name + "-" + System.currentTimeMillis() + "-" + entries.size,
                 kind = kind,
-                summary = summary,
                 atMillis = System.currentTimeMillis(),
                 destinationParentId = destinationParentId,
+                destinationName = destinationName,
+                madeFolder = madeFolder,
                 entries = entries,
             ),
         )

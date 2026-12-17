@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.JournalEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
@@ -39,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.engemaa.fileflow.core.model.LoggedOperationKind
+import com.engemaa.fileflow.core.model.JournalState
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 
@@ -50,6 +52,84 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
  * choices that decide what the record is: whether it records at all, and how far back it
  * remembers. The undo stays where it was, next to the operation it belongs to.
  */
+/**
+ * What a finished operation is called on the history page.
+ *
+ * The record holds what happened - which kind, how many, which names, where to - and this
+ * turns that into a sentence in the language that is on. A sentence stored with the record
+ * was English for ever, whatever language the page was read in.
+ */
+object HistoryWords {
+
+    @Composable
+    fun line(operation: LoggedOperation): String {
+        val count = operation.entries.size
+        val first = operation.entries.firstOrNull()?.name.orEmpty()
+        val to = operation.destinationName
+        return when (operation.kind) {
+            LoggedOperationKind.CREATE ->
+                if (operation.madeFolder) {
+                    stringResource(R.string.history_made_folder, first)
+                } else {
+                    stringResource(R.string.history_made_file, first)
+                }
+            LoggedOperationKind.RENAME ->
+                if (count == 1) {
+                    stringResource(R.string.history_renamed_one, first)
+                } else {
+                    pluralStringResource(R.plurals.history_renamed, count, count)
+                }
+            LoggedOperationKind.COPY ->
+                if (count == 1) {
+                    if (to != null) {
+                        stringResource(R.string.history_copied_one_to, first, to)
+                    } else {
+                        stringResource(R.string.history_copied_one, first)
+                    }
+                } else if (to != null) {
+                    pluralStringResource(R.plurals.history_copied, count, count, to)
+                } else {
+                    pluralStringResource(R.plurals.history_copied_anywhere, count, count)
+                }
+            LoggedOperationKind.MOVE ->
+                if (count == 1) {
+                    if (to != null) {
+                        stringResource(R.string.history_moved_one_to, first, to)
+                    } else {
+                        stringResource(R.string.history_moved_one, first)
+                    }
+                } else if (to != null) {
+                    pluralStringResource(R.plurals.history_moved, count, count, to)
+                } else {
+                    pluralStringResource(R.plurals.history_moved_anywhere, count, count)
+                }
+            LoggedOperationKind.ZIP ->
+                if (to != null) {
+                    pluralStringResource(R.plurals.history_compressed, count, count, to)
+                } else {
+                    pluralStringResource(R.plurals.history_compressed_anywhere, count, count)
+                }
+            LoggedOperationKind.DELETE ->
+                if (count == 1) {
+                    stringResource(R.string.history_deleted_one, first)
+                } else {
+                    pluralStringResource(R.plurals.history_deleted, count, count)
+                }
+        }
+    }
+
+    /** What undo will do for [kind], or null when there is nothing to say. */
+    @StringRes
+    fun undoHint(kind: LoggedOperationKind): Int = when (kind) {
+        LoggedOperationKind.RENAME -> R.string.history_undo_rename
+        LoggedOperationKind.MOVE -> R.string.history_undo_move
+        LoggedOperationKind.COPY -> R.string.history_undo_copy
+        LoggedOperationKind.CREATE -> R.string.history_undo_create
+        LoggedOperationKind.ZIP -> R.string.history_undo_zip
+        LoggedOperationKind.DELETE -> R.string.history_undo_delete
+    }
+}
+
 /**
  * What the history page is showing: everything, or one kind of thing.
  *
@@ -230,7 +310,7 @@ fun HistoryScreen(
 
                 HistoryFilters.matching(history, chosen).forEach { operation ->
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(operation.summary, style = MaterialTheme.typography.bodyLarge)
+                        Text(HistoryWords.line(operation), style = MaterialTheme.typography.bodyLarge)
                         Text(
                             text = whenItHappened(operation.atMillis, locale) + " · " +
                                 stringResource(HistoryFilters.label(operation.kind)),
@@ -251,8 +331,11 @@ fun HistoryScreen(
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = operation.undoHint
-                                    ?: stringResource(R.string.history_gone_for_good),
+                                text = if (operation.undoable) {
+                                    stringResource(HistoryWords.undoHint(operation.kind))
+                                } else {
+                                    stringResource(R.string.history_gone_for_good)
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
@@ -300,6 +383,33 @@ fun HistoryScreen(
             }
         }
     }
+}
+
+/**
+ * How far an unfinished operation got, said in the language that is on.
+ *
+ * It was English in the dialog this page replaced: a state name and a count built as text.
+ */
+@Composable
+internal fun journalStateLabel(entry: JournalEntry): String {
+    val state = stringResource(
+        when (entry.state) {
+            JournalState.SUCCEEDED -> R.string.journal_succeeded
+            JournalState.PARTIALLY_SUCCEEDED -> R.string.journal_partly
+            JournalState.FAILED -> R.string.journal_failed
+            JournalState.CANCELLED -> R.string.journal_stopped
+            JournalState.NEEDS_RECOVERY -> R.string.journal_unknown
+            JournalState.RUNNING -> R.string.journal_interrupted
+            JournalState.QUEUED -> R.string.journal_never_started
+        },
+    )
+    val progress = stringResource(R.string.journal_progress, entry.completed, entry.total)
+    val failed = if (entry.failed > 0) {
+        " · " + stringResource(R.string.journal_failed_count, entry.failed)
+    } else {
+        ""
+    }
+    return state + " · " + progress + failed
 }
 
 /**

@@ -201,6 +201,13 @@ fun BrowserScreen(
 
     // What became of the files he follows, said once when the place opens. Each notice is
     // its own line, one after another, because two files changing are two things to know.
+    LaunchedEffect(state.undoneNotice) {
+        if (state.undoneNotice) {
+            snackbarHostState.showSnackbar(context.getString(R.string.history_undone))
+            actions.dismissUndone()
+        }
+    }
+
     LaunchedEffect(state.watchNotices) {
         state.watchNotices.forEach { notice ->
             val text = context.getString(

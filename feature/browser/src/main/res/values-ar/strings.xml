@@ -366,4 +366,84 @@
     <string name="watch_changed">تغيّر %1$s من خارج التطبيق.</string>
     <string name="watch_moved">نُقل %1$s إلى مجلد آخر.</string>
     <string name="watch_gone">اختفى %1$s.</string>
+    <string name="history_made_folder">مجلد جديد %1$s</string>
+    <string name="history_made_file">ملف جديد %1$s</string>
+    <string name="history_renamed_one">أُعيدت تسمية %1$s</string>
+    <string name="history_copied_one">نُسخ %1$s</string>
+    <string name="history_copied_one_to">نُسخ %1$s إلى %2$s</string>
+    <string name="history_moved_one">نُقل %1$s</string>
+    <string name="history_moved_one_to">نُقل %1$s إلى %2$s</string>
+    <string name="history_deleted_one">حُذف %1$s</string>
+    <string name="history_undo_rename">يعيد الاسم القديم</string>
+    <string name="history_undo_move">يعيده إلى مكانه</string>
+    <string name="history_undo_copy">يحذف النسخ التي أنشأها</string>
+    <string name="history_undo_create">يحذف ما أُنشئ</string>
+    <string name="history_undo_zip">يحذف الأرشيف الذي أنشأه</string>
+    <string name="history_undo_delete">يعيده من المهملات</string>
+    <string name="history_undone">تم التراجع.</string>
+    <plurals name="history_renamed">
+        <item quantity="one">أُعيدت تسمية %1$d ملف</item>
+        <item quantity="two">أُعيدت تسمية %1$d ملفان</item>
+        <item quantity="few">أُعيدت تسمية %1$d ملفات</item>
+        <item quantity="many">أُعيدت تسمية %1$d ملفاً</item>
+        <item quantity="other">أُعيدت تسمية %1$d ملف</item>
+    </plurals>
+    <plurals name="history_copied">
+        <item quantity="one">نُسخ %1$d ملف إلى %2$s</item>
+        <item quantity="two">نُسخ %1$d ملفان إلى %2$s</item>
+        <item quantity="few">نُسخت %1$d ملفات إلى %2$s</item>
+        <item quantity="many">نُسخ %1$d ملفاً إلى %2$s</item>
+        <item quantity="other">نُسخ %1$d ملف إلى %2$s</item>
+    </plurals>
+    <plurals name="history_copied_anywhere">
+        <item quantity="one">نُسخ %1$d ملف</item>
+        <item quantity="two">نُسخ %1$d ملفان</item>
+        <item quantity="few">نُسخت %1$d ملفات</item>
+        <item quantity="many">نُسخ %1$d ملفاً</item>
+        <item quantity="other">نُسخ %1$d ملف</item>
+    </plurals>
+    <plurals name="history_moved">
+        <item quantity="one">نُقل %1$d ملف إلى %2$s</item>
+        <item quantity="two">نُقل %1$d ملفان إلى %2$s</item>
+        <item quantity="few">نُقلت %1$d ملفات إلى %2$s</item>
+        <item quantity="many">نُقل %1$d ملفاً إلى %2$s</item>
+        <item quantity="other">نُقل %1$d ملف إلى %2$s</item>
+    </plurals>
+    <plurals name="history_moved_anywhere">
+        <item quantity="one">نُقل %1$d ملف</item>
+        <item quantity="two">نُقل %1$d ملفان</item>
+        <item quantity="few">نُقلت %1$d ملفات</item>
+        <item quantity="many">نُقل %1$d ملفاً</item>
+        <item quantity="other">نُقل %1$d ملف</item>
+    </plurals>
+    <plurals name="history_compressed">
+        <item quantity="one">ضُغط %1$d ملف في %2$s</item>
+        <item quantity="two">ضُغط %1$d ملفان في %2$s</item>
+        <item quantity="few">ضُغطت %1$d ملفات في %2$s</item>
+        <item quantity="many">ضُغط %1$d ملفاً في %2$s</item>
+        <item quantity="other">ضُغط %1$d ملف في %2$s</item>
+    </plurals>
+    <plurals name="history_compressed_anywhere">
+        <item quantity="one">ضُغط %1$d ملف</item>
+        <item quantity="two">ضُغط %1$d ملفان</item>
+        <item quantity="few">ضُغطت %1$d ملفات</item>
+        <item quantity="many">ضُغط %1$d ملفاً</item>
+        <item quantity="other">ضُغط %1$d ملف</item>
+    </plurals>
+    <plurals name="history_deleted">
+        <item quantity="one">حُذف %1$d ملف</item>
+        <item quantity="two">حُذف %1$d ملفان</item>
+        <item quantity="few">حُذفت %1$d ملفات</item>
+        <item quantity="many">حُذف %1$d ملفاً</item>
+        <item quantity="other">حُذف %1$d ملف</item>
+    </plurals>
+    <string name="journal_succeeded">اكتملت</string>
+    <string name="journal_partly">تمّت جزئياً</string>
+    <string name="journal_failed">فشلت</string>
+    <string name="journal_stopped">توقفت</string>
+    <string name="journal_unknown">النتيجة غير معروفة</string>
+    <string name="journal_interrupted">انقطعت أثناء التنفيذ</string>
+    <string name="journal_never_started">لم تبدأ</string>
+    <string name="journal_progress">اكتمل %1$d من %2$d عنصراً</string>
+    <string name="journal_failed_count">فشل %1$d</string>
 </resources>
