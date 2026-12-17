@@ -465,6 +465,12 @@ Three files in `docs` describe it:
   every week. "Never" is not a frequency; it is the manual mode, which is a
   different question, and keeping them apart stops the setting reading as one
   list where one entry is not a frequency at all.
+- A build runs on its own, not on the screen that started it: closing the index page or
+  going back to the files does not stop it, and the main screen carries a line above the
+  list while it runs ("Building Everything: 1,240 items so far") and for a few seconds
+  after it lands ("Index built: Everything, 4,120 items"). Asking for a second build
+  while one is running says one is already going rather than starting a second walk of
+  the phone.
 - A build replaces that group's rows in one transaction, and records when it ran
   and how many items it holds. A group half written would answer with half a
   device, so either the new build lands or the old one stays.

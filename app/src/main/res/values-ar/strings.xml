@@ -277,6 +277,10 @@
         <item quantity="many">%1$d مجلداً</item>
         <item quantity="other">%1$d مجلد</item>
     </plurals>
+    <string name="index_build_busy">هناك فهرس قيد البناء بالفعل: انتظر انتهاءه أولًا</string>
+    <string name="index_build_running">جارٍ بناء %1$s: %2$s حتى الآن</string>
+    <string name="index_build_done">تم بناء الفهرس: %1$s، %2$s</string>
+    <string name="index_build_failed">تعذّر بناء الفهرس %1$s</string>
     <plurals name="index_items">
         <item quantity="one">عنصر واحد</item>
         <item quantity="two">عنصرين</item>

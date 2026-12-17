@@ -280,6 +280,10 @@
         <item quantity="one">%1$d folder</item>
         <item quantity="other">%1$d folders</item>
     </plurals>
+    <string name="index_build_busy">One index is being built already: let it finish first</string>
+    <string name="index_build_running">Building %1$s: %2$s so far</string>
+    <string name="index_build_done">Index built: %1$s, %2$s</string>
+    <string name="index_build_failed">The index %1$s could not be built</string>
     <plurals name="index_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>

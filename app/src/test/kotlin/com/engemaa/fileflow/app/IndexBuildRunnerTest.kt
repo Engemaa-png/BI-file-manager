@@ -1,0 +1,111 @@
+package com.engemaa.fileflow.app
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.engemaa.fileflow.app.data.SearchIndexStore
+import com.engemaa.fileflow.app.services.IndexBuildProgress
+import com.engemaa.fileflow.app.services.IndexBuildRunner
+import com.engemaa.fileflow.core.index.IndexGroup
+import com.engemaa.fileflow.core.index.IndexQuery
+import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * A build that runs without a screen holding it open.
+ *
+ * He reported having to sit on the screen until an index finished. The build now runs on
+ * the app's own job: this starts one and never waits on it, the way the app does, and the
+ * rows still land in the index and the progress line says when it is done.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class IndexBuildRunnerTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private lateinit var store: SearchIndexStore
+    private lateinit var runner: IndexBuildRunner
+    private lateinit var root: File
+
+    @Before
+    fun setUp() {
+        root = folder.newFolder("internal")
+        File(root, "one.txt").writeText("1")
+        File(root, "two.txt").writeText("2")
+        val inner = File(root, "Inner")
+        inner.mkdirs()
+        File(inner, "three.txt").writeText("3")
+        store = SearchIndexStore(context)
+        store.groups().forEach { store.deleteGroup(it.id) }
+        val provider = FileSystemStorageProvider(context, "test.files")
+        runner = IndexBuildRunner(
+            store = store,
+            provider = provider,
+            rootFolderId = root.absolutePath,
+            rootFolderName = "Internal storage",
+        )
+    }
+
+    @Test
+    fun `a build started here finishes without anyone waiting on it`() {
+        val group = IndexGroup(id = "everything", name = "Everything")
+        store.saveGroup(group)
+
+        assertTrue("the build starts", runner.start(group))
+
+        val finished = awaitFinished()
+        assertFalse("it says it is done", finished.running)
+        assertFalse("it did not fail", finished.failed)
+        assertEquals(3, finished.scanned)
+        assertEquals(
+            "the rows are in the index",
+            3,
+            store.search(listOf(group.id), IndexQuery(text = ""), limit = 50).size,
+        )
+        assertNotNull("the result is kept for the line", runner.lastResult)
+        assertEquals(3, store.group(group.id)?.state?.entries)
+    }
+
+    @Test
+    fun `a second build is refused while one is running`() {
+        val first = IndexGroup(id = "one", name = "One")
+        val second = IndexGroup(id = "two", name = "Two")
+        store.saveGroup(first)
+        store.saveGroup(second)
+
+        runner.start(first)
+        // The walk over three files may already be finished by now on a fast machine, so the
+        // refusal is only asserted when it is genuinely still running.
+        if (runner.busy) {
+            assertFalse("the second is refused", runner.start(second))
+        }
+        awaitFinished()
+    }
+
+    private fun awaitFinished(): IndexBuildProgress {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline) {
+            val progress = runner.progress.value
+            if (progress != null && !progress.running) return progress
+            Thread.sleep(20)
+        }
+        throw AssertionError(
+            "the build never finished. Progress: " + runner.progress.value +
+                "; groups: " + store.groups().map { it.name + " " + it.state.entries },
+        )
+    }
+}

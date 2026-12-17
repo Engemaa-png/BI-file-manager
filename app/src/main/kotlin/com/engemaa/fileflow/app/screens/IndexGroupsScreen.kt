@@ -26,6 +26,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.engemaa.fileflow.app.services.IndexBuilds
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,10 +84,21 @@ internal fun IndexGroupsScreen(
     var groups by remember { mutableStateOf(store.groups()) }
     var editing by remember { mutableStateOf<IndexGroup?>(null) }
     var creating by remember { mutableStateOf(false) }
-    var buildingId by remember { mutableStateOf<String?>(null) }
     var resultLine by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
+    // The build runs on the app's own job, so closing this page does not stop it and the
+    // main screen keeps showing how far it has got.
+    val runner = remember(store, provider.providerId, rootFolderId) {
+        IndexBuilds.of(
+            context = context,
+            store = store,
+            provider = provider,
+            rootFolderId = rootFolderId,
+            rootFolderName = rootFolderName,
+        )
+    }
+    val buildProgress by runner.progress.collectAsState()
+    val buildingId = buildProgress?.takeIf { it.running }?.groupId
     val now = System.currentTimeMillis()
 
     BackHandler { onBack() }
@@ -95,17 +108,26 @@ internal fun IndexGroupsScreen(
     }
 
     fun rebuild(group: IndexGroup) {
-        buildingId = group.id
         resultLine = ""
-        scope.launch {
-            val built = buildIndexGroup(store, provider, rootFolderId, rootFolderName, group) {
-                AutomationOnIndexScan.afterScan(context)
-            }
-            buildingId = null
-            resultLine = buildReportLine(context, group, built)
-            reload()
-            onBuilt()
+        if (!runner.start(group)) {
+            resultLine = context.getString(R.string.index_build_busy)
         }
+    }
+
+    // When the build lands, the line says what it did, and the page re-reads the groups so
+    // the new build time shows without him pulling anything.
+    LaunchedEffect(buildProgress?.running, buildProgress?.groupId) {
+        val finished = buildProgress ?: return@LaunchedEffect
+        if (finished.running) return@LaunchedEffect
+        val group = store.group(finished.groupId) ?: return@LaunchedEffect
+        val built = runner.lastResult
+        resultLine = if (built == null) {
+            context.getString(R.string.index_build_failed, group.name)
+        } else {
+            buildReportLine(context, group, built)
+        }
+        reload()
+        onBuilt()
     }
 
     Column(

@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.ContentCopy
@@ -60,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -121,6 +123,8 @@ import com.engemaa.fileflow.app.services.LongOperationPolicy
 import com.engemaa.fileflow.app.services.LongOperationService
 import com.engemaa.fileflow.app.services.ProviderArchiveBridge
 import com.engemaa.fileflow.app.services.ProviderBinBridge
+import com.engemaa.fileflow.app.services.IndexBuildProgress
+import com.engemaa.fileflow.app.services.IndexBuilds
 import com.engemaa.fileflow.app.services.buildIndexGroup
 import com.engemaa.fileflow.app.sftp.SftpConnection
 import com.engemaa.fileflow.app.sftp.SftpConnectionStore
@@ -532,18 +536,31 @@ internal fun BrowserHost(
         onPanelOpened()
     }
 
+    // The one runner a build goes through, so it keeps going while he browses instead of
+    // stopping when the screen that started it closes.
+    val builds = indexStore?.let { store ->
+        remember(store, provider.providerId, root.id) {
+            IndexBuilds.of(
+                context = context,
+                store = store,
+                provider = provider,
+                rootFolderId = root.id,
+                rootFolderName = root.displayName,
+            )
+        }
+    }
+    val noBuild = remember { MutableStateFlow<IndexBuildProgress?>(null) }
+    val buildProgress by (builds?.progress ?: noBuild).collectAsState()
+
     // An automatic group that is due is rebuilt when the app opens, so "every day"
     // means something without a background scheduler. Manual groups are never
     // touched here: that is what manual means.
     LaunchedEffect(root.id, provider.providerId) {
         val store = indexStore ?: return@LaunchedEffect
+        val runner = builds ?: return@LaunchedEffect
         val due = IndexRebuildRules.dueOnOpen(store.groups(), System.currentTimeMillis())
         if (due.isEmpty()) return@LaunchedEffect
-        due.forEach { group ->
-            buildIndexGroup(store, provider, root.id, root.displayName, group) {
-                AutomationOnIndexScan.afterScan(context)
-            }
-        }
+        due.forEach { group -> runner.start(group) }
         viewModel.refreshIndexes()
     }
 
@@ -795,6 +812,7 @@ internal fun BrowserHost(
             Color(ThemeText.readable(chosen, surface))
         },
         header = {
+            IndexBuildBar(progress = buildProgress)
             AccessOfferBanner(
                 offerAllFiles = offerAllFiles,
                 folderName = root.displayName,
