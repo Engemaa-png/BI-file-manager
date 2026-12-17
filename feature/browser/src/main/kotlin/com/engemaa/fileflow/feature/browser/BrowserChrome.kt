@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.runtime.CompositionLocalProvider
 
 /** Height of the one row of controls above the path, kept small on purpose. */
 private val ControlRowHeight = 56.dp
@@ -131,6 +132,12 @@ internal fun BrowserControls(
                     onSearchFocused()
                 }
             }
+            // A path is read left to right even on a right-to-left screen: "/DCIM" drawn in an
+            // Arabic paragraph puts the slash at the end, which is a different path. The field
+            // keeps the screen's direction for a search, where the words are his own language.
+            val typingAPath = PathEntry.looksLikeAPath(state.searchQuery)
+            val direction = if (typingAPath) LayoutDirection.Ltr else LocalLayoutDirection.current
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
             OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = actions.updateSearchQuery,
@@ -151,6 +158,7 @@ internal fun BrowserControls(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { actions.submitTypedPath() }),
             )
+            }
             IconButton(onClick = { onSearchOpenChange(false) }) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chrome_close_search))
             }

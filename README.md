@@ -107,7 +107,9 @@ everything else is listed as not built yet.
   folder by path" entry is gone from the side sheet: the field does that now, and a second
   control for the same thing was one too many. The suggestion rows have their own renders, in
   Arabic and in German, one of them with a deep folder so the trail under a long name is seen
-  wrapping rather than read about.
+  wrapping rather than read about. A path is drawn left to right even on a right-to-left screen,
+  because "/DCIM" laid out in an Arabic paragraph puts the slash at the end and that is a
+  different path; a search keeps the screen's own direction, since those are his own words.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs
