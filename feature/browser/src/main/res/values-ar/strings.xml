@@ -531,7 +531,7 @@
     <string name="icon_this_item_note">ملف واحد، أيّاً كان نوعه.</string>
     <string name="icon_every_folder">كل مجلد</string>
     <string name="icon_every_no_extension">كل ملف بلا امتداد</string>
-    <string name="icon_every_extension">كل ملف %1$s</string>
+    <string name="icon_every_extension">كل ملف \u2066%1$s\u2069</string>
     <string name="icon_every_kind_note">كل ملف من هذا النوع، في كل مجلد. أيقونة العنصر نفسه تسبق هذه.</string>
     <string name="icon_use_picture">استخدم صورة</string>
     <string name="icon_picture_in_use">الصورة المستخدمة</string>
