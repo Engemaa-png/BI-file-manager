@@ -55,6 +55,7 @@ import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.core.model.LoggedEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
+import com.engemaa.fileflow.core.model.RedoRules
 import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.OperationLogRules
 import com.engemaa.fileflow.core.model.PreviewKind
@@ -3209,9 +3210,92 @@ class BrowserViewModel(
                 repository.remove(operation.id)
                 _state.update { it.copy(history = repository.all()) }
                 folderId?.let { loadNow(it) }
-                _state.update { it.copy(undoneNotice = true) }
+                // Five minutes to change his mind: the undo is offered back as a redo,
+                // with the operation it undid in hand so the redo is the same work again.
+                _state.update {
+                    it.copy(
+                        undoneNotice = true,
+                        redoOffer = RedoOffer(operation = operation, undoneAt = System.currentTimeMillis()),
+                    )
+                }
             }
         }
+    }
+
+    /**
+     * Does the undone operation again, within five minutes of undoing it.
+     *
+     * It is the same work, done from the facts the history kept: a rename renamed back, a
+     * move or a copy made again from where the files came from. What cannot be done again
+     * from those facts says so rather than pretending.
+     */
+    fun redoLast() {
+        val offer = _state.value.redoOffer ?: return
+        if (!RedoRules.canRedo(offer.undoneAt, System.currentTimeMillis())) {
+            _state.update { it.copy(redoOffer = null) }
+            setMessage("That undo is more than five minutes old, so it cannot be redone.")
+            return
+        }
+        val operation = offer.operation
+        val folderId = _state.value.folderId
+        trackedLaunch {
+            runAction("Redo") {
+                val destination = operation.destinationParentId
+                when (operation.kind) {
+                    LoggedOperationKind.RENAME -> operation.entries.forEach { entry ->
+                        val parent = entry.originalParentId ?: return@forEach
+                        val before = entry.originalName ?: return@forEach
+                        val file = provider.list(parent).firstOrNull { it.name == before } ?: return@forEach
+                        engine.rename(file, entry.name)
+                    }
+
+                    LoggedOperationKind.MOVE, LoggedOperationKind.COPY -> {
+                        if (destination == null) {
+                            setMessage("There is no folder recorded for this one, so it cannot be redone.")
+                            _state.update { it.copy(redoOffer = null) }
+                            return@runAction
+                        }
+                        // The files are back where they came from, so they are found there by
+                        // name, which is how the undo found them too.
+                        val sources = operation.entries.mapNotNull { entry ->
+                            entry.originalParentId?.let { parent ->
+                                provider.list(parent).firstOrNull { it.name == entry.name }
+                            }
+                        }
+                        if (sources.isEmpty()) {
+                            setMessage("The files this was about are no longer where they came from.")
+                            _state.update { it.copy(redoOffer = null) }
+                            return@runAction
+                        }
+                        if (operation.kind == LoggedOperationKind.MOVE) {
+                            engine.move(sources, destination)
+                        } else {
+                            engine.copy(sources, destination, ConflictPolicy.RENAME) { }
+                        }
+                    }
+
+                    LoggedOperationKind.CREATE, LoggedOperationKind.ZIP -> {
+                        setMessage("A create cannot be redone: make it again.")
+                        _state.update { it.copy(redoOffer = null) }
+                        return@runAction
+                    }
+
+                    LoggedOperationKind.DELETE -> {
+                        setMessage("A delete cannot be redone from here: delete it again.")
+                        _state.update { it.copy(redoOffer = null) }
+                        return@runAction
+                    }
+                }
+                _state.update { it.copy(redoOffer = null) }
+                folderId?.let { loadNow(it) }
+                setMessage("Redone.")
+            }
+        }
+    }
+
+    /** Drops the offer without redoing anything. */
+    fun dismissRedo() {
+        _state.update { it.copy(redoOffer = null) }
     }
 
     /** Opens the batch rename sheet for the current selection. */

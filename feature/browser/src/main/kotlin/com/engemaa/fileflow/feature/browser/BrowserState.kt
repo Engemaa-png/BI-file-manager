@@ -161,6 +161,12 @@ data class AddFilesPicker(
     val pickedFiles: List<StorageFile> get() = items.filter { it.id in picked }
 }
 
+/** An undo that can still be taken back, and when it was done. */
+data class RedoOffer(
+    val operation: LoggedOperation,
+    val undoneAt: Long,
+)
+
 /** What is left of a selection once the storage has been asked about each file. */
 data class SettledSelection(
     val live: List<StorageFile>,
@@ -244,6 +250,8 @@ data class BrowserUiState(
 
     /** An undo that just happened, for the screen to say in the language that is on. */
     val undoneNotice: Boolean = false,
+    /** The undo he can take back, for five minutes after he undid it. */
+    val redoOffer: RedoOffer? = null,
 
     /** Folders the typed path could mean, offered while he types. */
     val pathSuggestions: List<PathSuggestion> = emptyList(),

@@ -14,6 +14,7 @@
     <string name="history_keep_note">The oldest are dropped first. Shortening the list drops them now.</string>
     <string name="history_nothing_yet">Nothing has been done yet in this session.</string>
     <string name="history_undo">Undo</string>
+    <string name="history_redo">Redo</string>
     <string name="history_unfinished">Operations that did not simply finish</string>
     <string name="history_unfinished_note">From the operation journal, so a notice that was dismissed is still here.</string>
     <string name="history_clear">Clear the list</string>

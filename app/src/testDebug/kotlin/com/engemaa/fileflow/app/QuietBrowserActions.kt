@@ -110,6 +110,8 @@ internal fun quietActions(
     closeHistory = {},
     clearHistory = {},
     undoOperation = { _ -> },
+    redoLast = {},
+    dismissRedo = {},
     extractWithPassword = { _, _ -> },
     dismissArchivePassword = {},
     openTab = {},

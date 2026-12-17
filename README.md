@@ -450,6 +450,11 @@ Three files in `docs` describe it:
   index, shows its name as a chip, and answers from that index alone with no
   falling back, because that is what it says. Pointing "Scan in" at nothing says
   "Choose an index to search in" instead of searching somewhere else.
+- Undoing something leaves it redoable for five minutes: the history page shows what was
+  just undone with a Redo button, and the redo does the same work again from the facts the
+  history kept - a rename renamed back, a move or a copy made again from where the files
+  came from. A create or a delete says plainly that it cannot be redone rather than
+  pretending. After five minutes the offer goes, and asking later says why.
 - The count line says which promise it is keeping, in three cases: a live scan
   ("7 matches in 412 items"), a smart scan across the indexes ("3 matches in the
   2 indexes"), and a scan inside one ("2 matches in Python files"). The line

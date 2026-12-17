@@ -13,6 +13,7 @@
     <string name="history_keep_note">Die ältesten fallen zuerst weg. Die Liste zu kürzen lässt sie jetzt wegfallen.</string>
     <string name="history_nothing_yet">In dieser Sitzung wurde noch nichts ausgeführt.</string>
     <string name="history_undo">Rückgängig</string>
+    <string name="history_redo">Wiederholen</string>
     <string name="history_unfinished">Vorgänge, die nicht einfach zu Ende gingen</string>
     <string name="history_unfinished_note">Aus dem Vorgangsprotokoll, damit ein weggeklickter Hinweis hier bleibt.</string>
     <string name="history_clear">Liste leeren</string>

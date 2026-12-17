@@ -155,6 +155,9 @@ class BrowserActions(
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
     val undoOperation: (LoggedOperation) -> Unit,
+    /** Takes back the undo he just did. */
+    val redoLast: () -> Unit,
+    val dismissRedo: () -> Unit,
     val runChecksumFor: (StorageFile) -> Unit = {},
     val copyChecksum: () -> Unit = {},
     val setEmptyFolderScope: (EmptyFolderScope) -> Unit = {},
@@ -297,6 +300,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,
         undoOperation = viewModel::undoOperation,
+        redoLast = viewModel::redoLast,
+        dismissRedo = viewModel::dismissRedo,
         runChecksumFor = viewModel::runChecksumFor,
         copyChecksum = viewModel::copyChecksum,
         setEmptyFolderScope = viewModel::setEmptyFolderScope,

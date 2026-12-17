@@ -666,6 +666,9 @@ fun BrowserScreen(
             onKeep = actions.setHistoryKeep,
             onRecording = actions.setHistoryRecording,
             onUndo = actions.undoOperation,
+            onRedo = actions.redoLast,
+            redo = state.redoOffer,
+            onDismissRedo = actions.dismissRedo,
             onClear = actions.clearHistory,
             onBack = actions.closeHistory,
         )

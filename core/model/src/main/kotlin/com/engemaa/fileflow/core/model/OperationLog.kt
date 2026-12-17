@@ -66,6 +66,20 @@ data class LoggedOperation(
 
 }
 
+/**
+ * How long an undo can be taken back.
+ *
+ * He asked for five minutes: long enough to notice a mistake he undid by mistake, short
+ * enough that a redo never lands on a folder that has moved on since.
+ */
+object RedoRules {
+
+    const val WINDOW_MILLIS = 5 * 60 * 1000L
+
+    fun canRedo(undoneAt: Long, now: Long): Boolean =
+        now - undoneAt in 0..WINDOW_MILLIS
+}
+
 /** How many operations the history keeps. */
 object OperationLogRules {
 
