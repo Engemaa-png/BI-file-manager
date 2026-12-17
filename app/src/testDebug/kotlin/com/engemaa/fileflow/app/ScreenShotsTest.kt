@@ -1067,7 +1067,7 @@ class ScreenShotsTest {
     fun `a preview with nothing to show, in Arabic`() {
         render("preview-nothing-ar") {
             com.engemaa.fileflow.feature.browser.PreviewDialog(
-                state = com.engemaa.fileflow.feature.browser.PreviewState(
+                state = com.engemaa.fileflow.feature.browser.dialogs.PreviewState(
                     name = "archive.7z",
                     kind = com.engemaa.fileflow.core.model.PreviewKind.NONE,
                     loading = false,
@@ -1084,7 +1084,7 @@ class ScreenShotsTest {
     fun `a preview with nothing to show, in German`() {
         render("preview-nothing-de") {
             com.engemaa.fileflow.feature.browser.PreviewDialog(
-                state = com.engemaa.fileflow.feature.browser.PreviewState(
+                state = com.engemaa.fileflow.feature.browser.dialogs.PreviewState(
                     name = "archive.7z",
                     kind = com.engemaa.fileflow.core.model.PreviewKind.NONE,
                     loading = false,
@@ -1102,7 +1102,7 @@ class ScreenShotsTest {
         File(home, "DCIM").mkdirs()
         File(home, "Download").mkdirs()
         render("chooser-ar") {
-            com.engemaa.fileflow.feature.browser.FolderChooserDialog(
+            com.engemaa.fileflow.feature.browser.dialogs.FolderChooserDialog(
                 startFolder = home.absolutePath,
                 title = stringResource(R.string.sheet_save_to_phone_folder),
                 onPick = { _, _ -> },
@@ -1119,7 +1119,7 @@ class ScreenShotsTest {
         File(home, "DCIM").mkdirs()
         File(home, "Download").mkdirs()
         render("chooser-de") {
-            com.engemaa.fileflow.feature.browser.FolderChooserDialog(
+            com.engemaa.fileflow.feature.browser.dialogs.FolderChooserDialog(
                 startFolder = home.absolutePath,
                 title = stringResource(R.string.sheet_save_to_phone_folder),
                 onPick = { _, _ -> },
@@ -1970,7 +1970,7 @@ class ScreenShotsTest {
         compose.mainClock.autoAdvance = false
         compose.activity.setContent {
             FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
-            com.engemaa.fileflow.feature.browser.CollectionsDialog(
+            com.engemaa.fileflow.feature.browser.dialogs.CollectionsDialog(
                 collections = made,
                 onOpen = {},
                 onCreate = { _, _, _ -> },
@@ -2007,7 +2007,7 @@ class ScreenShotsTest {
         compose.mainClock.autoAdvance = false
         compose.activity.setContent {
             FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
-            com.engemaa.fileflow.feature.browser.CollectionsDialog(
+            com.engemaa.fileflow.feature.browser.dialogs.CollectionsDialog(
                 collections = made,
                 onOpen = {},
                 onCreate = { _, _, _ -> },
@@ -2027,7 +2027,7 @@ class ScreenShotsTest {
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `the icon picker in Arabic, for one text file`() {
         render("icon-picker-ar") {
-            com.engemaa.fileflow.feature.browser.IconPickerDialog(
+            com.engemaa.fileflow.feature.browser.dialogs.IconPickerDialog(
                 file = com.engemaa.fileflow.core.model.StorageFile(
                     id = "f9",
                     name = "report.txt",
@@ -2051,7 +2051,7 @@ class ScreenShotsTest {
     @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
     fun `the icon picker in German, for one text file`() {
         render("icon-picker-de") {
-            com.engemaa.fileflow.feature.browser.IconPickerDialog(
+            com.engemaa.fileflow.feature.browser.dialogs.IconPickerDialog(
                 file = com.engemaa.fileflow.core.model.StorageFile(
                     id = "f9",
                     name = "report.txt",
