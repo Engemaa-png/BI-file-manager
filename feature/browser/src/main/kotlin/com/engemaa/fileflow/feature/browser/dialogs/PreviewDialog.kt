@@ -14,6 +14,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.engemaa.fileflow.core.model.StorageFile
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -37,6 +45,12 @@ import com.engemaa.fileflow.feature.browser.R
 fun PreviewDialog(
     state: PreviewState,
     onDismiss: () -> Unit,
+    /** Opens a folder inside an archive, the way a folder in the list opens. */
+    onOpenFolder: (String) -> Unit = {},
+    /** Goes up one folder inside an archive. */
+    onUp: () -> Unit = {},
+    /** Unpacks the archive he is looking inside. */
+    onExtract: () -> Unit = {},
 ) {
     val bitmap = remember(state.bytes) {
         val bytes = state.bytes
@@ -78,30 +92,79 @@ fun PreviewDialog(
                         fontFamily = FontFamily.Monospace,
                     )
 
-                    state.entries.isNotEmpty() -> Column {
-                        Text(
-                            text = state.entries.size.toString() +
-                                (if (state.entries.size == 1) " entry" else " entries") +
-                                ". Looking inside does not unpack anything.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp),
-                        )
-                        state.entries.forEach { entry ->
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                Text(
-                                    text = entry.path,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontFamily = FontFamily.Monospace,
-                                    maxLines = 2,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Text(
-                                    text = if (entry.isDirectory) "" else formatSize(entry.size),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                    state.entries.isNotEmpty() -> {
+                        val here = ArchiveBrowse.at(state.entries, state.folder)
+                        Column {
+                            val trail = ArchiveBrowse.trail(state.folder)
+                            Text(
+                                text = if (trail.isEmpty()) {
+                                    state.name
+                                } else {
+                                    state.name + " / " + trail.joinToString(" / ")
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                            if (state.folder.isNotEmpty()) {
+                                TextButton(onClick = onUp, contentPadding = PaddingValues(0.dp)) {
+                                    Text(stringResource(R.string.archive_up))
+                                }
+                            }
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.preview_entries,
+                                    here.folders.size + here.files.size,
+                                    here.folders.size + here.files.size,
+                                ) + " " + stringResource(R.string.preview_inside_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                            )
+                            // Folders first, then files, the way the list shows a folder: going
+                            // inside is the whole point of looking at an archive.
+                            here.folders.forEach { folder ->
+                                val path = if (state.folder.isEmpty()) folder else state.folder + "/" + folder
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onOpenFolder(path) }
+                                        .padding(vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Folder,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        text = folder,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(start = 8.dp),
+                                    )
+                                }
+                            }
+                            here.files.forEach { entry ->
+                                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                                    Text(
+                                        text = ArchiveBrowse.nameOf(entry.path),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontFamily = FontFamily.Monospace,
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Text(
+                                        text = formatSize(entry.size),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }
@@ -116,6 +179,13 @@ fun PreviewDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
+        },
+        dismissButton = if (state.kind == PreviewKind.ARCHIVE && state.archiveFile != null) {
+            {
+                TextButton(onClick = onExtract) { Text(stringResource(R.string.archive_extract)) }
+            }
+        } else {
+            null
         },
     )
 }
@@ -137,6 +207,10 @@ data class PreviewState(
     val note: String? = null,
     /** What an archive holds, listed without unpacking it. */
     val entries: List<PreviewEntry> = emptyList(),
+    /** The folder inside the archive he is standing in, empty at its top. */
+    val folder: String = "",
+    /** The archive itself, so it can be extracted from here. */
+    val archiveFile: StorageFile? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -147,6 +221,7 @@ data class PreviewState(
             text == other.text &&
             note == other.note &&
             entries == other.entries &&
+            folder == other.folder &&
             (bytes?.contentEquals(other.bytes) ?: (other.bytes == null))
     }
 

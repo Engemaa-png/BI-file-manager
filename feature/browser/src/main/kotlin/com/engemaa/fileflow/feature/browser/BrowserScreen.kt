@@ -660,7 +660,13 @@ fun BrowserScreen(
     }
 
     state.preview?.let { preview ->
-        PreviewDialog(state = preview, onDismiss = actions.dismissPreview)
+        PreviewDialog(
+            state = preview,
+            onDismiss = actions.dismissPreview,
+            onOpenFolder = actions.openArchiveFolder,
+            onUp = actions.archiveUp,
+            onExtract = actions.extractPreviewed,
+        )
     }
 
     if (state.collectionsOpen) {

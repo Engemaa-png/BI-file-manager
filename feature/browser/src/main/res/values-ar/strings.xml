@@ -476,6 +476,15 @@
     <string name="bin_drop_item">أزل %1$s من المهملات</string>
     <string name="preview_of">معاينة %1$s</string>
     <string name="preview_nothing">لا يوجد ما يُعرض لهذا الملف.</string>
+    <string name="archive_up">المجلد الأعلى</string>
+    <string name="preview_inside_note">النظر داخل الملف المضغوط لا يفكّ شيئًا.</string>
+    <plurals name="preview_entries">
+        <item quantity="one">مدخل واحد.</item>
+        <item quantity="two">مدخلان.</item>
+        <item quantity="few">%1$d مداخل.</item>
+        <item quantity="many">%1$d مدخلًا.</item>
+        <item quantity="other">%1$d مدخل.</item>
+    </plurals>
     <string name="common_close">إغلاق</string>
     <string name="common_cancel">إلغاء</string>
     <string name="chooser_up">إلى المجلد الأعلى</string>

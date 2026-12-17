@@ -52,6 +52,12 @@ class BrowserActions(
     val dropFromBin: (BinItem) -> Unit,
     val emptyBin: () -> Unit,
     val extract: (StorageFile) -> Unit,
+    /** Opens a folder inside the archive being previewed. */
+    val openArchiveFolder: (String) -> Unit,
+    /** Goes up one folder inside the archive being previewed. */
+    val archiveUp: () -> Unit,
+    /** Unpacks the archive being previewed. */
+    val extractPreviewed: () -> Unit,
     val showProperties: (StorageFile) -> Unit,
     val dismissProperties: () -> Unit,
     val cancelOperation: () -> Unit,
@@ -207,6 +213,9 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         dropFromBin = viewModel::dropFromBin,
         emptyBin = viewModel::emptyBin,
         extract = viewModel::extractArchive,
+        openArchiveFolder = viewModel::openArchiveFolder,
+        archiveUp = viewModel::archiveUp,
+        extractPreviewed = viewModel::extractPreviewed,
         showProperties = viewModel::showProperties,
         dismissProperties = viewModel::dismissProperties,
         cancelOperation = viewModel::cancelOperation,

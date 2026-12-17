@@ -1098,6 +1098,11 @@ Three files in `docs` describe it:
   remembered either way, so it never asks twice. A folder is held as one archive
   of its contents, so deleting a folder is recoverable in the same way a file is,
   and a restore unpacks it into a new folder of the same name.
+- A compressed file opens as a place he can walk: the preview shows the folders inside it
+  first and its files under them, a folder opens the way a folder in the list opens, there
+  is a way up, and the trail above the rows says where inside the archive he is. Nothing is
+  unpacked by looking, and an Extract button unpacks the whole archive from the same place.
+  It used to be one flat list of every path inside the file, which is not how a folder reads.
 - Extraction picks the method from the file's extension and does not ask first.
   Only when that fails does the app offer the other method to try, so a file that
   was misnamed still opens.

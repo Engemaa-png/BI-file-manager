@@ -394,6 +394,12 @@
     <string name="bin_drop_item">%1$s aus dem Papierkorb entfernen</string>
     <string name="preview_of">Vorschau von %1$s</string>
     <string name="preview_nothing">Für diese Datei gibt es nichts anzuzeigen.</string>
+    <string name="archive_up">Eine Ebene höher</string>
+    <string name="preview_inside_note">Hineinsehen entpackt nichts.</string>
+    <plurals name="preview_entries">
+        <item quantity="one">%1$d Eintrag.</item>
+        <item quantity="other">%1$d Einträge.</item>
+    </plurals>
     <string name="common_close">Schließen</string>
     <string name="common_cancel">Abbrechen</string>
     <string name="chooser_up">Einen Ordner höher</string>

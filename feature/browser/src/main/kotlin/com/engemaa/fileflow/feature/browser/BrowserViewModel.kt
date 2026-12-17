@@ -86,6 +86,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveConflictRequest
+import com.engemaa.fileflow.feature.browser.dialogs.ArchiveBrowse
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewEntry
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
 import com.engemaa.fileflow.feature.browser.dialogs.entryKey
@@ -2746,9 +2747,12 @@ class BrowserViewModel(
                     name = file.name,
                     kind = PreviewKind.ARCHIVE,
                     loading = false,
-                    entries = entries
-                        .filterNot { it.isDirectory }
-                        .map { PreviewEntry(path = it.path, size = it.size, isDirectory = false) },
+                    // Folders are kept as well as files: looking inside an archive is walking
+                    // it the way a folder is walked, not reading one long list of paths.
+                    entries = entries.map {
+                        PreviewEntry(path = it.path, size = it.size, isDirectory = it.isDirectory)
+                    },
+                    archiveFile = file,
                 )
             } catch (error: Exception) {
                 PreviewState(
@@ -2760,6 +2764,29 @@ class BrowserViewModel(
             }
             _state.update { it.copy(preview = preview) }
         }
+    }
+
+    /** Goes into a folder inside the archive being previewed. */
+    fun openArchiveFolder(path: String) {
+        _state.update { state ->
+            val preview = state.preview ?: return@update state
+            state.copy(preview = preview.copy(folder = path.trim('/')))
+        }
+    }
+
+    /** Goes up one folder inside the archive being previewed. */
+    fun archiveUp() {
+        _state.update { state ->
+            val preview = state.preview ?: return@update state
+            state.copy(preview = preview.copy(folder = ArchiveBrowse.parentOf(preview.folder)))
+        }
+    }
+
+    /** Unpacks the archive he is looking inside, through the same question any extract asks. */
+    fun extractPreviewed() {
+        val file = _state.value.preview?.archiveFile ?: return
+        _state.update { it.copy(preview = null) }
+        extractArchive(file)
     }
 
     fun dismissPreview() {
