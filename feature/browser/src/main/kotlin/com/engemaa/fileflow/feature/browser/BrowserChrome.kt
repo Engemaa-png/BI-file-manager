@@ -101,6 +101,13 @@ internal fun BrowserControls(
     actions: BrowserActions,
     searchOpen: Boolean,
     onSearchOpenChange: (Boolean) -> Unit,
+    /**
+     * The name of the place the search would look in, already in the language that is on.
+     *
+     * It cannot be read off the state: the top of internal storage is stored under the name
+     * the provider gave it, and the screen is what turns that into the words he reads.
+     */
+    placeName: String = state.currentName,
     /** Whether the field should take the focus and the keyboard as it appears. */
     focusSearch: Boolean = false,
     onSearchFocused: () -> Unit = {},
@@ -149,7 +156,7 @@ internal fun BrowserControls(
                     // One field for both: a word looks, and a path goes. Saying so is the
                     // difference between a field he can use for a path and one he has to guess at.
                     Text(
-                        text = stringResource(R.string.chrome_search_or_path, state.currentName),
+                        text = stringResource(R.string.chrome_search_or_path, placeName),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

@@ -307,6 +307,14 @@ fun BrowserScreen(
                 BrowserControls(
                     state = state,
                     actions = actions,
+                    // The root of internal storage is stored as "Internal storage" whatever
+                    // the language; the screen is what names it, and the hint names it the
+                    // same way the breadcrumb above it does.
+                    placeName = if (state.crumbs.lastOrNull()?.id == state.deviceStorageRootId) {
+                        storageRootWord
+                    } else {
+                        state.currentName
+                    },
                     searchOpen = searchOpen,
                     focusSearch = focusSearch,
                     onSearchFocused = { focusSearch = false },

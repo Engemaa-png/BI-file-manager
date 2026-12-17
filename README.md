@@ -137,8 +137,10 @@ everything else is listed as not built yet.
 - The search field is the one place a path is typed, and its hint says so in the language that
   is on: "Search in Documents, or type a path: / or ~ for the top, ./ here, ../ above", and the
   same in Arabic and German. The hint used to say "~ for this place", which is not what the
-  field does with it: "~" is the top of the place, the same as "/". The two renders show the
-  open field with its hint, in Arabic and in German.
+  field does with it: "~" is the top of the place, the same as "/". The hint names the place
+  the way the breadcrumb above it does, so the top of internal storage is "Internal storage" in
+  English and "التخزين الداخلي" in Arabic, not the provider's name in every language. The two
+  renders show the open field with its hint, in Arabic and in German.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs
