@@ -9,6 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.engemaa.fileflow.app.screens.CrashLog
 
 /**
  * What the app keeps when it stops, so the next launch can say what happened.

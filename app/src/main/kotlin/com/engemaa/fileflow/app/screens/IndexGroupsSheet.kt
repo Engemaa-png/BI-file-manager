@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,6 +32,9 @@ import com.engemaa.fileflow.core.storage.StorageProvider
 import kotlinx.coroutines.launch
 import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 import com.engemaa.fileflow.app.data.SearchIndexStore
+import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.app.buildIndexGroup
+import com.engemaa.fileflow.app.buildReportLine
 
 /**
  * The quick way into the index groups: a sheet from the side sheet, the way Tools

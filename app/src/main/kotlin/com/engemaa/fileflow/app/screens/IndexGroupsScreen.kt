@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -54,6 +54,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 import com.engemaa.fileflow.app.data.SearchIndexStore
+import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.app.buildIndexGroup
+import com.engemaa.fileflow.app.buildReportLine
+import com.engemaa.fileflow.app.defaultIndexName
 
 /**
  * The index groups: one page, reached from the side sheet and from Settings.

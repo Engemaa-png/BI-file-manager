@@ -52,19 +52,32 @@ which is why a dialog, a row or a plan has its own file.
 
 ## Inside `app`
 
-The package `com.engemaa.fileflow.app`, with three folders inside it: `automation/` for the
-rules engine and its screens, `data/` for the stores that write to the device, and `sftp/` for
-the server client. Read by role:
+The package `com.engemaa.fileflow.app`, with four folders inside it: `automation/` for the
+rules engine and its screens, `data/` for the stores that write to the device, `screens/` for
+the pages that are not the browser, and `sftp/` for the server client. Read by role:
 
 | Role | Files |
 | --- | --- |
 | Entry and shell | `MainActivity`, `CatfeApplication`, `FileFlowApp`, `FileFlowTheme`, `SystemBars`, `BackgroundImage`, `BackgroundLayer`, `CarryTarget`, `ShortcutTarget` |
 | The browser's host | `BrowserHost` - builds the view model, the actions, and handles its events |
-| Screens | `SettingsScreen`, `ThemeEditor`, `AccessScreen`, `RevokedAccessScreen`, `CrashScreen`, `CrashLog`, `IndexGroupsScreen`, `IndexGroupsSheet`, `BinIntroOverlay`, `RecoveryDialog`, `SftpSection`, `SftpExitBar`, `AutomationsSection`, `AutomationSheet`, `AutomationRunScreens` |
 | The index on this device | `IndexBuild`, `IndexBuilder`, `IndexGroupRebuild`, `IndexRebuildSchedule`, `IndexWords`, `SearchIndexBridge` |
 | Work that outlives the screen | `LongOperationService`, `LongOperationPolicy`, `ProviderArchiveBridge`, `ProviderBinBridge` |
 | Backup | `AppBackup` |
 | SFTP | `app/sftp/` - the client, its keys, its rules and its errors - plus `SftpSecrets`, `SftpSection`, `SftpExitBar` |
+
+### `app/screens`
+
+The pages that are not the browser. Each is drawn from state the app shell holds, and none of
+them knows about the browser's view model.
+
+| Screen | Files |
+| --- | --- |
+| Settings, and the theme editor inside it | `SettingsScreen`, `ThemeEditor` |
+| The two access screens, for when Android will not let the app in | `AccessScreen`, `RevokedAccessScreen` |
+| A crash, and the log it writes | `CrashScreen`, `CrashLog` |
+| The index groups | `IndexGroupsScreen`, `IndexGroupsSheet` |
+| The bin's first-run explanation | `BinIntroOverlay` |
+| The question after an interrupted operation | `RecoveryDialog` |
 
 ### `app/data`
 

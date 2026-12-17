@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.app
+package com.engemaa.fileflow.app.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -35,6 +35,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.app.ThemeSettings
 
 /**
  * One thing the theme editor can change, and where its editor lives.
