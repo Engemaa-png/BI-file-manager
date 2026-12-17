@@ -130,7 +130,8 @@ everything else is listed as not built yet.
   title for a new or an existing collection, and in the icon picker the two headings, the
   line about which icon wins, the picture and default buttons, and the names the drawings
   carry for a screen reader. Each of the two dialogs has its own render in Arabic and in
-  German.
+  German; the collections ones are drawn with the clock moved by hand, because the name
+  field's cursor blinks forever and a screen holding one never reports itself settled.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs

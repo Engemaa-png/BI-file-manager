@@ -1920,7 +1920,12 @@ class ScreenShotsTest {
             ),
             com.engemaa.fileflow.core.model.Collection(id = "c2", name = "صور العائلة"),
         )
-        render("collections-ar") {
+        // The new-collection name field's cursor blinks forever, so nothing here waits
+        // for the screen to settle: the content is set on the activity and the clock
+        // advanced by hand, the way the index form's render does it.
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
             com.engemaa.fileflow.feature.browser.CollectionsDialog(
                 collections = made,
                 onOpen = {},
@@ -1929,8 +1934,12 @@ class ScreenShotsTest {
                 onDelete = {},
                 onDismiss = {},
             )
+            }
         }
-        report("collections-ar", saveDialog("collections-ar"))
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        report("collections-ar", saveDialogNoIdle("collections-ar"))
     }
 
     @Test
@@ -1948,7 +1957,12 @@ class ScreenShotsTest {
             ),
             com.engemaa.fileflow.core.model.Collection(id = "c2", name = "Familienfotos"),
         )
-        render("collections-de") {
+        // The new-collection name field's cursor blinks forever, so nothing here waits
+        // for the screen to settle: the content is set on the activity and the clock
+        // advanced by hand, the way the index form's render does it.
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
             com.engemaa.fileflow.feature.browser.CollectionsDialog(
                 collections = made,
                 onOpen = {},
@@ -1957,8 +1971,12 @@ class ScreenShotsTest {
                 onDelete = {},
                 onDismiss = {},
             )
+            }
         }
-        report("collections-de", saveDialog("collections-de"))
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        report("collections-de", saveDialogNoIdle("collections-de"))
     }
 
     @Test
