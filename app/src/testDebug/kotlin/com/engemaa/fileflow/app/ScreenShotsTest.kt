@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -1059,7 +1060,7 @@ class ScreenShotsTest {
         render("chooser-ar") {
             com.engemaa.fileflow.feature.browser.FolderChooserDialog(
                 startFolder = home.absolutePath,
-                title = "Save to a folder on the phone",
+                title = stringResource(R.string.sheet_save_to_phone_folder),
                 onPick = { _, _ -> },
                 onDismiss = {},
             )
@@ -1076,7 +1077,7 @@ class ScreenShotsTest {
         render("chooser-de") {
             com.engemaa.fileflow.feature.browser.FolderChooserDialog(
                 startFolder = home.absolutePath,
-                title = "Save to a folder on the phone",
+                title = stringResource(R.string.sheet_save_to_phone_folder),
                 onPick = { _, _ -> },
                 onDismiss = {},
             )
