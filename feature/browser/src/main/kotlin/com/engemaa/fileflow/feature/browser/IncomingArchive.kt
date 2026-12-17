@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewEntry
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
+import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
 
 /**
  * An archive handed over by another app.

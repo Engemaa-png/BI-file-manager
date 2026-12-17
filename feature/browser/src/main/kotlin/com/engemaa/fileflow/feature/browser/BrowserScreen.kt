@@ -98,6 +98,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.PropertiesDialog
 import com.engemaa.fileflow.feature.browser.dialogs.TagDialog
 import com.engemaa.fileflow.feature.browser.dialogs.TagFilterRow
 import com.engemaa.fileflow.feature.browser.dialogs.ToolsDialog
+import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
 
 private sealed interface BrowserDialog {
     data object NewFolder : BrowserDialog
