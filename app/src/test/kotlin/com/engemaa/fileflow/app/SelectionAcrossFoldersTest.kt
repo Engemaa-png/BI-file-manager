@@ -129,6 +129,7 @@ class SelectionAcrossFoldersTest {
         open(second)
         pick("two.txt")
 
+        awaitCondition("the folder read has finished") { !viewModel.state.value.isBusy }
         viewModel.delete(viewModel.state.value.selectedFiles)
 
         awaitCondition("the first file is gone") { !File(first, "one.txt").exists() }
@@ -164,6 +165,7 @@ class SelectionAcrossFoldersTest {
         // Another app removes the first file while it sits in the selection.
         assertTrue(File(first, "one.txt").delete())
 
+        awaitCondition("the folder read has finished") { !viewModel.state.value.isBusy }
         viewModel.delete(viewModel.state.value.selectedFiles)
 
         awaitCondition("the file that is still there goes") { !File(second, "two.txt").exists() }
@@ -185,6 +187,7 @@ class SelectionAcrossFoldersTest {
         val moved = File(second, "one.txt")
         assertTrue(File(first, "one.txt").renameTo(moved))
 
+        awaitCondition("the folder read has finished") { !viewModel.state.value.isBusy }
         viewModel.delete(viewModel.state.value.selectedFiles)
 
         awaitCondition("the file that is still where it was picked goes") {

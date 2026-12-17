@@ -2633,6 +2633,9 @@ class BrowserViewModel(
 
     /** Reads the files a collection points at, and says what has gone. */
     private suspend fun loadCollectionPlace(collection: Collection) {
+        // The list is a collection now, not a folder: a folder read still on its way is
+        // dropped rather than painting the folder's rows over the collection's.
+        askedFolderId = null
         val items = mutableListOf<StorageFile>()
         val missing = mutableSetOf<String>()
         collection.entries.forEach { entry ->
