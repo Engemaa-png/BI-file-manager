@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.Folder
@@ -61,7 +61,7 @@ fun AddFilesPickerDialog(
                     if (picker.crumbs.size > 1) {
                         IconButton(onClick = onUp) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowUpward,
+                                imageVector = Icons.Default.ArrowUpward,
                                 contentDescription = stringResource(R.string.archive_up),
                             )
                         }

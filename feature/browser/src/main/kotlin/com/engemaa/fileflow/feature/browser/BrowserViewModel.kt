@@ -39,6 +39,7 @@ import com.engemaa.fileflow.core.operations.SearchLimits
 import com.engemaa.fileflow.core.operations.FileTools
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
+import com.engemaa.fileflow.core.model.CollectionRules
 import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.model.TextDiff
