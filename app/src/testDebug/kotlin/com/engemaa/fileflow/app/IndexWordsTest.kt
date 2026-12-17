@@ -188,18 +188,18 @@ class IndexWordsTest {
         val now = 1_800_000_000_000L
         assertEquals(
             "a moment ago",
-            com.engemaa.fileflow.feature.browser.ListingAge.of(now - 20_000, now).let { com.engemaa.fileflow.feature.browser.ListingAge.words(english, it) },
+            com.engemaa.fileflow.feature.browser.ports.ListingAge.of(now - 20_000, now).let { com.engemaa.fileflow.feature.browser.ports.ListingAge.words(english, it) },
         )
         assertEquals(
             "12 minutes ago",
-            com.engemaa.fileflow.feature.browser.ListingAge.of(now - 12 * 60_000L, now)
-                .let { com.engemaa.fileflow.feature.browser.ListingAge.words(english, it) },
+            com.engemaa.fileflow.feature.browser.ports.ListingAge.of(now - 12 * 60_000L, now)
+                .let { com.engemaa.fileflow.feature.browser.ports.ListingAge.words(english, it) },
         )
         // The same instant in Arabic, from the Arabic resources rather than from the code.
         val arabic = contextFor("ar")
-        val said = com.engemaa.fileflow.feature.browser.ListingAge.words(
+        val said = com.engemaa.fileflow.feature.browser.ports.ListingAge.words(
             arabic,
-            com.engemaa.fileflow.feature.browser.ListingAge.of(now - 12 * 60_000L, now),
+            com.engemaa.fileflow.feature.browser.ports.ListingAge.of(now - 12 * 60_000L, now),
         )
         // The number is written in whatever digits Arabic uses, so the check is against the
         // plural resource itself rather than against a guess at the glyph.
@@ -217,7 +217,7 @@ class IndexWordsTest {
     fun `the line above the list says how old it is, in Arabic`() {
         val arabic = contextFor("ar")
         val now = 1_800_000_000_000L
-        val said = com.engemaa.fileflow.feature.browser.ListingAge.notice(
+        val said = com.engemaa.fileflow.feature.browser.ports.ListingAge.notice(
             context = arabic,
             readAt = now - 12 * 60_000L,
             now = now,
