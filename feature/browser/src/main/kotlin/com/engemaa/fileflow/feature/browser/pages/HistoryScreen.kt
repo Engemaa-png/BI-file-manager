@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.pages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +43,7 @@ import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.JournalState
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * The record of what the app did, as a page rather than a dialog.

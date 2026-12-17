@@ -34,6 +34,11 @@ import com.engemaa.fileflow.core.bin.BinSummary
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveConflictRequest
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
 import com.engemaa.fileflow.feature.browser.search.SearchScope
+import com.engemaa.fileflow.feature.browser.pages.BrowserTool
+import com.engemaa.fileflow.feature.browser.ports.DetailSettings
+import com.engemaa.fileflow.feature.browser.ports.Favourite
+import com.engemaa.fileflow.feature.browser.ports.PlannedFile
+import com.engemaa.fileflow.feature.browser.ports.WatchState
 
 enum class ViewMode { LIST, GRID }
 

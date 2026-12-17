@@ -1,9 +1,9 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
-import com.engemaa.fileflow.feature.browser.DetailField
-import com.engemaa.fileflow.feature.browser.DetailSettings
-import com.engemaa.fileflow.feature.browser.DetailSettingsRepository
+import com.engemaa.fileflow.feature.browser.ports.DetailField
+import com.engemaa.fileflow.feature.browser.ports.DetailSettings
+import com.engemaa.fileflow.feature.browser.ports.DetailSettingsRepository
 
 /**
  * Which small details appear under a file name, kept in the app's own preferences.

@@ -7,7 +7,7 @@ import com.engemaa.fileflow.core.archive.ZipSource
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
-import com.engemaa.fileflow.feature.browser.ArchiveBridge
+import com.engemaa.fileflow.feature.browser.ports.ArchiveBridge
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
 import java.io.File
 import kotlinx.coroutines.Dispatchers

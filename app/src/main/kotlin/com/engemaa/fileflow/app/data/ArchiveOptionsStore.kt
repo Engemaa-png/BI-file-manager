@@ -2,8 +2,8 @@ package com.engemaa.fileflow.app.data
 
 import android.content.Context
 import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
-import com.engemaa.fileflow.feature.browser.ArchiveOptions
-import com.engemaa.fileflow.feature.browser.ArchiveOptionsRepository
+import com.engemaa.fileflow.feature.browser.ports.ArchiveOptions
+import com.engemaa.fileflow.feature.browser.ports.ArchiveOptionsRepository
 
 /**
  * The two folder choices about archives, kept in the app's own preferences.

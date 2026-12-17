@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
-import com.engemaa.fileflow.feature.browser.ArchiveBridge
+import com.engemaa.fileflow.feature.browser.ports.ArchiveBridge
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
 import com.engemaa.fileflow.feature.browser.list.HiddenFilesRepository
 import java.io.File

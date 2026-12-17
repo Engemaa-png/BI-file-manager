@@ -42,8 +42,8 @@ import androidx.compose.ui.zIndex
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.StorageFile
 import kotlin.math.roundToInt
-import com.engemaa.fileflow.feature.browser.DetailField
-import com.engemaa.fileflow.feature.browser.DetailSettings
+import com.engemaa.fileflow.feature.browser.ports.DetailField
+import com.engemaa.fileflow.feature.browser.ports.DetailSettings
 
 /**
  * Row height at the default font size.

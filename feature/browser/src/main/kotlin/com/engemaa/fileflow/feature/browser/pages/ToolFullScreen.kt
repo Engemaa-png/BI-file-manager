@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.pages
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +46,9 @@ import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.feature.browser.dialogs.TreemapChart
+import com.engemaa.fileflow.feature.browser.EmptyFolderScope
+import com.engemaa.fileflow.feature.browser.R
+import com.engemaa.fileflow.feature.browser.ToolsState
 
 /**
  * One tool, with the whole screen to itself.

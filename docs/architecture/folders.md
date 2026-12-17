@@ -31,9 +31,10 @@ screen.
 
 ## Inside `feature/browser`
 
-The package `com.engemaa.fileflow.feature.browser`, with three folders inside it: `dialogs/`
-for every dialog the browser opens, `list/` for the rows and the things a row draws, and
-`search/` for the search and the path field. Read by role:
+The package `com.engemaa.fileflow.feature.browser`, with five folders inside it: `dialogs/`
+for every dialog the browser opens, `list/` for the rows and the things a row draws, `search/`
+for the search and the path field, `pages/` for the screens that open over the browser, and
+`ports/` for the interfaces the app implements. Read by role:
 
 | Role | Files |
 | --- | --- |
@@ -41,11 +42,10 @@ for every dialog the browser opens, `list/` for the rows and the things a row dr
 | The list and one row | `list/` - `FileList`, `FileGrid`, `ItemIcon`, `FileIcons`, `Thumbnails`, `ItemFormatting`, `HiddenFiles`, `SortMenu`, `ManualOrder` |
 | Dialogs | `dialogs/` - `Dialogs`, `PreviewDialog`, `PropertiesDialog`, `TagDialog`, `DiffDialog`, `BatchRenameDialog`, `ArchiveConflictDialog`, `ArchiveTypeDialog`, `FolderChooser`, `IconPickerDialog`, `IconChoicePicker`, `CollectionDialogs`, `ToolsDialog` |
 | Search and the path field | `search/` - `PathEntry`, `PathSuggestions`, `SearchResults`, `SearchWords`, `SearchScope`, `SearchKindRow` |
-| Pages inside the browser | `HistoryScreen`, `HistorySettings`, `BinScreen`, `ToolFullScreen` |
-| Collections | `Collections`, `CollectionDialogs`, `CollectionExitBar` |
-| Ports the app implements | `ArchiveBridge`, `BinBridge`, `IndexBridge`, `Favourites`, `AutoFavourites`, `Tags`, `Collections`, `DetailSettings`, `WatchedFiles`, `SheetItem`, `ListingCache`, `OperationHistory`, `ArchiveOptions`, `IncomingArchive` |
-| Words for what the data layer reports | `StorageWords`, `SearchWords` |
-| Planning an operation before it runs | `OperationPlan` |
+| Pages inside the browser | `pages/` - `HistoryScreen`, `HistorySettings`, `BinScreen`, `ToolFullScreen`, `BrowserTool` |
+| Ports the app implements | `ports/` - `ArchiveBridge`, `BinBridge`, `IndexBridge`, `Favourites`, `AutoFavourites`, `Tags`, `Collections`, `CollectionExitBar`, `DetailSettings`, `WatchedFiles`, `SheetItem`, `ListingCache`, `OperationHistory`, `ArchiveOptions`, `IncomingArchive` |
+| Words for what the data layer reports | `StorageWords` (in `ports/`), `SearchWords` (in `search/`) |
+| Planning an operation before it runs | `OperationPlan` (in `ports/`) |
 
 The two biggest files are the view model and the screen. They are big because they own every
 decision the browser makes; anything that can be pulled out of them into a named file has been,

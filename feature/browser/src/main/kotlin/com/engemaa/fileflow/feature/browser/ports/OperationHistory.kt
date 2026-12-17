@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.ports
 
 import com.engemaa.fileflow.core.model.LoggedOperation
 

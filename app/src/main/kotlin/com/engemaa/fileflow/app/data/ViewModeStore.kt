@@ -2,7 +2,7 @@ package com.engemaa.fileflow.app.data
 
 import android.content.Context
 import com.engemaa.fileflow.feature.browser.ViewMode
-import com.engemaa.fileflow.feature.browser.ViewModeRepository
+import com.engemaa.fileflow.feature.browser.ports.ViewModeRepository
 
 /** Remembers whether the list or the grid was last used. */
 class ViewModeStore(context: Context) : ViewModeRepository {

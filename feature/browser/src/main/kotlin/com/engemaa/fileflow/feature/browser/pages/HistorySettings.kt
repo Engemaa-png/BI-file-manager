@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.pages
 
 import com.engemaa.fileflow.core.model.OperationLogRules
 

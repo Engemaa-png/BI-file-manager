@@ -3,6 +3,8 @@ package com.engemaa.fileflow.feature.browser
 import com.engemaa.fileflow.core.model.StorageFile
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.engemaa.fileflow.feature.browser.ports.AutoFavourites
+import com.engemaa.fileflow.feature.browser.ports.Favourite
 
 /**
  * The folders the device already has, offered as favourites.
