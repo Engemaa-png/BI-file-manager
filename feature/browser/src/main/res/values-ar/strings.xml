@@ -201,6 +201,7 @@
     <string name="search_in_group">%1$s في %2$s</string>
     <string name="search_note_live">فحص حيّ للمجلدات كما هي الآن</string>
     <string name="search_note_fell_back">لا شيء في الفهارس، فهذا فحص حيّ للمجلدات</string>
+    <string name="search_note_then_folders">من الفهارس أولًا، ثم فحص حيّ للمجلدات لبقية النتائج</string>
     <string name="search_note_one">من %1$s: %2$s</string>
     <string name="search_note_newest">من %1$d فهارس، الأحدث %2$s</string>
     <string name="search_index_none">لا فهرس بعد</string>

@@ -184,6 +184,7 @@
     <string name="search_in_group">%1$s in %2$s</string>
     <string name="search_note_live">Live scan of the folders as they are now</string>
     <string name="search_note_fell_back">Nothing in the indexes, so this is a live scan of the folders</string>
+    <string name="search_note_then_folders">From the indexes first, then a live scan of the folders for the rest</string>
     <string name="search_note_one">From %1$s: %2$s</string>
     <string name="search_note_newest">From %1$d indexes, the newest %2$s</string>
     <string name="search_index_none">No index yet</string>

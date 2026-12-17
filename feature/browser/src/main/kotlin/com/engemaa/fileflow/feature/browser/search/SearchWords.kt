@@ -123,6 +123,8 @@ internal object SearchWords {
             note.groups,
             age(context, note.age),
         )
+
+        is SearchNote.IndexThenFolders -> context.getString(R.string.search_note_then_folders)
     }
 
     /** How old an index build is, with what it holds. */

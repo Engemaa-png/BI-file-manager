@@ -425,9 +425,12 @@ Three files in `docs` describe it:
   browser ever makes to the index, and it only ever removes.
 - Two small buttons above the results choose how the question is answered:
   "Smart scan" and "Scan in". Smart scan is what runs when nobody touches them.
-  Smart scan asks the indexes first, newest build first, and only when every one
-  of them comes back empty does it walk the folders, saying so: "Nothing in the
-  indexes, so this is a live scan of the folders". "Scan in" points at one named
+  Smart scan asks the indexes first, newest build first, and then walks the
+  folders for the rest whether the indexes had anything or not, because an index
+  only knows the files that were there when it was built: what it found comes
+  first and the folders add what it did not have, with a line saying so. When
+  every index comes back empty the line says "Nothing in the indexes, so this is
+  a live scan of the folders". "Scan in" points at one named
   index, shows its name as a chip, and answers from that index alone with no
   falling back, because that is what it says. Pointing "Scan in" at nothing says
   "Choose an index to search in" instead of searching somewhere else.

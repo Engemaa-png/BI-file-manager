@@ -177,6 +177,7 @@
     <string name="search_in_group">%1$s in %2$s</string>
     <string name="search_note_live">Live-Suche in den Ordnern, wie sie jetzt sind</string>
     <string name="search_note_fell_back">Nichts in den Indizes, deshalb eine Live-Suche in den Ordnern</string>
+    <string name="search_note_then_folders">Zuerst aus den Indizes, dann eine Live-Suche in den Ordnern für den Rest</string>
     <string name="search_note_one">Aus %1$s: %2$s</string>
     <string name="search_note_newest">Aus %1$d Indizes, der neueste %2$s</string>
     <string name="search_index_none">Noch kein Index</string>

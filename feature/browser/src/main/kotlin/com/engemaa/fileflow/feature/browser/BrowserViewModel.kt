@@ -2144,10 +2144,33 @@ class BrowserViewModel(
                             scanned = asked.sumOf { group -> group.state.entries },
                             stoppedEarly = false,
                         ),
-                        searching = false,
+                        // A smart search is not finished when the indexes answer: they only
+                        // know what was there when they were built, so the folders are walked
+                        // for the rest and the count line keeps saying it is still looking.
+                        searching = mode == SearchMode.SMART,
                         searchGroupsAsked = asked.size,
                         searchFellBack = false,
                         searchNote = IndexSearchRules.note(asked),
+                    )
+                }
+                if (mode != SearchMode.SMART) return@launch
+                // An index holds what was in the folders when it was built. Searching only the
+                // indexes left out every file made or copied since, which is why a file he
+                // could see in the folder never came back: the folders are walked for the rest
+                // and what they add comes after the index's own results.
+                val rest = withContext(Dispatchers.IO) { liveOutcome(query, _state.value) } ?: return@launch
+                val seen = hits.mapTo(mutableSetOf()) { it.file.providerId + "|" + it.file.id }
+                val extra = rest.hits.filter { seen.add(it.file.providerId + "|" + it.file.id) }
+                _state.update {
+                    it.copy(
+                        searchOutcome = SearchOutcome(
+                            query = query,
+                            hits = hits + extra,
+                            scanned = asked.sumOf { group -> group.state.entries } + rest.scanned,
+                            stoppedEarly = rest.stoppedEarly,
+                        ),
+                        searching = false,
+                        searchNote = SearchNote.IndexThenFolders(hits.size),
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -2164,10 +2187,14 @@ class BrowserViewModel(
         }
     }
 
-    /** Walks the folders now, which is what a smart scan falls back to. */
-    private fun startLiveSearch(query: String, fellBack: Boolean) {
-        val state = _state.value
-        val folderId = state.folderId ?: return
+    /**
+     * Walks the folders for a query, from the place the search is scoped to.
+     *
+     * Null when there is no folder to walk from, which is the case in a collection:
+     * its rows are pointers, not a tree.
+     */
+    private suspend fun liveOutcome(query: String, state: BrowserUiState): SearchOutcome? {
+        val folderId = state.folderId ?: return null
         // The whole storage means the root the user opened, not the folder they
         // happen to be standing in.
         val storageRootId = state.crumbs.firstOrNull()?.id ?: folderId
@@ -2175,11 +2202,19 @@ class BrowserViewModel(
         val searchRoot = if (scope == SearchScope.STORAGE) storageRootId else folderId
         val rootLabel = state.crumbs.joinToString(" / ") { it.name }
         val engine = if (scope == SearchScope.STORAGE) deepSearchEngine else searchEngine
+        return engine.search(searchRoot, rootLabel, query)
+    }
+
+    /** Walks the folders now, which is what a smart scan falls back to. */
+    private fun startLiveSearch(query: String, fellBack: Boolean) {
+        val state = _state.value
+        if (state.folderId == null) return
         _state.update { it.copy(searching = true) }
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MILLIS)
             try {
-                val outcome = engine.search(searchRoot, rootLabel, query)
+                val outcome = liveOutcome(query, _state.value)
+                    ?: return@launch
                 _state.update {
                     it.copy(
                         searchOutcome = outcome,

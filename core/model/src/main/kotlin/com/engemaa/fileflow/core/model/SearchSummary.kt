@@ -43,4 +43,13 @@ sealed interface SearchNote {
 
     /** Several groups were asked; this is how old the newest build among them is. */
     data class FromNewest(val groups: Int, val age: IndexAge) : SearchNote
+
+    /**
+     * The indexes answered first and the folders were walked for the rest.
+     *
+     * A smart search asks the indexes, then looks in the folders for what they do
+     * not have: an index only knows the files that were there when it was built, so
+     * a search that stopped at it left out everything made since.
+     */
+    data class IndexThenFolders(val fromIndex: Int) : SearchNote
 }
