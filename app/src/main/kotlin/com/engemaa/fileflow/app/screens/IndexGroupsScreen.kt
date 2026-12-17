@@ -58,7 +58,6 @@ import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.app.buildIndexGroup
 import com.engemaa.fileflow.app.buildReportLine
 import com.engemaa.fileflow.app.defaultIndexName
-import com.engemaa.fileflow.app.describe
 
 /**
  * The index groups: one page, reached from the side sheet and from Settings.
