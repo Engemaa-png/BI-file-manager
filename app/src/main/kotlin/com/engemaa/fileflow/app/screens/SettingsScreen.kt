@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.annotation.StringRes
+import com.engemaa.fileflow.core.model.OperationLogRules
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -406,6 +407,7 @@ internal fun SettingsScreen(
  * These two lived on the history page itself, which is a record of what happened. He asked
  * for them here, with the rest of the settings, so the page stays a page of events.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HistorySection(
     keep: Int,
@@ -418,12 +420,12 @@ private fun HistorySection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.history_record), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(com.engemaa.fileflow.feature.browser.R.string.history_record), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = if (recording) {
-                    stringResource(R.string.history_record_on)
+                    stringResource(com.engemaa.fileflow.feature.browser.R.string.history_record_on)
                 } else {
-                    stringResource(R.string.history_record_off)
+                    stringResource(com.engemaa.fileflow.feature.browser.R.string.history_record_off)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -432,7 +434,7 @@ private fun HistorySection(
         Switch(checked = recording, onCheckedChange = onRecording)
     }
 
-    SectionTitle(stringResource(R.string.history_keep))
+    SectionTitle(stringResource(com.engemaa.fileflow.feature.browser.R.string.history_keep))
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -446,7 +448,7 @@ private fun HistorySection(
         }
     }
     Text(
-        text = stringResource(R.string.history_keep_note),
+        text = stringResource(com.engemaa.fileflow.feature.browser.R.string.history_keep_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
