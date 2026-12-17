@@ -54,7 +54,7 @@
     <string name="archive_password_note">هذا الملف المضغوط محمي. تُستخدم كلمة المرور مرة واحدة لهذا الاستخراج ولا تُحفظ.</string>
     <string name="archive_password_label">كلمة المرور</string>
     <string name="archive_extract">استخراج</string>
-    <string name="clash_title">ملفان يطلبان الاسم \"%1$s\"</string>
+    <string name="clash_title">ملفين يطلبان الاسم \"%1$s\"</string>
     <string name="clash_coming_in">القادم</string>
     <string name="clash_already_here">الموجود هنا</string>
     <string name="clash_skip">اترك النسخة</string>
@@ -67,9 +67,9 @@
     <string name="clash_advice_same_size">الحجمان متساويان، فلا يحسم الأمر إلا البصمات.</string>
     <string name="clash_advice_unknown">الاستبدال يحذف النسخة الموجودة الآن. الإبقاء على الاثنين يعطي النسخة رقماً.</string>
     <string name="clash_same_file">الملف نفسه: كلاهما %1$s وبصمتا SHA-256 متطابقتان تماماً.</string>
-    <string name="clash_different_files">ملفان مختلفان بالاسم نفسه: البصمتان غير متطابقتين.</string>
+    <string name="clash_different_files">ملفين مختلفان بالاسم نفسه: البصمتان غير متطابقتين.</string>
     <string name="clash_same_size">كلاهما %1$s، لكن المحتويات لم تُقارن.</string>
-    <string name="clash_different_sizes">ملفان مختلفان: %1$s قادم، و%2$s موجود هنا.</string>
+    <string name="clash_different_sizes">ملفين مختلفان: %1$s قادم، و%2$s موجود هنا.</string>
     <string name="clash_not_enough">لا يُعرف عن هذين ما يكفي للقول إن كانا متطابقين.</string>
     <string name="clash_unknown_size">حجم غير معروف</string>
 
@@ -283,7 +283,7 @@
     <string name="props_contents_at_least">%1$s على الأقل في %2$s، %3$s</string>
     <plurals name="props_files">
         <item quantity="one">ملف واحد</item>
-        <item quantity="two">ملفان</item>
+        <item quantity="two">ملفين</item>
         <item quantity="few">%1$d ملفات</item>
         <item quantity="many">%1$d ملفاً</item>
         <item quantity="other">%1$d ملف</item>
@@ -308,7 +308,7 @@
     <plurals name="tools_files">
         <item quantity="zero">%1$d ملف</item>
         <item quantity="one">%1$d ملف</item>
-        <item quantity="two">%1$d ملفان</item>
+        <item quantity="two">%1$d ملفين</item>
         <item quantity="few">%1$d ملفات</item>
         <item quantity="many">%1$d ملفاً</item>
         <item quantity="other">%1$d ملف</item>
@@ -316,7 +316,7 @@
     <plurals name="tools_copies">
         <item quantity="zero">%1$d نسخ</item>
         <item quantity="one">%1$d نسخة</item>
-        <item quantity="two">%1$d نسختان</item>
+        <item quantity="two">%1$d نسختين</item>
         <item quantity="few">%1$d نسخ</item>
         <item quantity="many">%1$d نسخة</item>
         <item quantity="other">%1$d نسخة</item>
@@ -328,7 +328,7 @@
     <plurals name="tools_entries">
         <item quantity="zero">%1$d مدخل</item>
         <item quantity="one">%1$d مدخل</item>
-        <item quantity="two">%1$d مدخلان</item>
+        <item quantity="two">%1$d مدخلين</item>
         <item quantity="few">%1$d مداخل</item>
         <item quantity="many">%1$d مدخلاً</item>
         <item quantity="other">%1$d مدخل</item>
@@ -336,7 +336,7 @@
     <plurals name="tools_empty_folders">
         <item quantity="zero">%1$d مجلد فارغ</item>
         <item quantity="one">%1$d مجلد فارغ</item>
-        <item quantity="two">%1$d مجلدان فارغان</item>
+        <item quantity="two">%1$d مجلدين فارغين</item>
         <item quantity="few">%1$d مجلدات فارغة</item>
         <item quantity="many">%1$d مجلداً فارغاً</item>
         <item quantity="other">%1$d مجلد فارغ</item>
@@ -383,56 +383,56 @@
     <string name="history_undone">تم التراجع.</string>
     <plurals name="history_renamed">
         <item quantity="one">أُعيدت تسمية %1$d ملف</item>
-        <item quantity="two">أُعيدت تسمية %1$d ملفان</item>
+        <item quantity="two">أُعيدت تسمية %1$d ملفين</item>
         <item quantity="few">أُعيدت تسمية %1$d ملفات</item>
         <item quantity="many">أُعيدت تسمية %1$d ملفاً</item>
         <item quantity="other">أُعيدت تسمية %1$d ملف</item>
     </plurals>
     <plurals name="history_copied">
         <item quantity="one">نُسخ %1$d ملف إلى %2$s</item>
-        <item quantity="two">نُسخ %1$d ملفان إلى %2$s</item>
+        <item quantity="two">نُسخ %1$d ملفين إلى %2$s</item>
         <item quantity="few">نُسخت %1$d ملفات إلى %2$s</item>
         <item quantity="many">نُسخ %1$d ملفاً إلى %2$s</item>
         <item quantity="other">نُسخ %1$d ملف إلى %2$s</item>
     </plurals>
     <plurals name="history_copied_anywhere">
         <item quantity="one">نُسخ %1$d ملف</item>
-        <item quantity="two">نُسخ %1$d ملفان</item>
+        <item quantity="two">نُسخ %1$d ملفين</item>
         <item quantity="few">نُسخت %1$d ملفات</item>
         <item quantity="many">نُسخ %1$d ملفاً</item>
         <item quantity="other">نُسخ %1$d ملف</item>
     </plurals>
     <plurals name="history_moved">
         <item quantity="one">نُقل %1$d ملف إلى %2$s</item>
-        <item quantity="two">نُقل %1$d ملفان إلى %2$s</item>
+        <item quantity="two">نُقل %1$d ملفين إلى %2$s</item>
         <item quantity="few">نُقلت %1$d ملفات إلى %2$s</item>
         <item quantity="many">نُقل %1$d ملفاً إلى %2$s</item>
         <item quantity="other">نُقل %1$d ملف إلى %2$s</item>
     </plurals>
     <plurals name="history_moved_anywhere">
         <item quantity="one">نُقل %1$d ملف</item>
-        <item quantity="two">نُقل %1$d ملفان</item>
+        <item quantity="two">نُقل %1$d ملفين</item>
         <item quantity="few">نُقلت %1$d ملفات</item>
         <item quantity="many">نُقل %1$d ملفاً</item>
         <item quantity="other">نُقل %1$d ملف</item>
     </plurals>
     <plurals name="history_compressed">
         <item quantity="one">ضُغط %1$d ملف في %2$s</item>
-        <item quantity="two">ضُغط %1$d ملفان في %2$s</item>
+        <item quantity="two">ضُغط %1$d ملفين في %2$s</item>
         <item quantity="few">ضُغطت %1$d ملفات في %2$s</item>
         <item quantity="many">ضُغط %1$d ملفاً في %2$s</item>
         <item quantity="other">ضُغط %1$d ملف في %2$s</item>
     </plurals>
     <plurals name="history_compressed_anywhere">
         <item quantity="one">ضُغط %1$d ملف</item>
-        <item quantity="two">ضُغط %1$d ملفان</item>
+        <item quantity="two">ضُغط %1$d ملفين</item>
         <item quantity="few">ضُغطت %1$d ملفات</item>
         <item quantity="many">ضُغط %1$d ملفاً</item>
         <item quantity="other">ضُغط %1$d ملف</item>
     </plurals>
     <plurals name="history_deleted">
         <item quantity="one">حُذف %1$d ملف</item>
-        <item quantity="two">حُذف %1$d ملفان</item>
+        <item quantity="two">حُذف %1$d ملفين</item>
         <item quantity="few">حُذفت %1$d ملفات</item>
         <item quantity="many">حُذف %1$d ملفاً</item>
         <item quantity="other">حُذف %1$d ملف</item>
@@ -485,7 +485,7 @@
     <plurals name="bin_items">
         <item quantity="zero">%1$d عنصر</item>
         <item quantity="one">%1$d عنصر</item>
-        <item quantity="two">%1$d عنصران</item>
+        <item quantity="two">%1$d عنصرين</item>
         <item quantity="few">%1$d عناصر</item>
         <item quantity="many">%1$d عنصراً</item>
         <item quantity="other">%1$d عنصر</item>
@@ -493,7 +493,7 @@
     <plurals name="bin_kept_days">
         <item quantity="zero">تبقى %1$d يوم</item>
         <item quantity="one">تبقى %1$d يوم</item>
-        <item quantity="two">تبقى %1$d يومان</item>
+        <item quantity="two">تبقى %1$d يومين</item>
         <item quantity="few">تبقى %1$d أيام</item>
         <item quantity="many">تبقى %1$d يوماً</item>
         <item quantity="other">تبقى %1$d يوم</item>

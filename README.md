@@ -110,6 +110,8 @@ everything else is listed as not built yet.
   wrapping rather than read about. A path is drawn left to right even on a right-to-left screen,
   because "/DCIM" laid out in an Arabic paragraph puts the slash at the end and that is a
   different path; a search keeps the screen's own direction, since those are his own words.
+- Arabic's dual is its own form, and the counts use it: after two, the noun is "عنصرين" and
+  "ملفين", not the plural "عنصران" or "ملفان". Every count in the app that has a two form does.
 - The bin says everything in the language that is on: its title, what it holds (the count, the
   size and how long things are kept, with the language's own plural forms), what each row says
   about how the item is held - packed and from what size to what size, kept as it was, or a note
