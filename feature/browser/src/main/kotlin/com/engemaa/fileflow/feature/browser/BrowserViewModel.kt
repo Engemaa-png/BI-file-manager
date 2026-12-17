@@ -3539,6 +3539,10 @@ class BrowserViewModel(
         val kept = listingCache?.read(provider.providerId, folderId)
         if (kept != null) {
             _state.update { state ->
+                // He may have opened another folder while this read was on its way. A late
+                // answer must not put the folder he left back on the screen, which is what
+                // made a quick walk down two folders land on the wrong one.
+                if (state.folderId != folderId) return@update state
                 state.copy(
                     folderId = folderId,
                     items = visibleFiles(kept.files, state.showHidden),
