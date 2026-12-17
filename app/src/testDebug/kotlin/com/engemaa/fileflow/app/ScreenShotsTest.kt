@@ -1020,7 +1020,7 @@ class ScreenShotsTest {
     @Test
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `a preview with nothing to show, in Arabic`() {
-        val bitmap = render("preview-nothing-ar") {
+        render("preview-nothing-ar") {
             com.engemaa.fileflow.feature.browser.PreviewDialog(
                 state = com.engemaa.fileflow.feature.browser.PreviewState(
                     name = "archive.7z",
@@ -1030,13 +1030,14 @@ class ScreenShotsTest {
                 onDismiss = {},
             )
         }
-        report("preview-nothing-ar", bitmap)
+        // A dialog draws in its own window, so the activity's content is an empty page.
+        report("preview-nothing-ar", saveDialog("preview-nothing-ar"))
     }
 
     @Test
     @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
     fun `a preview with nothing to show, in German`() {
-        val bitmap = render("preview-nothing-de") {
+        render("preview-nothing-de") {
             com.engemaa.fileflow.feature.browser.PreviewDialog(
                 state = com.engemaa.fileflow.feature.browser.PreviewState(
                     name = "archive.7z",
@@ -1046,7 +1047,7 @@ class ScreenShotsTest {
                 onDismiss = {},
             )
         }
-        report("preview-nothing-de", bitmap)
+        report("preview-nothing-de", saveDialog("preview-nothing-de"))
     }
 
     @Test
@@ -1055,7 +1056,7 @@ class ScreenShotsTest {
         val home = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "catfe-chooser-ar")
         File(home, "DCIM").mkdirs()
         File(home, "Download").mkdirs()
-        val bitmap = render("chooser-ar") {
+        render("chooser-ar") {
             com.engemaa.fileflow.feature.browser.FolderChooserDialog(
                 startFolder = home.absolutePath,
                 title = "Save to a folder on the phone",
@@ -1063,7 +1064,7 @@ class ScreenShotsTest {
                 onDismiss = {},
             )
         }
-        report("chooser-ar", bitmap)
+        report("chooser-ar", saveDialog("chooser-ar"))
     }
 
     @Test
@@ -1072,7 +1073,7 @@ class ScreenShotsTest {
         val home = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "catfe-chooser-de")
         File(home, "DCIM").mkdirs()
         File(home, "Download").mkdirs()
-        val bitmap = render("chooser-de") {
+        render("chooser-de") {
             com.engemaa.fileflow.feature.browser.FolderChooserDialog(
                 startFolder = home.absolutePath,
                 title = "Save to a folder on the phone",
@@ -1080,7 +1081,7 @@ class ScreenShotsTest {
                 onDismiss = {},
             )
         }
-        report("chooser-de", bitmap)
+        report("chooser-de", saveDialog("chooser-de"))
     }
 
     @Test
