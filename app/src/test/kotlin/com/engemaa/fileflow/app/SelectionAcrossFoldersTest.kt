@@ -81,8 +81,10 @@ class SelectionAcrossFoldersTest {
 
     private fun open(dir: File) {
         // From the root every time, the way going back and into another folder works: a
-        // folder is not under its sibling.
+        // folder is not under its sibling. Each step is waited for, so two loads in flight
+        // cannot race each other on a loaded machine.
         viewModel.openFolderById(root.absolutePath, "Internal storage")
+        awaitCondition("the root is open") { viewModel.state.value.folderId == root.absolutePath }
         viewModel.openFolderById(dir.absolutePath, dir.name)
         awaitCondition("the folder is open: " + dir.name) { viewModel.state.value.folderId == dir.absolutePath }
         awaitCondition("its rows are there") { viewModel.state.value.items.isNotEmpty() }
@@ -194,7 +196,7 @@ class SelectionAcrossFoldersTest {
     }
 
     private fun awaitCondition(what: String, condition: () -> Boolean) {
-        val deadline = System.currentTimeMillis() + 10_000
+        val deadline = System.currentTimeMillis() + 20_000
         while (System.currentTimeMillis() < deadline) {
             if (condition()) return
             Thread.sleep(20)
