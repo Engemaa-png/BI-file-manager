@@ -338,6 +338,12 @@ Three files in `docs` describe it:
   and the message says so: a collection is a set of shortcuts, not a place where
   files disappear. The back arrow leaves the collection and returns to the folder
   it was opened from.
+- A folder a collection holds opens inside the collection, under its name in the
+  breadcrumb, and the collection's own crumb goes back to the collection's list
+  rather than asking the folder provider about it: going back used to say the path
+  was wrong and refuse to open. Inside that folder the rows are the folder's files,
+  so deleting one deletes the file, and the collection's own list is the only place
+  where deleting takes a pointer away.
 - While he is inside a collection, the side sheet carries an Internal storage row
   under Collections, so the way back is a row he can see rather than a gesture he
   has to find.

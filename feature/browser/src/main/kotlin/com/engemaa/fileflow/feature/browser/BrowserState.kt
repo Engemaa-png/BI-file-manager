@@ -336,6 +336,15 @@ data class BrowserUiState(
     /** Whether the list is a collection rather than a folder. */
     val inCollectionPlace: Boolean get() = collectionPlaceId != null
 
+    /**
+     * Whether the list is the collection's own list, rather than a folder opened inside it.
+     *
+     * A folder a collection holds opens under the collection in the breadcrumb, and from
+     * there it is a folder: its files are the folder's, not pointers, so deleting one
+     * deletes the file. Only at the collection's own list do the rows mean the pointers.
+     */
+    val atCollectionRoot: Boolean get() = collectionPlaceId != null && crumbs.size <= 1
+
     val selectedFiles: List<StorageFile>
         get() = items.filter { it.id in selection }
 

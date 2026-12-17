@@ -445,7 +445,7 @@ class BrowserViewModel(
     fun refresh() {
         val state = _state.value
         val collection = state.collectionPlace
-        if (collection != null) {
+        if (collection != null && state.atCollectionRoot) {
             trackedLaunch { loadCollectionPlace(collection) }
             return
         }
@@ -563,7 +563,6 @@ class BrowserViewModel(
                     crumbs = crumbs,
                     selection = emptySet(),
                     selectionMode = false,
-                    collectionPlaceId = null,
                 ),
                 folderId = folder.id,
                 crumbs = crumbs,
@@ -601,7 +600,6 @@ class BrowserViewModel(
         if (place.entries.any { entry -> entry.fileId == id && entry.isDirectory }) {
             _state.update {
                 it.copy(
-                    collectionPlaceId = null,
                     crumbs = it.crumbs + Crumb(id, name),
                     selection = emptySet(),
                     selectionMode = false,
@@ -644,10 +642,25 @@ class BrowserViewModel(
 
     fun openCrumb(crumb: Crumb) {
         if (_state.value.searchQuery.isNotEmpty()) closeSearch()
-        // The collection is the whole of its own place: there is nothing above it
-        // to list, so tapping its crumb does nothing rather than asking a folder
-        // provider about a name that is not a folder.
-        if (_state.value.inCollectionPlace) return
+        val place = _state.value.collectionPlace
+        if (place != null && crumb.id == place.id) {
+            // The collection is the whole of its own place: from the collection's own list
+            // there is nothing above it to list, and from a folder opened inside it the way
+            // back is the collection's list again. Either way the provider is never asked
+            // about an id that is a collection and not a folder.
+            if (_state.value.atCollectionRoot) return
+            _state.update {
+                it.copy(
+                    crumbs = listOf(Crumb(place.id, place.name)),
+                    selection = emptySet(),
+                    selectionMode = false,
+                    isLoading = true,
+                    errorMessage = null,
+                )
+            }
+            trackedLaunch { loadCollectionPlace(place) }
+            return
+        }
         val index = _state.value.crumbs.indexOfFirst { it.id == crumb.id }
         if (index < 0) return
         _state.update {
@@ -666,7 +679,7 @@ class BrowserViewModel(
 
     /** Back arrow: up one level, or null when already at the granted folder. */
     fun navigateUp(): Boolean {
-        if (_state.value.inCollectionPlace) {
+        if (_state.value.atCollectionRoot) {
             leaveCollectionPlace()
             return true
         }
@@ -899,7 +912,7 @@ class BrowserViewModel(
      */
     fun delete(files: List<StorageFile>) {
         if (files.isEmpty()) return
-        val collectionId = _state.value.collectionPlaceId
+        val collectionId = _state.value.collectionPlaceId?.takeIf { _state.value.atCollectionRoot }
         if (collectionId != null) {
             removePointers(collectionId, files)
             return
@@ -1222,7 +1235,7 @@ class BrowserViewModel(
 
     fun paste() {
         val clipboard = _state.value.clipboard ?: return
-        val collectionId = _state.value.collectionPlaceId
+        val collectionId = _state.value.collectionPlaceId?.takeIf { _state.value.atCollectionRoot }
         if (collectionId != null) {
             pasteIntoCollection(collectionId, clipboard)
             return
