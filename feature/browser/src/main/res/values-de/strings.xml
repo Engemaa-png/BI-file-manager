@@ -395,6 +395,10 @@
     <string name="preview_of">Vorschau von %1$s</string>
     <string name="preview_nothing">Für diese Datei gibt es nichts anzuzeigen.</string>
     <string name="archive_up">Eine Ebene höher</string>
+    <string name="selection_list_empty">Nichts ist ausgewählt.</string>
+    <string name="selection_list_clear">Auswahl aufheben</string>
+    <string name="selection_list_remove">Aus der Auswahl nehmen</string>
+    <string name="selection_list_title">Ausgewählte Elemente</string>
     <string name="preview_inside_note">Hineinsehen entpackt nichts.</string>
     <plurals name="preview_entries">
         <item quantity="one">%1$d Eintrag.</item>

@@ -25,6 +25,11 @@ class BrowserActions(
     val enterSelectionMode: () -> Unit,
     val selectAll: () -> Unit,
     val clearSelection: () -> Unit,
+    /** Opens the list of everything picked, with the folder each item is in. */
+    val openSelectionList: () -> Unit,
+    val closeSelectionList: () -> Unit,
+    /** Takes one item out of the selection. */
+    val removeFromSelection: (String) -> Unit,
     val setViewMode: (ViewMode) -> Unit,
     val setSortField: (SortField) -> Unit,
     val toggleSortDirection: () -> Unit,
@@ -190,6 +195,9 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         enterSelectionMode = viewModel::enterSelectionMode,
         selectAll = viewModel::selectAll,
         clearSelection = viewModel::clearSelection,
+        openSelectionList = viewModel::openSelectionList,
+        closeSelectionList = viewModel::closeSelectionList,
+        removeFromSelection = viewModel::removeFromSelection,
         setViewMode = viewModel::setViewMode,
         setSortField = viewModel::setSortField,
         toggleSortDirection = viewModel::toggleSortDirection,

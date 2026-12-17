@@ -99,6 +99,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.TagDialog
 import com.engemaa.fileflow.feature.browser.dialogs.TagFilterRow
 import com.engemaa.fileflow.feature.browser.dialogs.ToolsDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
+import com.engemaa.fileflow.feature.browser.dialogs.SelectionListDialog
 import com.engemaa.fileflow.feature.browser.list.FileGrid
 import com.engemaa.fileflow.feature.browser.list.FileIcons
 import com.engemaa.fileflow.feature.browser.list.FileList
@@ -676,6 +677,15 @@ fun BrowserScreen(
             onOpenFolder = actions.openArchiveFolder,
             onUp = actions.archiveUp,
             onExtract = actions.extractPreviewed,
+        )
+    }
+
+    if (state.selectionListOpen) {
+        SelectionListDialog(
+            picked = state.picked.values.toList(),
+            onRemove = actions.removeFromSelection,
+            onClear = actions.clearSelection,
+            onDismiss = actions.closeSelectionList,
         )
     }
 

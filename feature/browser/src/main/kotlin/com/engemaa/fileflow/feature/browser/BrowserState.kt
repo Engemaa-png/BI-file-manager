@@ -144,6 +144,12 @@ data class ToolsState(
     val fullTool: BrowserTool? = null,
 )
 
+/** One picked file, and the folder it was in when he picked it. */
+data class PickedFile(
+    val file: StorageFile,
+    val folderPath: String,
+)
+
 data class BrowserUiState(
     /**
      * A paste waiting for his yes, with what it would do to each file.
@@ -223,6 +229,16 @@ data class BrowserUiState(
     val pathMissing: Boolean = false,
     val selection: Set<String> = emptySet(),
     val selectionMode: Boolean = false,
+    /**
+     * The files he has picked, each with the folder it was in when he picked it.
+     *
+     * A selection is not a folder's: he can go into another folder and pick more, so the
+     * files themselves have to be kept, not only the rows on screen. That is also what lets
+     * the list of what is selected show a path for every item.
+     */
+    val picked: Map<String, PickedFile> = emptyMap(),
+    /** Whether the list of what is selected is open. */
+    val selectionListOpen: Boolean = false,
     val clipboard: Clipboard? = null,
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
     val properties: FileProperties? = null,
@@ -355,10 +371,11 @@ data class BrowserUiState(
     val canCreateHere: Boolean
         get() = !atCollectionRoot || collectionPlace?.destinationFolderId != null
 
+    /** Everything he has picked, in the order he picked it, wherever it lives. */
     val selectedFiles: List<StorageFile>
-        get() = items.filter { it.id in selection }
+        get() = picked.values.map { it.file }
 
-    val hasSelection: Boolean get() = selection.isNotEmpty()
+    val hasSelection: Boolean get() = picked.isNotEmpty()
 
     val currentName: String get() = crumbs.lastOrNull()?.name ?: ""
 

@@ -477,6 +477,10 @@
     <string name="preview_of">معاينة %1$s</string>
     <string name="preview_nothing">لا يوجد ما يُعرض لهذا الملف.</string>
     <string name="archive_up">المجلد الأعلى</string>
+    <string name="selection_list_empty">لا شيء محدد.</string>
+    <string name="selection_list_clear">إلغاء التحديد كله</string>
+    <string name="selection_list_remove">إخراج من التحديد</string>
+    <string name="selection_list_title">العناصر المحددة</string>
     <string name="preview_inside_note">النظر داخل الملف المضغوط لا يفكّ شيئًا.</string>
     <plurals name="preview_entries">
         <item quantity="one">مدخل واحد.</item>

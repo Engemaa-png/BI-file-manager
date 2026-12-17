@@ -339,6 +339,12 @@ Three files in `docs` describe it:
   the nearest folder place instead of sliding away and snapping back. The whole folder is
   arranged, so a file a tag filter or the hidden-file setting is keeping off the screen
   keeps its place while another is dragged.
+- A selection is not one folder's: he can pick in one folder, go to another and pick
+  more, and the bar keeps counting all of it. The list button beside the count opens what
+  is picked with the folder each item came from and an X on each row to take one back out.
+  Because those files live in different folders, delete, copy and cut ask the storage for
+  each one again first: a file another app removed in the meantime is dropped from the
+  selection and counted in the message, and one that moved is acted on where it is now.
 - Deleting inside a collection takes the pointer away and leaves the file alone,
   and the message says so: a collection is a set of shortcuts, not a place where
   files disappear. The back arrow leaves the collection and returns to the folder

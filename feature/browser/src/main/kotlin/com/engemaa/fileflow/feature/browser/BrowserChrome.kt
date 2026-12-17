@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -289,10 +290,18 @@ private fun SelectionRow(
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chrome_clear_selection))
         }
         Text(
-            text = state.selection.size.toString() + " selected",
+            text = state.picked.size.toString() + " selected",
             style = MaterialTheme.typography.titleSmall,
             maxLines = 1,
         )
+        // What is selected is not only what is on screen any more, so there is a list of it:
+        // the name and the folder of every item, and a way to drop one.
+        IconButton(onClick = actions.openSelectionList) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.List,
+                contentDescription = stringResource(R.string.selection_list_title),
+            )
+        }
         Row(
             modifier = Modifier
                 .weight(1f)

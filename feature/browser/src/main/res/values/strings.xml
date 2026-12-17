@@ -402,6 +402,10 @@
     <string name="preview_of">Preview of %1$s</string>
     <string name="preview_nothing">There is nothing to show for this file.</string>
     <string name="archive_up">Up one folder</string>
+    <string name="selection_list_empty">Nothing is selected.</string>
+    <string name="selection_list_clear">Clear the selection</string>
+    <string name="selection_list_remove">Take out of the selection</string>
+    <string name="selection_list_title">Selected items</string>
     <string name="preview_inside_note">Looking inside does not unpack anything.</string>
     <plurals name="preview_entries">
         <item quantity="one">%1$d entry.</item>

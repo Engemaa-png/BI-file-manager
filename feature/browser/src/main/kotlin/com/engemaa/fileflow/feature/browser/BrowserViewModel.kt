@@ -527,8 +527,6 @@ class BrowserViewModel(
                 activeTabId = tab.id,
                 folderId = tab.folderId,
                 crumbs = tab.crumbs,
-                selection = emptySet(),
-                selectionMode = false,
                 collectionPlaceId = null,
             )
         }
@@ -562,8 +560,6 @@ class BrowserViewModel(
             tabsFollow(
                 state = it.copy(
                     crumbs = crumbs,
-                    selection = emptySet(),
-                    selectionMode = false,
                 ),
                 folderId = folder.id,
                 crumbs = crumbs,
@@ -602,7 +598,7 @@ class BrowserViewModel(
             _state.update {
                 it.copy(
                     crumbs = it.crumbs + Crumb(id, name),
-                    selection = emptySet(),
+                    selection = emptySet(), picked = emptyMap(),
                     selectionMode = false,
                 )
             }
@@ -633,7 +629,7 @@ class BrowserViewModel(
         }
         _state.update {
             tabsFollow(
-                state = it.copy(crumbs = crumbs, selection = emptySet(), selectionMode = false),
+                state = it.copy(crumbs = crumbs),
                 folderId = folderId,
                 crumbs = crumbs,
             )
@@ -653,7 +649,7 @@ class BrowserViewModel(
             _state.update {
                 it.copy(
                     crumbs = listOf(Crumb(place.id, place.name)),
-                    selection = emptySet(),
+                    selection = emptySet(), picked = emptyMap(),
                     selectionMode = false,
                     isLoading = true,
                     errorMessage = null,
@@ -668,8 +664,6 @@ class BrowserViewModel(
             tabsFollow(
                 state = it.copy(
                     crumbs = it.crumbs.take(index + 1),
-                    selection = emptySet(),
-                    selectionMode = false,
                 ),
                 folderId = crumb.id,
                 crumbs = it.crumbs.take(index + 1),
@@ -710,23 +704,107 @@ class BrowserViewModel(
 
     fun toggleSelection(file: StorageFile) {
         _state.update { current ->
-            val selection = if (file.id in current.selection) {
-                current.selection - file.id
+            if (file.id in current.picked) {
+                current.copy(
+                    selection = current.selection - file.id,
+                    picked = current.picked - file.id,
+                    selectionMode = current.picked.size > 1,
+                )
             } else {
-                current.selection + file.id
+                current.copy(
+                    selection = current.selection + file.id,
+                    picked = current.picked + (file.id to PickedFile(file, pathOf(current))),
+                    selectionMode = true,
+                )
             }
-            current.copy(selection = selection, selectionMode = true)
         }
     }
 
+    /** Adds everything in the folder on screen, keeping what he picked in other folders. */
     fun selectAll() {
-        _state.update {
-            it.copy(selection = it.items.map { item -> item.id }.toSet(), selectionMode = true)
+        _state.update { current ->
+            val path = pathOf(current)
+            val picked = current.picked.toMutableMap()
+            current.items.forEach { item -> picked[item.id] = PickedFile(item, path) }
+            current.copy(
+                selection = current.selection + current.items.map { it.id },
+                picked = picked,
+                selectionMode = true,
+            )
+        }
+    }
+
+    /** Takes one item out of the selection, from the list of what is selected. */
+    fun removeFromSelection(id: String) {
+        _state.update { current ->
+            val left = current.picked - id
+            current.copy(
+                selection = current.selection - id,
+                picked = left,
+                selectionMode = left.isNotEmpty(),
+                selectionListOpen = current.selectionListOpen && left.isNotEmpty(),
+            )
         }
     }
 
     fun clearSelection() {
-        _state.update { it.copy(selection = emptySet(), selectionMode = false) }
+        _state.update {
+            it.copy(selection = emptySet(), picked = emptyMap(), picked = emptyMap(), selectionMode = false, selectionListOpen = false)
+        }
+    }
+
+    /** Opens the list of what is selected, with the folder each item is in. */
+    fun openSelectionList() {
+        _state.update { it.copy(selectionListOpen = true) }
+    }
+
+    fun closeSelectionList() {
+        _state.update { it.copy(selectionListOpen = false) }
+    }
+
+    /** The folder line a picked file is filed under. */
+    private fun pathOf(state: BrowserUiState): String =
+        state.crumbs.joinToString(" / ") { it.name }
+
+    /**
+     * Re-reads the picked files before acting on them.
+     *
+     * A file can be deleted or moved by another app between picking it and pressing
+     * delete, and a selection now spans folders, so the row that was picked may not be on
+     * screen to be checked. Each one is asked for again: what is gone leaves the selection
+     * and is counted, and what moved is acted on where it is now.
+     */
+    private suspend fun settlePicked(files: List<StorageFile>): List<StorageFile> {
+        val live = mutableListOf<StorageFile>()
+        val gone = mutableSetOf<String>()
+        files.forEach { file ->
+            val fresh = try {
+                provider.get(file.id)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                null
+            }
+            if (fresh == null) gone += file.id else live += fresh
+        }
+        if (gone.isNotEmpty()) {
+            _state.update { current ->
+                current.copy(
+                    selection = current.selection - gone,
+                    picked = current.picked - gone,
+                    selectionMode = (current.picked - gone).isNotEmpty(),
+                )
+            }
+            setMessage(
+                gone.size.toString() +
+                    if (gone.size == 1) {
+                        " item had already gone, so it was left out"
+                    } else {
+                        " items had already gone, so they were left out"
+                    },
+            )
+        }
+        return live
     }
 
     fun setViewMode(mode: ViewMode) {
@@ -951,13 +1029,14 @@ class BrowserViewModel(
         trackedLaunch {
             runAction("Delete") {
                 val path = _state.value.crumbs.joinToString("/") { it.name }
+                val settled = settlePicked(files)
                 val outcomes = mutableMapOf<String, BinKeep>()
                 if (binBridge?.keeps(BinTrigger.DELETE) == true) {
-                    files.forEach { file ->
+                    settled.forEach { file ->
                         outcomes[file.id] = binBridge.keep(file, folderId, path + "/" + file.name, BinTrigger.DELETE)
                     }
                 }
-                val plan = planDelete(files, outcomes)
+                val plan = planDelete(settled, outcomes)
                 val toDelete = plan.toDelete
                 val report = if (toDelete.isEmpty()) {
                     null
@@ -981,7 +1060,7 @@ class BrowserViewModel(
                     )
                 }
                 loadNow(folderId)
-                _state.update { it.copy(selection = emptySet(), selectionMode = false) }
+                _state.update { it.copy(selection = emptySet(), picked = emptyMap(), selectionMode = false) }
                 setMessage(deleteSummary(plan, report?.summary()))
             }
         }
@@ -1002,7 +1081,7 @@ class BrowserViewModel(
         _state.update {
             it.copy(
                 collections = repository.all(),
-                selection = emptySet(),
+                selection = emptySet(), picked = emptyMap(),
                 selectionMode = false,
             )
         }
@@ -1259,9 +1338,16 @@ class BrowserViewModel(
         _state.update { it.copy(clash = null) }
     }
 
-    fun copyFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.COPY)
+    // A selection can span folders, so both of these settle it first: a file another app
+    // removed while it sat in the selection is left out and counted rather than copied from
+    // nowhere, and one that moved is carried from where it is now.
+    fun copyFiles(files: List<StorageFile>) {
+        trackedLaunch { setClipboard(settlePicked(files), ClipboardMode.COPY) }
+    }
 
-    fun cutFiles(files: List<StorageFile>) = setClipboard(files, ClipboardMode.MOVE)
+    fun cutFiles(files: List<StorageFile>) {
+        trackedLaunch { setClipboard(settlePicked(files), ClipboardMode.MOVE) }
+    }
 
     fun paste() {
         val clipboard = _state.value.clipboard ?: return
@@ -1560,7 +1646,7 @@ class BrowserViewModel(
             destinationName = targetName,
         )
         loadNow(folderId)
-        _state.update { it.copy(selection = emptySet()) }
+        _state.update { it.copy(selection = emptySet(), picked = emptyMap()) }
         setMessage("Created " + targetName)
     }
 
@@ -2512,7 +2598,7 @@ class BrowserViewModel(
                 collectionsOpen = false,
                 collectionPlaceId = id,
                 crumbs = listOf(Crumb(id, collection.name)),
-                selection = emptySet(),
+                selection = emptySet(), picked = emptyMap(),
                 selectionMode = false,
                 isLoading = true,
                 errorMessage = null,
@@ -2544,7 +2630,7 @@ class BrowserViewModel(
                 capabilities = ProviderCapabilities(),
                 manualOrder = emptyList(),
                 isLoading = false,
-                selection = emptySet(),
+                selection = emptySet(), picked = emptyMap(),
                 message = if (missing.isEmpty()) {
                     null
                 } else {
@@ -2625,7 +2711,7 @@ class BrowserViewModel(
                 it.copy(
                     collections = repository.all(),
                     addSelectionToCollection = false,
-                    selection = emptySet(),
+                    selection = emptySet(), picked = emptyMap(),
                     selectionMode = false,
                     message = files.size.toString() +
                         (if (files.size == 1) " item added to " else " items added to ") +
@@ -3018,7 +3104,7 @@ class BrowserViewModel(
                     }
                 }
                 record(LoggedOperationKind.RENAME, done)
-                _state.update { it.copy(batchRenameOpen = false, selection = emptySet(), selectionMode = false) }
+                _state.update { it.copy(batchRenameOpen = false, selection = emptySet(), picked = emptyMap(), selectionMode = false) }
                 loadNow(folderId)
                 setMessage("Renamed " + done.size + " items")
             }
@@ -3400,7 +3486,7 @@ class BrowserViewModel(
         _state.update {
             it.copy(
                 clipboard = Clipboard(files, mode),
-                selection = emptySet(),
+                selection = emptySet(), picked = emptyMap(),
                 selectionMode = false,
                 message = when (mode) {
                     ClipboardMode.COPY -> "Copied " + files.size + " item(s)"
