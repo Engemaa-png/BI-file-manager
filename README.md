@@ -334,6 +334,11 @@ Three files in `docs` describe it:
   collection" (a list with a plus), which opens the same picker a single file uses and adds
   every selected item, then puts the selection away and says how many went in. Adding them
   one at a time was the only way before.
+- Dragging a row in the manual arrangement keeps it in its own group: the list always
+  shows folders first and files below them, so a folder dropped among the files lands on
+  the nearest folder place instead of sliding away and snapping back. The whole folder is
+  arranged, so a file a tag filter or the hidden-file setting is keeping off the screen
+  keeps its place while another is dragged.
 - Deleting inside a collection takes the pointer away and leaves the file alone,
   and the message says so: a collection is a set of shortcuts, not a place where
   files disappear. The back arrow leaves the collection and returns to the folder

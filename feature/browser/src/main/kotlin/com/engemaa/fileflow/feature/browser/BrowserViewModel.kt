@@ -783,13 +783,31 @@ class BrowserViewModel(
         val current = _state.value
         if (current.sort.field != SortField.MANUAL) return
         val folderId = current.folderId ?: return
-        val ordered = current.visibleItems.map { it.id }.toMutableList()
-        if (fromIndex !in ordered.indices || toIndex !in ordered.indices) return
-        if (fromIndex == toIndex) return
-        val moved = ordered.removeAt(fromIndex)
-        ordered.add(toIndex, moved)
-        manualOrderRepository?.saveOrder(provider.providerId, folderId, ordered)
-        _state.update { it.copy(manualOrder = ordered) }
+        val visible = current.visibleItems
+        if (fromIndex !in visible.indices || toIndex !in visible.indices) return
+        val dragged = visible[fromIndex]
+        // The list always shows folders first and files below them, so a move only means
+        // something inside the dragged item's own group. A folder dropped among files used
+        // to slide away and come straight back, which is the jump he reported: the drop now
+        // lands on the nearest place in the group the item belongs to.
+        val group = visible.indices.filter { visible[it].isDirectory == dragged.isDirectory }
+        if (group.isEmpty()) return
+        val landing = toIndex.coerceIn(group.first(), group.last())
+        if (landing == fromIndex) return
+        val target = visible[landing]
+        // The whole folder is arranged, not only the part on screen: a file hidden by a tag
+        // filter or a hidden-file setting would otherwise lose its place on every drag.
+        val order = current.manualOrder.withIndex().associate { (index, id) -> id to index }
+        val full = current.items
+            .sortedWith(compareBy({ order[it.id] ?: Int.MAX_VALUE }, { it.name.lowercase() }))
+            .map { it.id }
+            .toMutableList()
+        full.remove(dragged.id)
+        val at = full.indexOf(target.id)
+        if (at < 0) return
+        full.add(if (landing > fromIndex) at + 1 else at, dragged.id)
+        manualOrderRepository?.saveOrder(provider.providerId, folderId, full)
+        _state.update { it.copy(manualOrder = full) }
     }
 
     fun toggleSortDirection() {
