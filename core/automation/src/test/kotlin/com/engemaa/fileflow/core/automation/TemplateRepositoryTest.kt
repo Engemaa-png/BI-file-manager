@@ -3,6 +3,7 @@ package com.engemaa.fileflow.core.automation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.engemaa.fileflow.app.read
 
 /**
  * Reading what he typed into the repository field.

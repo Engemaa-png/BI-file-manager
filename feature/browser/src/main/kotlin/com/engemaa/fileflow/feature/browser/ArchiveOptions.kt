@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
 import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
+import com.engemaa.fileflow.app.read
 
 /**
  * The two choices about folders around an archive.

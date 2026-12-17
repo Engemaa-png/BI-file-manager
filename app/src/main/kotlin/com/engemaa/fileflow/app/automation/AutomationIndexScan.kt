@@ -7,6 +7,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import com.engemaa.fileflow.app.BinPolicyStore
+import com.engemaa.fileflow.app.BinStore
+import com.engemaa.fileflow.app.IndexGroupRebuild
+import com.engemaa.fileflow.app.read
 
 /**
  * The rules that asked to run when an index scan finishes.

@@ -5,6 +5,7 @@ import com.engemaa.fileflow.core.automation.AutomationRule
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
+import com.engemaa.fileflow.app.read
 
 /**
  * Reading a templates repository over the network.

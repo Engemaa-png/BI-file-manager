@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
 import androidx.annotation.StringRes
+import com.engemaa.fileflow.app.read
 
 /**
  * The small details under a file name, and which of them he wants to see.

@@ -6,6 +6,7 @@ import java.util.zip.Deflater
 import java.util.zip.Inflater
 import java.util.zip.DeflaterOutputStream
 import java.util.zip.InflaterInputStream
+import com.engemaa.fileflow.app.read
 
 /**
  * Where the bin's index lives. The app keeps it in SQLite, the same way it keeps

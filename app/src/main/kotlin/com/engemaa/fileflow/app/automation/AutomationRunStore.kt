@@ -6,6 +6,7 @@ import com.engemaa.fileflow.core.automation.RunItem
 import com.engemaa.fileflow.core.automation.RunState
 import org.json.JSONArray
 import org.json.JSONObject
+import com.engemaa.fileflow.app.read
 
 /** Where a finished run is kept, so its per-file results survive the app closing. */
 internal interface RunRecorder {

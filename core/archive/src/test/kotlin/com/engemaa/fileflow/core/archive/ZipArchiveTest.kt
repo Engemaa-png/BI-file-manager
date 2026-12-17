@@ -13,6 +13,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.engemaa.fileflow.app.back
+import com.engemaa.fileflow.app.read
 
 class ZipArchiveTest {
 

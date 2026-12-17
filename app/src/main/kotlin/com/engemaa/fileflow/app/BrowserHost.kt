@@ -103,6 +103,9 @@ import com.engemaa.fileflow.app.automation.AutomationRuleStore
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
 import com.engemaa.fileflow.app.automation.LastRun
 import com.engemaa.fileflow.app.automation.AutomationSheet
+import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
+import com.engemaa.fileflow.feature.browser.HiddenFilesRepository
+import com.engemaa.fileflow.feature.browser.HistorySettingsRepository
 
 /**
  * Wires one storage root to the browser: provider, operation engine, ZIP

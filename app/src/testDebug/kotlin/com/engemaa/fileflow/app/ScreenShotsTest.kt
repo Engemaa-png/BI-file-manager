@@ -83,6 +83,29 @@ import org.robolectric.annotation.GraphicsMode
 import com.engemaa.fileflow.app.automation.AutomationsSection
 import com.engemaa.fileflow.app.automation.PreviewResult
 import com.engemaa.fileflow.app.automation.PreviewDialog
+import com.engemaa.fileflow.core.automation.AutomationExplainer
+import com.engemaa.fileflow.core.automation.AutomationFile
+import com.engemaa.fileflow.core.bin.BinItem
+import com.engemaa.fileflow.core.bin.BinKind
+import com.engemaa.fileflow.core.bin.BinStorage
+import com.engemaa.fileflow.core.bin.BinSummary
+import com.engemaa.fileflow.core.bin.BinTrigger
+import com.engemaa.fileflow.core.model.ClashSide
+import com.engemaa.fileflow.core.model.Collection
+import com.engemaa.fileflow.core.model.CollectionEntry
+import com.engemaa.fileflow.core.model.ConflictRules
+import com.engemaa.fileflow.core.model.Numbers
+import com.engemaa.fileflow.core.model.PreviewKind
+import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
+import com.engemaa.fileflow.feature.browser.BinScreen
+import com.engemaa.fileflow.feature.browser.CollectionsDialog
+import com.engemaa.fileflow.feature.browser.DuplicateGroupView
+import com.engemaa.fileflow.feature.browser.FolderChooserDialog
+import com.engemaa.fileflow.feature.browser.FolderSpace
+import com.engemaa.fileflow.feature.browser.IconPickerDialog
+import com.engemaa.fileflow.feature.browser.LargestFileView
+import com.engemaa.fileflow.feature.browser.PathSuggestion
+import com.engemaa.fileflow.feature.browser.PreviewState
 
 /**
  * What the screens actually look like, and how readable they are.

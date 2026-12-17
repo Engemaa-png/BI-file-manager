@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.app.locale
 
 /**
  * The grid layout: tiles that wrap to the screen width.

@@ -24,6 +24,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.app.BinPolicyStore
+import com.engemaa.fileflow.app.BinStore
+import com.engemaa.fileflow.app.IndexGroupRebuild
+import com.engemaa.fileflow.app.read
 
 /**
  * The watch that lets a rule with "when something in the folder changes" run on

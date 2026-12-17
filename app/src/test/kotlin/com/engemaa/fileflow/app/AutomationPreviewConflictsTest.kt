@@ -13,6 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import com.engemaa.fileflow.app.automation.previewRule
+import com.engemaa.fileflow.core.automation.AutomationAction
 
 /**
  * The two things a list of matches cannot show: what the files add up to, and which

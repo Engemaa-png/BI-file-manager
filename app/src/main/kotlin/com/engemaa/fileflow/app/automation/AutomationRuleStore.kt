@@ -15,6 +15,7 @@ import com.engemaa.fileflow.core.automation.TextComparison
 import com.engemaa.fileflow.core.automation.TimeComparison
 import org.json.JSONArray
 import org.json.JSONObject
+import com.engemaa.fileflow.app.read
 
 /**
  * Where the automation rules live, and what each rule has already copied.

@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.app.MainActivity
 
 /**
  * The notification a rule can send.

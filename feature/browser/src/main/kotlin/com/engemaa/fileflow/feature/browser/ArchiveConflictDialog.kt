@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
 import com.engemaa.fileflow.core.archive.ZipSource
+import com.engemaa.fileflow.core.archive.ArchiveType
 
 /**
  * What he is asked when two things would share a name inside an archive.

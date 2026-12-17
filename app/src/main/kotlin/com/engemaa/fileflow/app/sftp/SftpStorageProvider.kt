@@ -18,6 +18,9 @@ import kotlinx.coroutines.withContext
 import org.apache.sshd.client.session.ClientSession
 import org.apache.sshd.sftp.client.SftpClient
 import org.apache.sshd.sftp.client.SftpClientFactory
+import com.engemaa.fileflow.app.read
+import com.engemaa.fileflow.core.automation.attempt
+import com.engemaa.fileflow.core.model.Collection
 
 /**
  * Where the host key a server offers is remembered.

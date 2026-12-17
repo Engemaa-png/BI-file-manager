@@ -3,6 +3,7 @@ package com.engemaa.fileflow.app.sftp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.engemaa.fileflow.core.automation.attempt
 
 class SftpTimeoutsTest {
 

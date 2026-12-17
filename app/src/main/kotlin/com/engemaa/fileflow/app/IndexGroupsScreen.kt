@@ -53,6 +53,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
+import com.engemaa.fileflow.core.index.IndexState
 
 /**
  * The index groups: one page, reached from the side sheet and from Settings.

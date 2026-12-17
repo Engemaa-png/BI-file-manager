@@ -4,6 +4,7 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.InputStream
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
+import com.engemaa.fileflow.app.read
 
 /**
  * Reads a 7z archive: what is inside it, and how to get it out.

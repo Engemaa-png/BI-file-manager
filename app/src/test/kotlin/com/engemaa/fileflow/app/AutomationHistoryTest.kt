@@ -18,6 +18,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import com.engemaa.fileflow.app.automation.AutomationRunner
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
+import com.engemaa.fileflow.core.automation.AutomationAction
 
 class AutomationHistoryTest {
 

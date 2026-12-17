@@ -2,6 +2,7 @@ package com.engemaa.fileflow.core.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.engemaa.fileflow.app.read
 
 /**
  * Whether two files that want the same name are the same file.

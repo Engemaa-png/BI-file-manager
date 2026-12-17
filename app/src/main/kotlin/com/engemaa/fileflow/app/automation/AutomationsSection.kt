@@ -75,6 +75,10 @@ import com.engemaa.fileflow.core.automation.TimeComparison
 import java.io.File
 import java.util.UUID
 import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.app.IndexGroupRebuild
+import com.engemaa.fileflow.app.SearchIndexStore
+import com.engemaa.fileflow.app.describe
+import com.engemaa.fileflow.app.read
 
 /**
  * The automation rules: the list, and the builder for one rule.

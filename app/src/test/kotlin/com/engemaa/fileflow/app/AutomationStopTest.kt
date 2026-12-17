@@ -26,6 +26,7 @@ import com.engemaa.fileflow.app.automation.AutomationQueue
 import com.engemaa.fileflow.app.automation.AutomationRunStore
 import com.engemaa.fileflow.app.automation.AutomationRunner
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
+import com.engemaa.fileflow.core.automation.AutomationAction
 
 /**
  * Stopping: the switch, the gate, and a run that can be stopped between files.
