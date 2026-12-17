@@ -446,7 +446,7 @@
     <string name="journal_never_started">لم تبدأ</string>
     <string name="journal_progress">اكتمل %1$d من %2$d عنصراً</string>
     <string name="journal_failed_count">فشل %1$d</string>
-    <string name="chrome_search_or_path">ابحث في %1$s، أو اكتب مساراً: / للأعلى، ~ لهذا المكان، ./ هنا، ../ لما فوقه</string>
+    <string name="chrome_search_or_path">ابحث في %1$s، أو اكتب مساراً: / أو ~ للأعلى، ./ هنا، ../ لما فوقه</string>
     <string name="path_no_folder">لا يوجد مجلد هنا يبدأ بهذا.</string>
     <string name="path_missing">لا يوجد مجلد على هذا المسار.</string>
     <string name="sheet_item_bin">المهملات</string>

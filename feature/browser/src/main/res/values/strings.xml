@@ -371,7 +371,7 @@
     <string name="journal_never_started">Never started</string>
     <string name="journal_progress">%1$d of %2$d items finished</string>
     <string name="journal_failed_count">%1$d failed</string>
-    <string name="chrome_search_or_path">Search in %1$s, or type a path: / for the top, ~ for this place, ./ here, ../ above</string>
+    <string name="chrome_search_or_path">Search in %1$s, or type a path: / or ~ for the top, ./ here, ../ above</string>
     <string name="path_no_folder">No folder here starts with that.</string>
     <string name="path_missing">There is no folder at that path.</string>
     <string name="sheet_item_bin">Bin</string>

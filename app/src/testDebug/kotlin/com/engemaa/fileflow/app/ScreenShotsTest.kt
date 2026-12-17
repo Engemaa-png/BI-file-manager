@@ -122,6 +122,26 @@ class ScreenShotsTest {
         return bitmap
     }
 
+    /**
+     * Draws the window without waiting for the screen to settle.
+     *
+     * The same reason the dialog one exists: a focused text field's cursor blinks forever, so
+     * a screen holding one never reports itself idle. The clock is moved by hand instead.
+     */
+    private fun captureNoIdle(name: String): Bitmap {
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
+        File(shots, name + ".png").outputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        return bitmap
+    }
+
     private fun render(name: String, content: @Composable () -> Unit): Bitmap {
         compose.setContent {
             FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
@@ -2025,6 +2045,58 @@ class ScreenShotsTest {
             )
         }
         report("icon-picker-de", saveDialog("icon-picker-de"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the empty search field in Arabic, with its hint`() {
+        // The hint is the whole of this picture: it is the only place the field says it takes
+        // a path as well as a word, and it is the last line of English the sweep was for.
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("note.txt", "text/plain")),
+            deviceStorageRootId = "root",
+        )
+        val searchWord = compose.activity.getString(
+            com.engemaa.fileflow.feature.browser.R.string.chrome_search,
+        )
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                BrowserScreen(state = state, actions = quietActions())
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithContentDescription(searchWord).performClick()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        report("search-hint-ar", captureNoIdle("search-hint-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `the empty search field in German, with its hint`() {
+        val state = BrowserUiState(
+            folderId = "root",
+            crumbs = listOf(Crumb("root", "Internal storage")),
+            items = listOf(file("note.txt", "text/plain")),
+            deviceStorageRootId = "root",
+        )
+        val searchWord = compose.activity.getString(
+            com.engemaa.fileflow.feature.browser.R.string.chrome_search,
+        )
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                BrowserScreen(state = state, actions = quietActions())
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithContentDescription(searchWord).performClick()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        report("search-hint-de", captureNoIdle("search-hint-de"))
     }
 
 }
