@@ -135,8 +135,9 @@ everything else is listed as not built yet.
   Arabic heading for a kind of file isolates the extension, so ".txt" keeps its dot at the
   front: a dot is direction-neutral and would otherwise take the paragraph's direction.
 - The search field is the one place a path is typed, and its hint says so in the language that
-  is on: "Search in Documents, or type a path: / or ~ for the top, ./ here, ../ above", and the
-  same in Arabic and German. The hint used to say "~ for this place", which is not what the
+  is on: "Search in Documents, or type a path", and the same in Arabic and German. The four
+  examples of the path symbols are not in the hint: it is one line in a field that has room
+  for one line, and the suggestion rows teach the syntax as soon as a slash is typed. The hint used to say "~ for this place", which is not what the
   field does with it: "~" is the top of the place, the same as "/". The hint names the place
   the way the breadcrumb above it does, so the top of internal storage is "Internal storage" in
   English and "التخزين الداخلي" in Arabic, not the provider's name in every language. The two
