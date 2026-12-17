@@ -83,14 +83,22 @@ class BinTest {
     }
 
     @Test
-    fun `the row says which of the two happened instead of implying a saving`() {
+    fun `the row carries the two sizes, so the screen can say what happened`() {
         val stored = item(storage = BinStorage.STORED)
-        val compressed = item(storage = BinStorage.COMPRESSED, originalBytes = 2_000_000L, storedBytes = 500_000L)
+        val compressed = item(
+            storage = BinStorage.COMPRESSED,
+            originalBytes = 2_000_000L,
+            storedBytes = 500_000L,
+        )
 
-        assertTrue(BinCompression.describe(stored).contains("does not shrink"))
-        val line = BinCompression.describe(compressed)
-        assertTrue(line.contains("1.9 MB"))
-        assertTrue(line.contains("488 KB"))
+        val storedRow = BinRows.describe(stored, fileStillThere = true)
+        assertEquals(BinStorage.STORED, storedRow.storage)
+        assertEquals(2_000L, storedRow.originalBytes)
+
+        val compressedRow = BinRows.describe(compressed, fileStillThere = true)
+        assertEquals(BinStorage.COMPRESSED, compressedRow.storage)
+        assertEquals(2_000_000L, compressedRow.originalBytes)
+        assertEquals(500_000L, compressedRow.storedBytes)
     }
 
     @Test
@@ -115,25 +123,18 @@ class BinTest {
     }
 
     @Test
-    fun `the bin line counts what is held and says the period`() {
+    fun `the bin line carries the count, the size and the period, for the screen to word`() {
         val policy = BinPolicy(retentionDays = 3)
         val items = listOf(
             item(id = "a", storedBytes = 1_500_000L),
             item(id = "b", storedBytes = 500_000L),
         )
 
-        val line = BinRetention.describe(items, policy)
+        val facts = BinRetention.facts(items, policy)
 
-        assertTrue(line.contains("2 items"))
-        assertTrue(line.contains("1.9 MB"))
-        assertTrue(line.contains("3 days"))
-        assertEquals("Nothing in the bin.", BinRetention.describe(emptyList(), policy))
-    }
-
-    @Test
-    fun `one day reads as a day, not as days`() {
-        val line = BinRetention.describe(listOf(item()), BinPolicy(retentionDays = 1))
-
-        assertTrue(line.contains("1 day."))
+        assertEquals(2, facts.count)
+        assertEquals(2_000_000L, facts.heldBytes)
+        assertEquals(3, facts.retentionDays)
+        assertEquals(0, BinRetention.facts(emptyList(), policy).count)
     }
 }

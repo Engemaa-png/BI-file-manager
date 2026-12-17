@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.formatSize
+import androidx.compose.ui.res.stringResource
 
 /**
  * What a file looks like without leaving the app.
@@ -32,7 +33,7 @@ import com.engemaa.fileflow.core.model.formatSize
  * a format this app cannot draw.
  */
 @Composable
-internal fun PreviewDialog(
+fun PreviewDialog(
     state: PreviewState,
     onDismiss: () -> Unit,
 ) {
@@ -65,7 +66,7 @@ internal fun PreviewDialog(
 
                     bitmap != null -> Image(
                         bitmap = bitmap,
-                        contentDescription = "Preview of " + state.name,
+                        contentDescription = stringResource(R.string.preview_of, state.name),
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -105,7 +106,7 @@ internal fun PreviewDialog(
                     }
 
                     else -> Text(
-                        text = "There is nothing to show for this file.",
+                        text = stringResource(R.string.preview_nothing),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -113,7 +114,7 @@ internal fun PreviewDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
         },
     )
 }

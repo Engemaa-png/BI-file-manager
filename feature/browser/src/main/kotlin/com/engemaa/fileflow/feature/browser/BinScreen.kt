@@ -30,9 +30,32 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.bin.BinRows
+import com.engemaa.fileflow.core.bin.BinStorage
+import com.engemaa.fileflow.core.bin.BinSummary
+import com.engemaa.fileflow.core.model.SizeFormat
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.res.stringResource
+
+/**
+ * What the bin holds, said in the language that is on.
+ *
+ * The count, the size and the period are facts; the sentence around them is the screen's.
+ */
+@Composable
+private fun binSummaryLine(summary: BinSummary): String {
+    if (summary.count == 0) return stringResource(R.string.bin_empty_title)
+    val items = pluralStringResource(R.plurals.bin_items, summary.count, summary.count)
+    val size = SizeFormat.of(summary.heldBytes)
+    val period = if (summary.retentionDays <= 0) {
+        stringResource(R.string.bin_kept_until_emptied)
+    } else {
+        pluralStringResource(R.plurals.bin_kept_days, summary.retentionDays, summary.retentionDays)
+    }
+    return stringResource(R.string.bin_summary, items, size, period)
+}
 
 /**
  * The bin, as a place of its own rather than a dialog.
@@ -43,9 +66,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
  * held file always can, a note only while the file it points at is still there.
  */
 @Composable
-internal fun BinScreen(
+fun BinScreen(
     items: List<BinItem>,
-    summary: String,
+    summary: BinSummary,
     enabled: Boolean = true,
     gone: Set<String>,
     onBack: () -> Unit,
@@ -72,11 +95,11 @@ internal fun BinScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back to the files",
+                        contentDescription = stringResource(R.string.bin_back),
                     )
                 }
                 Text(
-                    text = "Bin",
+                    text = stringResource(R.string.bin_title),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f),
                 )
@@ -88,12 +111,12 @@ internal fun BinScreen(
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(modifier = Modifier.size(6.dp))
-                        Text("Empty")
+                        Text(stringResource(R.string.bin_empty_action))
                     }
                 }
             }
             Text(
-                text = summary,
+                text = binSummaryLine(summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -115,12 +138,11 @@ internal fun BinScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "Nothing in the bin.",
+                        text = stringResource(R.string.bin_empty_title),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        text = "Files you delete come here when the bin is on, and stay for as " +
-                            "long as you set in Settings.",
+                        text = stringResource(R.string.bin_empty_note),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp),
@@ -129,8 +151,7 @@ internal fun BinScreen(
             } else {
                 if (!enabled) {
                 Text(
-                    text = "The bin is off, so a delete removes the file for good. " +
-                        "Turning it on is a switch in Settings, under Bin.",
+                    text = stringResource(R.string.bin_off_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -150,6 +171,26 @@ internal fun BinScreen(
             }
         }
     }
+}
+
+/**
+ * What one row says about how the item is held, in the language that is on.
+ */
+@Composable
+private fun binRowLine(row: BinRows.Row, stillThere: Boolean): String = when {
+    row.storage == BinStorage.REFERENCE && stillThere ->
+        stringResource(
+            R.string.bin_row_reference,
+            row.referencePath ?: stringResource(R.string.bin_row_reference_unknown),
+        )
+    row.storage == BinStorage.REFERENCE -> stringResource(R.string.bin_row_reference_gone)
+    row.storage == BinStorage.COMPRESSED ->
+        stringResource(
+            R.string.bin_row_compressed,
+            SizeFormat.of(row.originalBytes),
+            SizeFormat.of(row.storedBytes),
+        )
+    else -> stringResource(R.string.bin_row_stored)
 }
 
 @Composable
@@ -176,7 +217,7 @@ private fun BinRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = row.text,
+                text = binRowLine(row, stillThere),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -185,14 +226,14 @@ private fun BinRow(
             IconButton(onClick = onRestore) {
                 Icon(
                     imageVector = Icons.Default.Restore,
-                    contentDescription = "Put " + item.name + " back",
+                    contentDescription = stringResource(R.string.bin_restore_item, item.name),
                 )
             }
         }
         IconButton(onClick = onDrop) {
             Icon(
                 imageVector = Icons.Default.DeleteForever,
-                contentDescription = "Remove " + item.name + " from the bin",
+                contentDescription = stringResource(R.string.bin_drop_item, item.name),
             )
         }
     }

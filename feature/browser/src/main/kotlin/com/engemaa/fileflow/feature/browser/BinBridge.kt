@@ -3,6 +3,7 @@ package com.engemaa.fileflow.feature.browser
 import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.bin.BinTrigger
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.bin.BinSummary
 
 /**
  * The browser knows a delete should be recoverable but not where the bin keeps
@@ -50,7 +51,7 @@ interface BinBridge {
     fun items(): List<BinItem>
 
     /** The line above the list: how much, how many, for how long. */
-    fun summary(): String
+    fun facts(): BinSummary
 
     /**
      * Puts one item back into the folder the user is looking at.

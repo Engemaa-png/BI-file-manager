@@ -15,6 +15,7 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.feature.browser.BinBridge
 import java.io.File
+import com.engemaa.fileflow.core.bin.BinSummary
 
 /**
  * Connects the browser's delete to the bin.
@@ -137,7 +138,7 @@ class ProviderBinBridge(
 
     override fun items(): List<BinItem> = keeper().items()
 
-    override fun summary(): String = keeper().summary()
+    override fun facts(): BinSummary = keeper().facts()
 
     override suspend fun restore(id: String, intoFolderId: String): Boolean {
         val provider = this.provider ?: return false

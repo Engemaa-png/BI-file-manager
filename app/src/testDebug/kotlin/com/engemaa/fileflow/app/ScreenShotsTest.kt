@@ -946,6 +946,143 @@ class ScreenShotsTest {
         report("path-suggest-de", bitmap)
     }
 
+    /** Two items in the bin: one packed, one a note whose file is still there. */
+    private fun binItems(): List<com.engemaa.fileflow.core.bin.BinItem> = listOf(
+        com.engemaa.fileflow.core.bin.BinItem(
+            id = "bin-1",
+            name = "holiday.mp4",
+            originalFolderId = "root/DCIM",
+            originalPath = "Internal storage / DCIM / holiday.mp4",
+            kind = com.engemaa.fileflow.core.bin.BinKind.FILE,
+            deletedAt = 1_766_000_000_000L,
+            originalBytes = 41_000_000L,
+            storedBytes = 12_400_000L,
+            storage = com.engemaa.fileflow.core.bin.BinStorage.COMPRESSED,
+            trigger = com.engemaa.fileflow.core.bin.BinTrigger.DELETE,
+        ),
+        com.engemaa.fileflow.core.bin.BinItem(
+            id = "bin-2",
+            name = "old-notes.txt",
+            originalFolderId = "root/Download",
+            originalPath = "Internal storage / Download / old-notes.txt",
+            kind = com.engemaa.fileflow.core.bin.BinKind.FILE,
+            deletedAt = 1_765_900_000_000L,
+            originalBytes = 4_200L,
+            storedBytes = 0L,
+            storage = com.engemaa.fileflow.core.bin.BinStorage.REFERENCE,
+            trigger = com.engemaa.fileflow.core.bin.BinTrigger.CUT,
+            referencePath = "Internal storage / Documents / old-notes.txt",
+        ),
+    )
+
+    private fun binSummary() = com.engemaa.fileflow.core.bin.BinSummary(
+        count = 2,
+        heldBytes = 12_404_200L,
+        retentionDays = 3,
+    )
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the bin in Arabic`() {
+        // Every line on this screen was English before: the title, the count, what each row
+        // says about how the item is held, and the two buttons on a row.
+        val bitmap = render("bin-ar") {
+            com.engemaa.fileflow.feature.browser.BinScreen(
+                items = binItems(),
+                summary = binSummary(),
+                gone = emptySet(),
+                onBack = {},
+                onRestore = {},
+                onDrop = {},
+                onEmpty = {},
+            )
+        }
+        report("bin-ar", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `the bin in German`() {
+        val bitmap = render("bin-de") {
+            com.engemaa.fileflow.feature.browser.BinScreen(
+                items = binItems(),
+                summary = binSummary(),
+                gone = emptySet(),
+                onBack = {},
+                onRestore = {},
+                onDrop = {},
+                onEmpty = {},
+            )
+        }
+        report("bin-de", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `a preview with nothing to show, in Arabic`() {
+        val bitmap = render("preview-nothing-ar") {
+            com.engemaa.fileflow.feature.browser.PreviewDialog(
+                state = com.engemaa.fileflow.feature.browser.PreviewState(
+                    name = "archive.7z",
+                    kind = com.engemaa.fileflow.core.model.PreviewKind.NONE,
+                    loading = false,
+                ),
+                onDismiss = {},
+            )
+        }
+        report("preview-nothing-ar", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `a preview with nothing to show, in German`() {
+        val bitmap = render("preview-nothing-de") {
+            com.engemaa.fileflow.feature.browser.PreviewDialog(
+                state = com.engemaa.fileflow.feature.browser.PreviewState(
+                    name = "archive.7z",
+                    kind = com.engemaa.fileflow.core.model.PreviewKind.NONE,
+                    loading = false,
+                ),
+                onDismiss = {},
+            )
+        }
+        report("preview-nothing-de", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the folder chooser in Arabic, over a real folder`() {
+        val home = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "catfe-chooser-ar")
+        File(home, "DCIM").mkdirs()
+        File(home, "Download").mkdirs()
+        val bitmap = render("chooser-ar") {
+            com.engemaa.fileflow.feature.browser.FolderChooserDialog(
+                startFolder = home.absolutePath,
+                title = "Save to a folder on the phone",
+                onPick = { _, _ -> },
+                onDismiss = {},
+            )
+        }
+        report("chooser-ar", bitmap)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `the folder chooser in German, over a real folder`() {
+        val home = File(System.getProperty("java.io.tmpdir") ?: "/tmp", "catfe-chooser-de")
+        File(home, "DCIM").mkdirs()
+        File(home, "Download").mkdirs()
+        val bitmap = render("chooser-de") {
+            com.engemaa.fileflow.feature.browser.FolderChooserDialog(
+                startFolder = home.absolutePath,
+                title = "Save to a folder on the phone",
+                onPick = { _, _ -> },
+                onDismiss = {},
+            )
+        }
+        report("chooser-de", bitmap)
+    }
+
     @Test
     fun `a theme section, with Show old and Show new`() {
         render("theme-section-behind") {

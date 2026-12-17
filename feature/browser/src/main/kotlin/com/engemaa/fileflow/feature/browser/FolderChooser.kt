@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.io.File
+import androidx.compose.ui.res.stringResource
 
 /**
  * Picks a folder for a collection to create things in.
@@ -33,7 +34,7 @@ import java.io.File
  * of opening into an error.
  */
 @Composable
-internal fun FolderChooserDialog(
+fun FolderChooserDialog(
     startFolder: String?,
     title: String,
     onPick: (folderId: String, folderName: String) -> Unit,
@@ -74,13 +75,13 @@ internal fun FolderChooserDialog(
                             .padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Up one folder", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.chooser_up), style = MaterialTheme.typography.bodyMedium)
                     }
                     HorizontalDivider()
                 }
                 if (folders.isEmpty()) {
                     Text(
-                        text = "No folders inside this one.",
+                        text = stringResource(R.string.chooser_empty),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -101,10 +102,10 @@ internal fun FolderChooserDialog(
         confirmButton = {
             TextButton(
                 onClick = { onPick(current, File(current).name.ifBlank { current }) },
-            ) { Text("Use this folder") }
+            ) { Text(stringResource(R.string.chooser_use)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
     )
 }

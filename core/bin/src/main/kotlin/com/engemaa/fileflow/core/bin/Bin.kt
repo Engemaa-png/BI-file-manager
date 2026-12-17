@@ -139,22 +139,6 @@ object BinCompression {
     fun result(compressedBytes: Long, originalBytes: Long): BinStorage =
         if (compressedBytes in 1 until originalBytes) BinStorage.COMPRESSED else BinStorage.STORED
 
-    /** One line for the row, saying what happened rather than implying a saving. */
-    fun describe(item: BinItem): String = when (item.storage) {
-        BinStorage.COMPRESSED -> "Stored compressed: " +
-            bytes(item.originalBytes) + " to " + bytes(item.storedBytes)
-
-        BinStorage.STORED -> "Stored as it was: this kind does not shrink"
-
-        // A note holds no bytes, so there is no saving to describe.
-        BinStorage.REFERENCE -> "Still on the device"
-    }
-
-    private fun bytes(value: Long): String = when {
-        value >= 1024L * 1024L -> String.format("%.1f MB", value / (1024.0 * 1024.0))
-        value >= 1024L -> String.format("%.0f KB", value / 1024.0)
-        else -> value.toString() + " B"
-    }
 }
 
 /**
@@ -166,29 +150,39 @@ object BinCompression {
  */
 object BinRows {
 
-    data class Row(val text: String, val canRestore: Boolean)
+    /**
+     * What one row says, as facts.
+     *
+     * The name, how it is held, what it saved, and whether the file a note points at is still
+     * there. The screen words the sentence: built here it was English on every row.
+     */
+    data class Row(
+        val name: String,
+        val storage: BinStorage,
+        val originalBytes: Long,
+        val storedBytes: Long,
+        val referencePath: String?,
+        val canRestore: Boolean,
+    )
 
-    fun describe(item: BinItem, fileStillThere: Boolean): Row = when {
-        !item.isReference -> Row(
-            text = item.name + " - " + BinCompression.describe(item),
-            canRestore = true,
-        )
-
-        fileStillThere -> Row(
-            text = item.name + " - still on the device at " +
-                (item.referencePath ?: "the folder it was moved to"),
-            canRestore = true,
-        )
-
-        else -> Row(
-            text = item.name + " - no longer there: it has moved again or been deleted, " +
-                "so there is nothing to put back",
-            canRestore = false,
-        )
-    }
+    fun describe(item: BinItem, fileStillThere: Boolean): Row = Row(
+        name = item.name,
+        storage = item.storage,
+        originalBytes = item.originalBytes,
+        storedBytes = item.storedBytes,
+        referencePath = item.referencePath,
+        canRestore = !item.isReference || fileStillThere,
+    )
 }
 
 /** Which items are past the period the user set. */
+/** What the bin holds: how many, how big, and how long they are kept (0 means until emptied). */
+data class BinSummary(
+    val count: Int,
+    val heldBytes: Long,
+    val retentionDays: Int,
+)
+
 object BinRetention {
 
     /** When this item leaves the bin, or null when the bin is kept until emptied. */
@@ -207,23 +201,16 @@ object BinRetention {
     }
 
     /** What the bin screen says above the list. */
-    fun describe(items: List<BinItem>, policy: BinPolicy): String {
-        if (items.isEmpty()) return "Nothing in the bin."
-        val held = items.sumOf { it.heldBytes }
-        val period = if (policy.retentionDays == 0) {
-            "kept until you empty it"
-        } else {
-            "kept for " + policy.retentionDays +
-                if (policy.retentionDays == 1) " day" else " days"
-        }
-        val count = items.size.toString() + if (items.size == 1) " item" else " items"
-        return count + ", " + bytes(held) + ", " + period + "."
-    }
+    /**
+     * What the bin holds, as facts.
+     *
+     * A count, a size and how long things are kept: the screen words them, because a sentence
+     * built here is English whatever language the screen is in.
+     */
+    fun facts(items: List<BinItem>, policy: BinPolicy): BinSummary = BinSummary(
+        count = items.size,
+        heldBytes = items.sumOf { it.heldBytes },
+        retentionDays = policy.retentionDays,
+    )
 
-    private fun bytes(value: Long): String = when {
-        value >= 1024L * 1024L * 1024L -> String.format("%.1f GB", value / (1024.0 * 1024.0 * 1024.0))
-        value >= 1024L * 1024L -> String.format("%.1f MB", value / (1024.0 * 1024.0))
-        value >= 1024L -> String.format("%.0f KB", value / 1024.0)
-        else -> value.toString() + " B"
-    }
 }

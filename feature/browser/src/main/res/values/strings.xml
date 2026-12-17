@@ -390,4 +390,34 @@
     <string name="sheet_item_copy_server_detail">Copies files to one of the servers you saved.</string>
     <string name="sheet_item_automations">Automations</string>
     <string name="sheet_item_automations_detail">Rules that move, rename or clear out files for you.</string>
+    <string name="bin_title">Bin</string>
+    <string name="bin_back">Back to the files</string>
+    <string name="bin_empty_action">Empty</string>
+    <string name="bin_empty_title">Nothing in the bin.</string>
+    <string name="bin_empty_note">Files you delete come here when the bin is on, and stay for as long as you set in Settings.</string>
+    <string name="bin_off_note">The bin is off, so a delete removes the file for good. Turning it on is a switch in Settings, under Bin.</string>
+    <string name="bin_restore_item">Put %1$s back</string>
+    <string name="bin_drop_item">Remove %1$s from the bin</string>
+    <string name="preview_of">Preview of %1$s</string>
+    <string name="preview_nothing">There is nothing to show for this file.</string>
+    <string name="common_close">Close</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="chooser_up">Up one folder</string>
+    <string name="chooser_empty">No folders inside this one.</string>
+    <string name="chooser_use">Use this folder</string>
+    <string name="bin_summary">%1$s, %2$s, %3$s.</string>
+    <string name="bin_kept_until_emptied">kept until you empty it</string>
+    <plurals name="bin_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="bin_kept_days">
+        <item quantity="one">kept for %1$d day</item>
+        <item quantity="other">kept for %1$d days</item>
+    </plurals>
+    <string name="bin_row_compressed">Stored compressed: %1$s to %2$s</string>
+    <string name="bin_row_stored">Stored as it was: this kind does not shrink</string>
+    <string name="bin_row_reference">Still on the device at %1$s</string>
+    <string name="bin_row_reference_unknown">the folder it was moved to</string>
+    <string name="bin_row_reference_gone">No longer there: it has moved again or been deleted, so there is nothing to put back</string>
 </resources>

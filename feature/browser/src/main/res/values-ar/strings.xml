@@ -465,4 +465,42 @@
     <string name="sheet_item_copy_server_detail">ينسخ الملفات إلى أحد الخوادم المحفوظة.</string>
     <string name="sheet_item_automations">الأتمتة</string>
     <string name="sheet_item_automations_detail">قواعد تنقل الملفات أو تعيد تسميتها أو تنظفها بدلاً منك.</string>
+    <string name="bin_title">المهملات</string>
+    <string name="bin_back">العودة إلى الملفات</string>
+    <string name="bin_empty_action">أفرغ</string>
+    <string name="bin_empty_title">لا شيء في المهملات.</string>
+    <string name="bin_empty_note">الملفات التي تحذفها تأتي إلى هنا عندما تكون المهملات مفعّلة، وتبقى للمدة التي تحددها في الإعدادات.</string>
+    <string name="bin_off_note">المهملات متوقفة، فالحذف يزيل الملف نهائياً. تفعيلها مفتاح في الإعدادات، تحت المهملات.</string>
+    <string name="bin_restore_item">أعِد %1$s</string>
+    <string name="bin_drop_item">أزل %1$s من المهملات</string>
+    <string name="preview_of">معاينة %1$s</string>
+    <string name="preview_nothing">لا يوجد ما يُعرض لهذا الملف.</string>
+    <string name="common_close">إغلاق</string>
+    <string name="common_cancel">إلغاء</string>
+    <string name="chooser_up">إلى المجلد الأعلى</string>
+    <string name="chooser_empty">لا توجد مجلدات داخل هذا المجلد.</string>
+    <string name="chooser_use">استخدم هذا المجلد</string>
+    <string name="bin_summary">%1$s، %2$s، %3$s.</string>
+    <string name="bin_kept_until_emptied">تبقى حتى تفرغها</string>
+    <plurals name="bin_items">
+        <item quantity="zero">%1$d عنصر</item>
+        <item quantity="one">%1$d عنصر</item>
+        <item quantity="two">%1$d عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصراً</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <plurals name="bin_kept_days">
+        <item quantity="zero">تبقى %1$d يوم</item>
+        <item quantity="one">تبقى %1$d يوم</item>
+        <item quantity="two">تبقى %1$d يومان</item>
+        <item quantity="few">تبقى %1$d أيام</item>
+        <item quantity="many">تبقى %1$d يوماً</item>
+        <item quantity="other">تبقى %1$d يوم</item>
+    </plurals>
+    <string name="bin_row_compressed">محفوظ مضغوطاً: من %1$s إلى %2$s</string>
+    <string name="bin_row_stored">محفوظ كما هو: هذا النوع لا يصغر</string>
+    <string name="bin_row_reference">لا يزال على الجهاز في %1$s</string>
+    <string name="bin_row_reference_unknown">المجلد الذي نُقل إليه</string>
+    <string name="bin_row_reference_gone">لم يعد موجوداً: نُقل مرة أخرى أو حُذف، فلا يوجد ما يُعاد</string>
 </resources>

@@ -108,7 +108,7 @@ class BinKeeperTest {
         val item = (outcome as BinOutcome.Kept).item
         assertEquals(BinStorage.STORED, item.storage)
         assertEquals(bytes.size.toLong(), item.storedBytes)
-        assertTrue(BinCompression.describe(item).contains("does not shrink"))
+        assertEquals(BinStorage.STORED, BinRows.describe(item, fileStillThere = true).storage)
 
         val restored = ByteArrayOutputStream()
         bin.restore(item.id) { input -> input.copyTo(restored) }
@@ -273,12 +273,11 @@ class BinKeeperTest {
         ) as BinOutcome.Kept
 
         val there = BinRows.describe(kept.item, fileStillThere = true)
-        assertTrue(there.canRestore)
-        assertTrue(there.text.contains("still on the device at Downloads/report.txt"))
+        assertTrue("a note whose file is still there can come back", there.canRestore)
+        assertEquals("Downloads/report.txt", there.referencePath)
 
         val gone = BinRows.describe(kept.item, fileStillThere = false)
-        assertFalse(gone.canRestore)
-        assertTrue(gone.text.contains("no longer there"))
+        assertFalse("a note whose file has gone cannot", gone.canRestore)
     }
 
     @Test

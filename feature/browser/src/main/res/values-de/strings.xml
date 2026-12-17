@@ -383,4 +383,34 @@
     <string name="sheet_item_copy_server_detail">Kopiert Dateien auf einen der gespeicherten Server.</string>
     <string name="sheet_item_automations">Automatisierungen</string>
     <string name="sheet_item_automations_detail">Regeln, die Dateien für dich verschieben, umbenennen oder aufräumen.</string>
+    <string name="bin_title">Papierkorb</string>
+    <string name="bin_back">Zurück zu den Dateien</string>
+    <string name="bin_empty_action">Leeren</string>
+    <string name="bin_empty_title">Der Papierkorb ist leer.</string>
+    <string name="bin_empty_note">Gelöschte Dateien landen hier, solange der Papierkorb an ist, und bleiben so lange, wie du es in den Einstellungen festlegst.</string>
+    <string name="bin_off_note">Der Papierkorb ist aus, eine Löschung entfernt die Datei endgültig. Eingeschaltet wird er in den Einstellungen unter Papierkorb.</string>
+    <string name="bin_restore_item">%1$s zurücklegen</string>
+    <string name="bin_drop_item">%1$s aus dem Papierkorb entfernen</string>
+    <string name="preview_of">Vorschau von %1$s</string>
+    <string name="preview_nothing">Für diese Datei gibt es nichts anzuzeigen.</string>
+    <string name="common_close">Schließen</string>
+    <string name="common_cancel">Abbrechen</string>
+    <string name="chooser_up">Einen Ordner höher</string>
+    <string name="chooser_empty">In diesem Ordner sind keine Ordner.</string>
+    <string name="chooser_use">Diesen Ordner verwenden</string>
+    <string name="bin_summary">%1$s, %2$s, %3$s.</string>
+    <string name="bin_kept_until_emptied">bleiben, bis du leerst</string>
+    <plurals name="bin_items">
+        <item quantity="one">%1$d Element</item>
+        <item quantity="other">%1$d Elemente</item>
+    </plurals>
+    <plurals name="bin_kept_days">
+        <item quantity="one">bleiben %1$d Tag</item>
+        <item quantity="other">bleiben %1$d Tage</item>
+    </plurals>
+    <string name="bin_row_compressed">Gepackt abgelegt: %1$s auf %2$s</string>
+    <string name="bin_row_stored">So abgelegt, wie es war: diese Art wird nicht kleiner</string>
+    <string name="bin_row_reference">Noch auf dem Gerät unter %1$s</string>
+    <string name="bin_row_reference_unknown">dem Ordner, in den es verschoben wurde</string>
+    <string name="bin_row_reference_gone">Nicht mehr da: erneut verschoben oder gelöscht, es gibt nichts zurückzulegen</string>
 </resources>

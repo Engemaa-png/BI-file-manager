@@ -110,6 +110,14 @@ everything else is listed as not built yet.
   wrapping rather than read about. A path is drawn left to right even on a right-to-left screen,
   because "/DCIM" laid out in an Arabic paragraph puts the slash at the end and that is a
   different path; a search keeps the screen's own direction, since those are his own words.
+- The bin says everything in the language that is on: its title, what it holds (the count, the
+  size and how long things are kept, with the language's own plural forms), what each row says
+  about how the item is held - packed and from what size to what size, kept as it was, or a note
+  whose file is still on the device at a path - and the two buttons on a row. Those lines were
+  sentences built where the bin is kept, which is English whatever language the screen is in;
+  the bin now hands over the facts and the screen words them. The preview's empty line, its
+  Close button and the folder chooser's labels come from the same place. Each of the three has
+  its own render in Arabic and in German.
 - A file can be followed from its details sheet. The app remembers its size and the moment it
   was last changed, and checks it once each time a place opens, saying on screen if it changed,
   was moved or is gone. It is a check at open, not a watch in the background: nothing runs

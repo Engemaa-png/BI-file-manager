@@ -972,7 +972,7 @@ class BrowserViewModel(
     private fun refreshBin() {
         val bridge = binBridge ?: return
         val items = bridge.items()
-        _state.update { it.copy(binItems = items, binSummary = bridge.summary()) }
+        _state.update { it.copy(binItems = items, binSummary = bridge.facts()) }
         // A note is only as good as the file it points at, so each one is checked
         // against the device before the row is drawn.
         trackedLaunch {

@@ -30,6 +30,7 @@ import com.engemaa.fileflow.core.model.TransferProgress
 import com.engemaa.fileflow.core.model.formatSize
 import androidx.annotation.StringRes
 import com.engemaa.fileflow.core.storage.StorageErrorKind
+import com.engemaa.fileflow.core.bin.BinSummary
 
 enum class ViewMode { LIST, GRID }
 
@@ -256,7 +257,8 @@ data class BrowserUiState(
     /** The bin's own screen: a place, opened from the side sheet. */
     val binOpen: Boolean = false,
     val binItems: List<BinItem> = emptyList(),
-    val binSummary: String = "Nothing in the bin.",
+    /** What the bin holds, as facts the screen words in the language that is on. */
+    val binSummary: BinSummary = BinSummary(count = 0, heldBytes = 0L, retentionDays = 0),
     /** Notes whose file is gone: those rows say so and offer no restore. */
     val binGone: Set<String> = emptySet(),
     /**

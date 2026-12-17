@@ -208,6 +208,6 @@ class BinKeeper(
         }
     }
 
-    /** The line above the list. */
-    fun summary(): String = BinRetention.describe(items(), policy)
+    /** What the line above the list says, as facts for the screen to word. */
+    fun facts(): BinSummary = BinRetention.facts(items(), policy)
 }
