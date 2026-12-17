@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.dialogs
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

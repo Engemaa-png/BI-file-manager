@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.dialogs
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.io.File
 import androidx.compose.ui.res.stringResource
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * Picks a folder for a collection to create things in.

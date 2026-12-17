@@ -9,7 +9,7 @@ import com.engemaa.fileflow.core.index.IndexScopeKind
 import com.engemaa.fileflow.core.index.IndexState
 import com.engemaa.fileflow.core.index.IndexUpdateMode
 import com.engemaa.fileflow.core.model.FileIconChoice
-import com.engemaa.fileflow.feature.browser.ICON_PICTURE_DIRECTORY
+import com.engemaa.fileflow.feature.browser.dialogs.ICON_PICTURE_DIRECTORY
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry

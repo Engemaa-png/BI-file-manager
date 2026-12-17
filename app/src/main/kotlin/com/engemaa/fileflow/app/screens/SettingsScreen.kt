@@ -72,7 +72,7 @@ import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.feature.browser.ArchiveOptions
 import com.engemaa.fileflow.feature.browser.DetailField
 import com.engemaa.fileflow.feature.browser.DetailSettings
-import com.engemaa.fileflow.feature.browser.DialogBody
+import com.engemaa.fileflow.feature.browser.dialogs.DialogBody
 import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinPolicy
@@ -87,8 +87,8 @@ import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeAccents
 import com.engemaa.fileflow.feature.browser.BrowserTool
 import com.engemaa.fileflow.core.model.ThemeText
-import com.engemaa.fileflow.feature.browser.IconChoicePicker
-import com.engemaa.fileflow.feature.browser.IconChoiceSwatch
+import com.engemaa.fileflow.feature.browser.dialogs.IconChoicePicker
+import com.engemaa.fileflow.feature.browser.dialogs.IconChoiceSwatch
 import com.engemaa.fileflow.feature.browser.SheetItem
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.WindowInsets

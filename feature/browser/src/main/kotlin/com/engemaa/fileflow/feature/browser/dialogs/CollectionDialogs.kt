@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.dialogs
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.Collection
 import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.CollectionRules
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * The list of collections, with a field for a new one.

@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.dialogs
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -58,6 +58,10 @@ import com.engemaa.fileflow.core.model.ClashVerdict
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.feature.browser.OperationPlan
+import com.engemaa.fileflow.feature.browser.PasteConfirm
+import com.engemaa.fileflow.feature.browser.PlannedFile
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * The body of a dialog, kept inside the dialog whatever it holds.

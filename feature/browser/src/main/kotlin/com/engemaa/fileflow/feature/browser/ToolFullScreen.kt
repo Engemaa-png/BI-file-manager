@@ -45,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.feature.browser.dialogs.TreemapChart
 
 /**
  * One tool, with the whole screen to itself.

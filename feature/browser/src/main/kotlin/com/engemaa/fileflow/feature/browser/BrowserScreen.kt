@@ -81,6 +81,23 @@ import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.feature.browser.dialogs.AddToCollectionDialog
+import com.engemaa.fileflow.feature.browser.dialogs.ArchiveConflictDialog
+import com.engemaa.fileflow.feature.browser.dialogs.ArchivePasswordDialog
+import com.engemaa.fileflow.feature.browser.dialogs.ArchiveTypeDialog
+import com.engemaa.fileflow.feature.browser.dialogs.BatchRenameDialog
+import com.engemaa.fileflow.feature.browser.dialogs.ClashDialog
+import com.engemaa.fileflow.feature.browser.dialogs.CollectionsDialog
+import com.engemaa.fileflow.feature.browser.dialogs.DeleteDialog
+import com.engemaa.fileflow.feature.browser.dialogs.DiffDialog
+import com.engemaa.fileflow.feature.browser.dialogs.FileActionsSheet
+import com.engemaa.fileflow.feature.browser.dialogs.IconPickerDialog
+import com.engemaa.fileflow.feature.browser.dialogs.NameDialog
+import com.engemaa.fileflow.feature.browser.dialogs.PasteDialog
+import com.engemaa.fileflow.feature.browser.dialogs.PropertiesDialog
+import com.engemaa.fileflow.feature.browser.dialogs.TagDialog
+import com.engemaa.fileflow.feature.browser.dialogs.TagFilterRow
+import com.engemaa.fileflow.feature.browser.dialogs.ToolsDialog
 
 private sealed interface BrowserDialog {
     data object NewFolder : BrowserDialog

@@ -3,7 +3,7 @@ package com.engemaa.fileflow.app
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.engemaa.fileflow.core.model.FileIconChoice
-import com.engemaa.fileflow.feature.browser.ICON_PICTURE_DIRECTORY
+import com.engemaa.fileflow.feature.browser.dialogs.ICON_PICTURE_DIRECTORY
 import java.io.File
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

@@ -3,7 +3,7 @@ package com.engemaa.fileflow.app.data
 import android.content.Context
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.IconOverrides
-import com.engemaa.fileflow.feature.browser.ICON_PICTURE_DIRECTORY
+import com.engemaa.fileflow.feature.browser.dialogs.ICON_PICTURE_DIRECTORY
 import java.io.File
 
 /**

@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.dialogs
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.formatSize
 import androidx.compose.ui.res.stringResource
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * What a file looks like without leaving the app.

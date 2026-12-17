@@ -45,7 +45,7 @@ import com.engemaa.fileflow.core.index.IndexScopeKind
 import com.engemaa.fileflow.core.index.IndexUpdateMode
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageProvider
-import com.engemaa.fileflow.feature.browser.DialogBody
+import com.engemaa.fileflow.feature.browser.dialogs.DialogBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

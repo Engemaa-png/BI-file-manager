@@ -31,14 +31,14 @@ screen.
 
 ## Inside `feature/browser`
 
-One package, `com.engemaa.fileflow.feature.browser`, holding the browser and everything it
-draws. Read by role:
+The package `com.engemaa.fileflow.feature.browser`, with a `dialogs/` folder inside it for
+every dialog the browser opens. Read by role:
 
 | Role | Files |
 | --- | --- |
 | The screen and its state | `BrowserScreen`, `BrowserChrome`, `BrowserState`, `BrowserActions`, `BrowserViewModel`, `BrowserTool`, `TabStrip` |
 | The list and one row | `FileList`, `FileGrid`, `ItemIcon`, `FileIcons`, `Thumbnails`, `ItemFormatting`, `HiddenFiles`, `SortMenu`, `ManualOrder`, `SearchKindRow` |
-| Dialogs | `Dialogs`, `PreviewDialog`, `PropertiesDialog`, `TagDialog`, `DiffDialog`, `BatchRenameDialog`, `ArchiveConflictDialog`, `ArchiveTypeDialog`, `FolderChooser`, `IconPickerDialog`, `IconChoicePicker`, `CollectionDialogs`, `ToolsDialog` |
+| Dialogs | `dialogs/` - `Dialogs`, `PreviewDialog`, `PropertiesDialog`, `TagDialog`, `DiffDialog`, `BatchRenameDialog`, `ArchiveConflictDialog`, `ArchiveTypeDialog`, `FolderChooser`, `IconPickerDialog`, `IconChoicePicker`, `CollectionDialogs`, `ToolsDialog` |
 | Search and the path field | `PathEntry`, `PathSuggestions`, `SearchResults`, `SearchWords`, `SearchScope` |
 | Pages inside the browser | `HistoryScreen`, `HistorySettings`, `BinScreen`, `ToolFullScreen` |
 | Collections | `Collections`, `CollectionDialogs`, `CollectionExitBar` |

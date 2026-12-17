@@ -53,14 +53,14 @@ import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.ThemeAccents
-import com.engemaa.fileflow.feature.browser.ClashDialog
-import com.engemaa.fileflow.feature.browser.DeleteDialog
+import com.engemaa.fileflow.feature.browser.dialogs.ClashDialog
+import com.engemaa.fileflow.feature.browser.dialogs.DeleteDialog
 import com.engemaa.fileflow.feature.browser.HistoryScreen
 import com.engemaa.fileflow.feature.browser.EmptyFolderScope
 import com.engemaa.fileflow.feature.browser.ToolFullScreen
 import com.engemaa.fileflow.feature.browser.OperationPlan
 import com.engemaa.fileflow.feature.browser.PasteConfirm
-import com.engemaa.fileflow.feature.browser.PasteDialog
+import com.engemaa.fileflow.feature.browser.dialogs.PasteDialog
 import com.engemaa.fileflow.feature.browser.BrowserScreen
 import com.engemaa.fileflow.feature.browser.BrowserTab
 import com.engemaa.fileflow.feature.browser.BrowserTool
@@ -99,6 +99,10 @@ import com.engemaa.fileflow.app.sftp.SftpConnection
 import com.engemaa.fileflow.app.sftp.SftpConnectionStore
 import com.engemaa.fileflow.app.sftp.SftpExitBar
 import com.engemaa.fileflow.app.sftp.SftpSection
+import com.engemaa.fileflow.feature.browser.dialogs.CollectionsDialog
+import com.engemaa.fileflow.feature.browser.dialogs.FolderChooserDialog
+import com.engemaa.fileflow.feature.browser.dialogs.IconPickerDialog
+import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
 
 /**
  * What the screens actually look like, and how readable they are.

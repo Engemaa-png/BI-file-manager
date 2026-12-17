@@ -1,4 +1,4 @@
-package com.engemaa.fileflow.feature.browser
+package com.engemaa.fileflow.feature.browser.dialogs
 
 import android.content.Context
 import android.content.Intent
@@ -49,6 +49,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.FileIconKey
+import com.engemaa.fileflow.feature.browser.FileIcons
+import com.engemaa.fileflow.feature.browser.IconPictures
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * One place to choose an icon: the built-in drawings, a picture of your own, or

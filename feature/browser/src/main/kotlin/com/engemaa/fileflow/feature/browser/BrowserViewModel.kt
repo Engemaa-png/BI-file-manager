@@ -85,6 +85,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.engemaa.fileflow.feature.browser.dialogs.ArchiveConflictRequest
+import com.engemaa.fileflow.feature.browser.dialogs.PreviewEntry
+import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
+import com.engemaa.fileflow.feature.browser.dialogs.entryKey
 
 /**
  * Holds the state of one browser session: where the user is, what is there,

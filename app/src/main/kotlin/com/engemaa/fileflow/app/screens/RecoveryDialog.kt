@@ -6,7 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import com.engemaa.fileflow.feature.browser.DialogBody
+import com.engemaa.fileflow.feature.browser.dialogs.DialogBody
 import com.engemaa.fileflow.core.model.RecoveryChoice
 import com.engemaa.fileflow.core.model.RecoveryNotice
 
