@@ -73,13 +73,14 @@ class IndexBuildRunnerTest {
         // Two files and a folder at the top, and one file inside the folder: the walk writes
         // the folders down as well as the files.
         assertEquals(4, finished.scanned)
-        assertEquals(
-            "the rows are in the index",
-            4,
-            store.search(listOf(group.id), IndexQuery(text = ""), limit = 50).size,
-        )
         assertNotNull("the result is kept for the line", runner.lastResult)
+        // The group records what it holds, and a search for a name in it finds that file: an
+        // empty query is not a search, so the count is asked of the group itself.
         assertEquals(4, store.group(group.id)?.state?.entries)
+        assertEquals(
+            listOf("one.txt"),
+            store.search(listOf(group.id), IndexQuery(text = "one"), limit = 50).map { it.name },
+        )
     }
 
     @Test
