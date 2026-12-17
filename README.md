@@ -13,6 +13,20 @@ below.
 This is an early build. Everything under "What works today" is implemented;
 everything else is listed as not built yet.
 
+## The code
+
+The project is eleven Gradle modules in three rings - `core` for rules with no Android in
+them, `feature:browser` for the browser screen, `app` for everything that touches the device.
+Three files in `docs` describe it:
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - the modules, which way dependencies point,
+  and where a new thing belongs.
+- [docs/architecture/how-a-screen-works.md](docs/architecture/how-a-screen-works.md) - one tap
+  followed from the screen to the view model and back, and the ports that keep Android out of
+  the screen.
+- [docs/architecture/folders.md](docs/architecture/folders.md) - what each folder holds, file
+  by file, and where a new file goes.
+
 ## What works today
 
 **The screen**

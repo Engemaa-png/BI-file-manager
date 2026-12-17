@@ -1,0 +1,81 @@
+# Where things live
+
+The repository is eleven Gradle modules, and the folder inside a module follows the package:
+`app/src/main/kotlin/com/engemaa/fileflow/app/...` is the `app` module's code, and so on. The
+root of the repository is only build files, the README, this `docs` folder and the modules.
+
+```
+BI-file-manager/
+├── README.md                 what the app does, screen by screen, and what changed
+├── docs/                     this folder: the architecture, in words
+├── app/                      the Android shell and every store that writes to the device
+├── feature/browser/          the browser screen: state, actions, view model, dialogs
+└── core/
+    ├── model/                plain data and rules, no Android
+    ├── storage/              the provider contract
+    ├── storage-filesystem/   the provider over java.io.File
+    ├── storage-android/      the provider over the Storage Access Framework
+    ├── operations/           copy, move, delete, rename, compress, extract
+    ├── archive/              zip and 7z
+    ├── bin/                  what a deleted file becomes
+    ├── index/                the search index
+    └── automation/           rules, runs, reports, templates
+```
+
+## Inside `core`
+
+Each `core` module is small and flat: its package holds its files, and the file name says what
+the file is (`Bin.kt`, `ZipExtractor.kt`, `SortSpec.kt`). Tests sit in the same package under
+`src/test`, named after the file they test. A core module never has a `Context` and never has a
+screen.
+
+## Inside `feature/browser`
+
+One package, `com.engemaa.fileflow.feature.browser`, holding the browser and everything it
+draws. Read by role:
+
+| Role | Files |
+| --- | --- |
+| The screen and its state | `BrowserScreen`, `BrowserChrome`, `BrowserState`, `BrowserActions`, `BrowserViewModel`, `BrowserTool`, `TabStrip` |
+| The list and one row | `FileList`, `FileGrid`, `ItemIcon`, `FileIcons`, `Thumbnails`, `ItemFormatting`, `HiddenFiles`, `SortMenu`, `ManualOrder`, `SearchKindRow` |
+| Dialogs | `Dialogs`, `PreviewDialog`, `PropertiesDialog`, `TagDialog`, `DiffDialog`, `BatchRenameDialog`, `ArchiveConflictDialog`, `ArchiveTypeDialog`, `FolderChooser`, `IconPickerDialog`, `IconChoicePicker`, `CollectionDialogs`, `ToolsDialog` |
+| Search and the path field | `PathEntry`, `PathSuggestions`, `SearchResults`, `SearchWords`, `SearchScope` |
+| Pages inside the browser | `HistoryScreen`, `HistorySettings`, `BinScreen`, `ToolFullScreen` |
+| Collections | `Collections`, `CollectionDialogs`, `CollectionExitBar` |
+| Ports the app implements | `ArchiveBridge`, `BinBridge`, `IndexBridge`, `Favourites`, `AutoFavourites`, `Tags`, `Collections`, `DetailSettings`, `WatchedFiles`, `SheetItem`, `ListingCache`, `OperationHistory`, `ArchiveOptions`, `IncomingArchive` |
+| Words for what the data layer reports | `StorageWords`, `SearchWords` |
+| Planning an operation before it runs | `OperationPlan` |
+
+The two biggest files are the view model and the screen. They are big because they own every
+decision the browser makes; anything that can be pulled out of them into a named file has been,
+which is why a dialog, a row or a plan has its own file.
+
+## Inside `app`
+
+One package, `com.engemaa.fileflow.app`, plus `app/sftp` for the server client. Read by role:
+
+| Role | Files |
+| --- | --- |
+| Entry and shell | `MainActivity`, `CatfeApplication`, `FileFlowApp`, `FileFlowTheme`, `SystemBars`, `BackgroundImage`, `BackgroundLayer`, `CarryTarget`, `ShortcutTarget` |
+| The browser's host | `BrowserHost` - builds the view model, the actions, and handles its events |
+| Screens | `SettingsScreen`, `ThemeEditor`, `AccessScreen`, `RevokedAccessScreen`, `CrashScreen`, `CrashLog`, `IndexGroupsScreen`, `IndexGroupsSheet`, `BinIntroOverlay`, `RecoveryDialog`, `SftpSection`, `SftpExitBar`, `AutomationsSection`, `AutomationSheet`, `AutomationRunScreens` |
+| The automations runner | `AutomationRunner`, `AutomationCatalog`, `AutomationHashing`, `AutomationIndexScan`, `AutomationNotifications`, `AutomationPause`, `AutomationPreview`, `AutomationReconcile`, `AutomationReportSchedule`, `AutomationTransfer`, `AutomationWatchService`, `AutomationWords`, `TemplateRepositoryClient` |
+| The index on this device | `IndexBuild`, `IndexBuilder`, `IndexGroupRebuild`, `IndexRebuildSchedule`, `IndexWords`, `SearchIndexBridge` |
+| Work that outlives the screen | `LongOperationService`, `LongOperationPolicy`, `ProviderArchiveBridge`, `ProviderBinBridge` |
+| Stores: one file each, one thing remembered | `SortStore`, `ViewModeStore`, `HiddenFilesStore`, `LastFolderStore`, `FavouritesStore`, `AutoFavouriteStore`, `IconStore`, `IconPictureFiles`, `TagStore`, `CollectionStore`, `OperationHistoryStore`, `JournalStore`, `WatchedFileStore`, `BinStore`, `SearchIndexStore`, `ThemeStore`, `BackgroundPictureStore`, `LanguageStore`, `DetailSettingsStore`, `SheetItemStore`, `ToolVisibilityStore`, `ArchiveOptionsStore`, `ArchiveTypeStore`, `AccessHintStore`, `ManualOrderStore`, `PreferencesListingCache`, `ListingSnapshot`, `FavouriteEntry` |
+| Backup | `AppBackup` |
+| SFTP | `app/sftp/` - the client, its keys, its rules and its errors - plus `SftpSecrets`, `SftpSection`, `SftpExitBar` |
+
+A store is the only kind of file that writes to the device, and it implements an interface
+declared in `feature/browser`. If a new setting needs remembering, it gets a `*Repository`
+there and a `*Store` here.
+
+## Where a new file goes
+
+1. Is it a rule or a piece of data with no Android in it? `core`, in the module that owns that
+   subject.
+2. Is it drawn on the browser, or does it change what the browser shows? `feature/browser`.
+3. Does it need the device - a permission, a notification, a preference, a share, a server
+   session? `app`.
+4. Does it need the user's words? A resource in the module that draws it, in `values`,
+   `values-ar` and `values-de`.
