@@ -24,6 +24,7 @@ internal fun quietActions(
     navigateUp = navigateUp,
     openCrumb = { _ -> },
     createFolder = { _ -> },
+    refuseCreate = {},
     createFile = { _ -> },
     rename = { _, _ -> },
     delete = { _ -> },

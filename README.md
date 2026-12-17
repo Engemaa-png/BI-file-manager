@@ -367,7 +367,8 @@ Three files in `docs` describe it:
   it, and a new collection can be given one before it is made, by walking the storage
   rather than typing a path. Until a collection has a folder, creating inside it says
   which folder it needs instead of doing nothing, which is what it used to do, and why
-  the option looked broken.
+  the option looked broken. It says so before asking for a name: he was being asked to
+  type one and only then told it could not be made.
 - Pasting into a collection records one pointer for each item, never one for the
   whole paste, so removing one of them later leaves the others alone. Nothing on
   the device is copied or moved, and a name already in the collection is skipped

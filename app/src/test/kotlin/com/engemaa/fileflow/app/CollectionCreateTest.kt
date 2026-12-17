@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -165,6 +166,25 @@ class CollectionCreateTest {
         val saved = CollectionStore(context).all().single()
         assertEquals(root.absolutePath, saved.destinationFolderId)
         assertEquals("Internal", saved.destinationFolderName)
+    }
+
+    @Test
+    fun `a collection with no folder refuses before it asks for a name`() = runTest {
+        viewModel.createCollection("Nowhere")
+        viewModel.viewCollection(store.all().single().id)
+
+        // The screen asks this before it opens the name question, so he is told rather than
+        // typing a name and then being refused.
+        assertFalse(
+            "a collection with no folder cannot create: " + viewModel.state.value.message,
+            viewModel.state.value.canCreateHere,
+        )
+
+        viewModel.setCollectionDestination(store.all().single().id, root.absolutePath, "Internal")
+        assertTrue(
+            "with a folder it can: " + viewModel.state.value.message,
+            viewModel.state.value.canCreateHere,
+        )
     }
 
     @Test

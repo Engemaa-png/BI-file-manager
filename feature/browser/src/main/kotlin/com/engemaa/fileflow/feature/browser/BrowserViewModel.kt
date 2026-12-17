@@ -815,6 +815,20 @@ class BrowserViewModel(
         updateSort(_state.value.sort.toggled())
     }
 
+    /**
+     * Says why nothing can be created here, without asking for a name first.
+     *
+     * Reported from the phone: inside a collection with no folder of its own he was asked
+     * for a name and only then told it could not be made. The screen asks this before it
+     * opens the name question at all.
+     */
+    fun refuseCreateHere() {
+        setMessage(
+            "This collection has no folder of its own, so there is nowhere to create " +
+                "it. Choose a folder for the collection first.",
+        )
+    }
+
     /** Creates an empty file in the folder being browsed, or in the collection's folder. */
     fun createFile(name: String) = createInPlace(name, folder = false)
 
@@ -834,10 +848,7 @@ class BrowserViewModel(
         val collection = state.collectionPlace
         val target = state.folderId ?: collection?.destinationFolderId
         if (target == null) {
-            setMessage(
-                "This collection has no folder of its own, so there is nowhere to create " +
-                    "it. Choose a folder for the collection first.",
-            )
+            refuseCreateHere()
             return
         }
         trackedLaunch {

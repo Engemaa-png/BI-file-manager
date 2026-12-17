@@ -179,6 +179,16 @@ fun BrowserScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by remember { mutableStateOf<BrowserDialog?>(null) }
+    // Every way of creating asks this first: inside a collection with no folder of its own
+    // there is nowhere to put the file, so he is told rather than asked for a name.
+    fun askCreate(folder: Boolean) {
+        if (!state.canCreateHere) {
+            actions.refuseCreate()
+            return
+        }
+        dialog = if (folder) BrowserDialog.NewFolder else BrowserDialog.NewFile
+    }
+
     var actionsFor by remember { mutableStateOf<StorageFile?>(null) }
     var searchOpen by remember { mutableStateOf(searchOnStart) }
     // Asked for once: the field takes the focus and the keyboard comes up with it.
@@ -299,7 +309,7 @@ fun BrowserScreen(
                                 },
                                 onClick = {
                                     createMenuOpen = false
-                                    dialog = BrowserDialog.NewFolder
+                                    askCreate(folder = true)
                                 },
                             )
                             if (state.capabilities.canWrite) {
@@ -310,7 +320,7 @@ fun BrowserScreen(
                                     },
                                     onClick = {
                                         createMenuOpen = false
-                                        dialog = BrowserDialog.NewFile
+                                        askCreate(folder = false)
                                     },
                                 )
                             }
@@ -525,10 +535,10 @@ fun BrowserScreen(
                                 detail = stringResource(R.string.browser_empty_detail),
                                 actions = buildList {
                                     if (state.capabilities.canCreateDirectory) {
-                                        add(MessageAction(newFolder) { dialog = BrowserDialog.NewFolder })
+                                        add(MessageAction(newFolder) { askCreate(folder = true) })
                                     }
                                     if (state.capabilities.canWrite) {
-                                        add(MessageAction(newFile) { dialog = BrowserDialog.NewFile })
+                                        add(MessageAction(newFile) { askCreate(folder = false) })
                                     }
                                 },
                             )

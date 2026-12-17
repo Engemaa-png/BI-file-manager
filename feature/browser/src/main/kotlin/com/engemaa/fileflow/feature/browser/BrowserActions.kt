@@ -32,6 +32,8 @@ class BrowserActions(
     val navigateUp: () -> Boolean,
     val openCrumb: (Crumb) -> Unit,
     val createFolder: (String) -> Unit,
+    /** Says why nothing can be created here, for a collection with no folder of its own. */
+    val refuseCreate: () -> Unit,
     val createFile: (String) -> Unit,
     val rename: (StorageFile, String) -> Unit,
     val delete: (List<StorageFile>) -> Unit,
@@ -195,6 +197,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         navigateUp = viewModel::navigateUp,
         openCrumb = viewModel::openCrumb,
         createFolder = viewModel::createFolder,
+        refuseCreate = viewModel::refuseCreateHere,
         createFile = viewModel::createFile,
         rename = viewModel::rename,
         delete = viewModel::delete,

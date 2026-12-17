@@ -345,6 +345,16 @@ data class BrowserUiState(
      */
     val atCollectionRoot: Boolean get() = collectionPlaceId != null && crumbs.size <= 1
 
+    /**
+     * Whether something can be created where the list is standing.
+     *
+     * A collection is pointers, so a new file has to land in the folder the collection
+     * was given; with none, there is nowhere to put it. That is known before he is asked
+     * for a name, so he is not made to type one and then be refused.
+     */
+    val canCreateHere: Boolean
+        get() = !atCollectionRoot || collectionPlace?.destinationFolderId != null
+
     val selectedFiles: List<StorageFile>
         get() = items.filter { it.id in selection }
 
