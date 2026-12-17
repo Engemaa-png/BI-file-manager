@@ -103,6 +103,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.CollectionsDialog
 import com.engemaa.fileflow.feature.browser.dialogs.FolderChooserDialog
 import com.engemaa.fileflow.feature.browser.dialogs.IconPickerDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
+import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
 
 /**
  * What the screens actually look like, and how readable they are.
