@@ -1066,7 +1066,7 @@ class ScreenShotsTest {
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `a preview with nothing to show, in Arabic`() {
         render("preview-nothing-ar") {
-            com.engemaa.fileflow.feature.browser.PreviewDialog(
+            com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog(
                 state = com.engemaa.fileflow.feature.browser.dialogs.PreviewState(
                     name = "archive.7z",
                     kind = com.engemaa.fileflow.core.model.PreviewKind.NONE,
@@ -1083,7 +1083,7 @@ class ScreenShotsTest {
     @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
     fun `a preview with nothing to show, in German`() {
         render("preview-nothing-de") {
-            com.engemaa.fileflow.feature.browser.PreviewDialog(
+            com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog(
                 state = com.engemaa.fileflow.feature.browser.dialogs.PreviewState(
                     name = "archive.7z",
                     kind = com.engemaa.fileflow.core.model.PreviewKind.NONE,
