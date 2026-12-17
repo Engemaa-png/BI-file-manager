@@ -244,7 +244,7 @@ fun FileFlowApp(
     // this is what that registration is for. Nothing is copied and nothing is
     // unpacked; the contents are listed.
     incomingArchive?.let { uri ->
-        com.engemaa.fileflow.feature.browser.IncomingArchive(
+        com.engemaa.fileflow.feature.browser.ports.IncomingArchive(
             uri = uri,
             onDismiss = onIncomingArchiveDismissed,
         )

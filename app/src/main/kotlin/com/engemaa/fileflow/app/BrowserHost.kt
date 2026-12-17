@@ -168,7 +168,7 @@ internal fun BrowserHost(
     collections: CollectionRepository? = null,
     history: OperationHistoryRepository? = null,
     /** What the history keeps, and whether it keeps anything. */
-    historySettings: com.engemaa.fileflow.feature.browser.HistorySettingsRepository? = null,
+    historySettings: com.engemaa.fileflow.feature.browser.pages.HistorySettingsRepository? = null,
     automationRules: List<AutomationRule> = emptyList(),
     onAutomationRules: (List<AutomationRule>) -> Unit = {},
     automationCopyMemory: CopyMemoryStore? = null,
