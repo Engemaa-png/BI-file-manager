@@ -1099,7 +1099,7 @@ class ScreenShotsTest {
     fun `a hidden folder browsed where it lives, in German`() {
         render("secret-browse-de") {
             com.engemaa.fileflow.feature.browser.pages.SecretScreen(
-                name = "Privat",
+                name = "Versteckter Ordner",
                 path = "photos",
                 entries = secretEntries().filter { it.path == "tax.pdf" },
                 lastPutBack = 2,

@@ -22,7 +22,7 @@
     <string name="secrets_none">لا شيء مخفي.</string>
     <string name="secrets_intro">المجلد المخفي يحفظ ملفاته داخل مساحة التطبيق نفسه: لا يراها تطبيق آخر، ولا شيء هنا مشفّر. حذف التطبيق يأخذها معه.</string>
     <string name="section_secrets_summary">المجلدات التي أخفيتها، وطريقة إخراج أحدها</string>
-    <string name="section_secrets">المجلدات السرية</string>
+    <string name="section_secrets">المجلدات المخفية</string>
     <string name="section_bin_summary">هل تُحفظ المحذوفات، ولكم من الوقت</string>
     <string name="section_archives">الملفات المضغوطة</string>
     <string name="section_archives_summary">الأنواع التي يعرضها سؤال الضغط</string>

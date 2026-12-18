@@ -1159,7 +1159,7 @@ Three files in `docs` describe it:
   which files he means and writes only those back to the folder they came from, leaving
   everything else hidden; the screen says how many files went back, or that none could be
   written. Walking out with Back leaves the folder hidden and puts nothing back.
-- The secret folders are listed in Settings under their own section: what each one is
+- The hidden folders are listed in Settings under their own section, "Hidden folders": what each one is
   called, how many files it holds and the path it came from, with Take it out and Forget it
   on each row, and a line at the top saying plainly that the files live in the app's own
   storage, that nothing is encrypted, and that uninstalling the app takes them with it.

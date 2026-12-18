@@ -1098,7 +1098,7 @@ class BrowserViewModel(
         val bridge = secretBridge ?: return
         bridge.forget(id)
         refreshSecrets()
-        setMessage("The secret folder is gone, with what was in it.")
+        setMessage("The hidden folder is gone, with what was in it.")
     }
 
     /** Re-reads the hidden folders, for the screen that lists them. */
