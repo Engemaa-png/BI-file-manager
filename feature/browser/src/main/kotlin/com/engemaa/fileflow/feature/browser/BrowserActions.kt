@@ -64,6 +64,8 @@ class BrowserActions(
     val setViewMode: (ViewMode) -> Unit,
     val setSortField: (SortField) -> Unit,
     val toggleSortDirection: () -> Unit,
+    /** Shows or puts away the drag handles of the manual arrangement. */
+    val toggleManualHandles: () -> Unit,
     val refresh: () -> Unit,
     val navigateUp: () -> Boolean,
     val openCrumb: (Crumb) -> Unit,
@@ -255,6 +257,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         setViewMode = viewModel::setViewMode,
         setSortField = viewModel::setSortField,
         toggleSortDirection = viewModel::toggleSortDirection,
+        toggleManualHandles = viewModel::toggleManualHandles,
         refresh = viewModel::refresh,
         navigateUp = viewModel::navigateUp,
         openCrumb = viewModel::openCrumb,

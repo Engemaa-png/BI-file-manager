@@ -41,6 +41,7 @@ internal fun quietActions(
     setViewMode = { _ -> },
     setSortField = { _ -> },
     toggleSortDirection = {},
+    toggleManualHandles = {},
     refresh = {},
     navigateUp = navigateUp,
     openCrumb = { _ -> },

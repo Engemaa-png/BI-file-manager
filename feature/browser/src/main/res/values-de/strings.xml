@@ -405,6 +405,8 @@
     <string name="sort_type">Typ</string>
     <string name="sort_size">Größe</string>
     <string name="sort_name">Name</string>
+    <string name="sort_show_handles">Ziehgriffe einblenden</string>
+    <string name="sort_hide_handles">Ziehgriffe ausblenden</string>
     <string name="selection_list_title">Ausgewählte Elemente</string>
     <string name="secret_unlock">Öffnen</string>
     <string name="secret_wrong">Das ist nicht die Passphrase. Versuch es noch einmal.</string>

@@ -487,6 +487,8 @@
     <string name="sort_type">النوع</string>
     <string name="sort_size">الحجم</string>
     <string name="sort_name">الاسم</string>
+    <string name="sort_show_handles">أظهر مقابض السحب</string>
+    <string name="sort_hide_handles">أخفِ مقابض السحب</string>
     <string name="selection_list_title">العناصر المحددة</string>
     <string name="secret_unlock">افتح</string>
     <string name="secret_wrong">عبارة المرور غير صحيحة. جرّب مرة أخرى.</string>

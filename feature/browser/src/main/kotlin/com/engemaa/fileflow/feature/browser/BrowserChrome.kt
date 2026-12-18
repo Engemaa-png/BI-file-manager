@@ -202,6 +202,8 @@ internal fun BrowserControls(
                     sort = state.sort,
                     onFieldSelected = actions.setSortField,
                     onToggleDirection = actions.toggleSortDirection,
+                    handlesShown = state.manualHandles,
+                    onToggleHandles = actions.toggleManualHandles,
                 )
                 IconButton(
                     onClick = {

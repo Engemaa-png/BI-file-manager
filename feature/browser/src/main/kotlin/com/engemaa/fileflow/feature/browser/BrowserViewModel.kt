@@ -1238,6 +1238,11 @@ class BrowserViewModel(
         _state.update { it.copy(manualOrder = full) }
     }
 
+    /** Shows or puts away the drag handles of the manual arrangement. */
+    fun toggleManualHandles() {
+        _state.update { it.copy(manualHandles = !it.manualHandles) }
+    }
+
     fun toggleSortDirection() {
         updateSort(_state.value.sort.toggled())
     }

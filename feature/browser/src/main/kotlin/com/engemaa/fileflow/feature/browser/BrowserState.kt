@@ -277,6 +277,13 @@ data class BrowserUiState(
     val addFilesPicker: AddFilesPicker? = null,
     /** The folders he has hidden, newest first. */
     val secretFolders: List<SecretFolder> = emptyList(),
+    /**
+     * Whether the drag handles are shown in the manual arrangement.
+     *
+     * He arranges, then wants them out of the way: a row of handles on every line is noise
+     * once the order is the way he likes it.
+     */
+    val manualHandles: Boolean = true,
     /** Whether the question that hides the folder on screen is open. */
     val secretAsk: Boolean = false,
     /** The hidden folder waiting for its passphrase, if he has asked to open one. */

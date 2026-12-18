@@ -26,6 +26,10 @@ internal fun SortMenu(
     sort: SortSpec,
     onFieldSelected: (SortField) -> Unit,
     onToggleDirection: () -> Unit,
+    /** Whether the drag handles are on screen now. */
+    handlesShown: Boolean = true,
+    onToggleHandles: () -> Unit = {},
+
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -33,6 +37,28 @@ internal fun SortMenu(
             Icon(imageVector = Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort")
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (sort.field == SortField.MANUAL) {
+                // He arranges, then puts the handles away: once the order is the way he
+                // likes it, a handle on every line is only in the way.
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (handlesShown) {
+                                    R.string.sort_hide_handles
+                                } else {
+                                    R.string.sort_show_handles
+                                },
+                            ),
+                        )
+                    },
+                    onClick = {
+                        onToggleHandles()
+                        expanded = false
+                    },
+                )
+                HorizontalDivider()
+            }
             SortField.entries.forEach { field ->
                 // A tick, not the word "(current)": he asked for the mark, and a word in
                 // brackets is English on an Arabic screen.

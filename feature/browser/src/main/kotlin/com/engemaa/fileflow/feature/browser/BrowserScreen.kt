@@ -555,7 +555,7 @@ fun BrowserScreen(
                             onMore = { actionsFor = it },
                             onDoubleTap = actions.doubleTapItem,
                             onReached = actions.listReached,
-                            manualMode = state.sort.field == SortField.MANUAL,
+                            manualMode = state.sort.field == SortField.MANUAL && state.manualHandles,
                             onMove = actions.moveItem,
                             iconFor = state::iconFor,
                             folderCounts = state.folderCounts,
@@ -568,7 +568,7 @@ fun BrowserScreen(
                             onOpen = actions.openItem,
                             onMore = { actionsFor = it },
                             iconFor = state::iconFor,
-                            manualMode = state.sort.field == SortField.MANUAL,
+                            manualMode = state.sort.field == SortField.MANUAL && state.manualHandles,
                             onMove = actions.moveItem,
                         )
                     }

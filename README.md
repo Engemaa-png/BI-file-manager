@@ -353,6 +353,8 @@ Three files in `docs` describe it:
   nothing under it narrowed the list to nothing, which reads as a broken filter.
 - The compare button appears only when two files are picked and both can be read as text.
   Before, it was there whenever anything was selected and refused after the press.
+- The drag handles of the manual arrangement can be put away and brought back from the sort
+  menu, so he arranges and then has the list to himself.
 - The sort menu marks the active sort with a tick instead of the word "(current)", and every
   sort has its own word in the language that is on: Manual no longer carries a note in
   brackets, and none of them are English on an Arabic screen.
