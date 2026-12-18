@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -61,7 +62,9 @@ internal fun FileGrid(
     onMove: (Int, Int) -> Unit = { _, _ -> },
 ) {
     val gridState = rememberLazyGridState()
-    var draggingIndex by remember { mutableStateOf<Int?>(null) }
+    // The tile he is holding, by its id: a grid can be rebuilt under a finger too, and a
+    // remembered position would then be lifting a different tile.
+    var draggingId by remember { mutableStateOf<String?>(null) }
     var dragDelta by remember { mutableStateOf(Offset.Zero) }
     var dragOrigin by remember { mutableStateOf(Offset.Zero) }
 
@@ -76,7 +79,7 @@ internal fun FileGrid(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         itemsIndexed(items, key = { _, file -> file.id }) { index, file ->
-            val dragging = draggingIndex == index
+            val dragging = draggingId != null && file.id == draggingId
             FileTile(
                 file = file,
                 selected = file.id in selection,
@@ -85,7 +88,7 @@ internal fun FileGrid(
                 chosenIcon = iconFor(file),
                 manualMode = manualMode,
                 modifier = Modifier
-                    .zIndex(if (dragging) 1f else 0f)
+                    .zIndex(if (dragging) 2f else 0f)
                     .graphicsLayer {
                         if (dragging) {
                             translationX = dragDelta.x
@@ -93,12 +96,14 @@ internal fun FileGrid(
                             scaleX = 1.05f
                             scaleY = 1.05f
                         }
-                    }
-                    .pointerInput(file.id, index, manualMode) {
-                        if (!manualMode) return@pointerInput
-                        detectDragGesturesAfterLongPress(
+                    },
+                // A handle of its own: the tile is clickable, and a long press on it went to
+                // the click rather than to the drag, which is why arranging did nothing here.
+                dragHandleModifier = Modifier.pointerInput(file.id, index, manualMode) {
+                    if (!manualMode) return@pointerInput
+                    detectDragGesturesAfterLongPress(
                             onDragStart = { local ->
-                                draggingIndex = index
+                                draggingId = file.id
                                 dragDelta = Offset.Zero
                                 val info = gridState.layoutInfo.visibleItemsInfo
                                     .firstOrNull { it.index == index }
@@ -113,7 +118,7 @@ internal fun FileGrid(
                                 dragDelta += amount
                             },
                             onDragEnd = {
-                                val from = draggingIndex
+                                val from = draggingId?.let { id -> items.indexOfFirst { it.id == id } }
                                 val point = dragOrigin + dragDelta
                                 val target = gridState.layoutInfo.visibleItemsInfo
                                     .firstOrNull { item ->
@@ -123,18 +128,18 @@ internal fun FileGrid(
                                             point.y <= item.offset.y + item.size.height
                                     }
                                     ?.index
-                                draggingIndex = null
+                                draggingId = null
                                 dragDelta = Offset.Zero
-                                if (from != null && target != null && from != target) {
+                                if (from != null && from >= 0 && target != null && from != target) {
                                     onMove(from, target)
                                 }
                             },
                             onDragCancel = {
-                                draggingIndex = null
+                                draggingId = null
                                 dragDelta = Offset.Zero
                             },
-                        )
-                    },
+                    )
+                },
             )
         }
     }
@@ -149,6 +154,7 @@ private fun FileTile(
     onMore: (StorageFile) -> Unit,
     chosenIcon: FileIconChoice?,
     manualMode: Boolean,
+    dragHandleModifier: Modifier = Modifier,
     modifier: Modifier = Modifier,
 ) {
     // The day on a tile is written in the language the app is speaking, not the phone's.
@@ -201,6 +207,16 @@ private fun FileTile(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
+                )
+            }
+            if (manualMode) {
+                // The same handle the list gives a row: a grab area of its own, so picking
+                // the tile up is not the same gesture as opening it.
+                Icon(
+                    imageVector = Icons.Default.DragHandle,
+                    contentDescription = "Drag to reorder " + file.name,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = dragHandleModifier.size(22.dp),
                 )
             }
             if (selected) {

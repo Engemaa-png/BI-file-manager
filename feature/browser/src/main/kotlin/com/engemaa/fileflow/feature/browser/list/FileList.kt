@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.StorageFile
-import kotlin.math.roundToInt
 import com.engemaa.fileflow.feature.browser.ports.DetailField
 import com.engemaa.fileflow.feature.browser.ports.DetailSettings
 
@@ -87,16 +85,14 @@ internal fun FileList(
     val density = LocalDensity.current
     val rowHeight = RowHeight * density.fontScale
     val rowHeightPx = with(density) { rowHeight.toPx() }
-    var draggingIndex by remember { mutableStateOf<Int?>(null) }
-    var dragOffset by remember { mutableFloatStateOf(0f) }
-
-    val targetIndex = draggingIndex?.let { from ->
-        if (items.isEmpty()) {
-            null
-        } else {
-            (from + (dragOffset / rowHeightPx).roundToInt()).coerceIn(0, items.lastIndex)
-        }
-    }
+    // The drag follows the row he grabbed, not the place it was in: the list can be rebuilt
+    // under his finger, and a remembered position would then be moving a different row.
+    val drag = remember { ManualDrag() }
+    val draggingId = drag.id
+    val dragOffset = drag.offset
+    val ids = items.map { it.id }
+    val fromIndex = drag.from(ids)
+    val targetIndex = fromIndex?.let { from -> drag.target(from, rowHeightPx, items.size) }
 
     val listState = rememberLazyListState()
     // A hidden folder can open on a scroll to one end of the list it used to be in. It fires
@@ -131,8 +127,8 @@ internal fun FileList(
         contentPadding = PaddingValues(bottom = 96.dp),
     ) {
         itemsIndexed(items, key = { _, file -> file.id }) { index, file ->
-            val dragging = draggingIndex == index
-            val activeFrom = draggingIndex
+            val dragging = draggingId != null && file.id == draggingId
+            val activeFrom = fromIndex
             val activeTo = targetIndex
             val shift = when {
                 activeFrom == null || activeTo == null -> 0f
@@ -146,6 +142,8 @@ internal fun FileList(
                 label = "rowShift",
             )
 
+            // The divider goes under the row: drawn after it, it crossed a lifted row.
+            HorizontalDivider()
             FileRow(
                 file = file,
                 rowHeight = rowHeight,
@@ -166,43 +164,33 @@ internal fun FileList(
                     // from the first movement.
                     detectDragGestures(
                         onDragStart = {
-                            draggingIndex = index
-                            dragOffset = 0f
+                            drag.start(file.id)
                         },
                         onDrag = { change, amount ->
                             change.consume()
-                            dragOffset += amount.y
+                            drag.drag(amount.y)
                         },
                         onDragEnd = {
-                            // Read the drop position here rather than from the
-                            // value computed for drawing: this handler is built
-                            // once, when nothing is being dragged, so anything
-                            // derived at build time would still say "no drag".
-                            val from = draggingIndex
-                            val offset = dragOffset
-                            draggingIndex = null
-                            dragOffset = 0f
-                            if (from != null && items.isNotEmpty()) {
-                                val to = (from + (offset / rowHeightPx).roundToInt())
-                                    .coerceIn(0, items.lastIndex)
-                                if (to != from) onMove(from, to)
-                            }
+                            // Read the drop here rather than from what was drawn: the row
+                            // is found by its id in the list as it stands at this moment.
+                            val from = drag.from(items.map { it.id })
+                            val to = from?.let { drag.target(it, rowHeightPx, items.size) }
+                            drag.stop()
+                            if (from != null && to != null && to != from) onMove(from, to)
                         },
                         onDragCancel = {
-                            draggingIndex = null
-                            dragOffset = 0f
+                            drag.stop()
                         },
                     )
                 },
                 modifier = Modifier
-                    .zIndex(if (dragging) 1f else 0f)
+                    .zIndex(if (dragging) 2f else 0f)
                     .graphicsLayer {
                         translationY = if (dragging) dragOffset else animatedShift
                         scaleX = if (dragging) 1.02f else 1f
                         scaleY = if (dragging) 1.02f else 1f
                     },
             )
-            HorizontalDivider()
         }
     }
 }
