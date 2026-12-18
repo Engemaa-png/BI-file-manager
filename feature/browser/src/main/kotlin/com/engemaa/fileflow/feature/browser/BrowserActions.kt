@@ -12,6 +12,7 @@ import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.feature.browser.ports.Favourite
 import com.engemaa.fileflow.core.secret.SecretGesture
 import com.engemaa.fileflow.feature.browser.search.SearchScope
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
@@ -157,6 +158,8 @@ class BrowserActions(
 
     /** Removes one of the folders the device already has from the favourites. */
     val removeAutoFavourite: (StorageFile) -> Unit,
+    /** Takes a favourite off the rail without going to it. */
+    val removeFavourite: (Favourite) -> Unit,
 
     /** Leaves a collection and goes back to the folder it was opened from. */
     val leaveCollection: () -> Unit,
@@ -323,6 +326,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         setSearchMode = viewModel::setSearchMode,
         setSearchGroup = viewModel::setSearchGroup,
         removeAutoFavourite = viewModel::removeAutoFavourite,
+        removeFavourite = viewModel::removeFavourite,
         leaveCollection = viewModel::leaveCollectionPlace,
         openFavourite = viewModel::openFavourite,
         setDetailField = viewModel::setDetailField,

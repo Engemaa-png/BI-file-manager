@@ -495,6 +495,9 @@ internal fun BrowserSideSheet(
                                 onDismiss()
                                 actions.openFavourite(favourite.id, favourite.name)
                             },
+                            // The cross he asked for: a thing saved here comes off here,
+                            // rather than by finding it in its folder first.
+                            onRemove = { actions.removeFavourite(favourite) },
                         )
                     }
                     // The folders the device already has, as rows like his own

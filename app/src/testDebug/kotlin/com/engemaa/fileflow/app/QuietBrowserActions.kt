@@ -112,6 +112,7 @@ internal fun quietActions(
     setSearchMode = { _ -> },
     setSearchGroup = { _ -> },
     removeAutoFavourite = { _ -> },
+    removeFavourite = { _ -> },
     leaveCollection = leaveCollection,
     openFavourite = { _, _ -> },
     setDetailField = { _, _ -> },

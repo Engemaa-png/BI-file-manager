@@ -2783,6 +2783,27 @@ class BrowserViewModel(
      * It is remembered, so the row does not come back at the next launch: an
      * automatic favourite he removed once is a decision, not a default.
      */
+    /**
+     * Takes a favourite off the rail without going to it.
+     *
+     * He asked for this: a thing saved on the right could only be removed by finding it in
+     * its folder and unmarking it there.
+     */
+    fun removeFavourite(favourite: Favourite) {
+        val repository = favouritesRepository ?: return
+        repository.remove(favourite.id)
+        _state.update {
+            it.copy(
+                favourites = repository.all(),
+                message = if (favourite.isFile) {
+                    "Bookmark removed: " + favourite.name
+                } else {
+                    "Removed from favourites: " + favourite.name
+                },
+            )
+        }
+    }
+
     fun removeAutoFavourite(file: StorageFile) {
         autoFavourites?.remove(AutoFavourites.key(file))
         _state.update {

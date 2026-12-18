@@ -322,6 +322,9 @@ Three files in `docs` describe it:
   cross that removes it, and a removal is remembered, so a folder he took away
   does not come back at the next launch. A folder he pinned himself is not listed
   twice: his own favourite wins.
+- A favourite comes off the rail from the rail: every row in the Favourites list carries a
+  cross, so a thing saved on the right is removed there rather than by finding it in its
+  folder and unmarking it.
 - Collections: named sets of shortcuts to files from different folders,
   opened from the side sheet. An item's menu has an Add to collection entry, one
   file can sit in several collections, and nothing is copied or moved.
