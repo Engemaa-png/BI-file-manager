@@ -28,6 +28,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -164,6 +165,15 @@ fun FileList(
 
             // The divider goes under the row: drawn after it, it crossed a lifted row.
             HorizontalDivider()
+            // A lifted row is drawn on its own surface: without one its name and the name of
+            // the row it is passing over are written on top of each other, which is what he
+            // saw in the video. The surface is what makes it a card over the list rather than
+            // two rows sharing a line.
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = if (dragging) 8.dp else 0.dp,
+            )
+            } {
             FileRow(
                 file = file,
                 rowHeight = rowHeight,
