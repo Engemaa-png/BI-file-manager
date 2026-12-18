@@ -89,10 +89,11 @@ class CollectionFillingTest {
 
         val collection = store.all().single()
         assertEquals("Review team", collection.name)
+        // The order the picks come back in is the map's, not his: what matters is both.
         assertEquals(
             "both picked files are in it: " + collection.entries.map { it.name },
             listOf("one.txt", "two.txt"),
-            collection.entries.map { it.name },
+            collection.entries.map { it.name }.sorted(),
         )
         assertTrue("the selection is done with", viewModel.state.value.picked.isEmpty())
     }
@@ -113,7 +114,7 @@ class CollectionFillingTest {
         assertEquals(
             "both files are in the collection: " + store.all().single().entries.map { it.name },
             listOf("one.txt", "two.txt"),
-            store.all().single().entries.map { it.name },
+            store.all().single().entries.map { it.name }.sorted(),
         )
         assertEquals("the picker is closed", null, viewModel.state.value.addFilesPicker)
     }
