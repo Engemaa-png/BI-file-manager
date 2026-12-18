@@ -90,25 +90,28 @@ class ProviderSecretBridge(
      */
     private suspend fun ensureFolder(path: String): String? {
         if (path.isEmpty()) return null
-        if (provider.get(path) != null) return path
-        // Walk from the top, making what is missing, so the ids stay the provider's own.
-        val parts = path.split('/').filter { it.isNotEmpty() }
-        var current = if (path.startsWith("/")) "/" else parts.first()
-        if (provider.get(current) == null && current != "/") return null
-        val rest = if (path.startsWith("/")) parts.drop(1) else parts.drop(1)
-        rest.forEach { part ->
-            val next = if (current == "/") "/$part" else "$current/$part"
-            val found = provider.get(next)
-            current = if (found != null) {
-                next
-            } else {
-                try {
-                    provider.createDirectory(current, part).id
-                } catch (error: Exception) {
-                    return null
-                }
+        provider.get(path)?.let { return path }
+        // Find the deepest folder of the path that is still there, then make what is missing
+        // below it. Walking from the top would guess at what the provider's root is called.
+        val parts = path.trim('/').split('/').filter { it.isNotEmpty() }
+        var deepest = -1
+        var existing = ""
+        for (index in parts.indices.reversed()) {
+            val candidate = "/" + parts.take(index + 1).joinToString("/")
+            if (provider.get(candidate) != null) {
+                deepest = index
+                existing = candidate
+                break
             }
         }
-        return current
+        if (deepest < 0) return null
+        for (index in deepest + 1 until parts.size) {
+            existing = try {
+                provider.createDirectory(existing, parts[index]).id
+            } catch (error: Exception) {
+                return null
+            }
+        }
+        return existing
     }
 }
