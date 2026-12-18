@@ -484,6 +484,10 @@ Three files in `docs` describe it:
   with files the group does not include. Changing its name or its rebuild schedule keeps
   the entries, since it still describes the same folders, and a group that is emptied
   says so and is built again on its next build.
+- Limiting a group to types is done by picking kinds of file - Photos, Videos, Music,
+  Documents, Archives, Code, Apps - and the extensions behind each are filled in for him;
+  the extension field is still there for anything the kinds do not name. Before, saying
+  "photos" meant knowing and typing ten extensions.
 - A group's update mode is manual, where he rebuilds it himself, or automatic,
   where he picks how often: every time the app opens, every hour, every day or
   every week. "Never" is not a frequency; it is the manual mode, which is a

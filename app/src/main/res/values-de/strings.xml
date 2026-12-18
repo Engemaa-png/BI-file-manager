@@ -226,6 +226,14 @@
     <string name="index_choose_folders">Ordner wählen</string>
     <string name="index_add_current">Den hier hinzufügen</string>
     <string name="index_types_field">Typen, z. B. py, txt</string>
+    <string name="index_kind_apps">Apps</string>
+    <string name="index_kind_code">Code</string>
+    <string name="index_kind_archives">Archive</string>
+    <string name="index_kind_documents">Dokumente</string>
+    <string name="index_kind_music">Musik</string>
+    <string name="index_kind_videos">Videos</string>
+    <string name="index_kind_photos">Fotos</string>
+    <string name="index_types_kinds">Dateiarten</string>
     <string name="index_when_rebuilds">Wann er neu gebaut wird</string>
     <string name="index_save">Speichern</string>
     <string name="index_cancel">Abbrechen</string>

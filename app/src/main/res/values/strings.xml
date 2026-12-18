@@ -237,6 +237,14 @@
     <string name="index_choose_folders">Choose folders</string>
     <string name="index_add_current">Add the one I am in</string>
     <string name="index_types_field">Types, e.g. py, txt</string>
+    <string name="index_kind_apps">Apps</string>
+    <string name="index_kind_code">Code</string>
+    <string name="index_kind_archives">Archives</string>
+    <string name="index_kind_documents">Documents</string>
+    <string name="index_kind_music">Music</string>
+    <string name="index_kind_videos">Videos</string>
+    <string name="index_kind_photos">Photos</string>
+    <string name="index_types_kinds">Kinds of file</string>
     <string name="index_when_rebuilds">When it rebuilds</string>
     <string name="index_save">Save</string>
     <string name="index_cancel">Cancel</string>

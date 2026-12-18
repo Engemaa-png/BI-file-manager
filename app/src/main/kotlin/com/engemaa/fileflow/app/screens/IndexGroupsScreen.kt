@@ -26,6 +26,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.engemaa.fileflow.core.index.IndexTypes
+import com.engemaa.fileflow.core.index.IndexFileKind
 import com.engemaa.fileflow.app.services.IndexBuilds
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -261,6 +263,18 @@ internal fun IndexGroupsScreen(
 
 /** The form for one index: its name, what it covers, and when it rebuilds. */
 @OptIn(ExperimentalLayoutApi::class)
+/** The word for one kind of file, in the language that is on. */
+internal fun indexKindLabel(kind: IndexFileKind): Int = when (kind) {
+    IndexFileKind.PHOTOS -> R.string.index_kind_photos
+    IndexFileKind.VIDEOS -> R.string.index_kind_videos
+    IndexFileKind.MUSIC -> R.string.index_kind_music
+    IndexFileKind.DOCUMENTS -> R.string.index_kind_documents
+    IndexFileKind.ARCHIVES -> R.string.index_kind_archives
+    IndexFileKind.CODE -> R.string.index_kind_code
+    IndexFileKind.APPS -> R.string.index_kind_apps
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun IndexGroupDialog(
     group: IndexGroup?,
@@ -393,13 +407,51 @@ internal fun IndexGroupDialog(
                         }
                     }
 
-                    IndexScopeKind.EXTENSIONS -> OutlinedTextField(
-                        value = extensions,
-                        onValueChange = { extensions = it },
-                        label = { Text(stringResource(R.string.index_types_field)) },
-                        singleLine = true,
-                        isError = scope.extensions.isEmpty(),
-                    )
+                    IndexScopeKind.EXTENSIONS -> {
+                        // The kinds first: picking Photos is what a person means, and typing
+                        // ten extensions by hand was the only way to say it before.
+                        Text(
+                            text = stringResource(R.string.index_types_kinds),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            val chosenKinds = IndexTypes.kindsCoveredBy(
+                                extensions.split(",", " ")
+                                    .map { it.trim().removePrefix(".").lowercase() }
+                                    .filter { it.isNotEmpty() }
+                                    .toSet(),
+                            )
+                            IndexFileKind.entries.forEach { fileKind ->
+                                FilterChip(
+                                    selected = fileKind in chosenKinds,
+                                    onClick = {
+                                        val current = extensions.split(",", " ")
+                                            .map { it.trim().removePrefix(".").lowercase() }
+                                            .filter { it.isNotEmpty() }
+                                            .toMutableSet()
+                                        if (fileKind in chosenKinds) {
+                                            current.removeAll(fileKind.extensions)
+                                        } else {
+                                            current.addAll(fileKind.extensions)
+                                        }
+                                        extensions = current.sorted().joinToString(", ")
+                                    },
+                                    label = { Text(stringResource(indexKindLabel(fileKind))) },
+                                )
+                            }
+                        }
+                        OutlinedTextField(
+                            value = extensions,
+                            onValueChange = { extensions = it },
+                            label = { Text(stringResource(R.string.index_types_field)) },
+                            singleLine = true,
+                            isError = scope.extensions.isEmpty(),
+                        )
+                    }
 
                     IndexScopeKind.EVERYTHING -> Text(
                         text = stringResource(R.string.index_everything_note),
