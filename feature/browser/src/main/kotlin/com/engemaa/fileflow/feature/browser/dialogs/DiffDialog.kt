@@ -34,7 +34,7 @@ import com.engemaa.fileflow.feature.browser.R
  * it says so instead of leaving a gap.
  */
 @Composable
-internal fun DiffDialog(
+fun DiffDialog(
     firstName: String,
     secondName: String,
     lines: List<DiffLine>,
