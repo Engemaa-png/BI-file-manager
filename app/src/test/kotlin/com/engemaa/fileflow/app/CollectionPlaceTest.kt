@@ -124,6 +124,24 @@ class CollectionPlaceTest {
         assertEquals(1, viewModel.state.value.crumbs.size)
     }
 
+    @Test
+    fun `leaving the collection from a folder inside it goes back to where it was opened`() = runTest {
+        openCollectionHoldingAFolder()
+        viewModel.openFolder(viewModel.state.value.items.first { it.name == "Trips" })
+        awaitCondition("the folder is open") { viewModel.state.value.currentName == "Trips" }
+        assertTrue(viewModel.state.value.inCollectionPlace)
+
+        viewModel.leaveCollectionPlace()
+
+        // Where the collection was opened from, not the folder inside it: opening a folder
+        // used to forget that, which left the exit pointing at the folder he was standing in.
+        awaitCondition("the folder the collection was opened from is back") {
+            viewModel.state.value.currentName == "Internal storage" &&
+                viewModel.state.value.collectionPlaceId == null
+        }
+        assertNull(viewModel.state.value.errorMessage)
+    }
+
     /** Waits for something the app does on another dispatcher, and says what it waited for. */
     private fun awaitCondition(what: String, condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + 10_000

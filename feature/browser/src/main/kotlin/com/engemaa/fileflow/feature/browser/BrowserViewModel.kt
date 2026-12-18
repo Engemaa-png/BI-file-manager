@@ -560,7 +560,10 @@ class BrowserViewModel(
     }
 
     fun openFolder(folder: StorageFile) {
-        placeReturn = null
+        // Inside a collection, opening a folder it holds is still inside the collection: the
+        // way back to where the collection was opened from has to survive that, or the exit
+        // at the bottom of the screen has nowhere to go and he is stuck in the folder.
+        if (_state.value.collectionPlaceId == null) placeReturn = null
         val existing = _state.value.crumbs.indexOfFirst { it.id == folder.id }
         val crumbs = if (existing >= 0) {
             _state.value.crumbs.take(existing + 1)
@@ -914,7 +917,9 @@ class BrowserViewModel(
      */
     fun onFileDoubleTapped(file: StorageFile) {
         val bridge = secretBridge ?: return
-        val hidden = bridge.atPath(_state.value.folderId ?: return) ?: return
+        // The gesture is made in the folder the hidden one came from, which is the folder
+        // on screen: the hidden folder itself is not on the device to be gestured in.
+        val hidden = bridge.atParent(_state.value.folderId ?: return) ?: return
         if (!SecretGestureRules.opens(hidden, SecretGesture.DOUBLE_TAP, file.name)) return
         _state.update { it.copy(secretUnlockFor = hidden.id) }
     }
@@ -922,7 +927,7 @@ class BrowserViewModel(
     /** The list was scrolled to one end: the folder that opens there asks for its phrase. */
     fun onListReached(gesture: SecretGesture) {
         val bridge = secretBridge ?: return
-        val hidden = bridge.atPath(_state.value.folderId ?: return) ?: return
+        val hidden = bridge.atParent(_state.value.folderId ?: return) ?: return
         if (!SecretGestureRules.opens(hidden, gesture)) return
         _state.update { it.copy(secretUnlockFor = hidden.id) }
     }

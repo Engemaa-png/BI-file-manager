@@ -427,7 +427,7 @@
     <string name="secret_passphrase_again">The passphrase again</string>
     <string name="secret_passphrase">Passphrase</string>
     <string name="secret_name">Name inside the app</string>
-    <string name="secret_warning">These files move into the app’s own storage. Nothing here is encrypted, and uninstalling Catfe deletes them with it. Remember the folder you hid: that is where the gesture opens it.</string>
+    <string name="secret_warning">These files move into the app’s own storage. Nothing here is encrypted, and uninstalling Catfe deletes them with it. Remember the folder this one is in: the gesture is made there.</string>
     <string name="secret_title">Hide this folder</string>
     <string name="preview_inside_note">Looking inside does not unpack anything.</string>
     <plurals name="secrets_files">

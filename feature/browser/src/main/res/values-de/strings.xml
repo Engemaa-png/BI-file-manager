@@ -420,7 +420,7 @@
     <string name="secret_passphrase_again">Die Passphrase noch einmal</string>
     <string name="secret_passphrase">Passphrase</string>
     <string name="secret_name">Name in der App</string>
-    <string name="secret_warning">Diese Dateien wandern in den Speicher der App. Nichts davon ist verschlüsselt, und beim Deinstallieren von Catfe werden sie mitgelöscht. Merk dir den Ordner: dort öffnet ihn die Geste.</string>
+    <string name="secret_warning">Diese Dateien wandern in den Speicher der App. Nichts davon ist verschlüsselt, und beim Deinstallieren von Catfe werden sie mitgelöscht. Merk dir den Ordner darüber: dort öffnet ihn die Geste.</string>
     <string name="secret_title">Diesen Ordner verstecken</string>
     <string name="preview_inside_note">Hineinsehen entpackt nichts.</string>
     <plurals name="secrets_files">

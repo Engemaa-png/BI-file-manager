@@ -148,4 +148,29 @@ class SecretKeeperTest {
         keeper.tookOut(folder.id, emptyList())
         assertEquals(2, keeper.folder(folder.id)!!.files)
     }
+
+    @Test
+    fun `a gesture in the parent folder finds the folder that came out of it`() {
+        val folder = hide()!!
+        assertEquals(folder.id, keeper.atParent("/storage/emulated/0")?.id)
+        assertNull(keeper.atParent("/storage/emulated/0/DCIM"))
+        assertNull(keeper.atParent("/storage/emulated/0/Private"))
+    }
+
+    @Test
+    fun `two folders out of one parent give the newest`() {
+        val older = hide()!!
+        val newer = keeper.hide(
+            name = "Second",
+            originalPath = "/storage/emulated/0/Second",
+            originalName = "Second",
+            passphrase = "open sesame",
+            gesture = SecretGesture.TOP,
+            tapFileName = null,
+            files = files,
+            open = { file -> ByteArrayInputStream(ByteArray(file.size.toInt()) { 7 }) },
+            now = older.hiddenAt + 1000,
+        )!!
+        assertEquals(newer.id, keeper.atParent("/storage/emulated/0")?.id)
+    }
 }

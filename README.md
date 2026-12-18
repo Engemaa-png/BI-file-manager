@@ -71,6 +71,9 @@ Three files in `docs` describe it:
 **Browsing**
 
 - List and grid layouts. Whichever you used last is what opens next time.
+- A folder opened inside a collection stays inside the collection: the way out at the bottom
+  of the screen still leads back to the folder the collection was opened from, which it used
+  to forget the moment a folder was opened.
 - A collection is a place of its own, so while the list is showing one there is a button at
   the bottom of the screen, "Internal storage" with a back arrow, that takes him out of it and
   back to where he was. It sits beside the New button rather than under it, and the side sheet
@@ -1150,7 +1153,9 @@ Three files in `docs` describe it:
   them with it.
 - A hidden folder opens the way he chose when he hid it, and only that way: a scroll to the
   very top, a scroll to the very bottom, or a double tap on the one file he named. The other
-  gestures do nothing. The passphrase question says plainly when the phrase is wrong and
+  gestures do nothing. The gesture is made in the folder the hidden one was in, which is the
+  folder still on the device, since the hidden folder itself is gone from it; two folders
+  hidden out of the same folder answer to the newest one. The passphrase question says plainly when the phrase is wrong and
   stays open so he can try again, and the right one opens the folder where it lives: the
   files stay inside the app and nothing goes back on the device.
 - A hidden folder he has opened is a screen of its own: its folders and files, a way into

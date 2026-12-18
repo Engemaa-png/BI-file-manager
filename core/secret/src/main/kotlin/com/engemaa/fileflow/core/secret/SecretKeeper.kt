@@ -51,6 +51,27 @@ class SecretKeeper(
         index.all().firstOrNull { it.originalPath.trimEnd('/') == path.trimEnd('/') }
 
     /**
+     * The hidden folder that came out of the folder at [parentPath], for a gesture made
+     * there.
+     *
+     * The gesture is made in the folder the hidden one lived in, because that is the folder
+     * still on the device: the hidden one is not there to gesture in. Two folders hidden out
+     * of the same parent give the newest, which is the one he hid last and is looking for.
+     */
+    fun atParent(parentPath: String): SecretFolder? {
+        val parent = parentPath.trimEnd('/')
+        return index.all()
+            .filter { parentOf(it.originalPath) == parent }
+            .maxByOrNull { it.hiddenAt }
+    }
+
+    private fun parentOf(path: String): String {
+        val clean = path.trimEnd('/')
+        val cut = clean.lastIndexOf('/')
+        return if (cut <= 0) clean else clean.substring(0, cut)
+    }
+
+    /**
      * Hides one folder: [files] is what it holds, by path relative to its top, and each
      * read hands back that file's bytes.
      */

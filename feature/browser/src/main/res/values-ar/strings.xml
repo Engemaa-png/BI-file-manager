@@ -502,7 +502,7 @@
     <string name="secret_passphrase_again">عبارة المرور مرة أخرى</string>
     <string name="secret_passphrase">عبارة المرور</string>
     <string name="secret_name">الاسم داخل التطبيق</string>
-    <string name="secret_warning">هذه الملفات تنتقل إلى مساحة التطبيق نفسه. لا شيء هنا مشفّر، وحذف Catfe يحذفها معه. تذكّر المجلد الذي أخفيته: منه تُفتح بالإيماءة.</string>
+    <string name="secret_warning">هذه الملفات تنتقل إلى مساحة التطبيق نفسه. لا شيء هنا مشفّر، وحذف Catfe يحذفها معه. تذكّر المجلد الذي كان يحتويه: الإيماءة تُصنع فيه.</string>
     <string name="secret_title">إخفاء هذا المجلد</string>
     <string name="preview_inside_note">النظر داخل الملف المضغوط لا يفكّ شيئًا.</string>
     <plurals name="secrets_files">
