@@ -43,6 +43,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -720,6 +721,31 @@ private fun SettingsList(
             HorizontalDivider()
         }
     }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedTextField(
+            value = newExtension,
+            onValueChange = { newExtension = it },
+            label = { Text(stringResource(R.string.icons_add_hint)) },
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(
+            onClick = {
+                val clean = newExtension.trim().removePrefix(".").lowercase()
+                if (clean.isNotEmpty()) {
+                    onEdit(clean)
+                    newExtension = ""
+                }
+            },
+            enabled = newExtension.trim().removePrefix(".").isNotEmpty(),
+        ) {
+            Text(stringResource(R.string.icons_add))
+        }
+    }
 }
 
 /** The icons saved for a whole kind of file, with a way to change each one. */
@@ -729,6 +755,9 @@ private fun IconsSection(
     onEdit: (String) -> Unit,
     onRemove: (String) -> Unit,
 ) {
+    // A kind can be added from here, not only changed once something else already set it:
+    // he said the section could only ever change what was there.
+    var newExtension by remember { mutableStateOf("") }
     Text(
         text = stringResource(R.string.icons_intro),
         style = MaterialTheme.typography.bodySmall,

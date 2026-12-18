@@ -66,6 +66,8 @@
     <string name="archive_straight_out">مباشرة</string>
     <string name="rows_intro">يمكن لسطر تحت اسم الملف أن يقول حجمه وتاريخ تغيّره ونوعه. أوقف ما لا تحتاجه.</string>
     <string name="icons_intro">الأيقونة المحددة هنا تسري على كل ملف من ذلك النوع، في كل مجلد. وأيقونة الملف نفسه تبقى أقوى منها.</string>
+    <string name="icons_add_hint">الامتداد، مثل pdf</string>
+    <string name="icons_add">أضف أيقونة</string>
     <string name="icons_none_yet">لم يُحدَّد شيء لنوع من الملفات بعد. افتح قائمة ملف واختر الأيقونة، والنصف الثاني من تلك القائمة يحدد أيقونة كل ملف من نوعه؛ فتظهر هنا بعدها.</string>
     <string name="icons_change">تغيير</string>
     <string name="icons_remove">إزالة أيقونة %1$s</string>

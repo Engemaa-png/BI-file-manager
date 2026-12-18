@@ -1101,6 +1101,8 @@ Three files in `docs` describe it:
   would do for him and offers to turn it on. It is shown once and never comes back,
   whether he takes the offer or not. Afterwards the bin still says plainly that it
   is off, as a line, because that is the truth.
+- An icon can be added from Settings, not only changed once something else had set one:
+  type the extension, pick the icon, and the row appears in the list beside the others.
 - Settings has a Bin section: one switch for whether deletes are kept at all, the
   period as chips (1, 3, 7, 14 or 30 days, or until it is emptied), and the two
   cases he named as their own switches, a move and a rename, each explaining that
