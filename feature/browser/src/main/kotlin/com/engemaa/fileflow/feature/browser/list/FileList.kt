@@ -172,8 +172,14 @@ fun FileList(
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = if (dragging) 8.dp else 0.dp,
-            )
-            } {
+                modifier = Modifier
+                    .zIndex(if (dragging) 2f else 0f)
+                    .graphicsLayer {
+                        translationY = if (dragging) dragOffset else animatedShift
+                        scaleX = if (dragging) 1.02f else 1f
+                        scaleY = if (dragging) 1.02f else 1f
+                    },
+            ) {
             FileRow(
                 file = file,
                 rowHeight = rowHeight,
@@ -215,14 +221,8 @@ fun FileList(
                         },
                     )
                 },
-                modifier = Modifier
-                    .zIndex(if (dragging) 2f else 0f)
-                    .graphicsLayer {
-                        translationY = if (dragging) dragOffset else animatedShift
-                        scaleX = if (dragging) 1.02f else 1f
-                        scaleY = if (dragging) 1.02f else 1f
-                    },
             )
+            }
         }
     }
 }
