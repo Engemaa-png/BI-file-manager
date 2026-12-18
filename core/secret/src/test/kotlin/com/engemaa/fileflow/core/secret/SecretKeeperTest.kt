@@ -35,6 +35,7 @@ class SecretKeeperTest {
             ByteArrayInputStream(stored[id]?.get(path) ?: ByteArray(0))
         override fun contents(id: String): List<SecretFile> =
             stored[id].orEmpty().map { (path, bytes) -> SecretFile(path, bytes.size.toLong()) }
+        override fun drop(id: String, path: String) { stored[id]?.remove(path) }
         override fun clear(id: String) { stored.remove(id) }
     }
 
@@ -103,5 +104,45 @@ class SecretKeeperTest {
         assertEquals(0, back)
         assertEquals(folder.id, keeper.folder(folder.id)?.id)
         assertEquals(2, payloads.contents(folder.id).size)
+    }
+
+    @Test
+    fun `taking one file out keeps the rest hidden`() {
+        val folder = hide()!!
+        val out = keeper.takeOut(folder.id, listOf("a.txt"))
+        assertEquals(1, out.size)
+        assertEquals("/storage/emulated/0/Private/a.txt", out[0].destination)
+
+        keeper.tookOut(folder.id, listOf("a.txt"))
+
+        val left = keeper.contents(folder.id).map { it.path }
+        assertEquals(listOf("inner/b.txt"), left)
+        val again = keeper.folder(folder.id)!!
+        assertEquals(1, again.files)
+        assertEquals(4L, again.bytes)
+    }
+
+    @Test
+    fun `taking the last file out forgets the folder`() {
+        val folder = hide()!!
+        keeper.tookOut(folder.id, listOf("a.txt", "inner/b.txt"))
+        assertNull(keeper.folder(folder.id))
+        assertTrue(payloads.stored[folder.id].isNullOrEmpty())
+    }
+
+    @Test
+    fun `a file that stayed behind can be taken out later`() {
+        val folder = hide()!!
+        keeper.tookOut(folder.id, listOf("a.txt"))
+        val out = keeper.takeOut(folder.id, listOf("a.txt", "inner/b.txt"))
+        assertEquals(listOf("inner/b.txt"), out.map { it.path })
+    }
+
+    @Test
+    fun `taking out a path that is not there does nothing`() {
+        val folder = hide()!!
+        assertTrue(keeper.takeOut(folder.id, listOf("missing.txt")).isEmpty())
+        keeper.tookOut(folder.id, emptyList())
+        assertEquals(2, keeper.folder(folder.id)!!.files)
     }
 }

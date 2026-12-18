@@ -22,6 +22,9 @@ interface SecretPayloads {
     /** Everything a hidden folder holds, by path. */
     fun contents(id: String): List<SecretFile>
 
+    /** Drops one file, once it is back out on the device and must not go out twice. */
+    fun drop(id: String, path: String)
+
     /** Drops a hidden folder's bytes, once they are back out or it is deleted. */
     fun clear(id: String)
 }
@@ -123,6 +126,57 @@ class SecretKeeper(
         }
         return done
     }
+
+    /**
+     * The files he picked to take out of a hidden folder, and where each one goes.
+     *
+     * Taking files out is two steps because the caller's way of writing a file may be
+     * asynchronous: this says what to write and where, and [tookOut] is told what landed.
+     * Nothing changes in the hidden folder until [tookOut] is called.
+     */
+    fun takeOut(id: String, paths: List<String>): List<SecretOut> {
+        val folder = folder(id) ?: return emptyList()
+        return contents(id)
+            .filter { it.path in paths }
+            .map { file ->
+                SecretOut(
+                    id = id,
+                    path = file.path,
+                    destination = folder.originalPath.trimEnd('/') + "/" + file.path,
+                    size = file.size,
+                )
+            }
+    }
+
+    /** One file on its way out of a hidden folder. */
+    data class SecretOut(
+        val id: String,
+        /** Where it sits inside the hidden folder. */
+        val path: String,
+        /** The path it goes back to on the device. */
+        val destination: String,
+        val size: Long,
+    )
+
+    /**
+     * Records what actually came out: those files are dropped from the hidden copy, so a
+     * later take-out cannot write them a second time. What stayed behind stays hidden, and a
+     * folder with nothing left in it is forgotten.
+     */
+    fun tookOut(id: String, landed: List<String>) {
+        val folder = folder(id) ?: return
+        landed.forEach { path -> payloads.drop(id, path) }
+        val left = contents(id)
+        if (left.isEmpty()) {
+            payloads.clear(id)
+            index.remove(id)
+        } else {
+            index.add(folder.copy(files = left.size, bytes = left.sumOf { it.size }))
+        }
+    }
+
+    /** One file's bytes, for a caller taking it out of a hidden folder. */
+    fun bytes(id: String, path: String): InputStream = payloads.read(id, path)
 
     /** Forgets a hidden folder and its bytes, when he says so. */
     fun forget(id: String): Boolean {

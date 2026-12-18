@@ -42,6 +42,12 @@ interface SecretBridge {
 
     fun contents(id: String): List<SecretFile>
 
+    /**
+     * Writes the files he picked back where the folder came from, and says how many went
+     * back. What he did not pick stays hidden.
+     */
+    suspend fun restore(id: String, paths: List<String>): Int
+
     /** Writes every file back where the folder came from, and says how many went back. */
     suspend fun reveal(id: String): Int
 

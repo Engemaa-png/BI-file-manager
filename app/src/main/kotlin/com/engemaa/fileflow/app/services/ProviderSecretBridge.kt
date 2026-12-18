@@ -55,6 +55,30 @@ class ProviderSecretBridge(
 
     override fun forget(id: String): Boolean = keeper.forget(id)
 
+    override suspend fun restore(id: String, paths: List<String>): Int {
+        val out = keeper.takeOut(id, paths)
+        val landed = mutableListOf<String>()
+        out.forEach { file ->
+            val parent = ensureFolder(file.destination.substringBeforeLast('/', ""))
+            if (parent != null) {
+                try {
+                    // The bytes are opened first: a file the store cannot read must not
+                    // leave an empty file behind where his file used to be.
+                    keeper.bytes(id, file.path).use { input ->
+                        provider.openWrite(parent, file.destination.substringAfterLast('/')).use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                    landed += file.path
+                } catch (error: Exception) {
+                    // It stays hidden, and the caller says so.
+                }
+            }
+        }
+        keeper.tookOut(id, landed)
+        return landed.size
+    }
+
     override suspend fun reveal(id: String): Int {
         val folder = keeper.folder(id) ?: return 0
         val files = keeper.contents(id)

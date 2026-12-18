@@ -67,6 +67,19 @@ class SecretStore(context: Context) : SecretIndex, SecretPayloads {
             .toList()
     }
 
+    override fun drop(id: String, path: String) {
+        val file = fileFor(id, path)
+        file.delete()
+        // Folders that only held that file go too, so a hidden folder is never a tree of
+        // empty folders once its files are back out.
+        var parent = file.parentFile
+        val top = File(root, id)
+        while (parent != null && parent != top && parent.list()?.isEmpty() == true) {
+            parent.delete()
+            parent = parent.parentFile
+        }
+    }
+
     override fun clear(id: String) {
         File(root, id).deleteRecursively()
     }
