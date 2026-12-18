@@ -100,6 +100,24 @@ jobs:
             echo "$name is whole: $(du -h "$DIR/$name.jar" | cut -f1)"
           done
 
+      # A version number that stops moving makes every build look like the one before it,
+      # which is what let 37 commits ship as 0.2.16 and made a report against the latest build
+      # read as a report against an old one.
+      - name: Check the version number moved
+        run: |
+          set -e
+          if ! git rev-parse HEAD~1 >/dev/null 2>&1; then
+            echo "First commit: nothing to compare."
+            exit 0
+          fi
+          now=$(grep -o 'versionCode = [0-9]*' app/build.gradle.kts | head -1 | grep -o '[0-9]*')
+          before=$(git show HEAD~1:app/build.gradle.kts | grep -o 'versionCode = [0-9]*' | head -1 | grep -o '[0-9]*')
+          echo "versionCode was $before, is now $now"
+          if [ "$now" = "$before" ]; then
+            echo "::error::versionCode did not move: every build would carry the same version"
+            exit 1
+          fi
+
       - name: Run unit tests
         env:
           ROBOLECTRIC_DEPENDENCY_DIR: ${{ runner.temp }}/robolectric-deps
