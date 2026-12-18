@@ -554,6 +554,7 @@ fun BrowserScreen(
                             onOpen = actions.openItem,
                             onMore = { actionsFor = it },
                             onDoubleTap = actions.doubleTapItem,
+                            onReached = actions.listReached,
                             manualMode = state.sort.field == SortField.MANUAL,
                             onMove = actions.moveItem,
                             iconFor = state::iconFor,

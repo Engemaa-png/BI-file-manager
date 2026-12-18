@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import com.engemaa.fileflow.core.secret.SecretGesture
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -74,6 +78,8 @@ internal fun FileList(
     onMove: (Int, Int) -> Unit = { _, _ -> },
     /** A double tap on a row, for a folder that opens on one particular file. */
     onDoubleTap: (StorageFile) -> Unit = {},
+    /** The list reached one of its ends, for a folder that opens there. */
+    onReached: (SecretGesture) -> Unit = {},
     iconFor: (StorageFile) -> FileIconChoice? = { null },
     folderCounts: Map<String, Int> = emptyMap(),
     details: DetailSettings = DetailSettings(),
@@ -92,7 +98,33 @@ internal fun FileList(
         }
     }
 
+    val listState = rememberLazyListState()
+    // A hidden folder can open on a scroll to one end of the list it used to be in. It fires
+    // when he arrives there after having been away, not when the folder opens already at the
+    // top: a gesture has to be made, not merely happen.
+    var wasAtTop by remember { mutableStateOf(false) }
+    var wasAtBottom by remember { mutableStateOf(false) }
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val last = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+            val total = listState.layoutInfo.totalItemsCount
+            val top = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+            val bottom = total > 0 && last == total - 1 &&
+                listState.layoutInfo.visibleItemsInfo.lastOrNull()?.offset?.let { offset ->
+                    offset + (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.size ?: 0) <=
+                        listState.layoutInfo.viewportEndOffset
+                } == true
+            top to bottom
+        }.collect { (top, bottom) ->
+            if (top && !wasAtTop && !wasAtBottom) onReached(SecretGesture.TOP)
+            if (bottom && !wasAtBottom && !wasAtTop) onReached(SecretGesture.BOTTOM)
+            wasAtTop = top
+            wasAtBottom = bottom
+        }
+    }
+
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         // The New button floats over the bottom of the list, so the last row
         // has to be able to scroll clear of it.
