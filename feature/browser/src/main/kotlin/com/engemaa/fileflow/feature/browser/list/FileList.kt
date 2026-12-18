@@ -82,6 +82,10 @@ internal fun FileList(
     iconFor: (StorageFile) -> FileIconChoice? = { null },
     folderCounts: Map<String, Int> = emptyMap(),
     details: DetailSettings = DetailSettings(),
+    /** Whether a selection is being made, which makes a folder's icon a way in. */
+    selecting: Boolean = false,
+    /** Enters a folder while selecting, without dropping what is picked. */
+    onEnter: (StorageFile) -> Unit = {},
 ) {
     val density = LocalDensity.current
     val rowHeight = RowHeight * density.fontScale
@@ -152,6 +156,8 @@ internal fun FileList(
                 onOpen = onOpen,
                 onMore = onMore,
                 onDoubleTap = onDoubleTap,
+                selecting = selecting,
+                onEnter = onEnter,
                 manualMode = manualMode,
                 // Keyed on the position as well as the item: after a reorder the
                 // row sits somewhere else, and a drag must start from where it
@@ -212,6 +218,8 @@ private fun FileRow(
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
     onDoubleTap: (StorageFile) -> Unit,
+    selecting: Boolean = false,
+    onEnter: (StorageFile) -> Unit = {},
     manualMode: Boolean,
     chosenIcon: FileIconChoice?,
     dragHandleModifier: Modifier,
@@ -244,7 +252,18 @@ private fun FileRow(
                 modifier = dragHandleModifier.size(28.dp),
             )
         }
-        ItemIcon(file = file, choice = chosenIcon, size = 28.dp)
+        // While selecting, the row ticks and the icon walks in: a folder could be picked but
+        // not entered, which left him stuck one level up from what he wanted to select.
+        ItemIcon(
+            file = file,
+            choice = chosenIcon,
+            size = 28.dp,
+            modifier = if (selecting && file.isDirectory) {
+                Modifier.clickable { onEnter(file) }
+            } else {
+                Modifier
+            },
+        )
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = file.name,
