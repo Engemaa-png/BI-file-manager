@@ -1063,6 +1063,42 @@ class ScreenShotsTest {
         report("bin-de", bitmap)
     }
 
+    private fun compareLines() = listOf(
+        com.engemaa.fileflow.core.model.DiffLine(com.engemaa.fileflow.core.model.DiffKind.SAME, "shared line one"),
+        com.engemaa.fileflow.core.model.DiffLine(com.engemaa.fileflow.core.model.DiffKind.SAME, "shared line two"),
+        com.engemaa.fileflow.core.model.DiffLine(com.engemaa.fileflow.core.model.DiffKind.REMOVED, "only in the first file"),
+        com.engemaa.fileflow.core.model.DiffLine(com.engemaa.fileflow.core.model.DiffKind.ADDED, "only in the second file"),
+        com.engemaa.fileflow.core.model.DiffLine(com.engemaa.fileflow.core.model.DiffKind.ADDED, "and one more of its own"),
+    )
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the comparison in three parts, in Arabic`() {
+        render("compare-ar") {
+            com.engemaa.fileflow.feature.browser.dialogs.DiffDialog(
+                firstName = "notes.txt",
+                secondName = "notes-old.txt",
+                lines = compareLines(),
+                onDismiss = {},
+            )
+        }
+        report("compare-ar", saveDialog("compare-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `the comparison in three parts, in German`() {
+        render("compare-de") {
+            com.engemaa.fileflow.feature.browser.dialogs.DiffDialog(
+                firstName = "notizen.txt",
+                secondName = "notizen-alt.txt",
+                lines = compareLines(),
+                onDismiss = {},
+            )
+        }
+        report("compare-de", saveDialog("compare-de"))
+    }
+
     @Test
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `a preview with nothing to show, in Arabic`() {

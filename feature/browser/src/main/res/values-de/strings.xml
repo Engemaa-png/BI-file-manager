@@ -432,6 +432,16 @@
         <item quantity="other">%1$d Einträge.</item>
     </plurals>
     <string name="common_close">Schließen</string>
+    <string name="compare_nothing_here">Nichts</string>
+    <string name="compare_nothing_in_both">Die beiden Dateien haben nichts gemeinsam.</string>
+    <string name="compare_only_second">Nur in %1$s</string>
+    <string name="compare_only_first">Nur in %1$s</string>
+    <string name="compare_in_both">In beiden</string>
+    <plurals name="compare_lines">
+        <item quantity="one">%1$d Zeile</item>
+        <item quantity="other">%1$d Zeilen</item>
+    </plurals>
+    <string name="compare_title">Vergleichen</string>
     <string name="common_cancel">Abbrechen</string>
     <string name="chooser_up">Einen Ordner höher</string>
     <string name="chooser_empty">In diesem Ordner sind keine Ordner.</string>

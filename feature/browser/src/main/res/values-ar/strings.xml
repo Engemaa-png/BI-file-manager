@@ -520,6 +520,19 @@
         <item quantity="other">%1$d مدخل.</item>
     </plurals>
     <string name="common_close">إغلاق</string>
+    <string name="compare_nothing_here">لا شيء</string>
+    <string name="compare_nothing_in_both">لا شيء مشترك بين الملفين.</string>
+    <string name="compare_only_second">في %1$s فقط</string>
+    <string name="compare_only_first">في %1$s فقط</string>
+    <string name="compare_in_both">في الاثنين</string>
+    <plurals name="compare_lines">
+        <item quantity="one">سطر واحد</item>
+        <item quantity="two">سطران</item>
+        <item quantity="few">%1$d أسطر</item>
+        <item quantity="many">%1$d سطرًا</item>
+        <item quantity="other">%1$d سطر</item>
+    </plurals>
+    <string name="compare_title">المقارنة</string>
     <string name="common_cancel">إلغاء</string>
     <string name="chooser_up">إلى المجلد الأعلى</string>
     <string name="chooser_empty">لا توجد مجلدات داخل هذا المجلد.</string>

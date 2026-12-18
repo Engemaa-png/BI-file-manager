@@ -351,6 +351,10 @@ Three files in `docs` describe it:
   keeps its place while another is dragged.
 - The tag filter offers only the tags something in the folder actually carries: a tag with
   nothing under it narrowed the list to nothing, which reads as a broken filter.
+- The comparison is three parts rather than one column of signs: a band at the top for the
+  lines both files hold, then one column for each file holding only its own, each saying how
+  many lines it has and saying "Nothing" when it has none. In Arabic the two columns mirror,
+  so the first file stays on the reading side.
 - The compare button appears only when two files are picked and both can be read as text.
   Before, it was there whenever anything was selected and refused after the press.
 - The drag handles of the manual arrangement can be put away and brought back from the sort
