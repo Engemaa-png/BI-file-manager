@@ -95,6 +95,9 @@ class SecretKeeper(
 
     fun contents(id: String): List<SecretFile> = payloads.contents(id)
 
+    /** One file's bytes, for a caller that writes them out where they belong. */
+    fun read(id: String, path: String): InputStream = payloads.read(id, path)
+
     /**
      * Writes every file of a hidden folder back out, and forgets it.
      *

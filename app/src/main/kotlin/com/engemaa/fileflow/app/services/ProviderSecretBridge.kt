@@ -57,22 +57,29 @@ class ProviderSecretBridge(
 
     override suspend fun reveal(id: String): Int {
         val folder = keeper.folder(id) ?: return 0
-        val top = folder.originalPath.trimEnd('/')
-        return keeper.reveal(id) { path, input ->
-            val parentPath = path.substringBeforeLast('/', "")
-            val name = path.substringAfterLast('/')
-            val parent = ensureFolder(parentPath)
-            if (parent == null) {
+        val files = keeper.contents(id)
+        var done = 0
+        files.forEach { file ->
+            val path = folder.originalPath.trimEnd('/') + "/" + file.path
+            val parent = ensureFolder(path.substringBeforeLast('/', ""))
+            val wrote = if (parent == null) {
                 false
             } else {
                 try {
-                    provider.openWrite(parent, name).use { output -> input.copyTo(output) }
+                    provider.openWrite(parent, path.substringAfterLast('/')).use { output ->
+                        keeper.read(id, file.path).use { input -> input.copyTo(output) }
+                    }
                     true
                 } catch (error: Exception) {
                     false
                 }
             }
+            if (wrote) done++
         }
+        // Only a reveal that put everything back lets the folder go: one that failed halfway
+        // keeps what is left, rather than losing the files it could not write.
+        if (done == files.size && files.isNotEmpty()) keeper.forget(id)
+        return done
     }
 
     /**
