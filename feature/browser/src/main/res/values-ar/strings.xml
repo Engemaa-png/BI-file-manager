@@ -520,6 +520,22 @@
         <item quantity="other">%1$d مدخل.</item>
     </plurals>
     <string name="common_close">إغلاق</string>
+    <string name="secret_browse_back">رجوع</string>
+    <string name="secret_inside_note">داخل التطبيق. التطبيقات الأخرى لا ترى هذه الملفات.</string>
+    <string name="secret_put_back">إخراجها</string>
+    <string name="secret_put_back_title">إعادة ملفات إلى الجهاز</string>
+    <string name="secret_put_back_note">ما تختاره يعود إلى المجلد الذي جاء منه. وما تتركه يبقى مخفيًا هنا.</string>
+    <string name="secret_put_back_none">لم تختر شيئًا بعد.</string>
+    <string name="secret_put_back_action">إعادة</string>
+    <string name="secret_put_back_failed">لم نتمكن من كتابة أي ملف. الملفات ما زالت هنا.</string>
+    <string name="secret_empty_folder">هذا المجلد فارغ.</string>
+    <plurals name="secret_back_count">
+        <item quantity="one">عاد ملف واحد إلى الجهاز</item>
+        <item quantity="two">عاد ملفان إلى الجهاز</item>
+        <item quantity="few">عادت %1$d ملفات إلى الجهاز</item>
+        <item quantity="many">عاد %1$d ملفًا إلى الجهاز</item>
+        <item quantity="other">عاد %1$d ملف إلى الجهاز</item>
+    </plurals>
     <string name="compare_nothing_here">لا شيء</string>
     <string name="compare_nothing_in_both">لا شيء مشترك بين الملفين.</string>
     <string name="compare_only_second">في %1$s فقط</string>

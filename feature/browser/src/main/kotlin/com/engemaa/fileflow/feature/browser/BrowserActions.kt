@@ -55,6 +55,16 @@ class BrowserActions(
     val confirmHideSecret: (String, String, SecretGesture) -> Unit,
     /** Hides the folder on screen as a secret folder. */
     val hideFolderAsSecret: (String, String, SecretGesture, String?) -> Unit,
+    /** Opens a hidden folder where it lives, without putting it back on the device. */
+    val openSecret: (String) -> Unit,
+    /** Walks into a folder inside the one he has open. */
+    val secretOpenFolder: (String) -> Unit,
+    /** Walks back up inside it. */
+    val secretUp: () -> Unit,
+    /** Leaves the hidden folder, which stays hidden. */
+    val closeSecret: () -> Unit,
+    /** Puts the files he picked back where the folder came from. */
+    val putSecretBack: (List<String>) -> Unit,
     /** Writes a hidden folder back to the path it came from. */
     val revealSecret: (String) -> Unit,
     /** Forgets a hidden folder and what it holds. */
@@ -251,6 +261,11 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         cancelHideSecret = viewModel::cancelHideSecret,
         confirmHideSecret = viewModel::confirmHideSecret,
         hideFolderAsSecret = viewModel::hideCurrentFolderAsSecret,
+        openSecret = viewModel::openSecretBrowse,
+        secretOpenFolder = viewModel::secretOpenFolder,
+        secretUp = viewModel::secretUp,
+        closeSecret = viewModel::closeSecret,
+        putSecretBack = viewModel::putSecretBack,
         revealSecret = viewModel::revealSecret,
         forgetSecret = viewModel::forgetSecret,
         refreshSecrets = viewModel::refreshSecrets,

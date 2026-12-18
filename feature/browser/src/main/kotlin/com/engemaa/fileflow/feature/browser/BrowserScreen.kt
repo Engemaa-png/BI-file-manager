@@ -113,6 +113,7 @@ import com.engemaa.fileflow.feature.browser.search.SearchWords
 import com.engemaa.fileflow.feature.browser.pages.BinScreen
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.feature.browser.pages.HistoryScreen
+import com.engemaa.fileflow.feature.browser.pages.SecretScreen
 import com.engemaa.fileflow.feature.browser.pages.ToolFullScreen
 import com.engemaa.fileflow.feature.browser.ports.CollectionExitBar
 import com.engemaa.fileflow.feature.browser.ports.ListingAge
@@ -212,11 +213,16 @@ fun BrowserScreen(
 
     BackHandler(
         enabled = sheetOpen ||
+            state.secretOpen != null ||
             state.selectionMode ||
             state.searchQuery.isNotEmpty() ||
             state.crumbs.size > 1,
     ) {
         when {
+            // Inside a hidden folder, back walks up and then out of it: it never puts the
+            // folder back on the device, which is a button on that screen and nothing else.
+            state.secretOpen != null ->
+                if (state.secretOpen?.path?.isEmpty() == true) actions.closeSecret() else actions.secretUp()
             sheetOpen -> sheetOpen = false
             state.selectionMode -> actions.clearSelection()
             // Back ends a search before it leaves the folder.
@@ -582,6 +588,19 @@ fun BrowserScreen(
                 }
                 footer?.invoke()
             }
+        }
+
+        state.secretOpen?.let { open ->
+            SecretScreen(
+                name = open.name,
+                path = open.path,
+                entries = open.entries,
+                lastPutBack = open.lastPutBack,
+                onOpenFolder = actions.secretOpenFolder,
+                onUp = actions.secretUp,
+                onClose = actions.closeSecret,
+                onPutBack = actions.putSecretBack,
+            )
         }
 
         if (state.binOpen) {

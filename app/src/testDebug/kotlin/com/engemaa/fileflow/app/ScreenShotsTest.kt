@@ -1071,6 +1071,47 @@ class ScreenShotsTest {
         com.engemaa.fileflow.core.model.DiffLine(com.engemaa.fileflow.core.model.DiffKind.ADDED, "and one more of its own"),
     )
 
+    private fun secretEntries() = listOf(
+        com.engemaa.fileflow.feature.browser.SecretEntry("photos", "photos", true, 2_400_000L),
+        com.engemaa.fileflow.feature.browser.SecretEntry("tax.pdf", "tax.pdf", false, 240_000L),
+        com.engemaa.fileflow.feature.browser.SecretEntry("notes.txt", "notes.txt", false, 1_200L),
+    )
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `a hidden folder browsed where it lives, in Arabic`() {
+        render("secret-browse-ar") {
+            com.engemaa.fileflow.feature.browser.pages.SecretScreen(
+                name = "المجلد المخفي",
+                path = "",
+                entries = secretEntries(),
+                onOpenFolder = {},
+                onUp = {},
+                onClose = {},
+                onPutBack = {},
+            )
+        }
+        report("secret-browse-ar", capture("secret-browse-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `a hidden folder browsed where it lives, in German`() {
+        render("secret-browse-de") {
+            com.engemaa.fileflow.feature.browser.pages.SecretScreen(
+                name = "Privat",
+                path = "photos",
+                entries = secretEntries().filter { it.path == "tax.pdf" },
+                lastPutBack = 2,
+                onOpenFolder = {},
+                onUp = {},
+                onClose = {},
+                onPutBack = {},
+            )
+        }
+        report("secret-browse-de", capture("secret-browse-de"))
+    }
+
     @Test
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `the comparison in three parts, in Arabic`() {

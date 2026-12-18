@@ -432,6 +432,19 @@
         <item quantity="other">%1$d Einträge.</item>
     </plurals>
     <string name="common_close">Schließen</string>
+    <string name="secret_browse_back">Zurück</string>
+    <string name="secret_inside_note">Innerhalb der App. Andere Apps können diese Dateien nicht sehen.</string>
+    <string name="secret_put_back">Herausgeben</string>
+    <string name="secret_put_back_title">Dateien zurück auf das Gerät</string>
+    <string name="secret_put_back_note">Was du auswählst, kommt in den Ordner zurück, aus dem es kam. Was du lässt, bleibt hier verborgen.</string>
+    <string name="secret_put_back_none">Noch nichts ausgewählt.</string>
+    <string name="secret_put_back_action">Zurücklegen</string>
+    <string name="secret_put_back_failed">Es konnte nichts geschrieben werden. Die Dateien sind noch hier.</string>
+    <string name="secret_empty_folder">Dieser Ordner ist leer.</string>
+    <plurals name="secret_back_count">
+        <item quantity="one">%1$d Datei ist zurück auf dem Gerät</item>
+        <item quantity="other">%1$d Dateien sind zurück auf dem Gerät</item>
+    </plurals>
     <string name="compare_nothing_here">Nichts</string>
     <string name="compare_nothing_in_both">Die beiden Dateien haben nichts gemeinsam.</string>
     <string name="compare_only_second">Nur in %1$s</string>

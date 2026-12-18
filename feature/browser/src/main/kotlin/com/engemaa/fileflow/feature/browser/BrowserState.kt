@@ -288,6 +288,8 @@ data class BrowserUiState(
     val secretAsk: Boolean = false,
     /** The hidden folder waiting for its passphrase, if he has asked to open one. */
     val secretUnlockFor: String? = null,
+    /** The hidden folder he has opened, browsed where it lives. */
+    val secretOpen: SecretOpen? = null,
     val clipboard: Clipboard? = null,
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
     val properties: FileProperties? = null,

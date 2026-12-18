@@ -1151,15 +1151,22 @@ Three files in `docs` describe it:
 - A hidden folder opens the way he chose when he hid it, and only that way: a scroll to the
   very top, a scroll to the very bottom, or a double tap on the one file he named. The other
   gestures do nothing. The passphrase question says plainly when the phrase is wrong and
-  stays open so he can try again, and the right one puts the folder back on the device and
-  opens it.
+  stays open so he can try again, and the right one opens the folder where it lives: the
+  files stay inside the app and nothing goes back on the device.
+- A hidden folder he has opened is a screen of its own: its folders and files, a way into
+  each folder and back up, and a line saying that the files are inside the app and other
+  apps cannot see them. The way out is a button on that screen, "Put it back", which asks
+  which files he means and writes only those back to the folder they came from, leaving
+  everything else hidden; the screen says how many files went back, or that none could be
+  written. Walking out with Back leaves the folder hidden and puts nothing back.
 - The secret folders are listed in Settings under their own section: what each one is
   called, how many files it holds and the path it came from, with Take it out and Forget it
   on each row, and a line at the top saying plainly that the files live in the app's own
   storage, that nothing is encrypted, and that uninstalling the app takes them with it.
 - A secret folder is a folder whose contents are moved into the app's own storage: the path
   he chose is left with nothing in it, and the files are inside Catfe, opened by the
-  passphrase he set and put back out again by one action. It is called a secret folder and
+  passphrase he set and browsed there, and put back out again either by choosing files on
+  that screen or by Take it out in Settings. It is called a secret folder and
   never a secure one, because nothing is encrypted: another app cannot see the files, but
   they are as readable as the app's own data, and uninstalling the app takes them with it.
   That is said plainly where one is made, in red, in the language that is on.

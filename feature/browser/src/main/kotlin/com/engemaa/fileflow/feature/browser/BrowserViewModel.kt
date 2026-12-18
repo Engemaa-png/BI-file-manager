@@ -946,15 +946,124 @@ class BrowserViewModel(
             return false
         }
         _state.update { it.copy(secretUnlockFor = null) }
-        val folder = bridge.folders().firstOrNull { it.id == id }
-        revealSecret(id)
-        if (folder != null) {
-            trackedLaunch {
-                val back = provider.get(folder.originalPath)
-                if (back != null) openFolderById(back.id, back.name)
+        // The right phrase opens the folder where it lives. Nothing goes back on the device:
+        // his files stay inside the app, and the way out is the button on that screen.
+        openSecretBrowse(id)
+        return true
+    }
+
+    /**
+     * Opens a hidden folder where it lives, so its files are read from the app's own storage.
+     *
+     * This is what the passphrase leads to now: a folder he can walk through without it ever
+     * returning to shared storage, where any other app could see it again.
+     */
+    fun openSecretBrowse(id: String) {
+        val bridge = secretBridge ?: return
+        val folder = bridge.folders().firstOrNull { it.id == id } ?: return
+        _state.update {
+            it.copy(
+                secretOpen = SecretOpen(
+                    id = id,
+                    name = folder.name,
+                    path = "",
+                    entries = secretEntries(id, ""),
+                ),
+            )
+        }
+    }
+
+    /** What the hidden folder holds at [base], as rows: folders first, then files. */
+    private fun secretEntries(id: String, base: String): List<SecretEntry> {
+        val bridge = secretBridge ?: return emptyList()
+        val prefix = if (base.isEmpty()) "" else base.trimEnd('/') + "/"
+        val rows = LinkedHashMap<String, SecretEntry>()
+        bridge.contents(id)
+            .filter { it.path.startsWith(prefix) }
+            .forEach { file ->
+                val rest = file.path.removePrefix(prefix)
+                val head = rest.substringBefore('/')
+                if (head.isEmpty()) return@forEach
+                val path = prefix + head
+                val inside = rest.contains('/')
+                val seen = rows[path]
+                rows[path] = if (inside) {
+                    SecretEntry(path = path, name = head, isFolder = true, size = (seen?.size ?: 0L) + file.size)
+                } else {
+                    SecretEntry(path = path, name = head, isFolder = false, size = file.size)
+                }
+            }
+        return rows.values.sortedWith(compareBy({ !it.isFolder }, { it.name.lowercase() }))
+    }
+
+    /** Walks into a folder of the hidden folder he has open. */
+    fun secretOpenFolder(path: String) {
+        val open = _state.value.secretOpen ?: return
+        _state.update {
+            it.copy(
+                secretOpen = open.copy(
+                    path = path,
+                    entries = secretEntries(open.id, path),
+                    lastPutBack = null,
+                ),
+            )
+        }
+    }
+
+    /** Walks back up, and out of the top of the folder to where he was. */
+    fun secretUp() {
+        val open = _state.value.secretOpen ?: return
+        val up = open.path.substringBeforeLast('/', "")
+        _state.update {
+            it.copy(
+                secretOpen = open.copy(
+                    path = up,
+                    entries = secretEntries(open.id, up),
+                    lastPutBack = null,
+                ),
+            )
+        }
+    }
+
+    /** Leaves the hidden folder. It stays hidden, and nothing was put back. */
+    fun closeSecret() {
+        _state.update { it.copy(secretOpen = null) }
+    }
+
+    /**
+     * Puts the files he picked back where the folder came from.
+     *
+     * A folder picked here means everything inside it. What he did not pick stays hidden, and
+     * the screen says how many files actually went back, because a write can fail.
+     */
+    fun putSecretBack(paths: List<String>) {
+        val bridge = secretBridge ?: return
+        val open = _state.value.secretOpen ?: return
+        if (paths.isEmpty()) return
+        trackedLaunch {
+            runAction("Put back") {
+                val wanted = paths.map { it.trimEnd('/') }
+                val files = bridge.contents(open.id)
+                    .filter { file -> wanted.any { it == file.path || file.path.startsWith(it + "/") } }
+                    .map { it.path }
+                val back = bridge.restore(open.id, files)
+                refreshSecrets()
+                val still = bridge.folders().any { it.id == open.id }
+                _state.update { state ->
+                    state.copy(
+                        secretOpen = if (still) {
+                            open.copy(
+                                entries = secretEntries(open.id, open.path),
+                                lastPutBack = back,
+                            )
+                        } else {
+                            null
+                        },
+                    )
+                }
+                if (!still) setMessage("The folder is back on the device.")
             }
         }
-        return true
     }
 
     /** Whether [passphrase] opens the hidden folder [id], and what it holds if it does. */

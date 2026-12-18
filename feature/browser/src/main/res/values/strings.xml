@@ -439,6 +439,19 @@
         <item quantity="other">%1$d entries.</item>
     </plurals>
     <string name="common_close">Close</string>
+    <string name="secret_browse_back">Back</string>
+    <string name="secret_inside_note">Inside the app. Other apps cannot see these files.</string>
+    <string name="secret_put_back">Put it back</string>
+    <string name="secret_put_back_title">Put files back on the device</string>
+    <string name="secret_put_back_note">What you pick goes back to the folder it came from. What you leave stays hidden here.</string>
+    <string name="secret_put_back_none">Nothing is picked yet.</string>
+    <string name="secret_put_back_action">Put back</string>
+    <string name="secret_put_back_failed">Nothing could be written back. The files are still here.</string>
+    <string name="secret_empty_folder">This folder is empty.</string>
+    <plurals name="secret_back_count">
+        <item quantity="one">%1$d file is back on the device</item>
+        <item quantity="other">%1$d files are back on the device</item>
+    </plurals>
     <string name="compare_nothing_here">Nothing</string>
     <string name="compare_nothing_in_both">The two files hold nothing in common.</string>
     <string name="compare_only_second">Only in %1$s</string>
