@@ -3688,9 +3688,8 @@ class BrowserViewModel(
                         // Only a delete that was kept can come back, and only while its five
                         // minutes are running. Anything else says so instead of pretending.
                         val keeper = recentDeletes
-                        if (keeper == null || operation.heldUntil == null ||
-                            System.currentTimeMillis() >= operation.heldUntil
-                        ) {
+                        val until = operation.heldUntil
+                        if (keeper == null || until == null || System.currentTimeMillis() >= until) {
                             setMessage("That delete is too old to take back: the five minutes are up.")
                             _state.update { it.copy(redoOffer = null) }
                             return@runAction
