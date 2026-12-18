@@ -70,7 +70,7 @@ class ThemeEditorHoldTest {
     }
 
     @Test
-    fun `a quick tap on Show old keeps it on screen`() {
+    fun `a quick tap on Show old opens the thing it colours, wearing what he has now`() {
         openTheModeSection()
         compose.onNodeWithText("Dark").performClick()
         compose.waitForIdle()
@@ -78,10 +78,18 @@ class ThemeEditorHoldTest {
         compose.onNodeWithText("Show old").performClick()
         compose.waitForIdle()
 
-        assertEquals("a tap pins what he has now", ThemeMode.SYSTEM, previews.last()?.mode)
+        // The tap takes him to a screen of the thing itself rather than pinning a version
+        // he can only judge as settings rows.
+        assertEquals("the app wears what he has now", ThemeMode.SYSTEM, previews.last()?.mode)
         assertTrue(
-            "the sentence says what he is looking at",
-            compose.onAllNodesWithText("You are looking at the theme as it is now. Hold Show new to see your changes, or tap it to keep them on screen.").fetchSemanticsNodes().isNotEmpty(),
+            "the preview screen is on",
+            compose.onAllNodesWithText("Preview").fetchSemanticsNodes().isNotEmpty(),
+        )
+        assertTrue(
+            "and it says what he is looking at",
+            compose.onAllNodesWithText(
+                "This is the app in the colours you are looking at. Back returns to the editor.",
+            ).fetchSemanticsNodes().isNotEmpty(),
         )
     }
 }

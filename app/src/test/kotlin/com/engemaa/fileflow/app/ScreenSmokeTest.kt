@@ -154,11 +154,11 @@ class ScreenSmokeTest {
         // The section screen replaces the list in place, so Settings stays underneath.
         compose.onNodeWithText("Show old").assertIsDisplayed()
         compose.onNodeWithText("Show new").assertIsDisplayed()
-        // A quick tap pins what he has now, and the sentence says which he is looking at.
+        // A quick tap opens the thing the section colours, wearing what he has now.
         compose.onNodeWithText("Show old").performClick()
+        compose.onNodeWithText("Preview").assertIsDisplayed()
         compose.onNodeWithText(
-            "You are looking at the theme as it is now. Hold Show new to see your " +
-                "changes, or tap it to keep them on screen.",
+            "This is the app in the colours you are looking at. Back returns to the editor.",
         ).assertIsDisplayed()
         assert(previews.last() == ThemeSettings())
     }
