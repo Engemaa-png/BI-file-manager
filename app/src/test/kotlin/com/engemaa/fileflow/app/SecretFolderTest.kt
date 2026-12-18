@@ -9,6 +9,7 @@ import com.engemaa.fileflow.core.archive.ZipSource
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.secret.SecretGesture
+import com.engemaa.fileflow.core.secret.SecretKeeper
 import com.engemaa.fileflow.core.storage.filesystem.FileSystemStorageProvider
 import com.engemaa.fileflow.feature.browser.BrowserViewModel
 import com.engemaa.fileflow.feature.browser.ports.ArchiveBridge
@@ -68,7 +69,9 @@ class SecretFolderTest {
         File(secret, "inner/b.txt").writeText("two")
         // The app's storage lives as long as the test process does, so anything an earlier
         // test hid is dropped before this one starts.
-        SecretStore(context).all().forEach { store -> SecretStore(context).forget(store.id) }
+        val leftovers = SecretStore(context)
+        val cleaner = SecretKeeper(index = leftovers, payloads = leftovers)
+        cleaner.folders().forEach { folder -> cleaner.forget(folder.id) }
         val provider = FileSystemStorageProvider(context, "test.files")
         bridge = ProviderSecretBridge(context = context, provider = provider)
         viewModel = BrowserViewModel(
