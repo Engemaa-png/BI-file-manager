@@ -109,6 +109,7 @@ import com.engemaa.fileflow.feature.browser.ports.BinBridge
 import com.engemaa.fileflow.feature.browser.ports.SecretBridge
 import com.engemaa.fileflow.core.secret.SecretGesture
 import com.engemaa.fileflow.core.secret.SecretFile
+import java.io.ByteArrayInputStream
 import com.engemaa.fileflow.feature.browser.ports.BinBridge.BinKeep
 import com.engemaa.fileflow.feature.browser.ports.DeletePlan
 import com.engemaa.fileflow.feature.browser.ports.CollectionRepository
@@ -811,9 +812,8 @@ class BrowserViewModel(
     ) {
         val bridge = secretBridge ?: return
         val state = _state.value
-        val folder = state.crumbs.lastOrNull() ?: return
         val folderId = state.folderId ?: return
-        val path = state.crumbs.joinToString("/") { it.name }
+        val folderName = state.crumbs.lastOrNull()?.name.orEmpty()
         trackedLaunch {
             runAction("Hide the folder") {
                 val files = mutableListOf<Pair<SecretFile, StorageFile>>()
@@ -822,18 +822,25 @@ class BrowserViewModel(
                     setMessage("There is nothing in this folder to hide.")
                     return@runAction
                 }
+                // The bytes are read before the hide, because the hide hands them to the
+                // store as it goes and the reading is this side's work.
+                val bytes = mutableMapOf<String, ByteArray>()
+                files.forEach { (entry, file) ->
+                    bytes[entry.path] = try {
+                        provider.openRead(file.id).use { input -> input.readBytes() }
+                    } catch (error: Exception) {
+                        ByteArray(0)
+                    }
+                }
                 val made = bridge.hide(
-                    name = name.ifBlank { folder.name },
+                    name = name.ifBlank { folderName },
                     originalPath = folderId,
-                    originalName = folder.name,
+                    originalName = folderName,
                     passphrase = passphrase,
                     gesture = gesture,
                     tapFileName = tapFileName,
                     files = files.map { it.first },
-                    open = { wanted ->
-                        val match = files.firstOrNull { it.first.path == wanted.path }?.second
-                        if (match == null) ByteArray(0).inputStream() else provider.openRead(match.id)
-                    },
+                    open = { wanted -> ByteArrayInputStream(bytes[wanted.path] ?: ByteArray(0)) },
                 )
                 if (made == null) {
                     setMessage("The folder was not hidden: the passphrase is too short.")
@@ -842,7 +849,7 @@ class BrowserViewModel(
                 // The folder on the device goes once its files are safely inside the app, so
                 // the path he chose shows nothing at all.
                 try {
-                    engine.delete(listOf(folder))
+                    provider.get(folderId)?.let { folder -> engine.delete(listOf(folder)) }
                 } catch (error: Exception) {
                     setMessage(
                         "Hidden, but the folder could not be removed from the phone: " +
