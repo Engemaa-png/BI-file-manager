@@ -409,6 +409,7 @@
     <string name="selection_list_remove">Take out of the selection</string>
     <string name="selection_list_title">Selected items</string>
     <string name="secret_unlock">Open</string>
+    <string name="secret_wrong">That is not the passphrase. Try again.</string>
     <string name="secret_unlock_title">Passphrase</string>
     <string name="secret_ask">Hide this folder</string>
     <string name="secret_hide">Hide it</string>

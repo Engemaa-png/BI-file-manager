@@ -121,3 +121,60 @@ internal fun gestureLabel(gesture: SecretGesture): Int = when (gesture) {
     SecretGesture.BOTTOM -> R.string.secret_gesture_bottom
     SecretGesture.DOUBLE_TAP -> R.string.secret_gesture_double_tap
 }
+
+/**
+ * The passphrase question for a hidden folder.
+ *
+ * A wrong phrase says so and the question stays open: being thrown out of the folder he just
+ * asked to open would be its own small punishment.
+ */
+@Composable
+fun UnlockSecretDialog(
+    name: String,
+    onSubmit: (String) -> Boolean,
+    onDismiss: () -> Unit,
+) {
+    var text by remember { mutableStateOf("") }
+    var wrong by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.secret_unlock_title) + ": " + name) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = {
+                        text = it
+                        wrong = false
+                    },
+                    label = { Text(stringResource(R.string.secret_passphrase)) },
+                    singleLine = true,
+                    isError = wrong,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (wrong) {
+                    Text(
+                        text = stringResource(R.string.secret_wrong),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (!onSubmit(text)) {
+                        wrong = true
+                    }
+                },
+                enabled = text.isNotEmpty(),
+            ) {
+                Text(stringResource(R.string.secret_unlock))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    )
+}

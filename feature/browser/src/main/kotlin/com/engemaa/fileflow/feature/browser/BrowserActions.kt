@@ -40,6 +40,13 @@ class BrowserActions(
     val pickerToggle: (StorageFile) -> Unit,
     val pickerAdd: () -> Unit,
     val pickerCancel: () -> Unit,
+    /** A double tap on a file, for a folder that opens that way. */
+    val doubleTapItem: (StorageFile) -> Unit,
+    /** The list reached one end, for a folder that opens there. */
+    val listReached: (SecretGesture) -> Unit,
+    /** He typed the passphrase for the hidden folder he asked to open. */
+    val submitSecretPassphrase: (String) -> Boolean,
+    val cancelSecretUnlock: () -> Unit,
     /** Opens the question that hides the folder on screen. */
     val startHideSecret: () -> Unit,
     val cancelHideSecret: () -> Unit,
@@ -231,6 +238,10 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         pickerToggle = viewModel::pickerToggle,
         pickerAdd = viewModel::pickerAdd,
         pickerCancel = viewModel::pickerCancel,
+        doubleTapItem = viewModel::onFileDoubleTapped,
+        listReached = viewModel::onListReached,
+        submitSecretPassphrase = viewModel::submitSecretPassphrase,
+        cancelSecretUnlock = viewModel::cancelSecretUnlock,
         startHideSecret = viewModel::startHideSecret,
         cancelHideSecret = viewModel::cancelHideSecret,
         confirmHideSecret = viewModel::confirmHideSecret,

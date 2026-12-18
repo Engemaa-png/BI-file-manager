@@ -484,6 +484,7 @@
     <string name="selection_list_remove">إخراج من التحديد</string>
     <string name="selection_list_title">العناصر المحددة</string>
     <string name="secret_unlock">افتح</string>
+    <string name="secret_wrong">عبارة المرور غير صحيحة. جرّب مرة أخرى.</string>
     <string name="secret_unlock_title">عبارة المرور</string>
     <string name="secret_ask">إخفاء هذا المجلد</string>
     <string name="secret_hide">أخفِه</string>

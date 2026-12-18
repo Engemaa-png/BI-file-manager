@@ -72,6 +72,8 @@ internal fun FileList(
     modifier: Modifier = Modifier,
     manualMode: Boolean = false,
     onMove: (Int, Int) -> Unit = { _, _ -> },
+    /** A double tap on a row, for a folder that opens on one particular file. */
+    onDoubleTap: (StorageFile) -> Unit = {},
     iconFor: (StorageFile) -> FileIconChoice? = { null },
     folderCounts: Map<String, Int> = emptyMap(),
     details: DetailSettings = DetailSettings(),
@@ -118,6 +120,7 @@ internal fun FileList(
                 selected = file.id in selection,
                 onOpen = onOpen,
                 onMore = onMore,
+                onDoubleTap = onDoubleTap,
                 manualMode = manualMode,
                 // Keyed on the position as well as the item: after a reorder the
                 // row sits somewhere else, and a drag must start from where it
@@ -187,6 +190,7 @@ private fun FileRow(
     selected: Boolean,
     onOpen: (StorageFile) -> Unit,
     onMore: (StorageFile) -> Unit,
+    onDoubleTap: (StorageFile) -> Unit,
     manualMode: Boolean,
     chosenIcon: FileIconChoice?,
     dragHandleModifier: Modifier,
@@ -202,6 +206,7 @@ private fun FileRow(
             .height(rowHeight)
             .combinedClickable(
                 onClick = { onOpen(file) },
+                onDoubleClick = if (manualMode) null else ({ onDoubleTap(file) }),
                 // In manual mode a long press belongs to the drag handle, so the
                 // row does not open the action menu underneath it.
                 onLongClick = if (manualMode) null else ({ onMore(file) }),

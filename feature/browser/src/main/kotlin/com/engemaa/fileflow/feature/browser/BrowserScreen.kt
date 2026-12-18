@@ -101,6 +101,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.TagFilterRow
 import com.engemaa.fileflow.feature.browser.dialogs.ToolsDialog
 import com.engemaa.fileflow.feature.browser.dialogs.HideFolderDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
+import com.engemaa.fileflow.feature.browser.dialogs.UnlockSecretDialog
 import com.engemaa.fileflow.feature.browser.dialogs.SelectionListDialog
 import com.engemaa.fileflow.feature.browser.list.FileGrid
 import com.engemaa.fileflow.feature.browser.list.FileIcons
@@ -552,6 +553,7 @@ fun BrowserScreen(
                             selection = state.selection,
                             onOpen = actions.openItem,
                             onMore = { actionsFor = it },
+                            onDoubleTap = actions.doubleTapItem,
                             manualMode = state.sort.field == SortField.MANUAL,
                             onMove = actions.moveItem,
                             iconFor = state::iconFor,
@@ -691,6 +693,15 @@ fun BrowserScreen(
             onRemove = actions.removeFromSelection,
             onClear = actions.clearSelection,
             onDismiss = actions.closeSelectionList,
+        )
+    }
+
+    state.secretUnlockFor?.let { id ->
+        val name = state.secretFolders.firstOrNull { it.id == id }?.name.orEmpty()
+        UnlockSecretDialog(
+            name = name,
+            onSubmit = actions.submitSecretPassphrase,
+            onDismiss = actions.cancelSecretUnlock,
         )
     }
 

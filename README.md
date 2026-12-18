@@ -1132,6 +1132,11 @@ Three files in `docs` describe it:
   twice and how it should open, and says in red, before anything moves, that the files go
   into the app's own storage, that nothing is encrypted, and that uninstalling Catfe deletes
   them with it.
+- A hidden folder opens the way he chose when he hid it, and only that way: a scroll to the
+  very top, a scroll to the very bottom, or a double tap on the one file he named. The other
+  gestures do nothing. The passphrase question says plainly when the phrase is wrong and
+  stays open so he can try again, and the right one puts the folder back on the device and
+  opens it.
 - The secret folders are listed in Settings under their own section: what each one is
   called, how many files it holds and the path it came from, with Take it out and Forget it
   on each row, and a line at the top saying plainly that the files live in the app's own

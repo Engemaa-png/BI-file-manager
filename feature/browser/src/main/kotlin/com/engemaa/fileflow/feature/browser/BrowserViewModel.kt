@@ -109,6 +109,7 @@ import com.engemaa.fileflow.feature.browser.ports.BinBridge
 import com.engemaa.fileflow.feature.browser.ports.SecretBridge
 import com.engemaa.fileflow.core.secret.SecretGesture
 import com.engemaa.fileflow.core.secret.SecretFile
+import com.engemaa.fileflow.core.secret.SecretGestureRules
 import java.io.ByteArrayInputStream
 import com.engemaa.fileflow.feature.browser.ports.BinBridge.BinKeep
 import com.engemaa.fileflow.feature.browser.ports.DeletePlan
@@ -905,6 +906,55 @@ class BrowserViewModel(
             gesture = gesture,
             tapFileName = _state.value.items.firstOrNull { !it.isDirectory }?.name,
         )
+    }
+
+    /**
+     * A file was double-tapped: if a hidden folder in this folder opens that way on that
+     * file, ask for the passphrase instead of opening the file.
+     */
+    fun onFileDoubleTapped(file: StorageFile) {
+        val bridge = secretBridge ?: return
+        val hidden = bridge.atPath(_state.value.folderId ?: return) ?: return
+        if (!SecretGestureRules.opens(hidden, SecretGesture.DOUBLE_TAP, file.name)) return
+        _state.update { it.copy(secretUnlockFor = hidden.id) }
+    }
+
+    /** The list was scrolled to one end: the folder that opens there asks for its phrase. */
+    fun onListReached(gesture: SecretGesture) {
+        val bridge = secretBridge ?: return
+        val hidden = bridge.atPath(_state.value.folderId ?: return) ?: return
+        if (!SecretGestureRules.opens(hidden, gesture)) return
+        _state.update { it.copy(secretUnlockFor = hidden.id) }
+    }
+
+    fun cancelSecretUnlock() {
+        _state.update { it.copy(secretUnlockFor = null) }
+    }
+
+    /**
+     * He typed the passphrase.
+     *
+     * A wrong one says so and leaves the question open, so he can try again rather than
+     * being thrown out of the folder. The right one puts the folder back on the device and
+     * opens it, which is what opening a hidden folder means here.
+     */
+    fun submitSecretPassphrase(text: String): Boolean {
+        val bridge = secretBridge ?: return false
+        val id = _state.value.secretUnlockFor ?: return false
+        if (!bridge.opens(id, text)) {
+            setMessage("That passphrase does not open it. Try again.")
+            return false
+        }
+        _state.update { it.copy(secretUnlockFor = null) }
+        val folder = bridge.folders().firstOrNull { it.id == id }
+        revealSecret(id)
+        if (folder != null) {
+            trackedLaunch {
+                val back = provider.get(folder.originalPath)
+                if (back != null) openFolderById(back.id, back.name)
+            }
+        }
+        return true
     }
 
     /** Whether [passphrase] opens the hidden folder [id], and what it holds if it does. */

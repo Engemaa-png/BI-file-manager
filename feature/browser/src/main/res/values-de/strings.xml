@@ -402,6 +402,7 @@
     <string name="selection_list_remove">Aus der Auswahl nehmen</string>
     <string name="selection_list_title">Ausgewählte Elemente</string>
     <string name="secret_unlock">Öffnen</string>
+    <string name="secret_wrong">Das ist nicht die Passphrase. Versuch es noch einmal.</string>
     <string name="secret_unlock_title">Passphrase</string>
     <string name="secret_ask">Diesen Ordner verstecken</string>
     <string name="secret_hide">Verstecken</string>
