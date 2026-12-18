@@ -20,7 +20,10 @@ class SecretKeeperTest {
     private class MemoryIndex : SecretIndex {
         val items = mutableListOf<SecretFolder>()
         override fun all() = items.toList()
-        override fun add(folder: SecretFolder) { items += folder }
+        override fun add(folder: SecretFolder) {
+            items.removeAll { it.id == folder.id }
+            items += folder
+        }
         override fun remove(id: String) { items.removeAll { it.id == id } }
     }
 
