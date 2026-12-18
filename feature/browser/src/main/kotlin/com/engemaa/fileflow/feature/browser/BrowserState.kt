@@ -16,6 +16,7 @@ import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.ClashComparison
 import com.engemaa.fileflow.core.model.JournalEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
+import com.engemaa.fileflow.core.secret.SecretFolder
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
@@ -272,6 +273,8 @@ data class BrowserUiState(
     val selectionListOpen: Boolean = false,
     /** The picker adding files to a collection, when it is open. */
     val addFilesPicker: AddFilesPicker? = null,
+    /** The folders he has hidden, newest first. */
+    val secretFolders: List<SecretFolder> = emptyList(),
     val clipboard: Clipboard? = null,
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
     val properties: FileProperties? = null,

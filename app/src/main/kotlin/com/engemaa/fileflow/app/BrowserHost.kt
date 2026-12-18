@@ -124,6 +124,7 @@ import com.engemaa.fileflow.app.services.LongOperationService
 import com.engemaa.fileflow.app.services.ProviderArchiveBridge
 import com.engemaa.fileflow.app.services.ProviderBinBridge
 import com.engemaa.fileflow.app.services.IndexBuildProgress
+import com.engemaa.fileflow.app.services.ProviderSecretBridge
 import com.engemaa.fileflow.app.services.IndexBuilds
 import com.engemaa.fileflow.app.services.buildIndexGroup
 import com.engemaa.fileflow.app.sftp.SftpConnection
@@ -345,6 +346,12 @@ internal fun BrowserHost(
 
     val watchedFiles = remember { WatchedFileStore(context) }
 
+    // The secret folders are the app's own storage, so one bridge serves every browser of
+    // the same place: hiding in one pane and revealing in the other is the same folder.
+    val secrets = remember(provider.providerId) {
+        ProviderSecretBridge(context = context, provider = provider)
+    }
+
     val viewModel: BrowserViewModel = viewModel(
         // Two panes are two browsers on the same place, so they need two view models:
         // the key is what keeps one pane's folder out of the other's.
@@ -356,6 +363,7 @@ internal fun BrowserHost(
                 archiveBridge = bridge,
                 binBridge = bin,
                 indexBridge = index,
+                secretBridge = secrets,
                 deviceFolders = shortcuts,
                 autoFavourites = autoFavourites,
                 archiveOptions = archiveOptionsStore,

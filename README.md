@@ -1128,6 +1128,12 @@ Three files in `docs` describe it:
   remembered either way, so it never asks twice. A folder is held as one archive
   of its contents, so deleting a folder is recoverable in the same way a file is,
   and a restore unpacks it into a new folder of the same name.
+- A secret folder is a folder whose contents are moved into the app's own storage: the path
+  he chose is left with nothing in it, and the files are inside Catfe, opened by the
+  passphrase he set and put back out again by one action. It is called a secret folder and
+  never a secure one, because nothing is encrypted: another app cannot see the files, but
+  they are as readable as the app's own data, and uninstalling the app takes them with it.
+  That is said plainly where one is made, in red, in the language that is on.
 - A compressed file opens as a place he can walk: the preview shows the folders inside it
   first and its files under them, a folder opens the way a folder in the list opens, there
   is a way up, and the trail above the rows says where inside the archive he is. Nothing is

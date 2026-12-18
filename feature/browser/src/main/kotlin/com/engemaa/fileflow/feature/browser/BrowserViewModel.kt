@@ -106,6 +106,9 @@ import com.engemaa.fileflow.feature.browser.ports.ArchiveOptionsRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavouriteRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavourites
 import com.engemaa.fileflow.feature.browser.ports.BinBridge
+import com.engemaa.fileflow.feature.browser.ports.SecretBridge
+import com.engemaa.fileflow.core.secret.SecretGesture
+import com.engemaa.fileflow.core.secret.SecretFile
 import com.engemaa.fileflow.feature.browser.ports.BinBridge.BinKeep
 import com.engemaa.fileflow.feature.browser.ports.DeletePlan
 import com.engemaa.fileflow.feature.browser.ports.CollectionRepository
@@ -158,6 +161,7 @@ class BrowserViewModel(
     /** The last reading of each folder, kept so a server folder opens instantly. */
     private val listingCache: ListingCache? = null,
     private val indexBridge: IndexBridge? = null,
+    private val secretBridge: SecretBridge? = null,
     /** The files he asked the app to keep an eye on, checked each time a place opens. */
     private val watchedFiles: WatchedFilesRepository? = null,
     /** The folders the device already has, offered as favourites until he removes one. */
@@ -790,6 +794,129 @@ class BrowserViewModel(
                     created.name,
             )
         }
+    }
+
+    /**
+     * Hides the folder he is standing in as a secret folder.
+     *
+     * Its files are copied into the app's own storage and then the folder itself is deleted
+     * from the device, so nothing at that path shows what was there. The passphrase is the
+     * only way in, and revealing writes everything back where it came from.
+     */
+    fun hideCurrentFolderAsSecret(
+        name: String,
+        passphrase: String,
+        gesture: SecretGesture,
+        tapFileName: String? = null,
+    ) {
+        val bridge = secretBridge ?: return
+        val state = _state.value
+        val folder = state.crumbs.lastOrNull() ?: return
+        val folderId = state.folderId ?: return
+        val path = state.crumbs.joinToString("/") { it.name }
+        trackedLaunch {
+            runAction("Hide the folder") {
+                val files = mutableListOf<Pair<SecretFile, StorageFile>>()
+                collectForSecret(folderId, "", files)
+                if (files.isEmpty()) {
+                    setMessage("There is nothing in this folder to hide.")
+                    return@runAction
+                }
+                val made = bridge.hide(
+                    name = name.ifBlank { folder.name },
+                    originalPath = folderId,
+                    originalName = folder.name,
+                    passphrase = passphrase,
+                    gesture = gesture,
+                    tapFileName = tapFileName,
+                    files = files.map { it.first },
+                    open = { wanted ->
+                        val match = files.firstOrNull { it.first.path == wanted.path }?.second
+                        if (match == null) ByteArray(0).inputStream() else provider.openRead(match.id)
+                    },
+                )
+                if (made == null) {
+                    setMessage("The folder was not hidden: the passphrase is too short.")
+                    return@runAction
+                }
+                // The folder on the device goes once its files are safely inside the app, so
+                // the path he chose shows nothing at all.
+                try {
+                    engine.delete(listOf(folder))
+                } catch (error: Exception) {
+                    setMessage(
+                        "Hidden, but the folder could not be removed from the phone: " +
+                            StorageErrors.messageFor(error),
+                    )
+                }
+                refreshSecrets()
+                _state.value.folderId?.let { loadNow(it) }
+                setMessage("Hidden: " + made.name)
+            }
+        }
+    }
+
+    /** Everything inside a folder, by its path inside it. */
+    private suspend fun collectForSecret(
+        folderId: String,
+        prefix: String,
+        into: MutableList<Pair<SecretFile, StorageFile>>,
+    ) {
+        val children = try {
+            provider.list(folderId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            emptyList()
+        }
+        children.forEach { child ->
+            val path = if (prefix.isEmpty()) child.name else prefix + "/" + child.name
+            if (child.isDirectory) {
+                collectForSecret(child.id, path, into)
+            } else {
+                into += SecretFile(path = path, size = child.size ?: 0L) to child
+            }
+        }
+    }
+
+    /** Whether [passphrase] opens the hidden folder [id], and what it holds if it does. */
+    fun openSecret(id: String, passphrase: String): Boolean {
+        val bridge = secretBridge ?: return false
+        val opens = bridge.opens(id, passphrase)
+        setMessage(if (opens) "Open: " + (bridge.folders().firstOrNull { it.id == id }?.name.orEmpty()) else "That passphrase does not open it.")
+        return opens
+    }
+
+    /** Writes a hidden folder back to the path it came from. */
+    fun revealSecret(id: String) {
+        val bridge = secretBridge ?: return
+        trackedLaunch {
+            runAction("Put it back") {
+                val back = bridge.reveal(id)
+                refreshSecrets()
+                _state.value.folderId?.let { loadNow(it) }
+                setMessage(
+                    when (back) {
+                        0 -> "Nothing came back: the files could not be written."
+                        1 -> "One file is back where the folder was"
+                        else -> back.toString() + " files are back where the folder was"
+                    },
+                )
+            }
+        }
+    }
+
+    /** Forgets a hidden folder, and everything in it. */
+    fun forgetSecret(id: String) {
+        val bridge = secretBridge ?: return
+        bridge.forget(id)
+        refreshSecrets()
+        setMessage("The secret folder is gone, with what was in it.")
+    }
+
+    /** Re-reads the hidden folders, for the screen that lists them. */
+    fun refreshSecrets() {
+        _state.update { it.copy(secretFolders = secretBridge?.folders() ?: emptyList()) }
     }
 
     /** Opens the picker that puts files into a collection, starting where he is standing. */
