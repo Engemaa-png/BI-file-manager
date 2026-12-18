@@ -24,6 +24,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -83,11 +84,15 @@ internal fun ThemePreviewScreen(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(onClick = onShowOld, enabled = !showingOld) {
-                    Text(stringResource(R.string.theme_editor_show_old))
-                }
-                Button(onClick = onShowNew, enabled = showingOld) {
-                    Text(stringResource(R.string.theme_editor_show_new))
+                // The version on screen is the filled one; the other is a way to switch to
+                // it. Both stay tappable, since the point of this screen is going back and
+                // forth between the two until one is right.
+                if (showingOld) {
+                    Button(onClick = onShowOld) { Text(stringResource(R.string.theme_editor_show_old)) }
+                    OutlinedButton(onClick = onShowNew) { Text(stringResource(R.string.theme_editor_show_new)) }
+                } else {
+                    OutlinedButton(onClick = onShowOld) { Text(stringResource(R.string.theme_editor_show_old)) }
+                    Button(onClick = onShowNew) { Text(stringResource(R.string.theme_editor_show_new)) }
                 }
             }
             Text(
