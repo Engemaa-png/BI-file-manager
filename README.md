@@ -383,6 +383,9 @@ Three files in `docs` describe it:
 - While something is selected, a folder's icon is a way into that folder: the row still ticks,
   the icon walks in, and what is already picked stays picked. Before this a folder could be
   picked but not entered, so a selection one level down had to be made before starting.
+- The list can be drawn with a row already lifted, which is how a screenshot shows the drag
+  without a finger: the row the picture shows in the air is found by its id, the same way the
+  drag finds it, so the render proves the row that moves is the one grabbed.
 - With the bin off, a delete keeps a copy of what it removed inside the app's own storage for
   five minutes: the file leaves its folder at once, as a delete should, and history offers the
   undo for as long as the copy is there. The row says how many minutes are left, and says so

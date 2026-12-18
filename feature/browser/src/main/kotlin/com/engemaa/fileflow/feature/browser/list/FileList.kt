@@ -86,13 +86,28 @@ internal fun FileList(
     selecting: Boolean = false,
     /** Enters a folder while selecting, without dropping what is picked. */
     onEnter: (StorageFile) -> Unit = {},
+    /**
+     * A row to draw already lifted, and how far it is from where it started.
+     *
+     * A drag cannot be driven from a screenshot test, and the lifted row is exactly the thing
+     * a picture settles and a code read does not: this is how the render puts a row in the air
+     * without a finger. Null in the app.
+     */
+    dragPreview: Pair<String, Float>? = null,
 ) {
     val density = LocalDensity.current
     val rowHeight = RowHeight * density.fontScale
     val rowHeightPx = with(density) { rowHeight.toPx() }
     // The drag follows the row he grabbed, not the place it was in: the list can be rebuilt
     // under his finger, and a remembered position would then be moving a different row.
-    val drag = remember { ManualDrag() }
+    val drag = remember {
+        ManualDrag().apply {
+            dragPreview?.let { (id, offset) ->
+                start(id)
+                drag(offset)
+            }
+        }
+    }
     val draggingId = drag.id
     val dragOffset = drag.offset
     val ids = items.map { it.id }

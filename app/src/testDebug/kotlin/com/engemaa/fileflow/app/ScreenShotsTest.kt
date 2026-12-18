@@ -1101,6 +1101,34 @@ class ScreenShotsTest {
         report("theme-preview-menu-de", capture("theme-preview-menu-de"))
     }
 
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `a lifted row in the manual arrangement, in Arabic`() {
+        val rows = listOf("movies", "music", "settings", "notes").mapIndexed { index, name ->
+            com.engemaa.fileflow.core.model.StorageFile(
+                id = name,
+                name = name,
+                parentId = "root",
+                isDirectory = index == 0,
+                size = if (index == 0) null else 240_000L,
+                modifiedAt = 1_700_000_000_000L,
+                mimeType = null,
+                providerId = "test",
+            )
+        }
+        render("manual-drag-ar") {
+            com.engemaa.fileflow.feature.browser.list.FileList(
+                items = rows,
+                selection = emptySet(),
+                onOpen = {},
+                onMore = {},
+                manualMode = true,
+                dragPreview = "music" to 62f,
+            )
+        }
+        report("manual-drag-ar", capture("manual-drag-ar"))
+    }
+
     private fun secretEntries() = listOf(
         com.engemaa.fileflow.feature.browser.SecretEntry("photos", "photos", true, 2_400_000L),
         com.engemaa.fileflow.feature.browser.SecretEntry("tax.pdf", "tax.pdf", false, 240_000L),
