@@ -721,31 +721,6 @@ private fun SettingsList(
             HorizontalDivider()
         }
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        OutlinedTextField(
-            value = newExtension,
-            onValueChange = { newExtension = it },
-            label = { Text(stringResource(R.string.icons_add_hint)) },
-            singleLine = true,
-            modifier = Modifier.weight(1f),
-        )
-        TextButton(
-            onClick = {
-                val clean = newExtension.trim().removePrefix(".").lowercase()
-                if (clean.isNotEmpty()) {
-                    onEdit(clean)
-                    newExtension = ""
-                }
-            },
-            enabled = newExtension.trim().removePrefix(".").isNotEmpty(),
-        ) {
-            Text(stringResource(R.string.icons_add))
-        }
-    }
 }
 
 /** The icons saved for a whole kind of file, with a way to change each one. */
@@ -793,6 +768,31 @@ private fun IconsSection(
                 }
             }
             HorizontalDivider()
+        }
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedTextField(
+            value = newExtension,
+            onValueChange = { newExtension = it },
+            label = { Text(stringResource(R.string.icons_add_hint)) },
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(
+            onClick = {
+                val clean = newExtension.trim().removePrefix(".").lowercase()
+                if (clean.isNotEmpty()) {
+                    onEdit(clean)
+                    newExtension = ""
+                }
+            },
+            enabled = newExtension.trim().removePrefix(".").isNotEmpty(),
+        ) {
+            Text(stringResource(R.string.icons_add))
         }
     }
 }
