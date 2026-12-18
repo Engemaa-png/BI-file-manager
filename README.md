@@ -383,6 +383,10 @@ Three files in `docs` describe it:
 - While something is selected, a folder's icon is a way into that folder: the row still ticks,
   the icon walks in, and what is already picked stays picked. Before this a folder could be
   picked but not entered, so a selection one level down had to be made before starting.
+- Each folder an index covers says on its own row whether it brings what is under it: on means
+  the whole tree, off means that folder alone. One group over a folder of loose files and a
+  folder of finished work can now say different things for each, and the walk stops at the
+  level the folder asks for instead of reading a tree nobody asked to index.
 - A tag can be put on everything picked at once, from the selection row: the tags already in use
   are offered as chips so the same word is spelled the same way, a new one is typed once, and
   the same question takes a tag off the whole selection. It works across folders, because the

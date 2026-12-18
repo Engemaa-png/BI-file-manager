@@ -48,7 +48,7 @@ class IndexBuilder(
         var stoppedEarly = false
         var foldersSkipped = 0
 
-        suspend fun walk(folderId: String, folderPath: String, depth: Int) {
+        suspend fun walk(folderId: String, folderPath: String, depth: Int, descend: Boolean = true) {
             if (depth > limits.maxDepth) {
                 stoppedEarly = true
                 return
@@ -89,7 +89,7 @@ class IndexBuilder(
                     entries += entry
                     onProgress(entries.size)
                 }
-                if (child.isDirectory) walk(child.id, path, depth + 1)
+                if (child.isDirectory && descend) walk(child.id, path, depth + 1)
             }
         }
 
@@ -98,11 +98,11 @@ class IndexBuilder(
         // two walks, and nothing else is even visited.
         val starts = when {
             scope.kind == IndexScopeKind.FOLDER && scope.folders.isNotEmpty() ->
-                scope.folders.map { folder -> folder.id to folder.path }
+                scope.folders.map { folder -> Triple(folder.id, folder.path, folder.deep) }
 
-            else -> listOf(rootId to rootName)
+            else -> listOf(Triple(rootId, rootName, true))
         }
-        starts.forEach { (startId, startPath) -> walk(startId, startPath, 0) }
+        starts.forEach { (startId, startPath, deep) -> walk(startId, startPath, 0, deep) }
         IndexBuildResult(
             entries = entries,
             stoppedEarly = stoppedEarly,

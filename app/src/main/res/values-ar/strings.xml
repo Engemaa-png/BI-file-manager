@@ -250,6 +250,8 @@
     <string name="index_everything_note">كل مجلد يستطيع التطبيق الوصول إليه.</string>
     <string name="index_no_folder_yet">لا مجلد بعد. أضف المجلد الذي أنت فيه، ثم اذهب إلى مجلد آخر وأضفه أيضاً.</string>
     <string name="index_remove">إزالة</string>
+    <string name="index_folder_deep">يُفهرَس كل ما تحت هذا المجلد</string>
+    <string name="index_folder_only">يُفهرَس هذا المجلد فقط، لا ما تحته</string>
     <string name="index_choose_folders">اختر المجلدات</string>
     <string name="index_add_current">أضف الذي أنا فيه</string>
     <string name="index_types_field">الأنواع، مثل py و txt</string>

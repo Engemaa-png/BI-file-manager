@@ -244,6 +244,8 @@
     <string name="index_everything_note">Jeder Ordner, den die App erreichen kann.</string>
     <string name="index_no_folder_yet">Noch kein Ordner. Füge den hinzu, in dem du bist, geh dann in einen anderen und füge den auch hinzu.</string>
     <string name="index_remove">Entfernen</string>
+    <string name="index_folder_deep">Alles unter diesem Ordner wird erfasst</string>
+    <string name="index_folder_only">Nur dieser Ordner wird erfasst, nicht sein Inhalt</string>
     <string name="index_choose_folders">Ordner wählen</string>
     <string name="index_add_current">Den hier hinzufügen</string>
     <string name="index_types_field">Typen, z. B. py, txt</string>

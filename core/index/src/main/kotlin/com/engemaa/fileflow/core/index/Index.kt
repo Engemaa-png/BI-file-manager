@@ -51,6 +51,13 @@ data class IndexFolder(
     val path: String,
     /** What the folder is called, for the row that lists it. */
     val name: String = path.substringAfterLast('/'),
+    /**
+     * Whether the index covers everything under it, or only the folder itself.
+     *
+     * A folder of finished work wants the whole tree; a folder of loose files wants the one
+     * level, and walking the rest of it was wasted work he could not see a reason for.
+     */
+    val deep: Boolean = true,
 )
 
 /**
@@ -87,7 +94,8 @@ data class IndexScope(
      * two characters separate the folders from each other and an id from its path.
      */
     fun encodeFolders(): String = folders.joinToString(FOLDER_SEPARATOR) { folder ->
-        folder.id + FIELD_SEPARATOR + folder.path + FIELD_SEPARATOR + folder.name
+        folder.id + FIELD_SEPARATOR + folder.path + FIELD_SEPARATOR + folder.name +
+            FIELD_SEPARATOR + if (folder.deep) "deep" else "one"
     }
 
     companion object {
@@ -104,6 +112,9 @@ data class IndexScope(
                     id = parts[0],
                     path = parts[1],
                     name = parts.getOrNull(2)?.takeIf { it.isNotEmpty() } ?: parts[1].substringAfterLast('/'),
+                    // A folder written before this field existed covered everything, which
+                    // is what it did then, so it keeps doing that.
+                    deep = parts.getOrNull(3) != "one",
                 )
             }
         }

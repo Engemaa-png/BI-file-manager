@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -371,18 +372,48 @@ internal fun IndexGroupDialog(
                             )
                         }
                         folders.forEach { folder ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = folder.path.ifEmpty { folder.name },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                TextButton(
-                                    onClick = { folders = folders.filterNot { it.id == folder.id } },
-                                ) { Text(stringResource(R.string.index_remove)) }
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = folder.path.ifEmpty { folder.name },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    TextButton(
+                                        onClick = { folders = folders.filterNot { it.id == folder.id } },
+                                    ) { Text(stringResource(R.string.index_remove)) }
+                                }
+                                // Whether this folder brings what is under it, said on the
+                                // folder's own row: one folder of loose files and one of
+                                // finished work want different answers, and the group's
+                                // setting cannot say both.
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = if (folder.deep) {
+                                                stringResource(R.string.index_folder_deep)
+                                            } else {
+                                                stringResource(R.string.index_folder_only)
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Switch(
+                                        checked = folder.deep,
+                                        onCheckedChange = { deep ->
+                                            folders = folders.map {
+                                                if (it.id == folder.id) it.copy(deep = deep) else it
+                                            }
+                                        },
+                                    )
+                                }
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

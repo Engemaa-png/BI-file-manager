@@ -255,6 +255,8 @@
     <string name="index_everything_note">Every folder the app can reach.</string>
     <string name="index_no_folder_yet">No folder yet. Add the one you are in, then go to another folder and add that too.</string>
     <string name="index_remove">Remove</string>
+    <string name="index_folder_deep">Everything under this folder is indexed</string>
+    <string name="index_folder_only">Only this folder is indexed, not what is under it</string>
     <string name="index_choose_folders">Choose folders</string>
     <string name="index_add_current">Add the one I am in</string>
     <string name="index_types_field">Types, e.g. py, txt</string>
