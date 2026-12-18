@@ -360,6 +360,14 @@ Three files in `docs` describe it:
   so the first file stays on the reading side.
 - The compare button appears only when two files are picked and both can be read as text.
   Before, it was there whenever anything was selected and refused after the press.
+- Arranging by hand works the same in the grid as in the list: every tile carries the same
+  grab handle, the tile follows the finger and lands in the slot under it. It did nothing in
+  the grid because the tile's own tap was taking the press the drag needed.
+- A drag follows the row he grabbed, not the place it was in, so a list rebuilt while his
+  finger is down - counts arriving, a filter changing, a refresh - no longer moves a
+  different row: that was the jump to another order and back, and the counts that changed
+  under his hand. A lifted row draws above its neighbours, and the line between rows is drawn
+  before the row so it no longer crosses one.
 - The drag handles of the manual arrangement can be put away and brought back from the sort
   menu, so he arranges and then has the list to himself.
 - The sort menu marks the active sort with a tick instead of the word "(current)", and every
