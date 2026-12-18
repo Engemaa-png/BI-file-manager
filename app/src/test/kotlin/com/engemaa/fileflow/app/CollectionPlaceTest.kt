@@ -102,14 +102,14 @@ class CollectionPlaceTest {
         assertEquals(2, viewModel.state.value.crumbs.size)
 
         viewModel.openCrumb(viewModel.state.value.crumbs.first())
-        awaitCondition("the collection is back") {
-            viewModel.state.value.currentName == "Photos" && viewModel.state.value.crumbs.size == 1
+        // The collection's list is read again when its crumb is tapped, so the rows arrive a
+        // moment after the crumbs do: waiting for the crumbs alone read the list too early.
+        awaitCondition("the collection lists its folder again") {
+            viewModel.state.value.currentName == "Photos" &&
+                viewModel.state.value.crumbs.size == 1 &&
+                viewModel.state.value.items.any { it.name == "Trips" }
         }
         assertNull(viewModel.state.value.errorMessage)
-        assertTrue(
-            "the collection lists its folder again: " + viewModel.state.value.items.map { it.name },
-            viewModel.state.value.items.any { it.name == "Trips" },
-        )
     }
 
     @Test
