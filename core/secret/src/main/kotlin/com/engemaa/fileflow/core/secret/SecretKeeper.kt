@@ -51,17 +51,25 @@ class SecretKeeper(
         index.all().firstOrNull { it.originalPath.trimEnd('/') == path.trimEnd('/') }
 
     /**
-     * The hidden folder that came out of the folder at [parentPath], for a gesture made
-     * there.
+     * The hidden child of the folder at [parentPath] that answers to [gesture].
      *
      * The gesture is made in the folder the hidden one lived in, because that is the folder
-     * still on the device: the hidden one is not there to gesture in. Two folders hidden out
-     * of the same parent give the newest, which is the one he hid last and is looking for.
+     * still on the device: the hidden one is not there to gesture in. Each child records the
+     * gesture that opens it, so one parent holds several children: one on a scroll to the
+     * top, one on a scroll to the bottom, and the rest on a file in the parent that he
+     * names.
      */
-    fun atParent(parentPath: String): SecretFolder? {
+    fun atParent(
+        parentPath: String,
+        gesture: SecretGesture,
+        tappedFile: String? = null,
+    ): SecretFolder? {
         val parent = parentPath.trimEnd('/')
         return index.all()
-            .filter { parentOf(it.originalPath) == parent }
+            .filter { folder ->
+                parentOf(folder.originalPath) == parent &&
+                    SecretGestureRules.opens(folder, gesture, tappedFile)
+            }
             .maxByOrNull { it.hiddenAt }
     }
 
@@ -88,6 +96,10 @@ class SecretKeeper(
     ): SecretFolder? {
         if (!SecretPassphrase.acceptable(passphrase)) return null
         if (files.isEmpty()) return null
+        // One gesture opens one child in a folder: a second child on the same gesture would
+        // make the first unreachable, so the caller is told rather than given a folder that
+        // nothing can open.
+        if (atParent(parentOf(originalPath), gesture, tapFileName) != null) return null
         val salt = SecretPassphrase.newSalt()
         val id = newId()
         var bytes = 0L

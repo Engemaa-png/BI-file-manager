@@ -29,7 +29,11 @@ class ProviderSecretBridge(
 
     override fun atPath(path: String): SecretFolder? = keeper.atPath(path)
 
-    override fun atParent(parentPath: String): SecretFolder? = keeper.atParent(parentPath)
+    override fun atParent(
+        parentPath: String,
+        gesture: SecretGesture,
+        tappedFile: String?,
+    ): SecretFolder? = keeper.atParent(parentPath, gesture, tappedFile)
 
     override suspend fun hide(
         name: String,

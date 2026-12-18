@@ -891,23 +891,61 @@ class BrowserViewModel(
     }
 
     /** Opens the question that hides the folder on screen. */
+    /**
+     * Asks the question that hides the folder on screen.
+     *
+     * The gesture that opens it is made in the folder this one is in, so the file a double
+     * tap names is one of that folder's files, read now: the question cannot offer a file it
+     * has not seen.
+     */
     fun startHideSecret() {
-        if (_state.value.folderId == null) return
-        _state.update { it.copy(secretAsk = true) }
+        val state = _state.value
+        if (state.folderId == null) return
+        val parentId = state.crumbs.getOrNull(state.crumbs.size - 2)?.id
+        if (parentId == null) {
+            setMessage("This folder has no folder above it, so there is nowhere to hide it from.")
+            return
+        }
+        _state.update { it.copy(secretAsk = true, secretParentFiles = emptyList()) }
+        trackedLaunch {
+            val files = try {
+                provider.list(parentId).filter { !it.isDirectory }.map { it.name }.sorted()
+            } catch (error: Exception) {
+                emptyList()
+            }
+            _state.update { it.copy(secretParentFiles = files) }
+        }
     }
 
     fun cancelHideSecret() {
-        _state.update { it.copy(secretAsk = false) }
+        _state.update { it.copy(secretAsk = false, secretParentFiles = emptyList()) }
     }
 
     /** He answered the question: hide the folder with the phrase and gesture he chose. */
-    fun confirmHideSecret(name: String, passphrase: String, gesture: SecretGesture) {
-        _state.update { it.copy(secretAsk = false) }
+    fun confirmHideSecret(
+        name: String,
+        passphrase: String,
+        gesture: SecretGesture,
+        tapFileName: String? = null,
+    ) {
+        val state = _state.value
+        val parentId = state.crumbs.getOrNull(state.crumbs.size - 2)?.id
+        _state.update { it.copy(secretAsk = false, secretParentFiles = emptyList()) }
+        if (parentId != null) {
+            val taken = secretBridge?.atParent(parentId, gesture, tapFileName)
+            if (taken != null) {
+                setMessage(
+                    "Another hidden folder in this one already opens that way. " +
+                        "Pick a different gesture or a different file.",
+                )
+                return
+            }
+        }
         hideCurrentFolderAsSecret(
             name = name,
             passphrase = passphrase,
             gesture = gesture,
-            tapFileName = _state.value.items.firstOrNull { !it.isDirectory }?.name,
+            tapFileName = tapFileName,
         )
     }
 
@@ -918,17 +956,23 @@ class BrowserViewModel(
     fun onFileDoubleTapped(file: StorageFile) {
         val bridge = secretBridge ?: return
         // The gesture is made in the folder the hidden one came from, which is the folder
-        // on screen: the hidden folder itself is not on the device to be gestured in.
-        val hidden = bridge.atParent(_state.value.folderId ?: return) ?: return
-        if (!SecretGestureRules.opens(hidden, SecretGesture.DOUBLE_TAP, file.name)) return
+        // on screen: the hidden folder itself is not on the device to be gestured in. The
+        // file he taps is one in this folder, recorded when he hid the child.
+        val hidden = bridge.atParent(
+            parentPath = _state.value.folderId ?: return,
+            gesture = SecretGesture.DOUBLE_TAP,
+            tappedFile = file.name,
+        ) ?: return
         _state.update { it.copy(secretUnlockFor = hidden.id) }
     }
 
     /** The list was scrolled to one end: the folder that opens there asks for its phrase. */
     fun onListReached(gesture: SecretGesture) {
         val bridge = secretBridge ?: return
-        val hidden = bridge.atParent(_state.value.folderId ?: return) ?: return
-        if (!SecretGestureRules.opens(hidden, gesture)) return
+        val hidden = bridge.atParent(
+            parentPath = _state.value.folderId ?: return,
+            gesture = gesture,
+        ) ?: return
         _state.update { it.copy(secretUnlockFor = hidden.id) }
     }
 

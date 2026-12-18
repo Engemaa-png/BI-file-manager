@@ -52,7 +52,7 @@ class BrowserActions(
     val startHideSecret: () -> Unit,
     val cancelHideSecret: () -> Unit,
     /** Hides it, with the phrase and the gesture he chose. */
-    val confirmHideSecret: (String, String, SecretGesture) -> Unit,
+    val confirmHideSecret: (String, String, SecretGesture, String?) -> Unit,
     /** Hides the folder on screen as a secret folder. */
     val hideFolderAsSecret: (String, String, SecretGesture, String?) -> Unit,
     /** Opens a hidden folder where it lives, without putting it back on the device. */

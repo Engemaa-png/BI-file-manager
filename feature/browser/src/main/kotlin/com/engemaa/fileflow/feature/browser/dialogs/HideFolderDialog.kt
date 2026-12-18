@@ -36,15 +36,23 @@ import com.engemaa.fileflow.feature.browser.R
 @Composable
 fun HideFolderDialog(
     folderName: String,
-    onHide: (name: String, passphrase: String, gesture: SecretGesture) -> Unit,
+    /** The files in the folder around this one: a double tap names one of them. */
+    parentFiles: List<String> = emptyList(),
+    onHide: (name: String, passphrase: String, gesture: SecretGesture, tapFile: String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(folderName) }
     var passphrase by remember { mutableStateOf("") }
     var again by remember { mutableStateOf("") }
     var gesture by remember { mutableStateOf(SecretGesture.DOUBLE_TAP) }
+    var tapFile by remember { mutableStateOf<String?>(null) }
     val agrees = passphrase.isNotEmpty() && passphrase == again
     val longEnough = passphrase.trim().length >= 4
+    // A double tap needs a file in the folder around this one to land on. Without one, the
+    // gesture could be recorded and never work, so the question will not let it be chosen.
+    val needsFile = gesture == SecretGesture.DOUBLE_TAP && parentFiles.isEmpty()
+    val ready = agrees && longEnough && !needsFile &&
+        (gesture != SecretGesture.DOUBLE_TAP || tapFile != null)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -99,12 +107,36 @@ fun HideFolderDialog(
                         )
                     }
                 }
+                if (gesture == SecretGesture.DOUBLE_TAP) {
+                    if (parentFiles.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.secret_tap_none),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.secret_tap_file),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            parentFiles.forEach { file ->
+                                FilterChip(
+                                    selected = file == tapFile,
+                                    onClick = { tapFile = file },
+                                    label = { Text(file, maxLines = 1) },
+                                )
+                            }
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onHide(name.trim(), passphrase, gesture) },
-                enabled = agrees && longEnough,
+                onClick = { onHide(name.trim(), passphrase, gesture, tapFile) },
+                enabled = ready,
             ) {
                 Text(stringResource(R.string.secret_hide))
             }

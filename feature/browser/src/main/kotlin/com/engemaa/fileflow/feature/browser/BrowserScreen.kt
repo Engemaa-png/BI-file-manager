@@ -728,6 +728,7 @@ fun BrowserScreen(
     if (state.secretAsk) {
         HideFolderDialog(
             folderName = state.currentName,
+            parentFiles = state.secretParentFiles,
             onHide = actions.confirmHideSecret,
             onDismiss = actions.cancelHideSecret,
         )

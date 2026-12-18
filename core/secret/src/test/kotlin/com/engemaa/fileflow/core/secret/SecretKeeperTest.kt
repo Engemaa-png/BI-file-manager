@@ -150,17 +150,23 @@ class SecretKeeperTest {
     }
 
     @Test
-    fun `a gesture in the parent folder finds the folder that came out of it`() {
+    fun `a gesture in the parent finds the child bound to it`() {
         val folder = hide()!!
-        assertEquals(folder.id, keeper.atParent("/storage/emulated/0")?.id)
-        assertNull(keeper.atParent("/storage/emulated/0/DCIM"))
-        assertNull(keeper.atParent("/storage/emulated/0/Private"))
+        assertEquals(
+            folder.id,
+            keeper.atParent("/storage/emulated/0", SecretGesture.DOUBLE_TAP, "a.txt")?.id,
+        )
+        // The same gesture on another file, or another gesture, is not this child.
+        assertNull(keeper.atParent("/storage/emulated/0", SecretGesture.DOUBLE_TAP, "other.txt"))
+        assertNull(keeper.atParent("/storage/emulated/0", SecretGesture.TOP))
+        // And the folder the child came out of is not where the gesture is made.
+        assertNull(keeper.atParent("/storage/emulated/0/Private", SecretGesture.DOUBLE_TAP, "a.txt"))
     }
 
     @Test
-    fun `two folders out of one parent give the newest`() {
-        val older = hide()!!
-        val newer = keeper.hide(
+    fun `one parent holds a child on each gesture, and refuses a second on the same one`() {
+        val onFile = hide()!!
+        val onTop = keeper.hide(
             name = "Second",
             originalPath = "/storage/emulated/0/Second",
             originalName = "Second",
@@ -169,8 +175,27 @@ class SecretKeeperTest {
             tapFileName = null,
             files = files,
             open = { file -> ByteArrayInputStream(ByteArray(file.size.toInt()) { 7 }) },
-            now = older.hiddenAt + 1000,
+            now = onFile.hiddenAt + 1000,
         )!!
-        assertEquals(newer.id, keeper.atParent("/storage/emulated/0")?.id)
+        assertEquals(onTop.id, keeper.atParent("/storage/emulated/0", SecretGesture.TOP)?.id)
+        assertEquals(
+            onFile.id,
+            keeper.atParent("/storage/emulated/0", SecretGesture.DOUBLE_TAP, "a.txt")?.id,
+        )
+
+        // A second child on the same gesture would make the first unreachable.
+        val refused = keeper.hide(
+            name = "Third",
+            originalPath = "/storage/emulated/0/Third",
+            originalName = "Third",
+            passphrase = "open sesame",
+            gesture = SecretGesture.TOP,
+            tapFileName = null,
+            files = files,
+            open = { file -> ByteArrayInputStream(ByteArray(file.size.toInt()) { 7 }) },
+            now = onFile.hiddenAt + 2000,
+        )
+        assertNull(refused)
+        assertEquals(2, index.items.size)
     }
 }

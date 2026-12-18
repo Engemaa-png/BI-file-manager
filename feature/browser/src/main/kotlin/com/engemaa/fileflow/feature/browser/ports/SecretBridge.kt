@@ -21,12 +21,18 @@ interface SecretBridge {
     fun atPath(path: String): SecretFolder?
 
     /**
-     * The hidden folder that came out of the folder at [parentPath].
+     * The hidden child of the folder at [parentPath] that answers to [gesture].
      *
      * A gesture is made where the folder used to live, which is the parent: the hidden
-     * folder itself is gone from the device and cannot be gestured in.
+     * folder itself is gone from the device and cannot be gestured in. Each child records
+     * the gesture that opens it, so one parent holds one child on a scroll to the top, one
+     * on a scroll to the bottom, and the rest on a file in the parent he names.
      */
-    fun atParent(parentPath: String): SecretFolder?
+    fun atParent(
+        parentPath: String,
+        gesture: SecretGesture,
+        tappedFile: String? = null,
+    ): SecretFolder?
 
     /**
      * Hides one folder.

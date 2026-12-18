@@ -1154,8 +1154,12 @@ Three files in `docs` describe it:
 - A hidden folder opens the way he chose when he hid it, and only that way: a scroll to the
   very top, a scroll to the very bottom, or a double tap on the one file he named. The other
   gestures do nothing. The gesture is made in the folder the hidden one was in, which is the
-  folder still on the device, since the hidden folder itself is gone from it; two folders
-  hidden out of the same folder answer to the newest one. The passphrase question says plainly when the phrase is wrong and
+  folder still on the device, since the hidden folder itself is gone from it. Each child
+  records the gesture that opens it, so one folder holds several: one on a scroll to the top,
+  one on a scroll to the bottom, and the rest on a file in that folder that he names when he
+  hides them. A second child on a gesture already taken there is refused, because it would
+  put the first one out of reach; the question offers only that folder's own files for a
+  double tap, and says so when it has none. The passphrase question says plainly when the phrase is wrong and
   stays open so he can try again, and the right one opens the folder where it lives: the
   files stay inside the app and nothing goes back on the device.
 - A hidden folder he has opened is a screen of its own: its folders and files, a way into

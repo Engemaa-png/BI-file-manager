@@ -417,6 +417,8 @@
     <string name="secret_gesture_bottom">Ganz nach unten scrollen</string>
     <string name="secret_gesture_top">Ganz nach oben scrollen</string>
     <string name="secret_gesture">Wie er sich öffnet, in dem Ordner, aus dem er kam</string>
+    <string name="secret_tap_file">Welche Datei in diesem Ordner ihn öffnet</string>
+    <string name="secret_tap_none">Dieser Ordner hat keine Datei zum Antippen. Nimm stattdessen ein Scrollen.</string>
     <string name="secret_passphrase_again">Die Passphrase noch einmal</string>
     <string name="secret_passphrase">Passphrase</string>
     <string name="secret_name">Name in der App</string>

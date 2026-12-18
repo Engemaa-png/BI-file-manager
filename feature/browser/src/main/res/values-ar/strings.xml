@@ -499,6 +499,8 @@
     <string name="secret_gesture_bottom">مرّر إلى أسفل القائمة</string>
     <string name="secret_gesture_top">مرّر إلى أعلى القائمة</string>
     <string name="secret_gesture">كيف تُفتح، في المجلد الذي جاءت منه</string>
+    <string name="secret_tap_file">أي ملف في هذا المجلد يفتحه</string>
+    <string name="secret_tap_none">لا يوجد ملف في هذا المجلد للضغط عليه. اختر تمريرًا بدلًا من ذلك.</string>
     <string name="secret_passphrase_again">عبارة المرور مرة أخرى</string>
     <string name="secret_passphrase">عبارة المرور</string>
     <string name="secret_name">الاسم داخل التطبيق</string>

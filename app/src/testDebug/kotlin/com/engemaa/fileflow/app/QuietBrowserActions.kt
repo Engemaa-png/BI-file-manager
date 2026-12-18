@@ -33,7 +33,7 @@ internal fun quietActions(
     cancelSecretUnlock = {},
     startHideSecret = {},
     cancelHideSecret = {},
-    confirmHideSecret = { _, _, _ -> },
+    confirmHideSecret = { _, _, _, _ -> },
     hideFolderAsSecret = { _, _, _, _ -> },
     openSecret = {},
     secretOpenFolder = {},

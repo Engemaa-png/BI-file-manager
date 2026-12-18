@@ -424,6 +424,8 @@
     <string name="secret_gesture_bottom">Scroll to the very bottom</string>
     <string name="secret_gesture_top">Scroll to the very top</string>
     <string name="secret_gesture">How to open it, in the folder it came from</string>
+    <string name="secret_tap_file">Which file in this folder opens it</string>
+    <string name="secret_tap_none">This folder has no file to tap. Pick a scroll instead.</string>
     <string name="secret_passphrase_again">The passphrase again</string>
     <string name="secret_passphrase">Passphrase</string>
     <string name="secret_name">Name inside the app</string>
