@@ -120,12 +120,26 @@ object HistoryWords {
                 } else {
                     pluralStringResource(R.plurals.history_unpacked_anywhere, count, count)
                 }
-            LoggedOperationKind.DELETE ->
-                if (count == 1) {
+            LoggedOperationKind.DELETE -> {
+                val said = if (count == 1) {
                     stringResource(R.string.history_deleted_one, first)
                 } else {
                     pluralStringResource(R.plurals.history_deleted, count, count)
                 }
+                // A delete that was kept says how long it can be taken back; one that was
+                // not says that instead of leaving him to find out by trying.
+                val until = operation.heldUntil
+                if (until == null) {
+                    said
+                } else {
+                    val left = ((until - System.currentTimeMillis()) / 60000L).coerceAtLeast(0L)
+                    if (left > 0L) {
+                        said + " " + pluralStringResource(R.plurals.history_delete_held, left.toInt(), left.toInt())
+                    } else {
+                        said + " " + stringResource(R.string.history_delete_expired)
+                    }
+                }
+            }
         }
     }
 

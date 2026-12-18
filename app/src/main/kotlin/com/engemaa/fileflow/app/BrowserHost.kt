@@ -126,6 +126,7 @@ import com.engemaa.fileflow.app.services.LongOperationService
 import com.engemaa.fileflow.app.services.ProviderArchiveBridge
 import com.engemaa.fileflow.app.services.ProviderBinBridge
 import com.engemaa.fileflow.app.services.IndexBuildProgress
+import com.engemaa.fileflow.app.services.ProviderRecentDeletes
 import com.engemaa.fileflow.app.services.ProviderSecretBridge
 import com.engemaa.fileflow.app.services.IndexBuilds
 import com.engemaa.fileflow.app.services.buildIndexGroup
@@ -370,6 +371,7 @@ internal fun BrowserHost(
                 binBridge = bin,
                 indexBridge = index,
                 secretBridge = secrets,
+                recentDeletes = ProviderRecentDeletes(context, provider),
                 deviceFolders = shortcuts,
                 autoFavourites = autoFavourites,
                 archiveOptions = archiveOptionsStore,

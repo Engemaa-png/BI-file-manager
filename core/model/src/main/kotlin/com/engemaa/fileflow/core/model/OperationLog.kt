@@ -42,6 +42,13 @@ data class LoggedOperation(
     /** A create that made a folder rather than a file, which the count cannot say. */
     val madeFolder: Boolean = false,
     /**
+     * When a held copy of a delete stops being recoverable.
+     *
+     * Null on everything but a delete that was kept, and null on a delete that was not: the
+     * row says which, because a way back that has expired is not a way back.
+     */
+    val heldUntil: Long? = null,
+    /**
      * The sentence an older build stored with this row, kept so it still says what happened.
      *
      * New rows leave it empty and are worded from their facts in the language that is on. A

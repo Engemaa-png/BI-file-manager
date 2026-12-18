@@ -337,6 +337,11 @@
         <item quantity="other">Unpacked %1$d items</item>
     </plurals>
     <string name="history_kind_delete">Deleted</string>
+    <plurals name="history_delete_held">
+        <item quantity="one">It can be taken back for another minute.</item>
+        <item quantity="other">It can be taken back for another %1$d minutes.</item>
+    </plurals>
+    <string name="history_delete_expired">The five minutes to take it back are up.</string>
     <string name="props_watch_on">You follow this file. The app checks it each time it opens.</string>
     <string name="props_watch_off">Follow this file and the app checks it each time it opens.</string>
     <string name="props_watch_start">Follow this file</string>

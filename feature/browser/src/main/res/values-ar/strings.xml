@@ -394,6 +394,14 @@
         <item quantity="other">استُخرج %1$d عنصر</item>
     </plurals>
     <string name="history_kind_delete">حُذف</string>
+    <plurals name="history_delete_held">
+        <item quantity="one">يمكن التراجع عنه لدقيقة أخرى.</item>
+        <item quantity="two">يمكن التراجع عنه لدقيقتين أخريين.</item>
+        <item quantity="few">يمكن التراجع عنه لـ %1$d دقائق أخرى.</item>
+        <item quantity="many">يمكن التراجع عنه لـ %1$d دقيقة أخرى.</item>
+        <item quantity="other">يمكن التراجع عنه لـ %1$d دقيقة أخرى.</item>
+    </plurals>
+    <string name="history_delete_expired">انتهت الخمس دقائق المخصصة للتراجع عنه.</string>
     <string name="props_watch_on">أنت تتابع هذا الملف. يتحقق منه التطبيق في كل مرة يُفتح فيها.</string>
     <string name="props_watch_off">تابع هذا الملف ليتحقق منه التطبيق في كل مرة يُفتح فيها.</string>
     <string name="props_watch_start">تابع هذا الملف</string>

@@ -70,6 +70,7 @@ class OperationHistoryStore(context: Context) :
                     destinationName = json.optString("destinationName")
                         .takeIf { it.isNotEmpty() },
                     madeFolder = json.optBoolean("madeFolder"),
+                    heldUntil = json.optLong("heldUntil").takeIf { it > 0L },
                     // Rows written before the record kept facts carry a finished sentence.
                     legacySummary = json.optString("summary").takeIf { it.isNotEmpty() },
                     entries = (0 until entries.length()).mapNotNull { entryIndex ->
@@ -111,6 +112,7 @@ class OperationHistoryStore(context: Context) :
                     .put("destinationParentId", operation.destinationParentId ?: "")
                     .put("destinationName", operation.destinationName ?: "")
                     .put("madeFolder", operation.madeFolder)
+                    .put("heldUntil", operation.heldUntil ?: 0L)
                     .put("entries", entries),
             )
         }

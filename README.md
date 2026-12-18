@@ -383,6 +383,13 @@ Three files in `docs` describe it:
 - While something is selected, a folder's icon is a way into that folder: the row still ticks,
   the icon walks in, and what is already picked stays picked. Before this a folder could be
   picked but not entered, so a selection one level down had to be made before starting.
+- With the bin off, a delete keeps a copy of what it removed inside the app's own storage for
+  five minutes: the file leaves its folder at once, as a delete should, and history offers the
+  undo for as long as the copy is there. The row says how many minutes are left, and says so
+  when they are up. After five minutes the bytes are dropped. A large delete says it is keeping
+  a copy while it does it, so it never looks like a hang at the moment he expects the file to
+  vanish. The copy lives with the app, is not encrypted, and the history row does not pretend
+  it is a bin.
 - Each folder an index covers says on its own row whether it brings what is under it: on means
   the whole tree, off means that folder alone. One group over a folder of loose files and a
   folder of finished work can now say different things for each, and the walk stops at the

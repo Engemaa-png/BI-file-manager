@@ -106,6 +106,7 @@ import com.engemaa.fileflow.feature.browser.ports.ArchiveOptionsRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavouriteRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavourites
 import com.engemaa.fileflow.feature.browser.ports.BinBridge
+import com.engemaa.fileflow.feature.browser.ports.RecentDeleteBridge
 import com.engemaa.fileflow.feature.browser.ports.SecretBridge
 import com.engemaa.fileflow.core.secret.SecretGesture
 import com.engemaa.fileflow.core.secret.SecretFile
@@ -164,6 +165,8 @@ class BrowserViewModel(
     private val listingCache: ListingCache? = null,
     private val indexBridge: IndexBridge? = null,
     private val secretBridge: SecretBridge? = null,
+    /** The copy a delete leaves behind for five minutes when the bin is off. */
+    private val recentDeletes: RecentDeleteBridge? = null,
     /** The files he asked the app to keep an eye on, checked each time a place opens. */
     private val watchedFiles: WatchedFilesRepository? = null,
     /** The folders the device already has, offered as favourites until he removes one. */
@@ -1549,6 +1552,19 @@ class BrowserViewModel(
                         outcomes[file.id] = binBridge.keep(file, folderId, path + "/" + file.name, BinTrigger.DELETE)
                     }
                 }
+                // With the bin off, a copy is kept for five minutes before the file goes:
+                // the delete is the same delete, and the way back is the history's.
+                val held = mutableMapOf<String, String>()
+                if (binBridge?.keeps(BinTrigger.DELETE) != true) {
+                    recentDeletes?.let { keeper ->
+                        settled.live.forEach { file ->
+                            _state.update { it.copy(message = "Keeping a copy of " + file.name + " for five minutes") }
+                            keeper.hold(file, folderId, path).let { holdId ->
+                                if (holdId != null) held[file.id] = holdId
+                            }
+                        }
+                    }
+                }
                 val plan = planDelete(settled.live, outcomes)
                 val toDelete = plan.toDelete
                 val report = if (toDelete.isEmpty()) {
@@ -1567,9 +1583,20 @@ class BrowserViewModel(
                     }
                 }
                 if (toDelete.isNotEmpty()) {
+                    // What is left of the held copies goes, so a file that was not deleted
+                    // after all does not sit in the app taking room.
+                    held.filterKeys { id -> toDelete.none { it.id == id } }
+                        .values.forEach { recentDeletes?.drop(it) }
                     record(
-                        LoggedOperationKind.DELETE,
-                        toDelete.map { LoggedEntry(fileId = it.id, name = it.name) },
+                        kind = LoggedOperationKind.DELETE,
+                        entries = toDelete.map {
+                            LoggedEntry(fileId = held[it.id] ?: it.id, name = it.name)
+                        },
+                        heldUntil = if (toDelete.any { held.containsKey(it.id) }) {
+                            System.currentTimeMillis() + FIVE_MINUTES
+                        } else {
+                            null
+                        },
                     )
                 }
                 loadNow(folderId)
@@ -3516,6 +3543,9 @@ class BrowserViewModel(
     }
 
     fun openHistory() {
+        // The five minutes run whether or not the app was open, so what has expired is
+        // dropped the next time history is looked at.
+        recentDeletes?.purge()
         _state.update {
             it.copy(
                 history = historyRepository?.all() ?: it.history,
@@ -3654,7 +3684,30 @@ class BrowserViewModel(
                         }
                     }
 
-                    LoggedOperationKind.DELETE -> Unit
+                    LoggedOperationKind.DELETE -> {
+                        // Only a delete that was kept can come back, and only while its five
+                        // minutes are running. Anything else says so instead of pretending.
+                        val keeper = recentDeletes
+                        if (keeper == null || operation.heldUntil == null ||
+                            System.currentTimeMillis() >= operation.heldUntil
+                        ) {
+                            setMessage("That delete is too old to take back: the five minutes are up.")
+                            _state.update { it.copy(redoOffer = null) }
+                            return@runAction
+                        }
+                        var back = 0
+                        operation.entries.forEach { entry ->
+                            val holdId = entry.fileId ?: return@forEach
+                            if (keeper.restore(holdId)) back++
+                        }
+                        setMessage(
+                            if (back == 0) {
+                                "Nothing came back: the copy could not be written."
+                            } else {
+                                back.toString() + " back where it was"
+                            },
+                        )
+                    }
                 }
                 repository.remove(operation.id)
                 _state.update { it.copy(history = repository.all()) }
@@ -4365,6 +4418,7 @@ class BrowserViewModel(
         destinationParentId: String? = null,
         destinationName: String? = null,
         madeFolder: Boolean = false,
+        heldUntil: Long? = null,
     ) {
         val repository = historyRepository ?: return
         if (entries.isEmpty()) return
@@ -4376,6 +4430,7 @@ class BrowserViewModel(
                 destinationParentId = destinationParentId,
                 destinationName = destinationName,
                 madeFolder = madeFolder,
+                heldUntil = heldUntil,
                 entries = entries,
             ),
         )
@@ -4656,6 +4711,9 @@ class BrowserViewModel(
 
     private companion object {
         const val SEARCH_DEBOUNCE_MILLIS = 250L
+
+        /** How long a delete can be taken back, which the history row says out loud. */
+        const val FIVE_MINUTES: Long = 5 * 60 * 1000L
 
         /** How many index rows one search may return. */
         const val INDEX_RESULT_LIMIT = 400

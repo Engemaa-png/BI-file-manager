@@ -330,6 +330,11 @@
         <item quantity="other">%1$d Elemente entpackt</item>
     </plurals>
     <string name="history_kind_delete">Gelöscht</string>
+    <plurals name="history_delete_held">
+        <item quantity="one">Noch eine Minute zum Rückgängigmachen.</item>
+        <item quantity="other">Noch %1$d Minuten zum Rückgängigmachen.</item>
+    </plurals>
+    <string name="history_delete_expired">Die fünf Minuten zum Rückgängigmachen sind vorbei.</string>
     <string name="props_watch_on">Du folgst dieser Datei. Die App prüft sie bei jedem Öffnen.</string>
     <string name="props_watch_off">Dieser Datei folgen, dann prüft die App sie bei jedem Öffnen.</string>
     <string name="props_watch_start">Dieser Datei folgen</string>
