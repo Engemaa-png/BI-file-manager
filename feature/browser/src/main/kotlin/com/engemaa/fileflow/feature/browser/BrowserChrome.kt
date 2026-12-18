@@ -85,6 +85,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.CompositionLocalProvider
 import com.engemaa.fileflow.feature.browser.list.SortMenu
 import com.engemaa.fileflow.feature.browser.search.PathEntry
+import com.engemaa.fileflow.feature.browser.ports.SelectionAction
 
 /** Height of the one row of controls above the path, kept small on purpose. */
 private val ControlRowHeight = 56.dp
@@ -117,9 +118,16 @@ internal fun BrowserControls(
     onSearchFocused: () -> Unit = {},
     onOpenSheet: () -> Unit,
     onCreateArchive: () -> Unit,
+    /** Which actions the selection row offers; copy, cut and delete are always in it. */
+    selectionShown: Set<String> = SelectionAction.ALWAYS_IDS,
 ) {
     if (state.selectionMode) {
-        SelectionRow(state = state, actions = actions, onCreateArchive = onCreateArchive)
+        SelectionRow(
+            state = state,
+            actions = actions,
+            onCreateArchive = onCreateArchive,
+            selectionShown = selectionShown,
+        )
         return
     }
 
@@ -281,7 +289,11 @@ private fun SelectionRow(
     state: BrowserUiState,
     actions: BrowserActions,
     onCreateArchive: () -> Unit,
+    selectionShown: Set<String> = SelectionAction.ALWAYS_IDS,
 ) {
+    fun shows(action: SelectionAction): Boolean =
+        action.id in selectionShown || action in SelectionAction.ALWAYS
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -314,34 +326,44 @@ private fun SelectionRow(
         ) {
             SelectionAction(Icons.Default.ContentCopy, stringResource(R.string.menu_copy)) { actions.copy(state.selectedFiles) }
             SelectionAction(Icons.Default.ContentCut, stringResource(R.string.menu_cut)) { actions.cut(state.selectedFiles) }
-            if (state.canCompareSelection) {
+            if (state.canCompareSelection && shows(SelectionAction.COMPARE)) {
                 SelectionAction(
                     Icons.Default.CompareArrows,
                     stringResource(R.string.chrome_compare_text_files),
                 ) { actions.compareSelection() }
             }
-            if (state.capabilities.canRename) {
+            if (state.capabilities.canRename && shows(SelectionAction.RENAME_PATTERN)) {
                 SelectionAction(
                     Icons.Default.DriveFileRenameOutline,
                     stringResource(R.string.chrome_rename_by_pattern),
                 ) { actions.openBatchRename() }
             }
-            SelectionAction(
-                Icons.Default.PlaylistAdd,
-                stringResource(R.string.chrome_add_to_collection),
-            ) { actions.startAddSelectionToCollection() }
-            SelectionAction(
-                Icons.Default.Sell,
-                stringResource(R.string.selection_tag_title),
-            ) { actions.openSelectionTags() }
-            SelectionAction(Icons.Default.FolderZip, stringResource(R.string.chrome_create_archive)) { onCreateArchive() }
-            SelectionAction(Icons.Default.Share, stringResource(R.string.menu_share)) { actions.share(state.selectedFiles) }
+            if (shows(SelectionAction.ADD_TO_COLLECTION)) {
+                SelectionAction(
+                    Icons.Default.PlaylistAdd,
+                    stringResource(R.string.chrome_add_to_collection),
+                ) { actions.startAddSelectionToCollection() }
+            }
+            if (shows(SelectionAction.TAG)) {
+                SelectionAction(
+                    Icons.Default.Sell,
+                    stringResource(R.string.selection_tag_title),
+                ) { actions.openSelectionTags() }
+            }
+            if (shows(SelectionAction.ARCHIVE)) {
+                SelectionAction(Icons.Default.FolderZip, stringResource(R.string.chrome_create_archive)) { onCreateArchive() }
+            }
+            if (shows(SelectionAction.SHARE)) {
+                SelectionAction(Icons.Default.Share, stringResource(R.string.menu_share)) { actions.share(state.selectedFiles) }
+            }
             if (state.capabilities.canDelete) {
                 SelectionAction(Icons.Default.Delete, stringResource(R.string.menu_delete)) {
                     actions.delete(state.selectedFiles)
                 }
             }
-            SelectionAction(Icons.Default.Check, stringResource(R.string.chrome_select_all)) { actions.selectAll() }
+            if (shows(SelectionAction.SELECT_ALL)) {
+                SelectionAction(Icons.Default.Check, stringResource(R.string.chrome_select_all)) { actions.selectAll() }
+            }
         }
     }
 }

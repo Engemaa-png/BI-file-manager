@@ -92,6 +92,16 @@
     <string name="chrome_add_to_collection">Add to a collection</string>
     <string name="chrome_create_archive">Create archive</string>
     <string name="selection_tag_title">Tag what is picked</string>
+    <string name="selection_action_copy_detail">Copy what is picked</string>
+    <string name="selection_action_cut_detail">Move what is picked</string>
+    <string name="selection_action_compare_detail">Compare two text files, when exactly two are picked</string>
+    <string name="selection_action_rename_detail">Rename them all by a pattern</string>
+    <string name="selection_action_collection_detail">Add them to a collection</string>
+    <string name="selection_action_tag_detail">Put one tag on all of them</string>
+    <string name="selection_action_archive_detail">Pack them into an archive</string>
+    <string name="selection_action_share_detail">Share them</string>
+    <string name="selection_action_delete_detail">Delete them</string>
+    <string name="selection_action_select_all_detail">Pick everything in this folder</string>
     <string name="selection_tag_picked">%1$d items are picked, in the folders they live in.</string>
     <string name="selection_tag_none">No tags are in use yet.</string>
     <string name="selection_tag_field">Tag</string>

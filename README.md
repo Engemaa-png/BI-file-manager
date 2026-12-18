@@ -376,6 +376,10 @@ Three files in `docs` describe it:
   Settings uses, so closing the sheet does not stop it and the bar on the main screen shows how
   far it has got. It used to run on the sheet's own job, which is why the sheet had to be waited
   on while the page in Settings did not.
+- Which actions the row above a selection offers is chosen in Settings, in its own section:
+  each one has a switch, and copy, cut and delete have none because they always stay - a
+  selection that cannot be moved or deleted is not a selection. The section says that in as
+  many words rather than showing a switch that would refuse to move.
 - While something is selected, a folder's icon is a way into that folder: the row still ticks,
   the icon walks in, and what is already picked stays picked. Before this a folder could be
   picked but not entered, so a selection one level down had to be made before starting.

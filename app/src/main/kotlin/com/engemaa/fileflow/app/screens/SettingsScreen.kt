@@ -93,6 +93,7 @@ import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.core.model.ThemeText
 import com.engemaa.fileflow.feature.browser.dialogs.IconChoicePicker
 import com.engemaa.fileflow.feature.browser.dialogs.IconChoiceSwatch
+import com.engemaa.fileflow.feature.browser.ports.SelectionAction
 import com.engemaa.fileflow.feature.browser.ports.SheetItem
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.WindowInsets
@@ -146,6 +147,7 @@ private enum class SettingsSection(
     AUTOMATIONS(R.string.section_automations, R.string.section_automations_summary),
     TOOLS(R.string.section_tools, R.string.section_tools_summary),
     SHEET(R.string.section_sheet, R.string.section_sheet_summary),
+    SELECTION(R.string.section_selection, R.string.section_selection_summary),
     SFTP(R.string.section_sftp, R.string.section_sftp_summary),
     BACKUP(R.string.section_backup, R.string.section_backup_summary),
 }
@@ -157,6 +159,9 @@ internal fun SettingsScreen(
     /** Which lines the side sheet offers, and where a change goes. */
     sheetShown: List<SheetItem> = SheetItem.entries,
     onSheetItemShown: (SheetItem, Boolean) -> Unit = { _, _ -> },
+    /** Which actions the row above a selection offers, and where a change goes. */
+    selectionShown: List<SelectionAction> = SelectionAction.entries,
+    onSelectionActionShown: (SelectionAction, Boolean) -> Unit = { _, _ -> },
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
     overrides: IconOverrides,
@@ -360,6 +365,10 @@ internal fun SettingsScreen(
                     SettingsSection.SHEET -> SheetItemsSection(
                         shown = sheetShown,
                         onShown = onSheetItemShown,
+                    )
+                    SettingsSection.SELECTION -> SelectionActionsSection(
+                        shown = selectionShown,
+                        onShown = onSelectionActionShown,
                     )
                     SettingsSection.LANGUAGE -> LanguageSection(
                         language = language,
@@ -1592,6 +1601,51 @@ private fun SheetItemsSection(
                 )
             }
             Switch(checked = isShown, onCheckedChange = { on -> onShown(item, on) })
+        }
+    }
+}
+
+/**
+ * Which actions the row above a selection offers.
+ *
+ * Copy, cut and delete are not switches: a selection without a way to move it or delete it is
+ * not a selection, so they stay whatever he turns off, and the section says so rather than
+ * showing a switch that would refuse to move.
+ */
+@Composable
+private fun SelectionActionsSection(
+    shown: List<SelectionAction>,
+    onShown: (SelectionAction, Boolean) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.selection_intro),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    SelectionAction.entries.forEach { action ->
+        val isShown = shown.any { it.id == action.id }
+        val kept = action in SelectionAction.ALWAYS
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(action.title), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = if (kept) {
+                        stringResource(R.string.selection_action_kept)
+                    } else {
+                        stringResource(action.detail)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = isShown,
+                onCheckedChange = { on -> onShown(action, on) },
+                enabled = !kept,
+            )
         }
     }
 }

@@ -89,6 +89,16 @@
     <string name="chrome_add_to_collection">إضافة إلى مجموعة</string>
     <string name="chrome_create_archive">إنشاء أرشيف</string>
     <string name="selection_tag_title">وسم ما تم اختياره</string>
+    <string name="selection_action_copy_detail">نسخ ما تم اختياره</string>
+    <string name="selection_action_cut_detail">نقل ما تم اختياره</string>
+    <string name="selection_action_compare_detail">مقارنة ملفين نصيين، عندما يكون اثنان بالضبط مختارين</string>
+    <string name="selection_action_rename_detail">إعادة تسمية الكل بنمط</string>
+    <string name="selection_action_collection_detail">إضافتها إلى مجموعة</string>
+    <string name="selection_action_tag_detail">وضع وسم واحد على الكل</string>
+    <string name="selection_action_archive_detail">ضمّها في أرشيف</string>
+    <string name="selection_action_share_detail">مشاركتها</string>
+    <string name="selection_action_delete_detail">حذفها</string>
+    <string name="selection_action_select_all_detail">اختيار كل ما في هذا المجلد</string>
     <string name="selection_tag_picked">تم اختيار %1$d عناصر، في المجلدات التي توجد فيها.</string>
     <string name="selection_tag_none">لا توجد وسوم مستخدمة بعد.</string>
     <string name="selection_tag_field">وسم</string>

@@ -819,6 +819,10 @@
     <string name="sheet_use_single_folder">استخدم مجلداً واحداً بدلاً من ذلك</string>
     <string name="sheet_use_all_files">استخدم الوصول إلى كل الملفات</string>
     <string name="section_sheet">اللوحة الجانبية</string>
+    <string name="section_selection">إجراءات الاختيار</string>
+    <string name="section_selection_summary">أي الإجراءات يقدّمها الشريط فوق الاختيار</string>
+    <string name="selection_intro">النسخ والقص والحذف تبقى دائمًا: اختيار لا يمكن نقله أو حذفه ليس اختيارًا.</string>
+    <string name="selection_action_kept">يظهر دائمًا في الشريط</string>
     <string name="section_sheet_summary">أي سطورها تظهر</string>
     <string name="sheet_intro">السطر المُوقف هنا لا يظهر في اللوحة الجانبية. أما الوصول إلى الإعدادات وجذور التخزين وطلبات الأذونات فتبقى دائماً.</string>
 </resources>

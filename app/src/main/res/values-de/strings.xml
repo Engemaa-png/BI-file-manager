@@ -758,6 +758,10 @@
     <string name="sheet_use_single_folder">Stattdessen einen einzelnen Ordner verwenden</string>
     <string name="sheet_use_all_files">Zugriff auf alle Dateien verwenden</string>
     <string name="section_sheet">Seitenleiste</string>
+    <string name="section_selection">Aktionen der Auswahl</string>
+    <string name="section_selection_summary">Welche Aktionen die Leiste über einer Auswahl anbietet</string>
+    <string name="selection_intro">Kopieren, Ausschneiden und Löschen bleiben immer: eine Auswahl, die man nicht verschieben oder löschen kann, ist keine Auswahl.</string>
+    <string name="selection_action_kept">Immer in der Leiste</string>
     <string name="section_sheet_summary">Welche ihrer Zeilen erscheinen</string>
     <string name="sheet_intro">Eine hier abgeschaltete Zeile erscheint nicht in der Seitenleiste. Der Weg zu den Einstellungen, die Speicherorte und die Berechtigungsfragen bleiben immer.</string>
 </resources>

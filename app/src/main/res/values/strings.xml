@@ -783,6 +783,10 @@
     <string name="sheet_use_single_folder">Use a single folder instead</string>
     <string name="sheet_use_all_files">Use all files access</string>
     <string name="section_sheet">Side sheet</string>
+    <string name="section_selection">Selection actions</string>
+    <string name="section_selection_summary">Which actions the row above a selection offers</string>
+    <string name="selection_intro">Copy, cut and delete always stay: a selection you cannot move or delete is not a selection.</string>
+    <string name="selection_action_kept">Always on the row</string>
     <string name="section_sheet_summary">Which of its lines show</string>
     <string name="sheet_intro">A line switched off here does not appear on the side sheet. The way to settings, the storage roots and the permission prompts always stay.</string>
 </resources>

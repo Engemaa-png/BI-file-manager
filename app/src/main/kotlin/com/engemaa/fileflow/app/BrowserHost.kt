@@ -112,6 +112,7 @@ import com.engemaa.fileflow.app.data.AutoFavouriteStore
 import com.engemaa.fileflow.app.data.DetailSettingsStore
 import com.engemaa.fileflow.app.data.PreferencesListingCache
 import com.engemaa.fileflow.app.data.SearchIndexStore
+import com.engemaa.fileflow.app.data.SelectionActionStore
 import com.engemaa.fileflow.app.data.SheetItemStore
 import com.engemaa.fileflow.app.data.ToolVisibilityStore
 import com.engemaa.fileflow.app.data.WatchedFileStore
@@ -231,6 +232,10 @@ internal fun BrowserHost(
     val toolsShown = remember(toolsVersion) { toolStore.shown() }
     // Which lines the side sheet offers, read the same way and re-read when he changes it.
     val sheetStore = remember { SheetItemStore(context) }
+    // Which actions the row above a selection offers, read and re-read the same way.
+    val selectionStore = remember { SelectionActionStore(context) }
+    var selectionVersion by remember { mutableStateOf(0) }
+    val selectionShown = remember(selectionVersion) { selectionStore.shown() }
     var sheetVersion by remember { mutableStateOf(0) }
     val sheetShown = remember(sheetVersion) { sheetStore.shown() }
     val shows: (SheetItem) -> Boolean = { item ->
@@ -587,6 +592,11 @@ internal fun BrowserHost(
                 sheetStore.setShown(item, shown)
                 sheetVersion++
             },
+            selectionShown = selectionShown,
+            onSelectionActionShown = { action, shown ->
+                selectionStore.setShown(action, shown)
+                selectionVersion++
+            },
             theme = theme,
             onThemeChange = onThemeChange,
             onPreviewTheme = { shown -> onThemePreview?.invoke(shown) },
@@ -807,6 +817,7 @@ internal fun BrowserHost(
     BrowserScreen(
         archiveTypes = archiveTypes,
         toolsShown = toolsShown,
+        selectionShown = selectionShown.map { it.id }.toSet(),
         state = state,
         actions = actions,
         footer = footer,

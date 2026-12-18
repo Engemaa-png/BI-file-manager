@@ -113,6 +113,7 @@ import com.engemaa.fileflow.feature.browser.search.SearchResults
 import com.engemaa.fileflow.feature.browser.search.SearchWords
 import com.engemaa.fileflow.feature.browser.pages.BinScreen
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
+import com.engemaa.fileflow.feature.browser.ports.SelectionAction
 import com.engemaa.fileflow.feature.browser.pages.HistoryScreen
 import com.engemaa.fileflow.feature.browser.pages.SecretScreen
 import com.engemaa.fileflow.feature.browser.pages.ToolFullScreen
@@ -170,6 +171,8 @@ fun BrowserScreen(
     menuText: Color? = null,
     /** The tools Settings leaves on, in the order they are offered. */
     toolsShown: List<BrowserTool> = BrowserTool.entries,
+    /** Which actions the selection row offers; copy, cut and delete are always in it. */
+    selectionShown: Set<String> = SelectionAction.ALWAYS_IDS,
     /** The archive types Settings leaves on, which is what the Create question offers. */
     archiveTypes: List<ArchiveType> = ArchiveType.DEFAULT_ENABLED,
     /** Whether the bin is switched on, so its screen can say plainly that it is off. */
@@ -361,6 +364,7 @@ fun BrowserScreen(
                 BrowserControls(
                     state = state,
                     actions = actions,
+                    selectionShown = selectionShown,
                     // The root of internal storage is stored as "Internal storage" whatever
                     // the language; the screen is what names it, and the hint names it the
                     // same way the breadcrumb above it does.

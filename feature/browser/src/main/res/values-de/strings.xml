@@ -89,6 +89,16 @@
     <string name="chrome_add_to_collection">Zu einer Sammlung hinzufügen</string>
     <string name="chrome_create_archive">Archiv erstellen</string>
     <string name="selection_tag_title">Auswahl mit einem Etikett versehen</string>
+    <string name="selection_action_copy_detail">Die Auswahl kopieren</string>
+    <string name="selection_action_cut_detail">Die Auswahl verschieben</string>
+    <string name="selection_action_compare_detail">Zwei Textdateien vergleichen, wenn genau zwei ausgewählt sind</string>
+    <string name="selection_action_rename_detail">Alle nach einem Muster umbenennen</string>
+    <string name="selection_action_collection_detail">Zu einer Sammlung hinzufügen</string>
+    <string name="selection_action_tag_detail">Ein Etikett auf alle setzen</string>
+    <string name="selection_action_archive_detail">Zu einem Archiv packen</string>
+    <string name="selection_action_share_detail">Teilen</string>
+    <string name="selection_action_delete_detail">Löschen</string>
+    <string name="selection_action_select_all_detail">Alles in diesem Ordner auswählen</string>
     <string name="selection_tag_picked">%1$d Elemente sind ausgewählt, in den Ordnern, in denen sie liegen.</string>
     <string name="selection_tag_none">Noch keine Etiketten in Gebrauch.</string>
     <string name="selection_tag_field">Etikett</string>
