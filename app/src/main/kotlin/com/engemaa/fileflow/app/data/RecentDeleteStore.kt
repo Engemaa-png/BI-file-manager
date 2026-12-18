@@ -19,8 +19,12 @@ import org.json.JSONObject
  */
 class RecentDeleteStore(context: Context) {
 
+    // Held as a property, so the folder can be worked out each time it is asked for rather
+    // than only where the class was built.
+    private val appContext = context.applicationContext
+
     private val root: File
-        get() = File(context.applicationContext.filesDir, DIRECTORY).apply { mkdirs() }
+        get() = File(appContext.filesDir, DIRECTORY).apply { mkdirs() }
 
     /** Where one held delete lives: its own folder, with what it needs to be put back. */
     private fun home(holdId: String): File = File(root, holdId)
