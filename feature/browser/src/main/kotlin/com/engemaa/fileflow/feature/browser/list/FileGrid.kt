@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.feature.browser.list
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,10 @@ internal fun FileGrid(
     iconFor: (StorageFile) -> FileIconChoice? = { null },
     manualMode: Boolean = false,
     onMove: (Int, Int) -> Unit = { _, _ -> },
+    /** Whether a selection is being made, which makes a folder's icon a way in. */
+    selecting: Boolean = false,
+    /** Enters a folder while selecting, without dropping what is picked. */
+    onEnter: (StorageFile) -> Unit = {},
 ) {
     val gridState = rememberLazyGridState()
     // The tile he is holding, by its id: a grid can be rebuilt under a finger too, and a
@@ -87,6 +92,8 @@ internal fun FileGrid(
                 onMore = onMore,
                 chosenIcon = iconFor(file),
                 manualMode = manualMode,
+                selecting = selecting,
+                onEnter = onEnter,
                 modifier = Modifier
                     .zIndex(if (dragging) 2f else 0f)
                     .graphicsLayer {
@@ -154,6 +161,8 @@ private fun FileTile(
     onMore: (StorageFile) -> Unit,
     chosenIcon: FileIconChoice?,
     manualMode: Boolean,
+    selecting: Boolean = false,
+    onEnter: (StorageFile) -> Unit = {},
     dragHandleModifier: Modifier = Modifier,
     modifier: Modifier = Modifier,
 ) {
@@ -182,7 +191,17 @@ private fun FileTile(
                 .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ItemIcon(file = file, choice = chosenIcon, size = 40.dp)
+            // While selecting, the tile ticks and the icon walks in, the same as a row.
+            ItemIcon(
+                file = file,
+                choice = chosenIcon,
+                size = 40.dp,
+                modifier = if (selecting && file.isDirectory) {
+                    Modifier.clickable { onEnter(file) }
+                } else {
+                    Modifier
+                },
+            )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = file.name,

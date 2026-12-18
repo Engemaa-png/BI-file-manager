@@ -91,6 +91,12 @@
     <string name="chrome_rename_by_pattern">Rename by pattern</string>
     <string name="chrome_add_to_collection">Add to a collection</string>
     <string name="chrome_create_archive">Create archive</string>
+    <string name="selection_tag_title">Tag what is picked</string>
+    <string name="selection_tag_picked">%1$d items are picked, in the folders they live in.</string>
+    <string name="selection_tag_none">No tags are in use yet.</string>
+    <string name="selection_tag_field">Tag</string>
+    <string name="selection_tag_apply">Tag them all</string>
+    <string name="selection_tag_remove">Untag them all</string>
     <string name="chrome_select_all">Select all</string>
     <string name="chrome_collections">Collections</string>
     <string name="chrome_internal_storage">Internal storage</string>

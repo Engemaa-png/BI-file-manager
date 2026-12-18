@@ -27,6 +27,13 @@ class BrowserActions(
     val enterSelectionMode: () -> Unit,
     val selectAll: () -> Unit,
     val clearSelection: () -> Unit,
+    /** Enters a folder while something is selected, without dropping the selection. */
+    val enterFolder: (StorageFile) -> Unit,
+    /** Opens the question that puts one tag on everything picked. */
+    val openSelectionTags: () -> Unit,
+    val closeSelectionTags: () -> Unit,
+    /** Puts one tag on everything picked, or takes it off. */
+    val tagSelection: (String, Boolean) -> Unit,
     /** Opens the list of everything picked, with the folder each item is in. */
     val openSelectionList: () -> Unit,
     val closeSelectionList: () -> Unit,
@@ -243,6 +250,10 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         enterSelectionMode = viewModel::enterSelectionMode,
         selectAll = viewModel::selectAll,
         clearSelection = viewModel::clearSelection,
+        enterFolder = viewModel::openFolder,
+        openSelectionTags = viewModel::openSelectionTags,
+        closeSelectionTags = viewModel::closeSelectionTags,
+        tagSelection = viewModel::tagSelection,
         openSelectionList = viewModel::openSelectionList,
         closeSelectionList = viewModel::closeSelectionList,
         removeFromSelection = viewModel::removeFromSelection,

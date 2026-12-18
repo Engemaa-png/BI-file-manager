@@ -103,6 +103,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.HideFolderDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
 import com.engemaa.fileflow.feature.browser.dialogs.UnlockSecretDialog
 import com.engemaa.fileflow.feature.browser.dialogs.SelectionListDialog
+import com.engemaa.fileflow.feature.browser.dialogs.SelectionTagDialog
 import com.engemaa.fileflow.feature.browser.list.FileGrid
 import com.engemaa.fileflow.feature.browser.list.FileIcons
 import com.engemaa.fileflow.feature.browser.list.FileList
@@ -566,6 +567,8 @@ fun BrowserScreen(
                             iconFor = state::iconFor,
                             folderCounts = state.folderCounts,
                             details = state.detailSettings,
+                            selecting = state.selectionMode,
+                            onEnter = actions.enterFolder,
                         )
 
                         else -> FileGrid(
@@ -576,6 +579,8 @@ fun BrowserScreen(
                             iconFor = state::iconFor,
                             manualMode = state.sort.field == SortField.MANUAL && state.manualHandles,
                             onMove = actions.moveItem,
+                            selecting = state.selectionMode,
+                            onEnter = actions.enterFolder,
                         )
                     }
                 }
@@ -704,6 +709,15 @@ fun BrowserScreen(
             onOpenFolder = actions.openArchiveFolder,
             onUp = actions.archiveUp,
             onExtract = actions.extractPreviewed,
+        )
+    }
+
+    if (state.selectionTags) {
+        SelectionTagDialog(
+            tags = state.tags.allTags,
+            picked = state.picked.size,
+            onApply = actions.tagSelection,
+            onDismiss = actions.closeSelectionTags,
         )
     }
 

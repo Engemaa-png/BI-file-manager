@@ -3102,6 +3102,44 @@ class BrowserViewModel(
         _state.update { it.copy(tagTarget = null) }
     }
 
+    /** Opens the question that tags everything he has picked, from any folder. */
+    fun openSelectionTags() {
+        _state.update { it.copy(selectionTags = true) }
+    }
+
+    fun closeSelectionTags() {
+        _state.update { it.copy(selectionTags = false) }
+    }
+
+    /**
+     * Puts one tag on everything picked, or takes it off.
+     *
+     * A tag is the thing he reaches for when a dozen files belong together, and setting them
+     * one at a time was the wrong way round. The selection spans folders, so every item is
+     * tagged where it actually lives.
+     */
+    fun tagSelection(tag: String, present: Boolean) {
+        val repository = tagRepository ?: return
+        val clean = TagRules.normalize(tag)
+        if (!TagRules.isValid(clean)) return
+        val picked = _state.value.picked.values.toList()
+        if (picked.isEmpty()) return
+        picked.forEach { item ->
+            repository.setTag(item.file.providerId, item.file.id, clean, present)
+        }
+        val assignment = repository.assignment()
+        _state.update {
+            it.copy(
+                tags = assignment,
+                selectionTags = false,
+                // A filter that no longer matches anything would empty the list.
+                tagFilter = it.tagFilter?.takeIf { active ->
+                    assignment.allTags.any { used -> used.equals(active, ignoreCase = true) }
+                },
+            )
+        }
+    }
+
     /** Adds or removes one tag on the item whose sheet is open. */
     fun setTag(tag: String, present: Boolean) {
         val target = _state.value.tagTarget ?: return

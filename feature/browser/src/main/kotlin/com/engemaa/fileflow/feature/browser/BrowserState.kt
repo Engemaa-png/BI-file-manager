@@ -290,6 +290,8 @@ data class BrowserUiState(
     val secretUnlockFor: String? = null,
     /** The files in the folder around this one, which a double tap can name. */
     val secretParentFiles: List<String> = emptyList(),
+    /** Whether the question that tags everything picked is open. */
+    val selectionTags: Boolean = false,
     /** The hidden folder he has opened, browsed where it lives. */
     val secretOpen: SecretOpen? = null,
     val clipboard: Clipboard? = null,

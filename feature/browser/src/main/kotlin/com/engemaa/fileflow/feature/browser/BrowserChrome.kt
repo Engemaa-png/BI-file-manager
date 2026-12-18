@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Star
@@ -329,6 +330,10 @@ private fun SelectionRow(
                 Icons.Default.PlaylistAdd,
                 stringResource(R.string.chrome_add_to_collection),
             ) { actions.startAddSelectionToCollection() }
+            SelectionAction(
+                Icons.Default.Sell,
+                stringResource(R.string.selection_tag_title),
+            ) { actions.openSelectionTags() }
             SelectionAction(Icons.Default.FolderZip, stringResource(R.string.chrome_create_archive)) { onCreateArchive() }
             SelectionAction(Icons.Default.Share, stringResource(R.string.menu_share)) { actions.share(state.selectedFiles) }
             if (state.capabilities.canDelete) {

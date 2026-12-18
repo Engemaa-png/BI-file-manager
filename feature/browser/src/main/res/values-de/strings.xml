@@ -88,6 +88,12 @@
     <string name="chrome_rename_by_pattern">Nach Muster umbenennen</string>
     <string name="chrome_add_to_collection">Zu einer Sammlung hinzufügen</string>
     <string name="chrome_create_archive">Archiv erstellen</string>
+    <string name="selection_tag_title">Auswahl mit einem Etikett versehen</string>
+    <string name="selection_tag_picked">%1$d Elemente sind ausgewählt, in den Ordnern, in denen sie liegen.</string>
+    <string name="selection_tag_none">Noch keine Etiketten in Gebrauch.</string>
+    <string name="selection_tag_field">Etikett</string>
+    <string name="selection_tag_apply">Alle versehen</string>
+    <string name="selection_tag_remove">Etikett überall entfernen</string>
     <string name="chrome_select_all">Alles auswählen</string>
     <string name="chrome_collections">Sammlungen</string>
     <string name="chrome_internal_storage">Interner Speicher</string>

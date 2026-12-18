@@ -376,6 +376,13 @@ Three files in `docs` describe it:
   Settings uses, so closing the sheet does not stop it and the bar on the main screen shows how
   far it has got. It used to run on the sheet's own job, which is why the sheet had to be waited
   on while the page in Settings did not.
+- While something is selected, a folder's icon is a way into that folder: the row still ticks,
+  the icon walks in, and what is already picked stays picked. Before this a folder could be
+  picked but not entered, so a selection one level down had to be made before starting.
+- A tag can be put on everything picked at once, from the selection row: the tags already in use
+  are offered as chips so the same word is spelled the same way, a new one is typed once, and
+  the same question takes a tag off the whole selection. It works across folders, because the
+  selection does.
 - The "Hide this folder" row in the side sheet is one of the sheet's own items now, with a
   switch in Settings beside the others, so it can be taken off the rail the same way.
 - The Add button inside a collection picks folders as well as files: a folder is ticked like a
