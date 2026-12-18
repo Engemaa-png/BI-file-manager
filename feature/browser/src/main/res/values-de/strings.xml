@@ -400,6 +400,11 @@
     <string name="selection_list_empty">Nichts ist ausgewählt.</string>
     <string name="selection_list_clear">Auswahl aufheben</string>
     <string name="selection_list_remove">Aus der Auswahl nehmen</string>
+    <string name="sort_manual">Manuell</string>
+    <string name="sort_modified">Änderungsdatum</string>
+    <string name="sort_type">Typ</string>
+    <string name="sort_size">Größe</string>
+    <string name="sort_name">Name</string>
     <string name="selection_list_title">Ausgewählte Elemente</string>
     <string name="secret_unlock">Öffnen</string>
     <string name="secret_wrong">Das ist nicht die Passphrase. Versuch es noch einmal.</string>

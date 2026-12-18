@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.core.model.SortDirection
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.SortSpec
@@ -32,7 +34,9 @@ internal fun SortMenu(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             SortField.entries.forEach { field ->
-                val label = sortFieldLabel(field) + if (sort.field == field) "  (current)" else ""
+                // A tick, not the word "(current)": he asked for the mark, and a word in
+                // brackets is English on an Arabic screen.
+                val label = sortFieldLabel(field) + if (sort.field == field) "  ✓" else ""
                 DropdownMenuItem(
                     text = { Text(label) },
                     onClick = {
@@ -58,10 +62,19 @@ internal fun SortMenu(
     }
 }
 
-internal fun sortFieldLabel(field: SortField): String = when (field) {
-    SortField.NAME -> "Name"
-    SortField.SIZE -> "Size"
-    SortField.TYPE -> "Type"
-    SortField.MODIFIED -> "Date modified"
-    SortField.MANUAL -> "Manual (drag to arrange)"
-}
+/**
+ * The word for one sort, in the language that is on.
+ *
+ * These were English in the code, and Manual carried a note in brackets: "Manual (drag to
+ * arrange)". He asked for the note gone, and a label is a label whatever the language.
+ */
+@Composable
+internal fun sortFieldLabel(field: SortField): String = stringResource(
+    when (field) {
+        SortField.NAME -> R.string.sort_name
+        SortField.SIZE -> R.string.sort_size
+        SortField.TYPE -> R.string.sort_type
+        SortField.MODIFIED -> R.string.sort_modified
+        SortField.MANUAL -> R.string.sort_manual
+    },
+)

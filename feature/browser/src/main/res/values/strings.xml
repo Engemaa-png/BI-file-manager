@@ -407,6 +407,11 @@
     <string name="selection_list_empty">Nothing is selected.</string>
     <string name="selection_list_clear">Clear the selection</string>
     <string name="selection_list_remove">Take out of the selection</string>
+    <string name="sort_manual">Manual</string>
+    <string name="sort_modified">Date modified</string>
+    <string name="sort_type">Type</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_name">Name</string>
     <string name="selection_list_title">Selected items</string>
     <string name="secret_unlock">Open</string>
     <string name="secret_wrong">That is not the passphrase. Try again.</string>

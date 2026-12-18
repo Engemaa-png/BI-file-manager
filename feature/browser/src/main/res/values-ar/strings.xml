@@ -482,6 +482,11 @@
     <string name="selection_list_empty">لا شيء محدد.</string>
     <string name="selection_list_clear">إلغاء التحديد كله</string>
     <string name="selection_list_remove">إخراج من التحديد</string>
+    <string name="sort_manual">يدوي</string>
+    <string name="sort_modified">تاريخ التعديل</string>
+    <string name="sort_type">النوع</string>
+    <string name="sort_size">الحجم</string>
+    <string name="sort_name">الاسم</string>
     <string name="selection_list_title">العناصر المحددة</string>
     <string name="secret_unlock">افتح</string>
     <string name="secret_wrong">عبارة المرور غير صحيحة. جرّب مرة أخرى.</string>

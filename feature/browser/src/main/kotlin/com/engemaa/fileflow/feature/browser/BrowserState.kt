@@ -16,6 +16,8 @@ import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.ClashComparison
 import com.engemaa.fileflow.core.model.JournalEntry
 import com.engemaa.fileflow.core.model.LoggedOperation
+import com.engemaa.fileflow.core.model.PreviewKind
+import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.secret.SecretFolder
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.IconOverrides
@@ -381,7 +383,17 @@ data class BrowserUiState(
         }
 
     /** The tags in use, for the filter row. */
-    val allTags: List<String> get() = tags.allTags
+    /**
+     * The tags worth offering: the ones something on screen actually carries.
+     *
+     * He asked for this. A tag with nothing under it in this folder narrows the list to
+     * nothing, which reads as a broken filter rather than a filter with no matches.
+     */
+    val allTags: List<String>
+        get() {
+            val here = items.flatMapTo(mutableSetOf()) { file -> tags.tagsFor(file.providerId, file.id) }
+            return tags.allTags.filter { it in here }
+        }
 
     fun tagsFor(file: StorageFile): Set<String> = tags.tagsFor(file.providerId, file.id)
 
@@ -416,6 +428,20 @@ data class BrowserUiState(
         get() = picked.values.map { it.file }
 
     val hasSelection: Boolean get() = picked.isNotEmpty()
+
+    /**
+     * Whether exactly two files are picked and both can be compared.
+     *
+     * He asked for the button to be there only when it can do something: two files, not
+     * folders, and both of a kind this app can read as text.
+     */
+    val canCompareSelection: Boolean
+        get() {
+            val files = selectedFiles
+            return files.size == 2 &&
+                files.none { it.isDirectory } &&
+                files.all { PreviewRules.kindFor(it.name) == PreviewKind.TEXT }
+        }
 
     val currentName: String get() = crumbs.lastOrNull()?.name ?: ""
 

@@ -349,6 +349,13 @@ Three files in `docs` describe it:
   the nearest folder place instead of sliding away and snapping back. The whole folder is
   arranged, so a file a tag filter or the hidden-file setting is keeping off the screen
   keeps its place while another is dragged.
+- The tag filter offers only the tags something in the folder actually carries: a tag with
+  nothing under it narrowed the list to nothing, which reads as a broken filter.
+- The compare button appears only when two files are picked and both can be read as text.
+  Before, it was there whenever anything was selected and refused after the press.
+- The sort menu marks the active sort with a tick instead of the word "(current)", and every
+  sort has its own word in the language that is on: Manual no longer carries a note in
+  brackets, and none of them are English on an Arabic screen.
 - A selection is not one folder's: he can pick in one folder, go to another and pick
   more, and the bar keeps counting all of it. The list button beside the count opens what
   is picked with the folder each item came from and an X on each row to take one back out.
