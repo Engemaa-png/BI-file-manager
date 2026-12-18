@@ -67,7 +67,7 @@ private val RowHeight = 64.dp
  * go. Nothing is swapped.
  */
 @Composable
-internal fun FileList(
+fun FileList(
     items: List<StorageFile>,
     selection: Set<String>,
     onOpen: (StorageFile) -> Unit,
