@@ -22,6 +22,7 @@ enum class SheetItem(
     SAVE_TO_DOWNLOADS("save-downloads", R.string.sheet_item_save_downloads, R.string.sheet_item_save_downloads_detail),
     SAVE_TO_PHONE_FOLDER("save-phone", R.string.sheet_item_save_phone, R.string.sheet_item_save_phone_detail),
     HIDDEN_FILES("hidden", R.string.sheet_item_hidden, R.string.sheet_item_hidden_detail),
+    HIDE_FOLDER("hide-folder", R.string.sheet_item_hide_folder, R.string.sheet_item_hide_folder_detail),
     COPY_TO_SERVER("copy-server", R.string.sheet_item_copy_server, R.string.sheet_item_copy_server_detail),
     AUTOMATIONS("automations", R.string.sheet_item_automations, R.string.sheet_item_automations_detail),
     ;

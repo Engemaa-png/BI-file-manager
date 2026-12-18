@@ -851,12 +851,14 @@ internal fun BrowserHost(
             // is answered with folders. A second control for the same thing was one too many.
             // The folder on screen can be hidden from here: the question that hides it is
             // the browser's, so the sheet only asks for it.
-            SheetEntry(
-                Icons.Default.Lock,
-                stringResource(com.engemaa.fileflow.feature.browser.R.string.secret_ask),
-            ) {
-                close()
-                actions.startHideSecret()
+            if (shows(SheetItem.HIDE_FOLDER)) {
+                SheetEntry(
+                    Icons.Default.Lock,
+                    stringResource(com.engemaa.fileflow.feature.browser.R.string.secret_ask),
+                ) {
+                    close()
+                    actions.startHideSecret()
+                }
             }
             if (shows(SheetItem.BIN)) {
                 SheetEntry(Icons.Default.Restore, stringResource(R.string.shortcut_bin)) {

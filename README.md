@@ -376,6 +376,16 @@ Three files in `docs` describe it:
   Settings uses, so closing the sheet does not stop it and the bar on the main screen shows how
   far it has got. It used to run on the sheet's own job, which is why the sheet had to be waited
   on while the page in Settings did not.
+- The "Hide this folder" row in the side sheet is one of the sheet's own items now, with a
+  switch in Settings beside the others, so it can be taken off the rail the same way.
+- The Add button inside a collection picks folders as well as files: a folder is ticked like a
+  file, and a small arrow on its row walks into it. A collection has always been able to hold a
+  folder; the picker just could not offer one.
+- Unpacking an archive is recorded in history as Unpacked, with what came out and where, and
+  undo removes those files again. The line under it says what undo will do, as the other kinds
+  do. Unpacking again is not offered from the redo, and it says so.
+- The line under Arabic in Settings saying it reads right to left is gone: the interface turning
+  around is visible, and saying so was a sentence about the language rather than about the app.
 - The drag handles of the manual arrangement can be put away and brought back from the sort
   menu, so he arranges and then has the list to himself.
 - The sort menu marks the active sort with a tick instead of the word "(current)", and every

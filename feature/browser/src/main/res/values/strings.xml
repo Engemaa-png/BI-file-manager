@@ -310,6 +310,16 @@
     <string name="history_kind_copy">Copied</string>
     <string name="history_kind_move">Moved</string>
     <string name="history_kind_zip">Compressed</string>
+    <string name="history_kind_extract">Unpacked</string>
+    <string name="history_undo_extract">Undo takes the unpacked files out again</string>
+    <plurals name="history_unpacked">
+        <item quantity="one">Unpacked %1$d item into %2$s</item>
+        <item quantity="other">Unpacked %1$d items into %2$s</item>
+    </plurals>
+    <plurals name="history_unpacked_anywhere">
+        <item quantity="one">Unpacked %1$d item</item>
+        <item quantity="other">Unpacked %1$d items</item>
+    </plurals>
     <string name="history_kind_delete">Deleted</string>
     <string name="props_watch_on">You follow this file. The app checks it each time it opens.</string>
     <string name="props_watch_off">Follow this file and the app checks it each time it opens.</string>
@@ -388,6 +398,8 @@
     <string name="sheet_item_save_phone">Save to a phone folder</string>
     <string name="sheet_item_save_phone_detail">Sends files to a folder you pick on the phone.</string>
     <string name="sheet_item_hidden">Show hidden files</string>
+    <string name="sheet_item_hide_folder">Hide this folder</string>
+    <string name="sheet_item_hide_folder_detail">Move the folder on screen into the app, where other apps cannot see it</string>
     <string name="sheet_item_hidden_detail">The switch for files whose names start with a dot.</string>
     <string name="sheet_item_copy_server">Copy to a server</string>
     <string name="sheet_item_copy_server_detail">Copies files to one of the servers you saved.</string>
@@ -498,6 +510,7 @@
     <string name="collections_new">A new collection</string>
     <string name="picker_up">Up one folder</string>
     <string name="picker_title">Add files to the collection</string>
+    <string name="picker_open_folder">Open this folder</string>
     <plurals name="picker_add">
         <item quantity="one">Add %1$d file</item>
         <item quantity="other">Add %1$d files</item>

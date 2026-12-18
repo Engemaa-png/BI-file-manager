@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.core.model
 
 /** The operations worth remembering, in the order a person thinks of them. */
-enum class LoggedOperationKind { CREATE, RENAME, COPY, MOVE, ZIP, DELETE }
+enum class LoggedOperationKind { CREATE, RENAME, COPY, MOVE, ZIP, EXTRACTED, DELETE }
 
 /**
  * One item as it was before an operation, so the operation can be reversed.

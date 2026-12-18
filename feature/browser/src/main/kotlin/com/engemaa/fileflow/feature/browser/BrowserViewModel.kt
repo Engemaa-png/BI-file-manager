@@ -1223,7 +1223,8 @@ class BrowserViewModel(
     }
 
     fun pickerToggle(file: StorageFile) {
-        if (file.isDirectory) return
+        // A folder is picked like a file: a collection holds pointers to folders too, so
+        // there is no reason the picker should only be able to offer files.
         _state.update { state ->
             val picker = state.addFilesPicker ?: return@update state
             val picked = if (file.id in picker.picked) picker.picked - file.id else picker.picked + file.id
@@ -2423,6 +2424,8 @@ class BrowserViewModel(
                 } else {
                     ""
                 }
+                // Where the files landed, kept for the record history makes of this.
+                var landedIn: String? = null
                 val report = try {
                 journaledWork(
                     operation = label,
@@ -2438,6 +2441,7 @@ class BrowserViewModel(
                         } else {
                             folderId
                         }
+                        landedIn = destinationId
                         var written = 0
                         provider.openRead(archive.id).use { input ->
                             val sink = archiveBridge.sink(destinationId)
@@ -2483,6 +2487,24 @@ class BrowserViewModel(
                         setMessage("Nothing was extracted: " + error.message.orEmpty())
                     }
                     return@runAction
+                }
+                // What came out of the archive is recorded, so the history says it was
+                // unpacked and can take it back out again.
+                val made = landedIn?.let { where ->
+                    val top = entries.map { it.path.substringBefore('/') }.toSet()
+                    try {
+                        provider.list(where).filter { it.name in top }
+                    } catch (error: Exception) {
+                        emptyList()
+                    }
+                }.orEmpty()
+                if (made.isNotEmpty()) {
+                    record(
+                        kind = LoggedOperationKind.EXTRACTED,
+                        destinationName = folderName.ifEmpty { _state.value.currentName },
+                        entries = made.map { LoggedEntry(fileId = it.id, name = it.name) },
+                        destinationParentId = landedIn,
+                    )
                 }
                 loadNow(folderId)
                 setMessage(report.summary())
@@ -3567,7 +3589,7 @@ class BrowserViewModel(
                         }
                     }
 
-                    LoggedOperationKind.COPY -> {
+                    LoggedOperationKind.COPY, LoggedOperationKind.EXTRACTED -> {
                         val parentId = operation.destinationParentId ?: return@runAction
                         val names = operation.entries.map { it.name }.toSet()
                         val copies = provider.list(parentId).filter { it.name in names }
@@ -3665,6 +3687,12 @@ class BrowserViewModel(
 
                     LoggedOperationKind.CREATE, LoggedOperationKind.ZIP -> {
                         setMessage("A create cannot be redone: make it again.")
+                        _state.update { it.copy(redoOffer = null) }
+                        return@runAction
+                    }
+
+                    LoggedOperationKind.EXTRACTED -> {
+                        setMessage("Unpacking is not done again from here: unpack the archive again if you need it.")
                         _state.update { it.copy(redoOffer = null) }
                         return@runAction
                     }

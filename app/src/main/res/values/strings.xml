@@ -44,7 +44,6 @@
 
     <!-- Settings: language. -->
     <string name="language_system">Same as the phone</string>
-    <string name="language_rtl_note">Arabic reads right to left, so the interface turns around with it</string>
 
     <!-- Settings: the sections that describe what the app does. -->
     <string name="settings_back_to_settings">Back to settings</string>

@@ -40,7 +40,6 @@
     <string name="section_backup_summary">Eine Kopie deiner Regeln und Einstellungen sichern oder zurückholen</string>
 
     <string name="language_system">Wie das Telefon</string>
-    <string name="language_rtl_note">Arabisch liest sich von rechts nach links, die Oberfläche dreht sich mit</string>
 
     <string name="settings_back_to_settings">Zurück zu den Einstellungen</string>
     <string name="settings_back_to_files">Zurück zu den Dateien</string>

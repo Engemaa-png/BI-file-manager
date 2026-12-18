@@ -114,6 +114,12 @@ object HistoryWords {
                 } else {
                     pluralStringResource(R.plurals.history_compressed_anywhere, count, count)
                 }
+            LoggedOperationKind.EXTRACTED ->
+                if (to != null) {
+                    pluralStringResource(R.plurals.history_unpacked, count, count, to)
+                } else {
+                    pluralStringResource(R.plurals.history_unpacked_anywhere, count, count)
+                }
             LoggedOperationKind.DELETE ->
                 if (count == 1) {
                     stringResource(R.string.history_deleted_one, first)
@@ -131,6 +137,7 @@ object HistoryWords {
         LoggedOperationKind.COPY -> R.string.history_undo_copy
         LoggedOperationKind.CREATE -> R.string.history_undo_create
         LoggedOperationKind.ZIP -> R.string.history_undo_zip
+        LoggedOperationKind.EXTRACTED -> R.string.history_undo_extract
         LoggedOperationKind.DELETE -> R.string.history_undo_delete
     }
 }
@@ -157,6 +164,7 @@ object HistoryFilters {
         LoggedOperationKind.COPY -> R.string.history_kind_copy
         LoggedOperationKind.MOVE -> R.string.history_kind_move
         LoggedOperationKind.ZIP -> R.string.history_kind_zip
+        LoggedOperationKind.EXTRACTED -> R.string.history_kind_extract
         LoggedOperationKind.DELETE -> R.string.history_kind_delete
     }
 }

@@ -12,7 +12,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,17 +80,24 @@ fun AddFilesPickerDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { if (item.isDirectory) onOpenFolder(item) else onToggle(item) }
+                            .clickable { onToggle(item) }
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            imageVector = if (item.isDirectory) {
-                                Icons.Default.Folder
-                            } else if (item.id in picker.picked) {
+                            imageVector = if (item.id in picker.picked) {
                                 Icons.Default.CheckBox
                             } else {
                                 Icons.Default.CheckBoxOutlineBlank
+                            },
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Icon(
+                            imageVector = if (item.isDirectory) {
+                                Icons.Default.Folder
+                            } else {
+                                Icons.Default.InsertDriveFile
                             },
                             contentDescription = null,
                             tint = if (item.isDirectory) {
@@ -96,6 +105,7 @@ fun AddFilesPickerDialog(
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
+                            modifier = Modifier.padding(start = 8.dp),
                         )
                         Text(
                             text = item.name,
@@ -106,6 +116,16 @@ fun AddFilesPickerDialog(
                                 .weight(1f)
                                 .padding(start = 8.dp),
                         )
+                        // A folder is picked like a file, so walking into one needs a control
+                        // of its own rather than the whole row: the row now ticks it.
+                        if (item.isDirectory) {
+                            IconButton(onClick = { onOpenFolder(item) }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = stringResource(R.string.picker_open_folder),
+                                )
+                            }
+                        }
                     }
                 }
             }

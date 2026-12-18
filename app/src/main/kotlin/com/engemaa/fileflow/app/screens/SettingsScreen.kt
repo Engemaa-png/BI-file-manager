@@ -1630,13 +1630,6 @@ private fun LanguageSection(
                         },
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                    if (option.isRightToLeft) {
-                        Text(
-                            text = stringResource(R.string.language_rtl_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                 }
             }
         }

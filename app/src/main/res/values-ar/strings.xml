@@ -40,7 +40,6 @@
     <string name="section_backup_summary">احفظ نسخة من قواعدك وإعداداتك، أو استعد نسخة قديمة</string>
 
     <string name="language_system">مثل الهاتف</string>
-    <string name="language_rtl_note">العربية تُقرأ من اليمين إلى اليسار، فتتحول الواجهة معها</string>
 
     <string name="settings_back_to_settings">رجوع إلى الإعدادات</string>
     <string name="settings_back_to_files">رجوع إلى الملفات</string>

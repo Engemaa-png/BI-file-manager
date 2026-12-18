@@ -303,6 +303,16 @@
     <string name="history_kind_copy">Kopiert</string>
     <string name="history_kind_move">Verschoben</string>
     <string name="history_kind_zip">Gepackt</string>
+    <string name="history_kind_extract">Entpackt</string>
+    <string name="history_undo_extract">Rückgängig entfernt die entpackten Dateien wieder</string>
+    <plurals name="history_unpacked">
+        <item quantity="one">%1$d Element nach %2$s entpackt</item>
+        <item quantity="other">%1$d Elemente nach %2$s entpackt</item>
+    </plurals>
+    <plurals name="history_unpacked_anywhere">
+        <item quantity="one">%1$d Element entpackt</item>
+        <item quantity="other">%1$d Elemente entpackt</item>
+    </plurals>
     <string name="history_kind_delete">Gelöscht</string>
     <string name="props_watch_on">Du folgst dieser Datei. Die App prüft sie bei jedem Öffnen.</string>
     <string name="props_watch_off">Dieser Datei folgen, dann prüft die App sie bei jedem Öffnen.</string>
@@ -381,6 +391,8 @@
     <string name="sheet_item_save_phone">In einen Telefonordner speichern</string>
     <string name="sheet_item_save_phone_detail">Schickt Dateien in einen Ordner, den du auf dem Telefon wählst.</string>
     <string name="sheet_item_hidden">Versteckte Dateien zeigen</string>
+    <string name="sheet_item_hide_folder">Diesen Ordner verstecken</string>
+    <string name="sheet_item_hide_folder_detail">Den angezeigten Ordner in die App verschieben, wo andere Apps ihn nicht sehen</string>
     <string name="sheet_item_hidden_detail">Der Schalter für Dateien, deren Name mit einem Punkt beginnt.</string>
     <string name="sheet_item_copy_server">Auf einen Server kopieren</string>
     <string name="sheet_item_copy_server_detail">Kopiert Dateien auf einen der gespeicherten Server.</string>
@@ -491,6 +503,7 @@
     <string name="collections_new">Eine neue Sammlung</string>
     <string name="picker_up">Eine Ebene höher</string>
     <string name="picker_title">Dateien zur Sammlung hinzufügen</string>
+    <string name="picker_open_folder">Diesen Ordner öffnen</string>
     <plurals name="picker_add">
         <item quantity="one">%1$d Datei hinzufügen</item>
         <item quantity="other">%1$d Dateien hinzufügen</item>

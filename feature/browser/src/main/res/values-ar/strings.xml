@@ -361,6 +361,22 @@
     <string name="history_kind_copy">نُسخ</string>
     <string name="history_kind_move">نُقل</string>
     <string name="history_kind_zip">ضُغط</string>
+    <string name="history_kind_extract">مُستخرَج</string>
+    <string name="history_undo_extract">التراجع يزيل الملفات المستخرجة</string>
+    <plurals name="history_unpacked">
+        <item quantity="one">استُخرج عنصر واحد إلى %2$s</item>
+        <item quantity="two">استُخرج عنصران إلى %2$s</item>
+        <item quantity="few">استُخرجت %1$d عناصر إلى %2$s</item>
+        <item quantity="many">استُخرج %1$d عنصرًا إلى %2$s</item>
+        <item quantity="other">استُخرج %1$d عنصر إلى %2$s</item>
+    </plurals>
+    <plurals name="history_unpacked_anywhere">
+        <item quantity="one">استُخرج عنصر واحد</item>
+        <item quantity="two">استُخرج عنصران</item>
+        <item quantity="few">استُخرجت %1$d عناصر</item>
+        <item quantity="many">استُخرج %1$d عنصرًا</item>
+        <item quantity="other">استُخرج %1$d عنصر</item>
+    </plurals>
     <string name="history_kind_delete">حُذف</string>
     <string name="props_watch_on">أنت تتابع هذا الملف. يتحقق منه التطبيق في كل مرة يُفتح فيها.</string>
     <string name="props_watch_off">تابع هذا الملف ليتحقق منه التطبيق في كل مرة يُفتح فيها.</string>
@@ -463,6 +479,8 @@
     <string name="sheet_item_save_phone">احفظ في مجلد على الهاتف</string>
     <string name="sheet_item_save_phone_detail">يرسل الملفات إلى مجلد تختاره على الهاتف.</string>
     <string name="sheet_item_hidden">أظهر الملفات المخفية</string>
+    <string name="sheet_item_hide_folder">إخفاء هذا المجلد</string>
+    <string name="sheet_item_hide_folder_detail">نقل المجلد المعروض إلى داخل التطبيق، حيث لا تراه التطبيقات الأخرى</string>
     <string name="sheet_item_hidden_detail">مفتاح الملفات التي تبدأ أسماؤها بنقطة.</string>
     <string name="sheet_item_copy_server">انسخ إلى خادم</string>
     <string name="sheet_item_copy_server_detail">ينسخ الملفات إلى أحد الخوادم المحفوظة.</string>
@@ -597,6 +615,7 @@
     <string name="collections_new">مجموعة جديدة</string>
     <string name="picker_up">المجلد الأعلى</string>
     <string name="picker_title">إضافة ملفات إلى المجموعة</string>
+    <string name="picker_open_folder">افتح هذا المجلد</string>
     <plurals name="picker_add">
         <item quantity="one">أضف ملفًا واحدًا</item>
         <item quantity="two">أضف ملفين</item>
