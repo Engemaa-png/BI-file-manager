@@ -886,6 +886,27 @@ class BrowserViewModel(
         }
     }
 
+    /** Opens the question that hides the folder on screen. */
+    fun startHideSecret() {
+        if (_state.value.folderId == null) return
+        _state.update { it.copy(secretAsk = true) }
+    }
+
+    fun cancelHideSecret() {
+        _state.update { it.copy(secretAsk = false) }
+    }
+
+    /** He answered the question: hide the folder with the phrase and gesture he chose. */
+    fun confirmHideSecret(name: String, passphrase: String, gesture: SecretGesture) {
+        _state.update { it.copy(secretAsk = false) }
+        hideCurrentFolderAsSecret(
+            name = name,
+            passphrase = passphrase,
+            gesture = gesture,
+            tapFileName = _state.value.items.firstOrNull { !it.isDirectory }?.name,
+        )
+    }
+
     /** Whether [passphrase] opens the hidden folder [id], and what it holds if it does. */
     fun openSecret(id: String, passphrase: String): Boolean {
         val bridge = secretBridge ?: return false

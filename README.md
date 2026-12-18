@@ -1128,6 +1128,10 @@ Three files in `docs` describe it:
   remembered either way, so it never asks twice. A folder is held as one archive
   of its contents, so deleting a folder is recoverable in the same way a file is,
   and a restore unpacks it into a new folder of the same name.
+- A folder is hidden from the side sheet: "Hide this folder" asks for a name, a passphrase
+  twice and how it should open, and says in red, before anything moves, that the files go
+  into the app's own storage, that nothing is encrypted, and that uninstalling Catfe deletes
+  them with it.
 - The secret folders are listed in Settings under their own section: what each one is
   called, how many files it holds and the path it came from, with Take it out and Forget it
   on each row, and a line at the top saying plainly that the files live in the app's own

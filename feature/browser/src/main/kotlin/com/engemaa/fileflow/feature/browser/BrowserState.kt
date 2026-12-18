@@ -275,6 +275,10 @@ data class BrowserUiState(
     val addFilesPicker: AddFilesPicker? = null,
     /** The folders he has hidden, newest first. */
     val secretFolders: List<SecretFolder> = emptyList(),
+    /** Whether the question that hides the folder on screen is open. */
+    val secretAsk: Boolean = false,
+    /** The hidden folder waiting for its passphrase, if he has asked to open one. */
+    val secretUnlockFor: String? = null,
     val clipboard: Clipboard? = null,
     val capabilities: ProviderCapabilities = ProviderCapabilities(),
     val properties: FileProperties? = null,

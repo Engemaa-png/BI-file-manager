@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderShared
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Restore
@@ -848,6 +849,15 @@ internal fun BrowserHost(
             // favourites now, in the Favourites list, where he can also remove one.
             // The way to a folder by path lives in the search field now: a path typed there
             // is answered with folders. A second control for the same thing was one too many.
+            // The folder on screen can be hidden from here: the question that hides it is
+            // the browser's, so the sheet only asks for it.
+            SheetEntry(
+                Icons.Default.Lock,
+                stringResource(com.engemaa.fileflow.feature.browser.R.string.secret_ask),
+            ) {
+                close()
+                actions.startHideSecret()
+            }
             if (shows(SheetItem.BIN)) {
                 SheetEntry(Icons.Default.Restore, stringResource(R.string.shortcut_bin)) {
                     close()

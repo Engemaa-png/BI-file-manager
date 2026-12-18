@@ -99,6 +99,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.PropertiesDialog
 import com.engemaa.fileflow.feature.browser.dialogs.TagDialog
 import com.engemaa.fileflow.feature.browser.dialogs.TagFilterRow
 import com.engemaa.fileflow.feature.browser.dialogs.ToolsDialog
+import com.engemaa.fileflow.feature.browser.dialogs.HideFolderDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
 import com.engemaa.fileflow.feature.browser.dialogs.SelectionListDialog
 import com.engemaa.fileflow.feature.browser.list.FileGrid
@@ -690,6 +691,14 @@ fun BrowserScreen(
             onRemove = actions.removeFromSelection,
             onClear = actions.clearSelection,
             onDismiss = actions.closeSelectionList,
+        )
+    }
+
+    if (state.secretAsk) {
+        HideFolderDialog(
+            folderName = state.currentName,
+            onHide = actions.confirmHideSecret,
+            onDismiss = actions.cancelHideSecret,
         )
     }
 
