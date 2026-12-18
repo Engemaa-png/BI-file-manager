@@ -2,6 +2,7 @@ package com.engemaa.fileflow.app
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.engemaa.fileflow.app.data.SecretStore
 import com.engemaa.fileflow.app.services.ProviderSecretBridge
 import com.engemaa.fileflow.core.archive.ZipSink
 import com.engemaa.fileflow.core.archive.ZipSource
@@ -65,6 +66,9 @@ class SecretFolderTest {
         File(secret, "a.txt").writeText("one")
         File(secret, "inner").mkdirs()
         File(secret, "inner/b.txt").writeText("two")
+        // The app's storage lives as long as the test process does, so anything an earlier
+        // test hid is dropped before this one starts.
+        SecretStore(context).all().forEach { store -> SecretStore(context).forget(store.id) }
         val provider = FileSystemStorageProvider(context, "test.files")
         bridge = ProviderSecretBridge(context = context, provider = provider)
         viewModel = BrowserViewModel(
@@ -124,6 +128,9 @@ class SecretFolderTest {
             gesture = SecretGesture.DOUBLE_TAP,
             tapFileName = "a.txt",
         )
+        // Hiding runs on the app's own job, so the test waits for it to land rather than
+        // reading the list before anything is in it.
+        awaitCondition("the folder is hidden") { bridge.folders().isNotEmpty() }
     }
 
     private fun awaitCondition(what: String, condition: () -> Boolean) {
