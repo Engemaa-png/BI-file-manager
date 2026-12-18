@@ -409,6 +409,10 @@
     <string name="selection_list_remove">Take out of the selection</string>
     <string name="selection_list_title">Selected items</string>
     <string name="preview_inside_note">Looking inside does not unpack anything.</string>
+    <plurals name="secrets_files">
+        <item quantity="one">%1$d file, from %2$s</item>
+        <item quantity="other">%1$d files, from %2$s</item>
+    </plurals>
     <plurals name="preview_entries">
         <item quantity="one">%1$d entry.</item>
         <item quantity="other">%1$d entries.</item>

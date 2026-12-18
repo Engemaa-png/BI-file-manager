@@ -17,6 +17,12 @@
     <string name="section_bin">Papierkorb</string>
     <string name="section_history_summary">Ob die App festhält, was sie getan hat, und wie viel davon</string>
     <string name="section_history">Verlauf</string>
+    <string name="secrets_forget">Vergessen</string>
+    <string name="secrets_reveal">Herausholen</string>
+    <string name="secrets_none">Nichts ist versteckt.</string>
+    <string name="secrets_intro">Ein versteckter Ordner hält seine Dateien im Speicher der App: eine andere App sieht sie nicht, und verschlüsselt ist hier nichts. Beim Deinstallieren gehen sie mit.</string>
+    <string name="section_secrets_summary">Die Ordner, die du versteckt hast, und der Weg zurück</string>
+    <string name="section_secrets">Geheime Ordner</string>
     <string name="section_bin_summary">Ob Gelöschtes aufbewahrt wird, und wie lange</string>
     <string name="section_archives">Archive</string>
     <string name="section_archives_summary">Welche Typen die Frage zum Komprimieren anbietet</string>

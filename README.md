@@ -1128,6 +1128,10 @@ Three files in `docs` describe it:
   remembered either way, so it never asks twice. A folder is held as one archive
   of its contents, so deleting a folder is recoverable in the same way a file is,
   and a restore unpacks it into a new folder of the same name.
+- The secret folders are listed in Settings under their own section: what each one is
+  called, how many files it holds and the path it came from, with Take it out and Forget it
+  on each row, and a line at the top saying plainly that the files live in the app's own
+  storage, that nothing is encrypted, and that uninstalling the app takes them with it.
 - A secret folder is a folder whose contents are moved into the app's own storage: the path
   he chose is left with nothing in it, and the files are inside Catfe, opened by the
   passphrase he set and put back out again by one action. It is called a secret folder and

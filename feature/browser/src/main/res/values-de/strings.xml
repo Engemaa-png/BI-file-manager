@@ -402,6 +402,10 @@
     <string name="selection_list_remove">Aus der Auswahl nehmen</string>
     <string name="selection_list_title">Ausgewählte Elemente</string>
     <string name="preview_inside_note">Hineinsehen entpackt nichts.</string>
+    <plurals name="secrets_files">
+        <item quantity="one">%1$d Datei, aus %2$s</item>
+        <item quantity="other">%1$d Dateien, aus %2$s</item>
+    </plurals>
     <plurals name="preview_entries">
         <item quantity="one">%1$d Eintrag.</item>
         <item quantity="other">%1$d Einträge.</item>

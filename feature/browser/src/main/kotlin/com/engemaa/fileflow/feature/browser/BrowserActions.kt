@@ -12,6 +12,7 @@ import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.secret.SecretGesture
 import com.engemaa.fileflow.feature.browser.search.SearchScope
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.feature.browser.ports.DetailField
@@ -39,6 +40,14 @@ class BrowserActions(
     val pickerToggle: (StorageFile) -> Unit,
     val pickerAdd: () -> Unit,
     val pickerCancel: () -> Unit,
+    /** Hides the folder on screen as a secret folder. */
+    val hideFolderAsSecret: (String, String, SecretGesture, String?) -> Unit,
+    /** Writes a hidden folder back to the path it came from. */
+    val revealSecret: (String) -> Unit,
+    /** Forgets a hidden folder and what it holds. */
+    val forgetSecret: (String) -> Unit,
+    /** Re-reads the hidden folders, for the list in Settings. */
+    val refreshSecrets: () -> Unit,
     val setViewMode: (ViewMode) -> Unit,
     val setSortField: (SortField) -> Unit,
     val toggleSortDirection: () -> Unit,
@@ -217,6 +226,10 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         pickerToggle = viewModel::pickerToggle,
         pickerAdd = viewModel::pickerAdd,
         pickerCancel = viewModel::pickerCancel,
+        hideFolderAsSecret = viewModel::hideCurrentFolderAsSecret,
+        revealSecret = viewModel::revealSecret,
+        forgetSecret = viewModel::forgetSecret,
+        refreshSecrets = viewModel::refreshSecrets,
         setViewMode = viewModel::setViewMode,
         setSortField = viewModel::setSortField,
         toggleSortDirection = viewModel::toggleSortDirection,

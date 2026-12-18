@@ -20,6 +20,12 @@
     <string name="section_bin">Bin</string>
     <string name="section_history_summary">Whether the app keeps a record of what it did, and how much of it</string>
     <string name="section_history">History</string>
+    <string name="secrets_forget">Forget it</string>
+    <string name="secrets_reveal">Take it out</string>
+    <string name="secrets_none">Nothing is hidden.</string>
+    <string name="secrets_intro">A hidden folder keeps its files in the app’s own storage: another app cannot see them, and nothing here is encrypted. Uninstalling the app takes them with it.</string>
+    <string name="section_secrets_summary">The folders you have hidden, and the way to take one back out</string>
+    <string name="section_secrets">Secret folders</string>
     <string name="section_bin_summary">Whether deletes are kept, and for how long</string>
     <string name="section_archives">Archives</string>
     <string name="section_archives_summary">Which types the Compress question offers</string>

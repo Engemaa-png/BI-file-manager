@@ -594,6 +594,15 @@ internal fun BrowserHost(
             overrides = state.iconOverrides,
             onExtensionIcon = { extension, choice -> actions.setKindIcon(extension, choice) },
             bin = binPolicy,
+            secretFolders = state.secretFolders,
+            onRevealSecret = { id ->
+                actions.revealSecret(id)
+                actions.refreshSecrets()
+            },
+            onForgetSecret = { id ->
+                actions.forgetSecret(id)
+                actions.refreshSecrets()
+            },
             historyKeep = state.historyKeep,
             historyRecording = state.historyRecording,
             onHistoryKeep = actions.setHistoryKeep,

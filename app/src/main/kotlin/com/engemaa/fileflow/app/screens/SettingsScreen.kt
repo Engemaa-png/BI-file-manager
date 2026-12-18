@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.annotation.StringRes
 import com.engemaa.fileflow.core.model.OperationLogRules
+import com.engemaa.fileflow.core.secret.SecretFolder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +70,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.feature.browser.ports.ArchiveOptions
@@ -137,6 +139,7 @@ private enum class SettingsSection(
     LANGUAGE(R.string.section_language, R.string.section_language_summary),
     BIN(R.string.section_bin, R.string.section_bin_summary),
     HISTORY(R.string.section_history, R.string.section_history_summary),
+    SECRETS(R.string.section_secrets, R.string.section_secrets_summary),
     ARCHIVES(R.string.section_archives, R.string.section_archives_summary),
     INDEXES(R.string.section_indexes, R.string.section_indexes_summary),
     ROWS(R.string.section_rows, R.string.section_rows_summary),
@@ -160,6 +163,10 @@ internal fun SettingsScreen(
     onExtensionIcon: (String, FileIconChoice?) -> Unit,
     bin: BinPolicy,
     onBinChange: (BinPolicy) -> Unit,
+    /** The folders he has hidden, with the way to take one back out. */
+    secretFolders: List<SecretFolder> = emptyList(),
+    onRevealSecret: (String) -> Unit = {},
+    onForgetSecret: (String) -> Unit = {},
     /** What the history keeps and whether it keeps anything, moved here from its page. */
     historyKeep: Int = OperationLogRules.MAX_ENTRIES,
     historyRecording: Boolean = true,
@@ -308,6 +315,11 @@ internal fun SettingsScreen(
                         )
                     }
 
+                    SettingsSection.SECRETS -> SecretsSection(
+                        folders = secretFolders,
+                        onReveal = onRevealSecret,
+                        onForget = onForgetSecret,
+                    )
                     SettingsSection.HISTORY -> HistorySection(
                         keep = historyKeep,
                         recording = historyRecording,
@@ -394,6 +406,56 @@ internal fun SettingsScreen(
                 TextButton(onClick = { editingExtension = null }) { Text(stringResource(R.string.settings_close)) }
             },
         )
+    }
+}
+
+/**
+ * The secret folders: what he hid, and the way out of one.
+ *
+ * The line under the heading is the honest part: these files are in the app's own storage,
+ * so uninstalling the app takes them, and nothing here is encrypted.
+ */
+@Composable
+private fun SecretsSection(
+    folders: List<SecretFolder>,
+    onReveal: (String) -> Unit,
+    onForget: (String) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.secrets_intro),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (folders.isEmpty()) {
+        Text(text = stringResource(R.string.secrets_none), style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+    folders.forEach { folder ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = folder.name, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = pluralStringResource(
+                        com.engemaa.fileflow.feature.browser.R.plurals.secrets_files,
+                        folder.files,
+                        folder.files,
+                        folder.originalPath,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            TextButton(onClick = { onReveal(folder.id) }) {
+                Text(stringResource(R.string.secrets_reveal))
+            }
+            TextButton(onClick = { onForget(folder.id) }) {
+                Text(stringResource(R.string.secrets_forget))
+            }
+        }
+        HorizontalDivider()
     }
 }
 

@@ -484,6 +484,13 @@
     <string name="selection_list_remove">إخراج من التحديد</string>
     <string name="selection_list_title">العناصر المحددة</string>
     <string name="preview_inside_note">النظر داخل الملف المضغوط لا يفكّ شيئًا.</string>
+    <plurals name="secrets_files">
+        <item quantity="one">ملف واحد، من %2$s</item>
+        <item quantity="two">ملفان، من %2$s</item>
+        <item quantity="few">%1$d ملفات، من %2$s</item>
+        <item quantity="many">%1$d ملفًا، من %2$s</item>
+        <item quantity="other">%1$d ملف، من %2$s</item>
+    </plurals>
     <plurals name="preview_entries">
         <item quantity="one">مدخل واحد.</item>
         <item quantity="two">مدخلان.</item>
