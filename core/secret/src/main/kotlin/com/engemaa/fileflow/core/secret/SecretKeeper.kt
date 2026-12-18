@@ -1,0 +1,133 @@
+package com.engemaa.fileflow.core.secret
+
+import java.io.InputStream
+
+/** Where the hidden folders are kept: the list, and the bytes. */
+interface SecretIndex {
+    fun all(): List<SecretFolder>
+
+    fun add(folder: SecretFolder)
+
+    fun remove(id: String)
+}
+
+interface SecretPayloads {
+
+    /** Writes one file of a hidden folder, at its path inside that folder. */
+    fun write(id: String, path: String, input: InputStream): Long
+
+    /** Reads one back, for putting it where it belongs again. */
+    fun read(id: String, path: String): InputStream
+
+    /** Everything a hidden folder holds, by path. */
+    fun contents(id: String): List<SecretFile>
+
+    /** Drops a hidden folder's bytes, once they are back out or it is deleted. */
+    fun clear(id: String)
+}
+
+/**
+ * Hiding a folder, opening it again, and taking it back out.
+ *
+ * The three things the feature is: the files are copied into the app's own storage and the
+ * folder they came from is then removed by the caller, the passphrase is checked against a
+ * salted hash, and revealing writes every file back to the path it came from. Nothing here
+ * encrypts anything, which is why the screens call it hidden and never secure.
+ */
+class SecretKeeper(
+    private val index: SecretIndex,
+    private val payloads: SecretPayloads,
+) {
+
+    fun folders(): List<SecretFolder> = index.all().sortedByDescending { it.hiddenAt }
+
+    fun folder(id: String): SecretFolder? = index.all().firstOrNull { it.id == id }
+
+    /** The folder that used to be at [path], for a gesture made there. */
+    fun atPath(path: String): SecretFolder? =
+        index.all().firstOrNull { it.originalPath.trimEnd('/') == path.trimEnd('/') }
+
+    /**
+     * Hides one folder: [files] is what it holds, by path relative to its top, and each
+     * read hands back that file's bytes.
+     */
+    fun hide(
+        name: String,
+        originalPath: String,
+        originalName: String,
+        passphrase: String,
+        gesture: SecretGesture,
+        tapFileName: String?,
+        files: List<SecretFile>,
+        open: (SecretFile) -> InputStream,
+        now: Long = System.currentTimeMillis(),
+    ): SecretFolder? {
+        if (!SecretPassphrase.acceptable(passphrase)) return null
+        if (files.isEmpty()) return null
+        val salt = SecretPassphrase.newSalt()
+        val id = newId()
+        var bytes = 0L
+        files.forEach { file ->
+            bytes += payloads.write(id, file.path, open(file))
+        }
+        val folder = SecretFolder(
+            id = id,
+            name = name.ifBlank { originalName },
+            originalPath = originalPath,
+            originalName = originalName,
+            passphraseHash = SecretPassphrase.hash(passphrase, salt),
+            salt = salt,
+            gesture = gesture,
+            tapFileName = tapFileName,
+            files = files.size,
+            bytes = bytes,
+            hiddenAt = now,
+        )
+        index.add(folder)
+        return folder
+    }
+
+    /** Whether [passphrase] opens it. */
+    fun opens(id: String, passphrase: String): Boolean {
+        val folder = folder(id) ?: return false
+        return SecretPassphrase.matches(folder, passphrase)
+    }
+
+    fun contents(id: String): List<SecretFile> = payloads.contents(id)
+
+    /**
+     * Writes every file of a hidden folder back out, and forgets it.
+     *
+     * [write] is given the path the file should have on the device and its bytes. It returns
+     * how many files went back, so a reveal that failed halfway says so instead of claiming
+     * the folder is out.
+     */
+    fun reveal(id: String, write: (path: String, input: InputStream) -> Boolean): Int {
+        val folder = folder(id) ?: return 0
+        var done = 0
+        contents(id).forEach { file ->
+            val full = folder.originalPath.trimEnd('/') + "/" + file.path
+            val wrote = try {
+                payloads.read(id, file.path).use { input -> write(full, input) }
+            } catch (error: Exception) {
+                false
+            }
+            if (wrote) done++
+        }
+        if (done == contents(id).size) {
+            payloads.clear(id)
+            index.remove(id)
+        }
+        return done
+    }
+
+    /** Forgets a hidden folder and its bytes, when he says so. */
+    fun forget(id: String): Boolean {
+        payloads.clear(id)
+        index.remove(id)
+        return true
+    }
+
+    private fun newId(): String =
+        "secret-" + java.util.UUID.randomUUID().toString().take(8)
+}

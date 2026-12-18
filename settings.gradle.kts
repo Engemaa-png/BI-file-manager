@@ -24,6 +24,7 @@ include(
     ":core:archive",
     ":core:automation",
     ":core:bin",
+    ":core:secret",
     ":core:index",
     ":core:storage-android",
     ":core:storage-filesystem",

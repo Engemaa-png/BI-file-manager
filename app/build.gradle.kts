@@ -134,6 +134,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:storage"))
     implementation(project(":core:bin"))
+    implementation(project(":core:secret"))
     implementation(project(":core:index"))
     implementation(project(":core:automation"))
     implementation(project(":core:storage-android"))
