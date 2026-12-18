@@ -29,11 +29,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.storage.StorageProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.launch
-import com.engemaa.fileflow.app.automation.AutomationOnIndexScan
 import com.engemaa.fileflow.app.data.SearchIndexStore
 import com.engemaa.fileflow.app.R
-import com.engemaa.fileflow.app.services.buildIndexGroup
+import com.engemaa.fileflow.app.services.IndexBuilds
 import com.engemaa.fileflow.app.services.buildReportLine
 import com.engemaa.fileflow.app.screens.describe
 
@@ -63,9 +64,23 @@ internal fun IndexGroupsSheet(
     var groups by remember { mutableStateOf(store.groups()) }
     var creating by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<IndexGroup?>(null) }
-    var buildingId by remember { mutableStateOf<String?>(null) }
     var resultLine by remember { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current
+    // The same runner the index page uses, so a build started here keeps going when the
+    // sheet is closed and the main screen shows how far it has got. It used to run on this
+    // sheet's own job, which meant closing the sheet stopped the build, so the sheet had to
+    // be waited on: that is the wait he reported, and the page in Settings never had it.
+    val runner = remember(store, provider.providerId, rootFolderId) {
+        IndexBuilds.of(
+            context = context,
+            store = store,
+            provider = provider,
+            rootFolderId = rootFolderId,
+            rootFolderName = rootFolderName,
+        )
+    }
+    val buildProgress by runner.progress.collectAsState()
+    val buildingId = buildProgress?.takeIf { it.running }?.groupId
     val now = System.currentTimeMillis()
     // A sheet cannot grow past the window, so it is given the room it needs and
     // scrolls inside: a little more than half the screen, which is enough for
@@ -81,6 +96,22 @@ internal fun IndexGroupsSheet(
 
     fun reload() {
         groups = store.groups()
+    }
+
+    // When a build lands, the line says what it did, whether it was started here or on the
+    // index page, and the rows re-read so the new build time shows without pulling anything.
+    LaunchedEffect(buildProgress?.running, buildProgress?.groupId) {
+        val finished = buildProgress ?: return@LaunchedEffect
+        if (finished.running) return@LaunchedEffect
+        val group = store.group(finished.groupId) ?: return@LaunchedEffect
+        val built = runner.lastResult
+        resultLine = if (built == null) {
+            context.getString(R.string.index_build_failed, group.name)
+        } else {
+            buildReportLine(context, group, built)
+        }
+        reload()
+        onBuilt()
     }
 
     ModalBottomSheet(
@@ -142,23 +173,9 @@ internal fun IndexGroupsSheet(
                     ) {
                         TextButton(
                             onClick = {
-                                buildingId = group.id
                                 resultLine = ""
-                                scope.launch {
-                                    val built = buildIndexGroup(
-                                        store = store,
-                                        provider = provider,
-                                        rootFolderId = rootFolderId,
-                                        rootFolderName = rootFolderName,
-                                        group = group,
-                                        onScanFinished = {
-                                            AutomationOnIndexScan.afterScan(context)
-                                        },
-                                    )
-                                    buildingId = null
-                                    resultLine = buildReportLine(context, group, built)
-                                    reload()
-                                    onBuilt()
+                                if (!runner.start(group)) {
+                                    resultLine = context.getString(R.string.index_build_busy)
                                 }
                             },
                             enabled = buildingId == null,

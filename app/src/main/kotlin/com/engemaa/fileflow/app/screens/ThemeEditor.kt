@@ -254,6 +254,22 @@ private fun ThemeSectionScreen(
     // the button is true.
     LaunchedEffect(shown) { onPreview(shown) }
 
+    // A tap on Old or New opens the thing this section colours, on a screen of its own,
+    // because Settings is not where a list's colours are judged. Holding still compares in
+    // place: both are useful, and the tap used to only pin a version he could not see.
+    var previewing by remember { mutableStateOf<Boolean?>(null) }
+    val opened = previewing
+    if (opened != null) {
+        ThemePreviewScreen(
+            section = section,
+            showingOld = opened,
+            onShowOld = { showingOld = true; previewing = true },
+            onShowNew = { showingOld = false; previewing = false },
+            onClose = { previewing = null },
+        )
+        return
+    }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -279,13 +295,13 @@ private fun ThemeSectionScreen(
                 label = stringResource(R.string.theme_editor_show_old),
                 pinned = showingOld,
                 onHold = { down -> holding = if (down) true else null },
-                onTap = { showingOld = true },
+                onTap = { showingOld = true; previewing = true },
             )
             HoldToShowButton(
                 label = stringResource(R.string.theme_editor_show_new),
                 pinned = !showingOld,
                 onHold = { down -> holding = if (down) false else null },
-                onTap = { showingOld = false },
+                onTap = { showingOld = false; previewing = false },
             )
         }
         Text(

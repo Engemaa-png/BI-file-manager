@@ -1071,6 +1071,36 @@ class ScreenShotsTest {
         com.engemaa.fileflow.core.model.DiffLine(com.engemaa.fileflow.core.model.DiffKind.ADDED, "and one more of its own"),
     )
 
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the theme preview of a list, in Arabic`() {
+        render("theme-preview-list-ar") {
+            com.engemaa.fileflow.app.screens.ThemePreviewScreen(
+                section = com.engemaa.fileflow.app.screens.ThemeEditorSection.MODE,
+                showingOld = false,
+                onShowOld = {},
+                onShowNew = {},
+                onClose = {},
+            )
+        }
+        report("theme-preview-list-ar", capture("theme-preview-list-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `the theme preview of the file menu, in German`() {
+        render("theme-preview-menu-de") {
+            com.engemaa.fileflow.app.screens.ThemePreviewScreen(
+                section = com.engemaa.fileflow.app.screens.ThemeEditorSection.MENU,
+                showingOld = true,
+                onShowOld = {},
+                onShowNew = {},
+                onClose = {},
+            )
+        }
+        report("theme-preview-menu-de", capture("theme-preview-menu-de"))
+    }
+
     private fun secretEntries() = listOf(
         com.engemaa.fileflow.feature.browser.SecretEntry("photos", "photos", true, 2_400_000L),
         com.engemaa.fileflow.feature.browser.SecretEntry("tax.pdf", "tax.pdf", false, 240_000L),

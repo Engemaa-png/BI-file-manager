@@ -368,6 +368,14 @@ Three files in `docs` describe it:
   different row: that was the jump to another order and back, and the counts that changed
   under his hand. A lifted row draws above its neighbours, and the line between rows is drawn
   before the row so it no longer crosses one.
+- Tapping Show old or Show new in the theme editor opens the thing that section colours -
+  a list with a picked row, the file menu, a settings page - on a screen of its own, in that
+  version, with a way back. Holding the button still compares in place, which is what it was
+  for; the tap used to pin a version he could only see as settings rows.
+- A build started from the side sheet runs on the app's own job, the same one the index page in
+  Settings uses, so closing the sheet does not stop it and the bar on the main screen shows how
+  far it has got. It used to run on the sheet's own job, which is why the sheet had to be waited
+  on while the page in Settings did not.
 - The drag handles of the manual arrangement can be put away and brought back from the sort
   menu, so he arranges and then has the list to himself.
 - The sort menu marks the active sort with a tick instead of the word "(current)", and every
