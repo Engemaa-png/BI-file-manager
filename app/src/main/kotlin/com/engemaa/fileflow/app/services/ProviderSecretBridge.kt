@@ -66,8 +66,12 @@ class ProviderSecretBridge(
                 false
             } else {
                 try {
-                    provider.openWrite(parent, path.substringAfterLast('/')).use { output ->
-                        keeper.read(id, file.path).use { input -> input.copyTo(output) }
+                    // The payload is opened first: a file the store cannot read must not
+                    // leave an empty file behind where his file used to be.
+                    keeper.read(id, file.path).use { input ->
+                        provider.openWrite(parent, path.substringAfterLast('/')).use { output ->
+                            input.copyTo(output)
+                        }
                     }
                     true
                 } catch (error: Exception) {

@@ -116,6 +116,12 @@ class SecretFolderTest {
         hide()
         val hidden = bridge.folders().single()
 
+        assertEquals(
+            "both files are inside the app with their bytes: " + bridge.contents(hidden.id),
+            listOf(3L, 3L),
+            bridge.contents(hidden.id).map { it.size }.sorted(),
+        )
+
         viewModel.revealSecret(hidden.id)
 
         awaitCondition("the files are back") { File(secret, "a.txt").exists() }
