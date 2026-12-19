@@ -73,6 +73,11 @@ fun CompareScreen(
     onFilter: (com.engemaa.fileflow.feature.browser.DiffFilter) -> Unit = {},
     onStrictness: (com.engemaa.fileflow.core.model.DiffStrictness) -> Unit = {},
     onCopy: () -> Unit = {},
+    /** True when the rows are lined up with every match facing its pair. */
+    linedUp: Boolean = false,
+    onLineUp: (Boolean) -> Unit = {},
+    /** Opens the smart replace question. */
+    onReplace: () -> Unit = {},
 ) {
     val partial = (firstCompared in 1 until firstTotal) ||
         (secondCompared in 1 until secondTotal) ||
@@ -197,6 +202,9 @@ fun CompareScreen(
                     label = { Text(stringResource(R.string.compare_show_same)) },
                 )
                 Spacer(modifier = Modifier.weight(1f))
+                TextButton(onClick = onReplace) {
+                    Text(stringResource(R.string.compare_edit))
+                }
                 TextButton(onClick = onCopy) {
                     Text(stringResource(R.string.compare_copy))
                 }
@@ -225,8 +233,60 @@ fun CompareScreen(
                     label = { Text(stringResource(R.string.compare_loose)) },
                 )
             }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // His third: every two matching lines face each other and the rest go below.
+                FilterChip(
+                    selected = linedUp,
+                    onClick = { onLineUp(!linedUp) },
+                    label = { Text(stringResource(R.string.compare_line_up)) },
+                )
+            }
             HorizontalDivider()
-            Row(modifier = Modifier.fillMaxSize()) {
+            if (linedUp) {
+                val rows = com.engemaa.fileflow.core.model.CompareRows.linedUp(shown)
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    item {
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = firstName,
+                                style = MaterialTheme.typography.titleSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).padding(10.dp),
+                            )
+                            VerticalDivider(modifier = Modifier.fillMaxHeight().width(1.dp))
+                            Text(
+                                text = secondName,
+                                style = MaterialTheme.typography.titleSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).padding(10.dp),
+                            )
+                        }
+                        HorizontalDivider()
+                    }
+                    itemsIndexed(rows) { _, row ->
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            PairedLine(
+                                line = row.first,
+                                mine = DiffKind.REMOVED,
+                                modifier = Modifier.weight(1f),
+                            )
+                            VerticalDivider(modifier = Modifier.fillMaxHeight().width(1.dp))
+                            PairedLine(
+                                line = row.second,
+                                mine = DiffKind.ADDED,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            } else Row(modifier = Modifier.fillMaxSize()) {
                 Panel(
                     title = firstName,
                     lines = first,
@@ -317,5 +377,33 @@ private fun Panel(
                 }
             }
         }
+    }
+}
+
+/** One side of a lined-up row: the line, or nothing when this file has none here. */
+@Composable
+private fun PairedLine(
+    line: DiffLine?,
+    mine: DiffKind,
+    modifier: Modifier = Modifier,
+) {
+    val marked = line != null && line.kind == mine
+    Box(
+        modifier = modifier
+            .background(
+                if (marked) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.background,
+            )
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    ) {
+        Text(
+            text = line?.text ?: "",
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            color = if (marked) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onBackground
+            },
+        )
     }
 }

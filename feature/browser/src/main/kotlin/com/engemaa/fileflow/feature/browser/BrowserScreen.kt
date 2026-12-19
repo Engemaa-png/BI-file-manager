@@ -759,12 +759,26 @@ fun BrowserScreen(
             onFilter = actions.setDiffFilter,
             onStrictness = actions.setDiffStrictness,
             onCopy = actions.copyDiff,
+            linedUp = diff.linedUp,
+            onLineUp = actions.setDiffLinedUp,
+            onReplace = actions.openDiffReplace,
         )
     }
 
     if (state.renameDocsOpen) {
         com.engemaa.fileflow.feature.browser.dialogs.RenameDocsDialog(
             onDismiss = actions.closeRenameDocs,
+        )
+    }
+
+    state.diff?.takeIf { it.replaceOpen }?.let { diff ->
+        com.engemaa.fileflow.feature.browser.dialogs.DiffReplaceDialog(
+            firstText = diff.firstText,
+            secondText = diff.secondText,
+            ignoreCase = diff.strictness ==
+                com.engemaa.fileflow.core.model.DiffStrictness.LOOSE,
+            onReplace = actions.replaceInDiff,
+            onDismiss = actions.closeDiffReplace,
         )
     }
 

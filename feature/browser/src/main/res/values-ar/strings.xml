@@ -737,4 +737,16 @@
     <string name="compare_copy">نسخ</string>
     <string name="compare_literal">زي ما هو بالحرف</string>
     <string name="compare_loose">تجاهل الكابيتال والمسافات</string>
+    <string name="compare_line_up">رتّب المتشابه قصاد بعضه</string>
+    <string name="compare_replace_title">استبدال في الملفين</string>
+    <string name="compare_replace_note">كل مكان فيه النص في أي من الملفين بيتغير، وبعدها المقارنة بتتحسب من جديد.</string>
+    <string name="compare_replace_find">دوّر على</string>
+    <string name="compare_replace_with">بدّلها بـ</string>
+    <string name="compare_replace_waiting">اكتب اللي تدوّر عليه.</string>
+    <string name="compare_replace_none">النص ده مش موجود في ولا ملف.</string>
+    <string name="compare_replace_one">مكان واحد هيتغير</string>
+    <string name="compare_replace_many">%1$d مكان هيتغير</string>
+    <string name="compare_replace_action">استبدل</string>
+    <string name="compare_replace_cancel">إلغاء</string>
+    <string name="compare_edit">استبدال</string>
 </resources>

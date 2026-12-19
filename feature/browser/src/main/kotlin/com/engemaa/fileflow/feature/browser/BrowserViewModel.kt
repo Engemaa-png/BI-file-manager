@@ -47,6 +47,7 @@ import com.engemaa.fileflow.core.model.DiffStrictness
 import com.engemaa.fileflow.core.model.RenamePattern
 import com.engemaa.fileflow.core.model.TextBytes
 import com.engemaa.fileflow.core.model.TextDiff
+import com.engemaa.fileflow.core.model.TextReplace
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.index.IndexEntry
@@ -4210,6 +4211,8 @@ class BrowserViewModel(
                             byteCap = PreviewRules.MAX_COMPARE_BYTES,
                             firstText = before,
                             secondText = after,
+                            firstFile = first,
+                            secondFile = second,
                         ),
                     )
                 }
@@ -4256,6 +4259,94 @@ class BrowserViewModel(
                     secondCompared = report.secondCompared,
                 ),
             )
+        }
+    }
+
+    /** The smart replace: one piece of text for another, with the count said first. */
+    fun openDiffReplace() {
+        _state.update { current ->
+            val diff = current.diff ?: return@update current
+            current.copy(diff = diff.copy(replaceOpen = true))
+        }
+    }
+
+    fun closeDiffReplace() {
+        _state.update { current ->
+            val diff = current.diff ?: return@update current
+            current.copy(diff = diff.copy(replaceOpen = false))
+        }
+    }
+
+    /**
+     * Replaces one piece of text with another in both files, and says how many places moved.
+     *
+     * The count is worked out from the same texts the comparison used, with the same
+     * strictness, so the number he is shown is the number that changes. Only the files that
+     * hold the text are written, and the comparison is worked out again afterwards, so the
+     * screen shows the result rather than what it used to be.
+     */
+    fun replaceInDiff(find: String, replace: String) {
+        val diff = _state.value.diff ?: return
+        if (find.isEmpty()) {
+            setMessage("Type the text to replace first.")
+            return
+        }
+        val ignoreCase = diff.strictness == DiffStrictness.LOOSE
+        val first = diff.firstFile
+        val second = diff.secondFile
+        val firstNew = TextReplace.replace(diff.firstText, find, replace, ignoreCase)
+        val secondNew = TextReplace.replace(diff.secondText, find, replace, ignoreCase)
+        val places = TextReplace.count(diff.firstText, find, ignoreCase) +
+            TextReplace.count(diff.secondText, find, ignoreCase)
+        if (places == 0) {
+            setMessage("That text is in neither file.")
+            return
+        }
+        trackedLaunch {
+            runAction("Replace in the comparison") {
+                var files = 0
+                suspend fun write(file: StorageFile?, text: String, changed: Boolean) {
+                    if (file == null || !changed) return
+                    provider.openWrite(
+                        parentId = requireNotNull(file.parentId) {
+                            "a file with no folder cannot be written back"
+                        },
+                        name = file.name,
+                        mimeType = file.mimeType ?: "text/plain",
+                    ).use { out -> out.write(text.toByteArray(Charsets.UTF_8)) }
+                    files++
+                }
+                write(first, firstNew, firstNew != diff.firstText)
+                write(second, secondNew, secondNew != diff.secondText)
+                val report = TextDiff.compare(firstNew, secondNew, diff.strictness)
+                _state.update { current ->
+                    val open = current.diff ?: return@update current
+                    current.copy(
+                        diff = open.copy(
+                            lines = report.lines,
+                            firstTotal = report.firstTotal,
+                            secondTotal = report.secondTotal,
+                            firstCompared = report.firstCompared,
+                            secondCompared = report.secondCompared,
+                            firstText = firstNew,
+                            secondText = secondNew,
+                            replaceOpen = false,
+                        ),
+                    )
+                }
+                setMessage(
+                    "Replaced " + places + (if (places == 1) " place" else " places") +
+                        " in " + files + (if (files == 1) " file" else " files"),
+                )
+            }
+        }
+    }
+
+    /** Whether the compare screen lines the matches up or shows each file as it is. */
+    fun setDiffLinedUp(linedUp: Boolean) {
+        _state.update { current ->
+            val diff = current.diff ?: return@update current
+            current.copy(diff = diff.copy(linedUp = linedUp))
         }
     }
 

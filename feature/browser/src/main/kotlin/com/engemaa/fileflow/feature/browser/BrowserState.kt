@@ -609,9 +609,16 @@ data class DiffState(
         com.engemaa.fileflow.core.model.DiffStrictness.LITERAL,
     /** Which lines the panels show: all of them, the differences, or the matches. */
     val filter: DiffFilter = DiffFilter.ALL,
+    /** Whether the rows are lined up so every match faces its pair, the rest below. */
+    val linedUp: Boolean = false,
     /** The two files as they were read, so a change of strictness can be worked out again. */
     val firstText: String = "",
     val secondText: String = "",
+    /** The two files themselves, so a replace can be written back to them. */
+    val firstFile: StorageFile? = null,
+    val secondFile: StorageFile? = null,
+    /** Whether the smart replace question is open. */
+    val replaceOpen: Boolean = false,
 ) {
     /** True when a part of at least one file was never looked at. */
     val partial: Boolean

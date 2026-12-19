@@ -626,4 +626,16 @@
     <string name="compare_copy">Copy</string>
     <string name="compare_literal">Exactly as written</string>
     <string name="compare_loose">Ignore case and spaces</string>
+    <string name="compare_line_up">Line up the matches</string>
+    <string name="compare_replace_title">Replace in both files</string>
+    <string name="compare_replace_note">Every place the text appears in either file is replaced, then the comparison is worked out again.</string>
+    <string name="compare_replace_find">Find</string>
+    <string name="compare_replace_with">Replace with</string>
+    <string name="compare_replace_waiting">Type what to find.</string>
+    <string name="compare_replace_none">That text is in neither file.</string>
+    <string name="compare_replace_one">1 place will change</string>
+    <string name="compare_replace_many">%1$d places will change</string>
+    <string name="compare_replace_action">Replace</string>
+    <string name="compare_replace_cancel">Cancel</string>
+    <string name="compare_edit">Replace</string>
 </resources>

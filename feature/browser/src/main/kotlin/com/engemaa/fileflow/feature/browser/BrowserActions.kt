@@ -179,6 +179,13 @@ class BrowserActions(
     val setDiffStrictness: (com.engemaa.fileflow.core.model.DiffStrictness) -> Unit,
     /** Copies what the compare screen is showing. */
     val copyDiff: () -> Unit,
+    /** Lines the rows up so every match faces its pair. */
+    val setDiffLinedUp: (Boolean) -> Unit,
+    /** Opens the smart replace question inside the comparison. */
+    val openDiffReplace: () -> Unit,
+    val closeDiffReplace: () -> Unit,
+    /** Replaces one piece of text with another in both files. */
+    val replaceInDiff: (String, String) -> Unit,
     /** Opens the page that explains the rename pattern commands. */
     val openRenameDocs: () -> Unit,
     val closeRenameDocs: () -> Unit,
@@ -376,6 +383,10 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         setDiffFilter = viewModel::setDiffFilter,
         setDiffStrictness = viewModel::setDiffStrictness,
         copyDiff = viewModel::copyDiff,
+        setDiffLinedUp = viewModel::setDiffLinedUp,
+        openDiffReplace = viewModel::openDiffReplace,
+        closeDiffReplace = viewModel::closeDiffReplace,
+        replaceInDiff = viewModel::replaceInDiff,
         openRenameDocs = viewModel::openRenameDocs,
         closeRenameDocs = viewModel::closeRenameDocs,
         dismissDiff = viewModel::dismissDiff,

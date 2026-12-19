@@ -312,6 +312,59 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    fun `the comparison with the matches lined up`() {
+        val lines = listOf(
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "shopping list",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.REMOVED,
+                "milk",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.ADDED,
+                "milk (two litres)",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "bread",
+            ),
+        )
+        render("review-compare-lined-up") {
+            com.engemaa.fileflow.feature.browser.pages.CompareScreen(
+                firstName = "list-today.txt",
+                secondName = "list-tomorrow.txt",
+                lines = lines,
+                onDismiss = {},
+                linedUp = true,
+            )
+        }
+    }
+
+    @Test
+    fun `the smart replace, saying how many places will change`() {
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                com.engemaa.fileflow.feature.browser.dialogs.DiffReplaceDialog(
+                    firstText = "hella there\nhella again",
+                    secondText = "hella once",
+                    ignoreCase = false,
+                    onReplace = { _, _ -> },
+                    onDismiss = {},
+                    initialFind = "hella",
+                    initialReplace = "hello",
+                )
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        saveDialogNoIdle("review-compare-replace")
+    }
+
+    @Test
     fun `the rename screen with a pattern typed into it`() {
         val first = StorageFile(
             id = "a",
