@@ -39,7 +39,7 @@ import com.engemaa.fileflow.feature.browser.list.ItemIcon
  * does not tell you which of three "notes.txt" files you are looking at.
  */
 @Composable
-internal fun SearchResults(
+fun SearchResults(
     hits: List<SearchHit>,
     summary: SearchSummary?,
     searching: Boolean,

@@ -1103,6 +1103,39 @@ class ScreenShotsTest {
 
     @Test
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `search results with the reason each one matched, in Arabic`() {
+        fun hit(name: String, path: String) = com.engemaa.fileflow.core.operations.SearchHit(
+            file = com.engemaa.fileflow.core.model.StorageFile(
+                id = name,
+                name = name,
+                parentId = "root",
+                isDirectory = false,
+                size = 240_000L,
+                modifiedAt = 1_700_000_000_000L,
+                mimeType = null,
+                providerId = "test",
+            ),
+            folderPath = path,
+        )
+        render("search-why-ar") {
+            com.engemaa.fileflow.feature.browser.search.SearchResults(
+                hits = listOf(
+                    hit("notes.txt", "Internal / Documents"),
+                    hit("work-notes.pdf", "Internal / Work"),
+                    hit("a.txt", "Internal / notes"),
+                ),
+                summary = null,
+                searching = false,
+                onOpen = {},
+                queryText = "notes",
+                tagsFor = { emptySet() },
+            )
+        }
+        report("search-why-ar", capture("search-why-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `a lifted row in the manual arrangement, in Arabic`() {
         val rows = listOf("movies", "music", "settings", "notes").mapIndexed { index, name ->
             com.engemaa.fileflow.core.model.StorageFile(
