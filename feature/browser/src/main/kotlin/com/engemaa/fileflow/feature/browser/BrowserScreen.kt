@@ -723,7 +723,9 @@ fun BrowserScreen(
     }
 
     state.diff?.let { diff ->
-        DiffDialog(
+        // Two files side by side, the way he drew it, rather than one column reporting on
+        // what they share and what they do not.
+        com.engemaa.fileflow.feature.browser.pages.CompareScreen(
             firstName = diff.firstName,
             secondName = diff.secondName,
             lines = diff.lines,

@@ -190,6 +190,40 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    fun `two files compared side by side`() {
+        val lines = listOf(
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "shopping list",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.REMOVED,
+                "milk",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.ADDED,
+                "milk (two litres)",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "bread",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.ADDED,
+                "coffee",
+            ),
+        )
+        render("review-compare") {
+            com.engemaa.fileflow.feature.browser.pages.CompareScreen(
+                firstName = "list-today.txt",
+                secondName = "list-tomorrow.txt",
+                lines = lines,
+                onDismiss = {},
+            )
+        }
+    }
+
+    @Test
     fun `a zip opened as a place, with folders to walk into`() {
         val state = com.engemaa.fileflow.feature.browser.dialogs.PreviewState(
             name = "Photos-2026.zip",

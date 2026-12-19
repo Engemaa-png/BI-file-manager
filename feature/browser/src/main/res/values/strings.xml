@@ -587,4 +587,8 @@
     <string name="archive_place_extract">Extract</string>
     <string name="archive_place_note">Nothing is unpacked: the folders are read from the archive itself.</string>
     <string name="archive_place_empty">This folder is empty.</string>
+    <string name="compare_close">Close the comparison</string>
+    <string name="compare_identical">The two files are the same</string>
+    <string name="compare_changed">%1$d lines differ</string>
+    <string name="compare_empty_file">This file has no lines</string>
 </resources>

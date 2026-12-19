@@ -698,4 +698,8 @@
     <string name="archive_place_extract">استخراج</string>
     <string name="archive_place_note">مفيش حاجة بتتفك: المجلدات بتتقري من الأرشيف نفسه.</string>
     <string name="archive_place_empty">المجلد ده فاضي.</string>
+    <string name="compare_close">إغلاق المقارنة</string>
+    <string name="compare_identical">الملفين زي بعض</string>
+    <string name="compare_changed">%1$d سطر مختلف</string>
+    <string name="compare_empty_file">الملف ده مفيهوش سطور</string>
 </resources>
