@@ -666,7 +666,7 @@
     <string name="tools_compare_run">Compare</string>
     <string name="tools_compare_note">The first file you pick is the one the others are measured against.</string>
     <plurals name="compare_changed_lines">
-        <item quantity="one">%1$d lines differ</item>
-        <item quantity="other">%1$d line differs</item>
+        <item quantity="one">%1$d line differs</item>
+        <item quantity="other">%1$d lines differ</item>
     </plurals>
 </resources>

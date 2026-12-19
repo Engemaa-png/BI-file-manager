@@ -659,7 +659,7 @@
     <string name="tools_compare_run">Vergleichen</string>
     <string name="tools_compare_note">Die zuerst gewählte Datei ist die, an der die anderen gemessen werden.</string>
     <plurals name="compare_changed_lines">
-        <item quantity="one">%1$d Zeilen unterscheiden sich</item>
-        <item quantity="other">%1$d Zeile unterscheidet sich</item>
+        <item quantity="one">%1$d Zeile unterscheidet sich</item>
+        <item quantity="other">%1$d Zeilen unterscheiden sich</item>
     </plurals>
 </resources>
