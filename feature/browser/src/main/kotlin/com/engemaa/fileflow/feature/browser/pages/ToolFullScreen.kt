@@ -69,6 +69,9 @@ fun ToolFullScreen(
     deviceStorageRootId: String? = null,
     onPickFile: (StorageFile) -> Unit,
     onCopyChecksum: () -> Unit,
+    onCopyChecksumSha1: () -> Unit = {},
+    onHashQuery: (String) -> Unit = {},
+    onHashSearch: () -> Unit = {},
     onScope: (EmptyFolderScope) -> Unit,
     onMinBytes: (Long) -> Unit,
     onRunLargest: () -> Unit,
@@ -114,6 +117,9 @@ fun ToolFullScreen(
 
             when (tool) {
                 BrowserTool.CHECKSUMS -> ChecksumBody(
+                    onCopySha1 = onCopyChecksumSha1,
+                    onQuery = onHashQuery,
+                    onSearch = onHashSearch,
                     state = state,
                     files = files,
                     onPickFile = onPickFile,
@@ -144,6 +150,9 @@ private fun ChecksumBody(
     files: List<StorageFile>,
     onPickFile: (StorageFile) -> Unit,
     onCopy: () -> Unit,
+    onCopySha1: () -> Unit = {},
+    onQuery: (String) -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         val chosen = state.checksumFile
@@ -168,6 +177,61 @@ private fun ChecksumBody(
                     if (digest != null) {
                         TextButton(onClick = onCopy) { Text(stringResource(R.string.tools_copy_fingerprint)) }
                     }
+                    // He asked for the shorter one beside it: some places publish a SHA-1 and
+                    // not a SHA-256, and comparing needs the same length on both sides.
+                    state.checksumSha1?.let { shorter ->
+                        Text(
+                            text = stringResource(R.string.tools_sha1) + " " + shorter,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(onClick = onCopySha1) {
+                            Text(stringResource(R.string.tools_copy_sha1))
+                        }
+                    }
+                }
+            }
+        }
+        // Finding a file by its fingerprint: he asked for it inside both, with the warning
+        // that hashing everything is not instant.
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(
+                text = stringResource(R.string.tools_hash_search),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(R.string.tools_hash_search_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = state.hashQuery,
+                    onValueChange = onQuery,
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.tools_hash_field)) },
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onSearch) {
+                    Text(stringResource(R.string.tools_hash_find))
+                }
+            }
+            state.hashScanned?.let { scanned ->
+                Text(
+                    text = if (state.hashMatches.isEmpty()) {
+                        stringResource(R.string.tools_hash_none, scanned)
+                    } else {
+                        stringResource(R.string.tools_hash_found, state.hashMatches.size, scanned)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                state.hashMatches.forEach { file ->
+                    Text(
+                        text = file.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                 }
             }
         }

@@ -144,6 +144,14 @@ data class ToolsState(
     /** The one file whose fingerprint he asked for, and the fingerprint when it is ready. */
     val checksumFile: StorageFile? = null,
     val checksum: String? = null,
+    /** The same file's SHA-1, which he asked to see beside the SHA-256. */
+    val checksumSha1: String? = null,
+    /** What he typed into the search by fingerprint. */
+    val hashQuery: String = "",
+    /** The files in this folder whose fingerprint starts with what he typed. */
+    val hashMatches: List<StorageFile> = emptyList(),
+    /** How many files were hashed to answer it, and whether it has been asked at all. */
+    val hashScanned: Int? = null,
     /** The empty folders he ticked, by id. Only these are deleted. */
     val emptyChosen: Set<String> = emptySet(),
     /** The tool opened full screen, or null while the sheet is what is showing. */

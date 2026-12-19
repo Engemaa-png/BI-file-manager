@@ -4522,6 +4522,72 @@ class BrowserViewModel(
     }
 
     /** The fingerprint of one file he picked, rather than of everything in the folder. */
+    /** What he types into the search by fingerprint. */
+    fun setHashQuery(query: String) {
+        _state.update { it.copy(tools = it.tools?.copy(hashQuery = query)) }
+    }
+
+    /**
+     * Finds the files in this folder whose fingerprint starts with what he typed.
+     *
+     * A fingerprint search means hashing every file until one matches, which is slow on a
+     * folder of big files, so it says how many it looked at and stops at a cap instead of
+     * running until the phone gives up. Both lengths are matched: what he pasted may be a
+     * SHA-1 from somewhere or a SHA-256 from here.
+     */
+    fun searchByHash() {
+        val state = _state.value
+        val tools = state.tools ?: return
+        val query = tools.hashQuery.replace(" ", "").replace(":", "").lowercase()
+        val folderId = state.folderId ?: return
+        if (query.isEmpty()) {
+            setMessage("Type a fingerprint to look for first.")
+            return
+        }
+        trackedLaunch {
+            _state.update { it.copy(tools = it.tools?.copy(running = "Fingerprint search")) }
+            val found = mutableListOf<StorageFile>()
+            var scanned = 0
+            try {
+                val files = provider.list(folderId).filter { !it.isDirectory }
+                files.take(HASH_SEARCH_LIMIT).forEach { file ->
+                    if (found.size >= 20) return@forEach
+                    scanned++
+                    val longer = runCatching { fileTools.sha256(file.id) }.getOrNull() ?: return@forEach
+                    val shorter = runCatching { fileTools.sha1(file.id) }.getOrNull()
+                    if (longer.startsWith(query) || shorter?.startsWith(query) == true) {
+                        found += file
+                    }
+                }
+                _state.update {
+                    it.copy(
+                        tools = it.tools?.copy(
+                            running = null,
+                            hashMatches = found,
+                            hashScanned = scanned,
+                        ),
+                    )
+                }
+                setMessage(
+                    if (found.isEmpty()) {
+                        "No file here matches that fingerprint."
+                    } else {
+                        "Found " + found.size + " of " + scanned + " files"
+                    },
+                )
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(
+                        tools = it.tools?.copy(
+                            running = null,
+                            error = StorageErrors.messageFor(error),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
     fun runChecksumFor(file: StorageFile) {
         trackedLaunch {
             _state.update {
@@ -4536,12 +4602,14 @@ class BrowserViewModel(
             }
             try {
                 val digest = fileTools.sha256(file.id)
+                val shorter = runCatching { fileTools.sha1(file.id) }.getOrNull()
                 _state.update {
                     it.copy(
                         tools = it.tools?.copy(
                             running = null,
                             checksumFile = file,
                             checksum = digest,
+                            checksumSha1 = shorter,
                         ),
                     )
                 }
@@ -4635,6 +4703,12 @@ class BrowserViewModel(
     /** Puts the fingerprint on the clipboard, so it can be pasted where it is being compared. */
     fun copyChecksum() {
         val digest = _state.value.tools?.checksum ?: return
+        _events.tryEmit(BrowserEvent.CopyText(digest))
+    }
+
+    /** The shorter fingerprint, copied the same way. */
+    fun copyChecksumSha1() {
+        val digest = _state.value.tools?.checksumSha1 ?: return
         _events.tryEmit(BrowserEvent.CopyText(digest))
     }
 
@@ -5255,6 +5329,9 @@ class BrowserViewModel(
 
         /** How much of a file's old text a replace keeps, so undo can put it back. */
         const val MAX_REPLACE_UNDO_CHARS = 64 * 1024
+
+        /** How many files one fingerprint search will hash before it stops. */
+        const val HASH_SEARCH_LIMIT = 300
 
         /** How long a delete can be taken back, which the history row says out loud. */
         const val FIVE_MINUTES: Long = 5 * 60 * 1000L

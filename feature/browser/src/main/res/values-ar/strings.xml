@@ -763,4 +763,12 @@
     <string name="compare_match_title">خلّي الملفين زي بعض</string>
     <string name="compare_match_note">نص ملف بيتكتب في التاني، فيبقوا زي بعض. %1$s و%2$s. مين فيهم يفضل بنصه؟</string>
     <string name="compare_match_keep_first">خلّي %1$s</string>
+    <string name="tools_sha1">SHA-1</string>
+    <string name="tools_copy_sha1">انسخ SHA-1</string>
+    <string name="tools_hash_search">دوّر على ملف ببصمته</string>
+    <string name="tools_hash_search_note">أول جزء من SHA-256 أو SHA-1 يكفي. البحث معناه إن كل ملف هنا يتحسب بصمته واحد واحد، فممكن ياخد وقت مع الملفات الكبيرة.</string>
+    <string name="tools_hash_field">البصمة</string>
+    <string name="tools_hash_find">دوّر</string>
+    <string name="tools_hash_none">مفيش حاجة طابقت في %1$d ملف اتفحص.</string>
+    <string name="tools_hash_found">%1$d ملف طابق من %2$d اتفحصوا.</string>
 </resources>

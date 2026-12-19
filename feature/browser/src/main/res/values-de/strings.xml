@@ -645,4 +645,12 @@
     <string name="compare_match_title">Die beiden Dateien gleich machen</string>
     <string name="compare_match_note">Der Text der einen Datei wird in die andere geschrieben, danach sind beide gleich. %1$s und %2$s. Welche behält ihren Text?</string>
     <string name="compare_match_keep_first">%1$s behalten</string>
+    <string name="tools_sha1">SHA-1</string>
+    <string name="tools_copy_sha1">SHA-1 kopieren</string>
+    <string name="tools_hash_search">Datei über ihren Fingerabdruck finden</string>
+    <string name="tools_hash_search_note">Der Anfang einer SHA-256 oder SHA-1 genügt. Die Suche berechnet die Fingerabdrücke hier nacheinander, bei großen Dateien dauert das.</string>
+    <string name="tools_hash_field">Fingerabdruck</string>
+    <string name="tools_hash_find">Suchen</string>
+    <string name="tools_hash_none">In den %1$d geprüften Dateien passte nichts.</string>
+    <string name="tools_hash_found">%1$d Dateien passen, von %2$d geprüften.</string>
 </resources>

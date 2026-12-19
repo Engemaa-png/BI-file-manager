@@ -652,4 +652,12 @@
     <string name="compare_match_title">Make the two files the same</string>
     <string name="compare_match_note">One file\'s text is written into the other, so the two end up the same. %1$s and %2$s. Which one keeps its text?</string>
     <string name="compare_match_keep_first">Keep %1$s</string>
+    <string name="tools_sha1">SHA-1</string>
+    <string name="tools_copy_sha1">Copy the SHA-1</string>
+    <string name="tools_hash_search">Find a file by its fingerprint</string>
+    <string name="tools_hash_search_note">The start of a SHA-256 or a SHA-1 is enough. Finding one means hashing the files here one by one, so it can take a while on big ones.</string>
+    <string name="tools_hash_field">Fingerprint</string>
+    <string name="tools_hash_find">Find</string>
+    <string name="tools_hash_none">Nothing matched in the %1$d files it looked at.</string>
+    <string name="tools_hash_found">%1$d files match, out of %2$d looked at.</string>
 </resources>

@@ -25,8 +25,14 @@ class FileTools(
 ) {
 
     /** SHA-256 of a file, streamed in 64 KB chunks so size does not matter. */
-    suspend fun sha256(fileId: String): String = withContext(ioDispatcher) {
-        val digest = MessageDigest.getInstance("SHA-256")
+    suspend fun sha256(fileId: String): String = digest(fileId, "SHA-256")
+
+    /** SHA-1 of the same file, which is shorter and is what some sites still publish. */
+    suspend fun sha1(fileId: String): String = digest(fileId, "SHA-1")
+
+    /** One fingerprint of a file, by the name of the algorithm. */
+    suspend fun digest(fileId: String, algorithm: String): String = withContext(ioDispatcher) {
+        val digest = MessageDigest.getInstance(algorithm)
         provider.openRead(fileId).use { input ->
             val buffer = ByteArray(BUFFER_SIZE)
             while (true) {
