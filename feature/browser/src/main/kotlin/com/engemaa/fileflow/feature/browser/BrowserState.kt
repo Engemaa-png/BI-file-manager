@@ -318,6 +318,8 @@ data class BrowserUiState(
     val tagFilter: String? = null,
     /** The item whose tags are being edited, when that sheet is open. */
     val tagTarget: StorageFile? = null,
+    /** The sheet holding every tag in the app, which he asked for a button to reach. */
+    val tagsSheetOpen: Boolean = false,
     val collections: List<Collection> = emptyList(),
     val collectionsOpen: Boolean = false,
     /** The collection the list is showing, when the list is a collection, not a folder. */
@@ -418,6 +420,16 @@ data class BrowserUiState(
             val here = items.flatMapTo(mutableSetOf()) { file -> tags.tagsFor(file.providerId, file.id) }
             return tags.allTags.filter { it in here }
         }
+
+    /**
+     * Every tag the app knows, wherever it was put.
+     *
+     * The row above the list holds only the tags with something under them here, so a tag
+     * used in another folder could not be reached from this one. He asked for a button with
+     * all of them, including the ones this folder has nothing under.
+     */
+    val everyTag: List<String>
+        get() = tags.allTags.sortedBy { it.lowercase() }
 
     fun tagsFor(file: StorageFile): Set<String> = tags.tagsFor(file.providerId, file.id)
 

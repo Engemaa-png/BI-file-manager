@@ -703,4 +703,9 @@
     <string name="compare_identical">الملفين زي بعض</string>
     <string name="compare_changed">%1$d سطر مختلف</string>
     <string name="compare_empty_file">الملف ده مفيهوش سطور</string>
+    <string name="tags_all_title">كل الوسوم</string>
+    <string name="tags_all_note">كل الوسوم في التطبيق، حتى اللي مفيش حاجة بيها في الفولدر ده.</string>
+    <string name="tags_all_none">كل الملفات</string>
+    <string name="tags_all_not_here">مفيش حاجة هنا بالوسم ده</string>
+    <string name="tags_all_button">كل الوسوم</string>
 </resources>

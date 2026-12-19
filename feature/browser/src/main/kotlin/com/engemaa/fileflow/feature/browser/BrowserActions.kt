@@ -50,6 +50,9 @@ class BrowserActions(
     val pickerCancel: () -> Unit,
     /** A double tap on a file, for a folder that opens that way. */
     val doubleTapItem: (StorageFile) -> Unit,
+    /** Opens the sheet holding every tag, wherever it was put. */
+    val openAllTags: () -> Unit,
+    val closeAllTags: () -> Unit,
     /** The list reached one end, for a folder that opens there. */
     val listReached: (SecretGesture) -> Unit,
     /** He typed the passphrase for the hidden folder he asked to open. */
@@ -270,6 +273,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         pickerAdd = viewModel::pickerAdd,
         pickerCancel = viewModel::pickerCancel,
         doubleTapItem = viewModel::onFileDoubleTapped,
+        openAllTags = viewModel::openAllTags,
+        closeAllTags = viewModel::closeAllTags,
         listReached = viewModel::onListReached,
         submitSecretPassphrase = viewModel::submitSecretPassphrase,
         cancelSecretUnlock = viewModel::cancelSecretUnlock,

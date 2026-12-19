@@ -585,4 +585,9 @@
     <string name="compare_identical">Die beiden Dateien sind gleich</string>
     <string name="compare_changed">%1$d Zeilen unterscheiden sich</string>
     <string name="compare_empty_file">Diese Datei hat keine Zeilen</string>
+    <string name="tags_all_title">Alle Schlagwörter</string>
+    <string name="tags_all_note">Alle Schlagwörter der App, auch die, unter denen dieser Ordner nichts hat.</string>
+    <string name="tags_all_none">Alle Dateien</string>
+    <string name="tags_all_not_here">nichts in diesem Ordner</string>
+    <string name="tags_all_button">Alle Schlagwörter</string>
 </resources>

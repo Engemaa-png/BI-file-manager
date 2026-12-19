@@ -592,4 +592,9 @@
     <string name="compare_identical">The two files are the same</string>
     <string name="compare_changed">%1$d lines differ</string>
     <string name="compare_empty_file">This file has no lines</string>
+    <string name="tags_all_title">Every tag</string>
+    <string name="tags_all_note">All the tags in the app, including the ones this folder has nothing under.</string>
+    <string name="tags_all_none">All files</string>
+    <string name="tags_all_not_here">nothing in this folder</string>
+    <string name="tags_all_button">Every tag</string>
 </resources>

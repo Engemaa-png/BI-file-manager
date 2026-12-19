@@ -990,6 +990,15 @@ class BrowserViewModel(
         _state.update { it.copy(secretUnlockFor = hidden.id) }
     }
 
+    /** The sheet with every tag in it, including the ones this folder has nothing under. */
+    fun openAllTags() {
+        _state.update { it.copy(tagsSheetOpen = true) }
+    }
+
+    fun closeAllTags() {
+        _state.update { it.copy(tagsSheetOpen = false) }
+    }
+
     fun cancelSecretUnlock() {
         _state.update { it.copy(secretUnlockFor = null) }
     }

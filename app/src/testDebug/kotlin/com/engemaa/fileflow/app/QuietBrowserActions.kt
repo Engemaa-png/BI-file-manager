@@ -102,6 +102,8 @@ internal fun quietActions(
     closeTagSheet = {},
     setTag = { _, _ -> },
     setTagFilter = { _ -> },
+    openAllTags = {},
+    closeAllTags = {},
     openCollections = {},
     closeCollections = {},
     createCollection = { _, _, _ -> },

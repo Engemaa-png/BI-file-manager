@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
@@ -106,6 +107,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.NameDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PasteDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PropertiesDialog
 import com.engemaa.fileflow.feature.browser.dialogs.TagDialog
+import com.engemaa.fileflow.feature.browser.dialogs.AllTagsDialog
 import com.engemaa.fileflow.feature.browser.dialogs.TagFilterRow
 import com.engemaa.fileflow.feature.browser.dialogs.ToolsDialog
 import com.engemaa.fileflow.feature.browser.dialogs.HideFolderDialog
@@ -420,12 +422,28 @@ fun BrowserScreen(
                     deviceStorageRootId = state.deviceStorageRootId,
                 )
 
-                if (state.allTags.isNotEmpty()) {
-                    TagFilterRow(
-                        tags = state.allTags,
-                        active = state.tagFilter,
-                        onSelect = actions.setTagFilter,
-                    )
+                // The tags with something under them here, and a button on the right for
+                // every tag there is. He asked for that: a tag he put on files in another
+                // folder could not be reached from this one.
+                if (state.everyTag.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            if (state.allTags.isNotEmpty()) {
+                                TagFilterRow(
+                                    tags = state.allTags,
+                                    active = state.tagFilter,
+                                    onSelect = actions.setTagFilter,
+                                )
+                            }
+                        }
+                        IconButton(onClick = actions.openAllTags) {
+                            Icon(
+                                imageVector = Icons.Default.Sell,
+                                contentDescription = stringResource(R.string.tags_all_button),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
 
                 if (state.isBusy) {
@@ -782,6 +800,19 @@ fun BrowserScreen(
                 onExtract = actions.extractPreviewed,
             )
         }
+    }
+
+    if (state.tagsSheetOpen) {
+        AllTagsDialog(
+            tags = state.everyTag,
+            here = state.allTags.toSet(),
+            active = state.tagFilter,
+            onSelect = { tag ->
+                actions.setTagFilter(tag)
+                actions.closeAllTags()
+            },
+            onDismiss = actions.closeAllTags,
+        )
     }
 
     if (state.selectionTags) {
