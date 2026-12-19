@@ -50,7 +50,12 @@ object ThemeAccents {
      */
     fun colors(seed: Int, dark: Boolean, on: Int? = null): AccentColors {
         val background = on ?: if (dark) DARK_BACKGROUND else LIGHT_BACKGROUND
-        val primary = pushUntilReadable(seed, background, towardLight = dark)
+        // Which way a colour that cannot be read is moved is decided by the background it
+        // will sit on, not by the mode: a light background painted while the app is dark is
+        // still a light background, and pushing the accent towards white there would leave
+        // it invisible.
+        val towardLight = relativeLuminance(background) < 0.5
+        val primary = pushUntilReadable(seed, background, towardLight)
         val container = if (dark) mix(seed, background, 0.70) else mix(seed, background, 0.82)
         return AccentColors(
             primary = primary,
