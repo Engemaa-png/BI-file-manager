@@ -383,6 +383,16 @@ data class BrowserUiState(
     /** The line under the results saying where they came from and how old they are. */
     val searchNote: SearchNote? = null,
     val diff: DiffState? = null,
+    /**
+     * The text of the files picked for a rename by pattern, read once when the sheet opens.
+     *
+     * A pattern may ask for a line of the file, and a preview cannot wait for a read on every
+     * keystroke, so the text is read when the sheet opens and the pattern is worked out
+     * against it as he types. Null means the file was not read or could not be.
+     */
+    val renameTexts: Map<String, String?> = emptyMap(),
+    /** Whether the page that explains the pattern commands is open. */
+    val renameDocsOpen: Boolean = false,
     /** The archive being made, waiting for an answer about two files with one name. */
     val archiveConflict: ArchiveConflictRequest? = null,
 ) {

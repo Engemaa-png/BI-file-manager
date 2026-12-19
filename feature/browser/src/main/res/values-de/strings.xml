@@ -597,4 +597,20 @@
     <string name="compare_same_so_far">Keine Unterschiede im verglichenen Teil</string>
     <string name="compare_partial_lines">Verglichen wurden nur die ersten %1$d Zeilen: %2$s hat %3$d Zeilen und %4$s hat %5$d.</string>
     <string name="compare_partial_bytes">Von %2$s wurden nur die ersten %1$d KB gelesen, der Rest wurde nicht verglichen.</string>
+    <string name="rename_idea">Alles in {} wird ausgeführt, alles andere wird geschrieben, wie es ist.</string>
+    <string name="rename_docs_button">Alle Befehle</string>
+    <string name="rename_docs_title">Die Mustersprache</string>
+    <string name="rename_docs_intro">Ein Muster ist Text; die Blöcke darin werden für jede Datei ausgerechnet. Ein Backslash macht aus einer Klammer eine echte Klammer.</string>
+    <string name="rename_doc_block">Nur was in den Klammern steht, wird ausgeführt. Alles außerhalb kommt so in den Namen.</string>
+    <string name="rename_doc_names">Der Name ohne Endung, die Endung, und der ganze Name, wie er ist.</string>
+    <string name="rename_doc_counter">Der Zähler, und der Zähler mit Nullen auf drei Stellen aufgefüllt.</string>
+    <string name="rename_doc_lines">Eine Zeile der Datei, und ein Wort dieser Zeile. Gezählt wird ab 1.</string>
+    <string name="rename_doc_lines_count">Wie viele Zeilen die Datei hat.</string>
+    <string name="rename_doc_type">Die Endung der Datei, oder folder für einen Ordner.</string>
+    <string name="rename_doc_letters">Alle Buchstaben groß, alle klein, der erste groß, und das Wort rückwärts.</string>
+    <string name="rename_doc_num">Wie oft ein Buchstabe im Namen steht, wie oft ein Textstück, und wie viele Wörter der Name hat.</string>
+    <string name="rename_doc_more">Die Länge, der Text ohne Leerzeichen an den Enden, der wiederholte Text, und ein ersetztes Stück.</string>
+    <string name="rename_doc_maths">Zahlen werden addiert und subtrahiert. Bei Text verbindet +.</string>
+    <string name="rename_doc_escape">Ein Backslash vor einer Klammer schreibt eine echte Klammer in den Namen.</string>
+    <string name="rename_docs_close">Schließen</string>
 </resources>

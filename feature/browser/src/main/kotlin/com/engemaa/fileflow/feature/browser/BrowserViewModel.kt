@@ -42,6 +42,7 @@ import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.CollectionRules
 import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.core.model.PreviewRules
+import com.engemaa.fileflow.core.model.RenamePattern
 import com.engemaa.fileflow.core.model.TextBytes
 import com.engemaa.fileflow.core.model.TextDiff
 import com.engemaa.fileflow.core.model.SizeFormat
@@ -4009,15 +4010,49 @@ class BrowserViewModel(
 
     /** Opens the batch rename sheet for the current selection. */
     fun openBatchRename() {
-        if (_state.value.selectedFiles.isEmpty()) {
+        val files = _state.value.selectedFiles
+        if (files.isEmpty()) {
             setMessage("Select the files to rename first.")
             return
         }
-        _state.update { it.copy(batchRenameOpen = true) }
+        _state.update { it.copy(batchRenameOpen = true, renameTexts = emptyMap()) }
+        trackedLaunch {
+            // A pattern can ask for a line of a file, and the preview is worked out on every
+            // keystroke, so the text is read once here rather than on each one. Only text
+            // files are read, and only the part a preview would read.
+            val texts = mutableMapOf<String, String?>()
+            files.filter {
+                PreviewRules.kindFor(it.name) == com.engemaa.fileflow.core.model.PreviewKind.TEXT
+            }.forEach { file ->
+                texts[file.id] = runCatching {
+                    provider.openRead(file.id).use { input ->
+                        val buffer = ByteArray(PreviewRules.MAX_TEXT_BYTES)
+                        var read = 0
+                        while (read < buffer.size) {
+                            val step = input.read(buffer, read, buffer.size - read)
+                            if (step <= 0) break
+                            read += step
+                        }
+                        val bytes = if (read == buffer.size) buffer else buffer.copyOf(read)
+                        (TextBytes.decode(bytes) as? TextBytes.Decoded.Text)?.text
+                    }
+                }.getOrNull()
+            }
+            _state.update { it.copy(renameTexts = texts) }
+        }
+    }
+
+    /** The page that explains the pattern commands, opened from the rename sheet. */
+    fun openRenameDocs() {
+        _state.update { it.copy(renameDocsOpen = true) }
+    }
+
+    fun closeRenameDocs() {
+        _state.update { it.copy(renameDocsOpen = false) }
     }
 
     fun closeBatchRename() {
-        _state.update { it.copy(batchRenameOpen = false) }
+        _state.update { it.copy(batchRenameOpen = false, renameTexts = emptyMap()) }
     }
 
     /**
@@ -4030,7 +4065,17 @@ class BrowserViewModel(
         val current = _state.value
         val files = current.selectedFiles
         val folderId = current.folderId ?: return
-        val steps = BatchRename.plan(files, pattern)
+        val plan = BatchRename.plan(
+            files = files,
+            pattern = pattern,
+            textOf = { file -> current.renameTexts[file.id] },
+        )
+        val steps = plan.steps
+        val patternProblem = plan.patternProblem
+        if (patternProblem != null) {
+            setMessage(patternProblem)
+            return
+        }
         if (!BatchRename.canApply(steps)) {
             setMessage("That pattern cannot be used for all of them.")
             return

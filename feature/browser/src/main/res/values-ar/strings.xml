@@ -715,4 +715,20 @@
     <string name="compare_same_so_far">مفيش اختلافات في الجزء اللي اتقارن</string>
     <string name="compare_partial_lines">اتقارن أول %1$d سطر من كل ملف بس: %2$s فيه %3$d سطر و%4$s فيه %5$d.</string>
     <string name="compare_partial_bytes">اتقرأ أول %1$d كيلوبايت من %2$s بس، فالباقي ماتقارنش.</string>
+    <string name="rename_idea">أي حاجة جوه {} بتتنفذ، وأي حاجة براه بتتكتب زي ما هي.</string>
+    <string name="rename_docs_button">كل الأوامر</string>
+    <string name="rename_docs_title">لغة الـ pattern</string>
+    <string name="rename_docs_intro">الـ pattern نص، والبلوكات اللي جواه بتتحسب لكل ملف. والشرطة المايلة قبل القوس بتخلي القوس قوس عادي.</string>
+    <string name="rename_doc_block">اللي جوه الأقواس بس هو اللي بيتنفذ. وأي حاجة براها بتتنقل للاسم زي ما هي.</string>
+    <string name="rename_doc_names">الاسم من غير الامتداد، والامتداد، والاسم كامل زي ما هو.</string>
+    <string name="rename_doc_counter">العداد، والعداد متعبّى بأصفار لثلاث خانات.</string>
+    <string name="rename_doc_lines">سطر من الملف، وكلمة من السطر ده. العد يبدأ من 1.</string>
+    <string name="rename_doc_lines_count">عدد سطور الملف.</string>
+    <string name="rename_doc_type">امتداد الملف، أو folder لو كان مجلد.</string>
+    <string name="rename_doc_letters">كل الحروف كابيتال، كلها سمول، أول حرف كابيتال، والكلمة بالعكس.</string>
+    <string name="rename_doc_num">كام مرة الحرف موجود في الاسم، وكام مرة المقطع موجود، والاسم فيه كام كلمة.</string>
+    <string name="rename_doc_more">الطول، والنص من غير مسافات على الطرفين، والنص مكرر، وجزء منه متبدل.</string>
+    <string name="rename_doc_maths">الأرقام بتتجمع وتتطرح. ومع النص، + بتوصل.</string>
+    <string name="rename_doc_escape">الشرطة المايلة قبل القوس بتكتب قوس عادي في الاسم.</string>
+    <string name="rename_docs_close">إغلاق</string>
 </resources>

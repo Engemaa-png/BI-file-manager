@@ -1,0 +1,172 @@
+package com.engemaa.fileflow.core.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The rename language, as he wrote it down.
+ *
+ * Two rules carry most of the weight: a pattern that does not parse must say where it went
+ * wrong and rename nothing, and a brace is syntax unless a backslash says otherwise.
+ */
+class RenamePatternTest {
+
+    private fun file(name: String, directory: Boolean = false) = StorageFile(
+        id = name,
+        name = name,
+        parentId = "root",
+        isDirectory = directory,
+        size = 10L,
+        modifiedAt = 0L,
+        mimeType = null,
+        providerId = "device",
+    )
+
+    private fun text(value: String?) = RenamePattern.TextOf { value }
+
+    private fun name(
+        pattern: String,
+        file: StorageFile = file("holiday.png"),
+        counter: Long = 1,
+        padding: Int = 1,
+        body: String? = null,
+    ): String {
+        val compiled = RenamePattern.parse(pattern).getOrThrow()
+        val built = RenamePattern.build(compiled, file, counter, padding, text(body))
+        assertNull(built.problem)
+        return built.text
+    }
+
+    @Test
+    fun `the old placeholders still mean what they meant`() {
+        assertEquals("trip holiday", name("trip {name}"))
+        assertEquals("holiday 1", name("{name} {n}"))
+        assertEquals("holiday.png", name("{fullname}"))
+        assertEquals("png", name("{ext}"))
+    }
+
+    @Test
+    fun `a backslash makes a brace literal`() {
+        assertEquals("{holiday}", name("\\{{name}\\}"))
+        assertEquals("a {b", name("a \\{b"))
+    }
+
+    @Test
+    fun `text and numbers mix with plus`() {
+        assertEquals("note 3", name("note {1+2}"))
+        assertEquals("v2", name("v{3-1}"))
+        assertEquals("a b", name("{'a' + ' ' + 'b'}"))
+        assertEquals("n5", name("{'n' + 5}"))
+    }
+
+    @Test
+    fun `the letters commands do what they say`() {
+        assertEquals("HOLIDAY", name("{Upper(name)}"))
+        assertEquals("holiday", name("{Lower('HOLIDAY')}"))
+        assertEquals("Holiday", name("{Capitalize(name)}"))
+        // His spelling, accepted as well as the correct one.
+        assertEquals("Holiday", name("{Cabtialize(name)}"))
+        assertEquals("yadiloh", name("{Reverse(name)}"))
+        assertEquals("7", name("{Len(name)}"))
+        assertEquals("holiday", name("{Trim(' holiday ')}"))
+        assertEquals("ababab", name("{Repeat('ab', 3)}"))
+        assertEquals("hello", name("{Replace('hella', 'a', 'o')}"))
+    }
+
+    @Test
+    fun `a counter can be filled with zeroes`() {
+        assertEquals("007", name("{Pad(n, 3)}", counter = 7))
+    }
+
+    @Test
+    fun `Num counts a character, a piece of text, or the words`() {
+        val subject = file("holiday in holland.txt")
+        assertEquals("3", name("{Num('l')}", file = subject))
+        assertEquals("2", name("{Num('hol')}", file = subject))
+        assertEquals("3", name("{Num()}", file = subject))
+    }
+
+    @Test
+    fun `Type says the kind, and nl says how many lines`() {
+        assertEquals("png", name("{Type}"))
+        assertEquals("folder", name("{Type}", file = file("Photos", directory = true)))
+        assertEquals("3", name("{nl}", body = "one\ntwo\nthree"))
+    }
+
+    @Test
+    fun `a line and a word of it come out of the file`() {
+        val body = "shopping list\nmilk and bread"
+        assertEquals("shopping list", name("{line[1]}", body = body))
+        assertEquals("milk", name("{line[2][1]}", body = body))
+        assertEquals("bread", name("{line[2][3]}", body = body))
+    }
+
+    @Test
+    fun `his own mixed example works`() {
+        val built = name(
+            "File {n} -> {nl} --- {Upper(line[1][1])}",
+            body = "first line here\nsecond",
+        )
+        assertEquals("File 1 -> 2 --- FIRST", built)
+    }
+
+    @Test
+    fun `an unclosed brace is refused and says where`() {
+        val failure = RenamePattern.parse("a {name").exceptionOrNull()
+        assertNotNull(failure)
+        assertTrue(failure!!.message!!.contains("never closed"))
+    }
+
+    @Test
+    fun `an unknown command is refused rather than written into a name`() {
+        val failure = RenamePattern.parse("{Shout(name)}").exceptionOrNull()
+        assertNotNull(failure)
+        assertTrue(failure!!.message!!.contains("Shout"))
+    }
+
+    @Test
+    fun `a command with the wrong number of values is refused`() {
+        val failure = RenamePattern.parse("{Upper(name, name)}").exceptionOrNull()
+        assertNotNull(failure)
+        assertTrue(failure!!.message!!.contains("Upper takes 1 value"))
+    }
+
+    @Test
+    fun `a closing brace with nothing open is refused`() {
+        val failure = RenamePattern.parse("a } b").exceptionOrNull()
+        assertNotNull(failure)
+        assertTrue(failure!!.message!!.contains("backslash"))
+    }
+
+    @Test
+    fun `a line past the end of the file is refused for that file`() {
+        val compiled = RenamePattern.parse("{line[9]}").getOrThrow()
+        val built = RenamePattern.build(compiled, file("a.txt"), 1, 1, text("one\ntwo"))
+        assertNotNull(built.problem)
+        assertTrue(built.problem!!.contains("this file has 2 lines"))
+    }
+
+    @Test
+    fun `a word past the end of a line is refused`() {
+        val compiled = RenamePattern.parse("{line[1][4]}").getOrThrow()
+        val built = RenamePattern.build(compiled, file("a.txt"), 1, 1, text("one two"))
+        assertNotNull(built.problem)
+        assertTrue(built.problem!!.contains("that line has 2 words"))
+    }
+
+    @Test
+    fun `subtracting text is refused instead of doing something odd`() {
+        val compiled = RenamePattern.parse("{name - 1}").getOrThrow()
+        val built = RenamePattern.build(compiled, file("a.txt"), 1, 1, text(null))
+        assertNotNull(built.problem)
+    }
+
+    @Test
+    fun `a pattern that reads lines says so, so nothing is read for a plain one`() {
+        assertTrue(RenamePattern.parse("{line[1]}").getOrThrow().readsText)
+        assertTrue(!RenamePattern.parse("{name} {n}").getOrThrow().readsText)
+    }
+}

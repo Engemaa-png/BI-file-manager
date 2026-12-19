@@ -757,11 +757,19 @@ fun BrowserScreen(
         )
     }
 
+    if (state.renameDocsOpen) {
+        com.engemaa.fileflow.feature.browser.dialogs.RenameDocsDialog(
+            onDismiss = actions.closeRenameDocs,
+        )
+    }
+
     if (state.batchRenameOpen) {
         BatchRenameDialog(
             files = state.selectedFiles,
             onApply = actions.applyBatchRename,
             onDismiss = actions.closeBatchRename,
+            textOf = { file -> state.renameTexts[file.id] },
+            onShowDocs = actions.openRenameDocs,
         )
     }
 

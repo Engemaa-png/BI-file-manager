@@ -106,6 +106,8 @@ internal fun quietActions(
     closeAllTags = {},
     pickSecretFolder = {},
     cancelSecretPick = {},
+    openRenameDocs = {},
+    closeRenameDocs = {},
     openCollections = {},
     closeCollections = {},
     createCollection = { _, _, _ -> },

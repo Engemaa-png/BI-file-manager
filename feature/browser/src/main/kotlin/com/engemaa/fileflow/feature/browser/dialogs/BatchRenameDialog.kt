@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -20,8 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.BatchRename
+import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.core.model.RenameStep
 import com.engemaa.fileflow.core.model.StorageFile
 
@@ -33,14 +36,23 @@ import com.engemaa.fileflow.core.model.StorageFile
  * that has it and the Apply button stays off.
  */
 @Composable
-internal fun BatchRenameDialog(
+fun BatchRenameDialog(
     files: List<StorageFile>,
     onApply: (String) -> Unit,
     onDismiss: () -> Unit,
+    /** The text of a file, for a pattern that asks for one of its lines. */
+    textOf: (StorageFile) -> String? = { null },
+    /** Opens the guide's page on the pattern language. */
+    onShowDocs: (() -> Unit)? = null,
+    /** What the field starts with, which a render sets so a real pattern is on screen. */
+    initialPattern: String = "{name} {n}",
 ) {
-    var pattern by remember { mutableStateOf("{name} {n}") }
-    val steps = BatchRename.plan(files, pattern)
-    val canApply = BatchRename.canApply(steps) && BatchRename.changes(steps).isNotEmpty()
+    var pattern by remember { mutableStateOf(initialPattern) }
+    val plan = BatchRename.plan(files, pattern, textOf = textOf)
+    val steps = plan.steps
+    val canApply = plan.patternProblem == null &&
+        BatchRename.canApply(steps) &&
+        BatchRename.changes(steps).isNotEmpty()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -60,12 +72,28 @@ internal fun BatchRenameDialog(
                     label = { Text("Pattern") },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text(
-                    text = "{name} is the name without its extension, {ext} is the extension, " +
-                        "{n} counts up from 1. The extension is kept when you leave it out.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // He asked for the notes here to go: the idea in one line, and a way through
+                // to the page that explains every command.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.rename_idea),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (onShowDocs != null) {
+                        TextButton(onClick = onShowDocs) {
+                            Text(stringResource(R.string.rename_docs_button))
+                        }
+                    }
+                }
+                plan.patternProblem?.let { problem ->
+                    Text(
+                        text = problem,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
 
                 steps.forEach { step -> RenamePreviewRow(step) }
             }

@@ -281,6 +281,53 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    fun `the rename screen with a pattern typed into it`() {
+        val first = StorageFile(
+            id = "a",
+            name = "holiday.png",
+            parentId = "root",
+            isDirectory = false,
+            size = 900L,
+            modifiedAt = 1_700_000_000_000L,
+            mimeType = "image/png",
+            providerId = "device",
+        )
+        val second = first.copy(id = "b", name = "holland.png")
+        val third = first.copy(id = "c", name = "hello.png")
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                com.engemaa.fileflow.feature.browser.dialogs.BatchRenameDialog(
+                    files = listOf(first, second, third),
+                    onApply = {},
+                    onDismiss = {},
+                    textOf = { "shopping list\nmilk and bread" },
+                    onShowDocs = {},
+                    initialPattern = "File {n} -> {nl} --- {Upper(line[1][1])}",
+                )
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        saveDialogNoIdle("review-rename-pattern")
+    }
+
+    @Test
+    fun `the page that explains the pattern commands`() {
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                com.engemaa.fileflow.feature.browser.dialogs.RenameDocsDialog(onDismiss = {})
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        saveDialogNoIdle("review-rename-docs")
+    }
+
+    @Test
     fun `a comparison that only covered part of a file says so`() {
         val lines = listOf(
             com.engemaa.fileflow.core.model.DiffLine(

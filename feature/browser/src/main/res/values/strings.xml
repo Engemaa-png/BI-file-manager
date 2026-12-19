@@ -604,4 +604,20 @@
     <string name="compare_same_so_far">No differences in the part compared</string>
     <string name="compare_partial_lines">Only the first %1$d lines of each were compared: %2$s has %3$d lines and %4$s has %5$d.</string>
     <string name="compare_partial_bytes">Only the first %1$d KB of %2$s was read, so the rest was not compared.</string>
+    <string name="rename_idea">Anything inside {} runs; everything else is written as it is.</string>
+    <string name="rename_docs_button">Every command</string>
+    <string name="rename_docs_title">The pattern language</string>
+    <string name="rename_docs_intro">A pattern is text, and the blocks in it are worked out for each file. A backslash makes a brace a real brace.</string>
+    <string name="rename_doc_block">Only what is inside the braces runs. Everything outside is copied into the name.</string>
+    <string name="rename_doc_names">The name without its extension, the extension, and the whole name as it is.</string>
+    <string name="rename_doc_counter">The counter, and the counter filled with zeroes to three places.</string>
+    <string name="rename_doc_lines">A line of the file, and one word of that line. Counting starts at 1.</string>
+    <string name="rename_doc_lines_count">How many lines the file has.</string>
+    <string name="rename_doc_type">The file\'s extension, or folder for a folder.</string>
+    <string name="rename_doc_letters">Every letter up, every letter down, the first letter up, and the word backwards.</string>
+    <string name="rename_doc_num">How many times a letter appears in the name, how many times a piece of text appears, and how many words the name has.</string>
+    <string name="rename_doc_more">The length, the text without spaces at its ends, the text repeated, and a piece of it replaced.</string>
+    <string name="rename_doc_maths">Numbers are added and subtracted. With text, + joins.</string>
+    <string name="rename_doc_escape">A backslash before a brace writes a real brace into the name.</string>
+    <string name="rename_docs_close">Close</string>
 </resources>

@@ -21,7 +21,7 @@ class BatchRenameTest {
 
     @Test
     fun `name and extension placeholders keep the extension`() {
-        val steps = BatchRename.plan(listOf(file("holiday.png")), "trip {name}")
+        val steps = BatchRename.plan(listOf(file("holiday.png")), "trip {name}").steps
 
         assertEquals("trip holiday.png", steps.single().newName)
         assertNull(steps.single().problem)
@@ -34,35 +34,35 @@ class BatchRenameTest {
             pattern = "note {n}",
             start = 7,
             padding = 3,
-        )
+        ).steps
 
         assertEquals(listOf("note 007.txt", "note 008.txt"), steps.map { it.newName })
     }
 
     @Test
     fun `a pattern without the extension placeholder keeps the extension once`() {
-        val steps = BatchRename.plan(listOf(file("report.md")), "{name} {n}")
+        val steps = BatchRename.plan(listOf(file("report.md")), "{name} {n}").steps
 
         assertEquals("report 1.md", steps.single().newName)
     }
 
     @Test
     fun `the extension placeholder can be dropped`() {
-        val steps = BatchRename.plan(listOf(file("report.md")), "{name} {n}.{ext}")
+        val steps = BatchRename.plan(listOf(file("report.md")), "{name} {n}.{ext}").steps
 
         assertEquals("report 1.md", steps.single().newName)
     }
 
     @Test
     fun `a folder keeps its name as it is`() {
-        val steps = BatchRename.plan(listOf(file("Photos", directory = true)), "album {n}")
+        val steps = BatchRename.plan(listOf(file("Photos", directory = true)), "album {n}").steps
 
         assertEquals("album 1", steps.single().newName)
     }
 
     @Test
     fun `two files asking for one name are both refused`() {
-        val steps = BatchRename.plan(listOf(file("a.txt"), file("b.txt")), "same")
+        val steps = BatchRename.plan(listOf(file("a.txt"), file("b.txt")), "same").steps
 
         assertEquals(2, steps.count { it.problem != null })
         assertFalse(BatchRename.canApply(steps))
@@ -70,7 +70,7 @@ class BatchRenameTest {
 
     @Test
     fun `a pattern that leaves nothing is refused`() {
-        val steps = BatchRename.plan(listOf(file("a.txt")), "   ")
+        val steps = BatchRename.plan(listOf(file("a.txt")), "   ").steps
 
         assertTrue(steps.single().problem != null)
         assertFalse(BatchRename.canApply(steps))
@@ -78,14 +78,14 @@ class BatchRenameTest {
 
     @Test
     fun `a pattern with a slash is refused`() {
-        val steps = BatchRename.plan(listOf(file("a.txt")), "folder/{name}")
+        val steps = BatchRename.plan(listOf(file("a.txt")), "folder/{name}").steps
 
         assertTrue(steps.single().problem != null)
     }
 
     @Test
     fun `only names that change are listed as changes`() {
-        val steps = BatchRename.plan(listOf(file("same.txt")), "{name}")
+        val steps = BatchRename.plan(listOf(file("same.txt")), "{name}").steps
 
         assertTrue(BatchRename.changes(steps).isEmpty())
     }

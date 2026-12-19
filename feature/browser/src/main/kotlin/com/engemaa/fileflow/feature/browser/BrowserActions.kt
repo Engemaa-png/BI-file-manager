@@ -173,6 +173,9 @@ class BrowserActions(
     val showPreview: (StorageFile) -> Unit,
     val dismissPreview: () -> Unit,
     val compareSelection: () -> Unit,
+    /** Opens the page that explains the rename pattern commands. */
+    val openRenameDocs: () -> Unit,
+    val closeRenameDocs: () -> Unit,
     val dismissDiff: () -> Unit,
     val openBatchRename: () -> Unit,
     val closeBatchRename: () -> Unit,
@@ -364,6 +367,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         showPreview = viewModel::showPreview,
         dismissPreview = viewModel::dismissPreview,
         compareSelection = viewModel::compareSelection,
+        openRenameDocs = viewModel::openRenameDocs,
+        closeRenameDocs = viewModel::closeRenameDocs,
         dismissDiff = viewModel::dismissDiff,
         openBatchRename = viewModel::openBatchRename,
         closeBatchRename = viewModel::closeBatchRename,
