@@ -96,7 +96,17 @@ data class Crumb(val id: String, val name: String)
 enum class EmptyFolderScope { THIS_FOLDER, EVERYTHING }
 
 /** One folder in the space scan: what it is called, how much it holds, how many files. */
-data class FolderSpace(val name: String, val bytes: Long, val files: Int)
+data class FolderSpace(
+    val name: String,
+    val bytes: Long,
+    val files: Int,
+    /** The folder itself, so a row can be opened, ticked and deleted. */
+    val id: String? = null,
+    val parentId: String? = null,
+    val providerId: String = "",
+    /** The way down to it, when the full scan found it below the folder he is in. */
+    val trail: List<String> = emptyList(),
+)
 
 /**
  * One file in the largest-files scan: what it is called, how big it is, and where it is.
@@ -135,6 +145,12 @@ data class ToolsState(
     val space: List<FolderSpace> = emptyList(),
     val spaceTotalBytes: Long? = null,
     val spaceStoppedEarly: Boolean = false,
+    /** Whether the numbers on screen came from the full scan rather than this folder. */
+    val spaceDeep: Boolean = false,
+    /** The folder the numbers are about, when he has drilled into one; null at the top. */
+    val spaceRoot: StorageFile? = null,
+    /** The folders he ticked to delete or compress, by id. */
+    val spaceChosen: Set<String> = emptySet(),
     /** What the duplicate scan found, as facts. */
     val duplicates: List<DuplicateGroupView> = emptyList(),
     val duplicateWastedBytes: Long? = null,

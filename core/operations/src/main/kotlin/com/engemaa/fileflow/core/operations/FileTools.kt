@@ -274,6 +274,69 @@ class FileTools(
     }
 
     /**
+     * How much space every folder under [rootId] takes, not only the ones directly in it.
+     *
+     * The plain space scan answers "what is big here". This one answers "what is big
+     * anywhere below here", which is the question a phone that has filled up actually
+     * asks: the folder taking the room is often three levels down. Each folder is measured
+     * once, from its own total, and the way down is kept so a row can say where it is.
+     */
+    suspend fun fullSpaceScan(
+        rootId: String,
+        maxEntries: Int = 20000,
+    ): DeepSpaceScan = withContext(ioDispatcher) {
+        val folders = mutableListOf<DeepFolderSize>()
+        var total = 0L
+        var entriesSeen = 0
+        var truncated = false
+
+        suspend fun sizeOf(folderId: String, trail: List<String>): Long {
+            if (entriesSeen >= maxEntries) {
+                truncated = true
+                return 0L
+            }
+            var bytes = 0L
+            var files = 0
+            for (child in provider.list(folderId)) {
+                currentCoroutineContext().ensureActive()
+                entriesSeen++
+                if (entriesSeen > maxEntries) {
+                    truncated = true
+                    break
+                }
+                if (child.isDirectory) {
+                    bytes += sizeOf(child.id, trail + child.name)
+                } else {
+                    bytes += child.size ?: 0L
+                    files++
+                }
+            }
+            if (folderId != rootId) {
+                val folder = provider.get(folderId) ?: StorageFile(
+                    id = folderId,
+                    name = trail.lastOrNull() ?: folderId,
+                    parentId = null,
+                    isDirectory = true,
+                    size = null,
+                    modifiedAt = null,
+                    mimeType = null,
+                    providerId = provider.providerId,
+                )
+                folders += DeepFolderSize(folder, bytes, files, trail.dropLast(1))
+            }
+            return bytes
+        }
+
+        total = sizeOf(rootId, emptyList())
+        DeepSpaceScan(
+            folders = folders.sortedByDescending { it.bytes },
+            totalBytes = total,
+            entriesSeen = entriesSeen,
+            truncated = truncated,
+        )
+    }
+
+    /**
      * How much space each folder directly under [rootId] takes, largest first.
      *
      * The walk adds up the size of every file it meets, so a folder's figure
@@ -435,6 +498,22 @@ data class FolderSize(
     val folder: StorageFile,
     val bytes: Long,
     val files: Int,
+)
+
+/** One folder in the full space scan: what it takes, and the way down to it. */
+data class DeepFolderSize(
+    val folder: StorageFile,
+    val bytes: Long,
+    val files: Int,
+    val trail: List<String> = emptyList(),
+)
+
+/** What one full space scan found. */
+data class DeepSpaceScan(
+    val folders: List<DeepFolderSize>,
+    val totalBytes: Long,
+    val entriesSeen: Int,
+    val truncated: Boolean,
 )
 
 /** What one storage scan found. */

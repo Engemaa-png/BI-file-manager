@@ -674,4 +674,7 @@
     <string name="tools_full_scan_note">Der vollstaendige Scan geht in jeden Ordner darunter und schreibt den Pfad jeder Datei.</string>
     <string name="tools_found_by_full_scan">Vom vollstaendigen Scan gefunden.</string>
     <string name="tools_found_here">Nur in diesem Ordner gefunden.</string>
+    <string name="tools_space_full_note">Der vollstaendige Scan misst jeden Ordner darunter, so tief er auch liegt, und sagt wo er ist. Tippe auf Open, um zu sehen was drin ist.</string>
+    <string name="tools_space_up">Nach oben</string>
+    <string name="tools_open">Oeffnen</string>
 </resources>

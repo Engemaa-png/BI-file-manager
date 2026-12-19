@@ -5069,29 +5069,95 @@ class BrowserViewModel(
     }
 
     /** Shows how much space each folder here takes, largest first. */
-    fun runStorageScan() {
-        val folderId = _state.value.folderId ?: return
+    fun runStorageScan() = scanSpace(deep = false, root = null)
+
+    /**
+     * The same numbers for every folder under this one.
+     *
+     * His full scan: the folder eating the room is often not the one he is standing in, and
+     * this is what finds it. Each row keeps the way down, so he can see where it is before
+     * opening anything.
+     */
+    fun runSpaceFullScan() = scanSpace(deep = true, root = null)
+
+    /**
+     * Opens one folder from the space list, and measures what is inside it.
+     *
+     * Drilling down rather than walking there: the screen keeps its place, and the numbers
+     * inside replace the numbers outside, which is what makes a big folder a place to keep
+     * looking rather than one line in a list.
+     */
+    fun drillSpace(folder: StorageFile) = scanSpace(deep = false, root = folder)
+
+    /** Back up to the folder he was standing in, measured again. */
+    fun climbSpace() = scanSpace(deep = false, root = null)
+
+    private fun scanSpace(deep: Boolean, root: StorageFile?) {
+        val folderId = root?.id ?: _state.value.folderId ?: return
         trackedLaunch {
-            _state.update { it.copy(tools = it.tools?.copy(running = "Space", error = null)) }
+            _state.update {
+                it.copy(tools = it.tools?.copy(running = if (deep) "Full scan" else "Space", error = null))
+            }
             try {
-                val scan = fileTools.folderSizes(folderId)
-                val space = scan.folders.map { size ->
-                    FolderSpace(name = size.folder.name, bytes = size.bytes, files = size.files)
-                }
-                // The same numbers as a picture: a treemap is what makes a
-                // folder that is most of the space obvious at a glance.
-                val treemap = scan.folders.map { it.folder.name to it.bytes }
-                _state.update {
-                    it.copy(
-                        tools = it.tools?.copy(
-                            running = null,
-                            lines = emptyList(),
-                            space = space,
-                            spaceTotalBytes = scan.totalBytes,
-                            spaceStoppedEarly = scan.truncated,
-                            treemap = treemap,
-                        ),
-                    )
+                if (deep) {
+                    val scan = fileTools.fullSpaceScan(folderId)
+                    val space = scan.folders.map { size ->
+                        FolderSpace(
+                            name = size.folder.name,
+                            bytes = size.bytes,
+                            files = size.files,
+                            id = size.folder.id,
+                            parentId = size.folder.parentId,
+                            providerId = size.folder.providerId,
+                            trail = size.trail,
+                        )
+                    }
+                    val treemap = scan.folders.take(12).map { it.folder.name to it.bytes }
+                    _state.update {
+                        it.copy(
+                            tools = it.tools?.copy(
+                                running = null,
+                                lines = emptyList(),
+                                space = space,
+                                spaceTotalBytes = scan.totalBytes,
+                                spaceStoppedEarly = scan.truncated,
+                                spaceDeep = true,
+                                spaceRoot = null,
+                                spaceChosen = emptySet(),
+                                treemap = treemap,
+                            ),
+                        )
+                    }
+                } else {
+                    val scan = fileTools.folderSizes(folderId)
+                    val space = scan.folders.map { size ->
+                        FolderSpace(
+                            name = size.folder.name,
+                            bytes = size.bytes,
+                            files = size.files,
+                            id = size.folder.id,
+                            parentId = size.folder.parentId,
+                            providerId = size.folder.providerId,
+                        )
+                    }
+                    // The same numbers as a picture: a treemap is what makes a
+                    // folder that is most of the space obvious at a glance.
+                    val treemap = scan.folders.map { it.folder.name to it.bytes }
+                    _state.update {
+                        it.copy(
+                            tools = it.tools?.copy(
+                                running = null,
+                                lines = emptyList(),
+                                space = space,
+                                spaceTotalBytes = scan.totalBytes,
+                                spaceStoppedEarly = scan.truncated,
+                                spaceDeep = false,
+                                spaceRoot = root,
+                                spaceChosen = emptySet(),
+                                treemap = treemap,
+                            ),
+                        )
+                    }
                 }
             } catch (error: Exception) {
                 _state.update {
@@ -5099,6 +5165,61 @@ class BrowserViewModel(
                 }
             }
         }
+    }
+
+    /** Ticks or unticks one folder in the space list. */
+    fun toggleSpace(id: String) {
+        _state.update { state ->
+            val tools = state.tools ?: return@update state
+            val chosen = if (id in tools.spaceChosen) tools.spaceChosen - id else tools.spaceChosen + id
+            state.copy(tools = tools.copy(spaceChosen = chosen))
+        }
+    }
+
+    /** Ticks every folder the space list is showing, or clears them all. */
+    fun chooseAllSpace(chosen: Boolean) {
+        _state.update { state ->
+            val tools = state.tools ?: return@update state
+            state.copy(
+                tools = tools.copy(
+                    spaceChosen = if (chosen) tools.space.mapNotNull { it.id }.toSet() else emptySet(),
+                ),
+            )
+        }
+    }
+
+    /** Deletes the folders he ticked in the space list, through the ordinary delete. */
+    fun deleteChosenSpace() {
+        val tools = _state.value.tools ?: return
+        val chosenIds = tools.spaceChosen
+        if (chosenIds.isEmpty()) {
+            setMessage("Nothing is ticked, so nothing was deleted.")
+            return
+        }
+        val chosen = tools.space.filter { it.id != null && it.id in chosenIds }
+        _state.update {
+            it.copy(
+                tools = it.tools?.copy(
+                    space = it.tools.space.filterNot { row -> row.id != null && row.id in chosenIds },
+                    spaceChosen = emptySet(),
+                ),
+            )
+        }
+        val here = _state.value.folderId
+        delete(
+            chosen.map { row ->
+                StorageFile(
+                    id = row.id.orEmpty(),
+                    name = row.name,
+                    parentId = row.parentId ?: here,
+                    isDirectory = true,
+                    size = null,
+                    modifiedAt = null,
+                    mimeType = null,
+                    providerId = row.providerId,
+                )
+            },
+        )
     }
 
     /** Deletes the folders the last empty-folder scan found. */

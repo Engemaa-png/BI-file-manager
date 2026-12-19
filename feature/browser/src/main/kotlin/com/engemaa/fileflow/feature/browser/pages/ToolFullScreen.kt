@@ -1,5 +1,11 @@
 package com.engemaa.fileflow.feature.browser.pages
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,6 +84,13 @@ fun ToolFullScreen(
     onMinBytes: (Long) -> Unit,
     onRunLargest: () -> Unit,
     onRunLargestFull: () -> Unit = {},
+    onRunSpace: () -> Unit = {},
+    onRunSpaceFull: () -> Unit = {},
+    onDrillSpace: (StorageFile) -> Unit = {},
+    onClimbSpace: () -> Unit = {},
+    onToggleSpace: (String) -> Unit = {},
+    onChooseAllSpace: (Boolean) -> Unit = {},
+    onDeleteChosenSpace: () -> Unit = {},
     onToggleLargest: (String) -> Unit = {},
     onChooseAllLargest: (Boolean) -> Unit = {},
     onDeleteChosenLargest: () -> Unit = {},
@@ -167,7 +180,16 @@ fun ToolFullScreen(
                     onDeleteChosen = onDeleteChosenLargest,
                     onOpen = onOpenLargest,
                 )
-                BrowserTool.SPACE -> SpaceBody(state = state)
+                BrowserTool.SPACE -> SpaceBody(
+                    state = state,
+                    onRunHere = onRunSpace,
+                    onRunFull = onRunSpaceFull,
+                    onDrill = onDrillSpace,
+                    onClimb = onClimbSpace,
+                    onToggle = onToggleSpace,
+                    onChooseAll = onChooseAllSpace,
+                    onDeleteChosen = onDeleteChosenSpace,
+                )
                 BrowserTool.DUPLICATES -> DuplicatesBody(state = state)
             }
         }
@@ -666,7 +688,16 @@ private fun LargestBody(
 }
 
 @Composable
-private fun SpaceBody(state: ToolsState) {
+private fun SpaceBody(
+    state: ToolsState,
+    onRunHere: () -> Unit,
+    onRunFull: () -> Unit,
+    onDrill: (StorageFile) -> Unit,
+    onClimb: () -> Unit,
+    onToggle: (String) -> Unit,
+    onChooseAll: (Boolean) -> Unit,
+    onDeleteChosen: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -674,38 +705,126 @@ private fun SpaceBody(state: ToolsState) {
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (state.treemap.isEmpty()) {
-            Text(
-                text = stringResource(R.string.tools_run_space),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            TreemapChart(
-                items = state.treemap,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(320.dp),
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onRunHere) { Text(stringResource(R.string.tools_in_this_folder)) }
+            Button(onClick = onRunFull) { Text(stringResource(R.string.tools_full_scan)) }
         }
-        if (state.running != null) {
-            Text(state.running, style = MaterialTheme.typography.bodySmall)
+        Text(
+            text = stringResource(R.string.tools_space_full_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // Where the numbers are about: the folder he walked into, one tap back out.
+        state.spaceRoot?.let { root ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onClimb) { Text(stringResource(R.string.tools_space_up)) }
+                Text(
+                    text = root.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        // Drilling in is a move, so it is shown as one: what is inside slides in from the
+        // side the folder was on, and the numbers outside slide out the other way.
+        AnimatedContent(
+            targetState = state.spaceRoot?.id ?: "",
+            transitionSpec = {
+                (slideInHorizontally { width -> width / 3 } + fadeIn()) togetherWith
+                    (slideOutHorizontally { width -> -width / 3 } + fadeOut())
+            },
+            label = "space-drill",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (state.treemap.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.tools_run_space),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    TreemapChart(
+                        items = state.treemap,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(320.dp),
+                    )
+                }
+                if (state.running != null) {
+                    Text(state.running, style = MaterialTheme.typography.bodySmall)
+                }
+                if (state.space.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { onChooseAll(true) }) { Text(stringResource(R.string.tools_tick_all)) }
+                        TextButton(onClick = { onChooseAll(false) }) { Text(stringResource(R.string.tools_untick_all)) }
+                    }
+                }
+                // The counts are worded here, not in the scan: "1 files" is what a sentence built
+                // where the language is unknown looks like.
+                state.space.forEach { folder ->
+                    val id = folder.id
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (id != null) {
+                            Checkbox(
+                                checked = id in state.spaceChosen,
+                                onCheckedChange = { onToggle(id) },
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(
+                                    R.string.tools_space_line,
+                                    folder.name,
+                                    SizeFormat.of(folder.bytes),
+                                    pluralStringResource(R.plurals.tools_files, folder.files, folder.files),
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            // Where it is, when the full scan found it below the folder he is in.
+                            if (folder.trail.isNotEmpty()) {
+                                Text(
+                                    text = folder.trail.joinToString(" / "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        if (id != null) {
+                            TextButton(
+                                onClick = {
+                                    onDrill(
+                                        StorageFile(
+                                            id = id,
+                                            name = folder.name,
+                                            parentId = folder.parentId,
+                                            isDirectory = true,
+                                            size = null,
+                                            modifiedAt = null,
+                                            mimeType = null,
+                                            providerId = folder.providerId,
+                                        ),
+                                    )
+                                },
+                            ) { Text(stringResource(R.string.tools_open)) }
+                        }
+                    }
+                    HorizontalDivider()
+                }
+                if (state.spaceChosen.isNotEmpty()) {
+                    Button(onClick = onDeleteChosen) {
+                        Text(stringResource(R.string.tools_delete_ticked, state.spaceChosen.size))
+                    }
+                }
+            }
         }
         state.error?.let { message ->
             Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-        }
-        // The counts are worded here, not in the scan: "1 files" is what a sentence built
-        // where the language is unknown looks like.
-        state.space.forEach { folder ->
-            Text(
-                text = stringResource(
-                    R.string.tools_space_line,
-                    folder.name,
-                    SizeFormat.of(folder.bytes),
-                    pluralStringResource(R.plurals.tools_files, folder.files, folder.files),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
         }
         state.spaceTotalBytes?.let { total ->
             Text(

@@ -792,4 +792,7 @@
     <string name="tools_full_scan_note">المسح الكامل بيخش جوا كل فولدر تحت ده، وبيكتب مسار كل ملف.</string>
     <string name="tools_found_by_full_scan">النتيجة من المسح الكامل.</string>
     <string name="tools_found_here">النتيجة من الفولدر ده بس.</string>
+    <string name="tools_space_full_note">المسح الكامل بيقيس كل فولدر تحت ده مهما كان جواه، وبيكتب مكان كل واحد. دوس Open على فولدر تشوف ال جواه.</string>
+    <string name="tools_space_up">رجوع لفوق</string>
+    <string name="tools_open">افتح</string>
 </resources>

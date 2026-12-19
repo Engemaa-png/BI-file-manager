@@ -681,4 +681,7 @@
     <string name="tools_full_scan_note">The full scan goes into every folder under this one, and writes the path each file sits in.</string>
     <string name="tools_found_by_full_scan">Found by the full scan.</string>
     <string name="tools_found_here">Found in this folder only.</string>
+    <string name="tools_space_full_note">The full scan measures every folder under this one, however deep, and says where each one is. Tap Open on a folder to see what is inside it.</string>
+    <string name="tools_space_up">Back up</string>
+    <string name="tools_open">Open</string>
 </resources>

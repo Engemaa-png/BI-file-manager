@@ -356,6 +356,126 @@ class ReviewRoundShotsTest {
 
     @Test
     @Config(sdk = [34], qualifiers = "w900dp-h1500dp-xhdpi")
+    fun `space after a full scan, with the paths and a tick`() {
+        render("review-tools-space-full") {
+            com.engemaa.fileflow.feature.browser.pages.ToolFullScreen(
+                tool = com.engemaa.fileflow.feature.browser.pages.BrowserTool.SPACE,
+                state = com.engemaa.fileflow.feature.browser.ToolsState(
+                    spaceDeep = true,
+                    spaceTotalBytes = 3_758_096_384L,
+                    treemap = listOf(
+                        "Movies" to 1_400_000_000L,
+                        "Download" to 900_000_000L,
+                        "WhatsApp" to 700_000_000L,
+                    ),
+                    space = listOf(
+                        com.engemaa.fileflow.feature.browser.FolderSpace(
+                            name = "2024",
+                            bytes = 1_286_539_264L,
+                            files = 214,
+                            id = "m1",
+                            parentId = "movies",
+                            providerId = "device",
+                            trail = listOf("Movies"),
+                        ),
+                        com.engemaa.fileflow.feature.browser.FolderSpace(
+                            name = "WhatsApp Video",
+                            bytes = 486_539_264L,
+                            files = 61,
+                            id = "w1",
+                            parentId = "wa",
+                            providerId = "device",
+                            trail = listOf("WhatsApp", "Media"),
+                        ),
+                        com.engemaa.fileflow.feature.browser.FolderSpace(
+                            name = "Download",
+                            bytes = 214_748_364L,
+                            files = 33,
+                            id = "d1",
+                            parentId = "root",
+                            providerId = "device",
+                        ),
+                    ),
+                    spaceChosen = setOf("w1"),
+                ),
+                files = emptyList(),
+                folderPath = "Internal storage",
+                storageRootWord = "Internal storage",
+                deviceStorageRootId = "root",
+                onPickFile = {},
+                onCopyChecksum = {},
+                onScope = {},
+                onMinBytes = {},
+                onRunLargest = {},
+                onRunEmptyFolders = {},
+                onToggleFolder = {},
+                onChooseAll = {},
+                onDeleteChosen = {},
+                onOpenFolder = {},
+                onBack = {},
+            )
+        }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w900dp-h1500dp-xhdpi")
+    fun `space drilled into a folder, with the way back up`() {
+        render("review-tools-space-drill") {
+            com.engemaa.fileflow.feature.browser.pages.ToolFullScreen(
+                tool = com.engemaa.fileflow.feature.browser.pages.BrowserTool.SPACE,
+                state = com.engemaa.fileflow.feature.browser.ToolsState(
+                    spaceRoot = StorageFile(
+                        id = "movies",
+                        name = "Movies",
+                        parentId = "root",
+                        isDirectory = true,
+                        size = null,
+                        modifiedAt = null,
+                        mimeType = null,
+                        providerId = "device",
+                    ),
+                    spaceTotalBytes = 1_400_000_000L,
+                    treemap = listOf("2024" to 1_286_539_264L, "2023" to 113_460_736L),
+                    space = listOf(
+                        com.engemaa.fileflow.feature.browser.FolderSpace(
+                            name = "2024",
+                            bytes = 1_286_539_264L,
+                            files = 214,
+                            id = "m1",
+                            parentId = "movies",
+                            providerId = "device",
+                        ),
+                        com.engemaa.fileflow.feature.browser.FolderSpace(
+                            name = "2023",
+                            bytes = 113_460_736L,
+                            files = 38,
+                            id = "m2",
+                            parentId = "movies",
+                            providerId = "device",
+                        ),
+                    ),
+                ),
+                files = emptyList(),
+                folderPath = "Internal storage",
+                storageRootWord = "Internal storage",
+                deviceStorageRootId = "root",
+                onPickFile = {},
+                onCopyChecksum = {},
+                onScope = {},
+                onMinBytes = {},
+                onRunLargest = {},
+                onRunEmptyFolders = {},
+                onToggleFolder = {},
+                onChooseAll = {},
+                onDeleteChosen = {},
+                onOpenFolder = {},
+                onBack = {},
+            )
+        }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w900dp-h1500dp-xhdpi")
     fun `the empty folder tool, with empty files under it`() {
         val make = { id: String, name: String, bytes: Long ->
             StorageFile(
