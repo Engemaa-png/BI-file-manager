@@ -112,6 +112,7 @@ import com.engemaa.fileflow.app.data.AutoFavouriteStore
 import com.engemaa.fileflow.app.data.DetailSettingsStore
 import com.engemaa.fileflow.app.data.PreferencesListingCache
 import com.engemaa.fileflow.app.data.OpenCountsStore
+import com.engemaa.fileflow.app.data.SavedSearchesStore
 import com.engemaa.fileflow.app.data.SearchIndexStore
 import com.engemaa.fileflow.app.data.SelectionActionStore
 import com.engemaa.fileflow.app.data.SheetItemStore
@@ -364,6 +365,10 @@ internal fun BrowserHost(
     // place: the same id in two places is two different files.
     val opens = remember(provider.providerId) { OpenCountsStore(context) }
 
+    // The saved searches are his, not the place's: the same "type:pdf in:Work" is what he
+    // means everywhere, so one store serves every place.
+    val savedSearches = remember { SavedSearchesStore(context) }
+
     val viewModel: BrowserViewModel = viewModel(
         // Two panes are two browsers on the same place, so they need two view models:
         // the key is what keeps one pane's folder out of the other's.
@@ -378,6 +383,7 @@ internal fun BrowserHost(
                 secretBridge = secrets,
                 recentDeletes = ProviderRecentDeletes(context, provider),
                 opens = opens,
+                savedSearchBridge = savedSearches,
                 deviceFolders = shortcuts,
                 autoFavourites = autoFavourites,
                 archiveOptions = archiveOptionsStore,

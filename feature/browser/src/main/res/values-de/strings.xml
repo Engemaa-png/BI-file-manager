@@ -226,6 +226,11 @@
     <string name="search_why_path">im Ordner, in dem es liegt</string>
     <string name="search_why_tag">über sein Etikett</string>
     <string name="search_why_kind">über seinen Typ</string>
+    <string name="search_saved_save">Diese Suche speichern</string>
+    <string name="search_saved_title">Dieser Suche einen Namen geben</string>
+    <string name="search_saved_name">Name</string>
+    <string name="search_saved_keep">Behalten</string>
+    <string name="search_saved_forget">Diese gespeicherte Suche entfernen</string>
     <string name="search_kind_all">Alle</string>
     <string name="search_kind_folders">Ordner</string>
     <string name="search_kind_files">Dateien</string>

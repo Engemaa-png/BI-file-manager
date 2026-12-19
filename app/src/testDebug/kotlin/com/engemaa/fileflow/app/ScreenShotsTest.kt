@@ -1136,6 +1136,49 @@ class ScreenShotsTest {
 
     @Test
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `saved searches above the results, in Arabic`() {
+        render("search-saved-ar") {
+            com.engemaa.fileflow.feature.browser.search.SearchResults(
+                hits = listOf("notes.txt" to "Internal / Documents", "work-notes.pdf" to "Internal / Work")
+                    .map { (name, path) ->
+                        com.engemaa.fileflow.core.operations.SearchHit(
+                            file = com.engemaa.fileflow.core.model.StorageFile(
+                                id = name,
+                                name = name,
+                                parentId = "root",
+                                isDirectory = false,
+                                size = 1_200L,
+                                modifiedAt = 1_700_000_000_000L,
+                                mimeType = null,
+                                providerId = "test",
+                            ),
+                            folderPath = path,
+                        )
+                    },
+                summary = null,
+                searching = false,
+                onOpen = {},
+                queryText = "notes",
+                tagsFor = { emptySet() },
+                saved = listOf(
+                    com.engemaa.fileflow.feature.browser.search.SavedSearch(
+                        id = "a",
+                        name = "فواتير العمل",
+                        query = "type:pdf in:Work",
+                    ),
+                    com.engemaa.fileflow.feature.browser.search.SavedSearch(
+                        id = "b",
+                        name = "صور الشهر",
+                        query = "type:image newer:30d",
+                    ),
+                ),
+            )
+        }
+        report("search-saved-ar", capture("search-saved-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `a lifted row in the manual arrangement, in Arabic`() {
         val rows = listOf("movies", "music", "settings", "notes").mapIndexed { index, name ->
             com.engemaa.fileflow.core.model.StorageFile(

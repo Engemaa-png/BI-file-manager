@@ -19,6 +19,7 @@ import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.secret.SecretFolder
+import com.engemaa.fileflow.feature.browser.search.SavedSearch
 import com.engemaa.fileflow.feature.browser.search.SearchQuery
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.IconOverrides
@@ -306,6 +307,8 @@ data class BrowserUiState(
     val searchParsed: SearchQuery.Parsed? = null,
     val searchOutcome: SearchOutcome? = null,
     val searching: Boolean = false,
+    /** The questions he asked to keep, oldest first, shown above the results. */
+    val savedSearches: List<SavedSearch> = emptyList(),
     val tools: ToolsState? = null,
     val iconOverrides: IconOverrides = IconOverrides(),
     /** The item whose icon is being chosen, when the picker is open. */

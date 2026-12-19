@@ -262,6 +262,11 @@
     <string name="search_why_path">في المجلد الذي يوجد فيه</string>
     <string name="search_why_tag">من الوسم</string>
     <string name="search_why_kind">من نوعه</string>
+    <string name="search_saved_save">حفظ هذا البحث</string>
+    <string name="search_saved_title">اسم لهذا البحث</string>
+    <string name="search_saved_name">الاسم</string>
+    <string name="search_saved_keep">احفظه</string>
+    <string name="search_saved_forget">إزالة هذا البحث المحفوظ</string>
     <string name="search_kind_all">الكل</string>
     <string name="search_kind_folders">المجلدات</string>
     <string name="search_kind_files">الملفات</string>

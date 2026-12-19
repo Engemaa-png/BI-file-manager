@@ -97,6 +97,7 @@ import com.engemaa.fileflow.feature.browser.list.ManualOrderRepository
 import com.engemaa.fileflow.feature.browser.list.visibleFiles
 import com.engemaa.fileflow.feature.browser.search.PathEntry
 import com.engemaa.fileflow.feature.browser.search.PathQuery
+import com.engemaa.fileflow.feature.browser.search.SavedSearch
 import com.engemaa.fileflow.feature.browser.search.SearchQuery
 import com.engemaa.fileflow.feature.browser.search.SearchRank
 import com.engemaa.fileflow.feature.browser.search.SearchScope
@@ -110,6 +111,7 @@ import com.engemaa.fileflow.feature.browser.ports.AutoFavourites
 import com.engemaa.fileflow.feature.browser.ports.BinBridge
 import com.engemaa.fileflow.feature.browser.ports.OpensBridge
 import com.engemaa.fileflow.feature.browser.ports.RecentDeleteBridge
+import com.engemaa.fileflow.feature.browser.ports.SavedSearchBridge
 import com.engemaa.fileflow.feature.browser.ports.SecretBridge
 import com.engemaa.fileflow.core.secret.SecretGesture
 import com.engemaa.fileflow.core.secret.SecretFile
@@ -172,6 +174,8 @@ class BrowserViewModel(
     private val recentDeletes: RecentDeleteBridge? = null,
     /** How often each file has been opened, which is what the search ranks with. */
     private val opens: OpensBridge? = null,
+    /** The questions he asked to keep, so a search he runs often is one tap. */
+    private val savedSearchBridge: SavedSearchBridge? = null,
     /** The files he asked the app to keep an eye on, checked each time a place opens. */
     private val watchedFiles: WatchedFilesRepository? = null,
     /** The folders the device already has, offered as favourites until he removes one. */
@@ -249,6 +253,7 @@ class BrowserViewModel(
                 history = historyRepository?.all() ?: emptyList(),
                 historyKeep = historySettings?.keep() ?: OperationLogRules.MAX_ENTRIES,
                 historyRecording = historySettings?.recording() ?: true,
+                savedSearches = savedSearchBridge?.all() ?: emptyList(),
                 sort = sortRepository?.sort() ?: SortSpec(),
                 viewMode = viewModeRepository?.viewMode() ?: ViewMode.LIST,
                 showHidden = hiddenFilesRepository?.showHidden() ?: false,
@@ -2609,6 +2614,30 @@ class BrowserViewModel(
         }
         _state.update { it.copy(pathSuggestions = emptyList()) }
         startSearch(text.trim())
+    }
+
+    /**
+     * Keeps the question on screen under a name he chose.
+     *
+     * The whole text is kept, filters and all: the field reads both, and a saved search that
+     * dropped the filters would answer a different question than the one he saved.
+     */
+    fun saveCurrentSearch(name: String) {
+        val query = _state.value.searchQuery.trim()
+        if (query.isEmpty()) return
+        val kept = savedSearchBridge?.add(name, query) ?: return
+        _state.update { it.copy(savedSearches = kept) }
+    }
+
+    /** Asks a kept question again: its words go back in the field, which runs the search. */
+    fun runSavedSearch(id: String) {
+        val saved = _state.value.savedSearches.firstOrNull { it.id == id } ?: return
+        updateSearchQuery(saved.query)
+    }
+
+    fun forgetSavedSearch(id: String) {
+        val kept = savedSearchBridge?.remove(id) ?: return
+        _state.update { it.copy(savedSearches = kept) }
     }
 
     /**

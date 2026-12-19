@@ -7,7 +7,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,10 +72,66 @@ fun SearchResults(
     queryText: String = "",
     /** The tags an item carries, for the rows that matched on one. */
     tagsFor: (StorageFile) -> Set<String> = { emptySet() },
+    /** The questions he asked to keep, offered above the results. */
+    saved: List<SavedSearch> = emptyList(),
+    onRunSaved: (String) -> Unit = {},
+    onForgetSaved: (String) -> Unit = {},
+    onSaveCurrent: (String) -> Unit = {},
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    // The name he gives a search he is keeping, while the small dialog is open.
+    var naming by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
     val indexesAvailable = groups.any { it.state.exists }
     Column(modifier = modifier.fillMaxSize()) {
+        // The questions he asks often, one tap each, with the offer to keep this one beside
+        // them. It sits above everything else because running a kept search is the thing he
+        // most often came here to do, and it costs one row.
+        if (saved.isNotEmpty() || queryText.isNotBlank()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                saved.forEach { search ->
+                    InputChip(
+                        selected = false,
+                        onClick = { onRunSaved(search.id) },
+                        label = {
+                            Text(search.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.search_saved_forget),
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .clickable { onForgetSaved(search.id) },
+                            )
+                        },
+                    )
+                }
+                if (queryText.isNotBlank()) {
+                    AssistChip(
+                        onClick = {
+                            name = queryText
+                            naming = true
+                        },
+                        label = { Text(stringResource(R.string.search_saved_save)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                    )
+                }
+            }
+        }
         // Two ways to ask, side by side under the field. Smart scan is what runs
         // when nobody touches them.
         Row(
@@ -202,5 +270,35 @@ fun SearchResults(
                 HorizontalDivider()
             }
         }
+    }
+    if (naming) {
+        // A name he chose, because "type:pdf in:Work" is what the search is, not what he calls
+        // it. It starts as the words themselves so accepting it is one tap.
+        AlertDialog(
+            onDismissRequest = { naming = false },
+            title = { Text(stringResource(R.string.search_saved_title)) },
+            text = {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.search_saved_name)) },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        naming = false
+                        onSaveCurrent(name)
+                    },
+                    enabled = name.isNotBlank(),
+                ) { Text(stringResource(R.string.search_saved_keep)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { naming = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
     }
 }

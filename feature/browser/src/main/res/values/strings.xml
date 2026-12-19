@@ -233,6 +233,11 @@
     <string name="search_why_path">in the folder it is in</string>
     <string name="search_why_tag">from its tag</string>
     <string name="search_why_kind">from its type</string>
+    <string name="search_saved_save">Save this search</string>
+    <string name="search_saved_title">Name this search</string>
+    <string name="search_saved_name">Name</string>
+    <string name="search_saved_keep">Keep it</string>
+    <string name="search_saved_forget">Remove this saved search</string>
     <string name="search_kind_all">All</string>
     <string name="search_kind_folders">Folders</string>
     <string name="search_kind_files">Files</string>

@@ -518,6 +518,10 @@ fun BrowserScreen(
                             onModeSelected = actions.setSearchMode,
                             onGroupSelected = actions.setSearchGroup,
                             note = state.searchNote,
+                            saved = state.savedSearches,
+                            onRunSaved = actions.runSavedSearch,
+                            onForgetSaved = actions.forgetSavedSearch,
+                            onSaveCurrent = actions.saveCurrentSearch,
                         )
 
                         // The spinner is only for a folder with nothing to show yet, and it

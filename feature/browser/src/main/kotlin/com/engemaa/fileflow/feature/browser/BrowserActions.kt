@@ -136,6 +136,11 @@ class BrowserActions(
     val closeSearch: () -> Unit,
     val updateSearchQuery: (String) -> Unit,
     val openSearchHit: (SearchHit) -> Unit,
+    /** Keeps the question on screen under a name he chose. */
+    val saveCurrentSearch: (String) -> Unit,
+    /** Asks a kept question again: its words go back in the field and it runs. */
+    val runSavedSearch: (String) -> Unit,
+    val forgetSavedSearch: (String) -> Unit,
     val openIconPicker: (StorageFile) -> Unit,
     val closeIconPicker: () -> Unit,
     val setItemIcon: (FileIconChoice?) -> Unit,
@@ -323,6 +328,9 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         closeSearch = viewModel::closeSearch,
         updateSearchQuery = viewModel::updateSearchQuery,
         openSearchHit = viewModel::openSearchHit,
+        saveCurrentSearch = viewModel::saveCurrentSearch,
+        runSavedSearch = viewModel::runSavedSearch,
+        forgetSavedSearch = viewModel::forgetSavedSearch,
         openIconPicker = viewModel::openIconPicker,
         closeIconPicker = viewModel::closeIconPicker,
         setItemIcon = viewModel::setItemIcon,

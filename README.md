@@ -531,6 +531,12 @@ Three files in `docs` describe it:
   index, shows its name as a chip, and answers from that index alone with no
   falling back, because that is what it says. Pointing "Scan in" at nothing says
   "Choose an index to search in" instead of searching somewhere else.
+- A search he runs often can be kept: a chip above the results saves the whole question,
+  filters and all, under a name he chooses, and tapping that chip later puts the words back
+  in the field and runs it. Each chip carries a small cross that removes it. Saving the same
+  question twice replaces the name rather than making two rows, and forty is the most the
+  list holds. The saved searches are his rather than the folder's, so the same
+  "type:pdf in:Work" is there in every place he opens.
 - Every result says why it is there, in a small line under its name: "in the name",
   "in the folder it is in", "from its tag", "from its type". A list of files that match
   without saying how is a list he has to open one by one to trust, and the line answers
