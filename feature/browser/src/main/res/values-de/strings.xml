@@ -590,4 +590,8 @@
     <string name="tags_all_none">Alle Dateien</string>
     <string name="tags_all_not_here">nichts in diesem Ordner</string>
     <string name="tags_all_button">Alle Schlagwörter</string>
+    <string name="secret_pick_title">Welcher Ordner?</string>
+    <string name="secret_pick_note">Ein hier gewählter Ordner wird von diesem Ordner aus verborgen, also wird die Geste zum Öffnen hier gemacht.</string>
+    <string name="secret_pick_here">Der Ordner, in dem du bist</string>
+    <string name="secret_pick_cancel">Abbrechen</string>
 </resources>

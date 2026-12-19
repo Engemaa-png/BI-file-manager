@@ -597,4 +597,8 @@
     <string name="tags_all_none">All files</string>
     <string name="tags_all_not_here">nothing in this folder</string>
     <string name="tags_all_button">Every tag</string>
+    <string name="secret_pick_title">Which folder?</string>
+    <string name="secret_pick_note">A folder picked here is hidden from this folder, so the gesture that opens it is made here.</string>
+    <string name="secret_pick_here">The folder you are in</string>
+    <string name="secret_pick_cancel">Cancel</string>
 </resources>

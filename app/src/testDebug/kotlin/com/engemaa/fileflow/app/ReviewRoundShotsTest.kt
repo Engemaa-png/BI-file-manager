@@ -281,6 +281,37 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    fun `choosing which folder to hide, from the folder above it`() {
+        val folder = { name: String ->
+            StorageFile(
+                id = name,
+                name = name,
+                parentId = "root",
+                isDirectory = true,
+                size = 0L,
+                modifiedAt = 1_700_000_000_000L,
+                mimeType = null,
+                providerId = "device",
+            )
+        }
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                com.engemaa.fileflow.feature.browser.dialogs.HideFolderPickerDialog(
+                    folders = listOf(folder("Private"), folder("Tax 2026"), folder("Old projects")),
+                    currentName = "Documents",
+                    onPick = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        saveDialogNoIdle("review-hide-picker")
+    }
+
+    @Test
     fun `the saved themes above the theme editor`() {
         render("review-themes-saved") {
             androidx.compose.foundation.layout.Column(

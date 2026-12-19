@@ -828,10 +828,33 @@ class BrowserViewModel(
         gesture: SecretGesture,
         tapFileName: String? = null,
     ) {
-        val bridge = secretBridge ?: return
         val state = _state.value
-        val folderId = state.folderId ?: return
-        val folderName = state.crumbs.lastOrNull()?.name.orEmpty()
+        hideFolderAsSecret(
+            folderId = state.folderId ?: return,
+            folderName = state.currentName,
+            name = name,
+            passphrase = passphrase,
+            gesture = gesture,
+            tapFileName = tapFileName,
+        )
+    }
+
+    /**
+     * Hides one folder, wherever it sits.
+     *
+     * The folder used to be the one on screen, because that was the only one the question
+     * could name. He asked to hide a folder from inside the folder above it, so the folder is
+     * a parameter now and the caller decides which one it is.
+     */
+    fun hideFolderAsSecret(
+        folderId: String,
+        folderName: String,
+        name: String,
+        passphrase: String,
+        gesture: SecretGesture,
+        tapFileName: String? = null,
+    ) {
+        val bridge = secretBridge ?: return
         trackedLaunch {
             runAction("Hide the folder") {
                 val files = mutableListOf<Pair<SecretFile, StorageFile>>()
@@ -914,16 +937,64 @@ class BrowserViewModel(
      */
     fun startHideSecret() {
         val state = _state.value
-        if (state.folderId == null) return
+        val here = state.folderId ?: return
         val parentId = state.crumbs.getOrNull(state.crumbs.size - 2)?.id
-        if (parentId == null) {
-            setMessage("This folder has no folder above it, so there is nowhere to hide it from.")
-            return
-        }
-        _state.update { it.copy(secretAsk = true, secretParentFiles = emptyList()) }
         trackedLaunch {
+            val folders = try {
+                provider.list(here).filter { it.isDirectory }.sortedBy { it.name.lowercase() }
+            } catch (error: Exception) {
+                emptyList()
+            }
+            if (folders.isEmpty()) {
+                // Nothing to choose between, so the question is about this folder, as before.
+                if (parentId == null) {
+                    setMessage(
+                        "This folder has no folder above it, so there is nowhere to hide it from.",
+                    )
+                    return@trackedLaunch
+                }
+                openHideQuestion(target = null)
+                return@trackedLaunch
+            }
+            _state.update {
+                it.copy(secretPick = folders, secretTarget = null, secretParentFiles = emptyList())
+            }
+        }
+    }
+
+    /**
+     * He chose which folder to hide: one of the folders on screen, or null for this one.
+     *
+     * The double tap that opens a hidden folder is made in the folder above it, and that is
+     * the folder on screen either way, so the files a tap can name are this folder's own.
+     */
+    fun pickSecretFolder(file: StorageFile?) {
+        _state.update { it.copy(secretPick = null, secretTarget = file) }
+        openHideQuestion(target = file)
+    }
+
+    fun cancelSecretPick() {
+        _state.update { it.copy(secretPick = null, secretTarget = null) }
+    }
+
+    /** Opens the question that names the folder, with the files a double tap can land on. */
+    private fun openHideQuestion(target: StorageFile?) {
+        val state = _state.value
+        val here = state.folderId ?: return
+        _state.update {
+            it.copy(secretAsk = true, secretTarget = target, secretParentFiles = emptyList())
+        }
+        trackedLaunch {
+            // A folder hidden from here is opened by a gesture made here, so the files that
+            // can be named are the ones in this folder. Hiding this folder itself is the one
+            // case where the gesture belongs one level up.
+            val where = if (target == null) {
+                state.crumbs.getOrNull(state.crumbs.size - 2)?.id ?: here
+            } else {
+                here
+            }
             val files = try {
-                provider.list(parentId).filter { !it.isDirectory }.map { it.name }.sorted()
+                provider.list(where).filter { !it.isDirectory }.map { it.name }.sorted()
             } catch (error: Exception) {
                 emptyList()
             }
@@ -932,7 +1003,9 @@ class BrowserViewModel(
     }
 
     fun cancelHideSecret() {
-        _state.update { it.copy(secretAsk = false, secretParentFiles = emptyList()) }
+        _state.update {
+            it.copy(secretAsk = false, secretTarget = null, secretParentFiles = emptyList())
+        }
     }
 
     /** He answered the question: hide the folder with the phrase and gesture he chose. */
@@ -943,8 +1016,18 @@ class BrowserViewModel(
         tapFileName: String? = null,
     ) {
         val state = _state.value
-        val parentId = state.crumbs.getOrNull(state.crumbs.size - 2)?.id
-        _state.update { it.copy(secretAsk = false, secretParentFiles = emptyList()) }
+        val here = state.folderId ?: return
+        val target = state.secretTarget
+        // Where the gesture will be made: the folder above the one being hidden. For a folder
+        // picked out of this one that is this folder; for this folder it is the one above.
+        val parentId = if (target != null) {
+            here
+        } else {
+            state.crumbs.getOrNull(state.crumbs.size - 2)?.id
+        }
+        _state.update {
+            it.copy(secretAsk = false, secretTarget = null, secretParentFiles = emptyList())
+        }
         if (parentId != null) {
             val taken = secretBridge?.atParent(parentId, gesture, tapFileName)
             if (taken != null) {
@@ -955,7 +1038,9 @@ class BrowserViewModel(
                 return
             }
         }
-        hideCurrentFolderAsSecret(
+        hideFolderAsSecret(
+            folderId = target?.id ?: here,
+            folderName = target?.name ?: state.currentName,
             name = name,
             passphrase = passphrase,
             gesture = gesture,

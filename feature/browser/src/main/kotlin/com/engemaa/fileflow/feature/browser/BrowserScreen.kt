@@ -842,9 +842,19 @@ fun BrowserScreen(
         )
     }
 
+    state.secretPick?.let { folders ->
+        com.engemaa.fileflow.feature.browser.dialogs.HideFolderPickerDialog(
+            folders = folders,
+            currentName = state.currentName,
+            onPick = actions.pickSecretFolder,
+            onDismiss = actions.cancelSecretPick,
+        )
+    }
+
     if (state.secretAsk) {
         HideFolderDialog(
-            folderName = state.currentName,
+            // The folder he picked, or the one on screen when he picked that.
+            folderName = state.secretTarget?.name ?: state.currentName,
             parentFiles = state.secretParentFiles,
             onHide = actions.confirmHideSecret,
             onDismiss = actions.cancelHideSecret,

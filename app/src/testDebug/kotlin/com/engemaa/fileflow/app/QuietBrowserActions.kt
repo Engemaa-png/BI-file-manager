@@ -104,6 +104,8 @@ internal fun quietActions(
     setTagFilter = { _ -> },
     openAllTags = {},
     closeAllTags = {},
+    pickSecretFolder = {},
+    cancelSecretPick = {},
     openCollections = {},
     closeCollections = {},
     createCollection = { _, _, _ -> },

@@ -708,4 +708,8 @@
     <string name="tags_all_none">كل الملفات</string>
     <string name="tags_all_not_here">مفيش حاجة هنا بالوسم ده</string>
     <string name="tags_all_button">كل الوسوم</string>
+    <string name="secret_pick_title">أنهي فولدر؟</string>
+    <string name="secret_pick_note">الفولدر اللي تختاره هنا بيتخبى من الفولدر ده، فالحركة اللي بتفتحه بتتعمل هنا.</string>
+    <string name="secret_pick_here">الفولدر اللي أنت جواه</string>
+    <string name="secret_pick_cancel">إلغاء</string>
 </resources>

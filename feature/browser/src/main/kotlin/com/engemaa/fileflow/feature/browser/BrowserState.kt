@@ -288,6 +288,16 @@ data class BrowserUiState(
     val manualHandles: Boolean = true,
     /** Whether the question that hides the folder on screen is open. */
     val secretAsk: Boolean = false,
+    /**
+     * The folders on screen, while he is choosing which one to hide.
+     *
+     * Null when the choice is not being asked. He asked to hide a folder from inside the
+     * folder above it instead of having to walk into the one he wants gone first, so the
+     * choice comes before the question that names it.
+     */
+    val secretPick: List<StorageFile>? = null,
+    /** The folder he picked to hide, or null for the folder he is standing in. */
+    val secretTarget: StorageFile? = null,
     /** The hidden folder waiting for its passphrase, if he has asked to open one. */
     val secretUnlockFor: String? = null,
     /** The files in the folder around this one, which a double tap can name. */

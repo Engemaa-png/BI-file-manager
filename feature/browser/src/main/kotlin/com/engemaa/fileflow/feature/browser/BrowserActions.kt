@@ -61,6 +61,9 @@ class BrowserActions(
     /** Opens the question that hides the folder on screen. */
     val startHideSecret: () -> Unit,
     val cancelHideSecret: () -> Unit,
+    /** The folder he chose to hide, or null for the one he is standing in. */
+    val pickSecretFolder: (StorageFile?) -> Unit,
+    val cancelSecretPick: () -> Unit,
     /** Hides it, with the phrase and the gesture he chose. */
     val confirmHideSecret: (String, String, SecretGesture, String?) -> Unit,
     /** Hides the folder on screen as a secret folder. */
@@ -280,6 +283,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         cancelSecretUnlock = viewModel::cancelSecretUnlock,
         startHideSecret = viewModel::startHideSecret,
         cancelHideSecret = viewModel::cancelHideSecret,
+        pickSecretFolder = viewModel::pickSecretFolder,
+        cancelSecretPick = viewModel::cancelSecretPick,
         confirmHideSecret = viewModel::confirmHideSecret,
         hideFolderAsSecret = viewModel::hideCurrentFolderAsSecret,
         openSecret = viewModel::openSecretBrowse,
