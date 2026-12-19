@@ -31,6 +31,7 @@ import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.SearchKind
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.operations.SearchHit
+import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.feature.browser.list.ItemIcon
 
 /**
