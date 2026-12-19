@@ -1664,7 +1664,10 @@ class BrowserViewModel(
                 val outcomes = mutableMapOf<String, BinKeep>()
                 if (binBridge?.keeps(BinTrigger.DELETE) == true) {
                     settled.live.forEach { file ->
-                        outcomes[file.id] = binBridge.keep(file, folderId, path + "/" + file.name, BinTrigger.DELETE)
+                        // Where it came from, not where he is standing: a file picked off a
+                        // full scan sits further down, and the bin has to put it back there.
+                        val from = file.parentId ?: folderId
+                        outcomes[file.id] = binBridge.keep(file, from, path + "/" + file.name, BinTrigger.DELETE)
                     }
                 }
                 // With the bin off, a copy is kept for five minutes before the file goes:
@@ -1674,7 +1677,7 @@ class BrowserViewModel(
                     recentDeletes?.let { keeper ->
                         settled.live.forEach { file ->
                             _state.update { it.copy(message = "Keeping a copy of " + file.name + " for five minutes") }
-                            keeper.hold(file, folderId, path).let { holdId ->
+                            keeper.hold(file, file.parentId ?: folderId, path).let { holdId ->
                                 if (holdId != null) held[file.id] = holdId
                             }
                         }
@@ -4780,6 +4783,78 @@ class BrowserViewModel(
         delete(chosen.map { it.file })
     }
 
+    /** Finds files with nothing in them, with the same where-to-look choice the folders use. */
+    fun runEmptyFileScan() {
+        val folderId = _state.value.folderId ?: return
+        trackedLaunch {
+            _state.update { it.copy(tools = it.tools?.copy(running = "Empty files", error = null)) }
+            try {
+                val scan = fileTools.emptyFiles(
+                    folderId,
+                    descendants = (_state.value.tools?.scope ?: EmptyFolderScope.EVERYTHING) ==
+                        EmptyFolderScope.EVERYTHING,
+                )
+                _state.update {
+                    it.copy(
+                        tools = it.tools?.copy(
+                            running = null,
+                            lines = emptyList(),
+                            emptyFileCount = scan.files.size,
+                            emptyFilesStoppedEarly = scan.truncated,
+                            emptyFiles = scan.files,
+                            emptyFileChosen = emptySet(),
+                        ),
+                    )
+                }
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                }
+            }
+        }
+    }
+
+    /** Ticks or unticks one of the empty files. */
+    fun toggleEmptyFile(id: String) {
+        _state.update { state ->
+            val tools = state.tools ?: return@update state
+            val chosen = if (id in tools.emptyFileChosen) tools.emptyFileChosen - id else tools.emptyFileChosen + id
+            state.copy(tools = tools.copy(emptyFileChosen = chosen))
+        }
+    }
+
+    /** Ticks every empty file the scan found, or clears them all. */
+    fun chooseAllEmptyFiles(chosen: Boolean) {
+        _state.update { state ->
+            val tools = state.tools ?: return@update state
+            state.copy(
+                tools = tools.copy(
+                    emptyFileChosen = if (chosen) tools.emptyFiles.map { it.file.id }.toSet() else emptySet(),
+                ),
+            )
+        }
+    }
+
+    /** Deletes the empty files he ticked, and leaves the rest alone. */
+    fun deleteChosenEmptyFiles() {
+        val tools = _state.value.tools ?: return
+        val chosenIds = tools.emptyFileChosen
+        if (chosenIds.isEmpty()) {
+            setMessage("Nothing is ticked, so nothing was deleted.")
+            return
+        }
+        val chosen = tools.emptyFiles.filter { it.file.id in chosenIds }
+        _state.update {
+            it.copy(
+                tools = it.tools?.copy(
+                    emptyFiles = it.tools.emptyFiles.filterNot { file -> file.file.id in chosenIds },
+                    emptyFileChosen = emptySet(),
+                ),
+            )
+        }
+        delete(chosen.map { it.file })
+    }
+
     /** Opens one of the empty folders in the browser, leaving the tools where they are. */
     fun openEmptyFolder(folder: StorageFile) {
         openFolderById(folder.id, folder.name)
@@ -4838,17 +4913,40 @@ class BrowserViewModel(
         }
     }
 
-    /** The biggest files under the folder being browsed. */
-    fun runLargestFileScan() {
+    /** The biggest files in the folder being browsed. */
+    fun runLargestFileScan() = scanLargest(deep = false)
+
+    /**
+     * The biggest files anywhere under the folder being browsed.
+     *
+     * The other half of his item: the ordinary scan answers "what is big here", and this one
+     * goes into every folder under it and says, per file, which folders it had to walk to
+     * reach it.
+     */
+    fun runLargestFullScan() = scanLargest(deep = true)
+
+    private fun scanLargest(deep: Boolean) {
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
-            _state.update { it.copy(tools = it.tools?.copy(running = "Largest files", error = null)) }
+            _state.update {
+                it.copy(tools = it.tools?.copy(running = if (deep) "Full scan" else "Largest files", error = null))
+            }
             try {
                 val scan = fileTools.largestFiles(
                     folderId,
                     minBytes = _state.value.tools?.minBytes ?: 0L,
+                    descendants = deep,
                 )
-                val largest = scan.files.map { LargestFileView(name = it.name, bytes = it.size ?: 0L) }
+                val largest = scan.files.map { found ->
+                    LargestFileView(
+                        id = found.file.id,
+                        name = found.file.name,
+                        bytes = found.file.size ?: 0L,
+                        trail = found.trail,
+                        parentId = found.file.parentId,
+                        providerId = found.file.providerId,
+                    )
+                }
                 _state.update {
                     it.copy(
                         tools = it.tools?.copy(
@@ -4857,6 +4955,8 @@ class BrowserViewModel(
                             largest = largest,
                             largestEntriesSeen = scan.entriesSeen,
                             largestStoppedEarly = scan.truncated,
+                            largestDeep = deep,
+                            largestChosen = emptySet(),
                         ),
                     )
                 }
@@ -4866,6 +4966,74 @@ class BrowserViewModel(
                 }
             }
         }
+    }
+
+    /** Ticks or unticks one of the large files, so only the ones he picks are deleted. */
+    fun toggleLargestFile(id: String) {
+        _state.update { state ->
+            val tools = state.tools ?: return@update state
+            val chosen = if (id in tools.largestChosen) tools.largestChosen - id else tools.largestChosen + id
+            state.copy(tools = tools.copy(largestChosen = chosen))
+        }
+    }
+
+    /** Ticks every large file the scan found, or clears them all. */
+    fun chooseAllLargest(chosen: Boolean) {
+        _state.update { state ->
+            val tools = state.tools ?: return@update state
+            state.copy(
+                tools = tools.copy(
+                    largestChosen = if (chosen) tools.largest.map { it.id }.toSet() else emptySet(),
+                ),
+            )
+        }
+    }
+
+    /**
+     * Deletes the large files he ticked.
+     *
+     * The same delete as anywhere else, so the bin and the history's five-minute hold apply
+     * to it: a file picked off a list of big files is a file he may well want back.
+     */
+    fun deleteChosenLargest() {
+        val tools = _state.value.tools ?: return
+        val chosenIds = tools.largestChosen
+        if (chosenIds.isEmpty()) {
+            setMessage("Nothing is ticked, so nothing was deleted.")
+            return
+        }
+        val files = tools.largest.filter { it.id in chosenIds }
+        _state.update {
+            it.copy(
+                tools = it.tools?.copy(
+                    largest = it.tools.largest.filterNot { row -> row.id in chosenIds },
+                    largestChosen = emptySet(),
+                ),
+            )
+        }
+        // Found by a scan, not by a listing: the folder it was found in is the one to delete
+        // from, and that is the folder he is standing in when the scan was shallow. A deep
+        // scan found files further down, so each one is deleted by the file the scan kept.
+        val here = _state.value.folderId
+        val found = files.map { row ->
+            StorageFile(
+                id = row.id,
+                name = row.name,
+                parentId = row.parentId ?: here,
+                isDirectory = false,
+                size = row.bytes,
+                modifiedAt = null,
+                mimeType = null,
+                providerId = row.providerId,
+            )
+        }
+        delete(found)
+    }
+
+    /** Opens the folder one of the large files sits in, so he can see it in place. */
+    fun openLargestFile(file: StorageFile) {
+        val parent = file.parentId ?: _state.value.folderId ?: return
+        openFolderById(parent, file.name)
     }
 
     /** Finds files that hold the same bytes under the folder being browsed. */

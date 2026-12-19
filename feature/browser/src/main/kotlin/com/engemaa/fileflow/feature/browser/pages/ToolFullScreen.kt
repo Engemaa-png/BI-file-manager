@@ -77,10 +77,19 @@ fun ToolFullScreen(
     onScope: (EmptyFolderScope) -> Unit,
     onMinBytes: (Long) -> Unit,
     onRunLargest: () -> Unit,
+    onRunLargestFull: () -> Unit = {},
+    onToggleLargest: (String) -> Unit = {},
+    onChooseAllLargest: (Boolean) -> Unit = {},
+    onDeleteChosenLargest: () -> Unit = {},
+    onOpenLargest: (StorageFile) -> Unit = {},
     onRunEmptyFolders: () -> Unit,
+    onRunEmptyFiles: () -> Unit = {},
     onToggleFolder: (String) -> Unit,
+    onToggleEmptyFile: (String) -> Unit = {},
     onChooseAll: (Boolean) -> Unit,
+    onChooseAllEmptyFiles: (Boolean) -> Unit = {},
     onDeleteChosen: () -> Unit,
+    onDeleteChosenEmptyFiles: () -> Unit = {},
     onOpenFolder: (StorageFile) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -143,8 +152,21 @@ fun ToolFullScreen(
                     onChooseAll = onChooseAll,
                     onDeleteChosen = onDeleteChosen,
                     onOpenFolder = onOpenFolder,
+                    onRunFiles = onRunEmptyFiles,
+                    onToggleFile = onToggleEmptyFile,
+                    onChooseAllFiles = onChooseAllEmptyFiles,
+                    onDeleteChosenFiles = onDeleteChosenEmptyFiles,
                 )
-                BrowserTool.LARGEST -> LargestBody(state = state, onMinBytes = onMinBytes, onRun = onRunLargest)
+                BrowserTool.LARGEST -> LargestBody(
+                    state = state,
+                    onMinBytes = onMinBytes,
+                    onRun = onRunLargest,
+                    onRunFull = onRunLargestFull,
+                    onToggle = onToggleLargest,
+                    onChooseAll = onChooseAllLargest,
+                    onDeleteChosen = onDeleteChosenLargest,
+                    onOpen = onOpenLargest,
+                )
                 BrowserTool.SPACE -> SpaceBody(state = state)
                 BrowserTool.DUPLICATES -> DuplicatesBody(state = state)
             }
@@ -285,6 +307,10 @@ private fun EmptyFoldersBody(
     onChooseAll: (Boolean) -> Unit,
     onDeleteChosen: () -> Unit,
     onOpenFolder: (StorageFile) -> Unit,
+    onRunFiles: () -> Unit,
+    onToggleFile: (String) -> Unit,
+    onChooseAllFiles: (Boolean) -> Unit,
+    onDeleteChosenFiles: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -357,6 +383,62 @@ private fun EmptyFoldersBody(
                 Text(stringResource(R.string.tools_delete_ticked, state.emptyChosen.size))
             }
         }
+        HorizontalDivider()
+        // The other half of tidying up, in the tool where tidying up already happens: files
+        // with nothing in them, found by the same where-to-look choice as the folders.
+        Text(stringResource(R.string.tools_empty_files_title), style = MaterialTheme.typography.titleSmall)
+        Button(onClick = onRunFiles) { Text(stringResource(R.string.tools_find_empty_files)) }
+        if (state.emptyFiles.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { onChooseAllFiles(true) }) { Text(stringResource(R.string.tools_tick_all)) }
+                TextButton(onClick = { onChooseAllFiles(false) }) { Text(stringResource(R.string.tools_untick_all)) }
+            }
+            state.emptyFiles.forEach { file ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = file.file.id in state.emptyFileChosen,
+                        onCheckedChange = { onToggleFile(file.file.id) },
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(file.file.name, style = MaterialTheme.typography.bodyMedium)
+                        val above = state.emptyFolderRoot.map { crumb ->
+                            if (crumb.id == deviceStorageRootId) storageRootWord else crumb.name
+                        } + file.trail
+                        Text(
+                            text = above.joinToString(" / ").ifBlank { file.file.name },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                HorizontalDivider()
+            }
+            Button(onClick = onDeleteChosenFiles) {
+                Text(stringResource(R.string.tools_delete_ticked, state.emptyFileChosen.size))
+            }
+        }
+        state.emptyFileCount?.let { count ->
+            Text(
+                text = if (count == 0) {
+                    stringResource(R.string.tools_no_empty_files)
+                } else {
+                    pluralStringResource(R.plurals.tools_empty_files, count, count)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        if (state.emptyFilesStoppedEarly) {
+            Text(
+                text = stringResource(R.string.tools_scan_stopped),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         state.error?.let { message ->
             Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
@@ -411,7 +493,16 @@ private enum class SizeUnit(val bytes: Long, val label: String) {
 }
 
 @Composable
-private fun LargestBody(state: ToolsState, onMinBytes: (Long) -> Unit, onRun: () -> Unit) {
+private fun LargestBody(
+    state: ToolsState,
+    onMinBytes: (Long) -> Unit,
+    onRun: () -> Unit,
+    onRunFull: () -> Unit,
+    onToggle: (String) -> Unit,
+    onChooseAll: (Boolean) -> Unit,
+    onDeleteChosen: () -> Unit,
+    onOpen: (StorageFile) -> Unit,
+) {
     var unit by remember { mutableStateOf(SizeUnit.bestFor(state.minBytes)) }
     var typed by remember {
         mutableStateOf(
@@ -469,22 +560,79 @@ private fun LargestBody(state: ToolsState, onMinBytes: (Long) -> Unit, onRun: ()
                 AssistChip(onClick = { setMinimum(size) }, label = { Text(SizeFormat.of(size)) })
             }
         }
-        Button(onClick = onRun) { Text(stringResource(R.string.tools_find_largest)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onRun) { Text(stringResource(R.string.tools_in_this_folder)) }
+            Button(onClick = onRunFull) { Text(stringResource(R.string.tools_full_scan)) }
+        }
+        Text(
+            text = stringResource(R.string.tools_full_scan_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (state.running != null) {
             Text(state.running, style = MaterialTheme.typography.bodySmall)
         }
         state.error?.let { message ->
             Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
-        state.largest.forEach { file ->
+        if (state.largest.isNotEmpty()) {
             Text(
                 text = stringResource(
-                    R.string.tools_file_size_line,
-                    file.name,
-                    SizeFormat.of(file.bytes),
+                    if (state.largestDeep) R.string.tools_found_by_full_scan else R.string.tools_found_here,
                 ),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { onChooseAll(true) }) { Text(stringResource(R.string.tools_tick_all)) }
+                TextButton(onClick = { onChooseAll(false) }) { Text(stringResource(R.string.tools_untick_all)) }
+            }
+        }
+        state.largest.forEach { file ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = file.id in state.largestChosen,
+                    onCheckedChange = { onToggle(file.id) },
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.tools_file_size_line, file.name, SizeFormat.of(file.bytes)),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = file.trail.joinToString(" / ").ifBlank { stringResource(R.string.tools_this_folder) },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                TextButton(
+                    onClick = {
+                        onOpen(
+                            StorageFile(
+                                id = file.id,
+                                name = file.name,
+                                parentId = file.parentId,
+                                isDirectory = false,
+                                size = file.bytes,
+                                modifiedAt = null,
+                                mimeType = null,
+                                providerId = file.providerId,
+                            ),
+                        )
+                    },
+                ) { Text(stringResource(R.string.tools_go_to_it)) }
+            }
+            HorizontalDivider()
+        }
+        if (state.largest.isNotEmpty()) {
+            Button(onClick = onDeleteChosen) {
+                Text(stringResource(R.string.tools_delete_ticked, state.largestChosen.size))
+            }
         }
         state.largestEntriesSeen?.let { seen ->
             Text(

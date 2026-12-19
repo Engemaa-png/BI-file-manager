@@ -128,38 +128,91 @@ class FileTools(
         maxEntries: Int = 5000,
         /** Only files at least this big are reported: the size he typed in. */
         minBytes: Long = 0L,
+        /**
+         * Whether to walk into the folders under the root.
+         *
+         * Off, this is what sits in the folder he is looking at: the files he can see. On,
+         * it is the full scan, which goes into every folder under it and remembers the way
+         * down so each row can say where the file is.
+         */
+        descendants: Boolean = false,
     ): LargestFileScan = withContext(ioDispatcher) {
-        val found = mutableListOf<StorageFile>()
+        val found = mutableListOf<LargestFile>()
         var entriesSeen = 0
         var truncated = false
 
-        suspend fun walk(folderId: String) {
+        val pending = ArrayDeque<Pair<String, List<String>>>()
+        pending.addLast(rootId to emptyList())
+        while (pending.isNotEmpty()) {
             if (entriesSeen >= maxEntries) {
                 truncated = true
-                return
+                break
             }
-            val children = provider.list(folderId)
-            for (child in children) {
+            val (folderId, trail) = pending.removeFirst()
+            for (child in provider.list(folderId)) {
                 currentCoroutineContext().ensureActive()
                 entriesSeen++
                 if (entriesSeen > maxEntries) {
                     truncated = true
-                    return
+                    break
                 }
                 if (child.isDirectory) {
-                    walk(child.id)
+                    if (descendants) pending.addLast(child.id to (trail + child.name))
                 } else if ((child.size ?: 0L) >= minBytes) {
-                    found += child
+                    found += LargestFile(child, trail)
                 }
             }
         }
-
-        walk(rootId)
+        if (pending.isNotEmpty()) truncated = true
         LargestFileScan(
-            files = found.sortedByDescending { it.size ?: 0L }.take(limit),
+            files = found.sortedByDescending { it.file.size ?: 0L }.take(limit),
             entriesSeen = entriesSeen,
             truncated = truncated,
         )
+    }
+
+    /**
+     * Files with nothing in them, under [rootId].
+     *
+     * The other half of tidying up: an empty folder costs nothing, an empty file that was
+     * meant to hold something costs the same nothing and is harder to notice. A file whose
+     * size the phone will not say is left out rather than guessed at, because "probably
+     * empty" is not a reason to offer a delete button.
+     */
+    suspend fun emptyFiles(
+        rootId: String,
+        maxEntries: Int = 5000,
+        /** Whether to look inside the folders under the root as well as at them. */
+        descendants: Boolean = true,
+    ): EmptyFileScan = withContext(ioDispatcher) {
+        val found = mutableListOf<EmptyFile>()
+        var entriesSeen = 0
+        var truncated = false
+
+        val pending = ArrayDeque<Pair<String, List<String>>>()
+        pending.addLast(rootId to emptyList())
+        while (pending.isNotEmpty()) {
+            if (entriesSeen >= maxEntries) {
+                truncated = true
+                break
+            }
+            val (folderId, trail) = pending.removeFirst()
+            for (child in provider.list(folderId)) {
+                currentCoroutineContext().ensureActive()
+                entriesSeen++
+                if (entriesSeen > maxEntries) {
+                    truncated = true
+                    break
+                }
+                if (child.isDirectory) {
+                    if (descendants) pending.addLast(child.id to (trail + child.name))
+                } else if (child.size == 0L) {
+                    found += EmptyFile(child, trail)
+                }
+            }
+        }
+        if (pending.isNotEmpty()) truncated = true
+        EmptyFileScan(found, entriesSeen, truncated)
     }
 
     /**
@@ -407,9 +460,28 @@ data class DuplicateScan(
     val wastedBytes: Long,
 )
 
+/** One file the largest-files scan found, and the folders it sits in under the scan's root. */
+data class LargestFile(
+    val file: StorageFile,
+    val trail: List<String> = emptyList(),
+)
+
 /** What one largest-files scan found. */
 data class LargestFileScan(
-    val files: List<StorageFile>,
+    val files: List<LargestFile>,
+    val entriesSeen: Int,
+    val truncated: Boolean,
+)
+
+/** One file with nothing in it, and the folders it sits in under the scan's root. */
+data class EmptyFile(
+    val file: StorageFile,
+    val trail: List<String> = emptyList(),
+)
+
+/** What one empty-files scan found. */
+data class EmptyFileScan(
+    val files: List<EmptyFile>,
     val entriesSeen: Int,
     val truncated: Boolean,
 )

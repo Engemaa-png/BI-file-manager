@@ -780,4 +780,16 @@
         <item quantity="one">%1$d سطر مختلف</item>
         <item quantity="other">%1$d سطر مختلف</item>
     </plurals>
+    <string name="tools_empty_files_title">ملفات فاضية</string>
+    <string name="tools_find_empty_files">دور على الملفات الفاضية</string>
+    <string name="tools_no_empty_files">مفيش ملفات فاضية هنا.</string>
+    <plurals name="tools_empty_files">
+        <item quantity="one">%1$d ملف فاضي</item>
+        <item quantity="other">%1$d ملفات فاضية</item>
+    </plurals>
+    <string name="tools_in_this_folder">في الفولدر ده</string>
+    <string name="tools_full_scan">مسح كامل</string>
+    <string name="tools_full_scan_note">المسح الكامل بيخش جوا كل فولدر تحت ده، وبيكتب مسار كل ملف.</string>
+    <string name="tools_found_by_full_scan">النتيجة من المسح الكامل.</string>
+    <string name="tools_found_here">النتيجة من الفولدر ده بس.</string>
 </resources>

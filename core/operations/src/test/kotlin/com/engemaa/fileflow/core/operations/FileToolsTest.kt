@@ -80,9 +80,38 @@ class FileToolsTest {
         val nested = provider.addFolder(root, "nested")
         provider.addFile(nested.id, "huge.txt", "a".repeat(500))
 
-        val scan = tools.largestFiles(root, limit = 2)
+        val scan = tools.largestFiles(root, limit = 2, descendants = true)
 
-        assertEquals(listOf("huge.txt", "big.txt"), scan.files.map { it.name })
+        assertEquals(listOf("huge.txt", "big.txt"), scan.files.map { it.file.name })
+        // The full scan remembers the way down, so a row can say where the file sits.
+        assertEquals(listOf("nested"), scan.files.first().trail)
+        assertFalse(scan.truncated)
+    }
+
+    @Test
+    fun `without the full scan only the files in this folder are counted`() = runTest {
+        provider.addFile(root, "big.txt", "a".repeat(100))
+        val nested = provider.addFolder(root, "nested")
+        provider.addFile(nested.id, "huge.txt", "a".repeat(500))
+
+        val scan = tools.largestFiles(root)
+
+        assertEquals(listOf("big.txt"), scan.files.map { it.file.name })
+    }
+
+    @Test
+    fun `empty files are found with the folders they sit in`() = runTest {
+        provider.addFile(root, "full.txt", "words")
+        provider.addFile(root, "blank.txt", "")
+        val nested = provider.addFolder(root, "nested")
+        provider.addFile(nested.id, "also-blank.txt", "")
+
+        val scan = tools.emptyFiles(root)
+
+        assertEquals(
+            listOf("blank.txt" to emptyList<String>(), "also-blank.txt" to listOf("nested")),
+            scan.files.map { it.file.name to it.trail },
+        )
         assertFalse(scan.truncated)
     }
 

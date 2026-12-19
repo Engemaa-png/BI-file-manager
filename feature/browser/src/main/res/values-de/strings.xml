@@ -662,4 +662,16 @@
         <item quantity="one">%1$d Zeile unterscheidet sich</item>
         <item quantity="other">%1$d Zeilen unterscheiden sich</item>
     </plurals>
+    <string name="tools_empty_files_title">Leere Dateien</string>
+    <string name="tools_find_empty_files">Nach leeren Dateien suchen</string>
+    <string name="tools_no_empty_files">Keine leeren Dateien hier.</string>
+    <plurals name="tools_empty_files">
+        <item quantity="one">%1$d leere Datei</item>
+        <item quantity="other">%1$d leere Dateien</item>
+    </plurals>
+    <string name="tools_in_this_folder">In diesem Ordner</string>
+    <string name="tools_full_scan">Vollstaendiger Scan</string>
+    <string name="tools_full_scan_note">Der vollstaendige Scan geht in jeden Ordner darunter und schreibt den Pfad jeder Datei.</string>
+    <string name="tools_found_by_full_scan">Vom vollstaendigen Scan gefunden.</string>
+    <string name="tools_found_here">Nur in diesem Ordner gefunden.</string>
 </resources>

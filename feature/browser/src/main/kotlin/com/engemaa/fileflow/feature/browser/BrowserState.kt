@@ -98,8 +98,23 @@ enum class EmptyFolderScope { THIS_FOLDER, EVERYTHING }
 /** One folder in the space scan: what it is called, how much it holds, how many files. */
 data class FolderSpace(val name: String, val bytes: Long, val files: Int)
 
-/** One file in the largest-files scan: what it is called and how big it is. */
-data class LargestFileView(val name: String, val bytes: Long)
+/**
+ * One file in the largest-files scan: what it is called, how big it is, and where it is.
+ *
+ * The id is here because a row is something he can act on now, not only read: the file he
+ * picked has to be the file that gets deleted.
+ */
+data class LargestFileView(
+    val id: String,
+    val name: String,
+    val bytes: Long,
+    /** The folders between the scan's root and the file, outermost first. */
+    val trail: List<String> = emptyList(),
+    /** The folder it actually sits in, so a delete puts it back where it came from. */
+    val parentId: String? = null,
+    /** The storage it was found on, so acting on the row reaches the same provider. */
+    val providerId: String = "",
+)
 
 /** One set of identical files: the name they share, how many copies, and how big each is. */
 data class DuplicateGroupView(val name: String, val copies: Int, val bytes: Long)
@@ -137,6 +152,15 @@ data class ToolsState(
     val largest: List<LargestFileView> = emptyList(),
     val largestEntriesSeen: Int? = null,
     val largestStoppedEarly: Boolean = false,
+    /** Whether that scan walked everything under the folder, or only looked in it. */
+    val largestDeep: Boolean = false,
+    /** The largest files he ticked, by id. Only these are deleted. */
+    val largestChosen: Set<String> = emptySet(),
+    /** What the empty-files half of the empty-folder tool found. Null count means not run. */
+    val emptyFiles: List<com.engemaa.fileflow.core.operations.EmptyFile> = emptyList(),
+    val emptyFileCount: Int? = null,
+    val emptyFileChosen: Set<String> = emptySet(),
+    val emptyFilesStoppedEarly: Boolean = false,
     /** Whether the empty-folder scan looks only at the folders he can see. */
     val scope: EmptyFolderScope = EmptyFolderScope.EVERYTHING,
     /** The size he typed for the largest-files tool, in bytes. Zero means every size. */
