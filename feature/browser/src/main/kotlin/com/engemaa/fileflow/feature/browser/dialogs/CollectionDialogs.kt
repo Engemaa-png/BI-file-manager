@@ -91,12 +91,17 @@ fun CollectionsDialog(
 
                 collections.forEach { collection ->
                     Column {
+                        // The name and its three lines get the whole width, and the actions
+                        // sit on a line of their own under them. They used to share one row:
+                        // three buttons measured first left the text a column about thirty
+                        // pixels wide, so every line broke into fragments. The constraint was
+                        // the buttons, not the sentence.
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onOpen(collection.id) }
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                                .padding(top = 8.dp),
+                            verticalAlignment = Alignment.Top,
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Folder,
@@ -125,6 +130,12 @@ fun CollectionsDialog(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             TextButton(onClick = { onAddFiles(collection.id) }) {
                                 Text(stringResource(R.string.collection_add_files))
                             }
