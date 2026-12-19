@@ -51,6 +51,8 @@ internal enum class ThemeEditorSection(
     MODE(R.string.theme_section_mode, R.string.theme_section_mode_summary),
     TEXT(R.string.theme_section_text, R.string.theme_section_text_summary),
     BACKGROUND(R.string.theme_section_background, R.string.theme_section_background_summary),
+    FRAME(R.string.theme_section_frame, R.string.theme_section_frame_summary),
+    FOLDERS(R.string.theme_section_folders, R.string.theme_section_folders_summary),
     MENU(R.string.theme_section_menu, R.string.theme_section_menu_summary),
     SETTINGS(R.string.theme_section_settings, R.string.theme_section_settings_summary),
 }
@@ -331,6 +333,8 @@ private fun ThemeSectionScreen(
                 ThemeEditorSection.MODE -> ThemeModeAccentEditor(shown, onDraft)
                 ThemeEditorSection.TEXT -> ThemeTextLettersEditor(shown, onDraft)
                 ThemeEditorSection.BACKGROUND -> ThemeBackgroundEditor(shown, onDraft)
+                ThemeEditorSection.FRAME -> ThemeFrameEditor(shown, onDraft)
+                ThemeEditorSection.FOLDERS -> FoldersToolsSection(shown, onDraft)
                 ThemeEditorSection.MENU -> FileMenuSection(shown, onDraft)
                 ThemeEditorSection.SETTINGS -> SettingsColoursSection(shown, onDraft)
             }
@@ -363,16 +367,24 @@ private fun draftOf(
     ThemeEditorSection.TEXT -> draft.copy(
         textColour = saved.textColour,
         typeface = saved.typeface,
+        textWeight = saved.textWeight,
         surfaceTint = saved.surfaceTint,
     )
     ThemeEditorSection.BACKGROUND -> draft.copy(
         backgroundUri = saved.backgroundUri,
         backgroundDim = saved.backgroundDim,
         panelAlpha = saved.panelAlpha,
+        backgroundColour = saved.backgroundColour,
+    )
+    ThemeEditorSection.FRAME -> draft.copy(frameSurface = saved.frameSurface)
+    ThemeEditorSection.FOLDERS -> draft.copy(
+        folderColour = saved.folderColour,
+        toolsSurface = saved.toolsSurface,
     )
     ThemeEditorSection.MENU -> draft.copy(menuSurface = saved.menuSurface, menuText = saved.menuText)
     ThemeEditorSection.SETTINGS -> draft.copy(
         settingsSurface = saved.settingsSurface,
         settingsText = saved.settingsText,
+        separatorColour = saved.separatorColour,
     )
 }

@@ -87,6 +87,8 @@ fun FileList(
     selecting: Boolean = false,
     /** Enters a folder while selecting, without dropping what is picked. */
     onEnter: (StorageFile) -> Unit = {},
+    /** The colour a folder's icon is drawn in, or null to follow the accent. */
+    folderColour: androidx.compose.ui.graphics.Color? = null,
     /**
      * A row to draw already lifted, and how far it is from where it started.
      *
@@ -194,6 +196,7 @@ fun FileList(
                 // row sits somewhere else, and a drag must start from where it
                 // is now, not from where it was when the handler was built.
                 chosenIcon = iconFor(file),
+                folderColour = folderColour,
                 folderCount = if (file.isDirectory) folderCounts[file.id] else null,
                 details = details,
                 dragHandleModifier = Modifier.pointerInput(file.id, index) {
@@ -248,6 +251,7 @@ private fun FileRow(
     manualMode: Boolean,
     chosenIcon: FileIconChoice?,
     dragHandleModifier: Modifier,
+    folderColour: androidx.compose.ui.graphics.Color? = null,
     folderCount: Int? = null,
     details: DetailSettings = DetailSettings(),
     modifier: Modifier = Modifier,
@@ -283,6 +287,13 @@ private fun FileRow(
             file = file,
             choice = chosenIcon,
             size = 28.dp,
+            // A folder can be drawn in its own colour, so the places he goes are told apart
+            // from the files at a glance rather than by the shape of the icon alone.
+            tint = if (file.isDirectory && folderColour != null) {
+                folderColour
+            } else {
+                MaterialTheme.colorScheme.primary
+            },
             modifier = if (selecting && file.isDirectory) {
                 Modifier.clickable { onEnter(file) }
             } else {

@@ -16,7 +16,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -56,7 +60,10 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import com.engemaa.fileflow.core.model.ThemeAccents
+import com.engemaa.fileflow.core.model.ThemeText
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -65,6 +72,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +81,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -169,6 +178,12 @@ fun BrowserScreen(
     menuSurface: Color? = null,
     /** The file menu's own text colour, or null for the theme's. */
     menuText: Color? = null,
+    /** The colour of the band above the list and the band below it, or null for the theme's. */
+    frameColour: Color? = null,
+    /** The colour of a folder's icon, or null to follow the accent. */
+    folderColour: Color? = null,
+    /** The Tools sheet's own surface colour, or null for the theme's. */
+    toolsSurface: Color? = null,
     /** The tools Settings leaves on, in the order they are offered. */
     toolsShown: List<BrowserTool> = BrowserTool.entries,
     /** Which actions the selection row offers; copy, cut and delete are always in it. */
@@ -348,6 +363,9 @@ fun BrowserScreen(
                     .padding(innerPadding)
                     .fillMaxSize(),
             ) {
+                // The band above the list. It is the frame the list sits in, so it can be
+                // coloured on its own: the controls and the path are chrome, not content.
+                FrameBand(colour = frameColour) {
                 if (header != null) {
                     header()
                 }
@@ -476,6 +494,8 @@ fun BrowserScreen(
                     }
                 }
 
+                }
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -581,6 +601,7 @@ fun BrowserScreen(
                             details = state.detailSettings,
                             selecting = state.selectionMode,
                             onEnter = actions.enterFolder,
+                            folderColour = folderColour,
                         )
 
                         else -> FileGrid(
@@ -593,18 +614,37 @@ fun BrowserScreen(
                             onMove = actions.moveItem,
                             selecting = state.selectionMode,
                             onEnter = actions.enterFolder,
+                            folderColour = folderColour,
                         )
                     }
                 }
 
-                // A collection is a place of its own, and the way out of it belongs at the
-                // bottom of the screen he is looking at: a row in the side sheet is a way out
-                // only for someone who already knows it is there.
-                if (state.inCollectionPlace && state.searchQuery.isBlank()) {
-                    CollectionExitBar(onLeave = actions.leaveCollection)
+                // The band below the list, coloured with the same frame as the one above it.
+                FrameBand(colour = frameColour) {
+                    // A collection is a place of its own, and the way out of it belongs at the
+                    // bottom of the screen he is looking at: a row in the side sheet is a way out
+                    // only for someone who already knows it is there.
+                    if (state.inCollectionPlace && state.searchQuery.isBlank()) {
+                        CollectionExitBar(onLeave = actions.leaveCollection)
+                    }
+                    footer?.invoke()
                 }
-                footer?.invoke()
             }
+        }
+
+        // The bottom of the frame: the strip the navigation bar sits on, so the frame closes
+        // around the screen instead of stopping where the list ends.
+        if (frameColour != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    // At least a thin band even where the phone has no navigation bar inset
+                    // to give it, so the frame closes at the bottom on every device.
+                    .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                    .heightIn(min = 12.dp)
+                    .background(frameColour),
+            )
         }
 
         state.secretOpen?.let { open ->
@@ -852,6 +892,7 @@ fun BrowserScreen(
         ToolsDialog(
             state = tools,
             tools = toolsShown,
+            surface = toolsSurface,
             onOpenFull = actions.openToolFull,
             onRun = { tool ->
                 when (tool) {
@@ -1077,3 +1118,47 @@ private fun MessageState(
 
 /** One thing the empty or failed state offers to do. */
 internal data class MessageAction(val label: String, val onClick: () -> Unit)
+
+/**
+ * One band of the frame the list sits in.
+ *
+ * A band with no colour of its own is a plain column, which is what every screen that has
+ * not touched the theme gets. A coloured one also re-points the chrome's own colours at it:
+ * the path is drawn in the accent and the counts in a quieter tone, and a dark accent on a
+ * dark band was unreadable the moment the frame could be painted.
+ */
+@Composable
+private fun FrameBand(
+    colour: Color?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val band = colour
+    if (band == null) {
+        Column(modifier = Modifier.fillMaxWidth(), content = content)
+        return
+    }
+    val scheme = MaterialTheme.colorScheme
+    val ink = Color(ThemeText.readable(scheme.onSurface.toArgb(), band.toArgb()))
+    val accent = Color(ThemeText.readable(scheme.primary.toArgb(), band.toArgb()))
+    val muted = Color(ThemeAccents.mix(ink.toArgb(), band.toArgb(), 0.35))
+    MaterialTheme(
+        colorScheme = scheme.copy(
+            primary = accent,
+            onPrimary = Color(ThemeAccents.readableOn(accent.toArgb())),
+            onSurface = ink,
+            onBackground = ink,
+            onSurfaceVariant = muted,
+            background = band,
+            surface = band,
+        ),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides ink) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(band),
+                content = content,
+            )
+        }
+    }
+}

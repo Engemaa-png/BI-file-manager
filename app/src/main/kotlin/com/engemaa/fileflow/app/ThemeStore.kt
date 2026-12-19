@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.app
 
 import android.content.Context
+import com.engemaa.fileflow.core.model.AppTextWeight
 import com.engemaa.fileflow.core.model.AppTypeface
 import com.engemaa.fileflow.core.model.CatPalette
 import com.engemaa.fileflow.core.model.ThemeAccents
@@ -32,6 +33,26 @@ data class ThemeSettings(
     val settingsSurface: Int? = null,
     /** The Settings screen's own text colour, or null for the theme's. */
     val settingsText: Int? = null,
+    /**
+     * The app's own background, which is what shows around the list and behind every screen,
+     * or null for the theme's.
+     */
+    val backgroundColour: Int? = null,
+    /**
+     * The band at the top of the list and the one at the bottom, or null for the theme's.
+     *
+     * It is the frame the list sits in: the controls and the path above, the way out and the
+     * bottom of the screen below.
+     */
+    val frameSurface: Int? = null,
+    /** The lines between one part of Settings and the next, or null for the theme's. */
+    val separatorColour: Int? = null,
+    /** How heavy the letters are drawn. */
+    val textWeight: AppTextWeight = AppTextWeight.NORMAL,
+    /** The colour of a folder's icon, or null to follow the accent. */
+    val folderColour: Int? = null,
+    /** The surface of the Tools sheet, or null for the theme's. */
+    val toolsSurface: Int? = null,
 )
 
 /**
@@ -56,6 +77,12 @@ class ThemeStore(context: Context) {
         menuText = storedColour(KEY_MENU_TEXT),
         settingsSurface = storedColour(KEY_SETTINGS_SURFACE),
         settingsText = storedColour(KEY_SETTINGS_TEXT),
+        backgroundColour = storedColour(KEY_BACKGROUND_COLOUR),
+        frameSurface = storedColour(KEY_FRAME_SURFACE),
+        separatorColour = storedColour(KEY_SEPARATOR_COLOUR),
+        textWeight = AppTextWeight.fromName(preferences.getString(KEY_TEXT_WEIGHT, null)),
+        folderColour = storedColour(KEY_FOLDER_COLOUR),
+        toolsSurface = storedColour(KEY_TOOLS_SURFACE),
     )
 
     private fun storedColour(key: String): Int? {
@@ -104,6 +131,12 @@ class ThemeStore(context: Context) {
             .putInt(KEY_MENU_TEXT, settings.menuText ?: 0)
             .putInt(KEY_SETTINGS_SURFACE, settings.settingsSurface ?: 0)
             .putInt(KEY_SETTINGS_TEXT, settings.settingsText ?: 0)
+            .putInt(KEY_BACKGROUND_COLOUR, settings.backgroundColour ?: 0)
+            .putInt(KEY_FRAME_SURFACE, settings.frameSurface ?: 0)
+            .putInt(KEY_SEPARATOR_COLOUR, settings.separatorColour ?: 0)
+            .putString(KEY_TEXT_WEIGHT, settings.textWeight.name)
+            .putInt(KEY_FOLDER_COLOUR, settings.folderColour ?: 0)
+            .putInt(KEY_TOOLS_SURFACE, settings.toolsSurface ?: 0)
             .apply()
     }
 
@@ -121,5 +154,11 @@ class ThemeStore(context: Context) {
         const val KEY_MENU_TEXT = "menu_text"
         const val KEY_SETTINGS_SURFACE = "settings_surface"
         const val KEY_SETTINGS_TEXT = "settings_text"
+        const val KEY_BACKGROUND_COLOUR = "background_colour"
+        const val KEY_FRAME_SURFACE = "frame_surface"
+        const val KEY_SEPARATOR_COLOUR = "separator_colour"
+        const val KEY_TEXT_WEIGHT = "text_weight"
+        const val KEY_FOLDER_COLOUR = "folder_colour"
+        const val KEY_TOOLS_SURFACE = "tools_surface"
     }
 }

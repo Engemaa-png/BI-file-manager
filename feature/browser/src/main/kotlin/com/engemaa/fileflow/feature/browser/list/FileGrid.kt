@@ -65,6 +65,8 @@ internal fun FileGrid(
     selecting: Boolean = false,
     /** Enters a folder while selecting, without dropping what is picked. */
     onEnter: (StorageFile) -> Unit = {},
+    /** The colour a folder's icon is drawn in, or null to follow the accent. */
+    folderColour: androidx.compose.ui.graphics.Color? = null,
 ) {
     val gridState = rememberLazyGridState()
     // The tile he is holding, by its id: a grid can be rebuilt under a finger too, and a
@@ -91,6 +93,7 @@ internal fun FileGrid(
                 onOpen = onOpen,
                 onMore = onMore,
                 chosenIcon = iconFor(file),
+                folderColour = folderColour,
                 manualMode = manualMode,
                 selecting = selecting,
                 onEnter = onEnter,
@@ -164,6 +167,7 @@ private fun FileTile(
     selecting: Boolean = false,
     onEnter: (StorageFile) -> Unit = {},
     dragHandleModifier: Modifier = Modifier,
+    folderColour: androidx.compose.ui.graphics.Color? = null,
     modifier: Modifier = Modifier,
 ) {
     // The day on a tile is written in the language the app is speaking, not the phone's.
@@ -196,6 +200,11 @@ private fun FileTile(
                 file = file,
                 choice = chosenIcon,
                 size = 40.dp,
+                tint = if (file.isDirectory && folderColour != null) {
+                    folderColour
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
                 modifier = if (selecting && file.isDirectory) {
                     Modifier.clickable { onEnter(file) }
                 } else {

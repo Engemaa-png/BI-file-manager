@@ -80,6 +80,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.DialogBody
 import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinPolicy
+import com.engemaa.fileflow.core.model.AppTextWeight
 import com.engemaa.fileflow.core.model.AppTypeface
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.bin.BinKeeper
@@ -238,6 +239,9 @@ internal fun SettingsScreen(
         onBackground = settingsTextColour,
         onSurface = settingsTextColour,
         onSurfaceVariant = settingsTextColour.copy(alpha = 0.78f),
+        // Every divider in this screen is drawn from this one colour, so the lines between
+        // the parts can be painted without touching each row.
+        outlineVariant = theme.separatorColour?.let { Color(it) } ?: baseScheme.outlineVariant,
     )
     // While this screen is open its own surface is what the status bar sits on, so the icons
     // follow it: a dark Settings surface gets light icons even when the app behind it is light.
@@ -958,6 +962,28 @@ internal fun ThemeTextLettersEditor(
     }
 
     Text(
+        text = stringResource(R.string.theme_weight),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Text(
+        text = stringResource(R.string.theme_weight_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AppTextWeight.entries.forEach { weight ->
+            FilterChip(
+                selected = theme.textWeight == weight,
+                onClick = { onThemeChange(theme.copy(textWeight = weight)) },
+                label = { Text(weightLabel(weight)) },
+            )
+        }
+    }
+
+    Text(
         text = stringResource(R.string.theme_surface_behind_list),
         style = MaterialTheme.typography.titleSmall,
     )
@@ -987,6 +1013,34 @@ internal fun ThemeBackgroundEditor(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
 ) {
+    Text(
+        text = stringResource(R.string.theme_app_background),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Text(
+        text = stringResource(R.string.theme_app_background_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.backgroundColour == null,
+            onClick = { onThemeChange(theme.copy(backgroundColour = null)) },
+            label = { Text(stringResource(R.string.theme_own_colour)) },
+        )
+    }
+    SwatchRow(
+        presets = SurfaceTint.presets.map { it.name to it.colour },
+        selected = theme.backgroundColour,
+        onPick = { onThemeChange(theme.copy(backgroundColour = it)) },
+    )
+    theme.backgroundColour?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(backgroundColour = it)) },
+        )
+    }
+
     Text(
         text = stringResource(R.string.theme_background_picture),
         style = MaterialTheme.typography.titleSmall,
@@ -1134,6 +1188,132 @@ internal fun SettingsColoursSection(
             onChange = { onThemeChange(theme.copy(settingsText = it)) },
         )
     }
+
+    Text(
+        text = stringResource(R.string.theme_settings_separator),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Text(
+        text = stringResource(R.string.theme_settings_separator_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.separatorColour == null,
+            onClick = { onThemeChange(theme.copy(separatorColour = null)) },
+            label = { Text(stringResource(R.string.theme_own_colour)) },
+        )
+    }
+    SwatchRow(
+        presets = SurfaceTint.presets.map { it.name to it.colour },
+        selected = theme.separatorColour,
+        onPick = { onThemeChange(theme.copy(separatorColour = it)) },
+    )
+    theme.separatorColour?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(separatorColour = it)) },
+        )
+    }
+}
+
+/** The band at the top and the bottom of the app, which is the frame the list sits in. */
+@Composable
+internal fun ThemeFrameEditor(
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.theme_frame_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+        text = stringResource(R.string.theme_frame_surface),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.frameSurface == null,
+            onClick = { onThemeChange(theme.copy(frameSurface = null)) },
+            label = { Text(stringResource(R.string.theme_own_colour)) },
+        )
+    }
+    SwatchRow(
+        presets = SurfaceTint.presets.map { it.name to it.colour },
+        selected = theme.frameSurface,
+        onPick = { onThemeChange(theme.copy(frameSurface = it)) },
+    )
+    theme.frameSurface?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(frameSurface = it)) },
+        )
+    }
+}
+
+/** The folders' own colour, and the surface of the Tools sheet. */
+@Composable
+internal fun FoldersToolsSection(
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.theme_folders_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+        text = stringResource(R.string.theme_folder_colour),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.folderColour == null,
+            onClick = { onThemeChange(theme.copy(folderColour = null)) },
+            label = { Text(stringResource(R.string.theme_folder_accent)) },
+        )
+    }
+    SwatchRow(
+        presets = ThemeAccents.presets.map { it.name to it.seed },
+        selected = theme.folderColour,
+        onPick = { onThemeChange(theme.copy(folderColour = it)) },
+    )
+    theme.folderColour?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(folderColour = it)) },
+        )
+    }
+
+    Text(
+        text = stringResource(R.string.theme_tools_surface),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Text(
+        text = stringResource(R.string.theme_tools_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = theme.toolsSurface == null,
+            onClick = { onThemeChange(theme.copy(toolsSurface = null)) },
+            label = { Text(stringResource(R.string.theme_own_colour)) },
+        )
+    }
+    SwatchRow(
+        presets = SurfaceTint.presets.map { it.name to it.colour },
+        selected = theme.toolsSurface,
+        onPick = { onThemeChange(theme.copy(toolsSurface = it)) },
+    )
+    theme.toolsSurface?.let { chosen ->
+        ColourSliders(
+            colour = chosen,
+            onChange = { onThemeChange(theme.copy(toolsSurface = it)) },
+        )
+    }
 }
 
 /** How a kind of file is named in this screen. */
@@ -1144,6 +1324,15 @@ internal fun extensionLabel(extension: String): String =
     } else {
         stringResource(R.string.icons_every_file, extension)
     }
+
+/** How heavy a weight is called, in the language that is on. */
+@Composable
+internal fun weightLabel(weight: AppTextWeight): String = when (weight) {
+    AppTextWeight.LIGHT -> stringResource(R.string.theme_weight_light)
+    AppTextWeight.NORMAL -> stringResource(R.string.theme_weight_normal)
+    AppTextWeight.MEDIUM -> stringResource(R.string.theme_weight_medium)
+    AppTextWeight.BOLD -> stringResource(R.string.theme_weight_bold)
+}
 
 @Composable
 internal fun typefaceLabel(face: AppTypeface): String = when (face) {

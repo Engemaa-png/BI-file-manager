@@ -124,6 +124,28 @@
     <string name="theme_settings_note">This page can wear a surface and a text colour of its own, so the settings are read against what suits them rather than what suits the file list.</string>
     <string name="theme_settings_surface">Settings surface</string>
     <string name="theme_settings_text">Settings text</string>
+
+    <string name="theme_weight">Letter weight</string>
+    <string name="theme_weight_note">How heavy the letters are drawn, everywhere in the app.</string>
+    <string name="theme_weight_light">Light</string>
+    <string name="theme_weight_normal">Normal</string>
+    <string name="theme_weight_medium">Medium</string>
+    <string name="theme_weight_bold">Bold</string>
+    <string name="theme_app_background">App background</string>
+    <string name="theme_app_background_note">The colour behind the list and around every screen. A text colour that cannot be read on it is moved until it can.</string>
+    <string name="theme_settings_separator">Separators</string>
+    <string name="theme_settings_separator_note">The lines between one part of Settings and the next.</string>
+    <string name="theme_frame_note">The band above the list and the band below it: the controls, the path, and the bottom of the screen.</string>
+    <string name="theme_frame_surface">Frame colour</string>
+    <string name="theme_folders_note">Folders are places, so they can be drawn in a colour of their own.</string>
+    <string name="theme_folder_colour">Folder colour</string>
+    <string name="theme_folder_accent">Same as the accent</string>
+    <string name="theme_tools_surface">Tools surface</string>
+    <string name="theme_tools_note">The sheet that opens the tools.</string>
+    <string name="theme_section_frame">The frame</string>
+    <string name="theme_section_frame_summary">The colour of the band above the list and the band below it</string>
+    <string name="theme_section_folders">Folders and tools</string>
+    <string name="theme_section_folders_summary">The folders\' own colour, and the surface the tools open on</string>
     <string name="theme_entry_note">The theme is edited on a copy: nothing changes until you save it, and you can look at the old one and the new one before you decide.</string>
     <string name="theme_open_editor">Open the theme editor</string>
 

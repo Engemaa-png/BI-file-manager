@@ -118,6 +118,28 @@
     <string name="theme_settings_note">Diese Seite kann eine eigene Fläche und Textfarbe tragen, damit die Einstellungen gegen das gelesen werden, was zu ihnen passt, und nicht gegen das, was zur Dateiliste passt.</string>
     <string name="theme_settings_surface">Einstellungsfläche</string>
     <string name="theme_settings_text">Einstellungstext</string>
+
+    <string name="theme_weight">Schriftstärke</string>
+    <string name="theme_weight_note">Wie kräftig die Schrift überall in der App gezeichnet wird.</string>
+    <string name="theme_weight_light">Leicht</string>
+    <string name="theme_weight_normal">Normal</string>
+    <string name="theme_weight_medium">Mittel</string>
+    <string name="theme_weight_bold">Fett</string>
+    <string name="theme_app_background">App-Hintergrund</string>
+    <string name="theme_app_background_note">Die Farbe hinter der Liste und um jeden Bildschirm. Eine Textfarbe, die darauf nicht lesbar ist, wird verschoben, bis sie es ist.</string>
+    <string name="theme_settings_separator">Trennlinien</string>
+    <string name="theme_settings_separator_note">Die Linien zwischen einem Teil der Einstellungen und dem nächsten.</string>
+    <string name="theme_frame_note">Das Band über der Liste und das Band darunter: die Bedienelemente, der Pfad und das untere Ende des Bildschirms.</string>
+    <string name="theme_frame_surface">Rahmenfarbe</string>
+    <string name="theme_folders_note">Ordner sind Orte, also dürfen sie ihre eigene Farbe tragen.</string>
+    <string name="theme_folder_colour">Ordnerfarbe</string>
+    <string name="theme_folder_accent">Wie die Akzentfarbe</string>
+    <string name="theme_tools_surface">Werkzeugfläche</string>
+    <string name="theme_tools_note">Das Blatt, das die Werkzeuge öffnet.</string>
+    <string name="theme_section_frame">Der Rahmen</string>
+    <string name="theme_section_frame_summary">Die Farbe des Bandes über der Liste und des Bandes darunter</string>
+    <string name="theme_section_folders">Ordner und Werkzeuge</string>
+    <string name="theme_section_folders_summary">Die eigene Farbe der Ordner und die Fläche, auf der die Werkzeuge öffnen</string>
     <string name="theme_entry_note">Das Design wird auf einer Kopie bearbeitet: nichts ändert sich, bis du speicherst, und du kannst das alte und das neue ansehen, bevor du entscheidest.</string>
     <string name="theme_open_editor">Design-Editor öffnen</string>
 

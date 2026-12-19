@@ -852,6 +852,13 @@ internal fun BrowserHost(
             val painted = Color(SurfaceTint.painted(chosen, plainBackground().toArgb()))
             if (theme.backgroundUri == null) painted else painted.copy(alpha = SURFACE_ALPHA)
         },
+        // The band above and below the list, the folders' own colour and the Tools sheet:
+        // each is a thing he can paint, and each keeps its contrast against what it sits on.
+        frameColour = theme.frameSurface?.let { Color(it) },
+        folderColour = theme.folderColour?.let { chosen ->
+            Color(ThemeText.readable(chosen, plainBackground().toArgb()))
+        },
+        toolsSurface = theme.toolsSurface?.let { Color(it) },
         menuSurface = theme.menuSurface?.let { Color(it) },
         menuText = theme.menuText?.let { chosen ->
             // Readable against whatever surface the menu ends up on.

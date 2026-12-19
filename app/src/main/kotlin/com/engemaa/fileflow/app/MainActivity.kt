@@ -105,6 +105,8 @@ class MainActivity : ComponentActivity() {
                 textColour = shown.textColour,
                 typeface = shown.typeface,
                 panelAlpha = shown.panelAlpha,
+                backgroundColour = shown.backgroundColour,
+                textWeight = shown.textWeight,
             ) {
                 InLanguage(language) {
                 // What the status bar sits on: his background colour, or his picture
@@ -168,5 +170,40 @@ class MainActivity : ComponentActivity() {
 
     /** The uri, when the app was opened to view an archive from somewhere else. */
     private fun archiveFrom(intent: Intent?): Uri? =
-        if (intent?.action == Intent.ACTION_VIEW) intent.data else null
+        if (intent?.action == Intent.ACTION_VIEW) {
+            intent.data?.takeIf { uri -> isArchive(uri, intent.type) }
+        } else {
+            null
+        }
+
+    /** The uri, when the app was opened to read a text file from somewhere else. */
+    private fun textFrom(intent: Intent?): Uri? =
+        if (intent?.action == Intent.ACTION_VIEW) {
+            intent.data?.takeIf { uri ->
+                !isArchive(uri, intent.type) &&
+                    TextFiles.wants(uri.lastPathSegment, intent.type)
+            }
+        } else {
+            null
+        }
+
+    /**
+     * Whether a viewed file is an archive.
+     *
+     * A file manager often hands a zip over as application/octet-stream with the ending as
+     * the only clue, which is why the ending is checked as well as the type.
+     */
+    private fun isArchive(uri: Uri, type: String?): Boolean {
+        if (type in ARCHIVE_TYPES) return true
+        val ending = TextFiles.extensionOf(uri.lastPathSegment)
+        return ending == "zip" || ending == "7z"
+    }
+
+    private companion object {
+        val ARCHIVE_TYPES = setOf(
+            "application/zip",
+            "application/x-zip-compressed",
+            "application/x-7z-compressed",
+        )
+    }
 }

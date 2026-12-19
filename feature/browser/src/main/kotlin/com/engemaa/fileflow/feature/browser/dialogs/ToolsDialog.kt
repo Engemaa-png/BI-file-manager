@@ -56,9 +56,12 @@ internal fun ToolsDialog(
     onOpenFull: (BrowserTool) -> Unit = {},
     onDeleteEmptyFolders: () -> Unit,
     onDismiss: () -> Unit,
+    /** The sheet's own surface colour, or null for the theme's. */
+    surface: androidx.compose.ui.graphics.Color? = null,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = surface ?: MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text("Tools") },
         text = {
             Column(

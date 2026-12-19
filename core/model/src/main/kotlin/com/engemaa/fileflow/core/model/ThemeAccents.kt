@@ -41,15 +41,17 @@ object ThemeAccents {
     /** WCAG AA for normal text. */
     const val MIN_CONTRAST = 4.5
 
-    /** Every accent the app can draw, from a seed, for one mode. */
-    fun colors(seed: Int, dark: Boolean): AccentColors {
-        val background = if (dark) DARK_BACKGROUND else LIGHT_BACKGROUND
+    /**
+     * Every accent the app can draw, from a seed, for one mode.
+     *
+     * [on] is the background the accent will be seen against. It is the theme's own unless
+     * the user has painted one, and it matters: an accent that reads on the cream may vanish
+     * on a colour he chose, so the same contrast rule is applied to whatever he picked.
+     */
+    fun colors(seed: Int, dark: Boolean, on: Int? = null): AccentColors {
+        val background = on ?: if (dark) DARK_BACKGROUND else LIGHT_BACKGROUND
         val primary = pushUntilReadable(seed, background, towardLight = dark)
-        val container = if (dark) {
-            mix(seed, DARK_BACKGROUND, 0.70)
-        } else {
-            mix(seed, LIGHT_BACKGROUND, 0.82)
-        }
+        val container = if (dark) mix(seed, background, 0.70) else mix(seed, background, 0.82)
         return AccentColors(
             primary = primary,
             onPrimary = readableOn(primary),

@@ -118,6 +118,28 @@
     <string name="theme_settings_note">يمكن لهذه الصفحة أن تحمل سطحاً ولون نص خاصين بها، لتُقرأ الإعدادات على ما يناسبها لا على ما يناسب قائمة الملفات.</string>
     <string name="theme_settings_surface">سطح الإعدادات</string>
     <string name="theme_settings_text">نص الإعدادات</string>
+
+    <string name="theme_weight">سمك الخط</string>
+    <string name="theme_weight_note">قد إيه الكتابة تطلع تخينة أو رفيعة، في التطبيق كله.</string>
+    <string name="theme_weight_light">رفيع</string>
+    <string name="theme_weight_normal">عادي</string>
+    <string name="theme_weight_medium">متوسط</string>
+    <string name="theme_weight_bold">تخين</string>
+    <string name="theme_app_background">خلفية التطبيق</string>
+    <string name="theme_app_background_note">اللون اللي ورا القائمة وحوالين كل شاشة. لو لون الكتابة مش بيتقري عليه، بيتحرك لحد ما يتقري.</string>
+    <string name="theme_settings_separator">الفواصل</string>
+    <string name="theme_settings_separator_note">الخطوط اللي بين كل جزء والتاني في الإعدادات.</string>
+    <string name="theme_frame_note">الشريط اللي فوق القائمة واللي تحتها: الأزرار والمسار وآخر الشاشة.</string>
+    <string name="theme_frame_surface">لون الفريم</string>
+    <string name="theme_folders_note">المجلدات أماكن، فممكن تتلوّن بلون لوحدها.</string>
+    <string name="theme_folder_colour">لون المجلدات</string>
+    <string name="theme_folder_accent">زي لون المظهر</string>
+    <string name="theme_tools_surface">سطح التولز</string>
+    <string name="theme_tools_note">الشيت اللي بيفتح الأدوات.</string>
+    <string name="theme_section_frame">الفريم</string>
+    <string name="theme_section_frame_summary">لون الشريط اللي فوق القائمة واللي تحتها</string>
+    <string name="theme_section_folders">المجلدات والتولز</string>
+    <string name="theme_section_folders_summary">لون المجلدات لوحده، والسطح اللي بتفتح عليه التولز</string>
     <string name="theme_entry_note">يُحرَّر المظهر على نسخة: لا يتغير شيء حتى تحفظ، ويمكنك النظر إلى القديم والجديد قبل أن تقرر.</string>
     <string name="theme_open_editor">افتح محرر المظهر</string>
 
