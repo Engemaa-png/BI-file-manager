@@ -146,6 +146,21 @@
     <string name="theme_section_frame_summary">The colour of the band above the list and the band below it</string>
     <string name="theme_section_folders">Folders and tools</string>
     <string name="theme_section_folders_summary">The folders\' own colour, and the surface the tools open on</string>
+    <!-- The text editor: a txt or md file, open in a page of its own. -->
+    <string name="text_editor_back">Back to the files</string>
+    <string name="text_editor_save">Save</string>
+    <string name="text_editor_saved">Saved</string>
+    <string name="text_editor_unsaved">Changes are not saved yet</string>
+    <string name="text_editor_read_only">This file is opened read only</string>
+    <string name="text_editor_leave_title">Leave without saving?</string>
+    <string name="text_editor_leave_text">This file has changes that are not saved. Leaving now puts the file back the way it was.</string>
+    <string name="text_editor_leave">Leave without saving</string>
+    <string name="text_editor_stay">Keep editing</string>
+    <string name="text_editor_too_big">This file is too large to edit here.</string>
+    <string name="text_editor_cannot_read">This file could not be opened.</string>
+    <string name="text_editor_cannot_write">The change could not be saved.</string>
+    <string name="text_editor_cannot_write_shared">The change could not be saved. The app that opened this file may not allow writing to it.</string>
+
     <string name="theme_entry_note">The theme is edited on a copy: nothing changes until you save it, and you can look at the old one and the new one before you decide.</string>
     <string name="theme_open_editor">Open the theme editor</string>
 

@@ -140,6 +140,21 @@
     <string name="theme_section_frame_summary">Die Farbe des Bandes über der Liste und des Bandes darunter</string>
     <string name="theme_section_folders">Ordner und Werkzeuge</string>
     <string name="theme_section_folders_summary">Die eigene Farbe der Ordner und die Fläche, auf der die Werkzeuge öffnen</string>
+    <!-- Der Texteditor: eine txt- oder md-Datei auf einer eigenen Seite. -->
+    <string name="text_editor_back">Zurück zu den Dateien</string>
+    <string name="text_editor_save">Speichern</string>
+    <string name="text_editor_saved">Gespeichert</string>
+    <string name="text_editor_unsaved">Änderungen sind noch nicht gespeichert</string>
+    <string name="text_editor_read_only">Diese Datei ist nur zum Lesen geöffnet</string>
+    <string name="text_editor_leave_title">Ohne Speichern verlassen?</string>
+    <string name="text_editor_leave_text">Diese Datei hat ungespeicherte Änderungen. Wenn du jetzt gehst, steht sie wieder wie vorher.</string>
+    <string name="text_editor_leave">Ohne Speichern verlassen</string>
+    <string name="text_editor_stay">Weiter schreiben</string>
+    <string name="text_editor_too_big">Diese Datei ist zu groß, um sie hier zu bearbeiten.</string>
+    <string name="text_editor_cannot_read">Diese Datei konnte nicht geöffnet werden.</string>
+    <string name="text_editor_cannot_write">Die Änderung konnte nicht gespeichert werden.</string>
+    <string name="text_editor_cannot_write_shared">Die Änderung konnte nicht gespeichert werden. Die App, die diese Datei geöffnet hat, erlaubt vielleicht kein Schreiben.</string>
+
     <string name="theme_entry_note">Das Design wird auf einer Kopie bearbeitet: nichts ändert sich, bis du speicherst, und du kannst das alte und das neue ansehen, bevor du entscheidest.</string>
     <string name="theme_open_editor">Design-Editor öffnen</string>
 

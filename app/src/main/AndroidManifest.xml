@@ -73,6 +73,33 @@
                 <data android:pathPattern=".*\\.7Z" />
             </intent-filter>
 
+            <!-- So the app shows up in the open-with list for a text file: txt and md at the
+                 least, by type and by ending, because a file manager often hands a note over
+                 as application/octet-stream with the name as the only clue. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="text/x-markdown" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.txt" />
+                <data android:pathPattern=".*\\.TXT" />
+                <data android:pathPattern=".*\\.md" />
+                <data android:pathPattern=".*\\.MD" />
+                <data android:pathPattern=".*\\.markdown" />
+            </intent-filter>
+
             <!-- The launcher's shortcuts. Each one carries an action of its own, so the
                  intent it holds resolves to this activity and the app opens on the place
                  the shortcut names instead of on the browser's front door. -->

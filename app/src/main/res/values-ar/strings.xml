@@ -140,6 +140,21 @@
     <string name="theme_section_frame_summary">لون الشريط اللي فوق القائمة واللي تحتها</string>
     <string name="theme_section_folders">المجلدات والتولز</string>
     <string name="theme_section_folders_summary">لون المجلدات لوحده، والسطح اللي بتفتح عليه التولز</string>
+    <!-- محرر النصوص: ملف txt أو md في صفحة لوحده. -->
+    <string name="text_editor_back">رجوع للملفات</string>
+    <string name="text_editor_save">حفظ</string>
+    <string name="text_editor_saved">محفوظ</string>
+    <string name="text_editor_unsaved">في تغييرات لسه ماتحفظتش</string>
+    <string name="text_editor_read_only">الملف ده مفتوح للقراية بس</string>
+    <string name="text_editor_leave_title">تخرج من غير ما تحفظ؟</string>
+    <string name="text_editor_leave_text">الملف فيه تغييرات ماتحفظتش. لو خرجت دلوقتي هيرجع زي ما كان.</string>
+    <string name="text_editor_leave">اخرج من غير حفظ</string>
+    <string name="text_editor_stay">كمل كتابة</string>
+    <string name="text_editor_too_big">الملف ده كبير أوي على التعديل هنا.</string>
+    <string name="text_editor_cannot_read">الملف ده ماتفتحش.</string>
+    <string name="text_editor_cannot_write">التغيير ماتحفظش.</string>
+    <string name="text_editor_cannot_write_shared">التغيير ماتحفظش. يمكن التطبيق اللي فتح الملف ده مش سامح بالكتابة فيه.</string>
+
     <string name="theme_entry_note">يُحرَّر المظهر على نسخة: لا يتغير شيء حتى تحفظ، ويمكنك النظر إلى القديم والجديد قبل أن تقرر.</string>
     <string name="theme_open_editor">افتح محرر المظهر</string>
 

@@ -93,6 +93,9 @@ fun FileFlowApp(
     onThemePreview: (ThemeSettings?) -> Unit = {},
     incomingArchive: Uri? = null,
     onIncomingArchiveDismissed: () -> Unit = {},
+    /** A text file another app asked Catfe to open, and the signal that it is closed. */
+    incomingText: Uri? = null,
+    onIncomingTextDismissed: () -> Unit = {},
     /** A run a notification named, to be opened once the app is up. */
     openAutomationRun: String? = null,
     /** The place a launcher shortcut asked for, opened once and then cleared. */
@@ -248,6 +251,12 @@ fun FileFlowApp(
             uri = uri,
             onDismiss = onIncomingArchiveDismissed,
         )
+    }
+
+    // A text file opened from another app: the same page the browser opens a txt or md in,
+    // reading and writing through the permission that came with it.
+    incomingText?.let { uri ->
+        com.engemaa.fileflow.app.screens.IncomingText(uri = uri, onDismiss = onIncomingTextDismissed)
     }
 
     // Back from the root of a server returns to the list it was opened from.

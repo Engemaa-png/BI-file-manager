@@ -1304,20 +1304,6 @@ Three files in `docs` describe it:
   transparency of the panels. Every choice is remembered.
 - The file menu's colours live in one place: inside the theme editor, not as a row of
   their own in the Settings list, so the same setting is not offered twice.
-- The frame the list sits in has its own colour: the band above it, where the search
-  button, the controls and the path live, and the band below it, where a place puts its
-  way out. Both are painted from one choice, and the chrome inside them re-points its own
-  colours at the frame so the path stays readable on it. With a frame colour set, the strip
-  the navigation bar sits on is painted with it too, so the frame closes around the screen.
-- The app's own background can be painted: the colour behind the list and around every
-  screen. The accent and the text are both checked against that colour, so a background he
-  picks cannot make either unreadable.
-- The letters have a weight as well as a shape: light, normal, medium or bold, applied to
-  every style the theme hands out, so one choice reaches the whole app.
-- The lines between one part of Settings and the next can be painted on their own; every
-  divider on that page is drawn from the one colour.
-- Folders can be drawn in a colour of their own, apart from the accent, and the Tools sheet
-  has a surface colour of its own.
 - The Settings screen can wear colours of its own: the theme editor has a Settings
   screen section with a surface colour and a text colour, kept apart from the rest of
   the app, and the descriptions on that page are mixed from the text colour he chose so

@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.engemaa.fileflow.app.screens.SettingsScreen
+import com.engemaa.fileflow.app.screens.TextDocument
+import com.engemaa.fileflow.app.screens.TextEditor
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.AppTextWeight
 import com.engemaa.fileflow.core.model.AppTypeface
@@ -208,4 +210,51 @@ class ThemeRoundShotsTest {
         save("theme-settings")
     }
 
+    @Test
+    fun `the editor with nothing in it yet`() {
+        val document = TextDocument(
+            name = "new-note.txt",
+            text = "",
+            write = {},
+        )
+        render("text-editor-empty") {
+            WithTheme(lightTheme) { TextEditor(document = document, onClose = {}) }
+        }
+    }
+
+    @Test
+    fun `the editor holding arabic, in the app's arabic`() {
+        val document = TextDocument(
+            name = "ملاحظات.md",
+            text = "# ملاحظات\n\nالملف ده فيه كتابة عربي، والسطور لازم تتقري من اليمين للشمال.\n" +
+                "A line in English stays left to right.\n" +
+                "- نقطة أولى\n- نقطة تانية\n",
+            write = {},
+        )
+        render("text-editor-arabic") {
+            WithTheme(lightTheme) {
+                // The whole app in Arabic, so the page is laid out right to left: the way
+                // back on the right, the name beside it, and the field's own direction.
+                InLanguage(AppLanguage.ARABIC) {
+                    TextEditor(document = document, onClose = {})
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the editor with the field ready to type in`() {
+        val document = TextDocument(
+            name = "note.txt",
+            text = "اول سطر\n",
+            write = {},
+        )
+        compose.setContent {
+            WithTheme(lightTheme) { TextEditor(document = document, onClose = {}) }
+        }
+        // The field takes the focus as the page opens, which is what brings the keyboard up.
+        // A blinking cursor means the screen never reports itself idle, so the picture is
+        // taken without waiting for that.
+        save("text-editor-typing", idle = false)
+    }
 }

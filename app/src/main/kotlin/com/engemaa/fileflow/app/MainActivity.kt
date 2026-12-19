@@ -16,6 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import com.engemaa.fileflow.app.automation.AutomationNotifications
 import com.engemaa.fileflow.app.automation.AutomationRunStore
 import com.engemaa.fileflow.app.screens.CrashLog
+import com.engemaa.fileflow.app.screens.TextFiles
 import com.engemaa.fileflow.app.screens.CrashScreen
 import com.engemaa.fileflow.app.services.IndexRebuildSchedule
 
@@ -32,6 +33,8 @@ class MainActivity : ComponentActivity() {
     // [InLanguage]). Either way the platform's own attach path is left untouched.
 
     private var incomingArchive by mutableStateOf<Uri?>(null)
+    /** A text file the app was opened to read, when it came from another app. */
+    private var incomingText by mutableStateOf<Uri?>(null)
     /** The run a notification was about, so its page opens rather than the top of a list. */
     private var openAutomationRun by mutableStateOf<String?>(null)
     /** The place a launcher shortcut asked for, until the app has opened it once. */
@@ -64,8 +67,11 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        // An archive opened from another app arrives as a view intent.
+        // An archive or a text file opened from another app arrives as a view intent. Each
+        // one is told apart by its type and its name, so a note does not land in the
+        // archive viewer and a zip does not land in the text editor.
         incomingArchive = archiveFrom(intent)
+        incomingText = textFrom(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
         // A run the app was killed in the middle of is closed here, once, rather than
@@ -149,6 +155,8 @@ class MainActivity : ComponentActivity() {
                     onThemePreview = { shown -> preview = shown },
                     incomingArchive = incomingArchive,
                     onIncomingArchiveDismissed = { incomingArchive = null },
+                    incomingText = incomingText,
+                    onIncomingTextDismissed = { incomingText = null },
                     openAutomationRun = openAutomationRun,
                     onAutomationRunOpened = { openAutomationRun = null },
                     openPanel = openPanel,
@@ -164,6 +172,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         incomingArchive = archiveFrom(intent)
+        incomingText = textFrom(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
     }

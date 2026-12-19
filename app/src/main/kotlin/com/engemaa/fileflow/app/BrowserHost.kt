@@ -80,6 +80,10 @@ import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeText
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.storage.ShareUriSource
+import com.engemaa.fileflow.app.data.TextDocuments
+import com.engemaa.fileflow.app.screens.TextDocument
+import com.engemaa.fileflow.app.screens.TextEditor
+import com.engemaa.fileflow.app.screens.TextFiles
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.storage.StorageRoot
 import com.engemaa.fileflow.core.storage.android.SafStorageProvider
@@ -453,11 +457,25 @@ internal fun BrowserHost(
         )
     }
     val actions = rememberBrowserActions(viewModel)
+    // A text file open in the editor, or null. It is held here rather than in a screen
+    // because the provider that reads and writes it lives here.
+    var editingText by remember { mutableStateOf<TextDocument?>(null) }
 
     LaunchedEffect(viewModel, provider) {
         viewModel.events.collect { event ->
             when (event) {
-                is BrowserEvent.OpenFile -> openFile(context, shareSource, event.file)
+                // A txt or md file is opened in the app, not handed to another app: Catfe
+                // reads and writes text itself, which is what he asked for.
+                is BrowserEvent.OpenFile -> if (
+                    !event.file.isDirectory &&
+                    TextFiles.wants(event.file.name, event.file.mimeType)
+                ) {
+                    editingText = runCatching {
+                        TextDocuments.fromStorage(provider, event.file)
+                    }.getOrNull()
+                } else {
+                    openFile(context, shareSource, event.file)
+                }
                 is BrowserEvent.ShareFiles -> shareFiles(context, event.uris)
                 is BrowserEvent.CopyPath -> copyPath(context, event.path)
                 is BrowserEvent.CopyText -> copyText(context, event.text, "Fingerprint")
@@ -590,6 +608,12 @@ internal fun BrowserHost(
         if (due.isEmpty()) return@LaunchedEffect
         due.forEach { group -> runner.start(group) }
         viewModel.refreshIndexes()
+    }
+
+    val editing = editingText
+    if (editing != null) {
+        TextEditor(document = editing, onClose = { editingText = null })
+        return
     }
 
     if (settingsOpen && onThemeChange != null) {
