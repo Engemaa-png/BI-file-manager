@@ -877,6 +877,7 @@ class ScreenShotsTest {
                 minBytes = 10L * 1024L * 1024L,
                 largest = listOf(
                     com.engemaa.fileflow.feature.browser.LargestFileView(
+                        id = "video",
                         name = "video.mp4",
                         bytes = 184_000_000L,
                     ),

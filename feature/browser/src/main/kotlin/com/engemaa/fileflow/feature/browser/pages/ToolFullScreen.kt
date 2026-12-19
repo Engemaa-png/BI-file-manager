@@ -379,8 +379,11 @@ private fun EmptyFoldersBody(
                 }
                 HorizontalDivider()
             }
-            Button(onClick = onDeleteChosen) {
-                Text(stringResource(R.string.tools_delete_ticked, state.emptyChosen.size))
+            // Only when there is something to delete: a button that cannot act is noise.
+            if (state.emptyChosen.isNotEmpty()) {
+                Button(onClick = onDeleteChosen) {
+                    Text(stringResource(R.string.tools_delete_ticked, state.emptyChosen.size))
+                }
             }
         }
         HorizontalDivider()
@@ -418,8 +421,10 @@ private fun EmptyFoldersBody(
                 }
                 HorizontalDivider()
             }
-            Button(onClick = onDeleteChosenFiles) {
-                Text(stringResource(R.string.tools_delete_ticked, state.emptyFileChosen.size))
+            if (state.emptyFileChosen.isNotEmpty()) {
+                Button(onClick = onDeleteChosenFiles) {
+                    Text(stringResource(R.string.tools_delete_ticked, state.emptyFileChosen.size))
+                }
             }
         }
         state.emptyFileCount?.let { count ->
@@ -629,7 +634,7 @@ private fun LargestBody(
             }
             HorizontalDivider()
         }
-        if (state.largest.isNotEmpty()) {
+        if (state.largestChosen.isNotEmpty()) {
             Button(onClick = onDeleteChosen) {
                 Text(stringResource(R.string.tools_delete_ticked, state.largestChosen.size))
             }

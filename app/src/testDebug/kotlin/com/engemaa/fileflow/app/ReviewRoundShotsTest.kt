@@ -355,6 +355,121 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "w900dp-h1500dp-xhdpi")
+    fun `the empty folder tool, with empty files under it`() {
+        val make = { id: String, name: String, bytes: Long ->
+            StorageFile(
+                id = id,
+                name = name,
+                parentId = "root",
+                isDirectory = false,
+                size = bytes,
+                modifiedAt = 1_700_000_000_000L,
+                mimeType = "text/plain",
+                providerId = "device",
+            )
+        }
+        render("review-tools-empty-files") {
+            com.engemaa.fileflow.feature.browser.pages.ToolFullScreen(
+                tool = com.engemaa.fileflow.feature.browser.pages.BrowserTool.EMPTY_FOLDERS,
+                state = com.engemaa.fileflow.feature.browser.ToolsState(
+                    emptyFolderCount = 1,
+                    emptyFolders = listOf(
+                        com.engemaa.fileflow.core.operations.EmptyFolder(
+                            make("f1", "old notes", 0L).copy(isDirectory = true),
+                            trail = listOf("Documents"),
+                        ),
+                    ),
+                    emptyFileCount = 2,
+                    emptyFiles = listOf(
+                        com.engemaa.fileflow.core.operations.EmptyFile(
+                            make("e1", "draft.txt", 0L),
+                            trail = listOf("Documents"),
+                        ),
+                        com.engemaa.fileflow.core.operations.EmptyFile(
+                            make("e2", "empty-note.md", 0L),
+                            trail = listOf("Documents", "old notes"),
+                        ),
+                    ),
+                    emptyFileChosen = setOf("e1"),
+                ),
+                files = emptyList(),
+                folderPath = "Documents",
+                storageRootWord = "Internal storage",
+                deviceStorageRootId = "root",
+                onPickFile = {},
+                onCopyChecksum = {},
+                onScope = {},
+                onMinBytes = {},
+                onRunLargest = {},
+                onRunEmptyFolders = {},
+                onToggleFolder = {},
+                onChooseAll = {},
+                onDeleteChosen = {},
+                onOpenFolder = {},
+                onBack = {},
+            )
+        }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w900dp-h1500dp-xhdpi")
+    fun `the large files tool, after a full scan, with the paths`() {
+        render("review-tools-large-full-scan") {
+            com.engemaa.fileflow.feature.browser.pages.ToolFullScreen(
+                tool = com.engemaa.fileflow.feature.browser.pages.BrowserTool.LARGEST,
+                state = com.engemaa.fileflow.feature.browser.ToolsState(
+                    minBytes = 10_485_760L,
+                    largestDeep = true,
+                    largestEntriesSeen = 412,
+                    largest = listOf(
+                        com.engemaa.fileflow.feature.browser.LargestFileView(
+                            id = "big1",
+                            name = "holiday.mp4",
+                            bytes = 486_539_264L,
+                            trail = listOf("Movies", "2024"),
+                            parentId = "m1",
+                            providerId = "device",
+                        ),
+                        com.engemaa.fileflow.feature.browser.LargestFileView(
+                            id = "big2",
+                            name = "backup.zip",
+                            bytes = 214_748_364L,
+                            trail = listOf("Download"),
+                            parentId = "d1",
+                            providerId = "device",
+                        ),
+                        com.engemaa.fileflow.feature.browser.LargestFileView(
+                            id = "big3",
+                            name = "recording.m4a",
+                            bytes = 47_185_920L,
+                            trail = listOf("Music", "Voice notes"),
+                            parentId = "v1",
+                            providerId = "device",
+                        ),
+                    ),
+                    largestChosen = setOf("big2"),
+                ),
+                files = emptyList(),
+                folderPath = "Internal storage",
+                storageRootWord = "Internal storage",
+                deviceStorageRootId = "root",
+                onPickFile = {},
+                onCopyChecksum = {},
+                onScope = {},
+                onMinBytes = {},
+                onRunLargest = {},
+                onRunEmptyFolders = {},
+                onToggleFolder = {},
+                onChooseAll = {},
+                onDeleteChosen = {},
+                onOpenFolder = {},
+                onBack = {},
+            )
+        }
+    }
+
+    @Test
     @Config(sdk = [34], qualifiers = "w1280dp-h900dp-land-xhdpi")
     fun `three files side by side, all of them in the frame`() {
         val lines = listOf(
