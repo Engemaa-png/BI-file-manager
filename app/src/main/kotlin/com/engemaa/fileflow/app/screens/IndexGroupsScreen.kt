@@ -304,13 +304,11 @@ internal fun IndexGroupDialog(
     // One block per type, which is how he builds it: a block holds the extensions of one kind
     // of thing. What is saved is the same set of extensions as before - this is how it is put
     // together, not what it means.
-    var blocks by remember {
-        mutableStateOf(
-            group?.scope?.extensions?.sorted()?.chunked(BLOCK_EXTENSIONS)?.map { it.toSet() }
-                ?.ifEmpty { listOf(emptySet()) }
-                ?: listOf(emptySet()),
-        )
-    }
+    val openingBlocks: List<Set<String>> =
+        group?.scope?.extensions?.sorted()?.chunked(BLOCK_EXTENSIONS)?.map { it.toSet() }
+            ?.ifEmpty { listOf(emptySet<String>()) }
+            ?: listOf(emptySet())
+    var blocks by remember { mutableStateOf(openingBlocks) }
     var extensions by remember {
         mutableStateOf(blocks.flatten().sorted().joinToString(", "))
     }
