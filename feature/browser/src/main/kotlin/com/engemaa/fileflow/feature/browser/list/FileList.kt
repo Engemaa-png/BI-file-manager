@@ -141,27 +141,49 @@ fun FileList(
     // bottom by scrolling used to be enough, so a plain scroll opened a question nobody
     // asked for. This watches what the list could not consume at its two ends - the pull -
     // and fires once per pull.
+    // He said the gesture was still not right: it fired on any drag rather than on a list
+    // that is stuck at its edge. Three things are asked of it now, and all three are what a
+    // pull past the end means: the list has to be able to move at all, it has to be sitting
+    // at that end, and the finger has to keep going after the list stopped taking it, by a
+    // distance he would recognise as a pull rather than as the end of a scroll.
     var pulledAt by remember { mutableStateOf<SecretGesture?>(null) }
-    val overscroll = remember(listState) {
+    var pulledBy by remember { mutableStateOf(0f) }
+    val pullNeeded = with(density) { 72.dp.toPx() }
+    val overscroll = remember(listState, pullNeeded) {
         object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
             override fun onPostScroll(
                 consumed: androidx.compose.ui.geometry.Offset,
                 available: androidx.compose.ui.geometry.Offset,
                 source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
             ): androidx.compose.ui.geometry.Offset {
-                if (available.y < -1f && !listState.canScrollForward) {
-                    if (pulledAt != SecretGesture.BOTTOM) {
+                // A fling is not a pull: only what the finger itself drags counts.
+                val byFinger =
+                    source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput
+                // A folder holding three files is at both of its ends at once and has no edge
+                // to pull past, so the gesture stays out of its way.
+                val hasEdge = listState.canScrollBackward || listState.canScrollForward
+                if (!byFinger || !hasEdge) {
+                    pulledBy = 0f
+                    return androidx.compose.ui.geometry.Offset.Zero
+                }
+                val atEnd = !listState.canScrollForward
+                val atStart = !listState.canScrollBackward
+                if (available.y < 0f && atEnd) {
+                    pulledBy += -available.y
+                    if (pulledBy >= pullNeeded && pulledAt != SecretGesture.BOTTOM) {
                         pulledAt = SecretGesture.BOTTOM
                         onReached(SecretGesture.BOTTOM)
                     }
-                } else if (available.y > 1f && !listState.canScrollBackward) {
-                    if (pulledAt != SecretGesture.TOP) {
+                } else if (available.y > 0f && atStart) {
+                    pulledBy += available.y
+                    if (pulledBy >= pullNeeded && pulledAt != SecretGesture.TOP) {
                         pulledAt = SecretGesture.TOP
                         onReached(SecretGesture.TOP)
                     }
-                } else if (consumed.y != 0f) {
+                } else {
+                    pulledBy = 0f
                     // A movement the list took is not a pull, so the next one can fire.
-                    pulledAt = null
+                    if (consumed.y != 0f) pulledAt = null
                 }
                 return androidx.compose.ui.geometry.Offset.Zero
             }
@@ -311,10 +333,19 @@ private fun FileRow(
             } else {
                 MaterialTheme.colorScheme.primary
             },
-            modifier = if (selecting && file.isDirectory) {
-                Modifier.clickable { onEnter(file) }
-            } else {
-                Modifier
+            // The picture on the row is where the second tap lives. He reported that a single
+            // tap on a text file now opens the editor, so a second tap could never arrive and
+            // the double tap that opens a hidden folder never fired: a press on the picture
+            // opens nothing, which leaves the double tap there for the taking. A folder is
+            // not a file to open, so its picture keeps doing what it did: while selecting it
+            // is the way into the folder.
+            modifier = when {
+                selecting && file.isDirectory -> Modifier.clickable { onEnter(file) }
+                file.isDirectory || manualMode -> Modifier
+                else -> Modifier.combinedClickable(
+                    onClick = {},
+                    onDoubleClick = { onDoubleTap(file) },
+                )
             },
         )
         Column(modifier = Modifier.weight(1f)) {
