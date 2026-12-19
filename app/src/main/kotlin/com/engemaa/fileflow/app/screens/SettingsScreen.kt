@@ -87,6 +87,7 @@ import com.engemaa.fileflow.core.bin.BinKeeper
 import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.Numbers
 import com.engemaa.fileflow.core.model.FileIconChoice
+import com.engemaa.fileflow.core.model.FileIconKey
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeAccents
@@ -803,6 +804,24 @@ private fun SettingsList(
     }
 }
 
+/**
+ * The kinds Catfe already draws an icon for, and which icon that is.
+ *
+ * The same choices the list makes for a file with nothing set: a folder, a document, a
+ * picture, a video, a piece of music, an archive, a PDF and code.
+ */
+private val BuiltInKinds: List<Pair<String, FileIconKey>> = listOf(
+    "txt" to FileIconKey.DOCUMENT,
+    "md" to FileIconKey.DOCUMENT,
+    "pdf" to FileIconKey.PDF,
+    "jpg" to FileIconKey.IMAGE,
+    "png" to FileIconKey.IMAGE,
+    "mp4" to FileIconKey.VIDEO,
+    "mp3" to FileIconKey.MUSIC,
+    "zip" to FileIconKey.ARCHIVE,
+    "json" to FileIconKey.CODE,
+)
+
 /** The icons saved for a whole kind of file, with a way to change each one. */
 @Composable
 private fun IconsSection(
@@ -818,12 +837,30 @@ private fun IconsSection(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    if (overrides.byExtension.isEmpty()) {
-        Text(
-            text = stringResource(R.string.icons_none_yet),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    } else {
+    // The kinds the app already draws with its own icons are listed too, so this page says
+    // what is in use rather than only what he has changed. An empty page read as "there are
+    // no icons", which was not true: md, txt and a folder all have one.
+    BuiltInKinds.forEach { (extension, builtIn) ->
+        if (extension !in overrides.byExtension) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                IconChoiceSwatch(choice = FileIconChoice.Builtin(builtIn), size = 26.dp)
+                Text(
+                    text = extensionLabel(extension),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { onEdit(extension) }) {
+                    Text(stringResource(R.string.icons_change))
+                }
+            }
+            HorizontalDivider()
+        }
+    }
+    if (overrides.byExtension.isNotEmpty()) {
         overrides.byExtension.toSortedMap().forEach { (extension, choice) ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
