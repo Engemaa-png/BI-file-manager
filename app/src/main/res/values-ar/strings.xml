@@ -974,4 +974,13 @@
     <string name="guide_secrets_ways_body">المجلد المخفي بيتفتح إما بشد القائمة بعد آخرها، أو بدوستين على الملف اللي سميته وقت ما خبيت. الضغط على صورة الصف مش بيفتح حاجة، وده اللي بيسيب الدوسة التانية فاضية.</string>
     <string name="guide_themes_saved_title">ثيمات محفوظة بالاسم</string>
     <string name="guide_themes_saved_body">الثيم اللي تعمله تقدر تسميه وتحفظه، ولما تدوس على واحد محفوظ بيتحمّل في المحرر عشان تشوفه قبل ما تحفظ.</string>
+    <string name="theme_saved_title">الثيمات المحفوظة</string>
+    <string name="theme_saved_keep">احفظ الثيم ده</string>
+    <string name="theme_saved_none">مفيش حاجة محفوظة لسه. أي ثيم يعجبك تقدر تسميه وتحفظه هنا.</string>
+    <string name="theme_saved_load">بيتحمّل في المحرر</string>
+    <string name="theme_saved_forget">امسح الثيم ده</string>
+    <string name="theme_saved_note">الألوان اللي عندك دلوقتي بتتحفظ بالاسم ده. مفيش حاجة بتتغير في التطبيق لحد ما تحفظ.</string>
+    <string name="theme_saved_name">الاسم</string>
+    <string name="theme_saved_keep_action">احفظ</string>
+    <string name="backup_themes_merge">الثيمات المحفوظة بتتضاف لللي عندك؛ والاسم المستخدم قبل كده بيفضل بثيمه.</string>
 </resources>

@@ -938,4 +938,13 @@
     <string name="guide_secrets_ways_body">A hidden folder opens either by pulling the list past its edge, or by a double tap on the file you named when you hid it. A press on a row\'s picture opens nothing, which leaves the second tap free.</string>
     <string name="guide_themes_saved_title">Themes kept by name</string>
     <string name="guide_themes_saved_body">A theme you make can be named and kept, and tapping a saved one loads it into the editor so you see it before you save it.</string>
+    <string name="theme_saved_title">Saved themes</string>
+    <string name="theme_saved_keep">Keep this theme</string>
+    <string name="theme_saved_none">Nothing kept yet. A theme you like can be named and kept here.</string>
+    <string name="theme_saved_load">Loads into the editor</string>
+    <string name="theme_saved_forget">Forget this theme</string>
+    <string name="theme_saved_note">The colours you have now are kept under this name. Nothing changes on the app until you save.</string>
+    <string name="theme_saved_name">Name</string>
+    <string name="theme_saved_keep_action">Keep</string>
+    <string name="backup_themes_merge">Saved themes are added to the ones you have; a name you already use keeps its theme.</string>
 </resources>

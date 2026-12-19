@@ -913,4 +913,13 @@
     <string name="guide_secrets_ways_body">Ein verborgener Ordner öffnet sich, indem du die Liste über ihr Ende hinaus ziehst, oder mit einem Doppeltipp auf die Datei, die du beim Verbergen genannt hast. Ein Tipp auf das Bild einer Zeile öffnet nichts und lässt den zweiten Tipp frei.</string>
     <string name="guide_themes_saved_title">Designs mit Namen</string>
     <string name="guide_themes_saved_body">Ein Design, das du baust, lässt sich benennen und behalten; ein Tipp auf ein gespeichertes lädt es in den Editor, damit du es vor dem Speichern siehst.</string>
+    <string name="theme_saved_title">Gespeicherte Designs</string>
+    <string name="theme_saved_keep">Dieses Design behalten</string>
+    <string name="theme_saved_none">Noch nichts behalten. Ein Design, das dir gefällt, lässt sich hier benennen und behalten.</string>
+    <string name="theme_saved_load">Lädt in den Editor</string>
+    <string name="theme_saved_forget">Dieses Design vergessen</string>
+    <string name="theme_saved_note">Die Farben, die du jetzt hast, werden unter diesem Namen behalten. In der App ändert sich nichts, bis du speicherst.</string>
+    <string name="theme_saved_name">Name</string>
+    <string name="theme_saved_keep_action">Behalten</string>
+    <string name="backup_themes_merge">Gespeicherte Designs kommen zu deinen dazu; ein bereits benutzter Name behält sein Design.</string>
 </resources>

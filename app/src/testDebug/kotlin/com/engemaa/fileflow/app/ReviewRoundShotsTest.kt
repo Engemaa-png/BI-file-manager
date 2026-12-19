@@ -5,10 +5,12 @@ import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.engemaa.fileflow.app.screens.SettingsScreen
 import com.engemaa.fileflow.core.bin.BinPolicy
@@ -276,6 +278,57 @@ class ReviewRoundShotsTest {
                 onExtract = {},
             )
         }
+    }
+
+    @Test
+    fun `the saved themes above the theme editor`() {
+        render("review-themes-saved") {
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier.padding(16.dp),
+            ) {
+                com.engemaa.fileflow.app.screens.ThemeEditor(
+                    saved = com.engemaa.fileflow.app.ThemeSettings(),
+                    onSave = {},
+                    onClose = {},
+                    onPreview = {},
+                    themes = listOf(
+                        com.engemaa.fileflow.app.SavedTheme(
+                            "Night work",
+                            com.engemaa.fileflow.app.ThemeSettings(
+                                mode = com.engemaa.fileflow.app.ThemeMode.DARK,
+                                accentSeed = 0xFF3E6B8A.toInt(),
+                            ),
+                        ),
+                        com.engemaa.fileflow.app.SavedTheme(
+                            "Peach mornings",
+                            com.engemaa.fileflow.app.ThemeSettings(
+                                accentSeed = 0xFFC98A5B.toInt(),
+                            ),
+                        ),
+                    ),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `every tag, including the ones this folder has nothing under`() {
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                com.engemaa.fileflow.feature.browser.dialogs.AllTagsDialog(
+                    tags = listOf("invoices", "work", "photos", "keep"),
+                    here = setOf("work"),
+                    active = "work",
+                    onSelect = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        saveDialogNoIdle("review-all-tags")
     }
 
     private fun dragItems() = listOf(

@@ -309,6 +309,22 @@ object AppBackup {
                 val values = files.optJSONObject(name) ?: return@forEach
                 val preferences = context.applicationContext
                     .getSharedPreferences(name, Context.MODE_PRIVATE)
+                // A theme he named after taking this backup must not disappear because an
+                // older file is put back, so the kept themes are merged rather than replaced:
+                // the ones here stay, and only names he does not have are added. Everything
+                // else in the part is written as it always was.
+                val keptThemes = if (name == ThemeStore.PREFERENCES_NAME) {
+                    SavedThemesStore.merge(
+                        here = SavedThemesStore.decode(
+                            preferences.getString(SavedThemesStore.KEY, null),
+                        ),
+                        fromBackup = SavedThemesStore.decode(
+                            values.optString(SavedThemesStore.KEY, null),
+                        ),
+                    )
+                } else {
+                    null
+                }
                 val editor = preferences.edit().clear()
                 val keys = values.keys()
                 while (keys.hasNext()) {
@@ -320,6 +336,9 @@ object AppBackup {
                         is Float -> editor.putFloat(key, value)
                         else -> editor.putString(key, value.toString())
                     }
+                }
+                if (!keptThemes.isNullOrEmpty()) {
+                    editor.putString(SavedThemesStore.KEY, SavedThemesStore.encode(keptThemes))
                 }
                 editor.apply()
             }

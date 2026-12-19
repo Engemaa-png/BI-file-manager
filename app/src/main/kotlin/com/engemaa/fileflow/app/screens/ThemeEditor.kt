@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -71,10 +72,15 @@ internal fun ThemeEditor(
     onSave: (ThemeSettings) -> Unit,
     onClose: () -> Unit,
     onPreview: (ThemeSettings?) -> Unit,
+    /** The themes he keeps by name, which live in the same preferences file as the theme. */
+    themes: List<com.engemaa.fileflow.app.SavedTheme> = emptyList(),
+    onKeepTheme: (String, ThemeSettings) -> Unit = { _, _ -> },
+    onForgetTheme: (String) -> Unit = {},
 ) {
     var draft by remember { mutableStateOf(saved) }
     var editing by remember { mutableStateOf<ThemeEditorSection?>(null) }
     var askingToSave by remember { mutableStateOf(false) }
+    var naming by remember { mutableStateOf(false) }
     val changed = draft != saved
 
     val section = editing
@@ -121,6 +127,52 @@ internal fun ThemeEditor(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // The themes he kept, above the sections. He asked for exactly this: name a theme
+        // and keep it, switch between them with one tap. A saved theme is put into the draft
+        // rather than onto the app, so the old/new comparison and Save still decide what he
+        // ends up with.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.theme_saved_title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { naming = true }) {
+                Text(stringResource(R.string.theme_saved_keep))
+            }
+        }
+        if (themes.isEmpty()) {
+            Text(
+                text = stringResource(R.string.theme_saved_none),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            themes.forEach { theme ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { draft = theme.settings }
+                            .padding(vertical = 6.dp),
+                    ) {
+                        Text(text = theme.name, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            text = stringResource(R.string.theme_saved_load),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = { onForgetTheme(theme.name) }) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.theme_saved_forget),
+                        )
+                    }
+                }
+            }
+        }
+
         ThemeEditorSection.entries.forEach { entry ->
             Card(
                 modifier = Modifier
@@ -160,6 +212,16 @@ internal fun ThemeEditor(
                 onClick = { if (changed) askingToSave = true else onClose() },
             ) { Text(stringResource(R.string.theme_editor_cancel)) }
         }
+    }
+
+    if (naming) {
+        ThemeNameDialog(
+            onKeep = { name ->
+                onKeepTheme(name, draft)
+                naming = false
+            },
+            onDismiss = { naming = false },
+        )
     }
 
     if (askingToSave) {
@@ -386,5 +448,49 @@ private fun draftOf(
         settingsSurface = saved.settingsSurface,
         settingsText = saved.settingsText,
         separatorColour = saved.separatorColour,
+    )
+}
+
+/**
+ * The name a theme is kept under.
+ *
+ * The name is the whole of what he is asked: the colours are the draft he already made, and
+ * the editor is still open behind this, so a name he does not like costs him nothing.
+ */
+@Composable
+private fun ThemeNameDialog(
+    onKeep: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    val valid = name.trim().isNotEmpty()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.theme_saved_keep)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.theme_saved_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.theme_saved_name)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onKeep(name.trim()) },
+                enabled = valid,
+            ) { Text(stringResource(R.string.theme_saved_keep_action)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.theme_editor_cancel)) }
+        },
     )
 }

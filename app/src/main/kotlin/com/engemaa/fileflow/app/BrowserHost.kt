@@ -236,6 +236,10 @@ internal fun BrowserHost(
 ) {
     val context = LocalContext.current
     // Which tools the Tools page offers, read once and re-read when he changes it.
+    // The themes he keeps by name. They share the theme's preferences file, so the backup
+    // part that already carries the theme carries them without a new part to remember.
+    val savedThemesStore = remember { com.engemaa.fileflow.app.SavedThemesStore(context) }
+    var savedThemes by remember { mutableStateOf(savedThemesStore.all()) }
     val toolStore = remember { ToolVisibilityStore(context) }
     var toolsVersion by remember { mutableStateOf(0) }
     val toolsShown = remember(toolsVersion) { toolStore.shown() }
@@ -622,6 +626,17 @@ internal fun BrowserHost(
         SettingsScreen(
             // The screen wears what the editor is showing, saved or not.
             savedTheme = theme,
+            // The themes he named, kept in the theme's own preferences file so a backup of
+            // the theme carries them too.
+            savedThemes = savedThemes,
+            onKeepTheme = { name, settings ->
+                savedThemesStore.keep(name, settings)
+                savedThemes = savedThemesStore.all()
+            },
+            onForgetTheme = { name ->
+                savedThemesStore.forget(name)
+                savedThemes = savedThemesStore.all()
+            },
             sort = state.sort,
             onSortChange = { chosen -> viewModel.setFolderOrder(chosen.folders) },
             language = language,
@@ -766,11 +781,15 @@ internal fun BrowserHost(
                                 )
                                 if (part in restoreChosen) {
                                     Text(
-                                        text = stringResource(
-                                            R.string.backup_replaces,
-                                            stringResource(part.labelRes()),
-                                            stringResource(part.holdsRes()),
-                                        ),
+                                        text = if (part == AppBackup.Part.THEMES) {
+                                            stringResource(R.string.backup_themes_merge)
+                                        } else {
+                                            stringResource(
+                                                R.string.backup_replaces,
+                                                stringResource(part.labelRes()),
+                                                stringResource(part.holdsRes()),
+                                            )
+                                        },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

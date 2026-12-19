@@ -32,7 +32,7 @@ import com.engemaa.fileflow.feature.browser.R
  * tap than after it.
  */
 @Composable
-internal fun AllTagsDialog(
+fun AllTagsDialog(
     tags: List<String>,
     here: Set<String>,
     active: String?,

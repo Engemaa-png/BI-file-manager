@@ -181,6 +181,10 @@ internal fun SettingsScreen(
      * did not.
      */
     savedTheme: ThemeSettings = theme,
+    /** The themes he keeps by name, shown above the editor's sections. */
+    savedThemes: List<com.engemaa.fileflow.app.SavedTheme> = emptyList(),
+    onKeepTheme: (String, ThemeSettings) -> Unit = { _, _ -> },
+    onForgetTheme: (String) -> Unit = {},
     /** The order the list is in, and where a change to it goes. */
     sort: com.engemaa.fileflow.core.model.SortSpec =
         com.engemaa.fileflow.core.model.SortSpec(),
@@ -335,6 +339,9 @@ internal fun SettingsScreen(
                             },
                             onClose = { themeEditorOpen = false },
                             onPreview = onPreviewTheme,
+                            themes = savedThemes,
+                            onKeepTheme = onKeepTheme,
+                            onForgetTheme = onForgetTheme,
                         )
                     } else {
                         ThemeEditorEntry(

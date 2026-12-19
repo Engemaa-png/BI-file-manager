@@ -140,7 +140,7 @@ class ThemeStore(context: Context) {
             .apply()
     }
 
-    private companion object {
+    companion object {
         const val PREFERENCES_NAME = "catfe_theme"
         const val KEY_MODE = "mode"
         const val KEY_ACCENT = "accent"
