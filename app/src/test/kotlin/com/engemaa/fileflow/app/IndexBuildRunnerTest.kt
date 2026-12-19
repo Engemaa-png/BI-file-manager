@@ -84,19 +84,25 @@ class IndexBuildRunnerTest {
     }
 
     @Test
-    fun `a second build is refused while one is running`() {
+    fun `a second build waits its turn instead of being refused`() {
         val first = IndexGroup(id = "one", name = "One")
         val second = IndexGroup(id = "two", name = "Two")
         store.saveGroup(first)
         store.saveGroup(second)
 
-        runner.start(first)
-        // The walk over three files may already be finished by now on a fast machine, so the
-        // refusal is only asserted when it is genuinely still running.
-        if (runner.busy) {
-            assertFalse("the second is refused", runner.start(second))
+        // Asking for two in a row is a queue now, not a refusal: he reported that starting
+        // one index blocked the rest, so the second was never built at all.
+        assertTrue("the first is accepted", runner.start(first))
+        assertTrue("the second is accepted", runner.start(second))
+
+        // Both are built, one after the other, and the last one to land is the second.
+        val deadline = System.currentTimeMillis() + 10_000
+        var built = store.groups().filter { it.state.exists }.map { it.name }
+        while (System.currentTimeMillis() < deadline && built.size < 2) {
+            Thread.sleep(20)
+            built = store.groups().filter { it.state.exists }.map { it.name }
         }
-        awaitFinished()
+        assertTrue("both groups were built: " + built, built.containsAll(listOf("One", "Two")))
     }
 
     private fun awaitFinished(): IndexBuildProgress {
