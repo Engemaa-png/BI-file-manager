@@ -693,4 +693,9 @@
         <item>كتاب</item>
         <item>قفل</item>
     </string-array>
+    <string name="archive_place_back">رجوع</string>
+    <string name="archive_place_top">جوه الأرشيف</string>
+    <string name="archive_place_extract">استخراج</string>
+    <string name="archive_place_note">مفيش حاجة بتتفك: المجلدات بتتقري من الأرشيف نفسه.</string>
+    <string name="archive_place_empty">المجلد ده فاضي.</string>
 </resources>

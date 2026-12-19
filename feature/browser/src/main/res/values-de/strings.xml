@@ -575,4 +575,9 @@
         <item>Buch</item>
         <item>Schloss</item>
     </string-array>
+    <string name="archive_place_back">Zurück</string>
+    <string name="archive_place_top">Im Archiv</string>
+    <string name="archive_place_extract">Entpacken</string>
+    <string name="archive_place_note">Nichts wird entpackt: die Ordner werden aus dem Archiv selbst gelesen.</string>
+    <string name="archive_place_empty">Dieser Ordner ist leer.</string>
 </resources>

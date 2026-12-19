@@ -582,4 +582,9 @@
         <item>Book</item>
         <item>Lock</item>
     </string-array>
+    <string name="archive_place_back">Back</string>
+    <string name="archive_place_top">Inside the archive</string>
+    <string name="archive_place_extract">Extract</string>
+    <string name="archive_place_note">Nothing is unpacked: the folders are read from the archive itself.</string>
+    <string name="archive_place_empty">This folder is empty.</string>
 </resources>

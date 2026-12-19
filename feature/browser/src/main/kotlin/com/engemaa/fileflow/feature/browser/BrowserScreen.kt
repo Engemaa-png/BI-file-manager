@@ -759,13 +759,27 @@ fun BrowserScreen(
     }
 
     state.preview?.let { preview ->
-        PreviewDialog(
-            state = preview,
-            onDismiss = actions.dismissPreview,
-            onOpenFolder = actions.openArchiveFolder,
-            onUp = actions.archiveUp,
-            onExtract = actions.extractPreviewed,
-        )
+        // An archive is a place, not a dialog: it opens full screen, named after itself, and
+        // its folders are walked without extracting anything.
+        if (preview.kind == com.engemaa.fileflow.core.model.PreviewKind.ARCHIVE &&
+            preview.entries.isNotEmpty()
+        ) {
+            com.engemaa.fileflow.feature.browser.pages.ArchiveFolderScreen(
+                state = preview,
+                onOpenFolder = actions.openArchiveFolder,
+                onUp = actions.archiveUp,
+                onClose = actions.dismissPreview,
+                onExtract = actions.extractPreviewed,
+            )
+        } else {
+            PreviewDialog(
+                state = preview,
+                onDismiss = actions.dismissPreview,
+                onOpenFolder = actions.openArchiveFolder,
+                onUp = actions.archiveUp,
+                onExtract = actions.extractPreviewed,
+            )
+        }
     }
 
     if (state.selectionTags) {

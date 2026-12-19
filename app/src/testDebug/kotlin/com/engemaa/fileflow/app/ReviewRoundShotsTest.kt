@@ -189,6 +189,46 @@ class ReviewRoundShotsTest {
         }
     }
 
+    @Test
+    fun `a zip opened as a place, with folders to walk into`() {
+        val state = com.engemaa.fileflow.feature.browser.dialogs.PreviewState(
+            name = "Photos-2026.zip",
+            kind = com.engemaa.fileflow.core.model.PreviewKind.ARCHIVE,
+            loading = false,
+            entries = listOf(
+                com.engemaa.fileflow.feature.browser.dialogs.PreviewEntry(
+                    path = "DCIM/",
+                    size = 0,
+                    isDirectory = true,
+                ),
+                com.engemaa.fileflow.feature.browser.dialogs.PreviewEntry(
+                    path = "DCIM/IMG_0001.jpg",
+                    size = 2_400_000,
+                    isDirectory = false,
+                ),
+                com.engemaa.fileflow.feature.browser.dialogs.PreviewEntry(
+                    path = "notes.txt",
+                    size = 1_200,
+                    isDirectory = false,
+                ),
+                com.engemaa.fileflow.feature.browser.dialogs.PreviewEntry(
+                    path = "README.md",
+                    size = 3_400,
+                    isDirectory = false,
+                ),
+            ),
+        )
+        render("review-archive-place") {
+            com.engemaa.fileflow.feature.browser.pages.ArchiveFolderScreen(
+                state = state,
+                onOpenFolder = {},
+                onUp = {},
+                onClose = {},
+                onExtract = {},
+            )
+        }
+    }
+
     private fun dragItems() = listOf(
         file("notes.txt"),
         file("report.pdf"),
