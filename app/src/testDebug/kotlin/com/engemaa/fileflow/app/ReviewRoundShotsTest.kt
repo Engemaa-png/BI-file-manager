@@ -74,11 +74,20 @@ class ReviewRoundShotsTest {
         return save(name)
     }
 
-    private fun dialog(name: String): Bitmap {
-        compose.waitForIdle()
+    /**
+     * Draws the dialog without waiting for the screen to go idle.
+     *
+     * The collections sheet holds the field that names a new collection, and a text field's
+     * cursor blinks forever: anything that waits for the screen to settle waits a minute and
+     * then fails with "Compose did not get idle". That was the only thing wrong with the
+     * collections shot; the sheet itself draws. The clock is advanced by hand instead.
+     */
+    private fun saveDialogNoIdle(name: String): Bitmap {
         val view = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
         if (view.width == 0 || view.height == 0) {
             val width = compose.activity.window.decorView.width.coerceAtLeast(822)
+            // A ceiling, not a suggestion: the sheet's body scrolls, and a scrolling body told
+            // its height is unbounded measures itself to nothing at all.
             val height = compose.activity.window.decorView.height.coerceAtLeast(1578)
             view.measure(
                 android.view.View.MeasureSpec.makeMeasureSpec(width, android.view.View.MeasureSpec.EXACTLY),
@@ -132,17 +141,23 @@ class ReviewRoundShotsTest {
             destinationFolderId = null,
             destinationFolderName = null,
         )
-        render("review-collections") {
-            CollectionsDialog(
-                collections = listOf(collection),
-                onOpen = {},
-                onCreate = { _, _, _ -> },
-                onSetFolder = { _, _, _ -> },
-                onDelete = {},
-                onDismiss = {},
-            )
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                CollectionsDialog(
+                    collections = listOf(collection),
+                    onOpen = {},
+                    onCreate = { _, _, _ -> },
+                    onSetFolder = { _, _, _ -> },
+                    onDelete = {},
+                    onDismiss = {},
+                )
+            }
         }
-        dialog("review-collections")
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        saveDialogNoIdle("review-collections")
     }
 
     @Test
