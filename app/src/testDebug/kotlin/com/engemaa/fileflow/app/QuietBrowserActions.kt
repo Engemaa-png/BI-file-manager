@@ -176,6 +176,7 @@ internal fun quietActions(
     toggleSpace = {},
     chooseAllSpace = {},
     deleteChosenSpace = {},
+    compressChosenSpace = {},
     runEmptyFileScan = {},
     toggleEmptyFile = {},
     chooseAllEmptyFiles = {},

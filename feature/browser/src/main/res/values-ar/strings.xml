@@ -795,4 +795,5 @@
     <string name="tools_space_full_note">المسح الكامل بيقيس كل فولدر تحت ده مهما كان جواه، وبيكتب مكان كل واحد. دوس Open على فولدر تشوف ال جواه.</string>
     <string name="tools_space_up">رجوع لفوق</string>
     <string name="tools_open">افتح</string>
+    <string name="tools_compress_ticked">اضغط ال %1$d المحددين</string>
 </resources>

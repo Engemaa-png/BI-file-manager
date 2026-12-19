@@ -91,6 +91,7 @@ fun ToolFullScreen(
     onToggleSpace: (String) -> Unit = {},
     onChooseAllSpace: (Boolean) -> Unit = {},
     onDeleteChosenSpace: () -> Unit = {},
+    onCompressChosenSpace: () -> Unit = {},
     onToggleLargest: (String) -> Unit = {},
     onChooseAllLargest: (Boolean) -> Unit = {},
     onDeleteChosenLargest: () -> Unit = {},
@@ -189,6 +190,7 @@ fun ToolFullScreen(
                     onToggle = onToggleSpace,
                     onChooseAll = onChooseAllSpace,
                     onDeleteChosen = onDeleteChosenSpace,
+                    onCompressChosen = onCompressChosenSpace,
                 )
                 BrowserTool.DUPLICATES -> DuplicatesBody(state = state)
             }
@@ -697,6 +699,7 @@ private fun SpaceBody(
     onToggle: (String) -> Unit,
     onChooseAll: (Boolean) -> Unit,
     onDeleteChosen: () -> Unit,
+    onCompressChosen: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -817,8 +820,13 @@ private fun SpaceBody(
                     HorizontalDivider()
                 }
                 if (state.spaceChosen.isNotEmpty()) {
-                    Button(onClick = onDeleteChosen) {
-                        Text(stringResource(R.string.tools_delete_ticked, state.spaceChosen.size))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = onCompressChosen) {
+                            Text(stringResource(R.string.tools_compress_ticked, state.spaceChosen.size))
+                        }
+                        Button(onClick = onDeleteChosen) {
+                            Text(stringResource(R.string.tools_delete_ticked, state.spaceChosen.size))
+                        }
                     }
                 }
             }

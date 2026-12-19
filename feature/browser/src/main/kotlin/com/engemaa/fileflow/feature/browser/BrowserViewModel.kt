@@ -5081,6 +5081,58 @@ class BrowserViewModel(
     fun runSpaceFullScan() = scanSpace(deep = true, root = null)
 
     /**
+     * Packs each ticked folder into an archive beside it.
+     *
+     * His other half of "delete or compress them". One archive per folder, written next to
+     * the folder it came from and named after it, so the result is a zip he can move or send
+     * rather than a folder that takes the room. The contents are not wrapped in another
+     * folder named after the archive: the folder being packed already is that folder, and
+     * wrapping it again would open as Movies/Movies.
+     */
+    fun compressChosenSpace() {
+        val tools = _state.value.tools ?: return
+        val chosenIds = tools.spaceChosen
+        if (chosenIds.isEmpty()) {
+            setMessage("Nothing is ticked, so nothing was compressed.")
+            return
+        }
+        val chosen = tools.space.filter { it.id != null && it.id in chosenIds }
+        trackedLaunch {
+            runAction("Compress") {
+                val made = mutableListOf<String>()
+                chosen.forEach { row ->
+                    val id = row.id ?: return@forEach
+                    val parentId = row.parentId ?: _state.value.folderId ?: return@forEach
+                    val folder = StorageFile(
+                        id = id,
+                        name = row.name,
+                        parentId = parentId,
+                        isDirectory = true,
+                        size = null,
+                        modifiedAt = null,
+                        mimeType = null,
+                        providerId = row.providerId,
+                    )
+                    val sources = archiveBridge.sources(listOf(folder))
+                    if (sources.isEmpty()) return@forEach
+                    val taken = provider.namesIn(parentId)
+                    val targetName = FileNames.uniqueName(ArchiveType.ZIP.fileNameFor(row.name), taken)
+                    writeArchive(ArchiveType.ZIP, parentId, targetName, sources)
+                    made += targetName
+                }
+                setMessage(
+                    when (made.size) {
+                        0 -> "Nothing could be compressed."
+                        1 -> "Compressed " + made.first()
+                        else -> made.size.toString() + " folders compressed"
+                    },
+                )
+                _state.update { it.copy(tools = it.tools?.copy(spaceChosen = emptySet())) }
+            }
+        }
+    }
+
+    /**
      * Opens one folder from the space list, and measures what is inside it.
      *
      * Drilling down rather than walking there: the screen keeps its place, and the numbers

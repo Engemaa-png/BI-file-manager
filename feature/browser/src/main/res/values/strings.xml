@@ -684,4 +684,5 @@
     <string name="tools_space_full_note">The full scan measures every folder under this one, however deep, and says where each one is. Tap Open on a folder to see what is inside it.</string>
     <string name="tools_space_up">Back up</string>
     <string name="tools_open">Open</string>
+    <string name="tools_compress_ticked">Compress the %1$d ticked</string>
 </resources>

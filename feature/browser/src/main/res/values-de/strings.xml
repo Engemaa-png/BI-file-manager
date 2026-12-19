@@ -677,4 +677,5 @@
     <string name="tools_space_full_note">Der vollstaendige Scan misst jeden Ordner darunter, so tief er auch liegt, und sagt wo er ist. Tippe auf Open, um zu sehen was drin ist.</string>
     <string name="tools_space_up">Nach oben</string>
     <string name="tools_open">Oeffnen</string>
+    <string name="tools_compress_ticked">Die %1$d markierten packen</string>
 </resources>

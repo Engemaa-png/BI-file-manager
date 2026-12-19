@@ -280,6 +280,7 @@ class BrowserActions(
     val toggleSpace: (String) -> Unit,
     val chooseAllSpace: (Boolean) -> Unit,
     val deleteChosenSpace: () -> Unit,
+    val compressChosenSpace: () -> Unit,
     /** The empty-files half of the empty-folder tool. */
     val runEmptyFileScan: () -> Unit,
     val toggleEmptyFile: (String) -> Unit,
@@ -481,6 +482,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         toggleSpace = viewModel::toggleSpace,
         chooseAllSpace = viewModel::chooseAllSpace,
         deleteChosenSpace = viewModel::deleteChosenSpace,
+        compressChosenSpace = viewModel::compressChosenSpace,
         runEmptyFileScan = viewModel::runEmptyFileScan,
         toggleEmptyFile = viewModel::toggleEmptyFile,
         chooseAllEmptyFiles = viewModel::chooseAllEmptyFiles,

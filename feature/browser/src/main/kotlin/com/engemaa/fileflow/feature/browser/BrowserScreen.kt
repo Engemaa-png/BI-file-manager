@@ -1018,6 +1018,7 @@ fun BrowserScreen(
             onToggleSpace = actions.toggleSpace,
             onChooseAllSpace = actions.chooseAllSpace,
             onDeleteChosenSpace = actions.deleteChosenSpace,
+            onCompressChosenSpace = actions.compressChosenSpace,
             onToggleLargest = actions.toggleLargestFile,
             onChooseAllLargest = actions.chooseAllLargest,
             onDeleteChosenLargest = actions.deleteChosenLargest,
