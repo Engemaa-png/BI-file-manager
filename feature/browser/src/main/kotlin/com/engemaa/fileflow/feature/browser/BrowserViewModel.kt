@@ -4385,6 +4385,142 @@ class BrowserViewModel(
         }
     }
 
+    /**
+     * Opens one line of the comparison for editing.
+     *
+     * His sixth: the files can be changed from inside the comparison, one line at a time,
+     * rather than walking back to the folder, opening the editor, and losing the comparison.
+     * The line is taken from the file as it was read, so what he edits is what the panels
+     * showed him.
+     */
+    fun openDiffLineEdit(fileIndex: Int, line: Int) {
+        val diff = _state.value.diff ?: return
+        val text = when (fileIndex) {
+            0 -> diff.firstText
+            1 -> diff.secondText
+            else -> return
+        }
+        val lines = text.split("\n")
+        if (line !in lines.indices) return
+        _state.update { current ->
+            val open = current.diff ?: return@update current
+            current.copy(
+                diff = open.copy(
+                    editOpen = true,
+                    editFileIndex = fileIndex,
+                    editLine = line,
+                    editText = lines[line],
+                    editAddToAll = false,
+                ),
+            )
+        }
+    }
+
+    /** What the line says while he is typing it. */
+    fun setDiffEditText(text: String) {
+        _state.update { current ->
+            val open = current.diff ?: return@update current
+            current.copy(diff = open.copy(editText = text))
+        }
+    }
+
+    /** His add-to-all switch, turned on or off while the line is open. */
+    fun setDiffEditAddToAll(on: Boolean) {
+        _state.update { current ->
+            val open = current.diff ?: return@update current
+            current.copy(diff = open.copy(editAddToAll = on))
+        }
+    }
+
+    fun closeDiffLineEdit() {
+        _state.update { current ->
+            val open = current.diff ?: return@update current
+            current.copy(diff = open.copy(editOpen = false))
+        }
+    }
+
+    /**
+     * Writes the edited line back, and the comparison is worked out again.
+     *
+     * One line is replaced by its position in its own file, and with add-to-all on the same
+     * line number in the other file gets the same words - which is what he asked for: what he
+     * writes in one file goes down to all of them. Only the files whose text actually changed
+     * are written, and the entry is the journaled replace, so undo puts both back.
+     */
+    fun saveDiffLineEdit() {
+        val diff = _state.value.diff ?: return
+        if (!diff.editOpen) return
+        val first = diff.firstFile
+        val second = diff.secondFile
+        if (first == null || second == null) return
+        val newText = diff.editText
+        fun withLine(text: String): String {
+            val lines = text.split("\n").toMutableList()
+            if (diff.editLine !in lines.indices) return text
+            lines[diff.editLine] = newText
+            return lines.joinToString("\n")
+        }
+        val firstNew = if (diff.editFileIndex == 0 || diff.editAddToAll) withLine(diff.firstText) else diff.firstText
+        val secondNew = if (diff.editFileIndex == 1 || diff.editAddToAll) withLine(diff.secondText) else diff.secondText
+        if (firstNew == diff.firstText && secondNew == diff.secondText) {
+            closeDiffLineEdit()
+            return
+        }
+        trackedLaunch {
+            runAction("Edit a line in the comparison") {
+                val journal = mutableListOf<LoggedEntry>()
+                suspend fun write(file: StorageFile, text: String, before: String) {
+                    journaledWork(
+                        operation = "Edit a line in the comparison",
+                        source = file.name,
+                        destination = _state.value.currentName,
+                        total = 1,
+                    ) {
+                        provider.openWrite(
+                            parentId = requireNotNull(file.parentId) {
+                                "a file with no folder cannot be written back"
+                            },
+                            name = file.name,
+                            mimeType = file.mimeType ?: "text/plain",
+                        ).use { out -> out.write(text.toByteArray(Charsets.UTF_8)) }
+                    }
+                    journal += LoggedEntry(
+                        fileId = file.id,
+                        name = file.name,
+                        previousText = if (before.length <= MAX_REPLACE_UNDO_CHARS) before else null,
+                        replacedPlaces = 1,
+                    )
+                }
+                if (firstNew != diff.firstText) write(first, firstNew, diff.firstText)
+                if (secondNew != diff.secondText) write(second, secondNew, diff.secondText)
+                val report = TextDiff.compare(firstNew, secondNew, diff.strictness)
+                _state.update { current ->
+                    val open = current.diff ?: return@update current
+                    current.copy(
+                        diff = open.copy(
+                            lines = report.lines,
+                            firstTotal = report.firstTotal,
+                            secondTotal = report.secondTotal,
+                            firstCompared = report.firstCompared,
+                            secondCompared = report.secondCompared,
+                            firstText = firstNew,
+                            secondText = secondNew,
+                            editOpen = false,
+                        ),
+                    )
+                }
+                record(LoggedOperationKind.REPLACE, journal)
+                setMessage(
+                    if (journal.size == 1) {
+                        "Changed the line in " + journal.first().name
+                    } else {
+                        "Changed the line in both files"
+                    },
+                )
+            }
+        }
+    }
+
     /** Opens the question about carrying one file's lines across so the two match. */
     fun openDiffMatch() {
         _state.update { current ->

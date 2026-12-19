@@ -678,4 +678,8 @@
     <string name="tools_space_up">Nach oben</string>
     <string name="tools_open">Oeffnen</string>
     <string name="tools_compress_ticked">Die %1$d markierten packen</string>
+    <string name="compare_edit_line">Bearbeiten</string>
+    <string name="compare_edit_line_title">Zeile %1$d</string>
+    <string name="compare_edit_save">Zeile speichern</string>
+    <string name="compare_add_to_all">Add to all: auch in die andere Datei schreiben</string>
 </resources>

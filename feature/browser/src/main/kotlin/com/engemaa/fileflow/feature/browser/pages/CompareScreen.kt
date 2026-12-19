@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,6 +29,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -86,6 +89,18 @@ fun CompareScreen(
     onMatch: () -> Unit = {},
     /** The files after the first, each with a panel of its own. Empty for a pair. */
     others: List<com.engemaa.fileflow.feature.browser.DiffPanel> = emptyList(),
+    /** Opens one line for editing: which file, and which line of it. Null leaves the panels read-only. */
+    onEditLine: ((Int, Int) -> Unit)? = null,
+    /** The line being edited, and his add-to-all switch. */
+    editOpen: Boolean = false,
+    editText: String = "",
+    editLine: Int = 0,
+    editFileIndex: Int = 0,
+    editAddToAll: Boolean = false,
+    onEditText: (String) -> Unit = {},
+    onEditAddToAll: (Boolean) -> Unit = {},
+    onEditCancel: () -> Unit = {},
+    onEditSave: () -> Unit = {},
 ) {
     val partial = (firstCompared in 1 until firstTotal) ||
         (secondCompared in 1 until secondTotal) ||
@@ -104,8 +119,34 @@ fun CompareScreen(
             com.engemaa.fileflow.feature.browser.DiffFilter.SAME -> line.kind == DiffKind.SAME
         }
     }
-    val first = shown.filter { it.kind != DiffKind.ADDED }
-    val second = shown.filter { it.kind != DiffKind.REMOVED }
+    // Each panel's rows carry the line's own number in its file. The number is counted
+    // before the filter, so hiding the matches or the differences cannot move it.
+    val firstRows = mutableListOf<Pair<Int, DiffLine>>()
+    val secondRows = mutableListOf<Pair<Int, DiffLine>>()
+    run {
+        var firstLine = 0
+        var secondLine = 0
+        lines.forEach { line ->
+            when (line.kind) {
+                DiffKind.SAME -> {
+                    firstRows += firstLine++ to line
+                    secondRows += secondLine++ to line
+                }
+                DiffKind.REMOVED -> firstRows += firstLine++ to line
+                DiffKind.ADDED -> secondRows += secondLine++ to line
+            }
+        }
+    }
+    val visible: (DiffLine) -> Boolean = { line ->
+        when (filter) {
+            com.engemaa.fileflow.feature.browser.DiffFilter.ALL -> true
+            com.engemaa.fileflow.feature.browser.DiffFilter.DIFFERENCES ->
+                line.kind != DiffKind.SAME
+            com.engemaa.fileflow.feature.browser.DiffFilter.SAME -> line.kind == DiffKind.SAME
+        }
+    }
+    val first = firstRows.filter { visible(it.second) }
+    val second = secondRows.filter { visible(it.second) }
     val changed = lines.count { it.kind != DiffKind.SAME }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -277,7 +318,7 @@ fun CompareScreen(
                 ) {
                     Panel(
                         title = firstName,
-                        lines = lines.filter { it.kind != DiffKind.ADDED },
+                        lines = numbered(lines.filter { it.kind != DiffKind.ADDED }),
                         mark = DiffKind.REMOVED,
                         modifier = Modifier.width(260.dp),
                     )
@@ -285,7 +326,7 @@ fun CompareScreen(
                         VerticalDivider(modifier = Modifier.fillMaxHeight().width(1.dp))
                         Panel(
                             title = other.name,
-                            lines = other.lines.filter { it.kind != DiffKind.REMOVED },
+                            lines = numbered(other.lines.filter { it.kind != DiffKind.REMOVED }),
                             mark = DiffKind.ADDED,
                             modifier = Modifier.width(260.dp),
                         )
@@ -336,6 +377,7 @@ fun CompareScreen(
                     lines = first,
                     mark = DiffKind.REMOVED,
                     modifier = Modifier.weight(1f),
+                    onEdit = onEditLine?.let { edit -> { line: Int -> edit(0, line) } },
                 )
                 VerticalDivider(modifier = Modifier.fillMaxHeight().width(1.dp))
                 Panel(
@@ -343,6 +385,43 @@ fun CompareScreen(
                     lines = second,
                     mark = DiffKind.ADDED,
                     modifier = Modifier.weight(1f),
+                    onEdit = onEditLine?.let { edit -> { line: Int -> edit(1, line) } },
+                )
+            }
+            if (editOpen) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = onEditCancel,
+                    title = { Text(stringResource(R.string.compare_edit_line_title, editLine + 1)) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = editText,
+                                onValueChange = onEditText,
+                                singleLine = false,
+                                label = { Text(stringResource(R.string.compare_edit_line)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            // His add-to-all: the same words in the same place in the other file.
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Switch(checked = editAddToAll, onCheckedChange = onEditAddToAll)
+                                Text(
+                                    text = stringResource(R.string.compare_add_to_all),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(start = 8.dp),
+                                )
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = onEditSave) {
+                            Text(stringResource(R.string.compare_edit_save))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = onEditCancel) {
+                            Text(stringResource(R.string.compare_replace_cancel))
+                        }
+                    },
                 )
             }
         }
@@ -353,9 +432,10 @@ fun CompareScreen(
 @Composable
 private fun Panel(
     title: String,
-    lines: List<DiffLine>,
+    lines: List<Pair<Int, DiffLine>>,
     mark: DiffKind,
     modifier: Modifier = Modifier,
+    onEdit: ((Int) -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxHeight()) {
         Text(
@@ -381,7 +461,8 @@ private fun Panel(
             }
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize()) {
-                itemsIndexed(lines) { index, line ->
+                itemsIndexed(lines) { _, row ->
+                    val line = row.second
                     val mine = line.kind == mark
                     Row(
                         modifier = Modifier
@@ -396,7 +477,7 @@ private fun Panel(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = (index + 1).toString(),
+                            text = (row.first + 1).toString(),
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontFamily = FontFamily.Monospace,
                             ),
@@ -417,6 +498,19 @@ private fun Panel(
                                 .weight(1f)
                                 .padding(end = 6.dp, top = 2.dp),
                         )
+                        if (onEdit != null) {
+                            // The line is his to change: one tap opens it, and the file is
+                            // written when he saves rather than while he types.
+                            TextButton(
+                                onClick = { onEdit(row.first) },
+                                contentPadding = PaddingValues(horizontal = 4.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.compare_edit_line),
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -451,3 +545,12 @@ private fun PairedLine(
         )
     }
 }
+
+/**
+ * Lines with their own numbers, for a panel that is only being read.
+ *
+ * The pair view counts the numbers itself so they survive the filter; a panel of a third
+ * file has no such problem, and this is the same shape for it.
+ */
+private fun numbered(lines: List<DiffLine>): List<Pair<Int, DiffLine>> =
+    lines.mapIndexed { index, line -> index to line }

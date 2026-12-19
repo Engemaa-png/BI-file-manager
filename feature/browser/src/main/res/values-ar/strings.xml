@@ -796,4 +796,8 @@
     <string name="tools_space_up">رجوع لفوق</string>
     <string name="tools_open">افتح</string>
     <string name="tools_compress_ticked">اضغط ال %1$d المحددين</string>
+    <string name="compare_edit_line">تعديل</string>
+    <string name="compare_edit_line_title">السطر %1$d</string>
+    <string name="compare_edit_save">احفظ السطر</string>
+    <string name="compare_add_to_all">add to all: اكتبه في الملف التاني كمان</string>
 </resources>

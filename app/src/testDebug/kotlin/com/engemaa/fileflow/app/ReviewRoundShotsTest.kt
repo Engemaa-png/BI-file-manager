@@ -734,6 +734,80 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    fun `the comparison with a line open for editing, and add to all`() {
+        val lines = listOf(
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "shopping list",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.REMOVED,
+                "milk",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.ADDED,
+                "milk (two litres)",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "bread",
+            ),
+        )
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                com.engemaa.fileflow.feature.browser.pages.CompareScreen(
+                    firstName = "list-today.txt",
+                    secondName = "list-tomorrow.txt",
+                    lines = lines,
+                    onDismiss = {},
+                    onEditLine = { _, _ -> },
+                    editOpen = true,
+                    editText = "milk (two litres)",
+                    editLine = 2,
+                    editFileIndex = 1,
+                    editAddToAll = true,
+                )
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        saveDialogNoIdle("review-compare-edit-line")
+    }
+
+    @Test
+    fun `the comparison rows with the edit on each line`() {
+        val lines = listOf(
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "shopping list",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.REMOVED,
+                "milk",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.ADDED,
+                "milk (two litres)",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "bread",
+            ),
+        )
+        render("review-compare-edit-rows") {
+            com.engemaa.fileflow.feature.browser.pages.CompareScreen(
+                firstName = "list-today.txt",
+                secondName = "list-tomorrow.txt",
+                lines = lines,
+                onDismiss = {},
+                onEditLine = { _, _ -> },
+            )
+        }
+    }
+
+    @Test
     fun `the smart replace, saying how many places will change`() {
         compose.mainClock.autoAdvance = false
         compose.activity.setContent {

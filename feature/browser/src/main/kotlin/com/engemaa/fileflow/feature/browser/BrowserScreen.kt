@@ -764,6 +764,16 @@ fun BrowserScreen(
             onReplace = actions.openDiffReplace,
             onMatch = actions.openDiffMatch,
             others = diff.others,
+            onEditLine = if (diff.others.isEmpty()) actions.openDiffLineEdit else null,
+            editOpen = diff.editOpen,
+            editText = diff.editText,
+            editLine = diff.editLine,
+            editFileIndex = diff.editFileIndex,
+            editAddToAll = diff.editAddToAll,
+            onEditText = actions.setDiffEditText,
+            onEditAddToAll = actions.setDiffEditAddToAll,
+            onEditCancel = actions.closeDiffLineEdit,
+            onEditSave = actions.saveDiffLineEdit,
         )
     }
 

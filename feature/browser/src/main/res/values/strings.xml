@@ -685,4 +685,8 @@
     <string name="tools_space_up">Back up</string>
     <string name="tools_open">Open</string>
     <string name="tools_compress_ticked">Compress the %1$d ticked</string>
+    <string name="compare_edit_line">Edit</string>
+    <string name="compare_edit_line_title">Line %1$d</string>
+    <string name="compare_edit_save">Save the line</string>
+    <string name="compare_add_to_all">Add to all: write it into the other file too</string>
 </resources>

@@ -679,6 +679,15 @@ data class DiffState(
     val replaceOpen: Boolean = false,
     /** Whether the question about making one file the same as the other is open. */
     val matchOpen: Boolean = false,
+    /** Whether a line is being edited from inside the comparison. */
+    val editOpen: Boolean = false,
+    /** Which file's line, and which line of it: 0 is the first file, 1 the second. */
+    val editFileIndex: Int = 0,
+    val editLine: Int = 0,
+    /** What the line says while he is editing it. */
+    val editText: String = "",
+    /** His add-to-all switch: what he writes here goes into the other file as well. */
+    val editAddToAll: Boolean = false,
     /**
      * The files after the first, each with its own panel.
      *

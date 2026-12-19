@@ -188,6 +188,12 @@ class BrowserActions(
     val replaceInDiff: (String, String) -> Unit,
     /** Opens the question about carrying one file's lines across so the two match. */
     val openDiffMatch: () -> Unit,
+    /** Editing one line from inside the comparison, and his add-to-all switch. */
+    val openDiffLineEdit: (Int, Int) -> Unit,
+    val setDiffEditText: (String) -> Unit,
+    val setDiffEditAddToAll: (Boolean) -> Unit,
+    val closeDiffLineEdit: () -> Unit,
+    val saveDiffLineEdit: () -> Unit,
     val closeDiffMatch: () -> Unit,
     /** Writes one file's text into the other, keeping the first when keepFirst is true. */
     val matchDiff: (Boolean) -> Unit,
@@ -419,6 +425,11 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         closeDiffReplace = viewModel::closeDiffReplace,
         replaceInDiff = viewModel::replaceInDiff,
         openDiffMatch = viewModel::openDiffMatch,
+        openDiffLineEdit = viewModel::openDiffLineEdit,
+        setDiffEditText = viewModel::setDiffEditText,
+        setDiffEditAddToAll = viewModel::setDiffEditAddToAll,
+        closeDiffLineEdit = viewModel::closeDiffLineEdit,
+        saveDiffLineEdit = viewModel::saveDiffLineEdit,
         closeDiffMatch = viewModel::closeDiffMatch,
         matchDiff = viewModel::matchDiff,
         openRenameDocs = viewModel::openRenameDocs,
