@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -134,33 +135,44 @@ fun FileList(
     val drawn = order.mapNotNull { byId[it] }
 
     val listState = rememberLazyListState()
-    // A hidden folder can open on a scroll to one end of the list it used to be in. It fires
-    // when he arrives there after having been away, not when the folder opens already at the
-    // top: a gesture has to be made, not merely happen.
-    var wasAtTop by remember { mutableStateOf(false) }
-    var wasAtBottom by remember { mutableStateOf(false) }
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            val last = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-            val total = listState.layoutInfo.totalItemsCount
-            val top = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
-            val bottom = total > 0 && last == total - 1 &&
-                listState.layoutInfo.visibleItemsInfo.lastOrNull()?.offset?.let { offset ->
-                    offset + (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.size ?: 0) <=
-                        listState.layoutInfo.viewportEndOffset
-                } == true
-            top to bottom
-        }.collect { (top, bottom) ->
-            if (top && !wasAtTop && !wasAtBottom) onReached(SecretGesture.TOP)
-            if (bottom && !wasAtBottom && !wasAtTop) onReached(SecretGesture.BOTTOM)
-            wasAtTop = top
-            wasAtBottom = bottom
+
+    // The hidden-folder gesture fires when he pulls past the very end of the list, not when
+    // the list happens to be scrolled to its end. He reported the difference: reaching the
+    // bottom by scrolling used to be enough, so a plain scroll opened a question nobody
+    // asked for. This watches what the list could not consume at its two ends - the pull -
+    // and fires once per pull.
+    var pulledAt by remember { mutableStateOf<SecretGesture?>(null) }
+    val overscroll = remember(listState) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: androidx.compose.ui.geometry.Offset,
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+            ): androidx.compose.ui.geometry.Offset {
+                if (available.y < -1f && !listState.canScrollForward) {
+                    if (pulledAt != SecretGesture.BOTTOM) {
+                        pulledAt = SecretGesture.BOTTOM
+                        onReached(SecretGesture.BOTTOM)
+                    }
+                } else if (available.y > 1f && !listState.canScrollBackward) {
+                    if (pulledAt != SecretGesture.TOP) {
+                        pulledAt = SecretGesture.TOP
+                        onReached(SecretGesture.TOP)
+                    }
+                } else if (consumed.y != 0f) {
+                    // A movement the list took is not a pull, so the next one can fire.
+                    pulledAt = null
+                }
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
         }
     }
 
     LazyColumn(
         state = listState,
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(overscroll),
         // The New button floats over the bottom of the list, so the last row
         // has to be able to scroll clear of it.
         contentPadding = PaddingValues(bottom = 96.dp),
