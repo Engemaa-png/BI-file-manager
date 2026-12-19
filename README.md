@@ -531,6 +531,20 @@ Three files in `docs` describe it:
   index, shows its name as a chip, and answers from that index alone with no
   falling back, because that is what it says. Pointing "Scan in" at nothing says
   "Choose an index to search in" instead of searching somewhere else.
+- Every result says why it is there, in a small line under its name: "in the name",
+  "in the folder it is in", "from its tag", "from its type". A list of files that match
+  without saying how is a list he has to open one by one to trust, and the line answers
+  the question he is actually asking: why is this here. It is translated into all three
+  languages, and it reads at a glance next to the path line under it.
+- The results come back best first rather than in the order the folders were walked.
+  Three things decide it, in the order a person would use them: how well the name
+  matches what he typed (a name that starts with the words, then a word inside it, then
+  the folder it sits in), how recently the file changed, and how often he has opened it
+  before - each open counts a little, up to ten, after which more opens say nothing new.
+  A folder and a file that match equally well put the folder first, because a folder is
+  a place he can go. The counts are kept per place, so the same file id in two places is
+  two different files, and the least-opened ones are dropped once the store holds two
+  thousand.
 - The history page is a page of events: whether the app keeps a record at all, and how many
   operations it keeps, moved into Settings under History, where the rest of the settings are.
   The page still says where they went.

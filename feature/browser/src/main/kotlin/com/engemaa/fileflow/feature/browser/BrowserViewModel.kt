@@ -98,6 +98,7 @@ import com.engemaa.fileflow.feature.browser.list.visibleFiles
 import com.engemaa.fileflow.feature.browser.search.PathEntry
 import com.engemaa.fileflow.feature.browser.search.PathQuery
 import com.engemaa.fileflow.feature.browser.search.SearchQuery
+import com.engemaa.fileflow.feature.browser.search.SearchRank
 import com.engemaa.fileflow.feature.browser.search.SearchScope
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.feature.browser.pages.HistorySettingsRepository
@@ -107,6 +108,7 @@ import com.engemaa.fileflow.feature.browser.ports.ArchiveOptionsRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavouriteRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavourites
 import com.engemaa.fileflow.feature.browser.ports.BinBridge
+import com.engemaa.fileflow.feature.browser.ports.OpensBridge
 import com.engemaa.fileflow.feature.browser.ports.RecentDeleteBridge
 import com.engemaa.fileflow.feature.browser.ports.SecretBridge
 import com.engemaa.fileflow.core.secret.SecretGesture
@@ -168,6 +170,8 @@ class BrowserViewModel(
     private val secretBridge: SecretBridge? = null,
     /** The copy a delete leaves behind for five minutes when the bin is off. */
     private val recentDeletes: RecentDeleteBridge? = null,
+    /** How often each file has been opened, which is what the search ranks with. */
+    private val opens: OpensBridge? = null,
     /** The files he asked the app to keep an eye on, checked each time a place opens. */
     private val watchedFiles: WatchedFilesRepository? = null,
     /** The folders the device already has, offered as favourites until he removes one. */
@@ -711,6 +715,7 @@ class BrowserViewModel(
         if (file.isDirectory) {
             openFolder(file)
         } else {
+            opens?.record(file.providerId, file.id)
             _events.tryEmit(BrowserEvent.OpenFile(file))
         }
     }
@@ -2832,7 +2837,7 @@ class BrowserViewModel(
                     startLiveSearch(query, fellBack = true)
                     return@launch
                 }
-                val hits = entries.map { it.asSearchHit() }.filter { keeps(it) }
+                val hits = rank(entries.map { it.asSearchHit() }.filter { keeps(it) })
                 _state.update {
                     it.copy(
                         indexGroups = index.groups(),
@@ -2858,9 +2863,11 @@ class BrowserViewModel(
                 // and what they add comes after the index's own results.
                 val rest = withContext(Dispatchers.IO) { liveOutcome(query, _state.value) } ?: return@launch
                 val seen = hits.mapTo(mutableSetOf()) { it.file.providerId + "|" + it.file.id }
-                val extra = rest.hits
-                    .filter { keeps(it) }
-                    .filter { seen.add(it.file.providerId + "|" + it.file.id) }
+                val extra = rank(
+                    rest.hits
+                        .filter { keeps(it) }
+                        .filter { seen.add(it.file.providerId + "|" + it.file.id) },
+                )
                 _state.update {
                     it.copy(
                         searchOutcome = SearchOutcome(
@@ -2903,6 +2910,16 @@ class BrowserViewModel(
         val rootLabel = state.crumbs.joinToString(" / ") { it.name }
         val engine = if (scope == SearchScope.STORAGE) deepSearchEngine else searchEngine
         return engine.search(searchRoot, rootLabel, query)
+    }
+
+    /** The hits, best first, by the words he typed and what he actually opens. */
+    private fun rank(hits: List<SearchHit>): List<SearchHit> {
+        val text = _state.value.searchParsed?.text.orEmpty()
+        return SearchRank.order(
+            hits = hits,
+            text = text,
+            opens = { file -> opens?.count(file.providerId, file.id) ?: 0 },
+        )
     }
 
     /** Whether a hit passes the filters he typed, which are the ones on screen now. */

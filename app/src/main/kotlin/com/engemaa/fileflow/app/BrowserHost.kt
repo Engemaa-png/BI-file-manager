@@ -111,6 +111,7 @@ import com.engemaa.fileflow.app.data.ArchiveTypeStore
 import com.engemaa.fileflow.app.data.AutoFavouriteStore
 import com.engemaa.fileflow.app.data.DetailSettingsStore
 import com.engemaa.fileflow.app.data.PreferencesListingCache
+import com.engemaa.fileflow.app.data.OpenCountsStore
 import com.engemaa.fileflow.app.data.SearchIndexStore
 import com.engemaa.fileflow.app.data.SelectionActionStore
 import com.engemaa.fileflow.app.data.SheetItemStore
@@ -359,6 +360,10 @@ internal fun BrowserHost(
         ProviderSecretBridge(context = context, provider = provider)
     }
 
+    // How often each file has been opened, which is what the search ranks with. One store per
+    // place: the same id in two places is two different files.
+    val opens = remember(provider.providerId) { OpenCountsStore(context) }
+
     val viewModel: BrowserViewModel = viewModel(
         // Two panes are two browsers on the same place, so they need two view models:
         // the key is what keeps one pane's folder out of the other's.
@@ -372,6 +377,7 @@ internal fun BrowserHost(
                 indexBridge = index,
                 secretBridge = secrets,
                 recentDeletes = ProviderRecentDeletes(context, provider),
+                opens = opens,
                 deviceFolders = shortcuts,
                 autoFavourites = autoFavourites,
                 archiveOptions = archiveOptionsStore,
