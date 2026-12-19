@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import com.engemaa.fileflow.core.index.IndexGroup
 import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.model.FileIconChoice
@@ -104,13 +105,21 @@ fun SearchResults(
                             Text(search.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         },
                         trailingIcon = {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
-                                contentDescription = stringResource(R.string.search_saved_forget),
+                            // A cross this small is the only way to remove a saved search, so
+                            // it gets a target he can actually hit rather than the icon's own
+                            // 18dp: the box around it is what the finger lands on.
+                            Box(
                                 modifier = Modifier
-                                    .size(18.dp)
+                                    .size(28.dp)
                                     .clickable { onForgetSaved(search.id) },
-                            )
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Close,
+                                    contentDescription = stringResource(R.string.search_saved_forget),
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         },
                     )
                 }
