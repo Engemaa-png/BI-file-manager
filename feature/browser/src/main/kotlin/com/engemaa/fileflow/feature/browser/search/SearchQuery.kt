@@ -183,11 +183,17 @@ object SearchQuery {
         val words = text.trim().split(WHITESPACE).filter { it.isNotEmpty() }
         if (words.isEmpty()) return null
         val name = file.name.lowercase()
+        // The extension is part of the name, so a word that is only the type is asked about
+        // first: "txt" matched the type, not the letters of a name.
+        if (file.extension.isNotEmpty() &&
+            words.all { it.lowercase() == file.extension.lowercase() }
+        ) {
+            return Why.KIND
+        }
         if (words.all { name.startsWith(it.lowercase()) }) return Why.NAME_START
         if (words.all { name.contains(it.lowercase()) }) return Why.NAME
         if (words.all { folderPath.lowercase().contains(it.lowercase()) }) return Why.PATH
         if (words.all { word -> tags.any { it.contains(word, ignoreCase = true) } }) return Why.TAG
-        if (words.all { word -> file.extension.contains(word, ignoreCase = true) }) return Why.KIND
         return null
     }
 

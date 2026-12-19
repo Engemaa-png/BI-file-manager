@@ -51,10 +51,17 @@ class SearchQueryTest {
     }
 
     @Test
-    fun `an unknown filter is kept as a word and named`() {
+    fun `an unknown filter is searched for as a word`() {
         val parsed = SearchQuery.parse("report from:bob")
         assertEquals("report from:bob", parsed.text)
-        assertEquals(listOf("from:bob"), parsed.unknown)
+        assertTrue(parsed.filters.isEmpty)
+    }
+
+    @Test
+    fun `a known filter with a value it cannot read is named`() {
+        val parsed = SearchQuery.parse("after:someday size:huge")
+        assertEquals(listOf("after:someday", "size:huge"), parsed.unknown)
+        assertTrue(parsed.filters.isEmpty)
     }
 
     @Test
