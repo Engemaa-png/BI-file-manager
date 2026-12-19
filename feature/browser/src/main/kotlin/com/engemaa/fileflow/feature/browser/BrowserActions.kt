@@ -237,6 +237,10 @@ class BrowserActions(
     val copyChecksum: () -> Unit = {},
     val copyChecksumSha1: () -> Unit = {},
     val setHashQuery: (String) -> Unit = {},
+    /** Ticks a file in the compare tool's picker. */
+    val toggleComparePick: (StorageFile) -> Unit = {},
+    /** Compares the files ticked in the tools page. */
+    val openCompareFor: (List<StorageFile>) -> Unit = {},
     val searchByHash: () -> Unit = {},
     val setEmptyFolderScope: (EmptyFolderScope) -> Unit = {},
     val setLargestMinBytes: (Long) -> Unit = {},
@@ -425,6 +429,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         copyChecksum = viewModel::copyChecksum,
         copyChecksumSha1 = viewModel::copyChecksumSha1,
         setHashQuery = viewModel::setHashQuery,
+        toggleComparePick = viewModel::toggleComparePick,
+        openCompareFor = viewModel::openCompareFor,
         searchByHash = viewModel::searchByHash,
         setEmptyFolderScope = viewModel::setEmptyFolderScope,
         setLargestMinBytes = viewModel::setLargestMinBytes,

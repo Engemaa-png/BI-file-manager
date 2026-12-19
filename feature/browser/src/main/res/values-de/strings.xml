@@ -653,4 +653,13 @@
     <string name="tools_hash_find">Suchen</string>
     <string name="tools_hash_none">In den %1$d geprüften Dateien passte nichts.</string>
     <string name="tools_hash_found">%1$d Dateien passen, von %2$d geprüften.</string>
+    <string name="tool_compare">Vergleichen</string>
+    <string name="tool_compare_detail">Zwei oder mehr Textdateien nebeneinander, Änderungen markiert</string>
+    <string name="tools_compare_pick">Zwei oder mehr Dateien zum Vergleichen wählen</string>
+    <string name="tools_compare_run">Vergleichen</string>
+    <string name="tools_compare_note">Die zuerst gewählte Datei ist die, an der die anderen gemessen werden.</string>
+    <plurals name="compare_changed_lines">
+        <item quantity="one">%1$d Zeilen unterscheiden sich</item>
+        <item quantity="other">%1$d Zeile unterscheidet sich</item>
+    </plurals>
 </resources>

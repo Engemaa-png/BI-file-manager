@@ -14,6 +14,11 @@ enum class BrowserTool(
     @StringRes val title: Int,
     @StringRes val detail: Int,
 ) {
+    COMPARE(
+        id = "compare",
+        title = R.string.tool_compare,
+        detail = R.string.tool_compare_detail,
+    ),
     CHECKSUMS(
         id = "checksums",
         title = R.string.tool_checksums,

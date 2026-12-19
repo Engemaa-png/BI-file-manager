@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -31,6 +34,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,6 +84,8 @@ fun CompareScreen(
     onReplace: () -> Unit = {},
     /** Opens the question about carrying one file's lines across so the two match. */
     onMatch: () -> Unit = {},
+    /** The files after the first, each with a panel of its own. Empty for a pair. */
+    others: List<com.engemaa.fileflow.feature.browser.DiffPanel> = emptyList(),
 ) {
     val partial = (firstCompared in 1 until firstTotal) ||
         (secondCompared in 1 until secondTotal) ||
@@ -130,7 +136,11 @@ fun CompareScreen(
                     // thousand lines of a longer file is a sentence he would trust and should
                     // not, so a partial comparison never gets the plain verdict.
                     text = when {
-                        changed > 0 -> stringResource(R.string.compare_changed, changed)
+                        changed > 0 -> pluralStringResource(
+                            R.plurals.compare_changed_lines,
+                            changed,
+                            changed,
+                        )
                         partial -> stringResource(R.string.compare_same_so_far)
                         else -> stringResource(R.string.compare_identical)
                     },
@@ -176,7 +186,8 @@ fun CompareScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .height(48.dp)
+                    .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -217,6 +228,7 @@ fun CompareScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(48.dp)
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -241,7 +253,8 @@ fun CompareScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                    .height(48.dp)
+                    .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // His third: every two matching lines face each other and the rest go below.
@@ -252,7 +265,33 @@ fun CompareScreen(
                 )
             }
             HorizontalDivider()
-            if (linedUp) {
+            if (others.isNotEmpty()) {
+                // More than two files: one panel each, the first file as the measure, and the
+                // row scrolls sideways so he sees the side he wants without anything being
+                // lined up for him.
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                ) {
+                    Panel(
+                        title = firstName,
+                        lines = lines.filter { it.kind != DiffKind.ADDED },
+                        mark = DiffKind.REMOVED,
+                        modifier = Modifier.width(260.dp),
+                    )
+                    others.forEach { other ->
+                        VerticalDivider(modifier = Modifier.fillMaxHeight().width(1.dp))
+                        Panel(
+                            title = other.name,
+                            lines = other.lines.filter { it.kind != DiffKind.REMOVED },
+                            mark = DiffKind.ADDED,
+                            modifier = Modifier.width(260.dp),
+                        )
+                    }
+                }
+            } else if (linedUp) {
                 val rows = com.engemaa.fileflow.core.model.CompareRows.linedUp(shown)
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     item {

@@ -312,6 +312,60 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    fun `three files in one comparison, each with its own panel`() {
+        val lines = listOf(
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "shopping list",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.REMOVED,
+                "milk",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "bread",
+            ),
+        )
+        render("review-compare-three") {
+            com.engemaa.fileflow.feature.browser.pages.CompareScreen(
+                firstName = "list-today.txt",
+                secondName = "list-tomorrow.txt",
+                lines = lines,
+                onDismiss = {},
+                others = listOf(
+                    com.engemaa.fileflow.feature.browser.DiffPanel(
+                        name = "list-tomorrow.txt",
+                        lines = listOf(
+                            com.engemaa.fileflow.core.model.DiffLine(
+                                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                                "shopping list",
+                            ),
+                            com.engemaa.fileflow.core.model.DiffLine(
+                                com.engemaa.fileflow.core.model.DiffKind.ADDED,
+                                "milk (two litres)",
+                            ),
+                        ),
+                        text = "shopping list\nmilk (two litres)",
+                        file = null,
+                    ),
+                    com.engemaa.fileflow.feature.browser.DiffPanel(
+                        name = "list-monday.txt",
+                        lines = listOf(
+                            com.engemaa.fileflow.core.model.DiffLine(
+                                com.engemaa.fileflow.core.model.DiffKind.ADDED,
+                                "coffee",
+                            ),
+                        ),
+                        text = "coffee",
+                        file = null,
+                    ),
+                ),
+            )
+        }
+    }
+
+    @Test
     fun `the comparison with the matches lined up`() {
         val lines = listOf(
             com.engemaa.fileflow.core.model.DiffLine(

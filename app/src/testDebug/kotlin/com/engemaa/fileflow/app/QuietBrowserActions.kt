@@ -112,6 +112,8 @@ internal fun quietActions(
     setDiffStrictness = {},
     copyDiff = {},
     setDiffLinedUp = {},
+    toggleComparePick = {},
+    openCompareFor = {},
     openDiffReplace = {},
     closeDiffReplace = {},
     replaceInDiff = { _, _ -> },

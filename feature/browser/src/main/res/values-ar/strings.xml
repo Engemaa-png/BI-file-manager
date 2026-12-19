@@ -771,4 +771,13 @@
     <string name="tools_hash_find">دوّر</string>
     <string name="tools_hash_none">مفيش حاجة طابقت في %1$d ملف اتفحص.</string>
     <string name="tools_hash_found">%1$d ملف طابق من %2$d اتفحصوا.</string>
+    <string name="tool_compare">المقارنة</string>
+    <string name="tool_compare_detail">ملفين نص أو أكتر جنب بعض، والتغيير متعلم عليه</string>
+    <string name="tools_compare_pick">اختار ملفين أو أكتر للمقارنة</string>
+    <string name="tools_compare_run">قارن</string>
+    <string name="tools_compare_note">أول ملف تختاره هو اللي الباقي بيتقاس عليه.</string>
+    <plurals name="compare_changed_lines">
+        <item quantity="one">%1$d سطر مختلف</item>
+        <item quantity="other">%1$d سطر مختلف</item>
+    </plurals>
 </resources>

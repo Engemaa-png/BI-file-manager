@@ -763,6 +763,7 @@ fun BrowserScreen(
             onLineUp = actions.setDiffLinedUp,
             onReplace = actions.openDiffReplace,
             onMatch = actions.openDiffMatch,
+            others = diff.others,
         )
     }
 
@@ -1004,6 +1005,8 @@ fun BrowserScreen(
             onCopyChecksumSha1 = actions.copyChecksumSha1,
             onHashQuery = actions.setHashQuery,
             onHashSearch = actions.searchByHash,
+            onToggleComparePick = actions.toggleComparePick,
+            onRunCompare = actions.openCompareFor,
             onScope = actions.setEmptyFolderScope,
             onMinBytes = actions.setLargestMinBytes,
             onRunLargest = actions.runLargestFileScan,
@@ -1025,6 +1028,8 @@ fun BrowserScreen(
             onOpenFull = actions.openToolFull,
             onRun = { tool ->
                 when (tool) {
+                    // Compare has nothing to scan: its page is the picker, so it opens and waits.
+                    BrowserTool.COMPARE -> Unit
                     BrowserTool.CHECKSUMS -> actions.runChecksums()
                     BrowserTool.EMPTY_FOLDERS -> actions.runEmptyFolderScan()
                     BrowserTool.LARGEST -> actions.runLargestFileScan()

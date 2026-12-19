@@ -660,4 +660,13 @@
     <string name="tools_hash_find">Find</string>
     <string name="tools_hash_none">Nothing matched in the %1$d files it looked at.</string>
     <string name="tools_hash_found">%1$d files match, out of %2$d looked at.</string>
+    <string name="tool_compare">Compare</string>
+    <string name="tool_compare_detail">Two or more text files side by side, with what changed marked</string>
+    <string name="tools_compare_pick">Pick two or more files to compare</string>
+    <string name="tools_compare_run">Compare</string>
+    <string name="tools_compare_note">The first file you pick is the one the others are measured against.</string>
+    <plurals name="compare_changed_lines">
+        <item quantity="one">%1$d lines differ</item>
+        <item quantity="other">%1$d line differs</item>
+    </plurals>
 </resources>

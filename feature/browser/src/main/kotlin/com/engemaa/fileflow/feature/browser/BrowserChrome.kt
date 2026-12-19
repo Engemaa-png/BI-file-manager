@@ -331,12 +331,6 @@ private fun SelectionRow(
         ) {
             SelectionAction(Icons.Default.ContentCopy, stringResource(R.string.menu_copy)) { actions.copy(state.selectedFiles) }
             SelectionAction(Icons.Default.ContentCut, stringResource(R.string.menu_cut)) { actions.cut(state.selectedFiles) }
-            if (state.canCompareSelection && shows(SelectionAction.COMPARE)) {
-                SelectionAction(
-                    Icons.Default.CompareArrows,
-                    stringResource(R.string.chrome_compare_text_files),
-                ) { actions.compareSelection() }
-            }
             if (state.capabilities.canRename && shows(SelectionAction.RENAME_PATTERN)) {
                 SelectionAction(
                     Icons.Default.DriveFileRenameOutline,

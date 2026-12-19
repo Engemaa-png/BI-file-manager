@@ -72,6 +72,8 @@ fun ToolFullScreen(
     onCopyChecksumSha1: () -> Unit = {},
     onHashQuery: (String) -> Unit = {},
     onHashSearch: () -> Unit = {},
+    onToggleComparePick: (StorageFile) -> Unit = {},
+    onRunCompare: (List<StorageFile>) -> Unit = {},
     onScope: (EmptyFolderScope) -> Unit,
     onMinBytes: (Long) -> Unit,
     onRunLargest: () -> Unit,
@@ -116,6 +118,12 @@ fun ToolFullScreen(
             }
 
             when (tool) {
+                BrowserTool.COMPARE -> ComparePickBody(
+                    state = state,
+                    files = files,
+                    onToggle = onToggleComparePick,
+                    onRun = onRunCompare,
+                )
                 BrowserTool.CHECKSUMS -> ChecksumBody(
                     onCopySha1 = onCopyChecksumSha1,
                     onQuery = onHashQuery,
@@ -611,6 +619,74 @@ private fun DuplicatesBody(state: ToolsState) {
                 text = stringResource(R.string.tools_no_duplicates),
                 style = MaterialTheme.typography.bodyMedium,
             )
+        }
+    }
+}
+
+/**
+ * Choosing what to compare.
+ *
+ * Compare moved here from the top of the file list because he asked for it: the tools page is
+ * where a tool is chosen, and its full screen is where there is room to tick more than two
+ * files. The first one ticked is the one the rest are measured against, which the line above
+ * the list says rather than leaving him to find out from the panels.
+ */
+@Composable
+private fun ComparePickBody(
+    state: ToolsState,
+    files: List<StorageFile>,
+    onToggle: (StorageFile) -> Unit,
+    onRun: (List<StorageFile>) -> Unit,
+) {
+    val textFiles = files.filter { !it.isDirectory }
+    val picked = textFiles.filter { it.id in state.comparePicked }
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(
+            text = stringResource(R.string.tools_compare_pick),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+        )
+        Text(
+            text = stringResource(R.string.tools_compare_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+        Button(
+            onClick = { onRun(picked) },
+            enabled = picked.size >= 2,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        ) {
+            Text(stringResource(R.string.tools_compare_run) + " (" + picked.size + ")")
+        }
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(textFiles) { file ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onToggle(file) }
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = file.id in state.comparePicked,
+                        onCheckedChange = { onToggle(file) },
+                    )
+                    Text(
+                        text = file.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (picked.firstOrNull()?.id == file.id) {
+                        Text(
+                            text = stringResource(R.string.tools_picked),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+                HorizontalDivider()
+            }
         }
     }
 }

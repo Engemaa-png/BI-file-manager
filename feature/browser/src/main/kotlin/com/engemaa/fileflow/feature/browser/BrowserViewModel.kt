@@ -4476,6 +4476,92 @@ class BrowserViewModel(
         setMessage("Copied " + shown.size + " lines")
     }
 
+    /**
+     * Compares a set of files picked in the tools page: two of them, or more.
+     *
+     * Two is the case the screen was built for and keeps every tool on it. More than two
+     * compares each of the others against the first, so the panels are the same shape and he
+     * scrolls sideways instead of being shown an alignment he did not ask for.
+     */
+    fun openCompareFor(files: List<StorageFile>) {
+        val textFiles = files.filter {
+            !it.isDirectory &&
+                PreviewRules.kindFor(it.name) == com.engemaa.fileflow.core.model.PreviewKind.TEXT
+        }
+        if (textFiles.size < 2) {
+            setMessage("Pick two or more text files to compare.")
+            return
+        }
+        trackedLaunch {
+            runAction("Compare") {
+                val read: suspend (StorageFile) -> String? = { file ->
+                    runCatching {
+                        provider.openRead(file.id).use { input ->
+                            val buffer = ByteArray(PreviewRules.MAX_COMPARE_BYTES)
+                            var read = 0
+                            while (read < buffer.size) {
+                                val step = input.read(buffer, read, buffer.size - read)
+                                if (step <= 0) break
+                                read += step
+                            }
+                            val bytes = if (read == buffer.size) buffer else buffer.copyOf(read)
+                            (TextBytes.decode(bytes) as? TextBytes.Decoded.Text)?.text
+                        }
+                    }.getOrNull()
+                }
+                val texts = textFiles.map { it to read(it) }
+                val unreadable = texts.firstOrNull { it.second == null }
+                if (unreadable != null) {
+                    setMessage(unreadable.first.name + " is not UTF-8 text, so it cannot be compared here.")
+                    return@runAction
+                }
+                val first = textFiles.first()
+                val firstText = texts.first().second.orEmpty()
+                val report = TextDiff.compare(firstText, firstText)
+                val others = texts.drop(1).map { (file, text) ->
+                    DiffPanel(
+                        name = file.name,
+                        lines = TextDiff.compare(firstText, text.orEmpty()).lines,
+                        text = text.orEmpty(),
+                        file = file,
+                    )
+                }
+                _state.update {
+                    it.copy(
+                        tools = it.tools?.copy(fullTool = null, comparePicked = emptySet()),
+                        diff = DiffState(
+                            firstName = first.name,
+                            secondName = others.firstOrNull()?.name ?: "",
+                            lines = report.lines,
+                            firstTotal = report.firstTotal,
+                            secondTotal = report.secondTotal,
+                            firstCompared = report.firstCompared,
+                            secondCompared = report.secondCompared,
+                            firstText = firstText,
+                            secondText = others.firstOrNull()?.text.orEmpty(),
+                            firstFile = first,
+                            secondFile = others.firstOrNull()?.file,
+                            others = if (others.size > 1) others else emptyList(),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    /** Ticks or unticks a file in the compare tool's picker. */
+    fun toggleComparePick(file: StorageFile) {
+        _state.update { current ->
+            val tools = current.tools ?: return@update current
+            val picked = tools.comparePicked
+            current.copy(
+                tools = tools.copy(
+                    comparePicked = if (file.id in picked) picked - file.id else picked + file.id,
+                ),
+            )
+        }
+    }
+
     fun dismissDiff() {
         _state.update { it.copy(diff = null) }
     }

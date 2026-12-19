@@ -146,6 +146,8 @@ data class ToolsState(
     val checksum: String? = null,
     /** The same file's SHA-1, which he asked to see beside the SHA-256. */
     val checksumSha1: String? = null,
+    /** The files ticked in the compare tool's picker, by id, in the order they were picked. */
+    val comparePicked: Set<String> = emptySet(),
     /** What he typed into the search by fingerprint. */
     val hashQuery: String = "",
     /** The files in this folder whose fingerprint starts with what he typed. */
@@ -589,6 +591,14 @@ sealed interface BrowserEvent {
     data class CopyText(val text: String) : BrowserEvent
 }
 
+/** One file after the first in a comparison of more than two. */
+data class DiffPanel(
+    val name: String,
+    val lines: List<com.engemaa.fileflow.core.model.DiffLine>,
+    val text: String,
+    val file: StorageFile?,
+)
+
 /** Which lines the compare screen shows. */
 enum class DiffFilter { ALL, DIFFERENCES, SAME }
 
@@ -629,6 +639,14 @@ data class DiffState(
     val replaceOpen: Boolean = false,
     /** Whether the question about making one file the same as the other is open. */
     val matchOpen: Boolean = false,
+    /**
+     * The files after the first, each with its own panel.
+     *
+     * Empty when two files are compared, which is the case the whole screen was built for.
+     * With three or more, the first file is what the others are measured against and each of
+     * them gets a panel of its own, so the screen stays one shape and he scrolls sideways.
+     */
+    val others: List<DiffPanel> = emptyList(),
 ) {
     /** True when a part of at least one file was never looked at. */
     val partial: Boolean
