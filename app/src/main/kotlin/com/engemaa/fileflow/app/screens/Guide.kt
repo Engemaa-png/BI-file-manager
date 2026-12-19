@@ -2,7 +2,10 @@ package com.engemaa.fileflow.app.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderZip
@@ -69,6 +72,14 @@ internal object Guide {
                 GuideEntry(
                     title = R.string.guide_places_title,
                     body = R.string.guide_places_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_manual_title,
+                    body = R.string.guide_manual_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_compare_title,
+                    body = R.string.guide_compare_body,
                 ),
             ),
         ),
@@ -179,12 +190,74 @@ internal object Guide {
             ),
         ),
         GuideGroup(
+            title = R.string.guide_group_tags,
+            icon = Icons.Default.Sell,
+            entries = listOf(
+                GuideEntry(
+                    title = R.string.guide_tag_one_title,
+                    body = R.string.guide_tag_one_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_tag_many_title,
+                    body = R.string.guide_tag_many_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_collections_title,
+                    body = R.string.guide_collections_body,
+                ),
+            ),
+        ),
+        GuideGroup(
+            title = R.string.guide_group_automations,
+            icon = Icons.Default.Bolt,
+            entries = listOf(
+                GuideEntry(
+                    title = R.string.guide_auto_what_title,
+                    body = R.string.guide_auto_what_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_when_title,
+                    body = R.string.guide_auto_when_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_does_title,
+                    body = R.string.guide_auto_does_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_runs_title,
+                    body = R.string.guide_auto_runs_body,
+                ),
+            ),
+        ),
+        GuideGroup(
+            title = R.string.guide_group_examples,
+            icon = Icons.Default.Lightbulb,
+            entries = listOf(
+                GuideEntry(
+                    title = R.string.guide_examples_photos_title,
+                    body = R.string.guide_examples_photos_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_examples_invoices_title,
+                    body = R.string.guide_examples_invoices_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_examples_copy_title,
+                    body = R.string.guide_examples_copy_body,
+                ),
+            ),
+        ),
+        GuideGroup(
             title = R.string.guide_group_secrets,
             icon = Icons.Default.Lock,
             entries = listOf(
                 GuideEntry(
                     title = R.string.guide_secrets_title,
                     body = R.string.guide_secrets_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_secrets_ways_title,
+                    body = R.string.guide_secrets_ways_body,
                 ),
             ),
         ),
@@ -195,6 +268,10 @@ internal object Guide {
                 GuideEntry(
                     title = R.string.guide_theme_title,
                     body = R.string.guide_theme_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_themes_saved_title,
+                    body = R.string.guide_themes_saved_body,
                 ),
                 GuideEntry(
                     title = R.string.guide_language_title,
