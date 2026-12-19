@@ -484,6 +484,7 @@
     <string name="secret_put_back_title">Dateien zurück auf das Gerät</string>
     <string name="secret_put_back_note">Was du auswählst, kommt in den Ordner zurück, aus dem es kam. Was du lässt, bleibt hier verborgen.</string>
     <string name="secret_put_back_none">Noch nichts ausgewählt.</string>
+    <string name="secret_put_back_select_all">Alle auswählen</string>
     <string name="secret_put_back_action">Zurücklegen</string>
     <string name="secret_put_back_failed">Es konnte nichts geschrieben werden. Die Dateien sind noch hier.</string>
     <string name="secret_empty_folder">Dieser Ordner ist leer.</string>

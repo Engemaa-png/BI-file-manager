@@ -228,6 +228,38 @@ private fun SecretPutBackDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
+                // He asked for this: a folder with a lot in it made picking them one by one
+                // the only way to put it all back, and the answer is the same every time.
+                val allPicked = entries.isNotEmpty() && picked.size == entries.size
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            picked = if (allPicked) {
+                                emptySet()
+                            } else {
+                                entries.mapTo(mutableSetOf()) { it.path }
+                            }
+                        }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = allPicked,
+                        onCheckedChange = { on ->
+                            picked = if (on) {
+                                entries.mapTo(mutableSetOf()) { it.path }
+                            } else {
+                                emptySet()
+                            }
+                        },
+                    )
+                    Spacer(modifier = Modifier.size(8.dp))
+                    Text(
+                        text = stringResource(R.string.secret_put_back_select_all),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 LazyColumn(modifier = Modifier.height(280.dp)) {
                     items(entries, key = { it.path }) { entry ->
                         Row(

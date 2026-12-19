@@ -491,6 +491,7 @@
     <string name="secret_put_back_title">Put files back on the device</string>
     <string name="secret_put_back_note">What you pick goes back to the folder it came from. What you leave stays hidden here.</string>
     <string name="secret_put_back_none">Nothing is picked yet.</string>
+    <string name="secret_put_back_select_all">Select all</string>
     <string name="secret_put_back_action">Put back</string>
     <string name="secret_put_back_failed">Nothing could be written back. The files are still here.</string>
     <string name="secret_empty_folder">This folder is empty.</string>
