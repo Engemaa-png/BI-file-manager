@@ -562,7 +562,7 @@ internal fun IndexGroupDialog(
                             }
                         }
                         TextButton(
-                            onClick = { blocks = blocks + setOf<String>() },
+                            onClick = { blocks = blocks + listOf(emptySet<String>()) },
                         ) { Text(stringResource(R.string.index_type_add)) }
                         if (scope.extensions.isEmpty()) {
                             Text(
