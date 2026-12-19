@@ -118,6 +118,8 @@ internal fun BrowserControls(
     onSearchFocused: () -> Unit = {},
     onOpenSheet: () -> Unit,
     onCreateArchive: () -> Unit,
+    /** Asked before a selection is deleted, when the screen wants a question first. */
+    onDelete: ((List<com.engemaa.fileflow.core.model.StorageFile>) -> Unit)? = null,
     /** Which actions the selection row offers; copy, cut and delete are always in it. */
     selectionShown: Set<String> = SelectionAction.ALWAYS_IDS,
 ) {
@@ -126,6 +128,7 @@ internal fun BrowserControls(
             state = state,
             actions = actions,
             onCreateArchive = onCreateArchive,
+            onDelete = onDelete,
             selectionShown = selectionShown,
         )
         return
@@ -290,6 +293,8 @@ private fun SelectionRow(
     actions: BrowserActions,
     onCreateArchive: () -> Unit,
     selectionShown: Set<String> = SelectionAction.ALWAYS_IDS,
+    /** Asked before a selection is deleted, when the screen wants a question first. */
+    onDelete: ((List<com.engemaa.fileflow.core.model.StorageFile>) -> Unit)? = null,
 ) {
     fun shows(action: SelectionAction): Boolean =
         action.id in selectionShown || action in SelectionAction.ALWAYS
@@ -358,7 +363,7 @@ private fun SelectionRow(
             }
             if (state.capabilities.canDelete) {
                 SelectionAction(Icons.Default.Delete, stringResource(R.string.menu_delete)) {
-                    actions.delete(state.selectedFiles)
+                    (onDelete ?: actions.delete)(state.selectedFiles)
                 }
             }
             if (shows(SelectionAction.SELECT_ALL)) {

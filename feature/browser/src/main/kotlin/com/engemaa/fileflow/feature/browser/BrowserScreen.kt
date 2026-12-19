@@ -382,6 +382,10 @@ fun BrowserScreen(
                 BrowserControls(
                     state = state,
                     actions = actions,
+                    // Deleting what is selected asks the same question deleting one file
+                    // asks. It used to delete at once, which he reported: a warning for one
+                    // file and none for twenty is backwards.
+                    onDelete = { files -> dialog = BrowserDialog.ConfirmDelete(files) },
                     selectionShown = selectionShown,
                     // The root of internal storage is stored as "Internal storage" whatever
                     // the language; the screen is what names it, and the hint names it the
