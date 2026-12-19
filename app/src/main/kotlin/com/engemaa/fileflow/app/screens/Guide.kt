@@ -274,6 +274,10 @@ internal object Guide {
                     body = R.string.guide_themes_saved_body,
                 ),
                 GuideEntry(
+                    title = R.string.guide_rename_title,
+                    body = R.string.guide_rename_body,
+                ),
+                GuideEntry(
                     title = R.string.guide_language_title,
                     body = R.string.guide_language_body,
                 ),

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -18,7 +19,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +65,14 @@ fun CompareScreen(
     /** The files of which only the start was read, and how much that was. */
     cutByBytes: List<String> = emptyList(),
     byteCap: Int = 0,
+    /** Which lines to show, and how strictly two of them were matched. */
+    filter: com.engemaa.fileflow.feature.browser.DiffFilter =
+        com.engemaa.fileflow.feature.browser.DiffFilter.ALL,
+    strictness: com.engemaa.fileflow.core.model.DiffStrictness =
+        com.engemaa.fileflow.core.model.DiffStrictness.LITERAL,
+    onFilter: (com.engemaa.fileflow.feature.browser.DiffFilter) -> Unit = {},
+    onStrictness: (com.engemaa.fileflow.core.model.DiffStrictness) -> Unit = {},
+    onCopy: () -> Unit = {},
 ) {
     val partial = (firstCompared in 1 until firstTotal) ||
         (secondCompared in 1 until secondTotal) ||
@@ -69,8 +80,19 @@ fun CompareScreen(
     BackHandler { onDismiss() }
     // Each file's own text, rebuilt from the edit script: what both share goes in both, a
     // removed line belongs to the first file, an added one to the second.
-    val first = lines.filter { it.kind != DiffKind.ADDED }
-    val second = lines.filter { it.kind != DiffKind.REMOVED }
+    // The two panels are built from the alignment, then narrowed to what he asked to see:
+    // only the differences, only the matches, or everything. It is the same alignment either
+    // way, which is why one choice is all it takes.
+    val shown = lines.filter { line ->
+        when (filter) {
+            com.engemaa.fileflow.feature.browser.DiffFilter.ALL -> true
+            com.engemaa.fileflow.feature.browser.DiffFilter.DIFFERENCES ->
+                line.kind != DiffKind.SAME
+            com.engemaa.fileflow.feature.browser.DiffFilter.SAME -> line.kind == DiffKind.SAME
+        }
+    }
+    val first = shown.filter { it.kind != DiffKind.ADDED }
+    val second = shown.filter { it.kind != DiffKind.REMOVED }
     val changed = lines.count { it.kind != DiffKind.SAME }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -144,6 +166,66 @@ fun CompareScreen(
                 }
                 HorizontalDivider()
             }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                // Three ways to look at the same alignment, and the copy that takes whatever
+                // is on screen with it.
+                FilterChip(
+                    selected = filter == com.engemaa.fileflow.feature.browser.DiffFilter.ALL,
+                    onClick = {
+                        onFilter(com.engemaa.fileflow.feature.browser.DiffFilter.ALL)
+                    },
+                    label = { Text(stringResource(R.string.compare_show_all)) },
+                )
+                FilterChip(
+                    selected = filter == com.engemaa.fileflow.feature.browser.DiffFilter.DIFFERENCES,
+                    onClick = {
+                        onFilter(com.engemaa.fileflow.feature.browser.DiffFilter.DIFFERENCES)
+                    },
+                    label = { Text(stringResource(R.string.compare_show_differences)) },
+                )
+                FilterChip(
+                    selected = filter == com.engemaa.fileflow.feature.browser.DiffFilter.SAME,
+                    onClick = {
+                        onFilter(com.engemaa.fileflow.feature.browser.DiffFilter.SAME)
+                    },
+                    label = { Text(stringResource(R.string.compare_show_same)) },
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                TextButton(onClick = onCopy) {
+                    Text(stringResource(R.string.compare_copy))
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                FilterChip(
+                    selected = strictness ==
+                        com.engemaa.fileflow.core.model.DiffStrictness.LITERAL,
+                    onClick = {
+                        onStrictness(com.engemaa.fileflow.core.model.DiffStrictness.LITERAL)
+                    },
+                    label = { Text(stringResource(R.string.compare_literal)) },
+                )
+                FilterChip(
+                    selected = strictness ==
+                        com.engemaa.fileflow.core.model.DiffStrictness.LOOSE,
+                    onClick = {
+                        onStrictness(com.engemaa.fileflow.core.model.DiffStrictness.LOOSE)
+                    },
+                    label = { Text(stringResource(R.string.compare_loose)) },
+                )
+            }
+            HorizontalDivider()
             Row(modifier = Modifier.fillMaxSize()) {
                 Panel(
                     title = firstName,

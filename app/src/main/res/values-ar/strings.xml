@@ -983,4 +983,6 @@
     <string name="theme_saved_name">الاسم</string>
     <string name="theme_saved_keep_action">احفظ</string>
     <string name="backup_themes_merge">الثيمات المحفوظة بتتضاف لللي عندك؛ والاسم المستخدم قبل كده بيفضل بثيمه.</string>
+    <string name="guide_rename_title">إعادة التسمية بـ pattern</string>
+    <string name="guide_rename_body">اختار الملفات وبعدين إعادة التسمية بـ pattern. اللي جوه {} بيتنفذ والباقي بيتكتب زي ما هو، فـ {name} {n} بيرقّمهم، وFile {n} -> {nl} --- {Upper(line[1][1])} بيخلط الاسم والسطور والحروف. والشرطة المايلة قبل القوس بتكتب قوس عادي. كل الأوامر موجودة في زرار «كل الأوامر» في نفس الشاشة.</string>
 </resources>

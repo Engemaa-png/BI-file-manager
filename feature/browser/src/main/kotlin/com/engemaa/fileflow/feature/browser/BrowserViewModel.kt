@@ -42,6 +42,8 @@ import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.CollectionRules
 import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.core.model.PreviewRules
+import com.engemaa.fileflow.core.model.DiffKind
+import com.engemaa.fileflow.core.model.DiffStrictness
 import com.engemaa.fileflow.core.model.RenamePattern
 import com.engemaa.fileflow.core.model.TextBytes
 import com.engemaa.fileflow.core.model.TextDiff
@@ -4206,6 +4208,8 @@ class BrowserViewModel(
                             secondCompared = report.secondCompared,
                             cutByBytes = cut,
                             byteCap = PreviewRules.MAX_COMPARE_BYTES,
+                            firstText = before,
+                            secondText = after,
                         ),
                     )
                 }
@@ -4221,6 +4225,63 @@ class BrowserViewModel(
             name + " is not UTF-8 text, so it cannot be compared here."
         TextBytes.Refusal.BINARY ->
             name + " does not look like text, so it cannot be compared here."
+    }
+
+    /** Which lines the compare screen shows: all, the differences, or the matches. */
+    fun setDiffFilter(filter: DiffFilter) {
+        _state.update { current ->
+            val diff = current.diff ?: return@update current
+            current.copy(diff = diff.copy(filter = filter))
+        }
+    }
+
+    /**
+     * How strictly two lines are matched.
+     *
+     * The comparison is worked out again from the two texts that were read, so switching to
+     * the loose rule can turn a block of "differences" that only differ in capitals into
+     * matches, and the counts follow.
+     */
+    fun setDiffStrictness(strictness: DiffStrictness) {
+        _state.update { current ->
+            val diff = current.diff ?: return@update current
+            val report = TextDiff.compare(diff.firstText, diff.secondText, strictness)
+            current.copy(
+                diff = diff.copy(
+                    strictness = strictness,
+                    lines = report.lines,
+                    firstTotal = report.firstTotal,
+                    secondTotal = report.secondTotal,
+                    firstCompared = report.firstCompared,
+                    secondCompared = report.secondCompared,
+                ),
+            )
+        }
+    }
+
+    /** Copies the lines the screen is showing, so they can be pasted anywhere. */
+    fun copyDiff() {
+        val diff = _state.value.diff ?: return
+        val shown = diff.lines.filter { line ->
+            when (diff.filter) {
+                DiffFilter.ALL -> true
+                DiffFilter.DIFFERENCES -> line.kind != DiffKind.SAME
+                DiffFilter.SAME -> line.kind == DiffKind.SAME
+            }
+        }
+        if (shown.isEmpty()) {
+            setMessage("There is nothing on the screen to copy.")
+            return
+        }
+        val text = shown.joinToString("\n") { line ->
+            when (line.kind) {
+                DiffKind.SAME -> "  " + line.text
+                DiffKind.REMOVED -> "- " + line.text
+                DiffKind.ADDED -> "+ " + line.text
+            }
+        }
+        _events.tryEmit(BrowserEvent.CopyText(text))
+        setMessage("Copied " + shown.size + " lines")
     }
 
     fun dismissDiff() {

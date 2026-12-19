@@ -754,6 +754,11 @@ fun BrowserScreen(
             secondCompared = diff.secondCompared,
             cutByBytes = diff.cutByBytes,
             byteCap = diff.byteCap,
+            filter = diff.filter,
+            strictness = diff.strictness,
+            onFilter = actions.setDiffFilter,
+            onStrictness = actions.setDiffStrictness,
+            onCopy = actions.copyDiff,
         )
     }
 

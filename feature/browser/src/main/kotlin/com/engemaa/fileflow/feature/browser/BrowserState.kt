@@ -581,6 +581,9 @@ sealed interface BrowserEvent {
     data class CopyText(val text: String) : BrowserEvent
 }
 
+/** Which lines the compare screen shows. */
+enum class DiffFilter { ALL, DIFFERENCES, SAME }
+
 /**
  * Two text files being compared, and what the comparison did not cover.
  *
@@ -601,6 +604,14 @@ data class DiffState(
     val cutByBytes: List<String> = emptyList(),
     /** How much of a cut file was read, in bytes. */
     val byteCap: Int = 0,
+    /** How strictly two lines are matched, which he chooses on the screen. */
+    val strictness: com.engemaa.fileflow.core.model.DiffStrictness =
+        com.engemaa.fileflow.core.model.DiffStrictness.LITERAL,
+    /** Which lines the panels show: all of them, the differences, or the matches. */
+    val filter: DiffFilter = DiffFilter.ALL,
+    /** The two files as they were read, so a change of strictness can be worked out again. */
+    val firstText: String = "",
+    val secondText: String = "",
 ) {
     /** True when a part of at least one file was never looked at. */
     val partial: Boolean

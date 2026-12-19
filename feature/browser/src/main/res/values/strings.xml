@@ -620,4 +620,10 @@
     <string name="rename_doc_maths">Numbers are added and subtracted. With text, + joins.</string>
     <string name="rename_doc_escape">A backslash before a brace writes a real brace into the name.</string>
     <string name="rename_docs_close">Close</string>
+    <string name="compare_show_all">All</string>
+    <string name="compare_show_differences">Differences</string>
+    <string name="compare_show_same">Same</string>
+    <string name="compare_copy">Copy</string>
+    <string name="compare_literal">Exactly as written</string>
+    <string name="compare_loose">Ignore case and spaces</string>
 </resources>

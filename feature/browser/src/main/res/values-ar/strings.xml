@@ -731,4 +731,10 @@
     <string name="rename_doc_maths">الأرقام بتتجمع وتتطرح. ومع النص، + بتوصل.</string>
     <string name="rename_doc_escape">الشرطة المايلة قبل القوس بتكتب قوس عادي في الاسم.</string>
     <string name="rename_docs_close">إغلاق</string>
+    <string name="compare_show_all">الكل</string>
+    <string name="compare_show_differences">الفروق</string>
+    <string name="compare_show_same">المتشابه</string>
+    <string name="compare_copy">نسخ</string>
+    <string name="compare_literal">زي ما هو بالحرف</string>
+    <string name="compare_loose">تجاهل الكابيتال والمسافات</string>
 </resources>

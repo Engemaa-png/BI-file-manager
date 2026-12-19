@@ -173,6 +173,12 @@ class BrowserActions(
     val showPreview: (StorageFile) -> Unit,
     val dismissPreview: () -> Unit,
     val compareSelection: () -> Unit,
+    /** Which lines the compare screen shows. */
+    val setDiffFilter: (DiffFilter) -> Unit,
+    /** How strictly two lines are matched. */
+    val setDiffStrictness: (com.engemaa.fileflow.core.model.DiffStrictness) -> Unit,
+    /** Copies what the compare screen is showing. */
+    val copyDiff: () -> Unit,
     /** Opens the page that explains the rename pattern commands. */
     val openRenameDocs: () -> Unit,
     val closeRenameDocs: () -> Unit,
@@ -367,6 +373,9 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         showPreview = viewModel::showPreview,
         dismissPreview = viewModel::dismissPreview,
         compareSelection = viewModel::compareSelection,
+        setDiffFilter = viewModel::setDiffFilter,
+        setDiffStrictness = viewModel::setDiffStrictness,
+        copyDiff = viewModel::copyDiff,
         openRenameDocs = viewModel::openRenameDocs,
         closeRenameDocs = viewModel::closeRenameDocs,
         dismissDiff = viewModel::dismissDiff,

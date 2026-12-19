@@ -281,6 +281,37 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    fun `the compare toolbar, showing the differences`() {
+        val lines = listOf(
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "shopping list",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.REMOVED,
+                "milk",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.ADDED,
+                "milk (two litres)",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "bread",
+            ),
+        )
+        render("review-compare-tools") {
+            com.engemaa.fileflow.feature.browser.pages.CompareScreen(
+                firstName = "list-today.txt",
+                secondName = "list-tomorrow.txt",
+                lines = lines,
+                onDismiss = {},
+                filter = com.engemaa.fileflow.feature.browser.DiffFilter.DIFFERENCES,
+            )
+        }
+    }
+
+    @Test
     fun `the rename screen with a pattern typed into it`() {
         val first = StorageFile(
             id = "a",

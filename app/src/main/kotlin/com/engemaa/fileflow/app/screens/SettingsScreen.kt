@@ -1628,13 +1628,24 @@ private fun ColourSliders(colour: Int, onChange: (Int) -> Unit) {
 
 @Composable
 private fun ColourSlider(label: String, value: Int, onChange: (Int) -> Unit) {
+    // The colour of this slider's own channel at the value it is set to, so the picture
+    // beside a slider is that slider's colour and not another one's. He reported the swatch
+    // beside a slider disagreeing with it; one swatch for the three channels cannot say which
+    // channel a slider is moving, and this one can.
+    val channel = Color(0xFF000000.toInt() or (value shl 16) or (value shl 8) or value)
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(channel),
+        )
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             // A minimum width, not a fixed one: "Green" needs more than 48dp at a
             // large text size, and a fixed width cut the word instead of moving.
-            modifier = Modifier.widthIn(min = 48.dp),
+            modifier = Modifier.widthIn(min = 48.dp).padding(start = 6.dp),
         )
         Slider(
             value = value.toFloat(),

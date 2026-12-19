@@ -922,4 +922,6 @@
     <string name="theme_saved_name">Name</string>
     <string name="theme_saved_keep_action">Behalten</string>
     <string name="backup_themes_merge">Gespeicherte Designs kommen zu deinen dazu; ein bereits benutzter Name behält sein Design.</string>
+    <string name="guide_rename_title">Umbenennen nach Muster</string>
+    <string name="guide_rename_body">Wähle die Dateien, dann Umbenennen nach Muster. Was in {} steht, wird ausgeführt, der Rest wird geschrieben, wie er ist: {name} {n} nummeriert, und File {n} -> {nl} --- {Upper(line[1][1])} mischt Namen, Zeilen und Buchstaben. Ein Backslash vor einer Klammer schreibt eine echte Klammer. Alle Befehle stehen hinter dem Knopf Alle Befehle auf jenem Bildschirm.</string>
 </resources>

@@ -947,4 +947,6 @@
     <string name="theme_saved_name">Name</string>
     <string name="theme_saved_keep_action">Keep</string>
     <string name="backup_themes_merge">Saved themes are added to the ones you have; a name you already use keeps its theme.</string>
+    <string name="guide_rename_title">Renaming by pattern</string>
+    <string name="guide_rename_body">Pick the files, then Rename by pattern. Anything inside {} runs and the rest is written as it is, so {name} {n} numbers them and File {n} -> {nl} --- {Upper(line[1][1])} mixes names, lines and letters. A backslash before a brace writes a real brace. Every command is listed on the Every command button in that screen.</string>
 </resources>

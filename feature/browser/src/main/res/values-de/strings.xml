@@ -613,4 +613,10 @@
     <string name="rename_doc_maths">Zahlen werden addiert und subtrahiert. Bei Text verbindet +.</string>
     <string name="rename_doc_escape">Ein Backslash vor einer Klammer schreibt eine echte Klammer in den Namen.</string>
     <string name="rename_docs_close">Schließen</string>
+    <string name="compare_show_all">Alle</string>
+    <string name="compare_show_differences">Unterschiede</string>
+    <string name="compare_show_same">Gleich</string>
+    <string name="compare_copy">Kopieren</string>
+    <string name="compare_literal">Genau wie geschrieben</string>
+    <string name="compare_loose">Groß/Klein und Leerzeichen ignorieren</string>
 </resources>

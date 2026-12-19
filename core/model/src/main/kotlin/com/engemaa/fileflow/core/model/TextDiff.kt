@@ -18,6 +18,32 @@ data class DiffLine(val kind: DiffKind, val text: String)
  * say so is worse than one that refuses: "the two files are the same" about the first five
  * thousand lines of a longer file is a sentence he would trust and should not.
  */
+/**
+ * How strictly two lines are matched.
+ *
+ * He asked for the choice: catch a difference that is only capitals or only spaces, or match
+ * literally. What the screen shows is always the line as it is written; the strictness only
+ * decides whether two lines that read the same count as the same line.
+ */
+enum class DiffStrictness {
+    /** A line matches only itself, character for character. */
+    LITERAL,
+
+    /** Case and runs of spaces are ignored when deciding whether two lines match. */
+    LOOSE,
+    ;
+
+    /** What a line is compared as. */
+    fun key(line: String): String = when (this) {
+        LITERAL -> line
+        LOOSE -> line.trim().replace(WHITESPACE, " ").lowercase()
+    }
+
+    private companion object {
+        val WHITESPACE = Regex("\\s+")
+    }
+}
+
 object TextDiff {
 
     /**
@@ -51,7 +77,11 @@ object TextDiff {
         val changed: Int get() = lines.count { it.kind != DiffKind.SAME }
     }
 
-    fun compare(before: String, after: String): Report {
+    fun compare(
+        before: String,
+        after: String,
+        strictness: DiffStrictness = DiffStrictness.LITERAL,
+    ): Report {
         // An empty file has no lines at all; splitting it would give one empty
         // line and show a change that is not there.
         val firstAll = linesOf(before)
@@ -62,11 +92,13 @@ object TextDiff {
         // The lines both files start with, and the lines both end with, cannot differ, so
         // they are taken as they are instead of going into the table. Two long files that
         // differ in the middle are then cheap however long they are.
+        val firstKeys = first.map { strictness.key(it) }
+        val secondKeys = second.map { strictness.key(it) }
         var head = 0
-        while (head < first.size && head < second.size && first[head] == second[head]) head++
+        while (head < first.size && head < second.size && firstKeys[head] == secondKeys[head]) head++
         var tail = 0
         while (tail < first.size - head && tail < second.size - head &&
-            first[first.size - 1 - tail] == second[second.size - 1 - tail]
+            firstKeys[first.size - 1 - tail] == secondKeys[second.size - 1 - tail]
         ) {
             tail++
         }
@@ -79,7 +111,12 @@ object TextDiff {
             firstMiddle.map { DiffLine(DiffKind.REMOVED, it) } +
                 secondMiddle.map { DiffLine(DiffKind.ADDED, it) }
         } else {
-            align(firstMiddle, secondMiddle)
+            align(
+                firstMiddle,
+                secondMiddle,
+                firstKeys.subList(head, first.size - tail),
+                secondKeys.subList(head, second.size - tail),
+            )
         }
 
         val lines = ArrayList<DiffLine>(head + middle.size + tail)
@@ -98,11 +135,16 @@ object TextDiff {
     }
 
     /** The longest common subsequence of two lists, walked out as an edit script. */
-    private fun align(first: List<String>, second: List<String>): List<DiffLine> {
+    private fun align(
+        first: List<String>,
+        second: List<String>,
+        firstKeys: List<String>,
+        secondKeys: List<String>,
+    ): List<DiffLine> {
         val table = Array(first.size + 1) { IntArray(second.size + 1) }
         for (i in first.indices.reversed()) {
             for (j in second.indices.reversed()) {
-                table[i][j] = if (first[i] == second[j]) {
+                table[i][j] = if (firstKeys[i] == secondKeys[j]) {
                     table[i + 1][j + 1] + 1
                 } else {
                     maxOf(table[i + 1][j], table[i][j + 1])
@@ -114,7 +156,7 @@ object TextDiff {
         var i = 0
         var j = 0
         while (i < first.size && j < second.size) {
-            if (first[i] == second[j]) {
+            if (firstKeys[i] == secondKeys[j]) {
                 lines += DiffLine(DiffKind.SAME, first[i])
                 i++
                 j++
