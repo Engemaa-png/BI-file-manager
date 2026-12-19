@@ -1179,6 +1179,19 @@ class ScreenShotsTest {
 
     @Test
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the dialog that names a saved search, in Arabic`() {
+        render("search-saved-dialog-ar") {
+            com.engemaa.fileflow.feature.browser.search.SavedSearchNameDialog(
+                initial = "type:pdf in:Work",
+                onDismiss = {},
+                onKeep = {},
+            )
+        }
+        report("search-saved-dialog-ar", capture("search-saved-dialog-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `a lifted row in the manual arrangement, in Arabic`() {
         val rows = listOf("movies", "music", "settings", "notes").mapIndexed { index, name ->
             com.engemaa.fileflow.core.model.StorageFile(

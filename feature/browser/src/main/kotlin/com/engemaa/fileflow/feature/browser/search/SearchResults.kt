@@ -10,12 +10,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -282,31 +279,13 @@ fun SearchResults(
     }
     if (naming) {
         // A name he chose, because "type:pdf in:Work" is what the search is, not what he calls
-        // it. It starts as the words themselves so accepting it is one tap.
-        AlertDialog(
-            onDismissRequest = { naming = false },
-            title = { Text(stringResource(R.string.search_saved_title)) },
-            text = {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.search_saved_name)) },
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        naming = false
-                        onSaveCurrent(name)
-                    },
-                    enabled = name.isNotBlank(),
-                ) { Text(stringResource(R.string.search_saved_keep)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { naming = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
+        // it. The dialog itself lives on its own so it can be looked at without searching.
+        SavedSearchNameDialog(
+            initial = name,
+            onDismiss = { naming = false },
+            onKeep = { chosen ->
+                naming = false
+                onSaveCurrent(chosen)
             },
         )
     }
