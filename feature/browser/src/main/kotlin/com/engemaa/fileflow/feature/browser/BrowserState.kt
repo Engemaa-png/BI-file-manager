@@ -19,6 +19,7 @@ import com.engemaa.fileflow.core.model.LoggedOperation
 import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.PreviewRules
 import com.engemaa.fileflow.core.secret.SecretFolder
+import com.engemaa.fileflow.feature.browser.search.SearchQuery
 import com.engemaa.fileflow.core.model.FileSorter
 import com.engemaa.fileflow.core.model.IconOverrides
 import com.engemaa.fileflow.core.model.IconRules
@@ -301,6 +302,8 @@ data class BrowserUiState(
     /** The folders the device already has, offered in the same list and removable. */
     val autoFavourites: List<StorageFile> = emptyList(),
     val searchQuery: String = "",
+    /** What he typed, split into words and the filters around them. */
+    val searchParsed: SearchQuery.Parsed? = null,
     val searchOutcome: SearchOutcome? = null,
     val searching: Boolean = false,
     val tools: ToolsState? = null,

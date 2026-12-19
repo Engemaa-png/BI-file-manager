@@ -55,6 +55,10 @@ internal fun SearchResults(
     onModeSelected: (SearchMode) -> Unit = {},
     onGroupSelected: (String) -> Unit = {},
     note: SearchNote? = null,
+    /** The words he typed, so each row can say where they were found. */
+    queryText: String = "",
+    /** The tags an item carries, for the rows that matched on one. */
+    tagsFor: (StorageFile) -> Set<String> = { emptySet() },
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val indexesAvailable = groups.any { it.state.exists }
@@ -163,6 +167,26 @@ internal fun SearchResults(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        // Why this row is in the answer, said in a word: a result he cannot
+                        // explain is one he does not trust, and a folder path alone does not
+                        // say whether the name or the tag matched.
+                        SearchQuery.why(hit.file, hit.folderPath, tagsFor(hit.file), queryText)
+                            ?.let { why ->
+                                Text(
+                                    text = stringResource(
+                                        when (why) {
+                                            SearchQuery.Why.NAME_START,
+                                            SearchQuery.Why.NAME,
+                                            -> R.string.search_why_name
+                                            SearchQuery.Why.PATH -> R.string.search_why_path
+                                            SearchQuery.Why.TAG -> R.string.search_why_tag
+                                            SearchQuery.Why.KIND -> R.string.search_why_kind
+                                        },
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         Text(
                             text = hit.folderPath,
                             style = MaterialTheme.typography.bodySmall,

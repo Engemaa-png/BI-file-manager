@@ -2736,6 +2736,10 @@ class BrowserViewModel(
 
     private fun startSearch(query: String) {
         searchJob?.cancel()
+        // What he typed is words plus the filters around them: the words are what the index
+        // and the walk are asked for, and the filters narrow what comes back.
+        val parsed = SearchQuery.parse(query)
+        _state.update { it.copy(searchParsed = parsed) }
         if (query.isEmpty()) {
             _state.update {
                 it.copy(
@@ -2749,6 +2753,12 @@ class BrowserViewModel(
             return
         }
         val state = _state.value
+        // Filters on their own are a search too: "type:image" asks for every picture, and the
+        // words being empty is not the same as nothing to look for.
+        if (parsed.text.isEmpty() && !parsed.filters.isEmpty) {
+            startLiveSearch("", fellBack = false)
+            return
+        }
         val index = indexBridge
         if (index != null) {
             val groups = index.groups()
@@ -2776,13 +2786,13 @@ class BrowserViewModel(
                 return
             }
             if (asked.isNotEmpty()) {
-                startIndexSearch(query, index, asked, state.searchMode)
+                startIndexSearch(parsed.text, index, asked, state.searchMode)
                 return
             }
             // A smart scan with nothing built has nothing to ask: the live scan is
             // the whole answer, and the count line says so.
         }
-        startLiveSearch(query, fellBack = false)
+        startLiveSearch(parsed.text, fellBack = false)
     }
 
     /**
@@ -2821,8 +2831,7 @@ class BrowserViewModel(
                     startLiveSearch(query, fellBack = true)
                     return@launch
                 }
-                val now = System.currentTimeMillis()
-                val hits = entries.map { it.asSearchHit() }
+                val hits = entries.map { it.asSearchHit() }.filter { keeps(it) }
                 _state.update {
                     it.copy(
                         indexGroups = index.groups(),
@@ -2848,7 +2857,9 @@ class BrowserViewModel(
                 // and what they add comes after the index's own results.
                 val rest = withContext(Dispatchers.IO) { liveOutcome(query, _state.value) } ?: return@launch
                 val seen = hits.mapTo(mutableSetOf()) { it.file.providerId + "|" + it.file.id }
-                val extra = rest.hits.filter { seen.add(it.file.providerId + "|" + it.file.id) }
+                val extra = rest.hits
+                    .filter { keeps(it) }
+                    .filter { seen.add(it.file.providerId + "|" + it.file.id) }
                 _state.update {
                     it.copy(
                         searchOutcome = SearchOutcome(
@@ -2891,6 +2902,15 @@ class BrowserViewModel(
         val rootLabel = state.crumbs.joinToString(" / ") { it.name }
         val engine = if (scope == SearchScope.STORAGE) deepSearchEngine else searchEngine
         return engine.search(searchRoot, rootLabel, query)
+    }
+
+    /** Whether a hit passes the filters he typed, which are the ones on screen now. */
+    private fun keeps(hit: SearchHit): Boolean {
+        val filters = _state.value.searchParsed?.filters ?: return true
+        if (filters.isEmpty) return true
+        val tags = tagRepository?.assignment()?.tagsFor(hit.file.providerId, hit.file.id)
+            ?: emptySet()
+        return SearchQuery.keeps(hit.file, hit.folderPath, tags, filters)
     }
 
     /** Walks the folders now, which is what a smart scan falls back to. */

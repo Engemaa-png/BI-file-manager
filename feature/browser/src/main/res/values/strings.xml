@@ -227,6 +227,10 @@
     <string name="search_still_there">Still there</string>
     <string name="search_gone">Gone: it has moved or been deleted since the index was built</string>
 
+    <string name="search_why_name">in the name</string>
+    <string name="search_why_path">in the folder it is in</string>
+    <string name="search_why_tag">from its tag</string>
+    <string name="search_why_kind">from its type</string>
     <string name="search_kind_all">All</string>
     <string name="search_kind_folders">Folders</string>
     <string name="search_kind_files">Files</string>

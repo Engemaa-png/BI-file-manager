@@ -386,6 +386,13 @@ Three files in `docs` describe it:
 - The list can be drawn with a row already lifted, which is how a screenshot shows the drag
   without a finger: the row the picture shows in the air is found by its id, the same way the
   drag finds it, so the render proves the row that moves is the one grabbed.
+- The search field takes filters as well as words: type:image, tag:work, in:DCIM, ext:pdf,
+  after:2025, before:2025, size:>10mb, in any order and mixed with the words. A filter on its
+  own is a search too - type:image on its own asks for every picture. A colon in a file name is
+  part of the name, and a filter the app does not know is searched for as a word rather than
+  quietly dropped.
+- Each result says where the words were found - in the name, in the folder it is in, from its
+  tag, from its type - so a surprising row can be explained instead of just distrusted.
 - With the bin off, a delete keeps a copy of what it removed inside the app's own storage for
   five minutes: the file leaves its folder at once, as a delete should, and history offers the
   undo for as long as the copy is there. The row says how many minutes are left, and says so

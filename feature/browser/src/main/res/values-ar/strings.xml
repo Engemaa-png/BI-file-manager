@@ -256,6 +256,10 @@
     <string name="search_still_there">لا يزال موجودًا</string>
     <string name="search_gone">ذهب: انتقل أو حُذف بعد بناء الفهرس</string>
 
+    <string name="search_why_name">في الاسم</string>
+    <string name="search_why_path">في المجلد الذي يوجد فيه</string>
+    <string name="search_why_tag">من الوسم</string>
+    <string name="search_why_kind">من نوعه</string>
     <string name="search_kind_all">الكل</string>
     <string name="search_kind_folders">المجلدات</string>
     <string name="search_kind_files">الملفات</string>

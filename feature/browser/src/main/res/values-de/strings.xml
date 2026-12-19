@@ -220,6 +220,10 @@
     <string name="search_still_there">Noch da</string>
     <string name="search_gone">Weg: verschoben oder gelöscht, seit der Index gebaut wurde</string>
 
+    <string name="search_why_name">im Namen</string>
+    <string name="search_why_path">im Ordner, in dem es liegt</string>
+    <string name="search_why_tag">über sein Etikett</string>
+    <string name="search_why_kind">über seinen Typ</string>
     <string name="search_kind_all">Alle</string>
     <string name="search_kind_folders">Ordner</string>
     <string name="search_kind_files">Dateien</string>

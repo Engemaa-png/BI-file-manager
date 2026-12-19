@@ -500,6 +500,10 @@ fun BrowserScreen(
                         )
                         state.searchQuery.isNotBlank() -> SearchResults(
                             hits = state.searchHits,
+                            // The words only: a filter is not a word to say it was found in
+                            // the name, and the row would be lying if it did.
+                            queryText = state.searchParsed?.text.orEmpty(),
+                            tagsFor = { file -> state.tags.tagsFor(file.providerId, file.id) },
                             summary = state.searchSummary,
                             searching = state.searching,
                             onOpen = actions.openSearchHit,
