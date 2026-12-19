@@ -249,6 +249,9 @@
     <string name="index_choose_folders">Ordner wählen</string>
     <string name="index_add_current">Den hier hinzufügen</string>
     <string name="index_types_field">Typen, z. B. py, txt</string>
+    <string name="index_type_block">Typ %1$d</string>
+    <string name="index_type_add">Weiteren Typ hinzufügen</string>
+    <string name="index_types_none">Noch keine Typen: oben einen wählen oder seine Endungen eintippen.</string>
     <string name="index_kind_apps">Apps</string>
     <string name="index_kind_code">Code</string>
     <string name="index_kind_archives">Archive</string>

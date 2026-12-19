@@ -97,6 +97,7 @@ import com.engemaa.fileflow.feature.browser.list.ManualOrderRepository
 import com.engemaa.fileflow.feature.browser.list.visibleFiles
 import com.engemaa.fileflow.feature.browser.search.PathEntry
 import com.engemaa.fileflow.feature.browser.search.PathQuery
+import com.engemaa.fileflow.feature.browser.search.SearchQuery
 import com.engemaa.fileflow.feature.browser.search.SearchScope
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.feature.browser.pages.HistorySettingsRepository

@@ -386,6 +386,10 @@ Three files in `docs` describe it:
 - The list can be drawn with a row already lifted, which is how a screenshot shows the drag
   without a finger: the row the picture shows in the air is found by its id, the same way the
   drag finds it, so the render proves the row that moves is the one grabbed.
+- In the index form the types are built one block per type: a block holds the extensions of
+  one kind of thing, the kinds are chips that fill that block, and Add another type puts a new
+  block in. What is saved is the same set of extensions as before - this is how he puts it
+  together, not what it means.
 - The search field takes filters as well as words: type:image, tag:work, in:DCIM, ext:pdf,
   after:2025, before:2025, size:>10mb, in any order and mixed with the words. A filter on its
   own is a search too - type:image on its own asks for every picture. A colon in a file name is

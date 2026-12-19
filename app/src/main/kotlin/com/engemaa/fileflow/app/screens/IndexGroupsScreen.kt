@@ -23,6 +23,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -265,6 +267,9 @@ internal fun IndexGroupsScreen(
 /** The form for one index: its name, what it covers, and when it rebuilds. */
 @OptIn(ExperimentalLayoutApi::class)
 /** The word for one kind of file, in the language that is on. */
+/** How many of an existing group's extensions go into its first block when it is opened. */
+private const val BLOCK_EXTENSIONS = 4
+
 internal fun indexKindLabel(kind: IndexFileKind): Int = when (kind) {
     IndexFileKind.PHOTOS -> R.string.index_kind_photos
     IndexFileKind.VIDEOS -> R.string.index_kind_videos
@@ -296,8 +301,18 @@ internal fun IndexGroupDialog(
     var kind by remember { mutableStateOf(group?.scope?.kind ?: IndexScopeKind.EVERYTHING) }
     var folders by remember { mutableStateOf(group?.scope?.folders ?: emptyList()) }
     var picking by remember { mutableStateOf(false) }
+    // One block per type, which is how he builds it: a block holds the extensions of one kind
+    // of thing. What is saved is the same set of extensions as before - this is how it is put
+    // together, not what it means.
+    var blocks by remember {
+        mutableStateOf(
+            group?.scope?.extensions?.sorted()?.chunked(BLOCK_EXTENSIONS)?.map { it.toSet() }
+                ?.ifEmpty { listOf(emptySet()) }
+                ?: listOf(emptySet()),
+        )
+    }
     var extensions by remember {
-        mutableStateOf(group?.scope?.extensions?.sorted()?.joinToString(", ").orEmpty())
+        mutableStateOf(blocks.flatten().sorted().joinToString(", "))
     }
     var updateMode by remember { mutableStateOf(group?.updateMode ?: IndexUpdateMode.MANUAL) }
     var frequency by remember { mutableStateOf(group?.frequency ?: IndexFrequency.DAILY) }
@@ -475,13 +490,89 @@ internal fun IndexGroupDialog(
                                 )
                             }
                         }
-                        OutlinedTextField(
-                            value = extensions,
-                            onValueChange = { extensions = it },
-                            label = { Text(stringResource(R.string.index_types_field)) },
-                            singleLine = true,
-                            isError = scope.extensions.isEmpty(),
-                        )
+                        // One block per type: the extensions of one kind of thing, with the
+                        // kinds as chips that fill that block. Adding another type adds a
+                        // block rather than extending one long line of "pdf, png, ...".
+                        blocks.forEachIndexed { blockIndex, block ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.index_type_block,
+                                                blockIndex + 1,
+                                            ),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        if (blocks.size > 1) {
+                                            TextButton(
+                                                onClick = {
+                                                    blocks = blocks.filterIndexed { i, _ -> i != blockIndex }
+                                                    extensions = blocks.flatten().sorted()
+                                                        .joinToString(", ")
+                                                },
+                                            ) { Text(stringResource(R.string.index_remove)) }
+                                        }
+                                    }
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        IndexFileKind.entries.forEach { fileKind ->
+                                            val inBlock = fileKind.extensions.all { it in block }
+                                            FilterChip(
+                                                selected = inBlock,
+                                                onClick = {
+                                                    val now = if (inBlock) {
+                                                        block - fileKind.extensions
+                                                    } else {
+                                                        block + fileKind.extensions
+                                                    }
+                                                    blocks = blocks.toMutableList().also {
+                                                        it[blockIndex] = now
+                                                    }
+                                                    extensions = blocks.flatten().sorted()
+                                                        .joinToString(", ")
+                                                },
+                                                label = { Text(stringResource(indexKindLabel(fileKind))) },
+                                            )
+                                        }
+                                    }
+                                    OutlinedTextField(
+                                        value = block.sorted().joinToString(", "),
+                                        onValueChange = { typed ->
+                                            val now = typed.split(",", " ")
+                                                .map { it.trim().removePrefix(".").lowercase() }
+                                                .filter { it.isNotEmpty() }
+                                                .toSet()
+                                            blocks = blocks.toMutableList().also {
+                                                it[blockIndex] = now
+                                            }
+                                            extensions = blocks.flatten().sorted()
+                                                .joinToString(", ")
+                                        },
+                                        label = { Text(stringResource(R.string.index_types_field)) },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            }
+                        }
+                        TextButton(
+                            onClick = { blocks = blocks + emptySet<String>() },
+                        ) { Text(stringResource(R.string.index_type_add)) }
+                        if (scope.extensions.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.index_types_none),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
 
                     IndexScopeKind.EVERYTHING -> Text(

@@ -255,6 +255,9 @@
     <string name="index_choose_folders">اختر المجلدات</string>
     <string name="index_add_current">أضف الذي أنا فيه</string>
     <string name="index_types_field">الأنواع، مثل py و txt</string>
+    <string name="index_type_block">النوع %1$d</string>
+    <string name="index_type_add">إضافة نوع آخر</string>
+    <string name="index_types_none">لا أنواع بعد: اختر واحدًا أعلاه أو اكتب امتداداته.</string>
     <string name="index_kind_apps">تطبيقات</string>
     <string name="index_kind_code">أكواد</string>
     <string name="index_kind_archives">مضغوطات</string>
