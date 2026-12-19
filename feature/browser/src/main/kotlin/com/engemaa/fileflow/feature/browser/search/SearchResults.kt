@@ -140,11 +140,13 @@ fun SearchResults(
         }
         if (searching) {
             Text(
-                text = if (mode == SearchMode.IN_GROUP) {
-                    "Reading the index"
-                } else {
-                    "Scanning this folder and what is inside it"
-                },
+                text = stringResource(
+                    if (mode == SearchMode.IN_GROUP) {
+                        R.string.search_reading_index
+                    } else {
+                        R.string.search_scanning_folder
+                    },
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(horizontal = 16.dp),

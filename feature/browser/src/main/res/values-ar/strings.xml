@@ -177,6 +177,8 @@
     </plurals>
 
     <string name="search_scanning">جارٍ الفحص</string>
+    <string name="search_scanning_folder">جارٍ فحص هذا المجلد وما بداخله</string>
+    <string name="search_reading_index">جارٍ قراءة الفهرس</string>
     <string name="search_no_matches">لا نتائج</string>
     <plurals name="search_matches">
         <item quantity="one">نتيجة واحدة</item>

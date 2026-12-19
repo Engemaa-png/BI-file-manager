@@ -168,6 +168,8 @@
     </plurals>
 
     <string name="search_scanning">Wird gesucht</string>
+    <string name="search_scanning_folder">Dieser Ordner und sein Inhalt werden durchsucht</string>
+    <string name="search_reading_index">Der Index wird gelesen</string>
     <string name="search_no_matches">Keine Treffer</string>
     <plurals name="search_matches">
         <item quantity="one">%1$d Treffer</item>

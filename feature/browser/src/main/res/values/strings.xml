@@ -175,6 +175,8 @@
 
     <!-- The search results: the count, where they came from, and a result that has gone. -->
     <string name="search_scanning">Scanning</string>
+    <string name="search_scanning_folder">Scanning this folder and what is inside it</string>
+    <string name="search_reading_index">Reading the index</string>
     <string name="search_no_matches">No matches</string>
     <plurals name="search_matches">
         <item quantity="one">%1$d match</item>
