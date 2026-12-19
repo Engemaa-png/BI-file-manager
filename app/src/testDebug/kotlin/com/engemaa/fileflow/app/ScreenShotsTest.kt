@@ -1192,6 +1192,38 @@ class ScreenShotsTest {
 
     @Test
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
+    fun `the guide, in Arabic`() {
+        render("guide-ar") {
+            androidx.compose.foundation.layout.Column(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxSize()
+                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(16.dp),
+            ) {
+                com.engemaa.fileflow.app.screens.GuideSection()
+            }
+        }
+        report("guide-ar", capture("guide-ar"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-rDE-w411dp-h891dp-xhdpi")
+    fun `the guide, in German`() {
+        render("guide-de") {
+            androidx.compose.foundation.layout.Column(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxSize()
+                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(16.dp),
+            ) {
+                com.engemaa.fileflow.app.screens.GuideSection()
+            }
+        }
+        report("guide-de", capture("guide-de"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `a lifted row in the manual arrangement, in Arabic`() {
         val rows = listOf("movies", "music", "settings", "notes").mapIndexed { index, name ->
             com.engemaa.fileflow.core.model.StorageFile(

@@ -376,6 +376,13 @@ Three files in `docs` describe it:
   Settings uses, so closing the sheet does not stop it and the bar on the main screen shows how
   far it has got. It used to run on the sheet's own job, which is why the sheet had to be waited
   on while the page in Settings did not.
+- The guide is the last line in Settings: every button and feature the app has, grouped the way
+  a person meets them - getting around, selecting, search, the index, archives, the bin and
+  undo, hidden folders, and the settings themselves. Each line is a name and one sentence
+  saying what it does, in the same words the screens use, so the label he reads in the guide is
+  the label on the row. It is data rather than a wall of text, and two tests walk it: one reads
+  every title and body in English, Arabic and German, and one fails if a line is still English
+  in Arabic or German.
 - Which actions the row above a selection offers is chosen in Settings, in its own section:
   each one has a switch, and copy, cut and delete have none because they always stay - a
   selection that cannot be moved or deleted is not a selection. The section says that in as
@@ -1506,7 +1513,7 @@ choice the app cannot carry out is never offered, the counts it keeps, and the
 retention rule that never drops an entry whose outcome is unknown), and the
 treemap layout (proportional areas, the box filled, no overlaps, one item filling
 it, nothing to draw).
-That is 671 tests today, counted from one run of the whole suite.
+That is 938 test methods today, counted in the source, and every run says how many cases it actually ran.
 
 The Android-side providers and the Compose screens have no automated tests
 yet; they are checked by hand on a device. Size is measured rather than assumed:

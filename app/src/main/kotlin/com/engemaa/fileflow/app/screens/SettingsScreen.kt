@@ -150,6 +150,9 @@ private enum class SettingsSection(
     SELECTION(R.string.section_selection, R.string.section_selection_summary),
     SFTP(R.string.section_sftp, R.string.section_sftp_summary),
     BACKUP(R.string.section_backup, R.string.section_backup_summary),
+
+    // Last, because it is the thing you read once you have looked at everything else.
+    GUIDE(R.string.section_guide, R.string.section_guide_summary),
 }
 
 @Composable
@@ -389,6 +392,8 @@ internal fun SettingsScreen(
                         onBackup = onBackup,
                         onRestore = onRestore,
                     )
+
+                    SettingsSection.GUIDE -> GuideSection()
                 }
             }
         }
@@ -1174,6 +1179,44 @@ internal fun presetNameRes(name: String): Int = when (name) {
     "Mint" -> R.string.colour_mint
     "Sky" -> R.string.colour_sky
     else -> 0
+}
+
+/**
+ * The guide, group by group: what a thing is called, and what it does.
+ *
+ * It reads as prose rather than as switches, because it is the one screen with nothing to
+ * change. The words are the same ones the screens use, so a person who reads it here meets
+ * the same label on the row above the list.
+ */
+@Composable
+internal fun GuideSection() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Guide.groups.forEach { group ->
+            SectionTitle(stringResource(group.title))
+            group.entries.forEach { entry ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                ) {
+                    Text(
+                        text = stringResource(entry.title),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = stringResource(entry.body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
