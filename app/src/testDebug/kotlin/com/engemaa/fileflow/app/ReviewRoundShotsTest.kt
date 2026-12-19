@@ -1,0 +1,251 @@
+package com.engemaa.fileflow.app
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import com.engemaa.fileflow.app.screens.SettingsScreen
+import com.engemaa.fileflow.core.bin.BinPolicy
+import com.engemaa.fileflow.core.model.Collection
+import com.engemaa.fileflow.core.model.CollectionEntry
+import com.engemaa.fileflow.core.model.IconOverrides
+import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.model.ThemeAccents
+import com.engemaa.fileflow.feature.browser.dialogs.CollectionsDialog
+import com.engemaa.fileflow.feature.browser.list.FileList
+import com.engemaa.fileflow.feature.browser.pages.BrowserTool
+import java.io.File
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The screens his third review is about, as pictures.
+ *
+ * The collections sheet and the file icons page are here because he sent pictures of what
+ * they looked like; the guide is here because tabs are a shape, not a sentence; and the drag
+ * is here as three frames of the same gesture, since one still frame cannot show a row
+ * changing places with the one it passed.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ReviewRoundShotsTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val shots = File("build/shots").apply { mkdirs() }
+
+    private fun save(name: String): Bitmap {
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
+        File(shots, name + ".png").outputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        println("SHOT " + name + " file=" + File(shots, name + ".png").absolutePath)
+        return bitmap
+    }
+
+    private fun render(name: String, content: @Composable () -> Unit): Bitmap {
+        compose.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) { content() }
+            }
+        }
+        return save(name)
+    }
+
+    private fun dialog(name: String): Bitmap {
+        compose.waitForIdle()
+        val view = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+        if (view.width == 0 || view.height == 0) {
+            val width = compose.activity.window.decorView.width.coerceAtLeast(822)
+            val height = compose.activity.window.decorView.height.coerceAtLeast(1578)
+            view.measure(
+                android.view.View.MeasureSpec.makeMeasureSpec(width, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(height, android.view.View.MeasureSpec.AT_MOST),
+            )
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        }
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
+        File(shots, name + ".png").outputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        println("SHOT " + name + " file=" + File(shots, name + ".png").absolutePath)
+        return bitmap
+    }
+
+    private fun file(name: String) = StorageFile(
+        id = name,
+        name = name,
+        parentId = "root",
+        isDirectory = false,
+        size = 1_200L,
+        modifiedAt = 1_700_000_000_000L,
+        mimeType = "text/plain",
+        providerId = "device",
+    )
+
+    @Test
+    fun `the collections sheet, with the description at full width`() {
+        val collection = Collection(
+            id = "c1",
+            name = "Work invoices",
+            entries = listOf(
+                CollectionEntry(
+                    providerId = "device",
+                    fileId = "a",
+                    name = "a.pdf",
+                    isDirectory = false,
+                ),
+                CollectionEntry(
+                    providerId = "device",
+                    fileId = "b",
+                    name = "b.pdf",
+                    isDirectory = false,
+                ),
+            ),
+            destinationFolderId = null,
+            destinationFolderName = null,
+        )
+        render("review-collections") {
+            CollectionsDialog(
+                collections = listOf(collection),
+                onOpen = {},
+                onCreate = { _, _, _ -> },
+                onSetFolder = { _, _, _ -> },
+                onDelete = {},
+                onDismiss = {},
+            )
+        }
+        dialog("review-collections")
+    }
+
+    @Test
+    fun `the file icons page, showing the icons already in use`() {
+        render("review-icons") {
+            SettingsScreen(
+                theme = com.engemaa.fileflow.app.ThemeSettings(),
+                onThemeChange = {},
+                toolsShown = BrowserTool.entries,
+                onToolShown = { _, _ -> },
+                overrides = IconOverrides(),
+                onExtensionIcon = { _, _ -> },
+                bin = BinPolicy(),
+                onBinChange = {},
+                archiveTypes = emptyList(),
+                onArchiveTypeChange = { _, _ -> },
+                onArchiveOptionsChange = {},
+                openSection = "ICONS",
+                onOpenIndexGroups = {},
+                onBack = {},
+            )
+        }
+    }
+
+    @Test
+    fun `the guide, as tabs with their pictures`() {
+        render("review-guide") {
+            SettingsScreen(
+                theme = com.engemaa.fileflow.app.ThemeSettings(),
+                onThemeChange = {},
+                toolsShown = BrowserTool.entries,
+                onToolShown = { _, _ -> },
+                overrides = IconOverrides(),
+                onExtensionIcon = { _, _ -> },
+                bin = BinPolicy(),
+                onBinChange = {},
+                archiveTypes = emptyList(),
+                onArchiveTypeChange = { _, _ -> },
+                onArchiveOptionsChange = {},
+                openSection = "GUIDE",
+                onOpenIndexGroups = {},
+                onBack = {},
+            )
+        }
+    }
+
+    private fun dragItems() = listOf(
+        file("notes.txt"),
+        file("report.pdf"),
+        file("photo.jpg"),
+        file("todo.md"),
+    )
+
+    /** Frame one: the row has been picked up and has not passed anything yet. */
+    @Test
+    fun `a drag, frame one, picked up`() {
+        val items = dragItems()
+        renderList("drag-1", items, order = items.map { it.id }, held = "notes.txt", offset = 10f)
+    }
+
+    /** Frame two: halfway into the second place, so those two have already traded. */
+    @Test
+    fun `a drag, frame two, one place gained`() {
+        val items = dragItems()
+        renderList(
+            "drag-2",
+            items,
+            order = listOf("report.pdf", "notes.txt", "photo.jpg", "todo.md"),
+            held = "notes.txt",
+            offset = -40f,
+        )
+    }
+
+    /** Frame three: one more place, and the rows it passed are where it left them. */
+    @Test
+    fun `a drag, frame three, two places gained`() {
+        val items = dragItems()
+        renderList(
+            "drag-3",
+            items,
+            order = listOf("report.pdf", "photo.jpg", "notes.txt", "todo.md"),
+            held = "notes.txt",
+            offset = -40f,
+        )
+    }
+
+    private fun renderList(
+        name: String,
+        items: List<StorageFile>,
+        order: List<String>,
+        held: String,
+        offset: Float,
+    ) {
+        render(name) {
+            FileList(
+                items = items,
+                selection = emptySet(),
+                onOpen = {},
+                onMore = {},
+                manualMode = true,
+                dragPreview = held to offset,
+                previewOrder = order,
+            )
+        }
+    }
+}

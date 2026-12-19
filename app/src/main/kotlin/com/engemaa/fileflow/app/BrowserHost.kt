@@ -207,6 +207,8 @@ internal fun BrowserHost(
     theme: ThemeSettings = ThemeSettings(),
     onThemeChange: ((ThemeSettings) -> Unit)? = null,
     onThemePreview: ((ThemeSettings?) -> Unit)? = null,
+    /** A theme the editor is holding open but has not saved, which this screen wears. */
+    previewTheme: ThemeSettings? = null,
     /** A run a notification named, to be opened in Settings. */
     openAutomationRun: String? = null,
     onAutomationRunOpened: () -> Unit = {},
@@ -618,6 +620,8 @@ internal fun BrowserHost(
 
     if (settingsOpen && onThemeChange != null) {
         SettingsScreen(
+            // The screen wears what the editor is showing, saved or not.
+            savedTheme = theme,
             sort = state.sort,
             onSortChange = { chosen -> viewModel.setFolderOrder(chosen.folders) },
             language = language,
@@ -637,7 +641,7 @@ internal fun BrowserHost(
                 selectionStore.setShown(action, shown)
                 selectionVersion++
             },
-            theme = theme,
+            theme = previewTheme ?: theme,
             onThemeChange = onThemeChange,
             onPreviewTheme = { shown -> onThemePreview?.invoke(shown) },
             openAutomationRun = openAutomationRun,

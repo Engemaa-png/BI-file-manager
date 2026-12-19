@@ -172,6 +172,15 @@ internal fun SettingsScreen(
     onSelectionActionShown: (SelectionAction, Boolean) -> Unit = { _, _ -> },
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
+    /**
+     * The theme as saved, when [theme] is a change being previewed.
+     *
+     * The editor compares the two, so it needs the saved one even while this screen is
+     * wearing the draft. Without this the screen kept the saved colours while he was looking
+     * at the new ones, which is exactly what he reported: the controls changed and the page
+     * did not.
+     */
+    savedTheme: ThemeSettings = theme,
     /** The order the list is in, and where a change to it goes. */
     sort: com.engemaa.fileflow.core.model.SortSpec =
         com.engemaa.fileflow.core.model.SortSpec(),
@@ -319,7 +328,7 @@ internal fun SettingsScreen(
 
                     SettingsSection.THEME -> if (themeEditorOpen) {
                         ThemeEditor(
-                            saved = theme,
+                            saved = savedTheme,
                             onSave = { saved ->
                                 onThemeChange(saved)
                                 themeEditorOpen = false

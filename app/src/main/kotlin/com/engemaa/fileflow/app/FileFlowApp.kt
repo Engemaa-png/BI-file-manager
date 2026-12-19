@@ -91,6 +91,8 @@ fun FileFlowApp(
     onThemeChange: (ThemeSettings) -> Unit,
     /** Shows a theme that is not saved yet, or clears it with null. */
     onThemePreview: (ThemeSettings?) -> Unit = {},
+    /** The theme being previewed, so a screen that colours itself wears it too. */
+    previewTheme: ThemeSettings? = null,
     incomingArchive: Uri? = null,
     onIncomingArchiveDismissed: () -> Unit = {},
     /** A text file another app asked Catfe to open, and the signal that it is closed. */
@@ -353,6 +355,7 @@ fun FileFlowApp(
                 theme = theme,
                 onThemeChange = onThemeChange,
                 onThemePreview = onThemePreview,
+                previewTheme = previewTheme,
                 startFolderId = sftpConnection.startPath.takeIf { it.isNotBlank() },
                 phoneTransfer = true,
                 hiddenFiles = hiddenFilesStore,

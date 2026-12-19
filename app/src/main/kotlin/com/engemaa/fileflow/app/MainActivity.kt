@@ -153,6 +153,7 @@ class MainActivity : ComponentActivity() {
                         theme = chosen
                     },
                     onThemePreview = { shown -> preview = shown },
+                    previewTheme = preview,
                     incomingArchive = incomingArchive,
                     onIncomingArchiveDismissed = { incomingArchive = null },
                     incomingText = incomingText,
