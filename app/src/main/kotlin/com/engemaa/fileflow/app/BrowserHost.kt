@@ -700,7 +700,7 @@ internal fun BrowserHost(
             onBackup = { chosen ->
                 backupMessage = null
                 backupChosen = chosen
-                backupSaver.launch("catfe-backup.json")
+                backupSaver.launch("catfe-backup.zip")
             },
             onRestore = {
                 backupMessage = null
