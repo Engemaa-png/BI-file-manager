@@ -113,9 +113,23 @@ fun FileList(
     }
     val draggingId = drag.id
     val dragOffset = drag.offset
-    val ids = items.map { it.id }
-    val fromIndex = drag.from(ids)
-    val targetIndex = fromIndex?.let { from -> drag.target(from, rowHeightPx, items.size) }
+
+    // The order the rows are drawn in while a finger is down. It starts as the list's own
+    // order and follows the drag: every time the lifted row passes the middle of the row
+    // below or above it, the two trade places right there, and the lifted row's own offset
+    // is shortened by a row so it stays under the finger. Nothing is saved until he lets go.
+    //
+    // That is the fix for the jumps. Before this, the rows were drawn in the list's order and
+    // only slid visually, the drop was read from how far the finger had travelled, and the
+    // lifted row was put back to its starting place for a frame before the list reordered -
+    // which is the "it goes home, then jumps" he described.
+    var order by remember { mutableStateOf(items.map { it.id }) }
+    val listIds = items.map { it.id }
+    LaunchedEffect(listIds) {
+        if (drag.id == null) order = listIds
+    }
+    val byId = items.associateBy { it.id }
+    val drawn = order.mapNotNull { byId[it] }
 
     val listState = rememberLazyListState()
     // A hidden folder can open on a scroll to one end of the list it used to be in. It fires
@@ -149,21 +163,8 @@ fun FileList(
         // has to be able to scroll clear of it.
         contentPadding = PaddingValues(bottom = 96.dp),
     ) {
-        itemsIndexed(items, key = { _, file -> file.id }) { index, file ->
+        itemsIndexed(drawn, key = { _, file -> file.id }) { index, file ->
             val dragging = draggingId != null && file.id == draggingId
-            val activeFrom = fromIndex
-            val activeTo = targetIndex
-            val shift = when {
-                activeFrom == null || activeTo == null -> 0f
-                dragging -> dragOffset
-                index in draggedRange(activeFrom, activeTo) ->
-                    if (index < activeFrom) rowHeightPx else -rowHeightPx
-                else -> 0f
-            }
-            val animatedShift by animateFloatAsState(
-                targetValue = shift,
-                label = "rowShift",
-            )
 
             // The divider goes under the row: drawn after it, it crossed a lifted row.
             HorizontalDivider()
@@ -176,8 +177,12 @@ fun FileList(
                 shadowElevation = if (dragging) 8.dp else 0.dp,
                 modifier = Modifier
                     .zIndex(if (dragging) 2f else 0f)
+                    // A row that is not being held glides to the place the drag gave it;
+                    // the held one does not, because it is already under his finger and a
+                    // second animation on top of that is what made it lag behind.
+                    .then(if (dragging) Modifier else Modifier.animateItem())
                     .graphicsLayer {
-                        translationY = if (dragging) dragOffset else animatedShift
+                        translationY = if (dragging) dragOffset else 0f
                         scaleX = if (dragging) 1.02f else 1f
                         scaleY = if (dragging) 1.02f else 1f
                     },
@@ -199,7 +204,7 @@ fun FileList(
                 folderColour = folderColour,
                 folderCount = if (file.isDirectory) folderCounts[file.id] else null,
                 details = details,
-                dragHandleModifier = Modifier.pointerInput(file.id, index) {
+                dragHandleModifier = Modifier.pointerInput(file.id) {
                     // The handle is a dedicated grab area, so the drag starts on
                     // touch instead of after a hold: the row follows the finger
                     // from the first movement.
@@ -210,16 +215,30 @@ fun FileList(
                         onDrag = { change, amount ->
                             change.consume()
                             drag.drag(amount.y)
+                            // Past the middle of a neighbour, the two trade places now,
+                            // while the finger is still down.
+                            val held = drag.id ?: return@detectDragGestures
+                            val at = order.indexOf(held)
+                            if (at < 0) return@detectDragGestures
+                            if (drag.offset > rowHeightPx / 2f && at < order.lastIndex) {
+                                order = order.toMutableList().apply { add(at + 1, removeAt(at)) }
+                                drag.drag(-rowHeightPx)
+                            } else if (drag.offset < -rowHeightPx / 2f && at > 0) {
+                                order = order.toMutableList().apply { add(at - 1, removeAt(at)) }
+                                drag.drag(rowHeightPx)
+                            }
                         },
                         onDragEnd = {
-                            // Read the drop here rather than from what was drawn: the row
-                            // is found by its id in the list as it stands at this moment.
-                            val from = drag.from(items.map { it.id })
-                            val to = from?.let { drag.target(it, rowHeightPx, items.size) }
+                            val held = drag.id
+                            val to = held?.let { order.indexOf(it) } ?: -1
+                            val from = held?.let { listIds.indexOf(it) } ?: -1
                             drag.stop()
-                            if (from != null && to != null && to != from) onMove(from, to)
+                            // The arrangement he built is saved once, on the way out, and
+                            // only when the row actually ended up somewhere else.
+                            if (from >= 0 && to >= 0 && to != from) onMove(from, to)
                         },
                         onDragCancel = {
+                            order = listIds
                             drag.stop()
                         },
                     )
@@ -228,13 +247,6 @@ fun FileList(
             }
         }
     }
-}
-
-/** The rows that slide aside while [dragging] passes them on the way to [target]. */
-private fun draggedRange(dragging: Int, target: Int): IntRange = when {
-    target > dragging -> (dragging + 1)..target
-    target < dragging -> target until dragging
-    else -> IntRange.EMPTY
 }
 
 @OptIn(ExperimentalFoundationApi::class)
