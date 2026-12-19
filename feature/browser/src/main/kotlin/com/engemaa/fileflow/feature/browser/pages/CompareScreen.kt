@@ -78,6 +78,8 @@ fun CompareScreen(
     onLineUp: (Boolean) -> Unit = {},
     /** Opens the smart replace question. */
     onReplace: () -> Unit = {},
+    /** Opens the question about carrying one file's lines across so the two match. */
+    onMatch: () -> Unit = {},
 ) {
     val partial = (firstCompared in 1 until firstTotal) ||
         (secondCompared in 1 until secondTotal) ||
@@ -202,6 +204,9 @@ fun CompareScreen(
                     label = { Text(stringResource(R.string.compare_show_same)) },
                 )
                 Spacer(modifier = Modifier.weight(1f))
+                TextButton(onClick = onMatch) {
+                    Text(stringResource(R.string.compare_match))
+                }
                 TextButton(onClick = onReplace) {
                     Text(stringResource(R.string.compare_edit))
                 }

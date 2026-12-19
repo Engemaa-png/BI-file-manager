@@ -1,7 +1,7 @@
 package com.engemaa.fileflow.core.model
 
 /** The operations worth remembering, in the order a person thinks of them. */
-enum class LoggedOperationKind { CREATE, RENAME, COPY, MOVE, ZIP, EXTRACTED, DELETE }
+enum class LoggedOperationKind { CREATE, RENAME, COPY, MOVE, ZIP, EXTRACTED, DELETE, REPLACE }
 
 /**
  * One item as it was before an operation, so the operation can be reversed.
@@ -15,6 +15,16 @@ data class LoggedEntry(
     val name: String,
     val originalParentId: String? = null,
     val originalName: String? = null,
+    /**
+     * What the file held before a replace, so the replace can be taken back.
+     *
+     * Null on everything else, and null on a replace whose file was too big to keep a copy
+     * of: the entry then says the text was too large to keep, and undo is not offered for it
+     * rather than being offered and failing.
+     */
+    val previousText: String? = null,
+    /** How many places a replace changed in this file. */
+    val replacedPlaces: Int = 0,
 )
 
 /**
@@ -69,7 +79,12 @@ data class LoggedOperation(
             entries.all { it.fileId != null }
 
     val undoable: Boolean
-        get() = entries.isNotEmpty() && (kind != LoggedOperationKind.DELETE || fromBin)
+        get() = entries.isNotEmpty() && when (kind) {
+            LoggedOperationKind.DELETE -> fromBin
+            // A replace comes back only when the text it overwrote was kept.
+            LoggedOperationKind.REPLACE -> entries.all { it.previousText != null }
+            else -> true
+        }
 
 }
 

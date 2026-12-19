@@ -3855,6 +3855,21 @@ class BrowserViewModel(
                         }
                     }
 
+                    LoggedOperationKind.REPLACE -> {
+                        operation.entries.forEach { entry ->
+                            val id = entry.fileId ?: return@forEach
+                            val before = entry.previousText ?: return@forEach
+                            val file = provider.get(id) ?: return@forEach
+                            provider.openWrite(
+                                parentId = requireNotNull(file.parentId) {
+                                    "a file with no folder cannot be written back"
+                                },
+                                name = file.name,
+                                mimeType = file.mimeType ?: "text/plain",
+                            ).use { out -> out.write(before.toByteArray(Charsets.UTF_8)) }
+                        }
+                    }
+
                     LoggedOperationKind.CREATE, LoggedOperationKind.ZIP -> {
                         operation.entries.forEach { entry ->
                             val id = entry.fileId ?: return@forEach
@@ -3995,6 +4010,12 @@ class BrowserViewModel(
 
                     LoggedOperationKind.DELETE -> {
                         setMessage("A delete cannot be redone from here: delete it again.")
+                        _state.update { it.copy(redoOffer = null) }
+                        return@runAction
+                    }
+
+                    LoggedOperationKind.REPLACE -> {
+                        setMessage("A replace is not done again from here: replace again if you need it.")
                         _state.update { it.copy(redoOffer = null) }
                         return@runAction
                     }
@@ -4305,19 +4326,37 @@ class BrowserViewModel(
         trackedLaunch {
             runAction("Replace in the comparison") {
                 var files = 0
-                suspend fun write(file: StorageFile?, text: String, changed: Boolean) {
+                val journal = mutableListOf<LoggedEntry>()
+                suspend fun write(file: StorageFile?, text: String, before: String, changed: Boolean) {
                     if (file == null || !changed) return
-                    provider.openWrite(
-                        parentId = requireNotNull(file.parentId) {
-                            "a file with no folder cannot be written back"
-                        },
+                    journaledWork(
+                        operation = "Replace in the comparison",
+                        source = file.name,
+                        destination = _state.value.currentName,
+                        total = 1,
+                    ) {
+                        provider.openWrite(
+                            parentId = requireNotNull(file.parentId) {
+                                "a file with no folder cannot be written back"
+                            },
+                            name = file.name,
+                            mimeType = file.mimeType ?: "text/plain",
+                        ).use { out -> out.write(text.toByteArray(Charsets.UTF_8)) }
+                    }
+                    // The text it held is kept with the entry, so undo puts the file back.
+                    // A file too big to keep a copy of says so instead: an undo offered and
+                    // then failing is worse than no undo.
+                    val kept = if (before.length <= MAX_REPLACE_UNDO_CHARS) before else null
+                    journal += LoggedEntry(
+                        fileId = file.id,
                         name = file.name,
-                        mimeType = file.mimeType ?: "text/plain",
-                    ).use { out -> out.write(text.toByteArray(Charsets.UTF_8)) }
+                        previousText = kept,
+                        replacedPlaces = TextReplace.count(before, find, ignoreCase),
+                    )
                     files++
                 }
-                write(first, firstNew, firstNew != diff.firstText)
-                write(second, secondNew, secondNew != diff.secondText)
+                write(first, firstNew, diff.firstText, firstNew != diff.firstText)
+                write(second, secondNew, diff.secondText, secondNew != diff.secondText)
                 val report = TextDiff.compare(firstNew, secondNew, diff.strictness)
                 _state.update { current ->
                     val open = current.diff ?: return@update current
@@ -4334,10 +4373,72 @@ class BrowserViewModel(
                         ),
                     )
                 }
+                record(LoggedOperationKind.REPLACE, journal)
                 setMessage(
                     "Replaced " + places + (if (places == 1) " place" else " places") +
                         " in " + files + (if (files == 1) " file" else " files"),
                 )
+            }
+        }
+    }
+
+    /** Opens the question about carrying one file's lines across so the two match. */
+    fun openDiffMatch() {
+        _state.update { current ->
+            val diff = current.diff ?: return@update current
+            current.copy(diff = diff.copy(matchOpen = true))
+        }
+    }
+
+    fun closeDiffMatch() {
+        _state.update { current ->
+            val diff = current.diff ?: return@update current
+            current.copy(diff = diff.copy(matchOpen = false))
+        }
+    }
+
+    /**
+     * Carries the differences across: one file's text is written into the other, so the two
+     * end up the same.
+     *
+     * He asked for a button that does this, and it overwrites a whole file, so the question
+     * names both files and which one keeps its text before anything is written.
+     */
+    fun matchDiff(keepFirst: Boolean) {
+        val diff = _state.value.diff ?: return
+        val source = if (keepFirst) diff.firstFile else diff.secondFile
+        val target = if (keepFirst) diff.secondFile else diff.firstFile
+        val text = if (keepFirst) diff.firstText else diff.secondText
+        if (source == null || target == null) {
+            setMessage("One of the two files cannot be written back.")
+            return
+        }
+        trackedLaunch {
+            runAction("Make the two files match") {
+                provider.openWrite(
+                    parentId = requireNotNull(target.parentId) {
+                        "a file with no folder cannot be written back"
+                    },
+                    name = target.name,
+                    mimeType = target.mimeType ?: "text/plain",
+                ).use { out -> out.write(text.toByteArray(Charsets.UTF_8)) }
+                val report = TextDiff.compare(text, text, diff.strictness)
+                _state.update { current ->
+                    val open = current.diff ?: return@update current
+                    current.copy(
+                        diff = open.copy(
+                            lines = report.lines,
+                            firstTotal = report.firstTotal,
+                            secondTotal = report.secondTotal,
+                            firstCompared = report.firstCompared,
+                            secondCompared = report.secondCompared,
+                            firstText = if (keepFirst) text else open.firstText,
+                            secondText = if (keepFirst) open.secondText else text,
+                            matchOpen = false,
+                        ),
+                    )
+                }
+                setMessage(target.name + " now holds what " + source.name + " holds")
             }
         }
     }
@@ -5151,6 +5252,9 @@ class BrowserViewModel(
 
     private companion object {
         const val SEARCH_DEBOUNCE_MILLIS = 250L
+
+        /** How much of a file's old text a replace keeps, so undo can put it back. */
+        const val MAX_REPLACE_UNDO_CHARS = 64 * 1024
 
         /** How long a delete can be taken back, which the history row says out loud. */
         const val FIVE_MINUTES: Long = 5 * 60 * 1000L

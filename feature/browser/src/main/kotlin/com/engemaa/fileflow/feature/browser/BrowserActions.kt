@@ -186,6 +186,11 @@ class BrowserActions(
     val closeDiffReplace: () -> Unit,
     /** Replaces one piece of text with another in both files. */
     val replaceInDiff: (String, String) -> Unit,
+    /** Opens the question about carrying one file's lines across so the two match. */
+    val openDiffMatch: () -> Unit,
+    val closeDiffMatch: () -> Unit,
+    /** Writes one file's text into the other, keeping the first when keepFirst is true. */
+    val matchDiff: (Boolean) -> Unit,
     /** Opens the page that explains the rename pattern commands. */
     val openRenameDocs: () -> Unit,
     val closeRenameDocs: () -> Unit,
@@ -387,6 +392,9 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         openDiffReplace = viewModel::openDiffReplace,
         closeDiffReplace = viewModel::closeDiffReplace,
         replaceInDiff = viewModel::replaceInDiff,
+        openDiffMatch = viewModel::openDiffMatch,
+        closeDiffMatch = viewModel::closeDiffMatch,
+        matchDiff = viewModel::matchDiff,
         openRenameDocs = viewModel::openRenameDocs,
         closeRenameDocs = viewModel::closeRenameDocs,
         dismissDiff = viewModel::dismissDiff,

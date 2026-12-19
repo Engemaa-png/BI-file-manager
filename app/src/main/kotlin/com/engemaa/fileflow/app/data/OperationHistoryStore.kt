@@ -82,6 +82,9 @@ class OperationHistoryStore(context: Context) :
                                 .takeIf { it.isNotEmpty() },
                             originalName = entry.optString("originalName")
                                 .takeIf { it.isNotEmpty() },
+                            previousText = entry.optString("previousText")
+                                .takeIf { it.isNotEmpty() },
+                            replacedPlaces = entry.optInt("replacedPlaces"),
                         )
                     },
                 )
@@ -101,7 +104,9 @@ class OperationHistoryStore(context: Context) :
                         .put("fileId", entry.fileId ?: "")
                         .put("name", entry.name)
                         .put("originalParentId", entry.originalParentId ?: "")
-                        .put("originalName", entry.originalName ?: ""),
+                        .put("originalName", entry.originalName ?: "")
+                        .put("previousText", entry.previousText ?: "")
+                        .put("replacedPlaces", entry.replacedPlaces),
                 )
             }
             array.put(

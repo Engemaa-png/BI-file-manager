@@ -749,4 +749,18 @@
     <string name="compare_replace_action">استبدل</string>
     <string name="compare_replace_cancel">إلغاء</string>
     <string name="compare_edit">استبدال</string>
+    <string name="history_kind_replace">استبدال</string>
+    <string name="history_undo_replace">رجّع النص القديم</string>
+    <plurals name="history_replaced_one_file">
+        <item quantity="one">%1$d مكان اتغير في %2$s</item>
+        <item quantity="other">%1$d مكان اتغير في %2$s</item>
+    </plurals>
+    <plurals name="history_replaced_files">
+        <item quantity="one">%1$d مكان اتغير في %2$d ملف</item>
+        <item quantity="other">%1$d مكان اتغير في %2$d ملف</item>
+    </plurals>
+    <string name="compare_match">خلّيهم زي بعض</string>
+    <string name="compare_match_title">خلّي الملفين زي بعض</string>
+    <string name="compare_match_note">نص ملف بيتكتب في التاني، فيبقوا زي بعض. %1$s و%2$s. مين فيهم يفضل بنصه؟</string>
+    <string name="compare_match_keep_first">خلّي %1$s</string>
 </resources>

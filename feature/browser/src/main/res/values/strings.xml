@@ -638,4 +638,18 @@
     <string name="compare_replace_action">Replace</string>
     <string name="compare_replace_cancel">Cancel</string>
     <string name="compare_edit">Replace</string>
+    <string name="history_kind_replace">Replace</string>
+    <string name="history_undo_replace">Put the old text back</string>
+    <plurals name="history_replaced_one_file">
+        <item quantity="one">%1$d places replaced in %2$s</item>
+        <item quantity="other">%1$d place replaced in %2$s</item>
+    </plurals>
+    <plurals name="history_replaced_files">
+        <item quantity="one">%1$d places replaced in %2$d files</item>
+        <item quantity="other">%1$d place replaced in %2$d files</item>
+    </plurals>
+    <string name="compare_match">Make them match</string>
+    <string name="compare_match_title">Make the two files the same</string>
+    <string name="compare_match_note">One file\'s text is written into the other, so the two end up the same. %1$s and %2$s. Which one keeps its text?</string>
+    <string name="compare_match_keep_first">Keep %1$s</string>
 </resources>

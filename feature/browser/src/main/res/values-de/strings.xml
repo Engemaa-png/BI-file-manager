@@ -631,4 +631,18 @@
     <string name="compare_replace_action">Ersetzen</string>
     <string name="compare_replace_cancel">Abbrechen</string>
     <string name="compare_edit">Ersetzen</string>
+    <string name="history_kind_replace">Ersetzen</string>
+    <string name="history_undo_replace">Den alten Text zurückbringen</string>
+    <plurals name="history_replaced_one_file">
+        <item quantity="one">%1$d Stellen in %2$s ersetzt</item>
+        <item quantity="other">%1$d Stelle in %2$s ersetzt</item>
+    </plurals>
+    <plurals name="history_replaced_files">
+        <item quantity="one">%1$d Stellen in %2$d Dateien ersetzt</item>
+        <item quantity="other">%1$d Stelle in %2$d Dateien ersetzt</item>
+    </plurals>
+    <string name="compare_match">Gleich machen</string>
+    <string name="compare_match_title">Die beiden Dateien gleich machen</string>
+    <string name="compare_match_note">Der Text der einen Datei wird in die andere geschrieben, danach sind beide gleich. %1$s und %2$s. Welche behält ihren Text?</string>
+    <string name="compare_match_keep_first">%1$s behalten</string>
 </resources>

@@ -619,6 +619,8 @@ data class DiffState(
     val secondFile: StorageFile? = null,
     /** Whether the smart replace question is open. */
     val replaceOpen: Boolean = false,
+    /** Whether the question about making one file the same as the other is open. */
+    val matchOpen: Boolean = false,
 ) {
     /** True when a part of at least one file was never looked at. */
     val partial: Boolean

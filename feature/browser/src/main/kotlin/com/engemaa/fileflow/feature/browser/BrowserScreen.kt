@@ -762,12 +762,44 @@ fun BrowserScreen(
             linedUp = diff.linedUp,
             onLineUp = actions.setDiffLinedUp,
             onReplace = actions.openDiffReplace,
+            onMatch = actions.openDiffMatch,
         )
     }
 
     if (state.renameDocsOpen) {
         com.engemaa.fileflow.feature.browser.dialogs.RenameDocsDialog(
             onDismiss = actions.closeRenameDocs,
+        )
+    }
+
+    state.diff?.takeIf { it.matchOpen }?.let { diff ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = actions.closeDiffMatch,
+            title = { Text(stringResource(R.string.compare_match_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.compare_match_note,
+                        diff.firstName,
+                        diff.secondName,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { actions.matchDiff(true) }) {
+                    Text(stringResource(R.string.compare_match_keep_first, diff.firstName))
+                }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = actions.closeDiffMatch) {
+                        Text(stringResource(R.string.compare_replace_cancel))
+                    }
+                    TextButton(onClick = { actions.matchDiff(false) }) {
+                        Text(stringResource(R.string.compare_match_keep_first, diff.secondName))
+                    }
+                }
+            },
         )
     }
 

@@ -140,6 +140,28 @@ object HistoryWords {
                     }
                 }
             }
+
+            // A replace says how many places changed and which files it touched, because a
+            // rewrite with no trace is the one thing on this page that would not fit.
+            LoggedOperationKind.REPLACE -> {
+                val places = operation.entries.sumOf { it.replacedPlaces }
+                val said = if (count == 1) {
+                    pluralStringResource(
+                        R.plurals.history_replaced_one_file,
+                        places,
+                        places,
+                        first,
+                    )
+                } else {
+                    pluralStringResource(
+                        R.plurals.history_replaced_files,
+                        count,
+                        count,
+                        places,
+                    )
+                }
+                said
+            }
         }
     }
 
@@ -153,6 +175,7 @@ object HistoryWords {
         LoggedOperationKind.ZIP -> R.string.history_undo_zip
         LoggedOperationKind.EXTRACTED -> R.string.history_undo_extract
         LoggedOperationKind.DELETE -> R.string.history_undo_delete
+        LoggedOperationKind.REPLACE -> R.string.history_undo_replace
     }
 }
 
@@ -180,6 +203,7 @@ object HistoryFilters {
         LoggedOperationKind.ZIP -> R.string.history_kind_zip
         LoggedOperationKind.EXTRACTED -> R.string.history_kind_extract
         LoggedOperationKind.DELETE -> R.string.history_kind_delete
+        LoggedOperationKind.REPLACE -> R.string.history_kind_replace
     }
 }
 
