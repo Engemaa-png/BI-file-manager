@@ -52,6 +52,9 @@ class IndexBuildRunner(
     private val lock = Any()
     private var job: Job? = null
 
+    /** Builds asked for while another was running, in the order they were asked for. */
+    private val queued = ArrayDeque<IndexGroup>()
+
     /** What the screen shows: a build running, the one that finished, or nothing. */
     val progress: StateFlow<IndexBuildProgress?> = _progress.asStateFlow()
 
@@ -65,57 +68,79 @@ class IndexBuildRunner(
     /**
      * Starts a build and returns at once.
      *
-     * False when one is already running: two builds writing the same group would
-     * fight over it, and the second would only repeat the first.
+     * A build that is asked for while another is running does not get thrown away any more:
+     * it waits its turn. He reported that starting one index blocked the rest - the second
+     * request was simply refused - so the queue is what a person expects when they ask for
+     * three groups to be built.
      */
-    fun start(group: IndexGroup): Boolean = synchronized(lock) {
-        if (job?.isActive == true) return false
-        _progress.value = IndexBuildProgress(group.id, group.name, 0, running = true)
-        job = scope.launch {
-            val scanned = java.util.concurrent.atomic.AtomicInteger(0)
-            try {
-                val built = buildIndexGroup(
-                    store = store,
-                    provider = provider,
-                    rootFolderId = rootFolderId,
-                    rootFolderName = rootFolderName,
-                    group = group,
-                    onScanFinished = onScanFinished,
-                    onProgress = { count ->
-                        scanned.set(count)
-                        _progress.value = IndexBuildProgress(group.id, group.name, count, running = true)
-                    },
-                )
-                lastResult = built
-                _progress.value = IndexBuildProgress(
-                    groupId = group.id,
-                    groupName = group.name,
-                    scanned = built.entries.size,
-                    running = false,
-                )
-            } catch (cancelled: CancellationException) {
-                _progress.value = null
-                throw cancelled
-            } catch (error: Exception) {
-                lastResult = null
-                _progress.value = IndexBuildProgress(
-                    groupId = group.id,
-                    groupName = group.name,
-                    scanned = scanned.get(),
-                    running = false,
-                    failed = true,
-                )
+    fun start(group: IndexGroup): Boolean {
+        synchronized(lock) {
+            if (job?.isActive == true || queued.any { it.id == group.id }) {
+                if (queued.none { it.id == group.id }) queued.addLast(group)
+                return true
             }
-            // The finished line stays long enough to read, then the bar goes.
-            delay(FINISHED_LINE_MILLIS)
-            _progress.compareAndSet(_progress.value, null)
+            queued.addLast(group)
         }
-        true
+        pump()
+        return true
+    }
+
+    /** Starts the next build in the queue, if nothing is running and something is waiting. */
+    private fun pump() {
+        val next: IndexGroup
+        synchronized(lock) {
+            if (job?.isActive == true) return
+            next = queued.removeFirstOrNull() ?: return
+            _progress.value = IndexBuildProgress(next.id, next.name, 0, running = true)
+            job = scope.launch {
+                val scanned = java.util.concurrent.atomic.AtomicInteger(0)
+                try {
+                    val built = buildIndexGroup(
+                        store = store,
+                        provider = provider,
+                        rootFolderId = rootFolderId,
+                        rootFolderName = rootFolderName,
+                        group = next,
+                        onScanFinished = onScanFinished,
+                        onProgress = { count ->
+                            scanned.set(count)
+                            _progress.value = IndexBuildProgress(next.id, next.name, count, running = true)
+                        },
+                    )
+                    lastResult = built
+                    _progress.value = IndexBuildProgress(
+                        groupId = next.id,
+                        groupName = next.name,
+                        scanned = built.entries.size,
+                        running = false,
+                    )
+                } catch (cancelled: CancellationException) {
+                    _progress.value = null
+                    throw cancelled
+                } catch (error: Exception) {
+                    lastResult = null
+                    _progress.value = IndexBuildProgress(
+                        groupId = next.id,
+                        groupName = next.name,
+                        scanned = scanned.get(),
+                        running = false,
+                        failed = true,
+                    )
+                }
+                // The finished line stays long enough to read, then the bar goes. A queued
+                // build starts after that, so the line he reads is the one that just landed.
+                delay(FINISHED_LINE_MILLIS)
+                _progress.compareAndSet(_progress.value, null)
+                synchronized(lock) { job = null }
+                pump()
+            }
+        }
     }
 
     /** Stops the build that is running, for a screen that offers a way out of it. */
     fun cancel() {
         synchronized(lock) {
+            queued.clear()
             job?.cancel()
             job = null
         }
