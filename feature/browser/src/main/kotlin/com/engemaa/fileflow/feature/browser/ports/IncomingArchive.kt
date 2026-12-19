@@ -9,6 +9,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.engemaa.fileflow.core.archive.ArchiveLimits
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
@@ -17,9 +22,10 @@ import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.PreviewRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.engemaa.fileflow.feature.browser.dialogs.ArchiveBrowse
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewEntry
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
-import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
+import com.engemaa.fileflow.feature.browser.pages.ArchiveFolderScreen
 
 /**
  * An archive handed over by another app.
@@ -27,8 +33,13 @@ import com.engemaa.fileflow.feature.browser.dialogs.PreviewDialog
  * The app is registered for zip and 7z, so opening one from a file manager or a
  * mail attachment lands here. The file is not copied into the app and nothing is
  * extracted: it is read through the permission Android grants for that one file,
- * and what it holds is listed. A list is a smaller promise than an extraction
- * that would need a folder the other app never supplied.
+ * and what it holds is listed.
+ *
+ * It opens in the same place a zip opened from inside the app does: full screen, named
+ * after itself, with the folders inside it to walk into. He reported that coming from
+ * Android's open-with still gave the old flat list of names while opening the same file
+ * from inside the app gave the new place, and this is the reason: this path had its own
+ * dialog and never reached the page.
  */
 @Composable
 fun IncomingArchive(
@@ -44,7 +55,21 @@ fun IncomingArchive(
         state = readIncomingArchive(context, uri)
     }
 
-    PreviewDialog(state = state, onDismiss = onDismiss)
+    if (state.loading) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+    ArchiveFolderScreen(
+        state = state,
+        onOpenFolder = { folder -> state = state.copy(folder = folder) },
+        onUp = { state = state.copy(folder = ArchiveBrowse.parentOf(state.folder)) },
+        onClose = onDismiss,
+        // Nothing to extract to: another app handed over one file and no folder, so the
+        // page opens without that button rather than offering a button that cannot work.
+        onExtract = null,
+    )
 }
 
 private suspend fun readIncomingArchive(context: Context, uri: Uri): PreviewState =
@@ -72,9 +97,11 @@ private suspend fun readIncomingArchive(context: Context, uri: Uri): PreviewStat
                 kind = PreviewKind.ARCHIVE,
                 loading = false,
                 note = if (entries.isEmpty()) "This archive is empty." else null,
-                entries = entries
-                    .filterNot { it.isDirectory }
-                    .map { PreviewEntry(path = it.path, size = it.size, isDirectory = false) },
+                // The folders are kept: the place draws the folder he is standing in, so a
+                // flat list of files would lose the shape of the archive.
+                entries = entries.map {
+                    PreviewEntry(path = it.path, size = it.size, isDirectory = it.isDirectory)
+                },
             )
         } catch (error: Exception) {
             PreviewState(

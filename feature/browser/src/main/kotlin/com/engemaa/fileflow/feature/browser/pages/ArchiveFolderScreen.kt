@@ -52,7 +52,9 @@ fun ArchiveFolderScreen(
     onOpenFolder: (String) -> Unit,
     onUp: () -> Unit,
     onClose: () -> Unit,
-    onExtract: () -> Unit,
+    /** Extracting needs a folder to extract into. Another app's archive has none, so null
+     *  leaves the button out rather than offering one that cannot work. */
+    onExtract: (() -> Unit)?,
 ) {
     val inside = state.folder
     val here = ArchiveBrowse.at(state.entries, inside)
@@ -96,8 +98,10 @@ fun ArchiveFolderScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                TextButton(onClick = onExtract) {
-                    Text(stringResource(R.string.archive_place_extract))
+                if (onExtract != null) {
+                    TextButton(onClick = onExtract) {
+                        Text(stringResource(R.string.archive_place_extract))
+                    }
                 }
             }
             Text(
