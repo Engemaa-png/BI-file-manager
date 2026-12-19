@@ -1180,14 +1180,22 @@ class ScreenShotsTest {
     @Test
     @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
     fun `the dialog that names a saved search, in Arabic`() {
-        render("search-saved-dialog-ar") {
-            com.engemaa.fileflow.feature.browser.search.SavedSearchNameDialog(
-                initial = "type:pdf in:Work",
-                onDismiss = {},
-                onKeep = {},
-            )
+        // The name field's cursor blinks forever, so nothing here waits for the screen to
+        // settle: the dialog is set on the activity and the clock advanced by hand.
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            FileFlowTheme(darkTheme = false, accentSeed = ThemeAccents.DEFAULT_SEED) {
+                com.engemaa.fileflow.feature.browser.search.SavedSearchNameDialog(
+                    initial = "type:pdf in:Work",
+                    onDismiss = {},
+                    onKeep = {},
+                )
+            }
         }
-        report("search-saved-dialog-ar", capture("search-saved-dialog-ar"))
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(500)
+        compose.mainClock.advanceTimeByFrame()
+        report("search-saved-dialog-ar", saveDialogNoIdle("search-saved-dialog-ar"))
     }
 
     @Test
