@@ -45,8 +45,10 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Switch
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -1464,15 +1466,45 @@ internal fun presetNameRes(name: String): Int = when (name) {
  */
 @Composable
 internal fun GuideSection() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Guide.groups.forEach { group ->
-            SectionTitle(stringResource(group.title))
-            group.entries.forEach { entry ->
+    // One tab per group, with the picture of the thing it explains beside the word, and the
+    // lines of that group under it. It used to be every group stacked in one column, which
+    // made the guide a page to scroll rather than a page to look something up in.
+    var chosen by rememberSaveable { mutableStateOf(0) }
+    val index = chosen.coerceIn(0, Guide.groups.lastIndex)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        ScrollableTabRow(
+            selectedTabIndex = index,
+            edgePadding = 0.dp,
+            divider = {},
+        ) {
+            Guide.groups.forEachIndexed { position, group ->
+                Tab(
+                    selected = position == index,
+                    onClick = { chosen = position },
+                    text = {
+                        Text(
+                            text = stringResource(group.title),
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = group.icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Guide.groups[index].entries.forEach { entry ->
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()

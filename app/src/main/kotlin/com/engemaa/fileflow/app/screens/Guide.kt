@@ -1,6 +1,16 @@
 package com.engemaa.fileflow.app.screens
 
 import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderZip
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.ManageSearch
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.engemaa.fileflow.app.R
 
 /** One line of the guide: what a thing is called, and what it does. */
@@ -9,9 +19,16 @@ internal data class GuideEntry(
     @StringRes val body: Int,
 )
 
-/** One group of entries, in the order the guide reads. */
+/**
+ * One group of entries, in the order the guide reads.
+ *
+ * Each group is a tab, and the icon is the same picture the app uses for the thing the tab
+ * is about: a folder for browsing, a bin for the bin. He asked for that, so a tab can be
+ * recognised before its word is read.
+ */
 internal data class GuideGroup(
     @StringRes val title: Int,
+    val icon: ImageVector,
     val entries: List<GuideEntry>,
 )
 
@@ -27,6 +44,7 @@ internal object Guide {
     val groups: List<GuideGroup> = listOf(
         GuideGroup(
             title = R.string.guide_group_browsing,
+            icon = Icons.Default.Folder,
             entries = listOf(
                 GuideEntry(
                     title = R.string.guide_open_title,
@@ -56,6 +74,7 @@ internal object Guide {
         ),
         GuideGroup(
             title = R.string.guide_group_selecting,
+            icon = Icons.Default.CheckCircle,
             entries = listOf(
                 GuideEntry(
                     title = R.string.guide_select_title,
@@ -77,6 +96,7 @@ internal object Guide {
         ),
         GuideGroup(
             title = R.string.guide_group_search,
+            icon = Icons.Default.Search,
             entries = listOf(
                 GuideEntry(
                     title = R.string.guide_search_field_title,
@@ -110,6 +130,7 @@ internal object Guide {
         ),
         GuideGroup(
             title = R.string.guide_group_index,
+            icon = Icons.Default.ManageSearch,
             entries = listOf(
                 GuideEntry(
                     title = R.string.guide_index_what_title,
@@ -127,6 +148,7 @@ internal object Guide {
         ),
         GuideGroup(
             title = R.string.guide_group_archives,
+            icon = Icons.Default.FolderZip,
             entries = listOf(
                 GuideEntry(
                     title = R.string.guide_archive_open_title,
@@ -140,6 +162,7 @@ internal object Guide {
         ),
         GuideGroup(
             title = R.string.guide_group_bin,
+            icon = Icons.Default.Delete,
             entries = listOf(
                 GuideEntry(
                     title = R.string.guide_bin_title,
@@ -157,6 +180,7 @@ internal object Guide {
         ),
         GuideGroup(
             title = R.string.guide_group_secrets,
+            icon = Icons.Default.Lock,
             entries = listOf(
                 GuideEntry(
                     title = R.string.guide_secrets_title,
@@ -166,6 +190,7 @@ internal object Guide {
         ),
         GuideGroup(
             title = R.string.guide_group_settings,
+            icon = Icons.Default.Settings,
             entries = listOf(
                 GuideEntry(
                     title = R.string.guide_theme_title,
