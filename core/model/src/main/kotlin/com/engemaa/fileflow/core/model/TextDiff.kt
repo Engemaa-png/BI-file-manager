@@ -7,33 +7,98 @@ enum class DiffKind { SAME, ADDED, REMOVED }
 data class DiffLine(val kind: DiffKind, val text: String)
 
 /**
- * A line-by-line comparison of two text files.
+ * A line-by-line comparison of two text files, and what it did not look at.
  *
  * The result is a normal edit script: lines that stayed, lines that only exist in
  * the second file, and lines that only exist in the first. It is deliberately
  * small: a file manager needs to show somebody what changed, not to merge
  * anything, so there is no three-way merge and no character-level highlighting.
+ *
+ * It also says how much of each file it read, because a comparison that stops and does not
+ * say so is worse than one that refuses: "the two files are the same" about the first five
+ * thousand lines of a longer file is a sentence he would trust and should not.
  */
 object TextDiff {
 
-    /** Lines compared on each side before the answer is cut short. */
-    const val MAX_LINES = 1500
+    /**
+     * Lines compared on each side before the rest is left alone.
+     *
+     * This used to be 1500, which is short enough that an ordinary log or a long source file
+     * ran into it. What keeps a bigger number affordable is not the table but the trimming
+     * below: the identical head and tail of two files are never put into it.
+     */
+    const val MAX_LINES = 5000
 
-    /** Above this many cells the comparison is skipped rather than computed. */
+    /** Above this many cells the middle is shown as a block rather than aligned line by line. */
     private const val MAX_CELLS = 4_000_000
 
-    fun compare(before: String, after: String): List<DiffLine> {
+    /** A comparison: the lines, and how much of each file went into it. */
+    data class Report(
+        val lines: List<DiffLine>,
+        /** How many lines each file has in all. */
+        val firstTotal: Int,
+        val secondTotal: Int,
+        /** How many lines of each file were compared. */
+        val firstCompared: Int,
+        val secondCompared: Int,
+    ) {
+        val firstPartial: Boolean get() = firstCompared < firstTotal
+        val secondPartial: Boolean get() = secondCompared < secondTotal
+
+        /** True when a part of at least one file was never looked at. */
+        val partial: Boolean get() = firstPartial || secondPartial
+
+        val changed: Int get() = lines.count { it.kind != DiffKind.SAME }
+    }
+
+    fun compare(before: String, after: String): Report {
         // An empty file has no lines at all; splitting it would give one empty
         // line and show a change that is not there.
-        val first = linesOf(before).take(MAX_LINES)
-        val second = linesOf(after).take(MAX_LINES)
-        if (first.size.toLong() * second.size.toLong() > MAX_CELLS) {
-            return first.map { DiffLine(DiffKind.REMOVED, it) } +
-                second.map { DiffLine(DiffKind.ADDED, it) }
+        val firstAll = linesOf(before)
+        val secondAll = linesOf(after)
+        val first = firstAll.take(MAX_LINES)
+        val second = secondAll.take(MAX_LINES)
+
+        // The lines both files start with, and the lines both end with, cannot differ, so
+        // they are taken as they are instead of going into the table. Two long files that
+        // differ in the middle are then cheap however long they are.
+        var head = 0
+        while (head < first.size && head < second.size && first[head] == second[head]) head++
+        var tail = 0
+        while (tail < first.size - head && tail < second.size - head &&
+            first[first.size - 1 - tail] == second[second.size - 1 - tail]
+        ) {
+            tail++
         }
 
-        // Longest common subsequence, built from the end so the walk can go
-        // forward and emit lines in the order a person reads them.
+        val firstMiddle = first.subList(head, first.size - tail)
+        val secondMiddle = second.subList(head, second.size - tail)
+        val middle = if (firstMiddle.size.toLong() * secondMiddle.size.toLong() > MAX_CELLS) {
+            // Too big to align line by line on a phone: the two middles are shown as a block
+            // that went and a block that came, which is still true, only coarser.
+            firstMiddle.map { DiffLine(DiffKind.REMOVED, it) } +
+                secondMiddle.map { DiffLine(DiffKind.ADDED, it) }
+        } else {
+            align(firstMiddle, secondMiddle)
+        }
+
+        val lines = ArrayList<DiffLine>(head + middle.size + tail)
+        first.subList(0, head).forEach { lines += DiffLine(DiffKind.SAME, it) }
+        lines += middle
+        first.subList(first.size - tail, first.size).forEach {
+            lines += DiffLine(DiffKind.SAME, it)
+        }
+        return Report(
+            lines = lines,
+            firstTotal = firstAll.size,
+            secondTotal = secondAll.size,
+            firstCompared = first.size,
+            secondCompared = second.size,
+        )
+    }
+
+    /** The longest common subsequence of two lists, walked out as an edit script. */
+    private fun align(first: List<String>, second: List<String>): List<DiffLine> {
         val table = Array(first.size + 1) { IntArray(second.size + 1) }
         for (i in first.indices.reversed()) {
             for (j in second.indices.reversed()) {
@@ -75,6 +140,6 @@ object TextDiff {
     private fun linesOf(text: String): List<String> =
         if (text.isEmpty()) emptyList() else text.lines()
 
-    /** True when the two texts hold the same lines in the same order. */
+    /** True when the two texts hold the same characters. */
     fun isIdentical(before: String, after: String): Boolean = before == after
 }

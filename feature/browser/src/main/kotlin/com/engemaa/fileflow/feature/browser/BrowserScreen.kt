@@ -748,6 +748,12 @@ fun BrowserScreen(
             secondName = diff.secondName,
             lines = diff.lines,
             onDismiss = actions.dismissDiff,
+            firstTotal = diff.firstTotal,
+            secondTotal = diff.secondTotal,
+            firstCompared = diff.firstCompared,
+            secondCompared = diff.secondCompared,
+            cutByBytes = diff.cutByBytes,
+            byteCap = diff.byteCap,
         )
     }
 

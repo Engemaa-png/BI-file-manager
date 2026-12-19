@@ -42,6 +42,7 @@ import com.engemaa.fileflow.core.model.CollectionEntry
 import com.engemaa.fileflow.core.model.CollectionRules
 import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.core.model.PreviewRules
+import com.engemaa.fileflow.core.model.TextBytes
 import com.engemaa.fileflow.core.model.TextDiff
 import com.engemaa.fileflow.core.model.SizeFormat
 import com.engemaa.fileflow.core.model.FileIconChoice
@@ -4108,31 +4109,73 @@ class BrowserViewModel(
         val second = files[1]
         trackedLaunch {
             runAction("Compare") {
-                val read: suspend (StorageFile) -> String = { file ->
+                // The bytes, and whether there were more of them than the cap allows: a
+                // comparison that reads half a file has to know it did.
+                val read: suspend (StorageFile) -> Pair<ByteArray, Boolean> = { file ->
                     provider.openRead(file.id).use { input ->
-                        val buffer = ByteArray(PreviewRules.MAX_TEXT_BYTES)
+                        val buffer = ByteArray(PreviewRules.MAX_COMPARE_BYTES)
                         var read = 0
                         while (read < buffer.size) {
                             val step = input.read(buffer, read, buffer.size - read)
                             if (step <= 0) break
                             read += step
                         }
-                        String(buffer, 0, read, Charsets.UTF_8)
+                        val more = read == buffer.size && input.read() >= 0
+                        (if (read == buffer.size) buffer else buffer.copyOf(read)) to more
                     }
                 }
-                val before = read(first)
-                val after = read(second)
+                val (firstBytes, firstCut) = read(first)
+                val (secondBytes, secondCut) = read(second)
+
+                // Decoding is a decision, not a shrug: text that is not UTF-8 is refused
+                // with the reason rather than shown as a difference made of rubbish.
+                val before = when (val decoded = TextBytes.decode(firstBytes)) {
+                    is TextBytes.Decoded.Text -> decoded.text
+                    is TextBytes.Decoded.Refused -> {
+                        setMessage(refusalFor(first.name, decoded.reason))
+                        return@runAction
+                    }
+                }
+                val after = when (val decoded = TextBytes.decode(secondBytes)) {
+                    is TextBytes.Decoded.Text -> decoded.text
+                    is TextBytes.Decoded.Refused -> {
+                        setMessage(refusalFor(second.name, decoded.reason))
+                        return@runAction
+                    }
+                }
+
+                val report = TextDiff.compare(before, after)
+                val cut = listOfNotNull(
+                    first.name.takeIf { firstCut },
+                    second.name.takeIf { secondCut },
+                )
                 _state.update {
                     it.copy(
                         diff = DiffState(
                             firstName = first.name,
                             secondName = second.name,
-                            lines = TextDiff.compare(before, after),
+                            lines = report.lines,
+                            firstTotal = report.firstTotal,
+                            secondTotal = report.secondTotal,
+                            firstCompared = report.firstCompared,
+                            secondCompared = report.secondCompared,
+                            cutByBytes = cut,
+                            byteCap = PreviewRules.MAX_COMPARE_BYTES,
                         ),
                     )
                 }
             }
         }
+    }
+
+    /** Why a file could not be compared, in words that say what it is. */
+    private fun refusalFor(name: String, reason: TextBytes.Refusal): String = when (reason) {
+        TextBytes.Refusal.UTF16 ->
+            name + " is saved as UTF-16. Only UTF-8 text can be compared here."
+        TextBytes.Refusal.NOT_UTF8 ->
+            name + " is not UTF-8 text, so it cannot be compared here."
+        TextBytes.Refusal.BINARY ->
+            name + " does not look like text, so it cannot be compared here."
     }
 
     fun dismissDiff() {

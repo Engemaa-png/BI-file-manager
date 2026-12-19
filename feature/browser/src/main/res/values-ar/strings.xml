@@ -712,4 +712,7 @@
     <string name="secret_pick_note">الفولدر اللي تختاره هنا بيتخبى من الفولدر ده، فالحركة اللي بتفتحه بتتعمل هنا.</string>
     <string name="secret_pick_here">الفولدر اللي أنت جواه</string>
     <string name="secret_pick_cancel">إلغاء</string>
+    <string name="compare_same_so_far">مفيش اختلافات في الجزء اللي اتقارن</string>
+    <string name="compare_partial_lines">اتقارن أول %1$d سطر من كل ملف بس: %2$s فيه %3$d سطر و%4$s فيه %5$d.</string>
+    <string name="compare_partial_bytes">اتقرأ أول %1$d كيلوبايت من %2$s بس، فالباقي ماتقارنش.</string>
 </resources>

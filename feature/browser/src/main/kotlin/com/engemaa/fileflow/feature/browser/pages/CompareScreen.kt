@@ -54,7 +54,18 @@ fun CompareScreen(
     secondName: String,
     lines: List<DiffLine>,
     onDismiss: () -> Unit,
+    /** How much of each file was compared, so a partial answer cannot read as a whole one. */
+    firstTotal: Int = 0,
+    secondTotal: Int = 0,
+    firstCompared: Int = 0,
+    secondCompared: Int = 0,
+    /** The files of which only the start was read, and how much that was. */
+    cutByBytes: List<String> = emptyList(),
+    byteCap: Int = 0,
 ) {
+    val partial = (firstCompared in 1 until firstTotal) ||
+        (secondCompared in 1 until secondTotal) ||
+        cutByBytes.isNotEmpty()
     BackHandler { onDismiss() }
     // Each file's own text, rebuilt from the edit script: what both share goes in both, a
     // removed line belongs to the first file, an added one to the second.
@@ -86,10 +97,13 @@ fun CompareScreen(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = if (changed == 0) {
-                        stringResource(R.string.compare_identical)
-                    } else {
-                        stringResource(R.string.compare_changed, changed)
+                    // A verdict about part of a file says so: "the same" over the first five
+                    // thousand lines of a longer file is a sentence he would trust and should
+                    // not, so a partial comparison never gets the plain verdict.
+                    text = when {
+                        changed > 0 -> stringResource(R.string.compare_changed, changed)
+                        partial -> stringResource(R.string.compare_same_so_far)
+                        else -> stringResource(R.string.compare_identical)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -98,6 +112,38 @@ fun CompareScreen(
                 )
             }
             HorizontalDivider()
+            if (partial) {
+                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    if (firstCompared in 1 until firstTotal ||
+                        secondCompared in 1 until secondTotal
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.compare_partial_lines,
+                                minOf(firstCompared, secondCompared),
+                                firstName,
+                                firstTotal,
+                                secondName,
+                                secondTotal,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    if (cutByBytes.isNotEmpty()) {
+                        Text(
+                            text = stringResource(
+                                R.string.compare_partial_bytes,
+                                byteCap / 1024,
+                                cutByBytes.joinToString(", "),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                HorizontalDivider()
+            }
             Row(modifier = Modifier.fillMaxSize()) {
                 Panel(
                     title = firstName,

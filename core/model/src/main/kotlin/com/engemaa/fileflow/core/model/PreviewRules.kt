@@ -14,6 +14,15 @@ object PreviewRules {
     /** Text is shown from the start of the file, up to this many bytes. */
     const val MAX_TEXT_BYTES = 64 * 1024
 
+    /**
+     * How much of a file a comparison reads.
+     *
+     * Larger than a preview's read on purpose: comparing two halves of a file and saying
+     * nothing about the rest is the one thing a comparison must not do, so the read is big
+     * enough for ordinary text files. Whatever is still beyond it is said on the screen.
+     */
+    const val MAX_COMPARE_BYTES = 512 * 1024
+
     /** Larger pictures are not decoded; the app offers to open them instead. */
     const val MAX_IMAGE_BYTES = 12L * 1024 * 1024
 

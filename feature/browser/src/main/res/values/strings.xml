@@ -601,4 +601,7 @@
     <string name="secret_pick_note">A folder picked here is hidden from this folder, so the gesture that opens it is made here.</string>
     <string name="secret_pick_here">The folder you are in</string>
     <string name="secret_pick_cancel">Cancel</string>
+    <string name="compare_same_so_far">No differences in the part compared</string>
+    <string name="compare_partial_lines">Only the first %1$d lines of each were compared: %2$s has %3$d lines and %4$s has %5$d.</string>
+    <string name="compare_partial_bytes">Only the first %1$d KB of %2$s was read, so the rest was not compared.</string>
 </resources>

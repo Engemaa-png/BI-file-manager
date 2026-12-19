@@ -594,4 +594,7 @@
     <string name="secret_pick_note">Ein hier gewählter Ordner wird von diesem Ordner aus verborgen, also wird die Geste zum Öffnen hier gemacht.</string>
     <string name="secret_pick_here">Der Ordner, in dem du bist</string>
     <string name="secret_pick_cancel">Abbrechen</string>
+    <string name="compare_same_so_far">Keine Unterschiede im verglichenen Teil</string>
+    <string name="compare_partial_lines">Verglichen wurden nur die ersten %1$d Zeilen: %2$s hat %3$d Zeilen und %4$s hat %5$d.</string>
+    <string name="compare_partial_bytes">Von %2$s wurden nur die ersten %1$d KB gelesen, der Rest wurde nicht verglichen.</string>
 </resources>

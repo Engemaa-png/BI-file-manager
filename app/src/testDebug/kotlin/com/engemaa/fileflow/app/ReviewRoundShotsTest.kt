@@ -281,6 +281,38 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    fun `a comparison that only covered part of a file says so`() {
+        val lines = listOf(
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.SAME,
+                "line one",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.REMOVED,
+                "the old middle",
+            ),
+            com.engemaa.fileflow.core.model.DiffLine(
+                com.engemaa.fileflow.core.model.DiffKind.ADDED,
+                "the new middle",
+            ),
+        )
+        render("review-compare-partial") {
+            com.engemaa.fileflow.feature.browser.pages.CompareScreen(
+                firstName = "server.log",
+                secondName = "server-rolled.log",
+                lines = lines,
+                onDismiss = {},
+                firstTotal = 12_400,
+                secondTotal = 9_800,
+                firstCompared = 5_000,
+                secondCompared = 5_000,
+                cutByBytes = listOf("server.log"),
+                byteCap = 512 * 1024,
+            )
+        }
+    }
+
+    @Test
     fun `choosing which folder to hide, from the folder above it`() {
         val folder = { name: String ->
             StorageFile(

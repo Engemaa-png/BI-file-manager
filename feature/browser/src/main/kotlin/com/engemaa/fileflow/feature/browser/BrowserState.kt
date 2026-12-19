@@ -10,6 +10,7 @@ import com.engemaa.fileflow.core.index.IndexSearchRules
 import com.engemaa.fileflow.core.index.SearchMode
 import com.engemaa.fileflow.core.operations.SearchOutcome
 import com.engemaa.fileflow.core.model.Collection
+import com.engemaa.fileflow.core.model.DiffKind
 import com.engemaa.fileflow.core.model.DiffLine
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.SearchKind
@@ -570,13 +571,33 @@ sealed interface BrowserEvent {
     data class CopyText(val text: String) : BrowserEvent
 }
 
-/** Two text files being compared. */
+/**
+ * Two text files being compared, and what the comparison did not cover.
+ *
+ * The counts are here rather than folded into a sentence so the screen can say it in the
+ * language the app is speaking, and so a partial comparison can never be drawn as a whole
+ * one: the verdict and the limits come from the same numbers.
+ */
 data class DiffState(
     val firstName: String,
     val secondName: String,
     val lines: List<DiffLine>,
     val note: String? = null,
-)
+    val firstTotal: Int = 0,
+    val secondTotal: Int = 0,
+    val firstCompared: Int = 0,
+    val secondCompared: Int = 0,
+    /** The files of which only the start was read, because they are bigger than the cap. */
+    val cutByBytes: List<String> = emptyList(),
+    /** How much of a cut file was read, in bytes. */
+    val byteCap: Int = 0,
+) {
+    /** True when a part of at least one file was never looked at. */
+    val partial: Boolean
+        get() = firstCompared < firstTotal || secondCompared < secondTotal || cutByBytes.isNotEmpty()
+
+    val changed: Int get() = lines.count { it.kind != DiffKind.SAME }
+}
 
 /** A paste he has not agreed to yet, and what it would do file by file. */
 data class PasteConfirm(
