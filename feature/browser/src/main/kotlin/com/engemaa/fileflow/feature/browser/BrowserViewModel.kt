@@ -3661,6 +3661,41 @@ class BrowserViewModel(
             setMessage("This one cannot be undone: those files were deleted for good.")
             return
         }
+        // A delete with the bin off is held for five minutes by the app's own storage, and
+        // its journal entries carry those hold ids rather than the bin's. That is what he
+        // reported: undo went to the bin, which had never seen these files, and failed.
+        val heldUntil = operation.heldUntil
+        if (operation.kind == LoggedOperationKind.DELETE && heldUntil != null) {
+            val keeper = recentDeletes
+            if (keeper == null) {
+                setMessage("The copy that would bring it back is not available here.")
+                return
+            }
+            if (System.currentTimeMillis() >= heldUntil) {
+                setMessage("That delete is too old to take back: the five minutes are up.")
+                return
+            }
+            trackedLaunch {
+                runAction("Put it back") {
+                    var back = 0
+                    operation.entries.forEach { entry ->
+                        val holdId = entry.fileId ?: return@forEach
+                        if (keeper.restore(holdId)) back++
+                    }
+                    repository.remove(operation.id)
+                    _state.update { it.copy(history = repository.all()) }
+                    _state.value.folderId?.let { loadNow(it) }
+                    setMessage(
+                        if (back == 0) {
+                            "Nothing came back: the copy could not be written."
+                        } else {
+                            back.toString() + (if (back == 1) " back where it was" else " back where they were")
+                        },
+                    )
+                }
+            }
+            return
+        }
         // A delete the bin took is a different thing from a delete that removed the file:
         // the first one still exists, in the bin, and putting it back is what undo means
         // there. It goes back to the folder it came from, not to the one on screen.
