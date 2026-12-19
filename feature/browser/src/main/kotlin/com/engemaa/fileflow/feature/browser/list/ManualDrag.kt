@@ -50,6 +50,30 @@ class ManualDrag {
         return if (index < 0) null else index
     }
 
+    /**
+     * The order after one more movement, with the lifted row's offset shortened by a row for
+     * every place it gained.
+     *
+     * This is the rule the list follows: past the middle of a neighbour, the two trade
+     * places right there, while the finger is still down. It is pure so the rule can be
+     * tested without a finger, and so the render can show the frames of a drag.
+     */
+    fun settle(order: List<String>, rowHeight: Float): List<String> {
+        val held = id ?: return order
+        if (rowHeight <= 0f) return order
+        val at = order.indexOf(held)
+        if (at < 0) return order
+        if (offset > rowHeight / 2f && at < order.lastIndex) {
+            offset -= rowHeight
+            return order.toMutableList().apply { add(at + 1, removeAt(at)) }
+        }
+        if (offset < -rowHeight / 2f && at > 0) {
+            offset += rowHeight
+            return order.toMutableList().apply { add(at - 1, removeAt(at)) }
+        }
+        return order
+    }
+
     /** The place it lands in, from how far it was dragged and how tall a row is. */
     fun target(from: Int, rowHeight: Float, count: Int): Int? {
         if (id == null || rowHeight <= 0f || count <= 0) return null

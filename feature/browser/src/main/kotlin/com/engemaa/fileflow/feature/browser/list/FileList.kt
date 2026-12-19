@@ -97,6 +97,8 @@ fun FileList(
      * without a finger. Null in the app.
      */
     dragPreview: Pair<String, Float>? = null,
+    /** A working order to draw, so a render can show a drag halfway through. Null in the app. */
+    previewOrder: List<String>? = null,
 ) {
     val density = LocalDensity.current
     val rowHeight = RowHeight * density.fontScale
@@ -123,7 +125,7 @@ fun FileList(
     // only slid visually, the drop was read from how far the finger had travelled, and the
     // lifted row was put back to its starting place for a frame before the list reordered -
     // which is the "it goes home, then jumps" he described.
-    var order by remember { mutableStateOf(items.map { it.id }) }
+    var order by remember { mutableStateOf(previewOrder ?: items.map { it.id }) }
     val listIds = items.map { it.id }
     LaunchedEffect(listIds) {
         if (drag.id == null) order = listIds
@@ -217,16 +219,7 @@ fun FileList(
                             drag.drag(amount.y)
                             // Past the middle of a neighbour, the two trade places now,
                             // while the finger is still down.
-                            val held = drag.id ?: return@detectDragGestures
-                            val at = order.indexOf(held)
-                            if (at < 0) return@detectDragGestures
-                            if (drag.offset > rowHeightPx / 2f && at < order.lastIndex) {
-                                order = order.toMutableList().apply { add(at + 1, removeAt(at)) }
-                                drag.drag(-rowHeightPx)
-                            } else if (drag.offset < -rowHeightPx / 2f && at > 0) {
-                                order = order.toMutableList().apply { add(at - 1, removeAt(at)) }
-                                drag.drag(rowHeightPx)
-                            }
+                            order = drag.settle(order, rowHeightPx)
                         },
                         onDragEnd = {
                             val held = drag.id
