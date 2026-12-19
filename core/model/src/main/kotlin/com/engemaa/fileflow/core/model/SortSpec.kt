@@ -4,9 +4,19 @@ enum class SortField { NAME, SIZE, TYPE, MODIFIED, MANUAL }
 
 enum class SortDirection { ASCENDING, DESCENDING }
 
+/**
+ * Where folders sit in a list.
+ *
+ * He asked to choose: folders above the files, files above the folders, or both mixed in the
+ * order the sort gives them.
+ */
+enum class FolderOrder { FOLDERS_FIRST, FILES_FIRST, MIXED }
+
 data class SortSpec(
     val field: SortField = SortField.NAME,
     val direction: SortDirection = SortDirection.ASCENDING,
+    /** Where folders sit, chosen in Settings. */
+    val folders: FolderOrder = FolderOrder.FOLDERS_FIRST,
 ) {
     fun toggled(): SortSpec = copy(
         direction = if (direction == SortDirection.ASCENDING) {
@@ -27,7 +37,7 @@ object FileSorter {
     fun sort(
         files: List<StorageFile>,
         spec: SortSpec,
-        directoriesFirst: Boolean = true,
+        directoriesFirst: Boolean = spec.folders == FolderOrder.FOLDERS_FIRST,
     ): List<StorageFile> {
         val primary: Comparator<StorageFile> = when (spec.field) {
             SortField.NAME -> Comparator { a, b -> a.name.compareTo(b.name, ignoreCase = true) }
@@ -42,15 +52,21 @@ object FileSorter {
         val tieBreak = Comparator<StorageFile> { a, b -> a.name.compareTo(b.name, ignoreCase = true) }
         val byField = ordered.then(tieBreak)
 
-        if (!directoriesFirst) return files.sortedWith(byField)
+        // Mixed, or a caller that asked for no grouping at all: the sort alone decides, so a
+        // folder sits where its name puts it. Files first is a grouping, not the absence of
+        // one, so it is not covered by this.
+        if (spec.folders == FolderOrder.MIXED || !directoriesFirst && spec.folders == FolderOrder.FOLDERS_FIRST) {
+            return files.sortedWith(byField)
+        }
 
-        val foldersFirst = Comparator<StorageFile> { a, b ->
+        val groupOrder = Comparator<StorageFile> { a, b ->
             when {
                 a.isDirectory == b.isDirectory -> 0
-                a.isDirectory -> -1
+                // One comparator, pointing the way he chose.
+                (a.isDirectory == (spec.folders == FolderOrder.FOLDERS_FIRST)) -> -1
                 else -> 1
             }
         }
-        return files.sortedWith(foldersFirst.then(byField))
+        return files.sortedWith(groupOrder.then(byField))
     }
 }

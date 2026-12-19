@@ -391,10 +391,15 @@ data class BrowserUiState(
                 { positions[it.id] ?: Int.MAX_VALUE },
                 { it.name.lowercase() },
             )
+            // The same choice he made in Settings applies to a hand-arranged folder, or the
+            // list would change its mind the moment he switched to manual.
+            if (sort.folders == com.engemaa.fileflow.core.model.FolderOrder.MIXED) {
+                return filtered.sortedWith(withinGroup)
+            }
             val foldersFirst = Comparator<StorageFile> { a, b ->
                 when {
                     a.isDirectory == b.isDirectory -> 0
-                    a.isDirectory -> -1
+                    (a.isDirectory == (sort.folders == com.engemaa.fileflow.core.model.FolderOrder.FOLDERS_FIRST)) -> -1
                     else -> 1
                 }
             }

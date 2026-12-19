@@ -2,6 +2,7 @@ package com.engemaa.fileflow.app.data
 
 import android.content.Context
 import com.engemaa.fileflow.core.model.SortDirection
+import com.engemaa.fileflow.core.model.FolderOrder
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.SortSpec
 import com.engemaa.fileflow.feature.browser.ports.SortRepository
@@ -22,13 +23,17 @@ class SortStore(context: Context) : SortRepository {
         val sortField = SortField.entries.firstOrNull { it.name == field } ?: return null
         val sortDirection = SortDirection.entries.firstOrNull { it.name == direction }
             ?: SortDirection.ASCENDING
-        return SortSpec(field = sortField, direction = sortDirection)
+        val folders = FolderOrder.entries
+            .firstOrNull { it.name == preferences.getString(KEY_FOLDERS, null) }
+            ?: FolderOrder.FOLDERS_FIRST
+        return SortSpec(field = sortField, direction = sortDirection, folders = folders)
     }
 
     override fun save(sort: SortSpec) {
         preferences.edit()
             .putString(KEY_FIELD, sort.field.name)
             .putString(KEY_DIRECTION, sort.direction.name)
+            .putString(KEY_FOLDERS, sort.folders.name)
             .apply()
     }
 
@@ -36,5 +41,6 @@ class SortStore(context: Context) : SortRepository {
         const val PREFERENCES_NAME = "catfe_sort"
         const val KEY_FIELD = "field"
         const val KEY_DIRECTION = "direction"
+        const val KEY_FOLDERS = "folders"
     }
 }

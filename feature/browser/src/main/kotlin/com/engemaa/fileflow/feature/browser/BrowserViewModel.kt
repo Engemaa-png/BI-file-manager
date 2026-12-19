@@ -1334,6 +1334,11 @@ class BrowserViewModel(
         viewModeRepository?.save(mode)
     }
 
+    /** Where folders sit in the list, chosen in Settings. */
+    fun setFolderOrder(order: com.engemaa.fileflow.core.model.FolderOrder) {
+        updateSort(_state.value.sort.copy(folders = order))
+    }
+
     fun setSortField(field: SortField) {
         if (field == SortField.MANUAL) {
             switchToManualOrder()

@@ -618,6 +618,8 @@ internal fun BrowserHost(
 
     if (settingsOpen && onThemeChange != null) {
         SettingsScreen(
+            sort = state.sort,
+            onSortChange = { chosen -> viewModel.setFolderOrder(chosen.folders) },
             language = language,
             onLanguageChange = onLanguageChange,
             toolsShown = toolsShown,

@@ -31,6 +31,12 @@
     <string name="section_archives_summary">Which types the Compress question offers</string>
     <string name="section_indexes">Index groups</string>
     <string name="section_indexes_summary">What each index covers, and when it rebuilds</string>
+    <string name="section_sorting">Sorting</string>
+    <string name="section_sorting_summary">Whether folders sit above the files, below them, or mixed in</string>
+    <string name="sorting_note">Where a folder sits in the list, whichever way the list is sorted.</string>
+    <string name="sorting_folders_first">Folders above the files</string>
+    <string name="sorting_files_first">Files above the folders</string>
+    <string name="sorting_mixed">Mixed together</string>
     <string name="section_rows">What a row shows</string>
     <string name="section_rows_summary">Which details appear under a file name</string>
     <string name="section_automations">Automations</string>

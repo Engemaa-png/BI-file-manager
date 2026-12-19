@@ -28,6 +28,12 @@
     <string name="section_archives_summary">Welche Typen die Frage zum Komprimieren anbietet</string>
     <string name="section_indexes">Indexgruppen</string>
     <string name="section_indexes_summary">Was jeder Index umfasst, und wann er neu aufgebaut wird</string>
+    <string name="section_sorting">Sortierung</string>
+    <string name="section_sorting_summary">Ob Ordner über den Dateien, darunter oder dazwischen stehen</string>
+    <string name="sorting_note">Wo ein Ordner in der Liste steht, unabhängig davon, wie die Liste sortiert ist.</string>
+    <string name="sorting_folders_first">Ordner über den Dateien</string>
+    <string name="sorting_files_first">Dateien über den Ordnern</string>
+    <string name="sorting_mixed">Beides gemischt</string>
     <string name="section_rows">Was eine Zeile zeigt</string>
     <string name="section_rows_summary">Welche Angaben unter einem Dateinamen stehen</string>
     <string name="section_automations">Automatisierungen</string>

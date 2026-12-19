@@ -146,6 +146,7 @@ private enum class SettingsSection(
     ARCHIVES(R.string.section_archives, R.string.section_archives_summary),
     INDEXES(R.string.section_indexes, R.string.section_indexes_summary),
     ROWS(R.string.section_rows, R.string.section_rows_summary),
+    SORTING(R.string.section_sorting, R.string.section_sorting_summary),
     AUTOMATIONS(R.string.section_automations, R.string.section_automations_summary),
     TOOLS(R.string.section_tools, R.string.section_tools_summary),
     SHEET(R.string.section_sheet, R.string.section_sheet_summary),
@@ -169,6 +170,10 @@ internal fun SettingsScreen(
     onSelectionActionShown: (SelectionAction, Boolean) -> Unit = { _, _ -> },
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
+    /** The order the list is in, and where a change to it goes. */
+    sort: com.engemaa.fileflow.core.model.SortSpec =
+        com.engemaa.fileflow.core.model.SortSpec(),
+    onSortChange: (com.engemaa.fileflow.core.model.SortSpec) -> Unit = {},
     overrides: IconOverrides,
     onExtensionIcon: (String, FileIconChoice?) -> Unit,
     bin: BinPolicy,
@@ -365,6 +370,11 @@ internal fun SettingsScreen(
                         onHistory = onAutomationHistory,
                         onRan = onAutomationRan,
                     )
+                    SettingsSection.SORTING -> SortingSection(
+                        folders = sort.folders,
+                        onFolders = { order -> onSortChange(sort.copy(folders = order)) },
+                    )
+
                     SettingsSection.TOOLS -> ToolsSection(
                         shown = toolsShown,
                         onShown = onToolShown,
@@ -821,6 +831,44 @@ private val BuiltInKinds: List<Pair<String, FileIconKey>> = listOf(
     "zip" to FileIconKey.ARCHIVE,
     "json" to FileIconKey.CODE,
 )
+
+/** Where folders sit in the list: above the files, below them, or mixed in. */
+@Composable
+private fun SortingSection(
+    folders: com.engemaa.fileflow.core.model.FolderOrder,
+    onFolders: (com.engemaa.fileflow.core.model.FolderOrder) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.sorting_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    com.engemaa.fileflow.core.model.FolderOrder.entries.forEach { order ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onFolders(order) }
+                .padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = folders == order, onClick = { onFolders(order) })
+            Text(
+                text = stringResource(
+                    when (order) {
+                        com.engemaa.fileflow.core.model.FolderOrder.FOLDERS_FIRST ->
+                            R.string.sorting_folders_first
+                        com.engemaa.fileflow.core.model.FolderOrder.FILES_FIRST ->
+                            R.string.sorting_files_first
+                        com.engemaa.fileflow.core.model.FolderOrder.MIXED ->
+                            R.string.sorting_mixed
+                    },
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+    }
+}
 
 /** The icons saved for a whole kind of file, with a way to change each one. */
 @Composable

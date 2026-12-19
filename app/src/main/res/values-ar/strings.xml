@@ -28,6 +28,12 @@
     <string name="section_archives_summary">الأنواع التي يعرضها سؤال الضغط</string>
     <string name="section_indexes">مجموعات الفهرس</string>
     <string name="section_indexes_summary">ما يغطيه كل فهرس، ومتى يُعاد بناؤه</string>
+    <string name="section_sorting">الترتيب</string>
+    <string name="section_sorting_summary">المجلدات فوق الملفات ولا تحتها ولا الاتنين مع بعض</string>
+    <string name="sorting_note">مكان المجلد في القائمة، مهما كان ترتيب القائمة.</string>
+    <string name="sorting_folders_first">المجلدات فوق الملفات</string>
+    <string name="sorting_files_first">الملفات فوق المجلدات</string>
+    <string name="sorting_mixed">الاتنين مع بعض</string>
     <string name="section_rows">ما يعرضه السطر</string>
     <string name="section_rows_summary">التفاصيل التي تظهر تحت اسم الملف</string>
     <string name="section_automations">الأتمتة</string>
