@@ -746,6 +746,12 @@ Three files in `docs` describe it:
   {(n+1)*2} both work. A clash, a slash, or a pattern that leaves a name empty is
   shown on the row that has it and the button stays off, so a batch never
   renames half of a selection.
+- A Tags entry in the side menu opens a page holding every tag in the app: the files
+  carrying it, where each one is, and the collection that holds it, with everything else
+  left as it was. A tag is stored against an item id, and an id cannot say where a file
+  lives, so the name and the place are written down at the moment something is tagged; an
+  item tagged before that was recorded says the place was not recorded rather than showing
+  an id.
 - A text file opens in a page of its own and is edited there. It also has find and replace:
   a word typed once is changed everywhere in the file with one press, with the count of what
   will change shown before he presses it. The search is the text itself rather than a

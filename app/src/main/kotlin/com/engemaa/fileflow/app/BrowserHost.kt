@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderShared
+import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Edit
@@ -539,6 +540,10 @@ internal fun BrowserHost(
     // registered again and the picture the user chose is handed over instead of
     // being dropped on the floor.
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    // Every tag, in a page of its own, from the side menu. He asked for it as an addition
+    // with everything else left as it is.
+    var tagsOpen by rememberSaveable { mutableStateOf(false) }
+    val tagPlaces = remember(tagsOpen) { com.engemaa.fileflow.app.data.TagStore(context).places() }
     // The index groups have two ways in: a quick sheet from the side sheet, the way
     // Tools opens, and the full page from Settings. Both edit the same groups.
     var indexGroupsOpen by rememberSaveable { mutableStateOf(false) }
@@ -619,6 +624,16 @@ internal fun BrowserHost(
     val editing = editingText
     if (editing != null) {
         TextEditor(document = editing, onClose = { editingText = null })
+        return
+    }
+
+    if (tagsOpen) {
+        com.engemaa.fileflow.app.screens.TagsScreen(
+            assignment = state.tags,
+            places = tagPlaces,
+            collections = state.collections,
+            onClose = { tagsOpen = false },
+        )
         return
     }
 
@@ -1054,6 +1069,10 @@ internal fun BrowserHost(
                     close()
                     automationSheetOpen = true
                 }
+            }
+            SheetEntry(Icons.Default.Label, stringResource(R.string.shortcut_tags)) {
+                close()
+                tagsOpen = true
             }
             SheetHeading(stringResource(R.string.settings))
             if (onThemeChange != null) {

@@ -6,6 +6,15 @@
     <string name="shortcut_collections">المجموعات</string>
     <string name="shortcut_bin">المهملات</string>
     <string name="shortcut_settings">الإعدادات</string>
+    <string name="shortcut_tags">الوسوم</string>
+    <string name="tags_screen_note">كل الوسوم، والملفات اللي عليها، ومكان كل واحد.</string>
+    <string name="tags_screen_none">مفيش وسوم لسه. وسم ملف من قائمته وهتلاقيه هنا.</string>
+    <string name="tags_place_unknown">مكانه مش متسجل</string>
+    <string name="tags_in_collection">في مجموعة %1$s</string>
+    <plurals name="tags_screen_items">
+        <item quantity="one">ملف واحد</item>
+        <item quantity="other">%1$d ملفات</item>
+    </plurals>
 
     <string name="settings">الإعدادات</string>
     <string name="section_icons">أيقونات الملفات</string>

@@ -3333,8 +3333,12 @@ class BrowserViewModel(
         if (!TagRules.isValid(clean)) return
         val picked = _state.value.picked.values.toList()
         if (picked.isEmpty()) return
+        val place = _state.value.crumbs.joinToString("/") { it.name }
         picked.forEach { item ->
             repository.setTag(item.file.providerId, item.file.id, clean, present)
+            if (present) {
+                repository.note(item.file.providerId, item.file.id, item.file.name, place)
+            }
         }
         val assignment = repository.assignment()
         _state.update {
@@ -3356,6 +3360,12 @@ class BrowserViewModel(
         val clean = TagRules.normalize(tag)
         if (!TagRules.isValid(clean)) return
         repository.setTag(target.providerId, target.id, clean, present)
+        if (present) {
+            // Where it is, written down while it is in hand: an id cannot say later.
+            val place = _state.value.crumbs.joinToString("/") { it.name }
+            val name = _state.value.tagTarget?.name ?: target.id
+            repository.note(target.providerId, target.id, name, place)
+        }
         val assignment = repository.assignment()
         _state.update {
             it.copy(

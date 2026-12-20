@@ -8,6 +8,15 @@
     <string name="shortcut_collections">Collections</string>
     <string name="shortcut_bin">Bin</string>
     <string name="shortcut_settings">Settings</string>
+    <string name="shortcut_tags">Tags</string>
+    <string name="tags_screen_note">Every tag, the files carrying it, and where each one is.</string>
+    <string name="tags_screen_none">No tags yet. Tag a file from its menu and it appears here.</string>
+    <string name="tags_place_unknown">where it is was not recorded</string>
+    <string name="tags_in_collection">in the collection %1$s</string>
+    <plurals name="tags_screen_items">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
 
     <!-- Settings: the list of sections. -->
     <string name="settings">Settings</string>
