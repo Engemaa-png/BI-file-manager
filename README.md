@@ -240,6 +240,9 @@ Three files in `docs` describe it:
   above the list, and in the selection row too, only while something is running. The line that
   says what is running used to carry its own Cancel button and scroll away with the list; the ×
   does that job now and cannot scroll out of reach.
+  The row of tags says the tag names and nothing else, and tapping one drops open what is
+  inside it - the names in the place he is looking at, with the count - the way a toggle list
+  does. It still narrows the list, and tapping the same tag again puts the list away.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

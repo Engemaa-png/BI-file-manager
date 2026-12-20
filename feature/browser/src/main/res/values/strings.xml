@@ -1047,4 +1047,11 @@
     <string name="sheet_item_tags">Tags</string>
     <string name="sheet_item_tags_detail">The page that holds every tag, and the button above the list that opens it.</string>
     <string name="chrome_stop_operation">Stop what is running</string>
+    <plurals name="tag_panel_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="tag_panel_close">Put the list away</string>
+    <string name="tag_panel_empty">Nothing here carries this tag.</string>
+    <string name="tag_panel_more">and %1$d more</string>
 </resources>

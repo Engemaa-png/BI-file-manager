@@ -106,6 +106,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.IconPickerDialog
 import com.engemaa.fileflow.feature.browser.dialogs.NameDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PasteDialog
 import com.engemaa.fileflow.feature.browser.dialogs.PropertiesDialog
+import com.engemaa.fileflow.feature.browser.dialogs.TagContentsPanel
 import com.engemaa.fileflow.feature.browser.dialogs.TagDialog
 import com.engemaa.fileflow.feature.browser.dialogs.AllTagsDialog
 import com.engemaa.fileflow.feature.browser.dialogs.TagFilterRow
@@ -267,6 +268,8 @@ fun BrowserScreen(
     }
 
     val context = androidx.compose.ui.platform.LocalContext.current
+    // Which tag he tapped open under the row of tags, if any.
+    var openTag by remember { mutableStateOf<String?>(null) }
     // Read once, here: the breadcrumb, the tool page, the folder suggestions and the
     // empty-folder trail all name the top of the place, and a plain lambda cannot call
     // stringResource itself.
@@ -443,7 +446,16 @@ fun BrowserScreen(
                                 TagFilterRow(
                                     tags = state.allTags,
                                     active = state.tagFilter,
-                                    onSelect = actions.setTagFilter,
+                                    onSelect = { tag ->
+                                        actions.setTagFilter(tag)
+                                        // The row says the names; tapping one also drops open
+                                        // what is inside it, and tapping it again puts it away.
+                                        openTag = when {
+                                            tag == null -> null
+                                            openTag.equals(tag, ignoreCase = true) -> null
+                                            else -> tag
+                                        }
+                                    },
                                 )
                             }
                         }
@@ -455,6 +467,16 @@ fun BrowserScreen(
                             )
                         }
                     }
+                }
+
+                openTag?.let { shown ->
+                    TagContentsPanel(
+                        tag = shown,
+                        names = state.items
+                            .filter { file -> shown in state.tagsFor(file) }
+                            .map { it.name },
+                        onClose = { openTag = null },
+                    )
                 }
 
                 if (state.isBusy) {

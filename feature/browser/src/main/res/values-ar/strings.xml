@@ -1278,4 +1278,15 @@
     <string name="sheet_item_tags">الوسوم</string>
     <string name="sheet_item_tags_detail">الصفحة التي تحمل كل الوسوم، والزر فوق القائمة الذي يفتحها.</string>
     <string name="chrome_stop_operation">إيقاف ما يعمل الآن</string>
+    <plurals name="tag_panel_count">
+        <item quantity="zero">لا عناصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصراً</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <string name="tag_panel_close">إغلاق القائمة</string>
+    <string name="tag_panel_empty">لا شيء هنا يحمل هذا الوسم.</string>
+    <string name="tag_panel_more">و%1$d غيرها</string>
 </resources>
