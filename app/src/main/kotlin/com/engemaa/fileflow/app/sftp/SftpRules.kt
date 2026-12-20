@@ -47,19 +47,7 @@ object SftpHostKeys {
         SftpFingerprints.same(remembered, current) -> HostKeyDecision.MATCH
         else -> HostKeyDecision.CHANGED
     }
-
-    /** The message shown when a key changed. It refuses; it does not offer a way past. */
-    fun refusal(remembered: String, current: String): String =
-        "The server presented a different key than the one saved (" +
-            SftpFingerprints.normaliseForDisplay(remembered) + " before, " +
-            SftpFingerprints.normaliseForDisplay(current) + " now). That is what an " +
-            "intercepted connection looks like, so the connection was stopped. If the " +
-            "server's key really was changed on purpose, delete the connection and add it " +
-            "again."
 }
-
-private fun SftpFingerprints.normaliseForDisplay(fingerprint: String): String =
-    fingerprint.trim().trimEnd('=')
 
 /** Remote paths, which always use a forward slash and start at the root. */
 /**

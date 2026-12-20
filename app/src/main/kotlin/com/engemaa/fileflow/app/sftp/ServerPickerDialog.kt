@@ -36,14 +36,12 @@ internal fun ServerPickerDialog(
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (connections.isEmpty()) {
                     Text(
-                        "No server is saved yet. Add one in Settings, under Servers, and it " +
-                            "will be here.",
+                        stringResource(com.engemaa.fileflow.app.R.string.sftp_no_server_saved),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 } else {
                     Text(
-                        "The files go to the top folder on the server. You can move them from " +
-                            "there.",
+                        stringResource(com.engemaa.fileflow.app.R.string.sftp_files_top_folder),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     connections.forEachIndexed { index, connection ->

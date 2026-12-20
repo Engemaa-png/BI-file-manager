@@ -131,6 +131,12 @@ Three files in `docs` describe it:
   rather than inside a finished English sentence, which keeps them exact in every language.
   Before this, every failure went through one English `when` in the core, so a refused
   password read as English whatever language was chosen.
+- The server screens say the same thing in the language that is on. "Test the login" keeps
+  the kind the server answered with rather than the sentence an English table wrote for it,
+  so the row under a server that refused reads in Arabic or German. The copy-to-server picker
+  says which servers he has and where the files land in his language too, and the unused
+  English refusal text that only the key-change warning used to need is gone: the warning is
+  now written from the two fingerprints where it is shown.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

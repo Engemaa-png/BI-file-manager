@@ -11,6 +11,8 @@ import com.engemaa.fileflow.feature.browser.ports.ListingAge
 import com.engemaa.fileflow.app.sftp.SftpCredentials
 import com.engemaa.fileflow.app.sftp.SftpErrors
 import com.engemaa.fileflow.app.sftp.SftpPaths
+import com.engemaa.fileflow.app.data.StorageErrorWords
+import com.engemaa.fileflow.core.storage.StorageErrorKind
 import com.engemaa.fileflow.app.sftp.SftpStorageProvider
 import android.content.Context
 import android.content.ContextWrapper
@@ -180,13 +182,11 @@ internal fun SftpSection(
                                 if (!credentials.usable) {
                                     testResult = connection.id to LoginTest(
                                         signedIn = false,
-                                        failure = context.getString(
-                                            if (connection.auth == SftpAuth.KEY) {
-                                                R.string.sftp_no_key_error
-                                            } else {
-                                                R.string.sftp_no_password_error
-                                            },
-                                        ),
+                                        failure = if (connection.auth == SftpAuth.KEY) {
+                                            LoginFailure.NoKey
+                                        } else {
+                                            LoginFailure.NoPassword
+                                        },
                                     )
                                     return@OutlinedButton
                                 }
@@ -629,10 +629,19 @@ private fun SftpEditor(
  * the server's own complaint, mapped to plain words by SftpErrors, and that mapping is still
  * English: it is the storage-error chunk.
  */
+internal sealed interface LoginFailure {
+    /** Nothing is saved to sign in with, and the settings say which of the two is missing. */
+    data object NoKey : LoginFailure
+    data object NoPassword : LoginFailure
+
+    /** The server said no, or could not be reached: the kind, for the screen to word. */
+    data class Server(val kind: StorageErrorKind?) : LoginFailure
+}
+
 internal data class LoginTest(
     val signedIn: Boolean,
     val items: Int = 0,
-    val failure: String? = null,
+    val failure: LoginFailure? = null,
 ) {
     /** What the row under the server says. */
     fun describe(context: Context): String = if (signedIn) {
@@ -642,7 +651,14 @@ internal data class LoginTest(
             context.resources.getQuantityString(R.plurals.sftp_test_items, items, items)
         }
     } else {
-        context.getString(R.string.sftp_test_failed, failure.orEmpty())
+        val reason = when (failure) {
+            LoginFailure.NoKey -> context.getString(R.string.sftp_no_key_error)
+            LoginFailure.NoPassword -> context.getString(R.string.sftp_no_password_error)
+            is LoginFailure.Server ->
+                StorageErrorWords(context).forKind(failure.kind)
+            null -> ""
+        }
+        context.getString(R.string.sftp_test_failed, reason)
     }
 }
 
@@ -674,7 +690,7 @@ internal suspend fun testLogin(
         LoginTest(signedIn = true, items = entries.size)
     } catch (error: Exception) {
         val mapped = SftpErrors.map(error)
-        LoginTest(signedIn = false, failure = mapped.message)
+        LoginTest(signedIn = false, failure = LoginFailure.Server(mapped.kind))
     } finally {
         provider.close()
     }

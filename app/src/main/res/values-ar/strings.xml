@@ -538,6 +538,8 @@
         <item quantity="other">تم الدخول، وأعلى مجلد يحوي %1$d عنصر.</item>
     </plurals>
     <string name="sftp_copy_to_server">انسخ إلى خادم</string>
+    <string name="sftp_no_server_saved">مفيش خادم محفوظ لسه. ضيف واحد من الإعدادات، تحت «خوادم»، وهيبان هنا.</string>
+    <string name="sftp_files_top_folder">الملفات بتروح أول مجلد على الخادم، وتقدر تنقلها من هناك.</string>
 
     <!-- إجراءات القاعدة. ‏core/automation يسمّي الإجراء بمعرّفه، وهذه هي الكلمات. -->
     <string name="automation_action_move_to_bin">نقل إلى سلة المحذوفات</string>

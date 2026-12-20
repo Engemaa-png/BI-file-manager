@@ -21,19 +21,26 @@ class StorageErrorWords(private val context: Context) : ErrorWords {
         if (error is HostKeyChangedException) {
             return forHostKeyChange(error.remembered, error.current)
         }
-        return when ((error as? StorageException)?.kind) {
-            StorageErrorKind.NOT_FOUND -> say(R.string.error_not_found)
-            StorageErrorKind.PERMISSION_DENIED -> say(R.string.error_permission_denied)
-            StorageErrorKind.NOT_SUPPORTED -> say(R.string.error_not_supported)
-            StorageErrorKind.NAME_CONFLICT -> say(R.string.error_name_conflict)
-            StorageErrorKind.INVALID_NAME -> say(R.string.error_invalid_name)
-            StorageErrorKind.TIMEOUT -> say(R.string.error_timeout)
-            StorageErrorKind.SIGN_IN_REFUSED -> say(R.string.error_sign_in_refused)
-            StorageErrorKind.HOST_KEY_CHANGED -> say(R.string.error_host_key_changed)
-            StorageErrorKind.NO_ANSWER -> say(R.string.error_no_answer)
-            StorageErrorKind.CONNECTION_LOST -> say(R.string.error_connection_lost)
-            StorageErrorKind.UNKNOWN, null -> say(R.string.error_unknown)
-        }
+        return forKind((error as? StorageException)?.kind)
+    }
+
+    /**
+     * The sentence for a kind, for a caller that kept the kind rather than the exception -
+     * a login test keeps what the server said so the row can be written in the language that
+     * is on, long after the exception is gone.
+     */
+    fun forKind(kind: StorageErrorKind?): String = when (kind) {
+        StorageErrorKind.NOT_FOUND -> say(R.string.error_not_found)
+        StorageErrorKind.PERMISSION_DENIED -> say(R.string.error_permission_denied)
+        StorageErrorKind.NOT_SUPPORTED -> say(R.string.error_not_supported)
+        StorageErrorKind.NAME_CONFLICT -> say(R.string.error_name_conflict)
+        StorageErrorKind.INVALID_NAME -> say(R.string.error_invalid_name)
+        StorageErrorKind.TIMEOUT -> say(R.string.error_timeout)
+        StorageErrorKind.SIGN_IN_REFUSED -> say(R.string.error_sign_in_refused)
+        StorageErrorKind.HOST_KEY_CHANGED -> say(R.string.error_host_key_changed)
+        StorageErrorKind.NO_ANSWER -> say(R.string.error_no_answer)
+        StorageErrorKind.CONNECTION_LOST -> say(R.string.error_connection_lost)
+        StorageErrorKind.UNKNOWN, null -> say(R.string.error_unknown)
     }
 
     override fun forHostKeyChange(remembered: String, current: String): String =

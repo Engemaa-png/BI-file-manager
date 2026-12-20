@@ -524,6 +524,8 @@
         <item quantity="other">Signed in, and the top folder holds %1$d items.</item>
     </plurals>
     <string name="sftp_copy_to_server">Copy to a server</string>
+    <string name="sftp_no_server_saved">No server is saved yet. Add one in Settings, under Servers, and it will be here.</string>
+    <string name="sftp_files_top_folder">The files go to the top folder on the server. You can move them from there.</string>
 
     <!-- The actions a rule can take. core/automation names an action by its id; these
          are the words, so a new language is a new column here and nothing else. -->

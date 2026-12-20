@@ -31,14 +31,13 @@ class SftpRulesTest {
     }
 
     @Test
-    fun `a changed key is refused and the message says why`() {
+    fun `a changed key is refused`() {
+        // The words are the screen's, in the language that is on; what is decided here is
+        // that the connection stops.
         assertEquals(
             HostKeyDecision.CHANGED,
             SftpHostKeys.decide("SHA256:abc", "SHA256:def"),
         )
-        val message = SftpHostKeys.refusal("SHA256:abc", "SHA256:def")
-        assertTrue(message.contains("intercepted"))
-        assertTrue(message.contains("delete the connection"))
     }
 
     @Test
