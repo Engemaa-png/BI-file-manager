@@ -905,6 +905,34 @@
     <string name="automation_last_run">%1$s: %2$s</string>
     <string name="automation_last_run_refused">%1$s: %2$s، %3$s</string>
     <string name="automation_channel_description">ما فعلته القاعدة</string>
+    <string name="automation_transfer_not_rule_file">هذا الملف ليس ملف قواعد Catfe.</string>
+    <string name="automation_transfer_newer_file">هذا الملف معمول بنسخة أحدث من Catfe. حدّث التطبيق أولًا؛ لم يُجلب شيء.</string>
+    <string name="automation_transfer_no_rules">هذا الملف لا يحتوي على أي قاعدة.</string>
+    <string name="automation_transfer_rule_unreadable">القاعدة %1$d غير قابلة للقراءة.</string>
+    <string name="automation_transfer_rule_newer">%1$s معمولة بنسخة أحدث من Catfe.</string>
+    <plurals name="automation_export_rules_written">
+        <item quantity="zero">لم تُكتب قاعدة. الملف لا يحتوي على كلمات مرور ولا سجل تشغيل.</item>
+        <item quantity="one">كُتبت قاعدة واحدة. الملف لا يحتوي على كلمات مرور ولا سجل تشغيل.</item>
+        <item quantity="two">كُتبت قاعدتان. الملف لا يحتوي على كلمات مرور ولا سجل تشغيل.</item>
+        <item quantity="few">كُتبت %1$d قواعد. الملف لا يحتوي على كلمات مرور ولا سجل تشغيل.</item>
+        <item quantity="many">كُتبت %1$d قاعدة. الملف لا يحتوي على كلمات مرور ولا سجل تشغيل.</item>
+        <item quantity="other">كُتبت %1$d قاعدة. الملف لا يحتوي على كلمات مرور ولا سجل تشغيل.</item>
+    </plurals>
+    <string name="automation_export_template_written">كُتب القالب كملف قواعد. لا يحتوي على كلمات مرور ولا سجل تشغيل.</string>
+    <string name="automation_export_failed">تعذّرت كتابة الملف.</string>
+    <string name="automation_import_unreadable">تعذّرت قراءة هذا الملف.</string>
+    <string name="automation_import_nothing">لم يُجلب شيء.</string>
+    <plurals name="automation_import_rules_brought_in">
+        <item quantity="zero">لم تُجلب أي قاعدة.</item>
+        <item quantity="one">جُلبت قاعدة واحدة، وهي مطفأة حتى تشغّلها وتحفظ.</item>
+        <item quantity="two">جُلبت قاعدتان، وهما مطفأتان حتى تشغّلهما وتحفظ.</item>
+        <item quantity="few">جُلبت %1$d قواعد، وهي مطفأة حتى تشغّلها وتحفظ.</item>
+        <item quantity="many">جُلبت %1$d قاعدة، وهي مطفأة حتى تشغّلها وتحفظ.</item>
+        <item quantity="other">جُلبت %1$d قاعدة، وهي مطفأة حتى تشغّلها وتحفظ.</item>
+    </plurals>
+    <string name="automation_template_no_rule">هذا الملف لا يحتوي على قاعدة تفهمها هذه النسخة.</string>
+    <string name="automation_hash_unreadable">تعذّرت قراءة هذا الملف، فالبصمة غير معروفة.</string>
+    <string name="automation_delete_for_good_warning">هذا حذف نهائي. التحذير بالأعلى هو الذي يحدد إن كان التشغيل سيسأل أولًا.</string>
 
     <string name="automation_add_action">إضافة إجراء</string>
 

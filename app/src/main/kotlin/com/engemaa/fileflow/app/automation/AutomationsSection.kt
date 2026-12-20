@@ -119,10 +119,13 @@ internal fun AutomationsSection(
                 }
             }.isSuccess
             transferMessage = if (written) {
-                exported.rules.toString() + (if (exported.rules == 1) " rule" else " rules") +
-                    " written. The file holds no passwords and no run history."
+                context.resources.getQuantityString(
+                    R.plurals.automation_export_rules_written,
+                    exported.rules,
+                    exported.rules,
+                )
             } else {
-                "The file could not be written."
+                context.getString(R.string.automation_export_failed)
             }
         }
     }
@@ -148,9 +151,9 @@ internal fun AutomationsSection(
                 }
             }.isSuccess
             transferMessage = if (written) {
-                "The template was written as a rule file. It holds no passwords and no run history."
+                context.getString(R.string.automation_export_template_written)
             } else {
-                "The file could not be written."
+                context.getString(R.string.automation_export_failed)
             }
         }
     }
@@ -164,7 +167,7 @@ internal fun AutomationsSection(
                 }
             }.getOrNull()
             if (text == null) {
-                transferMessage = "That file could not be read."
+                transferMessage = context.getString(R.string.automation_import_unreadable)
             } else {
                 val imported = AutomationTransfer.import(text)
                 if (imported.rules.isNotEmpty()) {
@@ -172,13 +175,19 @@ internal fun AutomationsSection(
                 }
                 transferMessage = buildString {
                     if (imported.rules.isEmpty()) {
-                        append("Nothing was brought in.")
+                        append(context.getString(R.string.automation_import_nothing))
                     } else {
-                        append(imported.rules.size.toString())
-                        append(if (imported.rules.size == 1) " rule" else " rules")
-                        append(" brought in, switched off until you turn them on and save.")
+                        append(
+                            context.resources.getQuantityString(
+                                R.plurals.automation_import_rules_brought_in,
+                                imported.rules.size,
+                                imported.rules.size,
+                            ),
+                        )
                     }
-                    imported.refused.forEach { line -> append(" " + line) }
+                    imported.refused.forEach { refusal ->
+                        append(" " + AutomationWords.refusal(context, refusal))
+                    }
                 }
             }
         }
@@ -776,7 +785,9 @@ private fun RepositoryDialog(
                 val rule = imported.rules.firstOrNull()
                 if (rule == null) {
                     message = imported.refused.firstOrNull()
-                        ?: "That file holds no rule this build can read."
+                        ?.let { refusal -> AutomationWords.refusal(context, refusal) }
+                        ?.let { refusal -> AutomationWords.refusal(context, refusal) }
+                        ?: context.getString(R.string.automation_template_no_rule)
                 } else {
                     chosen = entry to rule
                     message = imported.refused.firstOrNull()
@@ -1043,7 +1054,7 @@ private fun RuleBuilder(
                     }.getOrNull()
                 }
                 if (hash == null) {
-                    hashProblem = "That file could not be read, so its hash is not known."
+                    hashProblem = context.getString(R.string.automation_hash_unreadable)
                 } else {
                     hashProblem = null
                     draft = draft.withCondition(target) { changed ->
@@ -2062,7 +2073,7 @@ private fun ActionEditor(
                 }
                 if (spec.warns && action.id == ActionIds.DELETE) {
                     Text(
-                        "This deletes for good. The warning above decides whether the run asks first.",
+                        stringResource(R.string.automation_delete_for_good_warning),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )

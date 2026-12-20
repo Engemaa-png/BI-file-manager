@@ -830,6 +830,26 @@
     <string name="automation_last_run">%1$s: %2$s</string>
     <string name="automation_last_run_refused">%1$s: %2$s, %3$s</string>
     <string name="automation_channel_description">Was eine Regel getan hat</string>
+    <string name="automation_transfer_not_rule_file">Diese Datei ist keine Catfe-Regeldatei.</string>
+    <string name="automation_transfer_newer_file">Diese Datei stammt aus einer neueren Version von Catfe. Aktualisiere zuerst die App; es wurde nichts übernommen.</string>
+    <string name="automation_transfer_no_rules">Diese Datei enthält keine Regeln.</string>
+    <string name="automation_transfer_rule_unreadable">Regel %1$d ist nicht lesbar.</string>
+    <string name="automation_transfer_rule_newer">%1$s stammt aus einer neueren Version von Catfe.</string>
+    <plurals name="automation_export_rules_written">
+        <item quantity="one">%1$d Regel geschrieben. Die Datei enthält keine Passwörter und keinen Verlauf.</item>
+        <item quantity="other">%1$d Regeln geschrieben. Die Datei enthält keine Passwörter und keinen Verlauf.</item>
+    </plurals>
+    <string name="automation_export_template_written">Die Vorlage wurde als Regeldatei geschrieben. Sie enthält keine Passwörter und keinen Verlauf.</string>
+    <string name="automation_export_failed">Die Datei konnte nicht geschrieben werden.</string>
+    <string name="automation_import_unreadable">Diese Datei konnte nicht gelesen werden.</string>
+    <string name="automation_import_nothing">Es wurde nichts übernommen.</string>
+    <plurals name="automation_import_rules_brought_in">
+        <item quantity="one">%1$d Regel übernommen, ausgeschaltet, bis du sie einschaltest und speicherst.</item>
+        <item quantity="other">%1$d Regeln übernommen, ausgeschaltet, bis du sie einschaltest und speicherst.</item>
+    </plurals>
+    <string name="automation_template_no_rule">Diese Datei enthält keine Regel, die diese Version lesen kann.</string>
+    <string name="automation_hash_unreadable">Diese Datei konnte nicht gelesen werden, deshalb ist ihr Hash nicht bekannt.</string>
+    <string name="automation_delete_for_good_warning">Das löscht endgültig. Die Warnung oben entscheidet, ob der Lauf vorher fragt.</string>
 
     <string name="automation_add_action">Aktion hinzufügen</string>
 

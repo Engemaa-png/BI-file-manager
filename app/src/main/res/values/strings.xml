@@ -854,6 +854,26 @@
     <string name="automation_last_run">%1$s: %2$s</string>
     <string name="automation_last_run_refused">%1$s: %2$s, %3$s</string>
     <string name="automation_channel_description">What a rule did</string>
+    <string name="automation_transfer_not_rule_file">That file is not a Catfe rule file.</string>
+    <string name="automation_transfer_newer_file">That file was made by a newer version of Catfe. Update the app first; nothing was brought in.</string>
+    <string name="automation_transfer_no_rules">That file holds no rules.</string>
+    <string name="automation_transfer_rule_unreadable">Rule %1$d is not readable.</string>
+    <string name="automation_transfer_rule_newer">%1$s was made by a newer version of Catfe.</string>
+    <plurals name="automation_export_rules_written">
+        <item quantity="one">%1$d rule written. The file holds no passwords and no run history.</item>
+        <item quantity="other">%1$d rules written. The file holds no passwords and no run history.</item>
+    </plurals>
+    <string name="automation_export_template_written">The template was written as a rule file. It holds no passwords and no run history.</string>
+    <string name="automation_export_failed">The file could not be written.</string>
+    <string name="automation_import_unreadable">That file could not be read.</string>
+    <string name="automation_import_nothing">Nothing was brought in.</string>
+    <plurals name="automation_import_rules_brought_in">
+        <item quantity="one">%1$d rule brought in, switched off until you turn it on and save.</item>
+        <item quantity="other">%1$d rules brought in, switched off until you turn them on and save.</item>
+    </plurals>
+    <string name="automation_template_no_rule">That file holds no rule this build can read.</string>
+    <string name="automation_hash_unreadable">That file could not be read, so its hash is not known.</string>
+    <string name="automation_delete_for_good_warning">This deletes for good. The warning above decides whether the run asks first.</string>
 
     <string name="automation_add_action">Add an action</string>
 

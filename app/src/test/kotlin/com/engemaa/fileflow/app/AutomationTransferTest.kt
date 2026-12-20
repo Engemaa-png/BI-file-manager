@@ -14,6 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.automation.AutomationTransfer
+import com.engemaa.fileflow.app.automation.ImportRefusal
 
 /**
  * Rules leaving and coming back as a file.
@@ -66,7 +67,7 @@ class AutomationTransferTest {
         val text = """{"format":99,"appVersion":"9.9","rules":[]}"""
         val imported = AutomationTransfer.import(text)
         assertTrue(imported.rules.isEmpty())
-        assertTrue(imported.refused.single().contains("newer version"))
+        assertEquals(ImportRefusal.FromNewerBuild, imported.refused.single())
     }
 
     @Test
@@ -76,14 +77,15 @@ class AutomationTransferTest {
         val text = exported.text.replace("\"schemaVersion\": 1", "\"schemaVersion\": 99")
         val imported = AutomationTransfer.import(text)
         assertTrue(imported.rules.isEmpty())
-        assertTrue(imported.refused.single().contains("newer version"))
+        // The words are the screen's; what is decided here is that the rule did not come in.
+        assertTrue(imported.refused.single() is ImportRefusal.RuleFromNewerBuild)
     }
 
     @Test
     fun `a file that is not a rule file is refused rather than guessed at`() {
         val imported = AutomationTransfer.import("not json at all")
         assertTrue(imported.rules.isEmpty())
-        assertTrue(imported.refused.single().contains("not a Catfe rule file"))
+        assertEquals(ImportRefusal.NotARuleFile, imported.refused.single())
     }
 
     @Test

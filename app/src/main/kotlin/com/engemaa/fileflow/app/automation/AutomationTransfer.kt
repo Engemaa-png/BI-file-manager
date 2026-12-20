@@ -28,6 +28,30 @@ import org.json.JSONObject
  * newer version of the app is refused whole, because a rule whose shape this build
  * does not know could otherwise be read as something it is not.
  */
+/**
+ * Why a file, or one rule in it, did not come in.
+ *
+ * A reason rather than a sentence: this module has no language, and the import line is shown
+ * in the language that is on. [AutomationWords.refusal] turns each of these into words, and
+ * its `when` will not compile without an entry, so no language can quietly fall back.
+ */
+internal sealed interface ImportRefusal {
+    /** The file is not JSON in the shape a rule file has. */
+    data object NotARuleFile : ImportRefusal
+
+    /** The file was written by a newer build, so its shape is not known here. */
+    data object FromNewerBuild : ImportRefusal
+
+    /** The file is a rule file but holds nothing to read. */
+    data object NoRules : ImportRefusal
+
+    /** One entry could not be read at all. */
+    data class UnreadableRule(val number: Int) : ImportRefusal
+
+    /** One rule's own schema is newer than this build knows. */
+    data class RuleFromNewerBuild(val name: String) : ImportRefusal
+}
+
 internal object AutomationTransfer {
 
     /** The version of the file itself, separate from a rule's own schema. */
@@ -37,8 +61,8 @@ internal object AutomationTransfer {
 
     data class Imported(
         val rules: List<AutomationRule>,
-        /** One line per rule that could not be read, saying why. */
-        val refused: List<String>,
+        /** One entry per rule that could not be read, saying why. */
+        val refused: List<ImportRefusal>,
     )
 
     fun export(rules: List<AutomationRule>, appVersion: String): Exported {
@@ -53,35 +77,30 @@ internal object AutomationTransfer {
 
     fun import(text: String): Imported {
         val whole = runCatching { JSONObject(text) }.getOrNull()
-            ?: return Imported(emptyList(), listOf("That file is not a Catfe rule file."))
+            ?: return Imported(emptyList(), listOf(ImportRefusal.NotARuleFile))
         val format = whole.optInt("format", 0)
         if (format > FORMAT) {
-            return Imported(
-                emptyList(),
-                listOf(
-                    "That file was made by a newer version of Catfe. Update the app first; " +
-                        "nothing was brought in.",
-                ),
-            )
+            return Imported(emptyList(), listOf(ImportRefusal.FromNewerBuild))
         }
         val rules = whole.optJSONArray("rules")
-            ?: return Imported(emptyList(), listOf("That file holds no rules."))
+            ?: return Imported(emptyList(), listOf(ImportRefusal.NoRules))
         val accepted = mutableListOf<AutomationRule>()
-        val refused = mutableListOf<String>()
+        val refused = mutableListOf<ImportRefusal>()
         (0 until rules.length()).forEach { index ->
             val entry = rules.optJSONObject(index)
             if (entry == null) {
-                refused += "Rule " + (index + 1) + " is not readable."
+                refused += ImportRefusal.UnreadableRule(index + 1)
                 return@forEach
             }
             val rule = runCatching { decode(entry) }.getOrNull()
             if (rule == null) {
-                refused += "Rule " + (index + 1) + " is not readable."
+                refused += ImportRefusal.UnreadableRule(index + 1)
                 return@forEach
             }
             if (rule.schemaVersion > AutomationRule.SCHEMA_VERSION) {
-                refused += rule.name.ifBlank { "Rule " + (index + 1) } +
-                    " was made by a newer version of Catfe."
+                refused += ImportRefusal.RuleFromNewerBuild(
+                    rule.name.ifBlank { "Rule " + (index + 1) },
+                )
                 return@forEach
             }
             // A rule that arrives switched on would start acting the moment it landed.

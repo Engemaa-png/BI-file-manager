@@ -465,6 +465,17 @@ internal object AutomationWords {
         }
     }
 
+    /** Why a file, or one rule in it, did not come in. */
+    fun refusal(context: Context, refusal: ImportRefusal): String = when (refusal) {
+        ImportRefusal.NotARuleFile -> context.getString(R.string.automation_transfer_not_rule_file)
+        ImportRefusal.FromNewerBuild -> context.getString(R.string.automation_transfer_newer_file)
+        ImportRefusal.NoRules -> context.getString(R.string.automation_transfer_no_rules)
+        ImportRefusal.UnreadableRule ->
+            context.getString(R.string.automation_transfer_rule_unreadable, refusal.number)
+        is ImportRefusal.RuleFromNewerBuild ->
+            context.getString(R.string.automation_transfer_rule_newer, refusal.name)
+    }
+
     private fun verdicts(context: Context, verdicts: List<ConditionVerdict>): String =
         verdicts.joinToString(context.getString(R.string.automation_list_separator) + " ") { verdict ->
             val text = condition(context, verdict.condition)

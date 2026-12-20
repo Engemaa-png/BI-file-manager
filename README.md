@@ -144,6 +144,13 @@ Three files in `docs` describe it:
   the language's own plural forms, so an Arabic sheet says دقيقتين after two and does not say
   "3 changes" in English. The notification channel's name and description come from the same
   resources, so the Android settings page for the app is not English either.
+- Bringing rules in and taking them out says what happened in the language that is on. The
+  import no longer builds its line as English text: the transfer reports why a file or one rule
+  in it was refused (not a rule file, made by a newer build, no rules in it, a numbered rule
+  unreadable, a named rule from a newer build) and the settings screen writes the sentence, so
+  the line and the reasons after it read in Arabic or German. The export line, the hash
+  problem, the template messages and the delete warning come from resources as well, and the
+  counts use the language's own plural forms.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he
