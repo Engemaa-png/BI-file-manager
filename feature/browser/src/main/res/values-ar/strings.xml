@@ -1275,4 +1275,6 @@
     <string name="archive_entry_unwritable">تعذّرت كتابة عنصر من هذا الأرشيف.</string>
     <string name="archive_damaged_zip">تعذّر فتح هذا الملف المضغوط. قد يكون تالفاً.</string>
     <string name="archive_damaged_seven_z">تعذّر فتح أرشيف 7z هذا. قد يكون تالفاً.</string>
+    <string name="sheet_item_tags">الوسوم</string>
+    <string name="sheet_item_tags_detail">الصفحة التي تحمل كل الوسوم، والزر فوق القائمة الذي يفتحها.</string>
 </resources>

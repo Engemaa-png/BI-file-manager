@@ -25,6 +25,14 @@ enum class SheetItem(
     HIDE_FOLDER("hide-folder", R.string.sheet_item_hide_folder, R.string.sheet_item_hide_folder_detail),
     COPY_TO_SERVER("copy-server", R.string.sheet_item_copy_server, R.string.sheet_item_copy_server_detail),
     AUTOMATIONS("automations", R.string.sheet_item_automations, R.string.sheet_item_automations_detail),
+
+    /**
+     * The page holding every tag, and the button above the list that opens it.
+     *
+     * One switch for both, because they are the same page reached two ways: he asked to be
+     * able to take both of them off, and two switches for one page would be a puzzle.
+     */
+    TAGS("tags", R.string.sheet_item_tags, R.string.sheet_item_tags_detail),
     ;
 
     companion object {

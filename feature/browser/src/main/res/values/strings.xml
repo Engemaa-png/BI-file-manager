@@ -1044,4 +1044,6 @@
     <string name="archive_entry_unwritable">An entry in this archive could not be written.</string>
     <string name="archive_damaged_zip">This ZIP cannot be opened. It may be damaged.</string>
     <string name="archive_damaged_seven_z">This 7z archive cannot be opened. It may be damaged.</string>
+    <string name="sheet_item_tags">Tags</string>
+    <string name="sheet_item_tags_detail">The page that holds every tag, and the button above the list that opens it.</string>
 </resources>

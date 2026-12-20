@@ -1311,4 +1311,6 @@
     <string name="app_upload">رفع</string>
     <string name="app_save_to_phone">حفظ إلى الهاتف</string>
     <string name="app_the_folder_you_picked">المجلد الذي اخترته</string>
+    <string name="settings_version">Catfe %1$s · إصدار %2$d</string>
+    <string name="settings_version_unknown">Catfe</string>
 </resources>

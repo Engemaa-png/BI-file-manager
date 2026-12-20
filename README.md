@@ -232,6 +232,10 @@ Three files in `docs` describe it:
   The storage error kind moved down into the model, so a batch can say what actually stopped an
   item: the server refused the sign-in, the folder is gone, the name is taken, the place did not
   answer. The storage module keeps the old name as an alias, so nothing else had to change.
+- Round seven, first slice. The Tags page and the button above the list that opens it are one
+  switch in Settings now, under the sheet's items: he could not take either of them off, and
+  they are the same page reached two ways, so one switch covers both. The bottom of Settings
+  says which build he is on, name and number, read from the package rather than typed in.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

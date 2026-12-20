@@ -909,6 +909,7 @@ internal fun BrowserHost(
         archiveTypes = archiveTypes,
         toolsShown = toolsShown,
         selectionShown = selectionShown.map { it.id }.toSet(),
+        tagPageShown = shows(SheetItem.TAGS),
         state = state,
         actions = actions,
         footer = footer,
@@ -1083,9 +1084,11 @@ internal fun BrowserHost(
                     automationSheetOpen = true
                 }
             }
-            SheetEntry(Icons.Default.Label, stringResource(R.string.shortcut_tags)) {
-                close()
-                tagsOpen = true
+            if (shows(SheetItem.TAGS)) {
+                SheetEntry(Icons.Default.Label, stringResource(R.string.shortcut_tags)) {
+                    close()
+                    tagsOpen = true
+                }
             }
             SheetHeading(stringResource(R.string.settings))
             if (onThemeChange != null) {

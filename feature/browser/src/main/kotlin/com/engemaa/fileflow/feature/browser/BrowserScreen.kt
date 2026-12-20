@@ -193,6 +193,8 @@ fun BrowserScreen(
     toolsShown: List<BrowserTool> = BrowserTool.entries,
     /** Which actions the selection row offers; copy, cut and delete are always in it. */
     selectionShown: Set<String> = SelectionAction.ALWAYS_IDS,
+    /** Whether the button that opens the page of every tag is shown at all. */
+    tagPageShown: Boolean = true,
     /** The archive types Settings leaves on, which is what the Create question offers. */
     archiveTypes: List<ArchiveType> = ArchiveType.DEFAULT_ENABLED,
     /** Whether the bin is switched on, so its screen can say plainly that it is off. */
@@ -445,7 +447,7 @@ fun BrowserScreen(
                                 )
                             }
                         }
-                        IconButton(onClick = actions.openAllTags) {
+                        if (tagPageShown) IconButton(onClick = actions.openAllTags) {
                             Icon(
                                 imageVector = Icons.Default.Sell,
                                 contentDescription = stringResource(R.string.tags_all_button),

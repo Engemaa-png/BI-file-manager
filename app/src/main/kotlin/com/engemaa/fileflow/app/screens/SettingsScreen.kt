@@ -850,6 +850,26 @@ private fun SettingsList(
             }
             HorizontalDivider()
         }
+        // What this build is, where he looks when he wants to say which one he is on.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val version = remember(context) {
+            runCatching {
+                val info = context.packageManager.getPackageInfo(context.packageName, 0)
+                info.versionName.orEmpty() to info.longVersionCode
+            }.getOrNull()
+        }
+        Text(
+            text = if (version == null) {
+                stringResource(R.string.settings_version_unknown)
+            } else {
+                stringResource(R.string.settings_version, version.first, version.second)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 16.dp),
+        )
     }
 }
 

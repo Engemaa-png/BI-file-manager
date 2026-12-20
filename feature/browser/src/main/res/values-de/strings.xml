@@ -1037,4 +1037,6 @@
     <string name="archive_entry_unwritable">Ein Eintrag in diesem Archiv ließ sich nicht schreiben.</string>
     <string name="archive_damaged_zip">Diese ZIP-Datei lässt sich nicht öffnen. Sie ist vielleicht beschädigt.</string>
     <string name="archive_damaged_seven_z">Dieses 7z-Archiv lässt sich nicht öffnen. Es ist vielleicht beschädigt.</string>
+    <string name="sheet_item_tags">Tags</string>
+    <string name="sheet_item_tags_detail">Die Seite mit allen Tags und die Schaltfläche über der Liste, die sie öffnet.</string>
 </resources>
