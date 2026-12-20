@@ -470,7 +470,7 @@ internal object AutomationWords {
         ImportRefusal.NotARuleFile -> context.getString(R.string.automation_transfer_not_rule_file)
         ImportRefusal.FromNewerBuild -> context.getString(R.string.automation_transfer_newer_file)
         ImportRefusal.NoRules -> context.getString(R.string.automation_transfer_no_rules)
-        ImportRefusal.UnreadableRule ->
+        is ImportRefusal.UnreadableRule ->
             context.getString(R.string.automation_transfer_rule_unreadable, refusal.number)
         is ImportRefusal.RuleFromNewerBuild ->
             context.getString(R.string.automation_transfer_rule_newer, refusal.name)

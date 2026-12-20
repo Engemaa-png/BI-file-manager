@@ -786,11 +786,11 @@ private fun RepositoryDialog(
                 if (rule == null) {
                     message = imported.refused.firstOrNull()
                         ?.let { refusal -> AutomationWords.refusal(context, refusal) }
-                        ?.let { refusal -> AutomationWords.refusal(context, refusal) }
                         ?: context.getString(R.string.automation_template_no_rule)
                 } else {
                     chosen = entry to rule
                     message = imported.refused.firstOrNull()
+                        ?.let { refusal -> AutomationWords.refusal(context, refusal) }
                 }
             }
             busy = false
