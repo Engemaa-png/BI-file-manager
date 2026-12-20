@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.feature.browser.ToolsState
+import androidx.compose.ui.res.pluralStringResource
 
 /**
  * The tools, one under the other.
@@ -64,7 +65,7 @@ internal fun ToolsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = surface ?: MaterialTheme.colorScheme.surfaceContainerHigh,
-        title = { Text("Tools") },
+        title = { Text(stringResource(R.string.tools_dialog_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -74,7 +75,7 @@ internal fun ToolsDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "Each tool looks at this folder and everything under it.",
+                    text = stringResource(R.string.tools_dialog_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -143,13 +144,19 @@ internal fun ToolsDialog(
 
                 if (state.emptyFolders.isNotEmpty()) {
                     TextButton(onClick = onDeleteEmptyFolders) {
-                        Text("Delete these " + state.emptyFolders.size + " folders")
+                        Text(
+                            pluralStringResource(
+                                R.plurals.tools_dialog_delete_empty,
+                                state.emptyFolders.size,
+                                state.emptyFolders.size,
+                            ),
+                        )
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.tools_dialog_close)) }
         },
     )
 }

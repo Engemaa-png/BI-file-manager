@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
 import com.engemaa.fileflow.core.archive.ZipSource
+import androidx.compose.ui.res.stringResource
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * What he is asked when two things would share a name inside an archive.
@@ -43,7 +45,7 @@ internal fun ArchiveConflictDialog(
 
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Two files with one name") },
+        title = { Text(stringResource(R.string.conflict_dialog_title)) },
         text = {
             DialogBody {
                 Text(
@@ -55,7 +57,7 @@ internal fun ArchiveConflictDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Rename them to") },
+                    label = { Text(stringResource(R.string.conflict_dialog_rename_to)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -64,17 +66,17 @@ internal fun ArchiveConflictDialog(
                 TextButton(
                     onClick = { onResolve(ArchiveConflictChoice.RENAME, name) },
                     enabled = name.isNotBlank() && name.trim() != request.duplicate,
-                ) { Text("Rename") }
+                ) { Text(stringResource(R.string.conflict_dialog_rename)) }
             }
         },
         confirmButton = {
             TextButton(onClick = { onResolve(ArchiveConflictChoice.SUFFIX, null) }) {
-                Text("Add a number")
+                Text(stringResource(R.string.conflict_dialog_add_number))
             }
         },
         dismissButton = {
             TextButton(onClick = { onResolve(ArchiveConflictChoice.OVERWRITE, null) }) {
-                Text("Overwrite")
+                Text(stringResource(R.string.conflict_dialog_overwrite))
             }
         },
     )

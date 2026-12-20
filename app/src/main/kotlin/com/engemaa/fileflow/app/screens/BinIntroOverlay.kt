@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * The bin introducing itself, the way an app introduces a feature.
@@ -99,13 +101,11 @@ internal fun BinIntroOverlay(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "This is the bin",
+                        text = stringResource(R.string.bin_intro_title),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        text = "It holds what you delete for a few days, so a file deleted by " +
-                            "mistake can come back. It is off now. Turning it on is a switch in " +
-                            "Settings, under Bin, and you can turn it off again whenever you like.",
+                        text = stringResource(R.string.bin_intro_body),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -113,8 +113,8 @@ internal fun BinIntroOverlay(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        TextButton(onClick = onDismiss) { Text("Later") }
-                        Button(onClick = onTurnOn) { Text("Turn it on") }
+                        TextButton(onClick = onDismiss) { Text(stringResource(R.string.bin_intro_later)) }
+                        Button(onClick = onTurnOn) { Text(stringResource(R.string.bin_intro_turn_on)) }
                     }
                 }
             }

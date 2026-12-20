@@ -27,6 +27,7 @@ import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.core.model.RenameStep
 import com.engemaa.fileflow.core.model.StorageFile
+import androidx.compose.ui.res.pluralStringResource
 
 /**
  * Renames a selection by pattern, showing every new name before anything moves.
@@ -56,7 +57,15 @@ fun BatchRenameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Rename " + files.size + " items") },
+        title = {
+            Text(
+                pluralStringResource(
+                    R.plurals.rename_dialog_title,
+                    files.size,
+                    files.size,
+                ),
+            )
+        },
         text = {
             Column(
                 modifier = Modifier
@@ -69,7 +78,7 @@ fun BatchRenameDialog(
                     value = pattern,
                     onValueChange = { pattern = it },
                     singleLine = true,
-                    label = { Text("Pattern") },
+                    label = { Text(stringResource(R.string.rename_dialog_pattern)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 // He asked for the notes here to go: the idea in one line, and a way through
@@ -103,11 +112,11 @@ fun BatchRenameDialog(
                 enabled = canApply,
                 onClick = { onApply(pattern) },
             ) {
-                Text("Rename")
+                Text(stringResource(R.string.rename_dialog_rename))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

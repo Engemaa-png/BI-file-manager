@@ -692,6 +692,33 @@
     <string name="tag_dialog_on_item">Auf diesem Element</string>
     <string name="tag_dialog_elsewhere">Anderswo verwendet</string>
     <string name="tag_dialog_new">Ein neues Schlagwort</string>
+    <string name="access_offer_sees_only">Catfe sieht nur %1$s</string>
+    <string name="access_offer_all_files">Der Zugriff auf alle Dateien ist aus. Eingeschaltet kann die App das ganze Gerät durchsehen, wie es ein Dateimanager tut.</string>
+    <string name="access_offer_not_now">Nicht jetzt</string>
+    <string name="access_offer_open_settings">Einstellungen öffnen</string>
+    <string name="bin_intro_title">Das ist der Papierkorb</string>
+    <string name="bin_intro_body">Er behält Gelöschtes ein paar Tage, damit eine aus Versehen gelöschte Datei zurückkommen kann. Er ist jetzt aus. Eingeschaltet wird er über einen Schalter in den Einstellungen unter Papierkorb, und du kannst ihn jederzeit wieder ausschalten.</string>
+    <string name="bin_intro_later">Später</string>
+    <string name="bin_intro_turn_on">Einschalten</string>
+    <string name="conflict_dialog_title">Zwei Dateien mit einem Namen</string>
+    <string name="conflict_dialog_rename_to">Umbenennen in</string>
+    <string name="conflict_dialog_rename">Umbenennen</string>
+    <string name="conflict_dialog_add_number">Eine Nummer anhängen</string>
+    <string name="conflict_dialog_overwrite">Überschreiben</string>
+    <string name="archive_type_a_file">Eine Datei mit der Endung .%1$s</string>
+    <plurals name="rename_dialog_title">
+        <item quantity="one">%1$d Element umbenennen</item>
+        <item quantity="other">%1$d Elemente umbenennen</item>
+    </plurals>
+    <string name="rename_dialog_pattern">Muster</string>
+    <string name="rename_dialog_rename">Umbenennen</string>
+    <string name="tools_dialog_title">Werkzeuge</string>
+    <string name="tools_dialog_hint">Jedes Werkzeug sieht diesen Ordner und alles darunter an.</string>
+    <plurals name="tools_dialog_delete_empty">
+        <item quantity="one">Diesen %1$d Ordner löschen</item>
+        <item quantity="other">Diese %1$d Ordner löschen</item>
+    </plurals>
+    <string name="tools_dialog_close">Schließen</string>
     <string name="tag_dialog_field">Schlagwort</string>
     <string name="tag_dialog_add">Hinzufuegen</string>
     <string name="tag_dialog_note">Schlagworte bleiben in der App; die Datei selbst wird nicht geaendert.</string>

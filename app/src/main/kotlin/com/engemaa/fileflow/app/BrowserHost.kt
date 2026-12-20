@@ -1171,12 +1171,11 @@ private fun AccessOfferBanner(
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                text = "Catfe can only see " + folderName,
+                text = stringResource(R.string.access_offer_sees_only, folderName),
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(
-                text = "All files access is off. Turning it on lets the app browse " +
-                    "the whole device, the way a file manager should.",
+                text = stringResource(R.string.access_offer_all_files),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1184,8 +1183,12 @@ private fun AccessOfferBanner(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onDismissAccessOffer) { Text("Not now") }
-                TextButton(onClick = onOpenAccessSettings) { Text("Open settings") }
+                TextButton(onClick = onDismissAccessOffer) {
+                    Text(stringResource(R.string.access_offer_not_now))
+                }
+                TextButton(onClick = onOpenAccessSettings) {
+                    Text(stringResource(R.string.access_offer_open_settings))
+                }
             }
         }
     }

@@ -699,6 +699,33 @@
     <string name="tag_dialog_on_item">On this item</string>
     <string name="tag_dialog_elsewhere">Used elsewhere</string>
     <string name="tag_dialog_new">A new tag</string>
+    <string name="access_offer_sees_only">Catfe can only see %1$s</string>
+    <string name="access_offer_all_files">All files access is off. Turning it on lets the app browse the whole device, the way a file manager should.</string>
+    <string name="access_offer_not_now">Not now</string>
+    <string name="access_offer_open_settings">Open settings</string>
+    <string name="bin_intro_title">This is the bin</string>
+    <string name="bin_intro_body">It holds what you delete for a few days, so a file deleted by mistake can come back. It is off now. Turning it on is a switch in Settings, under Bin, and you can turn it off again whenever you like.</string>
+    <string name="bin_intro_later">Later</string>
+    <string name="bin_intro_turn_on">Turn it on</string>
+    <string name="conflict_dialog_title">Two files with one name</string>
+    <string name="conflict_dialog_rename_to">Rename them to</string>
+    <string name="conflict_dialog_rename">Rename</string>
+    <string name="conflict_dialog_add_number">Add a number</string>
+    <string name="conflict_dialog_overwrite">Overwrite</string>
+    <string name="archive_type_a_file">A file ending in .%1$s</string>
+    <plurals name="rename_dialog_title">
+        <item quantity="one">Rename %1$d item</item>
+        <item quantity="other">Rename %1$d items</item>
+    </plurals>
+    <string name="rename_dialog_pattern">Pattern</string>
+    <string name="rename_dialog_rename">Rename</string>
+    <string name="tools_dialog_title">Tools</string>
+    <string name="tools_dialog_hint">Each tool looks at this folder and everything under it.</string>
+    <plurals name="tools_dialog_delete_empty">
+        <item quantity="one">Delete this %1$d folder</item>
+        <item quantity="other">Delete these %1$d folders</item>
+    </plurals>
+    <string name="tools_dialog_close">Close</string>
     <string name="tag_dialog_field">Tag</string>
     <string name="tag_dialog_add">Add</string>
     <string name="tag_dialog_note">Tags stay in the app; the file itself is not changed.</string>

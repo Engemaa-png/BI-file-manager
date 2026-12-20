@@ -176,6 +176,11 @@ Three files in `docs` describe it:
   resources too, with "Other" said in the language rather than left in the manifest's English.
   The messages still carried inside a storage exception (Downloads, a picked file) are not on
   any screen: the browser words the kind, and the message is only a log line.
+- The dialogs say everything in the language that is on: the conflict dialog for two files with
+  one name, the archive-type chooser, the batch rename (with the count in the language's plural
+  forms), the tools sheet, the bin's first-time explanation, and the banner that asks for all
+  files access. What is left in English on a screen is the line the browser shows when something
+  finishes, which is the next piece.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

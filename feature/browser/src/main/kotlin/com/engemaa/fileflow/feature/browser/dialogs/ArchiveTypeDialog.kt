@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.archive.ArchiveType
+import androidx.compose.ui.res.stringResource
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * Which type to compress with, asked only when there is a choice.
@@ -46,7 +48,7 @@ internal fun ArchiveTypeDialog(
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Text(text = type.label, style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                text = "A file ending in ." + type.extension,
+                                text = stringResource(R.string.archive_type_a_file, type.extension),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -56,7 +58,7 @@ internal fun ArchiveTypeDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
