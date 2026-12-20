@@ -58,6 +58,7 @@
     <string name="shortcut_settings">Einstellungen</string>
     <string name="shortcut_tags">Schlagworte</string>
     <string name="tags_screen_note">Jedes Schlagwort, die Dateien damit und wo sie liegen.</string>
+    <string name="tags_screen_open">Anzeigen, was drin ist</string>
     <string name="tags_screen_none">Noch keine Schlagworte. Eine Datei im Menue markieren, dann steht sie hier.</string>
     <string name="tags_place_unknown">der Ort wurde nicht erfasst</string>
     <string name="tags_in_collection">in der Sammlung %1$s</string>

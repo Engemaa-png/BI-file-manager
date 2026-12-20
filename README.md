@@ -232,6 +232,10 @@ Three files in `docs` describe it:
   The storage error kind moved down into the model, so a batch can say what actually stopped an
   item: the server refused the sign-in, the folder is gone, the name is taken, the place did not
   answer. The storage module keeps the old name as an alias, so nothing else had to change.
+- The Tags page reads as a list of tag names, each with how many files carry it, and tapping a
+  name drops open what is under it: the file's name, where it is and which collection holds it.
+  Tapping it again puts it away, so the page stays a list of names rather than every file of
+  every tag at once.
 - Round seven, first slice. The Tags page and the button above the list that opens it are one
   switch in Settings now, under the sheet's items: he could not take either of them off, and
   they are the same page reached two ways, so one switch covers both. The bottom of Settings
@@ -243,13 +247,17 @@ Three files in `docs` describe it:
   The row of tags says the tag names and nothing else, and tapping one drops open what is
   inside it - the names in the place he is looking at, with the count - the way a toggle list
   does. It still narrows the list, and tapping the same tag again puts the list away.
-  Building an index no longer blocks the next one. The runner already kept a queue; the page was
-  refusing the second request, so its buttons are open now and a group waiting its turn says so.
+  Building an index no longer blocks the next one, in both places the groups live. The runner
+  already kept a queue; the page in Settings was refusing the second request and the sheet was
+  refusing it too, so both now leave their buttons open and a group waiting its turn says so.
   Changing or deleting is only held back for the group that is being built, and a new group can
   be made at any time.
   An index built, and an index thrown away, are rows in the history now: the row names the group,
   the filter has a word for each, and the row says plainly that no file moved so there is
-  nothing to undo, rather than offering an undo that would do nothing.
+  nothing to undo, rather than offering an undo that would do nothing. A build is written down
+  where it finishes rather than on the screen that asked for it, so a build started from the
+  sheet, from the page, from the app opening, from a folder opening or from the clock all land in
+  the history; a delete is written down by whichever page he deleted it from.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

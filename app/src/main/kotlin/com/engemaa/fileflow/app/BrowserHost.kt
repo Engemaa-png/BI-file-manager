@@ -70,6 +70,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.model.OperationJournal
 import com.engemaa.fileflow.core.model.RepeatRequest
 import com.engemaa.fileflow.core.bin.BinPolicy
@@ -619,6 +620,14 @@ internal fun BrowserHost(
             )
         }
     }
+    // A build that lands is written into the history here, once for every route: the sheet,
+    // the page in Settings, the app opening, the folder opening and the clock all end in the
+    // same runner.
+    LaunchedEffect(Unit) {
+        IndexBuilds.recorder = { group ->
+            viewModel.recordIndex(LoggedOperationKind.INDEX_BUILD, group.name)
+        }
+    }
     val noBuild = remember { MutableStateFlow<IndexBuildProgress?>(null) }
     val buildProgress by (builds?.progress ?: noBuild).collectAsState()
 
@@ -895,6 +904,7 @@ internal fun BrowserHost(
             currentFolderId = state.folderId,
             currentFolderPath = state.crumbs.joinToString(" / ") { it.name },
             onBuilt = { viewModel.refreshIndexes() },
+            onRecorded = { kind, name -> viewModel.recordIndex(kind, name) },
             onOpenFullPage = { indexGroupsOpen = true },
             onDismiss = { indexGroupsSheetOpen = false },
         )

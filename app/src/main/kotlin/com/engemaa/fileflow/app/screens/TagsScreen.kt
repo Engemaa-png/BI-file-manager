@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.app.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,6 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -49,6 +56,10 @@ fun TagsScreen(
     onClose: () -> Unit,
 ) {
     val tags = assignment.allTags
+    // A tag is a name until he opens it. He asked for this page to read as a list of tag names
+    // and to drop open what is under one when he taps it, rather than every tag's files being
+    // on screen at once.
+    var openTag by remember { mutableStateOf<String?>(null) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
@@ -94,25 +105,45 @@ fun TagsScreen(
                         val carrying = assignment.byItem.filter { (_, names) ->
                             names.any { it.equals(tag, ignoreCase = true) }
                         }.keys
-                        Column(
+                        val open = openTag.equals(tag, ignoreCase = true)
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                .clickable(onClickLabel = stringResource(R.string.tags_screen_open)) {
+                                    openTag = if (open) null else tag
+                                }
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(text = tag, style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                text = pluralStringResource(
-                                    R.plurals.tags_screen_items,
-                                    carrying.size,
-                                    carrying.size,
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(text = tag, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    text = pluralStringResource(
+                                        R.plurals.tags_screen_items,
+                                        carrying.size,
+                                        carrying.size,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                imageVector = if (open) {
+                                    Icons.Default.KeyboardArrowUp
+                                } else {
+                                    Icons.Default.KeyboardArrowDown
+                                },
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    items(
+                    // What is under the tag is there when he opens it, and gone when he closes
+                    // it, so the page stays a list of names.
+                    if (openTag.equals(tag, ignoreCase = true)) items(
                         items = assignment.byItem.entries
                             .filter { (_, names) -> names.any { it.equals(tag, ignoreCase = true) } }
                             .map { it.key },

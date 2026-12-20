@@ -137,7 +137,6 @@ internal fun IndexGroupsScreen(
         }
         reload()
         onBuilt()
-        onRecorded(com.engemaa.fileflow.core.model.LoggedOperationKind.INDEX_BUILD, group.name)
     }
 
     Column(

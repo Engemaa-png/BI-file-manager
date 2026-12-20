@@ -120,6 +120,11 @@ class IndexBuildRunner(
                         },
                     )
                     lastResult = built
+                    // Recorded here, at the one place every route goes through, so a build
+                    // started from the sheet, the page or the app's own schedule all land in
+                    // the history. Recording it on the screen that asked is how the sheet's
+                    // builds went missing.
+                    IndexBuilds.record(next)
                     _progress.value = IndexBuildProgress(
                         groupId = next.id,
                         groupName = next.name,
@@ -176,6 +181,20 @@ object IndexBuilds {
 
     @Volatile
     private var runner: IndexBuildRunner? = null
+
+    /**
+     * Where a finished build is written down for the history.
+     *
+     * The app sets this once, because the history belongs to the browser rather than to the
+     * screen that asked for the build, and a build outlives its screen.
+     */
+    @Volatile
+    var recorder: ((IndexGroup) -> Unit)? = null
+
+    /** Writes one finished build down, when something is listening. */
+    fun record(group: IndexGroup) {
+        recorder?.invoke(group)
+    }
 
     fun of(
         context: Context,

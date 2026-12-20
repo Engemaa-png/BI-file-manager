@@ -56,6 +56,8 @@ internal fun IndexGroupsSheet(
     currentFolderId: String?,
     currentFolderPath: String,
     onBuilt: () -> Unit = {},
+    /** A group that was thrown away is written into the history, the same as on the page. */
+    onRecorded: (com.engemaa.fileflow.core.model.LoggedOperationKind, String) -> Unit = { _, _ -> },
     onOpenFullPage: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
@@ -81,6 +83,9 @@ internal fun IndexGroupsSheet(
     }
     val buildProgress by runner.progress.collectAsState()
     val buildingId = buildProgress?.takeIf { it.running }?.groupId
+    // The groups waiting behind the one that is building: this sheet queues too, so a second
+    // build is not refused here while the page would accept it.
+    val waitingIds by runner.waiting.collectAsState()
     val now = System.currentTimeMillis()
     // A sheet cannot grow past the window, so it is given the room it needs and
     // scrolls inside: a little more than half the screen, which is enough for
@@ -166,6 +171,13 @@ internal fun IndexGroupsSheet(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
+                    if (group.id in waitingIds) {
+                        Text(
+                            text = stringResource(R.string.index_waiting),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -178,19 +190,24 @@ internal fun IndexGroupsSheet(
                                     resultLine = context.getString(R.string.index_build_busy)
                                 }
                             },
-                            enabled = buildingId == null,
+                            // One group at a time is what builds; the rest wait their turn.
+                            enabled = buildingId != group.id && group.id !in waitingIds,
                         ) { Text(stringResource(R.string.index_rebuild)) }
                         TextButton(
                             onClick = { editing = group },
-                            enabled = buildingId == null,
+                            enabled = buildingId != group.id,
                         ) { Text(stringResource(R.string.index_change)) }
                         TextButton(
                             onClick = {
                                 store.deleteGroup(group.id)
                                 reload()
                                 onBuilt()
+                                onRecorded(
+                                    com.engemaa.fileflow.core.model.LoggedOperationKind.INDEX_DELETE,
+                                    group.name,
+                                )
                             },
-                            enabled = buildingId == null,
+                            enabled = buildingId != group.id,
                         ) { Text(stringResource(R.string.index_delete)) }
                     }
                 }
