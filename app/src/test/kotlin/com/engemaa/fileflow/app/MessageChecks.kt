@@ -23,8 +23,7 @@ fun Message.saysCount(pluralId: Int, count: Int): Boolean = when (this) {
     is Message.Count -> id == pluralId && this.count == count
     is Message.Run -> parts.any { it.saysCount(pluralId, count) }
     is Message.Around -> parts.any { it.saysCount(pluralId, count) }
-    is Message.Said -> false
-    is Message.Problem -> false
+    else -> false
 }
 
 /** The line a one-line message names, or null when it is several or already worded. */
@@ -35,6 +34,5 @@ fun Message.saysLine(stringId: Int): Boolean = when (this) {
     is Message.Words -> id == stringId
     is Message.Run -> parts.any { it.saysLine(stringId) }
     is Message.Around -> id == stringId || parts.any { it.saysLine(stringId) }
-    is Message.Said -> false
-    is Message.Problem -> false
+    else -> false
 }
