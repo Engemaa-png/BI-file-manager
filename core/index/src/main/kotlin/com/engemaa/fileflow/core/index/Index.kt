@@ -251,7 +251,7 @@ object IndexRebuildRules {
         groups.filter { group ->
             group.updateMode == IndexUpdateMode.AUTOMATIC &&
                 group.frequency == IndexFrequency.ON_FOLDER_OPEN &&
-                folderId in group.scope.folders
+                group.scope.folders.any { it.id == folderId }
         }
 }
 
