@@ -810,10 +810,6 @@
     <string name="tag_dialog_on_item">على الحاجة دي</string>
     <string name="tag_dialog_elsewhere">مستخدمة في مكان تاني</string>
     <string name="tag_dialog_new">وسم جديد</string>
-    <string name="access_offer_sees_only">Catfe لا يرى إلا %1$s</string>
-    <string name="access_offer_all_files">إذن «كل الملفات» مطفأ. تشغيله يتيح للتطبيق أن يتصفح الجهاز كله، كما يفعل مدير الملفات.</string>
-    <string name="access_offer_not_now">ليس الآن</string>
-    <string name="access_offer_open_settings">افتح الإعدادات</string>
     <string name="bin_intro_title">هذه سلة المهملات</string>
     <string name="bin_intro_body">تحتفظ بما تحذفه بضعة أيام، فيعود الملف المحذوف بالخطأ. وهي مطفأة الآن. تشغيلها مفتاح في الإعدادات تحت «السلة»، وتقدر تطفئها وقت ما تحب.</string>
     <string name="bin_intro_later">لاحقًا</string>

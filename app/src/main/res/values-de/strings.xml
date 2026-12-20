@@ -513,6 +513,10 @@
     <string name="sftp_copy_to_server">Auf einen Server kopieren</string>
     <string name="sftp_no_server_saved">Noch kein Server gespeichert. Füge einen in den Einstellungen unter „Server“ hinzu, dann steht er hier.</string>
     <string name="sftp_files_top_folder">Die Dateien gehen in den obersten Ordner auf dem Server. Von dort kannst du sie verschieben.</string>
+    <string name="access_offer_sees_only">Catfe sieht nur %1$s</string>
+    <string name="access_offer_all_files">Der Zugriff auf alle Dateien ist aus. Eingeschaltet kann die App das ganze Gerät durchsehen, wie es ein Dateimanager tut.</string>
+    <string name="access_offer_not_now">Nicht jetzt</string>
+    <string name="access_offer_open_settings">Einstellungen öffnen</string>
 
     <!-- Die Aktionen einer Regel. core/automation nennt sie über ihre id; hier stehen die Worte. -->
     <string name="automation_action_move_to_bin">In den Papierkorb</string>

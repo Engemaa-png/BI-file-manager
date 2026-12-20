@@ -540,6 +540,10 @@
     <string name="sftp_copy_to_server">انسخ إلى خادم</string>
     <string name="sftp_no_server_saved">مفيش خادم محفوظ لسه. ضيف واحد من الإعدادات، تحت «خوادم»، وهيبان هنا.</string>
     <string name="sftp_files_top_folder">الملفات بتروح أول مجلد على الخادم، وتقدر تنقلها من هناك.</string>
+    <string name="access_offer_sees_only">Catfe لا يرى إلا %1$s</string>
+    <string name="access_offer_all_files">إذن «كل الملفات» مطفأ. تشغيله يتيح للتطبيق أن يتصفح الجهاز كله، كما يفعل مدير الملفات.</string>
+    <string name="access_offer_not_now">ليس الآن</string>
+    <string name="access_offer_open_settings">افتح الإعدادات</string>
 
     <!-- إجراءات القاعدة. ‏core/automation يسمّي الإجراء بمعرّفه، وهذه هي الكلمات. -->
     <string name="automation_action_move_to_bin">نقل إلى سلة المحذوفات</string>

@@ -526,6 +526,10 @@
     <string name="sftp_copy_to_server">Copy to a server</string>
     <string name="sftp_no_server_saved">No server is saved yet. Add one in Settings, under Servers, and it will be here.</string>
     <string name="sftp_files_top_folder">The files go to the top folder on the server. You can move them from there.</string>
+    <string name="access_offer_sees_only">Catfe can only see %1$s</string>
+    <string name="access_offer_all_files">All files access is off. Turning it on lets the app browse the whole device, the way a file manager should.</string>
+    <string name="access_offer_not_now">Not now</string>
+    <string name="access_offer_open_settings">Open settings</string>
 
     <!-- The actions a rule can take. core/automation names an action by its id; these
          are the words, so a new language is a new column here and nothing else. -->

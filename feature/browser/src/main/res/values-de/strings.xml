@@ -692,10 +692,6 @@
     <string name="tag_dialog_on_item">Auf diesem Element</string>
     <string name="tag_dialog_elsewhere">Anderswo verwendet</string>
     <string name="tag_dialog_new">Ein neues Schlagwort</string>
-    <string name="access_offer_sees_only">Catfe sieht nur %1$s</string>
-    <string name="access_offer_all_files">Der Zugriff auf alle Dateien ist aus. Eingeschaltet kann die App das ganze Gerät durchsehen, wie es ein Dateimanager tut.</string>
-    <string name="access_offer_not_now">Nicht jetzt</string>
-    <string name="access_offer_open_settings">Einstellungen öffnen</string>
     <string name="bin_intro_title">Das ist der Papierkorb</string>
     <string name="bin_intro_body">Er behält Gelöschtes ein paar Tage, damit eine aus Versehen gelöschte Datei zurückkommen kann. Er ist jetzt aus. Eingeschaltet wird er über einen Schalter in den Einstellungen unter Papierkorb, und du kannst ihn jederzeit wieder ausschalten.</string>
     <string name="bin_intro_later">Später</string>

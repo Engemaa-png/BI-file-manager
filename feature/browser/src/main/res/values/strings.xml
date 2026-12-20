@@ -699,10 +699,6 @@
     <string name="tag_dialog_on_item">On this item</string>
     <string name="tag_dialog_elsewhere">Used elsewhere</string>
     <string name="tag_dialog_new">A new tag</string>
-    <string name="access_offer_sees_only">Catfe can only see %1$s</string>
-    <string name="access_offer_all_files">All files access is off. Turning it on lets the app browse the whole device, the way a file manager should.</string>
-    <string name="access_offer_not_now">Not now</string>
-    <string name="access_offer_open_settings">Open settings</string>
     <string name="bin_intro_title">This is the bin</string>
     <string name="bin_intro_body">It holds what you delete for a few days, so a file deleted by mistake can come back. It is off now. Turning it on is a switch in Settings, under Bin, and you can turn it off again whenever you like.</string>
     <string name="bin_intro_later">Later</string>
