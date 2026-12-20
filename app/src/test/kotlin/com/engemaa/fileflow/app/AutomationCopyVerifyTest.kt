@@ -18,6 +18,7 @@ import org.junit.rules.TemporaryFolder
 import com.engemaa.fileflow.app.automation.AutomationRunner
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
 import com.engemaa.fileflow.app.automation.copiesProblem
+import com.engemaa.fileflow.core.automation.RefusalReason
 
 /**
  * A delete for good after a copy in the same run.
@@ -77,9 +78,18 @@ class AutomationCopyVerifyTest {
 
         assertNull(copiesProblem(source, listOf(same)))
         assertNull(copiesProblem(source, emptyList()))
-        assertTrue(copiesProblem(source, listOf(shorter))!!.contains("different size"))
-        assertTrue(copiesProblem(source, listOf(different))!!.contains("different bytes"))
-        assertTrue(copiesProblem(source, listOf(same, different))!!.contains("different bytes"))
+        assertEquals(
+            RefusalReason.CopyDifferentSize(shorter.absolutePath),
+            copiesProblem(source, listOf(shorter)),
+        )
+        assertEquals(
+            RefusalReason.CopyDifferentBytes(different.absolutePath),
+            copiesProblem(source, listOf(different)),
+        )
+        assertEquals(
+            RefusalReason.CopyDifferentBytes(different.absolutePath),
+            copiesProblem(source, listOf(same, different)),
+        )
     }
 
     @Test
@@ -87,6 +97,9 @@ class AutomationCopyVerifyTest {
         val source = folder.newFile("note.txt").apply { writeText("hello") }
         val missing = File(folder.root, "not-there.txt")
 
-        assertTrue(copiesProblem(source, listOf(missing))!!.contains("is not there"))
+        assertEquals(
+            RefusalReason.CopyMissing(missing.absolutePath),
+            copiesProblem(source, listOf(missing)),
+        )
     }
 }

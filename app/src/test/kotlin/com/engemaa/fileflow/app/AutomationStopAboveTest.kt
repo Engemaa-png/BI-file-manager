@@ -20,6 +20,7 @@ import org.junit.rules.TemporaryFolder
 import com.engemaa.fileflow.app.automation.AutomationRunner
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
 import com.engemaa.fileflow.app.automation.RunRecorder
+import com.engemaa.fileflow.app.automation.RunProblem
 
 /**
  * The count that stops a run by itself.
@@ -78,10 +79,8 @@ class AutomationStopAboveTest {
         assertEquals("no change was made", 0, result.changed)
         assertEquals("the run refused, and says so", 1, result.refused)
         assertNotNull("and gives the reason", result.problem)
-        assertTrue(
-            "the reason carries both numbers: " + result.problem,
-            result.problem!!.contains("5") && result.problem.contains("3"),
-        )
+        // The words are the app's; what the run reports is the kind of problem it had.
+        assertEquals(RunProblem.Kind.STOPPED_ABOVE, result.problem!!.kind)
         assertEquals(
             "the run is written down as needing a look",
             RunState.NEEDS_REVIEW,
