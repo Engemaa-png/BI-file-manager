@@ -118,7 +118,8 @@ class CrossTransferTest {
         assertTrue(outcome.copied)
         assertEquals("notes.txt", outcome.landedAs)
         assertEquals("hello there", server.body("notes.txt"))
-        assertEquals("Copied " + com.engemaa.fileflow.core.model.Numbers.withUnit("11 B") + ".", outcome.note)
+        assertEquals(TransferProblem.COPIED, outcome.problem)
+        assertEquals(11L, outcome.written)
     }
 
     @Test
@@ -134,7 +135,7 @@ class CrossTransferTest {
         assertEquals("notes (1).txt", outcome.landedAs)
         assertEquals("old", server.body("notes.txt"))
         assertEquals("new", server.body("notes (1).txt"))
-        assertTrue(outcome.note.contains("was already there"))
+        assertEquals(TransferProblem.SAVED_AS, outcome.problem)
     }
 
     @Test
@@ -155,7 +156,7 @@ class CrossTransferTest {
         assertFalse(outcome.copied)
         assertNull(outcome.landedAs)
         assertEquals("old", server.body("notes.txt"))
-        assertTrue(outcome.note.contains("left out"))
+        assertEquals(TransferProblem.LEFT_OUT_ALREADY_THERE, outcome.problem)
     }
 
     @Test
@@ -176,7 +177,7 @@ class CrossTransferTest {
         assertTrue(outcome.copied)
         assertEquals("new", server.body("notes.txt"))
         assertEquals(1, server.names().size)
-        assertTrue(outcome.note.contains("Replaced"))
+        assertEquals(TransferProblem.REPLACED, outcome.problem)
     }
 
     @Test
@@ -192,7 +193,7 @@ class CrossTransferTest {
         )
 
         assertFalse(outcome.copied)
-        assertEquals("Folders are not carried between the phone and a server yet.", outcome.note)
+        assertEquals(TransferProblem.FOLDER_NOT_CARRIED, outcome.problem)
         assertTrue(server.names().isEmpty())
     }
 
@@ -206,7 +207,8 @@ class CrossTransferTest {
 
         assertFalse(outcome.copied)
         assertNull(outcome.landedAs)
-        assertTrue(outcome.note.startsWith("notes.txt did not arrive."))
+        assertEquals(TransferProblem.DID_NOT_ARRIVE, outcome.problem)
+        assertTrue(outcome.said.orEmpty().startsWith("notes.txt:"))
     }
 
     @Test
@@ -219,7 +221,8 @@ class CrossTransferTest {
 
         assertFalse(outcome.copied)
         assertNull(outcome.landedAs)
-        assertTrue(outcome.note.contains("Only"))
+        assertEquals(TransferProblem.SHORT_COPY, outcome.problem)
+        assertEquals(10L, outcome.expected)
         assertTrue(server.names().isEmpty())
     }
 
@@ -290,13 +293,4 @@ class CrossTransferTest {
         assertTrue(server.names().isEmpty())
     }
 
-    @Test
-    fun `the sheet says how many arrived`() {
-        val arrived = TransferOutcome("a", "a", 3, true, "Copied 3 B.")
-        val left = TransferOutcome("b", null, null, false, "b did not arrive.")
-        assertEquals("1 file arrived. 1 did not.", transferSummary(listOf(arrived, left)))
-        assertEquals("2 files arrived.", transferSummary(listOf(arrived, arrived)))
-        assertEquals("Nothing arrived.", transferSummary(listOf(left)))
-        assertEquals("Nothing was picked, so nothing was carried.", transferSummary(emptyList()))
-    }
 }

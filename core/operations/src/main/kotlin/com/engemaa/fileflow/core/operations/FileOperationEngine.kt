@@ -2,6 +2,7 @@ package com.engemaa.fileflow.core.operations
 
 import com.engemaa.fileflow.core.model.ConflictPolicy
 import com.engemaa.fileflow.core.model.FileNames
+import com.engemaa.fileflow.core.model.ItemProblem
 import com.engemaa.fileflow.core.model.ItemResult
 import com.engemaa.fileflow.core.model.ItemStatus
 import com.engemaa.fileflow.core.model.MimeTypes
@@ -102,7 +103,13 @@ class FileOperationEngine(
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
-                ItemResult(file.name, null, ItemStatus.FAILED, StorageErrors.messageFor(error))
+                ItemResult(
+                    file.name,
+                    null,
+                    ItemStatus.FAILED,
+                    StorageErrors.messageFor(error),
+                    ItemProblem.STORAGE,
+                )
             }
         }
         OperationReport(OperationKind.DELETE, results)
@@ -141,7 +148,12 @@ class FileOperationEngine(
             onProgress(TransferProgress(file.name, index + 1, files.size, 0, file.size))
             results += try {
                 if (moveSource && file.parentId == destinationParentId) {
-                    ItemResult(file.name, file.name, ItemStatus.SKIPPED, "Already in this folder.")
+                    ItemResult(
+                        file.name,
+                        file.name,
+                        ItemStatus.SKIPPED,
+                        problem = ItemProblem.ALREADY_IN_THIS_FOLDER,
+                    )
                 } else {
                     copyItem(file, destinationParentId, conflict, index + 1, files.size, onProgress)
                         .let { result ->
@@ -154,7 +166,13 @@ class FileOperationEngine(
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
-                ItemResult(file.name, null, ItemStatus.FAILED, StorageErrors.messageFor(error))
+                ItemResult(
+                    file.name,
+                    null,
+                    ItemStatus.FAILED,
+                    StorageErrors.messageFor(error),
+                    ItemProblem.STORAGE,
+                )
             }
         }
         return OperationReport(kind, results)
@@ -173,7 +191,7 @@ class FileOperationEngine(
                 source.name,
                 null,
                 ItemStatus.SKIPPED,
-                "An item with that name is already there.",
+                problem = ItemProblem.NAME_TAKEN,
             )
             else -> decision
         }

@@ -1924,13 +1924,11 @@ class BrowserViewModel(
                 if (fromThisPlace || report.failed > 0 || report.skipped > 0) {
                     if (folderId != null) loadNow(folderId)
                 }
+                val failure = report.firstFailure?.let { BrowserWords.itemProblem(it) }
                 setMessage(
-                    if (report.failed > 0 && report.firstFailureMessage != null) {
+                    if (report.failed > 0 && failure != null) {
                         Message.Run(
-                            listOf(
-                                BrowserWords.reportSummary(report),
-                                Message.Said(report.firstFailureMessage.orEmpty()),
-                            ),
+                            listOf(BrowserWords.reportSummary(report), failure),
                             separator = " ",
                         )
                     } else {
@@ -5751,12 +5749,12 @@ class BrowserViewModel(
                 val done = report.succeeded
                 setMessage(
                     when {
-                        report.failed > 0 && report.firstFailureMessage != null ->
+                        report.failed > 0 && report.firstFailure != null ->
                             Message.Run(
                                 listOf(
                                     BrowserWords.reportSummary(report),
-                                    Message.Said(report.firstFailureMessage.orEmpty()),
-                                ),
+                                    BrowserWords.itemProblem(report.firstFailure!!),
+                                ).filterNotNull(),
                                 separator = " ",
                             )
 

@@ -1022,4 +1022,8 @@
         <item quantity="one">%1$d Wort</item>
         <item quantity="other">%1$d Wörter</item>
     </plurals>
+
+    <string name="item_already_in_folder">%1$s ist schon in diesem Ordner.</string>
+    <string name="item_name_taken">Ein Element namens %1$s ist schon da.</string>
+    <string name="item_did_not_arrive">%1$s ist nicht angekommen.</string>
 </resources>

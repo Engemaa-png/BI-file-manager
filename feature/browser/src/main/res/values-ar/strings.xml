@@ -1260,4 +1260,8 @@
         <item quantity="many">%1$d كلمة</item>
         <item quantity="other">%1$d كلمة</item>
     </plurals>
+
+    <string name="item_already_in_folder">%1$s موجود بالفعل في هذا المجلد.</string>
+    <string name="item_name_taken">يوجد عنصر باسم %1$s هناك بالفعل.</string>
+    <string name="item_did_not_arrive">%1$s لم يصل.</string>
 </resources>

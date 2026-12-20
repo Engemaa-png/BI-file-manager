@@ -16,6 +16,7 @@ data class ItemResult(
     val destinationName: String? = null,
     val status: ItemStatus,
     val message: String? = null,
+    val problem: ItemProblem? = null,
 )
 
 /**
@@ -25,6 +26,15 @@ data class ItemResult(
  * language that is on, and a word written here could never be anything but English.
  */
 enum class OperationKind { COPY, MOVE, DELETE, RENAME, RENAME_BY_PATTERN, REPLACE_IN_COMPARISON, EDIT_LINE, EXTRACT }
+
+/**
+ * Why one item of a batch did not happen.
+ *
+ * A kind rather than a sentence, because the sentence is said in the language that is on.
+ * [message] stays on the item for words that came from somewhere else and cannot be
+ * translated: what a server or the system said.
+ */
+enum class ItemProblem { ALREADY_IN_THIS_FOLDER, NAME_TAKEN, DID_NOT_ARRIVE, STORAGE }
 
 /**
  * Per-item outcome of a batch operation. A batch is never atomic, so this
@@ -53,6 +63,10 @@ data class OperationReport(
 
     val firstFailureMessage: String?
         get() = items.firstOrNull { it.status == ItemStatus.FAILED }?.message
+
+    /** The first item that failed, so the line can say what went wrong in his language. */
+    val firstFailure: ItemResult?
+        get() = items.firstOrNull { it.status == ItemStatus.FAILED }
 }
 
 data class TransferProgress(

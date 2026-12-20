@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.core.operations
 
 import com.engemaa.fileflow.core.model.ConflictPolicy
+import com.engemaa.fileflow.core.model.ItemProblem
 import com.engemaa.fileflow.core.model.ItemResult
 import com.engemaa.fileflow.core.model.ItemStatus
 import com.engemaa.fileflow.core.model.OperationKind
@@ -16,14 +17,34 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-/** What happened to one file carried between the phone and a server. */
+/**
+ * What happened to one file carried between the phone and a server.
+ *
+ * [problem] is a kind rather than a sentence, so the line that says it can be written in the
+ * language that is on; [said] keeps words that came from somewhere else and cannot be
+ * translated, and the numbers the sentence needs travel with it.
+ */
 data class TransferOutcome(
     val source: String,
     val landedAs: String?,
     val bytes: Long?,
     val copied: Boolean,
-    val note: String,
+    val problem: TransferProblem,
+    val said: String? = null,
+    val written: Long? = null,
+    val expected: Long? = null,
 )
+
+/** What became of one carried file. */
+enum class TransferProblem {
+    COPIED,
+    SAVED_AS,
+    REPLACED,
+    SHORT_COPY,
+    LEFT_OUT_ALREADY_THERE,
+    FOLDER_NOT_CARRIED,
+    DID_NOT_ARRIVE,
+}
 
 /**
  * Carries one file between two providers: a server and a folder on the phone,
@@ -68,7 +89,7 @@ object CrossTransfer {
                 landedAs = null,
                 bytes = null,
                 copied = false,
-                note = "Folders are not carried between the phone and a server yet.",
+                problem = TransferProblem.FOLDER_NOT_CARRIED,
             )
         }
         val existing = runCatching { to.list(intoFolderId) }.getOrElse {
@@ -84,7 +105,8 @@ object CrossTransfer {
                     landedAs = null,
                     bytes = null,
                     copied = false,
-                    note = "A file called " + file.name + " was already there, so this one was left out.",
+                    problem = TransferProblem.LEFT_OUT_ALREADY_THERE,
+                    said = file.name,
                 )
             }
             conflict == ConflictPolicy.RENAME ->
@@ -105,13 +127,11 @@ object CrossTransfer {
             }
             val expected = file.size
             val short = expected != null && expected > 0 && written != expected
-            val note = when {
-                short -> "Only " + formatSize(written) + " of " + formatSize(expected) +
-                    " arrived, so the copy was taken away."
-                target != file.name ->
-                    "Saved as " + target + " because " + file.name + " was already there."
-                replaced != null -> "Replaced the " + file.name + " that was already there."
-                else -> "Copied " + formatSize(written) + "."
+            val problem = when {
+                short -> TransferProblem.SHORT_COPY
+                target != file.name -> TransferProblem.SAVED_AS
+                replaced != null -> TransferProblem.REPLACED
+                else -> TransferProblem.COPIED
             }
             if (short) removeQuietly(to, intoFolderId, target)
             TransferOutcome(
@@ -119,7 +139,14 @@ object CrossTransfer {
                 landedAs = if (short) null else target,
                 bytes = written,
                 copied = !short,
-                note = note,
+                problem = problem,
+                said = when (problem) {
+                    TransferProblem.SAVED_AS -> target
+                    TransferProblem.REPLACED -> file.name
+                    else -> null
+                },
+                written = written,
+                expected = expected,
             )
         } catch (stopped: kotlinx.coroutines.CancellationException) {
             // Stopping is not a failure of the file, but a half-written one is
@@ -188,7 +215,8 @@ object CrossTransfer {
             landedAs = null,
             bytes = null,
             copied = false,
-            note = name + " did not arrive. " + said,
+            problem = TransferProblem.DID_NOT_ARRIVE,
+            said = name + ": " + said,
         )
     }
 }
@@ -202,25 +230,9 @@ fun TransferOutcome.toItemResult(): ItemResult = ItemResult(
         copied -> ItemStatus.SUCCEEDED
         else -> ItemStatus.FAILED
     },
-    message = if (copied) null else note,
+    message = if (copied) null else said,
+    problem = if (copied) null else ItemProblem.DID_NOT_ARRIVE,
 )
 
 fun transferReport(kind: OperationKind, outcomes: List<TransferOutcome>): OperationReport =
     OperationReport(kind = kind, items = outcomes.map { it.toItemResult() })
-
-/** One sentence for the whole sheet: what arrived, what did not, and why. */
-fun transferSummary(outcomes: List<TransferOutcome>): String {
-    if (outcomes.isEmpty()) return "Nothing was picked, so nothing was carried."
-    val arrived = outcomes.count { it.copied }
-    val left = outcomes.size - arrived
-    val head = when {
-        arrived == 0 -> "Nothing arrived."
-        arrived == 1 -> "1 file arrived."
-        else -> arrived.toString() + " files arrived."
-    }
-    return when {
-        arrived == 0 -> head
-        left == 0 -> head
-        else -> head + " " + left + " did not."
-    }
-}

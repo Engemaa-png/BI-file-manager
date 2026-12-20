@@ -2,6 +2,8 @@ package com.engemaa.fileflow.feature.browser
 
 import androidx.annotation.StringRes
 import com.engemaa.fileflow.core.archive.ZipExtractReport
+import com.engemaa.fileflow.core.model.ItemProblem
+import com.engemaa.fileflow.core.model.ItemResult
 import com.engemaa.fileflow.core.model.OperationKind
 import com.engemaa.fileflow.core.model.OperationReport
 import com.engemaa.fileflow.core.model.TextBytes
@@ -106,5 +108,31 @@ object BrowserWords {
         OperationKind.REPLACE_IN_COMPARISON -> R.string.kind_replace_compare
         OperationKind.EDIT_LINE -> R.string.kind_edit_line
         OperationKind.EXTRACT -> R.string.kind_extract
+    }
+
+    /**
+     * Why one item of a batch did not happen, in the language that is on.
+     *
+     * A problem that has a kind says it from resources; the words a server or the system
+     * wrote travel with the item and are said as they came, because they cannot be translated.
+     */
+    fun itemProblem(item: ItemResult): Message? {
+        val kind = when (item.problem) {
+            ItemProblem.ALREADY_IN_THIS_FOLDER -> Message.Words(
+                R.string.item_already_in_folder,
+                listOf(item.name),
+            )
+            ItemProblem.NAME_TAKEN -> Message.Words(R.string.item_name_taken, listOf(item.name))
+            ItemProblem.DID_NOT_ARRIVE -> Message.Words(
+                R.string.item_did_not_arrive,
+                listOf(item.name),
+            )
+            ItemProblem.STORAGE, null -> null
+        }
+        val said = item.message?.takeIf { it.isNotBlank() }?.let { Message.Said(it) }
+        return when {
+            kind != null && said != null -> Message.Run(listOf(kind, said), separator = " ")
+            else -> kind ?: said
+        }
     }
 }

@@ -211,6 +211,11 @@ Three files in `docs` describe it:
   be worked out (a line the file does not have, a word the line does not have, a sum of text, a
   division by zero, a name left empty, a name two files would share) are kinds now, and the
   dialog and the screen word them in the language that is on.
+  A batch's per-item failures are kinds now too: a file that is already in the folder, a name
+  that is taken, a file that did not arrive, and a storage failure, which the screen already
+  names. The words a server or the system itself wrote still travel with the item and are said
+  as they came, because those cannot be translated. The dead English sentence that summed a
+  transfer for the sheet is gone.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

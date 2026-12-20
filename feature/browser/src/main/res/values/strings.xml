@@ -1029,4 +1029,8 @@
         <item quantity="one">%1$d word</item>
         <item quantity="other">%1$d words</item>
     </plurals>
+
+    <string name="item_already_in_folder">%1$s is already in this folder.</string>
+    <string name="item_name_taken">An item called %1$s is already there.</string>
+    <string name="item_did_not_arrive">%1$s did not arrive.</string>
 </resources>
