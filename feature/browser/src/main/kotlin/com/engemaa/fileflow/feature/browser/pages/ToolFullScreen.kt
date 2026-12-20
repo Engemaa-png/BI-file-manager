@@ -3,6 +3,7 @@ package com.engemaa.fileflow.feature.browser.pages
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -38,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -730,12 +732,21 @@ private fun SpaceBody(
             }
         }
         // Drilling in is a move, so it is shown as one: what is inside slides in from the
-        // side the folder was on, and the numbers outside slide out the other way.
+        // side the folder was on, and the numbers outside slide out the other way. A tap on
+        // a block is a different gesture - the block itself opens - so that one grows out of
+        // the picture instead of sliding, which is what he asked for when he marked the
+        // space bar with "prees here".
+        var openingTile by remember { mutableStateOf(false) }
+        LaunchedEffect(state.spaceRoot?.id) { openingTile = false }
         AnimatedContent(
             targetState = state.spaceRoot?.id ?: "",
             transitionSpec = {
-                (slideInHorizontally { width -> width / 3 } + fadeIn()) togetherWith
-                    (slideOutHorizontally { width -> -width / 3 } + fadeOut())
+                if (openingTile) {
+                    (scaleIn(initialScale = 0.82f) + fadeIn()) togetherWith fadeOut()
+                } else {
+                    (slideInHorizontally { width -> width / 3 } + fadeIn()) togetherWith
+                        (slideOutHorizontally { width -> -width / 3 } + fadeOut())
+                }
             },
             label = "space-drill",
         ) {
@@ -752,6 +763,28 @@ private fun SpaceBody(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(320.dp),
+                        // The blocks are the folders: pressing one goes inside it, which is
+                        // what he asked for by marking the block itself rather than the Open
+                        // button. The list below still opens folders the old way.
+                        onTap = { index ->
+                            val folder = state.space.getOrNull(index)
+                            val id = folder?.id
+                            if (folder != null && id != null) {
+                                openingTile = true
+                                onDrill(
+                                    StorageFile(
+                                        id = id,
+                                        name = folder.name,
+                                        parentId = folder.parentId,
+                                        isDirectory = true,
+                                        size = null,
+                                        modifiedAt = null,
+                                        mimeType = null,
+                                        providerId = folder.providerId,
+                                    ),
+                                )
+                            }
+                        },
                     )
                 }
                 if (state.running != null) {

@@ -200,7 +200,9 @@ fun FileList(
     // The trade rule runs on every frame of the scroll as well as on every movement of the
     // finger, because here the rows pass the held one while the finger is still.
     LaunchedEffect(draggingId, rowHeightPx) {
-        if (draggingId == null) return@LaunchedEffect
+        // A row drawn lifted for a picture has no finger behind it: the render sets one up
+        // and the frames would scroll forever, so the scroll only runs for a real drag.
+        if (draggingId == null || dragPreview != null) return@LaunchedEffect
         var lastDirection = 0f
         while (isActive) {
             withFrameNanos { }

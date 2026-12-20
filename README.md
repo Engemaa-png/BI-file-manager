@@ -1367,7 +1367,10 @@ Three files in `docs` describe it:
   out by the squarified method, which keeps them close to square instead of
   leaving slivers, and only a block with room for a name gets one. The layout is
   plain arithmetic in the model module with tests of its own: every block is
-  proportional to its weight, the blocks fill the box, and no two overlap.
+  proportional to its weight, the blocks fill the box, and no two overlap. A block is
+  also a way in: pressing one goes inside the folder it stands for, and what is inside
+  grows out of the picture rather than sliding in from the side, because the block he
+  pressed is what opened. The list under the map still opens folders the old way.
 - The surface behind the list can be tinted on its own, apart from the picture
   behind the whole app: six presets or your own colour from red, green and blue
   sliders, or none to leave the list on the theme's own surface. The colour is

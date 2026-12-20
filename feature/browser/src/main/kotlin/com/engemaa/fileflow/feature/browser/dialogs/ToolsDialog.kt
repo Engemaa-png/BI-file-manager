@@ -1,6 +1,8 @@
 package com.engemaa.fileflow.feature.browser.dialogs
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.Canvas
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
@@ -153,12 +155,42 @@ internal fun ToolsDialog(
 }
 
 @Composable
-internal fun TreemapChart(items: List<Pair<String, Long>>, modifier: Modifier = Modifier) {
+internal fun TreemapChart(
+    items: List<Pair<String, Long>>,
+    modifier: Modifier = Modifier,
+    /**
+     * A tap on a tile, with the tile's place in [items].
+     *
+     * He asked to be able to press a block and be taken inside the folder it stands for,
+     * rather than having to find the same folder again in the list underneath. The block is
+     * a rectangle worked out by the same layout the drawing uses, so the tile he touches is
+     * the tile that opens.
+     */
+    onTap: ((Int) -> Unit)? = null,
+) {
     val measurer = rememberTextMeasurer()
     val primary = MaterialTheme.colorScheme.primary
     val onBlock = MaterialTheme.colorScheme.onPrimary
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = onBlock)
-    Canvas(modifier = modifier) {
+    val tapModifier = if (onTap == null) {
+        modifier
+    } else {
+        modifier.pointerInput(items, onTap) {
+            detectTapGestures { at ->
+                val slices = Treemap.layout(
+                    items = items,
+                    width = size.width.toFloat(),
+                    height = size.height.toFloat(),
+                )
+                val hit = slices.indexOfFirst { slice ->
+                    at.x >= slice.rect.left && at.x <= slice.rect.right &&
+                        at.y >= slice.rect.top && at.y <= slice.rect.bottom
+                }
+                if (hit >= 0) onTap(hit)
+            }
+        }
+    }
+    Canvas(modifier = tapModifier) {
         val slices = Treemap.layout(
             items = items,
             width = size.width,
