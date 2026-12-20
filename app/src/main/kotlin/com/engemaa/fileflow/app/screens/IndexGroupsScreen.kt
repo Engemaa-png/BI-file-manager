@@ -104,6 +104,8 @@ internal fun IndexGroupsScreen(
     }
     val buildProgress by runner.progress.collectAsState()
     val buildingId = buildProgress?.takeIf { it.running }?.groupId
+    // The ones waiting their turn behind the build that is running.
+    val waitingIds by runner.waiting.collectAsState()
     val now = System.currentTimeMillis()
 
     BackHandler { onBack() }
@@ -197,19 +199,28 @@ internal fun IndexGroupsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
+                    } else if (group.id in waitingIds) {
+                        Text(
+                            text = stringResource(R.string.index_waiting),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        // A build asked for while another is running waits its turn instead of
+                        // being refused: he asked for three groups to be built, and the queue is
+                        // what a person expects.
                         TextButton(
                             onClick = { rebuild(group) },
-                            enabled = buildingId == null,
+                            enabled = buildingId != group.id && group.id !in waitingIds,
                         ) { Text(stringResource(R.string.index_rebuild)) }
                         TextButton(
                             onClick = { editing = group },
-                            enabled = buildingId == null,
+                            enabled = buildingId != group.id,
                         ) { Text(stringResource(R.string.index_change)) }
                         TextButton(
                             onClick = {
@@ -217,7 +228,7 @@ internal fun IndexGroupsScreen(
                                 reload()
                                 onBuilt()
                             },
-                            enabled = buildingId == null,
+                            enabled = buildingId != group.id,
                         ) { Text(stringResource(R.string.index_delete)) }
                     }
                 }
@@ -234,7 +245,6 @@ internal fun IndexGroupsScreen(
 
             Button(
                 onClick = { creating = true },
-                enabled = buildingId == null,
             ) { Text(stringResource(R.string.index_new)) }
         }
     }

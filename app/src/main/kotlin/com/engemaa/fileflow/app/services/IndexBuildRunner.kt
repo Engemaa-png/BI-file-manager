@@ -55,6 +55,15 @@ class IndexBuildRunner(
     /** Builds asked for while another was running, in the order they were asked for. */
     private val queued = ArrayDeque<IndexGroup>()
 
+    /** The groups waiting their turn, so a screen can say which ones are waiting. */
+    private val _waiting = MutableStateFlow<List<String>>(emptyList())
+    val waiting: StateFlow<List<String>> = _waiting.asStateFlow()
+
+    /** Says what is waiting, whenever the queue changes. */
+    private fun publishQueue() {
+        _waiting.value = synchronized(lock) { queued.map { it.id } }
+    }
+
     /** What the screen shows: a build running, the one that finished, or nothing. */
     val progress: StateFlow<IndexBuildProgress?> = _progress.asStateFlow()
 
@@ -77,9 +86,11 @@ class IndexBuildRunner(
         synchronized(lock) {
             if (job?.isActive == true || queued.any { it.id == group.id }) {
                 if (queued.none { it.id == group.id }) queued.addLast(group)
+                publishQueue()
                 return true
             }
             queued.addLast(group)
+            publishQueue()
         }
         pump()
         return true
@@ -90,8 +101,9 @@ class IndexBuildRunner(
         val next: IndexGroup
         synchronized(lock) {
             if (job?.isActive == true) return
-            next = queued.removeFirstOrNull() ?: return
+            next = queued.removeFirstOrNull() ?: run { publishQueue(); return }
             _progress.value = IndexBuildProgress(next.id, next.name, 0, running = true)
+            publishQueue()
             job = scope.launch {
                 val scanned = java.util.concurrent.atomic.AtomicInteger(0)
                 try {
