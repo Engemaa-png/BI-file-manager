@@ -19,7 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.core.automation.AutomationRule
 
 /**
@@ -58,9 +61,9 @@ internal fun AutomationSheet(
                 .padding(bottom = configuration.screenHeightDp.dp / 8),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Automations", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.section_automations), style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "A rule runs when you press Run. Nothing else starts it yet.",
+                text = stringResource(R.string.automation_sheet_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -68,7 +71,7 @@ internal fun AutomationSheet(
 
             if (rules.isEmpty()) {
                 Text(
-                    text = "No automations yet.",
+                    text = stringResource(R.string.automation_sheet_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -79,7 +82,7 @@ internal fun AutomationSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(rule.name, style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = lastRunLine(rule.id, lastRun(rule.id)),
+                            text = lastRunText(lastRunFacts(lastRun(rule.id))),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -90,12 +93,16 @@ internal fun AutomationSheet(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onOpenRule(rule) }) { Text("Open") }
+                    Button(onClick = { onOpenRule(rule) }) {
+                        Text(stringResource(R.string.automation_open))
+                    }
                 }
                 HorizontalDivider()
             }
 
-            Button(onClick = onOpenSettings) { Text("Everything in Settings") }
+            Button(onClick = onOpenSettings) {
+                Text(stringResource(R.string.automation_sheet_all_settings))
+            }
         }
     }
 }
@@ -106,20 +113,65 @@ internal fun AutomationSheet(
  * It says "never run" rather than "0 changes", because those are different
  * things: one means the rule has not been tried, the other that it was tried and
  * found nothing.
+ *
+ * What this holds is the facts - how long ago, how many changed, how many were refused - and
+ * the sheet writes the sentence in the language that is on. Building the English sentence
+ * here is what kept this row English in an Arabic app.
  */
-internal fun lastRunLine(ruleId: String, run: LastRun?, now: Long = System.currentTimeMillis()): String {
-    if (run == null) return "Never run"
-    val minutes = ((now - run.atMillis) / 60000L).coerceAtLeast(0L)
-    val whenPart = when {
-        minutes < 1 -> "Ran just now"
-        minutes < 60 -> "Ran " + plural(minutes, "minute") + " ago"
-        minutes < 60 * 24 -> "Ran " + plural(minutes / 60, "hour") + " ago"
-        else -> "Ran " + plural(minutes / (60 * 24), "day") + " ago"
-    }
-    val what = plural(run.changed.toLong(), "change") +
-        if (run.refused > 0) ", " + run.refused + " refused" else ""
-    return whenPart + ": " + what
+internal data class LastRunLine(
+    val age: Age,
+    val count: Long = 0,
+    val changed: Long = 0,
+    val refused: Int = 0,
+) {
+    enum class Age { NEVER, JUST_NOW, MINUTES, HOURS, DAYS }
 }
 
-private fun plural(count: Long, word: String): String =
-    count.toString() + " " + word + if (count == 1L) "" else "s"
+internal fun lastRunFacts(run: LastRun?, now: Long = System.currentTimeMillis()): LastRunLine {
+    if (run == null) return LastRunLine(LastRunLine.Age.NEVER)
+    // A clock that went backwards must not read as a run in the future.
+    val minutes = ((now - run.atMillis) / 60_000L).coerceAtLeast(0L)
+    val age = when {
+        minutes < 1 -> LastRunLine.Age.JUST_NOW
+        minutes < 60 -> LastRunLine.Age.MINUTES
+        minutes < 60 * 24 -> LastRunLine.Age.HOURS
+        else -> LastRunLine.Age.DAYS
+    }
+    val count = when (age) {
+        LastRunLine.Age.MINUTES -> minutes
+        LastRunLine.Age.HOURS -> minutes / 60
+        LastRunLine.Age.DAYS -> minutes / (60 * 24)
+        else -> 0L
+    }
+    return LastRunLine(age = age, count = count, changed = run.changed, refused = run.refused)
+}
+
+@Composable
+private fun lastRunText(line: LastRunLine): String {
+    if (line.age == LastRunLine.Age.NEVER) return stringResource(R.string.automation_never_run)
+    val whenPart = when (line.age) {
+        LastRunLine.Age.JUST_NOW -> stringResource(R.string.automation_ran_just_now)
+        LastRunLine.Age.MINUTES -> pluralStringResource(
+            R.plurals.automation_ran_minutes_ago, line.count.toInt(), line.count.toInt(),
+        )
+        LastRunLine.Age.HOURS -> pluralStringResource(
+            R.plurals.automation_ran_hours_ago, line.count.toInt(), line.count.toInt(),
+        )
+        else -> pluralStringResource(
+            R.plurals.automation_ran_days_ago, line.count.toInt(), line.count.toInt(),
+        )
+    }
+    val changes = pluralStringResource(
+        R.plurals.automation_changes, line.changed.toInt(), line.changed.toInt(),
+    )
+    return if (line.refused > 0) {
+        stringResource(
+            R.string.automation_last_run_refused,
+            whenPart,
+            changes,
+            pluralStringResource(R.plurals.automation_refused, line.refused, line.refused),
+        )
+    } else {
+        stringResource(R.string.automation_last_run, whenPart, changes)
+    }
+}

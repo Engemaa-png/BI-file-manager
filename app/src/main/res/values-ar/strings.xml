@@ -857,6 +857,54 @@
     <string name="automation_permanent_asks">الحذف النهائي سيسأل قبل أن يعمل.</string>
     <string name="automation_run_result">تم %1$d، ورُفض %2$d، من أصل %3$d ملفًا جرى فحصها.</string>
     <string name="automation_run_result_stopped">تم %1$d، ورُفض %2$d، من أصل %3$d ملفًا جرى فحصها. توقف المرور عند حدّه.</string>
+    <string name="automation_sheet_hint">القاعدة تعمل حين تضغط تشغيل. لا شيء آخر يشغّلها بعد.</string>
+    <string name="automation_sheet_empty">لا توجد أتمتة بعد.</string>
+    <string name="automation_sheet_all_settings">كل شيء في الإعدادات</string>
+    <string name="automation_never_run">لم تعمل بعد</string>
+    <string name="automation_ran_just_now">عملت للتو</string>
+    <plurals name="automation_ran_minutes_ago">
+        <item quantity="zero">عملت منذ لحظات</item>
+        <item quantity="one">عملت منذ دقيقة واحدة</item>
+        <item quantity="two">عملت منذ دقيقتين</item>
+        <item quantity="few">عملت منذ %1$d دقائق</item>
+        <item quantity="many">عملت منذ %1$d دقيقة</item>
+        <item quantity="other">عملت منذ %1$d دقيقة</item>
+    </plurals>
+    <plurals name="automation_ran_hours_ago">
+        <item quantity="zero">عملت منذ لحظات</item>
+        <item quantity="one">عملت منذ ساعة واحدة</item>
+        <item quantity="two">عملت منذ ساعتين</item>
+        <item quantity="few">عملت منذ %1$d ساعات</item>
+        <item quantity="many">عملت منذ %1$d ساعة</item>
+        <item quantity="other">عملت منذ %1$d ساعة</item>
+    </plurals>
+    <plurals name="automation_ran_days_ago">
+        <item quantity="zero">عملت منذ لحظات</item>
+        <item quantity="one">عملت منذ يوم واحد</item>
+        <item quantity="two">عملت منذ يومين</item>
+        <item quantity="few">عملت منذ %1$d أيام</item>
+        <item quantity="many">عملت منذ %1$d يومًا</item>
+        <item quantity="other">عملت منذ %1$d يوم</item>
+    </plurals>
+    <plurals name="automation_changes">
+        <item quantity="zero">لا تغييرات</item>
+        <item quantity="one">تغيير واحد</item>
+        <item quantity="two">تغييران</item>
+        <item quantity="few">%1$d تغييرات</item>
+        <item quantity="many">%1$d تغييرًا</item>
+        <item quantity="other">%1$d تغيير</item>
+    </plurals>
+    <plurals name="automation_refused">
+        <item quantity="zero">لم يُرفض شيء</item>
+        <item quantity="one">رُفض واحد</item>
+        <item quantity="two">رُفض اثنان</item>
+        <item quantity="few">رُفض %1$d</item>
+        <item quantity="many">رُفض %1$d</item>
+        <item quantity="other">رُفض %1$d</item>
+    </plurals>
+    <string name="automation_last_run">%1$s: %2$s</string>
+    <string name="automation_last_run_refused">%1$s: %2$s، %3$s</string>
+    <string name="automation_channel_description">ما فعلته القاعدة</string>
 
     <string name="automation_add_action">إضافة إجراء</string>
 

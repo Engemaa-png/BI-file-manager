@@ -43,9 +43,9 @@ object AutomationNotifications {
             manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
-                    "Automations",
+                    context.getString(R.string.section_automations),
                     NotificationManager.IMPORTANCE_DEFAULT,
-                ).apply { description = "What a rule did" },
+                ).apply { description = context.getString(R.string.automation_channel_description) },
             )
         }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)

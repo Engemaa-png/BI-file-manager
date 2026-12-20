@@ -826,6 +826,34 @@
     <string name="automation_permanent_asks">The permanent delete will ask before it runs.</string>
     <string name="automation_run_result">%1$d done, %2$d refused, out of %3$d files looked at.</string>
     <string name="automation_run_result_stopped">%1$d done, %2$d refused, out of %3$d files looked at. The walk stopped at its limit.</string>
+    <string name="automation_sheet_hint">A rule runs when you press Run. Nothing else starts it yet.</string>
+    <string name="automation_sheet_empty">No automations yet.</string>
+    <string name="automation_sheet_all_settings">Everything in Settings</string>
+    <string name="automation_never_run">Never run</string>
+    <string name="automation_ran_just_now">Ran just now</string>
+    <plurals name="automation_ran_minutes_ago">
+        <item quantity="one">Ran %1$d minute ago</item>
+        <item quantity="other">Ran %1$d minutes ago</item>
+    </plurals>
+    <plurals name="automation_ran_hours_ago">
+        <item quantity="one">Ran %1$d hour ago</item>
+        <item quantity="other">Ran %1$d hours ago</item>
+    </plurals>
+    <plurals name="automation_ran_days_ago">
+        <item quantity="one">Ran %1$d day ago</item>
+        <item quantity="other">Ran %1$d days ago</item>
+    </plurals>
+    <plurals name="automation_changes">
+        <item quantity="one">%1$d change</item>
+        <item quantity="other">%1$d changes</item>
+    </plurals>
+    <plurals name="automation_refused">
+        <item quantity="one">%1$d refused</item>
+        <item quantity="other">%1$d refused</item>
+    </plurals>
+    <string name="automation_last_run">%1$s: %2$s</string>
+    <string name="automation_last_run_refused">%1$s: %2$s, %3$s</string>
+    <string name="automation_channel_description">What a rule did</string>
 
     <string name="automation_add_action">Add an action</string>
 

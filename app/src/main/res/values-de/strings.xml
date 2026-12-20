@@ -802,6 +802,34 @@
     <string name="automation_permanent_asks">Das endgültige Löschen fragt vorher nach.</string>
     <string name="automation_run_result">%1$d erledigt, %2$d abgelehnt, von %3$d angesehenen Dateien.</string>
     <string name="automation_run_result_stopped">%1$d erledigt, %2$d abgelehnt, von %3$d angesehenen Dateien. Der Durchlauf hat an seiner Grenze angehalten.</string>
+    <string name="automation_sheet_hint">Eine Regel läuft, wenn du auf Ausführen tippst. Sonst startet sie noch nichts.</string>
+    <string name="automation_sheet_empty">Noch keine Automatisierung.</string>
+    <string name="automation_sheet_all_settings">Alles in den Einstellungen</string>
+    <string name="automation_never_run">Noch nie gelaufen</string>
+    <string name="automation_ran_just_now">Gerade gelaufen</string>
+    <plurals name="automation_ran_minutes_ago">
+        <item quantity="one">Vor %1$d Minute gelaufen</item>
+        <item quantity="other">Vor %1$d Minuten gelaufen</item>
+    </plurals>
+    <plurals name="automation_ran_hours_ago">
+        <item quantity="one">Vor %1$d Stunde gelaufen</item>
+        <item quantity="other">Vor %1$d Stunden gelaufen</item>
+    </plurals>
+    <plurals name="automation_ran_days_ago">
+        <item quantity="one">Vor %1$d Tag gelaufen</item>
+        <item quantity="other">Vor %1$d Tagen gelaufen</item>
+    </plurals>
+    <plurals name="automation_changes">
+        <item quantity="one">%1$d Änderung</item>
+        <item quantity="other">%1$d Änderungen</item>
+    </plurals>
+    <plurals name="automation_refused">
+        <item quantity="one">%1$d abgelehnt</item>
+        <item quantity="other">%1$d abgelehnt</item>
+    </plurals>
+    <string name="automation_last_run">%1$s: %2$s</string>
+    <string name="automation_last_run_refused">%1$s: %2$s, %3$s</string>
+    <string name="automation_channel_description">Was eine Regel getan hat</string>
 
     <string name="automation_add_action">Aktion hinzufügen</string>
 

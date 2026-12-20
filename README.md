@@ -137,6 +137,13 @@ Three files in `docs` describe it:
   says which servers he has and where the files land in his language too, and the unused
   English refusal text that only the key-change warning used to need is gone: the warning is
   now written from the two fingerprints where it is shown.
+- The automations sheet says everything in the language that is on: its heading, what starts
+  a rule, the empty state, the two buttons, and the line under each rule. That line used to be
+  built as an English sentence in the sheet ("Ran 5 minutes ago: 3 changes"); it is the facts
+  now - how long ago, how many changed, how many were refused - and the sheet words them with
+  the language's own plural forms, so an Arabic sheet says دقيقتين after two and does not say
+  "3 changes" in English. The notification channel's name and description come from the same
+  resources, so the Android settings page for the app is not English either.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he
