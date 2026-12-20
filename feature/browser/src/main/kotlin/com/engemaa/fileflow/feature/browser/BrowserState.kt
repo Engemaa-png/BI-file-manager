@@ -288,9 +288,18 @@ data class BrowserUiState(
     /** Whether reading the folder again failed while the snapshot stayed on screen. */
     val listingReadFailed: Boolean = false,
     val isBusy: Boolean = false,
-    val operationLabel: String? = null,
+    /** What is running, as the line that names it; the screen writes it. */
+    @androidx.annotation.StringRes
+    val operationLabel: Int? = null,
+
+    /** The one word that line needs, when it has a hole in it: a format's name, for one. */
+    val operationLabelArg: String? = null,
     val progress: TransferProgress? = null,
     val errorMessage: String? = null,
+
+    /** What was running when it failed, so the failure can say whose it was. */
+    @androidx.annotation.StringRes
+    val errorLabelRes: Int? = null,
 
     /**
      * What kind of failure it was, when the message came from a storage call.
@@ -605,26 +614,6 @@ data class BrowserUiState(
             return (current.bytesCopied.toFloat() / total.toFloat()).coerceIn(0f, 1f)
         }
 
-    val progressLabel: String
-        get() {
-            val current = progress ?: return operationLabel ?: "Working"
-            val fraction = progressFraction
-            // The number and the sign are one piece of text, or Arabic draws them apart.
-            val percent = if (fraction != null) {
-                " " + com.engemaa.fileflow.core.model.Numbers.withUnit((fraction * 100).toInt().toString() + "%")
-            } else {
-                ""
-            }
-            val total = current.totalBytes
-            val bytes = when {
-                total != null && total > 0 ->
-                    " - " + formatSize(current.bytesCopied) + " of " + formatSize(total)
-                current.bytesCopied > 0 -> " - " + formatSize(current.bytesCopied)
-                else -> ""
-            }
-            return (operationLabel ?: "Working") + percent + bytes + " - " + current.itemName +
-                " (" + current.itemIndex + "/" + current.itemCount + ")"
-        }
 }
 
 /** Things the screen has to do that only Android can do. */

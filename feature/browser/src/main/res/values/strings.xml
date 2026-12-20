@@ -900,4 +900,48 @@
         <item quantity="one">Cut %1$d item</item>
         <item quantity="other">Cut %1$d items</item>
     </plurals>
+
+    <!-- What the app says while it is working: the name of the operation, the line that says
+         how far it has got, and the sentence it leaves when it stops. -->
+    <string name="op_working">Working</string>
+    <string name="op_cancel">Cancel</string>
+    <string name="op_read_again">Read again</string>
+    <string name="op_search">Search</string>
+    <string name="op_hide_folder">Hide the folder</string>
+    <string name="op_put_back">Put back</string>
+    <string name="op_put_it_back">Put it back</string>
+    <string name="op_rename">Rename</string>
+    <string name="op_delete">Delete</string>
+    <string name="op_restore">Restore</string>
+    <string name="op_compare">Compare</string>
+    <string name="op_paste">Paste</string>
+    <string name="op_create_archive">Create %1$s</string>
+    <string name="op_undo">Undo</string>
+    <string name="op_redo">Redo</string>
+    <string name="op_replace_compare">Replace in the comparison</string>
+    <string name="op_edit_line">Edit a line in the comparison</string>
+    <string name="op_make_match">Make the two files match</string>
+    <string name="op_compress">Compress</string>
+    <string name="op_copy">Copy</string>
+    <string name="op_move">Move</string>
+    <string name="op_finish_copy">Finish the copy</string>
+    <string name="op_finish_move">Finish the move</string>
+    <string name="op_progress">%1$s - %2$s (%3$d/%4$d)</string>
+    <string name="op_progress_of"> - %1$s of %2$s</string>
+    <string name="op_progress_size"> - %1$s</string>
+    <string name="msg_op_stopped">%1$s stopped. What was half-done was taken away.</string>
+    <string name="msg_label_error">%1$s: %2$s</string>
+    <plurals name="msg_carried">
+        <item quantity="one">%1$d carried</item>
+        <item quantity="other">%1$d carried</item>
+    </plurals>
+    <string name="msg_op_finished_carried">%1$s finished: %2$s</string>
+    <string name="msg_op_finished_skipped">%1$s finished: %2$s, %3$s were already there</string>
+    <string name="msg_nothing_left_to_do">Nothing was left to do: all %1$s were already there</string>
+
+    <string name="op_create_folder">Create folder</string>
+    <string name="op_create_file">Create file</string>
+    <string name="op_extract_archive">Extract %1$s</string>
+    <string name="op_extract_plain">Extract the archive</string>
+    <string name="op_carry">%1$s</string>
 </resources>

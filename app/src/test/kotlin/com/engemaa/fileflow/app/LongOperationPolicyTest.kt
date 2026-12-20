@@ -30,15 +30,18 @@ class LongOperationPolicyTest {
 
     @Test
     fun `the title says what is running, and says something when it does not know`() {
-        assertEquals("Copying to DCIM", LongOperationPolicy.title("Copying to DCIM"))
-        assertEquals("Working on your files", LongOperationPolicy.title(null))
-        assertEquals("Working on your files", LongOperationPolicy.title("   "))
+        assertEquals("Copying to DCIM", LongOperationPolicy.title("Copying to DCIM", "Working"))
+        assertEquals("Working", LongOperationPolicy.title(null, "Working"))
+        assertEquals("Working", LongOperationPolicy.title("   ", "Working"))
     }
 
     @Test
     fun `the line under it is the progress, or a plain sentence when there is none`() {
-        assertEquals("42% - 4.2 MB of 10 MB", LongOperationPolicy.detail("42% - 4.2 MB of 10 MB"))
-        assertTrue(LongOperationPolicy.detail(null).contains("keeps working"))
-        assertTrue(LongOperationPolicy.detail("").contains("keeps working"))
+        assertEquals(
+            "42% - 4.2 MB of 10 MB",
+            LongOperationPolicy.detail("42% - 4.2 MB of 10 MB", "still running"),
+        )
+        assertEquals("still running", LongOperationPolicy.detail(null, "still running"))
+        assertEquals("still running", LongOperationPolicy.detail("", "still running"))
     }
 }

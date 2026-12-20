@@ -43,7 +43,19 @@ class LongOperationService : Service() {
         private const val EXTRA_DETAIL = "detail"
 
         /** Starts, or updates, the notification for the operation that is running. */
-        fun show(context: Context, label: String?, detail: String?) {
+        fun show(
+            context: Context,
+            @androidx.annotation.StringRes labelRes: Int?,
+            arg: String?,
+            detail: String?,
+        ) {
+            // The title is the operation in the language that is on, so it is written here,
+            // where there is a Context, rather than kept as a word in the state.
+            val label = when {
+                labelRes == null -> null
+                arg == null -> context.getString(labelRes)
+                else -> context.getString(labelRes, arg)
+            }
             val intent = Intent(context, LongOperationService::class.java)
                 .putExtra(EXTRA_LABEL, label)
                 .putExtra(EXTRA_DETAIL, detail)
@@ -58,8 +70,15 @@ class LongOperationService : Service() {
         private fun notification(context: Context, label: String?, detail: String?) =
             NotificationCompat.Builder(context, channel(context))
                 .setSmallIcon(android.R.drawable.stat_sys_download)
-                .setContentTitle(LongOperationPolicy.title(label))
-                .setContentText(LongOperationPolicy.detail(detail))
+                .setContentTitle(
+                    LongOperationPolicy.title(label, context.getString(R.string.notif_working)),
+                )
+                .setContentText(
+                    LongOperationPolicy.detail(
+                        detail,
+                        context.getString(R.string.notif_keeps_working),
+                    ),
+                )
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
@@ -75,10 +94,10 @@ class LongOperationService : Service() {
                     manager.createNotificationChannel(
                         NotificationChannel(
                             CHANNEL_ID,
-                            "Long operations",
+                            context.getString(R.string.notif_channel),
                             NotificationManager.IMPORTANCE_LOW,
                         ).apply {
-                            description = "A copy, a move or an archive that is still running"
+                            description = context.getString(R.string.notif_channel_description)
                             setSound(null, null)
                         },
                     )

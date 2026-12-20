@@ -865,7 +865,7 @@ class BrowserViewModel(
     ) {
         val bridge = secretBridge ?: return
         trackedLaunch {
-            runAction("Hide the folder") {
+            runAction(R.string.op_hide_folder) {
                 val files = mutableListOf<Pair<SecretFile, StorageFile>>()
                 collectForSecret(folderId, "", files)
                 if (files.isEmpty()) {
@@ -1204,7 +1204,7 @@ class BrowserViewModel(
         val open = _state.value.secretOpen ?: return
         if (paths.isEmpty()) return
         trackedLaunch {
-            runAction("Put back") {
+            runAction(R.string.op_put_back) {
                 val wanted = paths.map { it.trimEnd('/') }
                 val files = bridge.contents(open.id)
                     .filter { file -> wanted.any { it == file.path || file.path.startsWith(it + "/") } }
@@ -1250,7 +1250,7 @@ class BrowserViewModel(
     fun revealSecret(id: String) {
         val bridge = secretBridge ?: return
         trackedLaunch {
-            runAction("Put it back") {
+            runAction(R.string.op_put_it_back) {
                 val back = bridge.reveal(id)
                 refreshSecrets()
                 _state.value.folderId?.let { loadNow(it) }
@@ -1571,7 +1571,7 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
-            runAction(if (folder) "Create folder" else "Create file") {
+            runAction(if (folder) R.string.op_create_folder else R.string.op_create_file) {
                 val created = if (folder) {
                     engine.createFolder(target, name)
                 } else {
@@ -1616,7 +1616,7 @@ class BrowserViewModel(
     fun rename(file: StorageFile, newName: String) {
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
-            runAction("Rename") {
+            runAction(R.string.op_rename) {
                 val renamed = engine.rename(file, newName)
                 // The pointer follows the file under its new name: a collection
                 // that called it "report.pdf" now calls it whatever it is called.
@@ -1677,7 +1677,7 @@ class BrowserViewModel(
         }
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
-            runAction("Delete") {
+            runAction(R.string.op_delete) {
                 val path = _state.value.crumbs.joinToString("/") { it.name }
                 val settled = settlePicked(files)
                 val outcomes = mutableMapOf<String, BinKeep>()
@@ -1821,7 +1821,7 @@ class BrowserViewModel(
         val bridge = binBridge ?: return
         val folderId = _state.value.folderId ?: return
         trackedLaunch {
-            runAction("Restore") {
+            runAction(R.string.op_restore) {
                 val done = bridge.restore(item.id, folderId)
                 refreshBin()
                 if (done) loadNow(folderId)
@@ -1872,7 +1872,7 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
-            runAction(label) {
+            runAction(R.string.op_carry, label) {
                 val report = journaledReport(
                     operation = label,
                     source = files.joinToString(", ") { it.name },
@@ -1955,7 +1955,7 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
-            runAction("Compare") {
+            runAction(R.string.op_compare) {
                 val incomingHash = if (file.isDirectory) null else runCatching {
                     fileTools.sha256(file.id)
                 }.getOrNull()
@@ -2081,7 +2081,7 @@ class BrowserViewModel(
         }
         val here = _state.value.items
         trackedLaunch {
-            runAction("Paste") {
+            runAction(R.string.op_paste) {
                 if (replacements.isNotEmpty()) {
                     val out = here.filter { it.name in replacements }
                     if (out.isNotEmpty()) {
@@ -2225,7 +2225,7 @@ class BrowserViewModel(
         if (selected.isEmpty()) return
         val label = "Create " + type.label
         trackedLaunch {
-            runAction(label) {
+            runAction(R.string.op_create_archive, type.label) {
                 val sources = archiveBridge.sources(selected)
                 val baseName = archiveName?.takeIf { it.isNotBlank() }
                     ?: if (selected.size == 1) selected.first().name else "archive"
@@ -2452,7 +2452,7 @@ class BrowserViewModel(
         }
         pendingArchive = null
         trackedLaunch {
-            runAction("Create " + pending.type.label) {
+            runAction(R.string.op_create_archive, pending.type.label) {
                 writeArchive(pending.type, pending.folderId, pending.targetName, settled)
             }
         }
@@ -2517,7 +2517,10 @@ class BrowserViewModel(
         val isSevenZ = type == ArchiveType.SEVEN_Z
         val label = "Extract " + (type?.label ?: "archive")
         trackedLaunch {
-            runAction(label) {
+            runAction(
+                if (type == null) R.string.op_extract_plain else R.string.op_extract_archive,
+                type?.label,
+            ) {
                 val entries = try {
                     provider.openRead(archive.id).use { input ->
                         if (isSevenZ) {
@@ -3097,7 +3100,8 @@ class BrowserViewModel(
                 _state.update {
                     it.copy(
                         searching = false,
-                        errorMessage = "Search: " + errorWords.forError(error),
+                        errorMessage = errorWords.forError(error),
+                        errorLabelRes = R.string.op_search,
                     )
                 }
             }
@@ -3797,7 +3801,7 @@ class BrowserViewModel(
                 return
             }
             trackedLaunch {
-                runAction("Put it back") {
+                runAction(R.string.op_put_it_back) {
                     var back = 0
                     operation.entries.forEach { entry ->
                         val holdId = entry.fileId ?: return@forEach
@@ -3827,7 +3831,7 @@ class BrowserViewModel(
                 return
             }
             trackedLaunch {
-                runAction("Put it back") {
+                runAction(R.string.op_put_it_back) {
                     var back = 0
                     var missing = 0
                     operation.entries.forEach { entry ->
@@ -3858,7 +3862,7 @@ class BrowserViewModel(
         }
         val folderId = _state.value.folderId
         trackedLaunch {
-            runAction("Undo") {
+            runAction(R.string.op_undo) {
                 when (operation.kind) {
                     LoggedOperationKind.RENAME -> {
                         operation.entries.forEach { entry ->
@@ -3981,7 +3985,7 @@ class BrowserViewModel(
         val operation = offer.operation
         val folderId = _state.value.folderId
         trackedLaunch {
-            runAction("Redo") {
+            runAction(R.string.op_redo) {
                 val destination = operation.destinationParentId
                 when (operation.kind) {
                     LoggedOperationKind.RENAME -> operation.entries.forEach { entry ->
@@ -4131,7 +4135,7 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
-            runAction("Rename") {
+            runAction(R.string.op_rename) {
                 val done = mutableListOf<LoggedEntry>()
                 // A rename by pattern is a list of renames, so it can stop
                 // halfway with some of them applied. That is exactly what the
@@ -4197,7 +4201,7 @@ class BrowserViewModel(
         val first = files[0]
         val second = files[1]
         trackedLaunch {
-            runAction("Compare") {
+            runAction(R.string.op_compare) {
                 // The bytes, and whether there were more of them than the cap allows: a
                 // comparison that reads half a file has to know it did.
                 val read: suspend (StorageFile) -> Pair<ByteArray, Boolean> = { file ->
@@ -4334,7 +4338,7 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
-            runAction("Replace in the comparison") {
+            runAction(R.string.op_replace_compare) {
                 var files = 0
                 val journal = mutableListOf<LoggedEntry>()
                 suspend fun write(file: StorageFile?, text: String, before: String, changed: Boolean) {
@@ -4471,7 +4475,7 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
-            runAction("Edit a line in the comparison") {
+            runAction(R.string.op_edit_line) {
                 val journal = mutableListOf<LoggedEntry>()
                 suspend fun write(file: StorageFile, text: String, before: String) {
                     journaledWork(
@@ -4557,7 +4561,7 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
-            runAction("Make the two files match") {
+            runAction(R.string.op_make_match) {
                 provider.openWrite(
                     parentId = requireNotNull(target.parentId) {
                         "a file with no folder cannot be written back"
@@ -4636,7 +4640,7 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
-            runAction("Compare") {
+            runAction(R.string.op_compare) {
                 val read: suspend (StorageFile) -> String? = { file ->
                     runCatching {
                         provider.openRead(file.id).use { input ->
@@ -5263,7 +5267,7 @@ class BrowserViewModel(
         }
         val chosen = tools.space.filter { it.id != null && it.id in chosenIds }
         trackedLaunch {
-            runAction("Compress") {
+            runAction(R.string.op_compress) {
                 val made = mutableListOf<String>()
                 chosen.forEach { row ->
                     val id = row.id ?: return@forEach
@@ -5709,8 +5713,9 @@ class BrowserViewModel(
         }
         val moving = request.kind == RepeatKind.MOVE
         val label = if (moving) "Move" else "Copy"
+        val labelRes = if (moving) R.string.op_move else R.string.op_copy
         trackedLaunch {
-            runAction("Finish the " + label.lowercase()) {
+            runAction(if (moving) R.string.op_finish_move else R.string.op_finish_copy) {
                 val report = journaledReport(
                     operation = label,
                     source = request.files.joinToString(", ") { it.name },
@@ -5735,15 +5740,29 @@ class BrowserViewModel(
                 setMessage(
                     when {
                         report.failed > 0 && report.firstFailureMessage != null ->
-                            report.summary() + " " + report.firstFailureMessage
+                            Message.Said(report.summary() + " " + report.firstFailureMessage)
 
-                        skipped > 0 && done > 0 -> label + " finished: " + done +
-                            " carried, " + skipped + " were already there"
+                        skipped > 0 && done > 0 -> Message.Around(
+                            R.string.msg_op_finished_skipped,
+                            listOf(
+                                Message.Words(labelRes),
+                                Message.Count(R.plurals.msg_carried, done),
+                                Message.Count(R.plurals.msg_carried, skipped),
+                            ),
+                        )
 
-                        skipped > 0 -> "Nothing was left to do: all " + skipped +
-                            " were already there"
+                        skipped > 0 -> Message.Around(
+                            R.string.msg_nothing_left_to_do,
+                            listOf(Message.Count(R.plurals.msg_carried, skipped)),
+                        )
 
-                        else -> label + " finished: " + done + " carried"
+                        else -> Message.Around(
+                            R.string.msg_op_finished_carried,
+                            listOf(
+                                Message.Words(labelRes),
+                                Message.Count(R.plurals.msg_carried, done),
+                            ),
+                        )
                     },
                 )
                 val folderId = _state.value.folderId
@@ -5906,18 +5925,46 @@ class BrowserViewModel(
     private fun unfinishedFromJournal(): List<JournalEntry> =
         journal?.recent(20)?.filter { it.state != JournalState.SUCCEEDED } ?: emptyList()
 
-    private suspend fun runAction(label: String, block: suspend () -> Unit) {
+    private suspend fun runAction(
+        @androidx.annotation.StringRes labelRes: Int,
+        arg: String? = null,
+        block: suspend () -> Unit,
+    ) {
         _state.update {
-            it.copy(isBusy = true, operationLabel = label, errorMessage = null, progress = null)
+            it.copy(
+                isBusy = true,
+                operationLabel = labelRes,
+                operationLabelArg = arg,
+                errorMessage = null,
+                errorLabelRes = null,
+                progress = null,
+            )
         }
         try {
             block()
         } catch (cancelled: CancellationException) {
-            _state.update { it.copy(message = Message.Said(label + " stopped. What was half-done was taken away.")) }
+            _state.update {
+                it.copy(
+                    message = Message.Around(
+                        R.string.msg_op_stopped,
+                        listOf(Message.Words(labelRes, listOfNotNull(arg))),
+                    ),
+                )
+            }
         } catch (error: Exception) {
-            _state.update { it.copy(errorMessage = label + ": " + errorWords.forError(error)) }
+            _state.update {
+                it.copy(errorMessage = errorWords.forError(error), errorLabelRes = labelRes)
+            }
         } finally {
-            _state.update { it.copy(isBusy = false, operationLabel = null, progress = null) }
+            _state.update {
+                it.copy(
+                    isBusy = false,
+                    operationLabel = null,
+                    operationLabelArg = null,
+                    errorLabelRes = null,
+                    progress = null,
+                )
+            }
         }
     }
 

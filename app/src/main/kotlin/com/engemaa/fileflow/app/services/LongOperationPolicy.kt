@@ -19,19 +19,20 @@ object LongOperationPolicy {
     /** Whether an operation that has run this long should be in the notification. */
     fun worthNotifying(elapsedMillis: Long): Boolean = elapsedMillis >= PROMOTE_AFTER_MILLIS
 
-    /** The notification's title: the operation, said the way the screen says it. */
-    fun title(label: String?): String {
+    /**
+     * The notification's title: the operation, said the way the screen says it.
+     *
+     * [working] is what to say when nothing named it; it comes from the resources, because
+     * this object is asked about the rule and not about the words.
+     */
+    fun title(label: String?, working: String): String {
         val said = label?.trim().orEmpty()
-        return if (said.isEmpty()) "Working on your files" else said
+        return if (said.isEmpty()) working else said
     }
 
     /** The line under it: how far it has got, or that it cannot be measured. */
-    fun detail(progress: String?): String {
+    fun detail(progress: String?, keepsWorking: String): String {
         val said = progress?.trim().orEmpty()
-        return if (said.isEmpty()) {
-            "The app keeps working while you are elsewhere. Come back to see it finish."
-        } else {
-            said
-        }
+        return if (said.isEmpty()) keepsWorking else said
     }
 }

@@ -1301,4 +1301,10 @@
     <string name="theme_history_unpacked">فك ضغط</string>
     <string name="theme_history_packed">ضغط</string>
     <string name="theme_history_other">الباقي</string>
+
+    <!-- The notification that keeps a long operation alive while he is elsewhere. -->
+    <string name="notif_working">يعمل على ملفاتك</string>
+    <string name="notif_keeps_working">التطبيق يكمل العمل وأنت في مكان آخر. ارجع لتراه ينتهي.</string>
+    <string name="notif_channel">العمليات الطويلة</string>
+    <string name="notif_channel_description">نسخ أو نقل أو أرشيف ما زال يعمل</string>
 </resources>

@@ -1095,4 +1095,52 @@
         <item quantity="many">قُصّ %1$d عنصراً</item>
         <item quantity="other">قُصّ %1$d عنصر</item>
     </plurals>
+
+    <!-- What the app says while it is working: the name of the operation, the line that says
+         how far it has got, and the sentence it leaves when it stops. -->
+    <string name="op_working">جارٍ العمل</string>
+    <string name="op_cancel">إلغاء</string>
+    <string name="op_read_again">أعد القراءة</string>
+    <string name="op_search">البحث</string>
+    <string name="op_hide_folder">إخفاء المجلد</string>
+    <string name="op_put_back">إرجاع</string>
+    <string name="op_put_it_back">إرجاعه</string>
+    <string name="op_rename">إعادة تسمية</string>
+    <string name="op_delete">حذف</string>
+    <string name="op_restore">استعادة</string>
+    <string name="op_compare">مقارنة</string>
+    <string name="op_paste">لصق</string>
+    <string name="op_create_archive">إنشاء %1$s</string>
+    <string name="op_undo">تراجع</string>
+    <string name="op_redo">إعادة</string>
+    <string name="op_replace_compare">استبدال في المقارنة</string>
+    <string name="op_edit_line">تعديل سطر في المقارنة</string>
+    <string name="op_make_match">اجعل الملفين متطابقين</string>
+    <string name="op_compress">ضغط</string>
+    <string name="op_copy">نسخ</string>
+    <string name="op_move">نقل</string>
+    <string name="op_finish_copy">إتمام النسخ</string>
+    <string name="op_finish_move">إتمام النقل</string>
+    <string name="op_progress">%1$s - %2$s (%3$d/%4$d)</string>
+    <string name="op_progress_of"> - %1$s من %2$s</string>
+    <string name="op_progress_size"> - %1$s</string>
+    <string name="msg_op_stopped">%1$s توقف. ما كان نصف منتهٍ أُزيل.</string>
+    <string name="msg_label_error">%1$s: %2$s</string>
+    <plurals name="msg_carried">
+        <item quantity="zero">لم يُنقل شيء</item>
+        <item quantity="one">نُقل واحد</item>
+        <item quantity="two">نُقل اثنان</item>
+        <item quantity="few">نُقلت %1$d</item>
+        <item quantity="many">نُقل %1$d</item>
+        <item quantity="other">نُقل %1$d</item>
+    </plurals>
+    <string name="msg_op_finished_carried">%1$s انتهى: %2$s</string>
+    <string name="msg_op_finished_skipped">%1$s انتهى: %2$s، و%3$s كانا موجودين بالفعل</string>
+    <string name="msg_nothing_left_to_do">لم يبقَ شيء لفعله: كل %1$s كانوا موجودين بالفعل</string>
+
+    <string name="op_create_folder">إنشاء مجلد</string>
+    <string name="op_create_file">إنشاء ملف</string>
+    <string name="op_extract_archive">استخراج %1$s</string>
+    <string name="op_extract_plain">استخراج الأرشيف</string>
+    <string name="op_carry">%1$s</string>
 </resources>

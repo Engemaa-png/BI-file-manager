@@ -893,4 +893,48 @@
         <item quantity="one">%1$d Element ausgeschnitten</item>
         <item quantity="other">%1$d Elemente ausgeschnitten</item>
     </plurals>
+
+    <!-- What the app says while it is working: the name of the operation, the line that says
+         how far it has got, and the sentence it leaves when it stops. -->
+    <string name="op_working">Läuft</string>
+    <string name="op_cancel">Abbrechen</string>
+    <string name="op_read_again">Neu lesen</string>
+    <string name="op_search">Suche</string>
+    <string name="op_hide_folder">Ordner verstecken</string>
+    <string name="op_put_back">Zurücklegen</string>
+    <string name="op_put_it_back">Zurücklegen</string>
+    <string name="op_rename">Umbenennen</string>
+    <string name="op_delete">Löschen</string>
+    <string name="op_restore">Wiederherstellen</string>
+    <string name="op_compare">Vergleichen</string>
+    <string name="op_paste">Einfügen</string>
+    <string name="op_create_archive">%1$s erstellen</string>
+    <string name="op_undo">Rückgängig</string>
+    <string name="op_redo">Wiederholen</string>
+    <string name="op_replace_compare">In der Gegenüberstellung ersetzen</string>
+    <string name="op_edit_line">Eine Zeile in der Gegenüberstellung ändern</string>
+    <string name="op_make_match">Die beiden Dateien gleich machen</string>
+    <string name="op_compress">Komprimieren</string>
+    <string name="op_copy">Kopieren</string>
+    <string name="op_move">Verschieben</string>
+    <string name="op_finish_copy">Das Kopieren zu Ende führen</string>
+    <string name="op_finish_move">Das Verschieben zu Ende führen</string>
+    <string name="op_progress">%1$s - %2$s (%3$d/%4$d)</string>
+    <string name="op_progress_of"> - %1$s von %2$s</string>
+    <string name="op_progress_size"> - %1$s</string>
+    <string name="msg_op_stopped">%1$s wurde angehalten. Was halb fertig war, ist weg.</string>
+    <string name="msg_label_error">%1$s: %2$s</string>
+    <plurals name="msg_carried">
+        <item quantity="one">%1$d übertragen</item>
+        <item quantity="other">%1$d übertragen</item>
+    </plurals>
+    <string name="msg_op_finished_carried">%1$s fertig: %2$s</string>
+    <string name="msg_op_finished_skipped">%1$s fertig: %2$s, %3$s waren schon da</string>
+    <string name="msg_nothing_left_to_do">Es blieb nichts zu tun: alle %1$s waren schon da</string>
+
+    <string name="op_create_folder">Ordner anlegen</string>
+    <string name="op_create_file">Datei anlegen</string>
+    <string name="op_extract_archive">%1$s entpacken</string>
+    <string name="op_extract_plain">Das Archiv entpacken</string>
+    <string name="op_carry">%1$s</string>
 </resources>

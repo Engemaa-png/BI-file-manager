@@ -504,6 +504,16 @@ internal fun BrowserHost(
 
     // Typing where a folder is, instead of walking to it.
 
+    // The line the notification shows: what is running and how far it has got, in the
+    // language that is on. Built here because a Context is what writes it.
+    val progressLine = com.engemaa.fileflow.feature.browser.ProgressWords.line(
+        context = context,
+        labelRes = state.operationLabel,
+        arg = state.operationLabelArg,
+        progress = state.progress,
+        fraction = state.progressFraction,
+    )
+
     var longOperationShown by remember { mutableStateOf(false) }
     val notificationAsk = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -511,7 +521,7 @@ internal fun BrowserHost(
         // Whether he allows it or not, the work goes on: the notification is how the system
         // lets it, and a refusal only means he will not see it.
         if (granted && longOperationShown) {
-            LongOperationService.show(context, state.operationLabel, state.progressLabel)
+            LongOperationService.show(context, state.operationLabel, state.operationLabelArg, progressLine)
         }
     }
     LaunchedEffect(state.isBusy) {
@@ -529,12 +539,12 @@ internal fun BrowserHost(
             rememberAskedForNotifications(context)
             notificationAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
-        LongOperationService.show(context, state.operationLabel, state.progressLabel)
+        LongOperationService.show(context, state.operationLabel, state.operationLabelArg, progressLine)
         longOperationShown = true
     }
-    LaunchedEffect(state.progressLabel, state.operationLabel) {
+    LaunchedEffect(state.progress, state.operationLabel) {
         if (longOperationShown) {
-            LongOperationService.show(context, state.operationLabel, state.progressLabel)
+            LongOperationService.show(context, state.operationLabel, state.operationLabelArg, progressLine)
         }
     }
 

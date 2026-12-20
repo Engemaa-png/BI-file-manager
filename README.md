@@ -195,6 +195,10 @@ Three files in `docs` describe it:
   what went on the clipboard. Several of those lines are several sentences joined, or one
   sentence with another inside it, so a language can put the number and the name where its own
   grammar wants them instead of gluing a count onto the front.
+  The name of the operation is translated too: the line under the progress bar, the label the
+  notification carries while he is in another app, and the sentence a stopped or finished
+  operation leaves behind. The label travels as a line to say rather than as a word, and the
+  progress line is built in one place by both the screen and the notification.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

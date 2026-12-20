@@ -1188,4 +1188,10 @@
     <string name="theme_history_unpacked">Entpackt</string>
     <string name="theme_history_packed">Gepackt</string>
     <string name="theme_history_other">Alles andere</string>
+
+    <!-- The notification that keeps a long operation alive while he is elsewhere. -->
+    <string name="notif_working">Arbeitet an deinen Dateien</string>
+    <string name="notif_keeps_working">Die App arbeitet weiter, während du woanders bist. Komm zurück und sieh es zu Ende.</string>
+    <string name="notif_channel">Lange Vorgänge</string>
+    <string name="notif_channel_description">Ein Kopieren, Verschieben oder Archiv, das noch läuft</string>
 </resources>

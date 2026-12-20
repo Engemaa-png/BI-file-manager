@@ -1213,4 +1213,10 @@
     <string name="theme_history_unpacked">Unpacked</string>
     <string name="theme_history_packed">Compressed</string>
     <string name="theme_history_other">Everything else</string>
+
+    <!-- The notification that keeps a long operation alive while he is elsewhere. -->
+    <string name="notif_working">Working on your files</string>
+    <string name="notif_keeps_working">The app keeps working while you are elsewhere. Come back to see it finish.</string>
+    <string name="notif_channel">Long operations</string>
+    <string name="notif_channel_description">A copy, a move or an archive that is still running</string>
 </resources>

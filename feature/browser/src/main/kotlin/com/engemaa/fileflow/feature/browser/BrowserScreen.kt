@@ -311,8 +311,14 @@ fun BrowserScreen(
         if (state.watchNotices.isNotEmpty()) actions.dismissWatchNotices()
     }
 
-    LaunchedEffect(state.errorMessage, state.errorKind) {
-        val error = StorageWords.text(context, state.errorKind, state.errorMessage)
+    LaunchedEffect(state.errorMessage, state.errorKind, state.errorLabelRes) {
+        val said = StorageWords.text(context, state.errorKind, state.errorMessage)
+        // A failure says whose it was: the operation that was running when it went wrong.
+        val error = said?.let { text ->
+            state.errorLabelRes?.let { label ->
+                context.getString(R.string.msg_label_error, context.getString(label), text)
+            } ?: text
+        }
         if (error != null) {
             snackbarHostState.showSnackbar(error)
             actions.dismissError()
@@ -467,13 +473,19 @@ fun BrowserScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = state.progressLabel,
+                                text = ProgressWords.line(
+                                    context = context,
+                                    labelRes = state.operationLabel,
+                                    arg = state.operationLabelArg,
+                                    progress = state.progress,
+                                    fraction = state.progressFraction,
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
                             )
                             TextButton(onClick = actions.cancelOperation) {
-                                Text("Cancel")
+                                Text(stringResource(R.string.op_cancel))
                             }
                         }
                     }
@@ -500,7 +512,7 @@ fun BrowserScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = actions.refresh) { Text("Read again") }
+                        TextButton(onClick = actions.refresh) { Text(stringResource(R.string.op_read_again)) }
                     }
                 }
 
@@ -586,9 +598,18 @@ fun BrowserScreen(
 
                         state.errorMessage != null && state.items.isEmpty() -> {
                             val tryAgain = stringResource(R.string.browser_try_again)
+                            val failure = state.errorMessage?.let { said ->
+                                state.errorLabelRes?.let { label ->
+                                    context.getString(
+                                        R.string.msg_label_error,
+                                        context.getString(label),
+                                        said,
+                                    )
+                                } ?: said
+                            }
                             MessageState(
                                 title = stringResource(R.string.browser_cannot_open),
-                                detail = state.errorMessage,
+                                detail = failure.orEmpty(),
                                 actions = listOf(MessageAction(tryAgain, actions.refresh)),
                             )
                         }
