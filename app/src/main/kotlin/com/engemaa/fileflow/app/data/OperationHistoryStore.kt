@@ -85,6 +85,8 @@ class OperationHistoryStore(context: Context) :
                             previousText = entry.optString("previousText")
                                 .takeIf { it.isNotEmpty() },
                             replacedPlaces = entry.optInt("replacedPlaces"),
+                            fromPath = entry.optString("fromPath").takeIf { it.isNotEmpty() },
+                            toPath = entry.optString("toPath").takeIf { it.isNotEmpty() },
                         )
                     },
                 )
@@ -106,7 +108,9 @@ class OperationHistoryStore(context: Context) :
                         .put("originalParentId", entry.originalParentId ?: "")
                         .put("originalName", entry.originalName ?: "")
                         .put("previousText", entry.previousText ?: "")
-                        .put("replacedPlaces", entry.replacedPlaces),
+                        .put("replacedPlaces", entry.replacedPlaces)
+                        .put("fromPath", entry.fromPath ?: "")
+                        .put("toPath", entry.toPath ?: ""),
                 )
             }
             array.put(

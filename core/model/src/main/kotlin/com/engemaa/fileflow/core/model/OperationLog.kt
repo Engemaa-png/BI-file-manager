@@ -25,6 +25,15 @@ data class LoggedEntry(
     val previousText: String? = null,
     /** How many places a replace changed in this file. */
     val replacedPlaces: Int = 0,
+    /**
+     * Where it was and where it went, as a person reads a path.
+     *
+     * Kept as text rather than worked out later: an id is a real path on the phone but a
+     * document id for a folder picked through the system picker, and a row has to still say
+     * where a file was after the file has gone. Null on rows written before this was kept.
+     */
+    val fromPath: String? = null,
+    val toPath: String? = null,
 )
 
 /**

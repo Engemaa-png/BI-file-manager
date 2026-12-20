@@ -197,6 +197,22 @@ object HistoryWords {
         val first = operation.entries.firstOrNull()
         val many = operation.entries.size - 1
         val tail = if (many > 0) " (+" + many + ")" else ""
+        // The paths the row kept, when it kept them: that is the sentence he asked for, and
+        // it is what a delete can say once the file itself is gone.
+        val from = first?.fromPath
+        val to = first?.toPath
+        if (from != null || to != null) {
+            return when (operation.kind) {
+                LoggedOperationKind.RENAME, LoggedOperationKind.MOVE ->
+                    (from ?: "") + arrow + (to ?: "") + tail
+                LoggedOperationKind.COPY ->
+                    (from ?: "") + arrow + (to ?: "") + tail
+                LoggedOperationKind.DELETE -> from ?: (to ?: "") + tail
+                LoggedOperationKind.CREATE -> (to ?: "") + tail
+                LoggedOperationKind.ZIP, LoggedOperationKind.EXTRACTED -> (to ?: "") + tail
+                LoggedOperationKind.REPLACE -> (to ?: from ?: "") + tail
+            }
+        }
         return when (operation.kind) {
             LoggedOperationKind.RENAME -> {
                 val was = first?.originalName ?: first?.name ?: return ""

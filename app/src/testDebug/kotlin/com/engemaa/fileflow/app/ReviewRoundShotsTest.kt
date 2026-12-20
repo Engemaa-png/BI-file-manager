@@ -737,11 +737,13 @@ class ReviewRoundShotsTest {
     @Config(sdk = [34], qualifiers = "w900dp-h1500dp-xhdpi")
     fun `history as coloured tags, each with its name, time and where`() {
         val now = 1_766_000_000_000L
-        fun entry(name: String, was: String? = null) =
+        fun entry(name: String, was: String? = null, from: String? = null, to: String? = null) =
             com.engemaa.fileflow.core.model.LoggedEntry(
                 fileId = "f-$name",
                 name = name,
                 originalName = was,
+                fromPath = from,
+                toPath = to,
             )
         val history = listOf(
             com.engemaa.fileflow.core.model.LoggedOperation(
@@ -749,41 +751,60 @@ class ReviewRoundShotsTest {
                 kind = com.engemaa.fileflow.core.model.LoggedOperationKind.COPY,
                 atMillis = now,
                 destinationName = "DCIM/Camera",
-                entries = listOf(entry("IMG_2041.jpg")),
+                entries = listOf(
+                    entry(
+                        "IMG_2041.jpg",
+                        from = "Internal/co/IMG_2041.jpg",
+                        to = "Internal/DCIM/Camera/IMG_2041.jpg",
+                    ),
+                ),
             ),
             com.engemaa.fileflow.core.model.LoggedOperation(
                 id = "2",
                 kind = com.engemaa.fileflow.core.model.LoggedOperationKind.RENAME,
                 atMillis = now - 90_000L,
-                entries = listOf(entry("renamed_file.png", was = "File.png")),
+                entries = listOf(
+                    entry(
+                        "renamed_file.png",
+                        was = "File.png",
+                        from = "Internal/Documents/File.png",
+                        to = "Internal/Documents/renamed_file.png",
+                    ),
+                ),
             ),
             com.engemaa.fileflow.core.model.LoggedOperation(
                 id = "3",
                 kind = com.engemaa.fileflow.core.model.LoggedOperationKind.MOVE,
                 atMillis = now - 180_000L,
                 destinationName = "Internal/mv/cf",
-                entries = listOf(entry("invoice.pdf")),
+                entries = listOf(
+                    entry(
+                        "invoice.pdf",
+                        from = "Internal/co/invoice.pdf",
+                        to = "Internal/mv/cf/invoice.pdf",
+                    ),
+                ),
             ),
             com.engemaa.fileflow.core.model.LoggedOperation(
                 id = "4",
                 kind = com.engemaa.fileflow.core.model.LoggedOperationKind.ZIP,
                 atMillis = now - 240_000L,
                 destinationName = "Movies.zip",
-                entries = listOf(entry("Movies")),
+                entries = listOf(entry("Movies", to = "Internal/Movies.zip")),
             ),
             com.engemaa.fileflow.core.model.LoggedOperation(
                 id = "5",
                 kind = com.engemaa.fileflow.core.model.LoggedOperationKind.EXTRACTED,
                 atMillis = now - 300_000L,
                 destinationName = "Music",
-                entries = listOf(entry("Music.zip")),
+                entries = listOf(entry("Music.zip", to = "Internal/Music")),
             ),
             com.engemaa.fileflow.core.model.LoggedOperation(
                 id = "6",
                 kind = com.engemaa.fileflow.core.model.LoggedOperationKind.DELETE,
                 atMillis = now - 3_600_000L,
                 heldUntil = now - 3_300_000L,
-                entries = listOf(entry("old-plan.txt")),
+                entries = listOf(entry("old-plan.txt", from = "Internal/DCIM/old-plan.txt")),
             ),
             com.engemaa.fileflow.core.model.LoggedOperation(
                 id = "7",
@@ -794,6 +815,7 @@ class ReviewRoundShotsTest {
                         fileId = "a",
                         name = "list-today.txt",
                         replacedPlaces = 3,
+                        toPath = "Internal/Documents/list-today.txt",
                         previousText = "milk",
                     ),
                     com.engemaa.fileflow.core.model.LoggedEntry(

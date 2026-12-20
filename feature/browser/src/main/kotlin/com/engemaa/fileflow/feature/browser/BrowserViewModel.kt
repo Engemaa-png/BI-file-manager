@@ -1571,6 +1571,7 @@ class BrowserViewModel(
                     kind = LoggedOperationKind.CREATE,
                     entries = listOf(LoggedEntry(fileId = created.id, name = created.name)),
                     madeFolder = folder,
+                    toFolderPath = _state.value.crumbs.joinToString("/") { it.name },
                 )
                 if (collection != null) {
                     collectionRepository?.addEntry(
@@ -1622,6 +1623,8 @@ class BrowserViewModel(
                             originalName = file.name,
                         ),
                     ),
+                    fromFolderPath = _state.value.crumbs.joinToString("/") { it.name },
+                    toFolderPath = _state.value.crumbs.joinToString("/") { it.name },
                 )
                 loadNow(folderId)
                 // A rename leaves the file on the device under a new name, so the
@@ -1710,6 +1713,7 @@ class BrowserViewModel(
                         entries = toDelete.map {
                             LoggedEntry(fileId = held[it.id] ?: it.id, name = it.name)
                         },
+                        fromFolderPath = _state.value.crumbs.joinToString("/") { it.name },
                         heldUntil = if (toDelete.any { held.containsKey(it.id) }) {
                             System.currentTimeMillis() + FIVE_MINUTES
                         } else {
@@ -1898,6 +1902,7 @@ class BrowserViewModel(
                 record(
                     kind = LoggedOperationKind.COPY,
                     destinationName = where,
+                    toFolderPath = _state.value.crumbs.joinToString("/") { it.name },
                     entries = report.items
                         .filter { it.destinationName != null }
                         .map { item ->
@@ -2152,6 +2157,7 @@ class BrowserViewModel(
                             )
                         },
                     destinationParentId = folderId,
+                    toFolderPath = _state.value.crumbs.joinToString("/") { it.name },
                 )
                 if (clipboard.mode == ClipboardMode.MOVE) {
                     // A pointer is a claim about where a file is: when the file
@@ -2330,6 +2336,7 @@ class BrowserViewModel(
             provider.list(folderId)
                 .filter { it.name == targetName }
                 .map { LoggedEntry(fileId = it.id, name = it.name) },
+            toFolderPath = _state.value.crumbs.joinToString("/") { it.name },
             destinationName = targetName,
         )
         loadNow(folderId)
@@ -2648,6 +2655,7 @@ class BrowserViewModel(
                         kind = LoggedOperationKind.EXTRACTED,
                         destinationName = folderName.ifEmpty { _state.value.currentName },
                         entries = made.map { LoggedEntry(fileId = it.id, name = it.name) },
+                        toFolderPath = _state.value.crumbs.joinToString("/") { it.name },
                         destinationParentId = landedIn,
                     )
                 }
@@ -5597,9 +5605,25 @@ class BrowserViewModel(
         destinationName: String? = null,
         madeFolder: Boolean = false,
         heldUntil: Long? = null,
+        /** The folder the items were in, so the row can say where they came from. */
+        fromFolderPath: String? = null,
+        /** The folder they ended up in, so the row can say where they went. */
+        toFolderPath: String? = null,
     ) {
         val repository = historyRepository ?: return
         if (entries.isEmpty()) return
+        // The row keeps the readable paths now, not the ids: a history row has to still say
+        // where a file was after the file has gone.
+        fun join(folder: String?, name: String?): String? {
+            if (folder == null || name == null) return null
+            return if (folder.isEmpty()) name else folder + "/" + name
+        }
+        val placed = entries.map { entry ->
+            entry.copy(
+                fromPath = entry.fromPath ?: join(fromFolderPath, entry.originalName ?: entry.name),
+                toPath = entry.toPath ?: join(toFolderPath, entry.name),
+            )
+        }
         repository.record(
             LoggedOperation(
                 id = kind.name + "-" + System.currentTimeMillis() + "-" + entries.size,
@@ -5609,7 +5633,7 @@ class BrowserViewModel(
                 destinationName = destinationName,
                 madeFolder = madeFolder,
                 heldUntil = heldUntil,
-                entries = entries,
+                entries = placed,
             ),
         )
         _state.update { it.copy(history = repository.all()) }
