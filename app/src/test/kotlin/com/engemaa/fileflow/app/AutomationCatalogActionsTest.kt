@@ -123,7 +123,7 @@ class AutomationCatalogActionsTest {
         assertEquals(0, result.changed)
         assertEquals(1, result.refused)
         assertEquals(
-            RunOutcome.Refused(RefusalReason.CollectionNoName),
+            RunOutcome.Refused(RefusalReason.TagNoName),
             result.changes.single().outcome,
         )
         assertTrue(TagStore(context).assignment().tagsFor("filesystem", "").isEmpty())

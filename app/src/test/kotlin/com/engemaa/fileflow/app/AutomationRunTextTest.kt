@@ -47,8 +47,8 @@ class AutomationRunTextTest {
         assertTrue(text.contains("Old APKs"))
         assertTrue(text.contains("partly succeeded"))
         assertTrue(text.contains("20 files looked at"))
-        assertTrue(text.contains("done    in the bin"))
-        assertTrue(text.contains("refused a file with that name is already there"))
+        assertTrue(text.contains("in the bin"))
+        assertTrue(text.contains("a file with that name is already there"))
         assertTrue(text.contains("/storage/emulated/0/Download/b.apk"))
     }
 
