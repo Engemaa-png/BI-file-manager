@@ -38,6 +38,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.RunOutcome
 
 /** Where the copy-once memory lives, so the runner can be tested without Android. */
 internal interface CopyMemoryStore {
@@ -57,6 +59,15 @@ internal interface IndexGroupRebuilder {
     suspend fun rebuild(groupId: String): ReindexOutcome
 }
 
+/** What a notification about a run says, as facts. */
+internal data class SummaryFacts(
+    val ruleName: String,
+    val matched: Int,
+    val done: Int,
+    val refused: Int,
+    val stopped: Boolean,
+)
+
 /** What a rebuild did, in the words the run's record shows. */
 internal data class ReindexOutcome(val ok: Boolean, val line: String)
 
@@ -64,7 +75,7 @@ internal data class ReindexOutcome(val ok: Boolean, val line: String)
 internal data class RunChange(
     val path: String,
     val action: String,
-    val outcome: String,
+    val outcome: RunOutcome,
     val ok: Boolean,
     /** What this change was, for the history, or null when it is not recorded. */
     val kind: LoggedOperationKind? = null,
@@ -205,6 +216,16 @@ internal class AutomationRunner(
     private val retry: RetryPolicy = RetryPolicy.DEFAULT,
     /** Rebuilds an index group, or null where this run cannot reach one. */
     private val reindex: IndexGroupRebuilder? = null,
+    /**
+     * The words for what happened, for the report file the run writes.
+     *
+     * A run has no language of its own, and this class has no Context so it can be tested
+     * without Android: the app hands in the same words the runs screen uses, so the report
+     * file and the screen say the same thing in the same language.
+     */
+    private val outcomeWords: (RunOutcome) -> String = { it.toString() },
+    /** The line a notification says when the rule did not give one of its own. */
+    private val summaryWords: (SummaryFacts) -> String = { it.toString() },
 ) {
 
     suspend fun run(rule: AutomationRule): RunResult = withContext(Dispatchers.IO) {
@@ -243,16 +264,15 @@ internal class AutomationRunner(
         // wrong thing, and a rule that runs on its own has nobody to ask. The stop is
         // here, before the first action, so a stopped run has changed nothing at all.
         if (rule.stopAbove > 0 && matched.size > rule.stopAbove) {
-            val line = "Stopped before touching anything: " + matched.size +
-                " files matched and the rule stops above " + rule.stopAbove + "."
+            val outcome = RunOutcome.StoppedAbove(matched.size, rule.stopAbove)
             val change = RunChange(
                 path = "",
                 action = "Stop above " + rule.stopAbove,
-                outcome = line,
+                outcome = outcome,
                 ok = false,
             )
             val items = listOf(
-                RunItem(path = "", action = change.action, outcome = line, ok = false),
+                RunItem(path = "", action = change.action, outcome = outcome, ok = false),
             )
             recorder?.finished(
                 run.copy(
@@ -314,11 +334,17 @@ internal class AutomationRunner(
                 spec.value(ActionIds.TITLE).ifBlank { rule.name },
                 spec.value(ActionIds.MESSAGE).ifBlank {
                     // The numbers he asked for, in the order the plan shows them, and the
-                    // rule's name so two rules' notifications are not identical.
-                    rule.name + ": " + matched.size + " matched, " +
-                        changes.count { it.ok } + " done, " +
-                        changes.count { !it.ok } + " refused" +
-                        if (stopped) ", stopped early" else ""
+                    // rule's name so two rules' notifications are not identical. The words
+                    // are the app's, in the language that is on.
+                    summaryWords(
+                        SummaryFacts(
+                            ruleName = rule.name,
+                            matched = matched.size,
+                            done = changes.count { it.ok },
+                            refused = changes.count { !it.ok },
+                            stopped = stopped,
+                        ),
+                    )
                 },
                 run.id,
             )
@@ -333,18 +359,26 @@ internal class AutomationRunner(
         // scan" trigger stays quiet and a rule cannot set itself off in a loop.
         rule.actions.filter { it.id == ActionIds.REINDEX_GROUP }.forEach { action ->
             val groupId = action.value(ActionIds.INDEX_GROUP)
-            val outcome = when {
-                reindex == null -> ReindexOutcome(false, "this run cannot rebuild an index group")
-                groupId.isBlank() -> ReindexOutcome(false, "no index group was chosen")
-                else -> reindex.rebuild(groupId)
+            val rebuilt: Pair<RunOutcome, Boolean> = when {
+                reindex == null -> RunOutcome.Refused(RefusalReason.ReindexUnavailable) to false
+                groupId.isBlank() -> RunOutcome.Refused(RefusalReason.NoIndexGroupChosen) to false
+                else -> {
+                    val outcome = reindex.rebuild(groupId)
+                    // The rebuild reports its own line, already in the language that is on.
+                    (if (outcome.ok) {
+                        RunOutcome.Said(outcome.line)
+                    } else {
+                        RunOutcome.Refused(RefusalReason.ReindexFailed(outcome.line))
+                    }) to outcome.ok
+                }
             }
             changes += RunChange(
                 path = groupId,
                 // The id, not the words: the run's record outlives one language, and the
                 // screen says what the action was called when it is read.
                 action = ActionIds.REINDEX_GROUP,
-                outcome = outcome.line,
-                ok = outcome.ok,
+                outcome = rebuilt.first,
+                ok = rebuilt.second,
             )
         }
 
@@ -409,7 +443,7 @@ internal class AutomationRunner(
 
     private fun toBin(file: File, entry: AutomationFile, action: AutomationAction): RunChange {
         val keeper = this.keeper
-            ?: return refused(entry, action, "The bin is not available in this part of the app.")
+            ?: return refused(entry, action, RefusalReason.BinUnavailable)
         val outcome = keeper.keep(
             name = file.name,
             originalFolderId = entry.folderPath,
@@ -420,17 +454,17 @@ internal class AutomationRunner(
         ) { output -> file.inputStream().use { it.copyTo(output) } }
         return when (outcome) {
             is BinOutcome.Kept -> if (file.delete()) {
-                done(entry, action, "in the bin").copy(
+                done(entry, action, RunOutcome.InBin).copy(
                     kind = LoggedOperationKind.DELETE,
                     binId = outcome.item.id,
                 )
             } else {
-                refused(entry, action, "the bin took a copy but the file could not be removed")
+                refused(entry, action, RefusalReason.BinCopyKeptFileStays)
             }
             BinOutcome.NotKept -> refused(
                 entry,
                 action,
-                "the bin is switched off for deletes, so nothing was removed",
+                RefusalReason.BinSwitchedOff,
             )
         }
     }
@@ -449,10 +483,10 @@ internal class AutomationRunner(
             return refused(file.toAutomationFile(), action, problem)
         }
         return if (file.delete()) {
-        done(file.toAutomationFile(), action, "deleted for good")
+        done(file.toAutomationFile(), action, RunOutcome.DeletedForGood)
             .copy(kind = LoggedOperationKind.DELETE)
     } else {
-        refused(file.toAutomationFile(), action, "the file could not be deleted")
+        refused(file.toAutomationFile(), action, RefusalReason.DeleteFailed)
     }
     }
 
@@ -467,18 +501,18 @@ internal class AutomationRunner(
             .replace("{n}", index.toString())
             .trim()
         val newName = when {
-            replaced.isEmpty() -> return refused(entry, action, "the pattern leaves the name empty")
+            replaced.isEmpty() -> return refused(entry, action, RefusalReason.PatternLeftNameEmpty)
             extension.isEmpty() || replaced.endsWith("." + extension) -> replaced
             else -> replaced + "." + extension
         }
-        if (!FileNames.isValid(newName)) return refused(entry, action, "that is not a usable name")
+        if (!FileNames.isValid(newName)) return refused(entry, action, RefusalReason.NameNotUsable)
         val target = File(file.parentFile, newName)
-        if (target.exists()) return refused(entry, action, "a file with that name is already there")
+        if (target.exists()) return refused(entry, action, RefusalReason.NameTaken)
         return if (file.renameTo(target)) {
             RunChange(
                 path = entry.folderPath + "/" + newName,
                 action = action.id,
-                outcome = "renamed to " + newName,
+                outcome = RunOutcome.Renamed(newName),
                 ok = true,
                 filePath = entry.folderPath + "/" + file.name,
                 kind = LoggedOperationKind.RENAME,
@@ -486,7 +520,7 @@ internal class AutomationRunner(
                 newName = newName,
             )
         } else {
-            refused(entry, action, "the file could not be renamed")
+            refused(entry, action, RefusalReason.RenameFailed)
         }
     }
 
@@ -505,14 +539,14 @@ internal class AutomationRunner(
             dated(action.value(ActionIds.DESTINATION), file),
         )
         if (!destination.startsWith("/")) {
-            return refused(entry, action, "the folder to move into has to be a full path")
+            return refused(entry, action, RefusalReason.MoveNeedsFullPath)
         }
         if (destination == AutomationMatcher.normalise(entry.folderPath)) {
-            return refused(entry, action, "it is already in that folder")
+            return refused(entry, action, RefusalReason.AlreadyInThatFolder)
         }
         val folder = File(destination)
         if (!folder.isDirectory && !folder.mkdirs()) {
-            return refused(entry, action, "the destination folder could not be made")
+            return refused(entry, action, RefusalReason.DestinationNotMade)
         }
         val taken = File(folder, file.name)
         val target = if (!taken.exists()) {
@@ -520,7 +554,7 @@ internal class AutomationRunner(
         } else if (rule.onNameTaken == OnNameTaken.RENAME_INCOMING) {
             freeName(folder, file.name)
         } else {
-            return refused(entry, action, "a file with that name is already there")
+            return refused(entry, action, RefusalReason.NameTaken)
         }
         if (file.renameTo(target)) {
             return moved(entry, action, target)
@@ -530,18 +564,18 @@ internal class AutomationRunner(
             file.copyTo(target, overwrite = false)
             if (target.length() != file.length()) {
                 target.delete()
-                return refused(entry, action, "the copy did not come out the same size, so nothing moved")
+                return refused(entry, action, RefusalReason.CopySizeDiffers(target.absolutePath))
             }
             if (!file.delete()) {
                 return refused(
                     entry,
                     action,
-                    "the copy was made but the original could not be removed, so both are there",
+                    RefusalReason.CopyKeptOriginalStays,
                 )
             }
             moved(entry, action, target)
         } catch (error: Exception) {
-            refused(entry, action, "the move failed: " + error.message.orEmpty())
+            refused(entry, action, RefusalReason.MoveFailed(error.message.orEmpty()))
         }
     }
 
@@ -557,7 +591,7 @@ internal class AutomationRunner(
         val entry = file.toAutomationFile()
         val folder = File(AutomationMatcher.normalise(action.value(ActionIds.FOLDER)))
         if (!folder.isDirectory && !folder.mkdirs()) {
-            return refused(entry, action, "the folder for the ZIPs could not be made")
+            return refused(entry, action, RefusalReason.ZipFolderNotMade)
         }
         val base = FileNames.baseName(file.name, false).ifBlank { file.name }
         val target = freeName(folder, base + ".zip")
@@ -576,7 +610,7 @@ internal class AutomationRunner(
             RunChange(
                 path = target.absolutePath,
                 action = action.id,
-                outcome = "compressed to " + target.absolutePath,
+                outcome = RunOutcome.Compressed(target.absolutePath),
                 ok = true,
                 kind = LoggedOperationKind.ZIP,
                 newName = target.name,
@@ -585,7 +619,7 @@ internal class AutomationRunner(
             )
         } catch (error: Exception) {
             target.delete()
-            refused(entry, action, "the ZIP could not be written: " + error.message.orEmpty())
+            refused(entry, action, RefusalReason.ZipFailed(error.message.orEmpty()))
         }
     }
 
@@ -601,12 +635,12 @@ internal class AutomationRunner(
         val entry = file.toAutomationFile()
         val into = File(AutomationMatcher.normalise(action.value(ActionIds.FOLDER)))
         if (!into.isDirectory && !into.mkdirs()) {
-            return refused(entry, action, "the folder to unpack into could not be made")
+            return refused(entry, action, RefusalReason.UnpackFolderNotMade)
         }
         val base = FileNames.baseName(file.name, false).ifBlank { "unpacked" }
         val folder = freeName(into, base)
         if (!folder.mkdirs()) {
-            return refused(entry, action, "a folder for what the ZIP holds could not be made")
+            return refused(entry, action, RefusalReason.ArchiveFolderNotMade)
         }
         return try {
             val report = file.inputStream().use { input ->
@@ -615,14 +649,16 @@ internal class AutomationRunner(
             val done = report.extracted.size
             if (done == 0) {
                 folder.deleteRecursively()
-                refused(entry, action, "the archive held nothing that could be unpacked")
+                refused(entry, action, RefusalReason.ArchiveHeldNothing)
             } else {
                 RunChange(
                     path = folder.absolutePath,
                     action = action.id,
-                    outcome = "unpacked " + done + (if (done == 1) " file" else " files") +
-                        " into " + folder.absolutePath +
-                        (if (report.failed.isEmpty()) "" else ", " + report.failed.size + " could not be read"),
+                    outcome = RunOutcome.Unpacked(
+                        files = done,
+                        into = folder.absolutePath,
+                        failed = report.failed.size,
+                    ),
                     ok = true,
                     kind = LoggedOperationKind.CREATE,
                     newName = folder.name,
@@ -632,44 +668,44 @@ internal class AutomationRunner(
             }
         } catch (error: Exception) {
             folder.deleteRecursively()
-            refused(entry, action, "the archive could not be unpacked: " + error.message.orEmpty())
+            refused(entry, action, RefusalReason.UnpackFailed(error.message.orEmpty()))
         }
     }
 
     private fun tag(entry: AutomationFile, action: AutomationAction): RunChange {
         val name = action.value(ActionIds.TAG).trim()
-        if (name.isEmpty()) return refused(entry, action, "the tag has no name")
+        if (name.isEmpty()) return refused(entry, action, RefusalReason.TagNoName)
         val catalog = catalog
-            ?: return refused(entry, action, "tags cannot be reached from this part of the app")
+            ?: return refused(entry, action, RefusalReason.TagsUnreachable)
         val added = catalog.addTag(entry.folderPath + "/" + entry.name, name)
         return if (added) {
-            done(entry, action, "tagged " + name)
+            done(entry, action, RunOutcome.Tagged(name))
         } else {
-            refused(entry, action, "the tag could not be added")
+            refused(entry, action, RefusalReason.TagNotAdded)
         }
     }
 
     private fun favourite(entry: AutomationFile, action: AutomationAction): RunChange {
         val catalog = catalog
-            ?: return refused(entry, action, "favourites cannot be reached from this part of the app")
+            ?: return refused(entry, action, RefusalReason.FavouritesUnreachable)
         val added = catalog.addToFavourites(entry.folderPath + "/" + entry.name)
         return if (added) {
-            done(entry, action, "in the favourites")
+            done(entry, action, RunOutcome.InFavourites)
         } else {
-            refused(entry, action, "it could not be added to the favourites")
+            refused(entry, action, RefusalReason.FavouriteNotAdded)
         }
     }
 
     private fun collect(entry: AutomationFile, action: AutomationAction): RunChange {
         val name = action.value(ActionIds.COLLECTION).trim()
-        if (name.isEmpty()) return refused(entry, action, "the collection has no name")
+        if (name.isEmpty()) return refused(entry, action, RefusalReason.CollectionNoName)
         val catalog = catalog
-            ?: return refused(entry, action, "collections cannot be reached from this part of the app")
+            ?: return refused(entry, action, RefusalReason.CollectionsUnreachable)
         val added = catalog.addToCollection(entry.folderPath + "/" + entry.name, name)
         return if (added) {
-            done(entry, action, "in the collection " + name)
+            done(entry, action, RunOutcome.InCollection(name))
         } else {
-            refused(entry, action, "it could not be added to the collection")
+            refused(entry, action, RefusalReason.CollectionNotAdded)
         }
     }
 
@@ -686,7 +722,7 @@ internal class AutomationRunner(
     private fun moved(entry: AutomationFile, action: AutomationAction, target: File) = RunChange(
         path = target.absolutePath,
         action = action.id,
-        outcome = "moved to " + target.absolutePath,
+        outcome = RunOutcome.Moved(target.absolutePath),
         ok = true,
         kind = LoggedOperationKind.MOVE,
         originalName = entry.name,
@@ -709,17 +745,17 @@ internal class AutomationRunner(
             // writes is the one the result shows. The loop case names the folder, because
             // that is the part he has to change.
             val outcome = (problem as? RuleProblem.CopyIntoWatchedFolder)?.folder
-                ?.let { folder -> "would copy into " + folder + ", which this rule watches" }
-                ?: "the copy has no usable destination"
+                ?.let { folder -> RefusalReason.WouldCopyIntoWatched(folder) }
+                ?: RefusalReason.CopyNoDestination
             return refused(entry, action, outcome) to null
         }
         val hash = if (file.isFile) hashOf(file) else null
-        AutomationCopyGuard.alreadyCopied(rule, hash, memory)?.let { problem ->
-            return refused(entry, action, problem) to null
+        if (AutomationCopyGuard.alreadyCopied(rule, hash, memory)) {
+            return refused(entry, action, RefusalReason.AlreadyCopiedOnce) to null
         }
         val folder = File(destination)
         if (!folder.isDirectory && !folder.mkdirs()) {
-            return refused(entry, action, "the destination folder could not be made") to null
+            return refused(entry, action, RefusalReason.DestinationNotMade) to null
         }
         val target = freeName(folder, file.name)
         // A copy can fail because the storage was busy for a moment, which is worth
@@ -740,7 +776,7 @@ internal class AutomationRunner(
             return done(
                 entry,
                 action,
-                "copied to " + target.absolutePath + attemptNote(attempt.attempts),
+                RunOutcome.Copied(target.absolutePath, attempt.attempts),
             ).copy(
                 kind = LoggedOperationKind.COPY,
                 newName = target.name,
@@ -751,13 +787,10 @@ internal class AutomationRunner(
         return refused(
             entry,
             action,
-            "the copy failed" + (if (attempt.attempts > 1) " after " + attempt.attempts + " tries" else ""),
+            RefusalReason.CopyFailed(attempt.attempts),
         ) to null
     }
 
-    /** Said out loud when a second attempt is what made it work. */
-    private fun attemptNote(attempts: Int): String =
-        if (attempts > 1) " on attempt " + attempts else ""
 
     /** A name in [folder] that is free, in the "(1)" style a file manager uses. */
     private fun freeName(folder: File, name: String): File {
@@ -789,7 +822,7 @@ internal class AutomationRunner(
             .replace("{date}", DateTimeFormatter.ofPattern("yyyy-MM-dd").format(java.time.LocalDate.now()))
             .ifBlank { "automation-report.txt" }
         if (!folder.isDirectory && !folder.mkdirs()) {
-            return RunChange(folder.absolutePath, action.id, "the report folder could not be made", false)
+            return RunChange(folder.absolutePath, action.id, RunOutcome.Refused(RefusalReason.ReportFolderNotMade), false)
         }
         val target = freeName(folder, name)
         val text = buildString {
@@ -799,18 +832,18 @@ internal class AutomationRunner(
             appendLine()
             changes.forEach { change ->
                 appendLine((if (change.ok) "done    " else "refused ") + change.action + "  " + change.path)
-                appendLine("        " + change.outcome)
+                appendLine("        " + outcomeWords(change.outcome))
             }
         }
         return try {
             target.writeText(text)
-            RunChange(target.absolutePath, action.id, "report written", true)
+            RunChange(target.absolutePath, action.id, RunOutcome.ReportWritten, true)
         } catch (error: Exception) {
-            RunChange(target.absolutePath, action.id, "the report could not be written", false)
+            RunChange(target.absolutePath, action.id, RunOutcome.Refused(RefusalReason.ReportNotWritten), false)
         }
     }
 
-    private fun done(entry: AutomationFile, action: AutomationAction, outcome: String) =
+    private fun done(entry: AutomationFile, action: AutomationAction, outcome: RunOutcome) =
         RunChange(
             path = entry.folderPath + "/" + entry.name,
             action = action.id,
@@ -819,7 +852,10 @@ internal class AutomationRunner(
             filePath = entry.folderPath + "/" + entry.name,
         )
 
-    private fun refused(entry: AutomationFile, action: AutomationAction, outcome: String) =
+    private fun refused(entry: AutomationFile, action: AutomationAction, reason: RefusalReason) =
+        refused(entry, action, RunOutcome.Refused(reason))
+
+    private fun refused(entry: AutomationFile, action: AutomationAction, outcome: RunOutcome) =
         RunChange(
             path = entry.folderPath + "/" + entry.name,
             action = action.id,
@@ -871,18 +907,18 @@ private class FolderZipSink(private val root: File) : ZipSink {
 }
 
 /** Null when every copy of [file] holds the same bytes, or a reason it does not. */
-internal fun copiesProblem(file: File, copies: List<File>): String? {
+internal fun copiesProblem(file: File, copies: List<File>): RefusalReason? {
     if (copies.isEmpty()) return null
     val sourceHash = sha256OfFile(file)
-        ?: return "the original could not be read, so the copies could not be checked"
+        ?: return RefusalReason.OriginalUnreadable
     copies.forEach { copy ->
-        if (!copy.isFile) return "the copy at " + copy.absolutePath + " is not there"
+        if (!copy.isFile) return RefusalReason.CopyMissing(copy.absolutePath)
         if (copy.length() != file.length()) {
-            return "the copy at " + copy.absolutePath + " is a different size"
+            return RefusalReason.CopyDifferentSize(copy.absolutePath)
         }
         val copyHash = sha256OfFile(copy)
         if (copyHash != sourceHash) {
-            return "the copy at " + copy.absolutePath + " holds different bytes"
+            return RefusalReason.CopyDifferentBytes(copy.absolutePath)
         }
     }
     return null

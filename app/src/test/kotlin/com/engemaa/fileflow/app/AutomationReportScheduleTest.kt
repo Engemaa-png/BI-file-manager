@@ -19,6 +19,8 @@ import com.engemaa.fileflow.app.automation.AutomationReportWrite
 import com.engemaa.fileflow.app.automation.AutomationRunStore
 import com.engemaa.fileflow.app.automation.ReportSchedule
 import com.engemaa.fileflow.app.automation.ReportScheduleStore
+import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.RunOutcome
 
 /**
  * The summary written on a clock.
@@ -45,7 +47,14 @@ class AutomationReportScheduleTest {
             startedAt = 1_700_000_000_000L,
             finishedAt = 1_700_000_001_000L,
             state = RunState.SUCCEEDED,
-            items = listOf(RunItem(path = "/storage/emulated/0/Download/a.apk", action = "moveToBin", outcome = "moved", ok = true)),
+            items = listOf(
+                RunItem(
+                    path = "/storage/emulated/0/Download/a.apk",
+                    action = "moveToBin",
+                    outcome = RunOutcome.InBin,
+                    ok = true,
+                ),
+            ),
         )
         store.started(run)
         store.finished(run)

@@ -226,6 +226,8 @@ internal fun AutomationsSection(
                     catalog = AppCatalog(context),
                     shouldStop = { stopRequested },
                     reindex = IndexGroupRebuild.of(context),
+                    outcomeWords = { outcome -> AutomationWords.runOutcome(context, outcome) },
+                    summaryWords = { facts -> AutomationWords.summary(context, facts) },
                 )
                 val result = AutomationQueue.run(rule.name) {
                     runner.run(rule)
@@ -2211,7 +2213,9 @@ internal fun PreviewDialog(
                     )
                 }
                 when {
-                    result.problem != null -> Text(result.problem)
+                    result.problem != null -> Text(
+                        stringResource(R.string.automation_preview_problem, result.problem.detail),
+                    )
                     result.matched.isEmpty() -> Text(
                         stringResource(R.string.automation_preview_nothing, result.looked),
                     )
@@ -2355,7 +2359,9 @@ private fun RunResultDialog(rule: AutomationRule, result: RunResult, onDismiss: 
                     .verticalScroll(rememberScrollState()),
             ) {
                 if (result.problem != null) {
-                    Text(result.problem)
+                    Text(
+                        stringResource(R.string.automation_preview_problem, result.problem.detail),
+                    )
                 } else {
                     Text(
                         text = stringResource(

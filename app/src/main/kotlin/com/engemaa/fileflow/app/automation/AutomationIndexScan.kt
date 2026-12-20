@@ -54,6 +54,8 @@ internal object AutomationOnIndexScan {
                     AutomationNotifications.show(context, title, text, runId)
                 },
                 reindex = IndexGroupRebuild.of(context),
+                outcomeWords = { outcome -> AutomationWords.runOutcome(context, outcome) },
+                summaryWords = { facts -> AutomationWords.summary(context, facts) },
             )
             val result = AutomationQueue.run(rule.name) { runner.run(rule) }
             store.saveLastRun(

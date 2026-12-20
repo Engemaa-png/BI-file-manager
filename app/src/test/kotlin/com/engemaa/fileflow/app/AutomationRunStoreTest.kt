@@ -13,6 +13,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.automation.AutomationRunStore
+import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.RunOutcome
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -43,8 +45,13 @@ class AutomationRunStoreTest {
             finishedAt = 2000L,
             state = RunState.PARTIALLY_SUCCEEDED,
             items = listOf(
-                RunItem("/sdcard/a.txt", "rename", "renamed", true),
-                RunItem("/sdcard/b.txt", "rename", "a file with that name is already there", false),
+                RunItem("/sdcard/a.txt", "rename", RunOutcome.Renamed("holiday.txt"), true),
+                RunItem(
+                    "/sdcard/b.txt",
+                    "rename",
+                    RunOutcome.Refused(RefusalReason.NameTaken),
+                    false,
+                ),
             ),
         )
         store.finished(finished)
@@ -53,8 +60,11 @@ class AutomationRunStoreTest {
         assertNotNull(back)
         assertEquals(RunState.PARTIALLY_SUCCEEDED, back?.state)
         assertEquals(2, back?.items?.size)
-        assertEquals("renamed", back?.items?.get(0)?.outcome)
-        assertTrue(back?.items?.get(1)?.outcome?.contains("already there") == true)
+        assertEquals(RunOutcome.Renamed("holiday.txt"), back?.items?.get(0)?.outcome)
+        assertEquals(
+            RunOutcome.Refused(RefusalReason.NameTaken),
+            back?.items?.get(1)?.outcome,
+        )
         assertEquals(2, back?.matched)
         assertEquals(1, back?.succeeded)
         assertEquals(1, back?.failed)

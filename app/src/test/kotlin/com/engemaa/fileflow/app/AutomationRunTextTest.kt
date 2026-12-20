@@ -1,14 +1,24 @@
 package com.engemaa.fileflow.app
 
+import androidx.test.core.app.ApplicationProvider
 import com.engemaa.fileflow.core.automation.AutomationRun
+import com.engemaa.fileflow.core.automation.RefusalReason
 import com.engemaa.fileflow.core.automation.RunItem
+import com.engemaa.fileflow.core.automation.RunOutcome
 import com.engemaa.fileflow.core.automation.RunState
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.automation.runAsText
 
 /** The run as text: the same record, in a form that survives leaving the app. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class AutomationRunTextTest {
+
+    private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     private fun run(unreadable: List<String> = emptyList()) = AutomationRun(
         id = "run-1",
@@ -21,11 +31,11 @@ class AutomationRunTextTest {
         looked = 20,
         unreadable = unreadable,
         items = listOf(
-            RunItem("/storage/emulated/0/Download/a.apk", "moveToBin", "in the bin", true),
+            RunItem("/storage/emulated/0/Download/a.apk", "moveToBin", RunOutcome.InBin, true),
             RunItem(
                 "/storage/emulated/0/Download/b.apk",
                 "moveToBin",
-                "a file with that name is already there",
+                RunOutcome.Refused(RefusalReason.NameTaken),
                 false,
             ),
         ),
@@ -33,7 +43,7 @@ class AutomationRunTextTest {
 
     @Test
     fun `the text carries the rule, the state and every file`() {
-        val text = runAsText(run())
+        val text = runAsText(context, run())
         assertTrue(text.contains("Old APKs"))
         assertTrue(text.contains("partly succeeded"))
         assertTrue(text.contains("20 files looked at"))
@@ -44,6 +54,6 @@ class AutomationRunTextTest {
 
     @Test
     fun `a folder that could not be read is in the text too`() {
-        assertTrue(runAsText(run(listOf("/closed"))).contains("Could not read: /closed"))
+        assertTrue(runAsText(context, run(listOf("/closed"))).contains("Could not read: /closed"))
     }
 }

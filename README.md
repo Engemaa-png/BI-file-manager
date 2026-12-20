@@ -151,6 +151,15 @@ Three files in `docs` describe it:
   the line and the reasons after it read in Arabic or German. The export line, the hash
   problem, the template messages and the delete warning come from resources as well, and the
   counts use the language's own plural forms.
+- The runs screen says what happened to every file in the language that is on. The run record
+  used to keep the finished sentence ("moved to /Download", "the copy has no usable
+  destination"), which said English in every language and said the language of the build that
+  wrote it rather than the one the phone is in now. It keeps the facts instead - what was done,
+  and the name or the count it was done with - and the screen writes the line when it reads it,
+  including the forty-two reasons a run can refuse one file. A record written by an older build
+  is read back as it was written and shown as that build's words, because guessing what they
+  meant would be worse. The report file a run writes, the notification it raises, and the text
+  the share sheet carries all use the same words, so nothing about one run is said two ways.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

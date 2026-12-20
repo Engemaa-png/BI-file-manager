@@ -105,7 +105,7 @@ internal class AutomationRunStore(context: Context) : RunRecorder {
                         JSONObject()
                             .put("path", item.path)
                             .put("action", item.action)
-                            .put("outcome", item.outcome)
+                            .put("outcome", RunOutcomeJson.encode(item.outcome))
                             .put("ok", item.ok),
                     )
                 }
@@ -121,7 +121,7 @@ internal class AutomationRunStore(context: Context) : RunRecorder {
                     RunItem(
                         path = item.optString("path"),
                         action = item.optString("action"),
-                        outcome = item.optString("outcome"),
+                        outcome = RunOutcomeJson.decode(item.opt("outcome")),
                         ok = item.optBoolean("ok", false),
                     )
                 }

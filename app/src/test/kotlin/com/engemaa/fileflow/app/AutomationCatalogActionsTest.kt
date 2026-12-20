@@ -24,6 +24,8 @@ import com.engemaa.fileflow.app.automation.CopyMemoryStore
 import com.engemaa.fileflow.app.data.CollectionStore
 import com.engemaa.fileflow.app.data.FavouritesStore
 import com.engemaa.fileflow.app.data.TagStore
+import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.RunOutcome
 
 /**
  * A rule that marks files instead of touching them.
@@ -120,7 +122,10 @@ class AutomationCatalogActionsTest {
 
         assertEquals(0, result.changed)
         assertEquals(1, result.refused)
-        assertTrue(result.changes.single().outcome.contains("no name"))
+        assertEquals(
+            RunOutcome.Refused(RefusalReason.CollectionNoName),
+            result.changes.single().outcome,
+        )
         assertTrue(TagStore(context).assignment().tagsFor("filesystem", "").isEmpty())
     }
 }

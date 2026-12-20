@@ -13,6 +13,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.engemaa.fileflow.app.automation.RunChange
 import com.engemaa.fileflow.app.automation.historyOf
+import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.RunOutcome
 
 /**
  * What the history promises about a delete.
@@ -33,7 +35,7 @@ class HistoryBinUndoTest {
     ) = RunChange(
         path = path,
         action = action,
-        outcome = "in the bin",
+        outcome = RunOutcome.InBin,
         ok = true,
         kind = LoggedOperationKind.DELETE,
         filePath = path,

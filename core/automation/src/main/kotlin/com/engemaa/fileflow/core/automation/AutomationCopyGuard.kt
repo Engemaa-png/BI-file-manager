@@ -43,13 +43,9 @@ object AutomationCopyGuard {
      * that file and says so in its result. Nothing is added to the rule's
      * actions, and no file is touched to make the memory work.
      */
-    fun alreadyCopied(rule: AutomationRule, hash: String?, memory: CopyMemory): String? {
-        if (!rule.copyOnce || hash == null) return null
-        return if (memory.hasCopied(rule.id, hash)) {
-            "This rule already copied this file, and it is set to copy each file once."
-        } else {
-            null
-        }
+    fun alreadyCopied(rule: AutomationRule, hash: String?, memory: CopyMemory): Boolean {
+        if (!rule.copyOnce || hash == null) return false
+        return memory.hasCopied(rule.id, hash)
     }
 
     /** The same check for a whole rule, so the builder can refuse to save it. */

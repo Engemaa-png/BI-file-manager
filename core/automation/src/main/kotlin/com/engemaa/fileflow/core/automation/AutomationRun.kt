@@ -38,9 +38,103 @@ data class AutomationRun(
 data class RunItem(
     val path: String,
     val action: String,
-    val outcome: String,
+    val outcome: RunOutcome,
     val ok: Boolean,
 )
+
+/**
+ * What a run did to one file, as facts rather than as a sentence.
+ *
+ * This module has no resources and no language: a record that stored the sentence "moved to
+ * /Download" said English in every language, and a record kept for months said the language
+ * of the build that wrote it rather than the one the phone is in now. So the record keeps
+ * what happened - which thing was done, and the name or the count it was done with - and the
+ * screen writes the line when it reads it.
+ */
+sealed interface RunOutcome {
+
+    data class Moved(val to: String) : RunOutcome
+
+    /** [attempts] is 2 or more when a retry is what made the copy work. */
+    data class Copied(val to: String, val attempts: Int = 1) : RunOutcome
+
+    data class Renamed(val to: String) : RunOutcome
+
+    data class Tagged(val tag: String) : RunOutcome
+
+    data object InBin : RunOutcome
+
+    data object DeletedForGood : RunOutcome
+
+    data class InCollection(val name: String) : RunOutcome
+
+    data object InFavourites : RunOutcome
+
+    data class Compressed(val to: String) : RunOutcome
+
+    data class Unpacked(val files: Int) : RunOutcome
+
+    data object ReportWritten : RunOutcome
+
+    /** The rule stopped itself before touching anything, because too much matched. */
+    data class StoppedAbove(val matched: Int, val limit: Int) : RunOutcome
+
+    /** Words that were already made in the language that is on, such as a rebuild's report. */
+    data class Said(val text: String) : RunOutcome
+
+    /** A run recorded before outcomes were facts: its words are whatever that build wrote. */
+    data class Legacy(val text: String) : RunOutcome
+
+    data class Refused(val reason: RefusalReason) : RunOutcome
+}
+
+/** Why a run would not do something to a file, as a reason the screen can word. */
+sealed interface RefusalReason {
+    data object BinUnavailable : RefusalReason
+    data object BinCopyKeptFileStays : RefusalReason
+    data object BinSwitchedOff : RefusalReason
+    data object DeleteFailed : RefusalReason
+    data object OriginalUnreadable : RefusalReason
+    data class CopyMissing(val path: String) : RefusalReason
+    data class CopyDifferentSize(val path: String) : RefusalReason
+    data class CopyDifferentBytes(val path: String) : RefusalReason
+    data object PatternLeftNameEmpty : RefusalReason
+    data object NameNotUsable : RefusalReason
+    data object NameTaken : RefusalReason
+    data object RenameFailed : RefusalReason
+    data object MoveNeedsFullPath : RefusalReason
+    data object AlreadyInThatFolder : RefusalReason
+    data object DestinationNotMade : RefusalReason
+    data class CopySizeDiffers(val to: String) : RefusalReason
+    data object CopyKeptOriginalStays : RefusalReason
+    data class MoveFailed(val detail: String) : RefusalReason
+    data object CopyNoDestination : RefusalReason
+    data object AlreadyCopiedOnce : RefusalReason
+    data object ReportNotWritten : RefusalReason
+    data object ReportFolderNotMade : RefusalReason
+    data class WouldCopyIntoWatched(val folder: String) : RefusalReason
+    data class CopyFailed(val attempts: Int) : RefusalReason
+    data object ZipFolderNotMade : RefusalReason
+    data class ZipFailed(val detail: String) : RefusalReason
+    data object UnpackFolderNotMade : RefusalReason
+    data object ArchiveFolderNotMade : RefusalReason
+    data object ArchiveHeldNothing : RefusalReason
+    data class UnpackFailed(val detail: String) : RefusalReason
+    data object TagNoName : RefusalReason
+    data object TagsUnreachable : RefusalReason
+    data object TagNotAdded : RefusalReason
+    data object FavouritesUnreachable : RefusalReason
+    data object FavouriteNotAdded : RefusalReason
+    data object CollectionNoName : RefusalReason
+    data object CollectionsUnreachable : RefusalReason
+    data object CollectionNotAdded : RefusalReason
+    data object NoIndexGroupChosen : RefusalReason
+    data object ReindexUnavailable : RefusalReason
+
+    /** The rebuild reported its own line, already in the language that is on. */
+    data class ReindexFailed(val line: String) : RefusalReason
+
+}
 
 /**
  * How a run ended.

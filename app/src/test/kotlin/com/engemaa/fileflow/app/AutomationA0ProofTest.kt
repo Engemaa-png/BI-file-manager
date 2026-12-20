@@ -24,6 +24,8 @@ import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.automation.AutomationRunStore
 import com.engemaa.fileflow.app.automation.AutomationRunner
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
+import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.RunOutcome
 
 /**
  * The proof the plan's first stage asks for: twenty files moved, one of them
@@ -100,7 +102,7 @@ class AutomationA0ProofTest {
         assertEquals(20, recorded.matched)
         val refused = recorded.items.single { !it.ok }
         assertEquals(source.absolutePath + "/" + names[6], refused.path)
-        assertTrue(refused.outcome.contains("already there"))
+        assertEquals(RunOutcome.Refused(RefusalReason.NameTaken), refused.outcome)
         assertTrue(AutomationRuns.summary(recorded).contains("partly succeeded"))
 
         // The history can put the nineteen back.

@@ -21,7 +21,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationReports
 import com.engemaa.fileflow.core.automation.AutomationRuns
@@ -58,22 +61,28 @@ internal fun AutomationRunsSection(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the rules")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.run_back_to_rules),
+                )
             }
-            Text("What the rules did", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.run_screen_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
         Text(
-            text = "The newest runs first, and only what the app has done since it was " +
-                "last cleared. A run keeps what happened to every file, including the " +
-                "ones it refused and why.",
+            text = stringResource(R.string.run_screen_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (totals.isNotEmpty()) {
-            Text("Added up", style = MaterialTheme.typography.titleSmall)
             Text(
-                text = "Every run the app still keeps, per rule. A run that has been dropped " +
-                    "from the list is not in these numbers.",
+                stringResource(R.string.run_totals_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(R.string.run_totals_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -89,12 +98,12 @@ internal fun AutomationRunsSection(
             }
             OutlinedButton(
                 onClick = { shareSummary(context, totals) },
-            ) { Text("Share the summary") }
+            ) { Text(stringResource(R.string.run_share_totals)) }
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         }
         if (runs.isEmpty()) {
             Text(
-                text = "No run yet. A rule writes a record here every time it runs.",
+                text = stringResource(R.string.run_screen_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -115,7 +124,9 @@ internal fun AutomationRunsSection(
                                 },
                             )
                         }
-                        OutlinedButton(onClick = { onOpen(run) }) { Text("Open") }
+                        OutlinedButton(onClick = { onOpen(run) }) {
+                            Text(stringResource(R.string.automation_open))
+                        }
                     }
                 }
             }
@@ -133,33 +144,39 @@ internal fun AutomationRunDetail(run: AutomationRun, onBack: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the runs")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.run_back_to_runs),
+                )
             }
             Text(run.ruleName, style = MaterialTheme.typography.titleMedium)
         }
         Text(
-            text = whenItWas(run.startedAt) + " · " + AutomationRuns.summary(run) +
-                " · " + run.looked + " files looked at",
+            text = whenItWas(run.startedAt) + " · " + AutomationRuns.summary(run) + " · " +
+                pluralStringResource(R.plurals.run_files_looked, run.looked, run.looked),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (run.unreadable.isNotEmpty()) {
             Text(
-                text = "These folders could not be read, so nothing in them was looked at: " +
+                text = stringResource(
+                    R.string.run_folders_unreadable,
                     run.unreadable.joinToString(", "),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
         }
         if (run.finishedAt == null) {
             Text(
-                text = "This run started and never finished. The app was most likely closed " +
-                    "while it was going, so some of the files may have been done and some not.",
+                text = stringResource(R.string.run_never_finished),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
         }
-        OutlinedButton(onClick = { shareRun(context, run) }) { Text("Share this run") }
+        OutlinedButton(onClick = { shareRun(context, run) }) {
+            Text(stringResource(R.string.run_share_this))
+        }
 
         Column(
             modifier = Modifier
@@ -175,13 +192,17 @@ internal fun AutomationRunDetail(run: AutomationRun, onBack: () -> Unit) {
 
 @Composable
 private fun RunItemRow(item: RunItem) {
+    val context = LocalContext.current
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = item.path.substringAfterLast('/'),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-            text = (if (item.ok) "done: " else "refused: ") + item.outcome,
+            text = stringResource(
+                if (item.ok) R.string.run_item_done else R.string.run_item_refused,
+                AutomationWords.runOutcome(context, item.outcome),
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = if (item.ok) {
                 MaterialTheme.colorScheme.onSurfaceVariant
@@ -206,16 +227,32 @@ private fun RunItemRow(item: RunItem) {
  * the rule, the time, the state, and one line per file. Nothing is added that the
  * screen does not say, so a shared run cannot claim more than the record holds.
  */
-internal fun runAsText(run: AutomationRun): String = buildString {
+internal fun runAsText(context: android.content.Context, run: AutomationRun): String = buildString {
     appendLine(run.ruleName)
     appendLine(whenItWas(run.startedAt) + " · " + AutomationRuns.summary(run))
-    appendLine(run.looked.toString() + " files looked at")
+    appendLine(
+        context.resources.getQuantityString(
+            R.plurals.run_files_looked,
+            run.looked,
+            run.looked,
+        ),
+    )
     if (run.unreadable.isNotEmpty()) {
-        appendLine("Could not read: " + run.unreadable.joinToString(", "))
+        appendLine(
+            context.getString(
+                R.string.run_text_could_not_read,
+                run.unreadable.joinToString(", "),
+            ),
+        )
     }
     appendLine()
     run.items.forEach { item ->
-        appendLine((if (item.ok) "done    " else "refused ") + item.outcome)
+        appendLine(
+            context.getString(
+                if (item.ok) R.string.run_text_line_done else R.string.run_text_line_refused,
+                AutomationWords.runOutcome(context, item.outcome),
+            ),
+        )
         appendLine("        " + item.path)
     }
 }
@@ -224,10 +261,13 @@ internal fun runAsText(run: AutomationRun): String = buildString {
 internal fun shareRun(context: android.content.Context, run: AutomationRun) {
     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(android.content.Intent.EXTRA_SUBJECT, run.ruleName + " · " + whenItWas(run.startedAt))
-        putExtra(android.content.Intent.EXTRA_TEXT, runAsText(run))
+        putExtra(
+            android.content.Intent.EXTRA_SUBJECT,
+            context.getString(R.string.run_share_subject, run.ruleName, whenItWas(run.startedAt)),
+        )
+        putExtra(android.content.Intent.EXTRA_TEXT, runAsText(context, run))
     }
-    val chooser = android.content.Intent.createChooser(send, "Share this run")
+    val chooser = android.content.Intent.createChooser(send, context.getString(R.string.run_share_this))
         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
     context.startActivity(chooser)
 }
@@ -240,10 +280,13 @@ internal fun shareSummary(
     val text = AutomationReports.summaryText(totals, System.currentTimeMillis())
     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(android.content.Intent.EXTRA_SUBJECT, "Catfe automation summary")
+        putExtra(
+            android.content.Intent.EXTRA_SUBJECT,
+            context.getString(R.string.run_share_summary_subject),
+        )
         putExtra(android.content.Intent.EXTRA_TEXT, text)
     }
-    val chooser = android.content.Intent.createChooser(send, "Share the summary")
+    val chooser = android.content.Intent.createChooser(send, context.getString(R.string.run_share_totals))
         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
     context.startActivity(chooser)
 }

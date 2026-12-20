@@ -25,6 +25,8 @@ import org.junit.rules.TemporaryFolder
 import com.engemaa.fileflow.app.automation.AutomationRunner
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
 import com.engemaa.fileflow.app.automation.RunRecorder
+import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.RunOutcome
 
 class AutomationRunnerTest {
 
@@ -331,7 +333,10 @@ class AutomationRunnerTest {
         assertEquals(1, result.refused)
         assertEquals("already here", File(destination, "note.txt").readText())
         assertTrue(File(source, "note.txt").isFile)
-        assertTrue(result.changes.single().outcome.contains("already there"))
+        assertEquals(
+            RunOutcome.Refused(RefusalReason.NameTaken),
+            result.changes.single().outcome,
+        )
     }
 
     @Test
@@ -344,7 +349,10 @@ class AutomationRunnerTest {
         )
 
         assertEquals(0, result.changed)
-        assertTrue(result.changes.single().outcome.contains("already in that folder"))
+        assertEquals(
+            RunOutcome.Refused(RefusalReason.AlreadyInThatFolder),
+            result.changes.single().outcome,
+        )
     }
 
     @Test

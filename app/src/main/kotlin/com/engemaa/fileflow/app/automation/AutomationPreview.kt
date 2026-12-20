@@ -37,13 +37,21 @@ internal class FileFolderSource : FolderSource {
 }
 
 /** What a rule would do right now, worked out without touching a single file. */
+/**
+ * Why a preview could not look.
+ *
+ * The detail is the system's own words, which no app can translate; the sentence around it
+ * belongs to the screen, in the language that is on.
+ */
+internal data class PreviewProblem(val detail: String)
+
 internal data class PreviewResult(
     val matched: List<AutomationFile> = emptyList(),
     /** Why each matched file matched, in the same order. */
     val reasons: List<MatchReason> = emptyList(),
     val looked: Int = 0,
     val truncated: Boolean = false,
-    val problem: String? = null,
+    val problem: PreviewProblem? = null,
     /** Folders the preview was not allowed to look inside. */
     val unreadable: List<String> = emptyList(),
     /** Names the run would find already taken in the destination. */
@@ -87,6 +95,6 @@ internal suspend fun previewRule(rule: AutomationRule): PreviewResult = withCont
             unreadable = scan.unreadable,
         )
     } catch (error: Exception) {
-        PreviewResult(problem = "The folders could not be read: " + error.message.orEmpty())
+        PreviewResult(problem = PreviewProblem(error.message.orEmpty()))
     }
 }

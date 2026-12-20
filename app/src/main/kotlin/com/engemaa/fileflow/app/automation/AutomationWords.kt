@@ -24,6 +24,8 @@ import com.engemaa.fileflow.core.automation.RuleProblem
 import com.engemaa.fileflow.core.model.Numbers
 import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.app.screens.describe
+import com.engemaa.fileflow.core.automation.RunOutcome
+import com.engemaa.fileflow.core.automation.RefusalReason
 
 /**
  * The words of an automation.
@@ -463,6 +465,158 @@ internal object AutomationWords {
             )
             context.getString(R.string.automation_reason_block, reason.blockNumber, line)
         }
+    }
+
+    /**
+     * The line a notification says when the rule gave none of its own.
+     *
+     * The numbers are what he asked for, in the order the plan shows them, and each count
+     * carries the language's own plural form rather than one English shape for all of them.
+     */
+    fun summary(context: Context, facts: SummaryFacts): String {
+        val separator = context.getString(R.string.automation_list_separator) + " "
+        val parts = mutableListOf(
+            context.resources.getQuantityString(
+                R.plurals.run_notify_matched,
+                facts.matched,
+                facts.matched,
+            ),
+            context.resources.getQuantityString(
+                R.plurals.run_notify_done,
+                facts.done,
+                facts.done,
+            ),
+            context.resources.getQuantityString(
+                R.plurals.run_notify_refused,
+                facts.refused,
+                facts.refused,
+            ),
+        )
+        if (facts.stopped) parts += context.getString(R.string.run_notify_stopped)
+        return context.getString(
+            R.string.run_notify_summary,
+            facts.ruleName,
+            parts.joinToString(separator),
+        )
+    }
+
+    /** What a run did to one file, in the language that is on. */
+    fun runOutcome(context: Context, outcome: RunOutcome): String = when (outcome) {
+        is RunOutcome.Moved -> context.getString(R.string.run_outcome_moved, outcome.to)
+        is RunOutcome.Copied ->
+            if (outcome.attempts > 1) {
+                context.getString(
+                    R.string.run_outcome_copied_retried,
+                    outcome.to,
+                    outcome.attempts,
+                )
+            } else {
+                context.getString(R.string.run_outcome_copied, outcome.to)
+            }
+        is RunOutcome.Renamed -> context.getString(R.string.run_outcome_renamed, outcome.to)
+        is RunOutcome.Tagged -> context.getString(R.string.run_outcome_tagged, outcome.tag)
+        RunOutcome.InBin -> context.getString(R.string.run_outcome_in_bin)
+        RunOutcome.DeletedForGood -> context.getString(R.string.run_outcome_deleted)
+        is RunOutcome.InCollection ->
+            context.getString(R.string.run_outcome_collection, outcome.name)
+        RunOutcome.InFavourites -> context.getString(R.string.run_outcome_favourites)
+        is RunOutcome.Compressed ->
+            context.getString(R.string.run_outcome_compressed, outcome.to)
+        is RunOutcome.Unpacked ->
+            if (outcome.failed > 0) {
+                context.getString(
+                    R.string.run_outcome_unpacked_some_failed,
+                    outcome.files,
+                    outcome.into,
+                    outcome.failed,
+                )
+            } else {
+                context.getString(R.string.run_outcome_unpacked, outcome.files, outcome.into)
+            }
+        RunOutcome.ReportWritten -> context.getString(R.string.run_outcome_report_written)
+        is RunOutcome.StoppedAbove ->
+            context.getString(R.string.run_outcome_stopped, outcome.matched, outcome.limit)
+        // Already words, in the language that was on when they were made.
+        is RunOutcome.Said -> outcome.text
+        is RunOutcome.Legacy -> outcome.text
+        is RunOutcome.Refused -> refusalReason(context, outcome.reason)
+    }
+
+    /**
+     * Why a run would not do something to a file.
+     *
+     * The `when` is exhaustive on purpose: a new reason is a new line here and a new entry in
+     * the three string files, so no language can quietly fall back to English.
+     */
+    fun refusalReason(context: Context, reason: RefusalReason): String = when (reason) {
+        RefusalReason.BinUnavailable -> context.getString(R.string.run_refused_bin_unavailable)
+        RefusalReason.BinCopyKeptFileStays -> context.getString(R.string.run_refused_bin_copy_kept)
+        RefusalReason.BinSwitchedOff -> context.getString(R.string.run_refused_bin_off)
+        RefusalReason.DeleteFailed -> context.getString(R.string.run_refused_delete)
+        RefusalReason.OriginalUnreadable ->
+            context.getString(R.string.run_refused_original_unreadable)
+        is RefusalReason.CopyMissing ->
+            context.getString(R.string.run_refused_copy_missing, reason.path)
+        is RefusalReason.CopyDifferentSize ->
+            context.getString(R.string.run_refused_copy_size, reason.path)
+        is RefusalReason.CopyDifferentBytes ->
+            context.getString(R.string.run_refused_copy_bytes, reason.path)
+        RefusalReason.PatternLeftNameEmpty -> context.getString(R.string.run_refused_pattern_empty)
+        RefusalReason.NameNotUsable -> context.getString(R.string.run_refused_name_not_usable)
+        RefusalReason.NameTaken -> context.getString(R.string.run_refused_name_taken)
+        RefusalReason.RenameFailed -> context.getString(R.string.run_refused_rename)
+        RefusalReason.MoveNeedsFullPath -> context.getString(R.string.run_refused_move_needs_path)
+        RefusalReason.AlreadyInThatFolder -> context.getString(R.string.run_refused_already_there)
+        RefusalReason.DestinationNotMade ->
+            context.getString(R.string.run_refused_destination_not_made)
+        is RefusalReason.CopySizeDiffers ->
+            context.getString(R.string.run_refused_copy_size_differs)
+        RefusalReason.CopyKeptOriginalStays ->
+            context.getString(R.string.run_refused_copy_kept_original)
+        is RefusalReason.MoveFailed ->
+            context.getString(R.string.run_refused_move_failed, reason.detail)
+        RefusalReason.CopyNoDestination ->
+            context.getString(R.string.run_refused_copy_no_destination)
+        is RefusalReason.WouldCopyIntoWatched ->
+            context.getString(R.string.run_refused_copy_watched, reason.folder)
+        is RefusalReason.CopyFailed ->
+            if (reason.attempts > 1) {
+                context.getString(R.string.run_refused_copy_failed_tries, reason.attempts)
+            } else {
+                context.getString(R.string.run_refused_copy_failed)
+            }
+        RefusalReason.AlreadyCopiedOnce ->
+            context.getString(R.string.run_refused_already_copied)
+        RefusalReason.ZipFolderNotMade -> context.getString(R.string.run_refused_zip_folder)
+        is RefusalReason.ZipFailed ->
+            context.getString(R.string.run_refused_zip_failed, reason.detail)
+        RefusalReason.UnpackFolderNotMade -> context.getString(R.string.run_refused_unpack_folder)
+        RefusalReason.ArchiveFolderNotMade ->
+            context.getString(R.string.run_refused_archive_folder)
+        RefusalReason.ArchiveHeldNothing -> context.getString(R.string.run_refused_archive_empty)
+        is RefusalReason.UnpackFailed ->
+            context.getString(R.string.run_refused_unpack_failed, reason.detail)
+        RefusalReason.TagNoName -> context.getString(R.string.run_refused_tag_no_name)
+        RefusalReason.TagsUnreachable -> context.getString(R.string.run_refused_tags_unreachable)
+        RefusalReason.TagNotAdded -> context.getString(R.string.run_refused_tag_failed)
+        RefusalReason.FavouritesUnreachable ->
+            context.getString(R.string.run_refused_favourites_unreachable)
+        RefusalReason.FavouriteNotAdded ->
+            context.getString(R.string.run_refused_favourite_failed)
+        RefusalReason.CollectionNoName ->
+            context.getString(R.string.run_refused_collection_no_name)
+        RefusalReason.CollectionsUnreachable ->
+            context.getString(R.string.run_refused_collections_unreachable)
+        RefusalReason.CollectionNotAdded ->
+            context.getString(R.string.run_refused_collection_failed)
+        RefusalReason.NoIndexGroupChosen -> context.getString(R.string.run_refused_no_group)
+        RefusalReason.ReindexUnavailable ->
+            context.getString(R.string.run_refused_reindex_unavailable)
+        // The rebuild reported its own line, already in the language that is on.
+        is RefusalReason.ReindexFailed -> reason.line
+        RefusalReason.ReportNotWritten -> context.getString(R.string.run_refused_report_failed)
+        RefusalReason.ReportFolderNotMade ->
+            context.getString(R.string.run_refused_report_folder)
     }
 
     /** Why a file, or one rule in it, did not come in. */
