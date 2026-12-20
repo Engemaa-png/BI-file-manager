@@ -167,6 +167,9 @@ fun BrowserScreen(
     containerColor: Color = MaterialTheme.colorScheme.background,
     /** A colour for the surface under the list, or null to leave it to the theme. */
     listTint: Color? = null,
+    /** The colours history tags its rows with, which the theme owns. */
+    historyColours: com.engemaa.fileflow.feature.browser.pages.HistoryTagColours =
+        com.engemaa.fileflow.feature.browser.pages.HistoryTagColours(),
     /** Extra destinations for the side sheet, supplied by whoever owns them. */
     sheetExtras: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
     /**
@@ -852,6 +855,7 @@ fun BrowserScreen(
             onClear = actions.clearHistory,
             onBack = actions.closeHistory,
             onSave = actions.setHistorySaved,
+            colours = historyColours,
         )
     }
 

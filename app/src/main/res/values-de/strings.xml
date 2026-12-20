@@ -924,4 +924,14 @@
     <string name="backup_themes_merge">Gespeicherte Designs kommen zu deinen dazu; ein bereits benutzter Name behält sein Design.</string>
     <string name="guide_rename_title">Umbenennen nach Muster</string>
     <string name="guide_rename_body">Wähle die Dateien, dann Umbenennen nach Muster. Was in {} steht, wird ausgeführt, der Rest wird geschrieben, wie er ist: {name} {n} nummeriert, und File {n} -> {nl} --- {Upper(line[1][1])} mischt Namen, Zeilen und Buchstaben. Ein Backslash vor einer Klammer schreibt eine echte Klammer. Alle Befehle stehen hinter dem Knopf Alle Befehle auf jenem Bildschirm.</string>
+    <string name="theme_section_history">Verlaufsfarben</string>
+    <string name="theme_section_history_summary">Die Farbe, mit der jede Art von Aenderung im Verlauf markiert wird.</string>
+    <string name="theme_history_note">Jede Art von Aenderung bekommt eine Farbe. Mit dem Theme gespeichert und in einer Sicherung mitgenommen.</string>
+    <string name="theme_history_copy">Kopiert</string>
+    <string name="theme_history_delete">Geloescht</string>
+    <string name="theme_history_move">Verschoben</string>
+    <string name="theme_history_rename">Umbenannt</string>
+    <string name="theme_history_unpacked">Entpackt</string>
+    <string name="theme_history_packed">Gepackt</string>
+    <string name="theme_history_other">Alles andere</string>
 </resources>

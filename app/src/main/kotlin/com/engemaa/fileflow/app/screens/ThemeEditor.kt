@@ -56,6 +56,7 @@ internal enum class ThemeEditorSection(
     FOLDERS(R.string.theme_section_folders, R.string.theme_section_folders_summary),
     MENU(R.string.theme_section_menu, R.string.theme_section_menu_summary),
     SETTINGS(R.string.theme_section_settings, R.string.theme_section_settings_summary),
+    HISTORY(R.string.theme_section_history, R.string.theme_section_history_summary),
 }
 
 /**
@@ -399,6 +400,7 @@ private fun ThemeSectionScreen(
                 ThemeEditorSection.FOLDERS -> FoldersToolsSection(shown, onDraft)
                 ThemeEditorSection.MENU -> FileMenuSection(shown, onDraft)
                 ThemeEditorSection.SETTINGS -> SettingsColoursSection(shown, onDraft)
+                ThemeEditorSection.HISTORY -> HistoryColoursSection(shown, onDraft)
             }
         }
 
@@ -448,6 +450,15 @@ private fun draftOf(
         settingsSurface = saved.settingsSurface,
         settingsText = saved.settingsText,
         separatorColour = saved.separatorColour,
+    )
+    ThemeEditorSection.HISTORY -> draft.copy(
+        historyCopy = saved.historyCopy,
+        historyDelete = saved.historyDelete,
+        historyMove = saved.historyMove,
+        historyRename = saved.historyRename,
+        historyUnpacked = saved.historyUnpacked,
+        historyPacked = saved.historyPacked,
+        historyOther = saved.historyOther,
     )
 }
 

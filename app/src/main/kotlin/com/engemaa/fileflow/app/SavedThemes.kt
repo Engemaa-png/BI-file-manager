@@ -74,6 +74,13 @@ class SavedThemesStore(context: Context) {
                         put("textWeight", settings.textWeight.name)
                         settings.folderColour?.let { put("folderColour", it) }
                         settings.toolsSurface?.let { put("toolsSurface", it) }
+                        settings.historyCopy?.let { put("historyCopy", it) }
+                        settings.historyDelete?.let { put("historyDelete", it) }
+                        settings.historyMove?.let { put("historyMove", it) }
+                        settings.historyRename?.let { put("historyRename", it) }
+                        settings.historyUnpacked?.let { put("historyUnpacked", it) }
+                        settings.historyPacked?.let { put("historyPacked", it) }
+                        settings.historyOther?.let { put("historyOther", it) }
                     },
                 )
             }
@@ -120,6 +127,13 @@ class SavedThemesStore(context: Context) {
                 textWeight = AppTextWeight.fromName(item.optString("textWeight", null)),
                 folderColour = colour(item, "folderColour"),
                 toolsSurface = colour(item, "toolsSurface"),
+                historyCopy = colour(item, "historyCopy"),
+                historyDelete = colour(item, "historyDelete"),
+                historyMove = colour(item, "historyMove"),
+                historyRename = colour(item, "historyRename"),
+                historyUnpacked = colour(item, "historyUnpacked"),
+                historyPacked = colour(item, "historyPacked"),
+                historyOther = colour(item, "historyOther"),
             )
         }
 

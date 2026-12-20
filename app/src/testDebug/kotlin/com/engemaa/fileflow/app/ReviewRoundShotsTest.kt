@@ -4,7 +4,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -763,6 +766,7 @@ class ReviewRoundShotsTest {
                 id = "2",
                 kind = com.engemaa.fileflow.core.model.LoggedOperationKind.RENAME,
                 atMillis = now - 90_000L,
+                saved = true,
                 entries = listOf(
                     entry(
                         "renamed_file.png",
@@ -834,6 +838,27 @@ class ReviewRoundShotsTest {
                 onClear = {},
                 onBack = {},
             )
+        }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w900dp-h1500dp-xhdpi")
+    fun `the history colours in the theme editor`() {
+        // The section is meant to sit in Settings' own scrolling column, so it is given one:
+        // a section rendered on its own is not what he sees.
+        render("review-theme-history-colours") {
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                com.engemaa.fileflow.app.screens.HistoryColoursSection(
+                    theme = com.engemaa.fileflow.app.ThemeSettings(),
+                    onThemeChange = {},
+                )
+            }
         }
     }
 

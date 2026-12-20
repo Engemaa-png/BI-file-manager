@@ -985,4 +985,14 @@
     <string name="backup_themes_merge">الثيمات المحفوظة بتتضاف لللي عندك؛ والاسم المستخدم قبل كده بيفضل بثيمه.</string>
     <string name="guide_rename_title">إعادة التسمية بـ pattern</string>
     <string name="guide_rename_body">اختار الملفات وبعدين إعادة التسمية بـ pattern. اللي جوه {} بيتنفذ والباقي بيتكتب زي ما هو، فـ {name} {n} بيرقّمهم، وFile {n} -> {nl} --- {Upper(line[1][1])} بيخلط الاسم والسطور والحروف. والشرطة المايلة قبل القوس بتكتب قوس عادي. كل الأوامر موجودة في زرار «كل الأوامر» في نفس الشاشة.</string>
+    <string name="theme_section_history">ألوان الهيستوري</string>
+    <string name="theme_section_history_summary">اللون ال بيتاج بيه كل نوع عملية في الهيستوري.</string>
+    <string name="theme_history_note">كل نوع عملية له لون. بيتحفظ مع الثيم، وبييجي مع الباكب.</string>
+    <string name="theme_history_copy">نسخ</string>
+    <string name="theme_history_delete">حذف</string>
+    <string name="theme_history_move">نقل</string>
+    <string name="theme_history_rename">تسمية</string>
+    <string name="theme_history_unpacked">فك ضغط</string>
+    <string name="theme_history_packed">ضغط</string>
+    <string name="theme_history_other">الباقي</string>
 </resources>

@@ -908,6 +908,24 @@ internal fun BrowserHost(
             Color(ThemeText.readable(chosen, plainBackground().toArgb()))
         },
         toolsSurface = theme.toolsSurface?.let { Color(it) },
+        // The history tag colours are the theme's too: his to change, and carried with a
+        // saved theme and a backup.
+        historyColours = com.engemaa.fileflow.feature.browser.pages.HistoryTagColours(
+            copy = theme.historyCopy?.let { Color(it) }
+                ?: com.engemaa.fileflow.feature.browser.pages.HistoryTagColours().copy,
+            delete = theme.historyDelete?.let { Color(it) }
+                ?: com.engemaa.fileflow.feature.browser.pages.HistoryTagColours().delete,
+            move = theme.historyMove?.let { Color(it) }
+                ?: com.engemaa.fileflow.feature.browser.pages.HistoryTagColours().move,
+            rename = theme.historyRename?.let { Color(it) }
+                ?: com.engemaa.fileflow.feature.browser.pages.HistoryTagColours().rename,
+            unpacked = theme.historyUnpacked?.let { Color(it) }
+                ?: com.engemaa.fileflow.feature.browser.pages.HistoryTagColours().unpacked,
+            packed = theme.historyPacked?.let { Color(it) }
+                ?: com.engemaa.fileflow.feature.browser.pages.HistoryTagColours().packed,
+            other = theme.historyOther?.let { Color(it) }
+                ?: com.engemaa.fileflow.feature.browser.pages.HistoryTagColours().other,
+        ),
         menuSurface = theme.menuSurface?.let { Color(it) },
         menuText = theme.menuText?.let { chosen ->
             // Readable against whatever surface the menu ends up on.

@@ -53,6 +53,19 @@ data class ThemeSettings(
     val folderColour: Int? = null,
     /** The surface of the Tools sheet, or null for the theme's. */
     val toolsSurface: Int? = null,
+    /**
+     * The colours history tags its rows with, or null for the app's own.
+     *
+     * His colours, and his to change: they are part of the theme, so a saved theme carries
+     * them and a backup brings them back.
+     */
+    val historyCopy: Int? = null,
+    val historyDelete: Int? = null,
+    val historyMove: Int? = null,
+    val historyRename: Int? = null,
+    val historyUnpacked: Int? = null,
+    val historyPacked: Int? = null,
+    val historyOther: Int? = null,
 )
 
 /**
@@ -83,6 +96,13 @@ class ThemeStore(context: Context) {
         textWeight = AppTextWeight.fromName(preferences.getString(KEY_TEXT_WEIGHT, null)),
         folderColour = storedColour(KEY_FOLDER_COLOUR),
         toolsSurface = storedColour(KEY_TOOLS_SURFACE),
+        historyCopy = storedColour(KEY_HISTORY_COPY),
+        historyDelete = storedColour(KEY_HISTORY_DELETE),
+        historyMove = storedColour(KEY_HISTORY_MOVE),
+        historyRename = storedColour(KEY_HISTORY_RENAME),
+        historyUnpacked = storedColour(KEY_HISTORY_UNPACKED),
+        historyPacked = storedColour(KEY_HISTORY_PACKED),
+        historyOther = storedColour(KEY_HISTORY_OTHER),
     )
 
     private fun storedColour(key: String): Int? {
@@ -137,6 +157,13 @@ class ThemeStore(context: Context) {
             .putString(KEY_TEXT_WEIGHT, settings.textWeight.name)
             .putInt(KEY_FOLDER_COLOUR, settings.folderColour ?: 0)
             .putInt(KEY_TOOLS_SURFACE, settings.toolsSurface ?: 0)
+            .putInt(KEY_HISTORY_COPY, settings.historyCopy ?: 0)
+            .putInt(KEY_HISTORY_DELETE, settings.historyDelete ?: 0)
+            .putInt(KEY_HISTORY_MOVE, settings.historyMove ?: 0)
+            .putInt(KEY_HISTORY_RENAME, settings.historyRename ?: 0)
+            .putInt(KEY_HISTORY_UNPACKED, settings.historyUnpacked ?: 0)
+            .putInt(KEY_HISTORY_PACKED, settings.historyPacked ?: 0)
+            .putInt(KEY_HISTORY_OTHER, settings.historyOther ?: 0)
             .apply()
     }
 
@@ -160,5 +187,12 @@ class ThemeStore(context: Context) {
         const val KEY_TEXT_WEIGHT = "text_weight"
         const val KEY_FOLDER_COLOUR = "folder_colour"
         const val KEY_TOOLS_SURFACE = "tools_surface"
+        const val KEY_HISTORY_COPY = "history_copy"
+        const val KEY_HISTORY_DELETE = "history_delete"
+        const val KEY_HISTORY_MOVE = "history_move"
+        const val KEY_HISTORY_RENAME = "history_rename"
+        const val KEY_HISTORY_UNPACKED = "history_unpacked"
+        const val KEY_HISTORY_PACKED = "history_packed"
+        const val KEY_HISTORY_OTHER = "history_other"
     }
 }

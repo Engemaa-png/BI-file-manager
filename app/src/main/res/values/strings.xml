@@ -949,4 +949,14 @@
     <string name="backup_themes_merge">Saved themes are added to the ones you have; a name you already use keeps its theme.</string>
     <string name="guide_rename_title">Renaming by pattern</string>
     <string name="guide_rename_body">Pick the files, then Rename by pattern. Anything inside {} runs and the rest is written as it is, so {name} {n} numbers them and File {n} -> {nl} --- {Upper(line[1][1])} mixes names, lines and letters. A backslash before a brace writes a real brace. Every command is listed on the Every command button in that screen.</string>
+    <string name="theme_section_history">History colours</string>
+    <string name="theme_section_history_summary">The colour each kind of change is tagged with in history.</string>
+    <string name="theme_history_note">Each kind of change gets a colour. Saved with the theme, and carried in a backup.</string>
+    <string name="theme_history_copy">Copied</string>
+    <string name="theme_history_delete">Deleted</string>
+    <string name="theme_history_move">Moved</string>
+    <string name="theme_history_rename">Renamed</string>
+    <string name="theme_history_unpacked">Unpacked</string>
+    <string name="theme_history_packed">Compressed</string>
+    <string name="theme_history_other">Everything else</string>
 </resources>

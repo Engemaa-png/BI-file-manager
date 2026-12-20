@@ -43,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ScrollableTabRow
@@ -1548,6 +1549,75 @@ private fun SectionTitle(text: String) {
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(top = 8.dp),
     )
+}
+
+/**
+ * The colours history tags its rows with.
+ *
+ * One row per kind of change, each with the swatches and the sliders the rest of the theme
+ * uses, so a colour is chosen the same way everywhere. They are part of the theme: a theme he
+ * keeps carries them, and a backup brings them back.
+ */
+@Composable
+internal fun HistoryColoursSection(
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.theme_history_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val defaults = com.engemaa.fileflow.feature.browser.pages.HistoryTagColours()
+    val rows = listOf(
+        Triple(R.string.theme_history_copy, theme.historyCopy, defaults.copy),
+        Triple(R.string.theme_history_delete, theme.historyDelete, defaults.delete),
+        Triple(R.string.theme_history_move, theme.historyMove, defaults.move),
+        Triple(R.string.theme_history_rename, theme.historyRename, defaults.rename),
+        Triple(R.string.theme_history_unpacked, theme.historyUnpacked, defaults.unpacked),
+        Triple(R.string.theme_history_packed, theme.historyPacked, defaults.packed),
+        Triple(R.string.theme_history_other, theme.historyOther, defaults.other),
+    )
+    rows.forEach { (label, chosen, fallback) ->
+        val colour = chosen ?: fallback.toArgb()
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        SwatchRow(
+            presets = SurfaceTint.presets.map { it.name to it.colour },
+            selected = colour,
+            onPick = { picked ->
+                onThemeChange(
+                    when (label) {
+                        R.string.theme_history_copy -> theme.copy(historyCopy = picked)
+                        R.string.theme_history_delete -> theme.copy(historyDelete = picked)
+                        R.string.theme_history_move -> theme.copy(historyMove = picked)
+                        R.string.theme_history_rename -> theme.copy(historyRename = picked)
+                        R.string.theme_history_unpacked -> theme.copy(historyUnpacked = picked)
+                        R.string.theme_history_packed -> theme.copy(historyPacked = picked)
+                        else -> theme.copy(historyOther = picked)
+                    },
+                )
+            },
+        )
+        ColourSliders(
+            colour = colour,
+            onChange = { picked ->
+                onThemeChange(
+                    when (label) {
+                        R.string.theme_history_copy -> theme.copy(historyCopy = picked)
+                        R.string.theme_history_delete -> theme.copy(historyDelete = picked)
+                        R.string.theme_history_move -> theme.copy(historyMove = picked)
+                        R.string.theme_history_rename -> theme.copy(historyRename = picked)
+                        R.string.theme_history_unpacked -> theme.copy(historyUnpacked = picked)
+                        R.string.theme_history_packed -> theme.copy(historyPacked = picked)
+                        else -> theme.copy(historyOther = picked)
+                    },
+                )
+            },
+        )
+    }
 }
 
 @Composable
