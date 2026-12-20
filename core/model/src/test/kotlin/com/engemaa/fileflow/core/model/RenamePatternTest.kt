@@ -149,29 +149,36 @@ class RenamePatternTest {
     @Test
     fun `an unclosed brace is refused and says where`() {
         val failure = RenamePattern.parse("a {name").exceptionOrNull()
-        assertNotNull(failure)
-        assertTrue(failure!!.message!!.contains("never closed"))
+        val problem = (failure as PatternRefused).problem
+        assertTrue(problem is PatternProblem.BraceNotClosed)
+        assertEquals("a {name".length, problem.position)
     }
 
     @Test
     fun `an unknown command is refused rather than written into a name`() {
         val failure = RenamePattern.parse("{Shout(name)}").exceptionOrNull()
-        assertNotNull(failure)
-        assertTrue(failure!!.message!!.contains("Shout"))
+        assertEquals(
+            PatternProblem.NoSuchFunction(1, "Shout"),
+            (failure as PatternRefused).problem,
+        )
     }
 
     @Test
     fun `a command with the wrong number of values is refused`() {
         val failure = RenamePattern.parse("{Upper(name, name)}").exceptionOrNull()
-        assertNotNull(failure)
-        assertTrue(failure!!.message!!.contains("Upper takes 1 value"))
+        assertEquals(
+            PatternProblem.WrongValueCount(1, "Upper", 1, 2),
+            (failure as PatternRefused).problem,
+        )
     }
 
     @Test
     fun `a closing brace with nothing open is refused`() {
         val failure = RenamePattern.parse("a } b").exceptionOrNull()
-        assertNotNull(failure)
-        assertTrue(failure!!.message!!.contains("backslash"))
+        assertEquals(
+            PatternProblem.StrayCloseBrace(2),
+            (failure as PatternRefused).problem,
+        )
     }
 
     @Test
