@@ -2393,8 +2393,10 @@ private fun RunResultDialog(rule: AutomationRule, result: RunResult, onDismiss: 
                     )
                     Text(
                         text = AutomationWords.titleOrNull(context, change.action)
-                            ?.let { it + ": " + change.outcome }
-                            ?: change.outcome,
+                            ?.let { title ->
+                                title + ": " + AutomationWords.runOutcome(context, change.outcome)
+                            }
+                            ?: AutomationWords.runOutcome(context, change.outcome),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (change.ok) {
                             MaterialTheme.colorScheme.onSurfaceVariant

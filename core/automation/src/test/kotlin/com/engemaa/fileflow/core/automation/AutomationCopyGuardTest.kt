@@ -72,30 +72,30 @@ class CopyOnceTest {
     @Test
     fun `a file this rule already copied is refused`() {
         val memory = CopyMemory().record("rule-1", "abc")
-        assertNotNull(AutomationCopyGuard.alreadyCopied(rule, "abc", memory))
+        assertTrue(AutomationCopyGuard.alreadyCopied(rule, "abc", memory))
     }
 
     @Test
     fun `a file it has not copied is allowed`() {
         val memory = CopyMemory().record("rule-1", "abc")
-        assertNull(AutomationCopyGuard.alreadyCopied(rule, "def", memory))
+        assertFalse(AutomationCopyGuard.alreadyCopied(rule, "def", memory))
     }
 
     @Test
     fun `another rule's memory does not count`() {
         val memory = CopyMemory().record("rule-2", "abc")
-        assertNull(AutomationCopyGuard.alreadyCopied(rule, "abc", memory))
+        assertFalse(AutomationCopyGuard.alreadyCopied(rule, "abc", memory))
     }
 
     @Test
     fun `when the rule allows repeats there is no check at all`() {
         val memory = CopyMemory().record("rule-1", "abc")
-        assertNull(AutomationCopyGuard.alreadyCopied(rule.copy(copyOnce = false), "abc", memory))
+        assertFalse(AutomationCopyGuard.alreadyCopied(rule.copy(copyOnce = false), "abc", memory))
     }
 
     @Test
     fun `a file whose hash nobody knows is copied`() {
-        assertNull(AutomationCopyGuard.alreadyCopied(rule, null, CopyMemory()))
+        assertFalse(AutomationCopyGuard.alreadyCopied(rule, null, CopyMemory()))
     }
 
     @Test
