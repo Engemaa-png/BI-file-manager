@@ -1373,4 +1373,5 @@ private fun written(context: android.content.Context, message: Message): String 
         *message.parts.map { written(context, it) }.toTypedArray(),
     )
     is Message.Problem -> PatternWords.problem(context, message.problem)
+    is Message.Archive -> ArchiveWords.problem(context, message.problem, message.limit)
 }

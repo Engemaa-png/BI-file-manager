@@ -1027,4 +1027,14 @@
     <string name="item_name_taken">Ein Element namens %1$s ist schon da.</string>
     <string name="item_did_not_arrive">%1$s ist nicht angekommen.</string>
     <string name="journal_line">%1$s: %2$s</string>
+
+    <string name="archive_too_many_entries">Dieses Archiv hat mehr als %1$d Einträge.</string>
+    <string name="archive_too_much">Dieses Archiv enthält mehr als %1$s.</string>
+    <string name="archive_entry_too_large">Ein Eintrag in diesem Archiv ist zu groß.</string>
+    <string name="archive_expands_too_far">Dieses Archiv überschreitet beim Öffnen die Größenbegrenzung.</string>
+    <string name="archive_no_room_open">Es ist kein Platz, dieses Archiv zu öffnen.</string>
+    <string name="archive_no_room_build">Es ist kein Platz, dieses Archiv zu bauen.</string>
+    <string name="archive_entry_unwritable">Ein Eintrag in diesem Archiv ließ sich nicht schreiben.</string>
+    <string name="archive_damaged_zip">Diese ZIP-Datei lässt sich nicht öffnen. Sie ist vielleicht beschädigt.</string>
+    <string name="archive_damaged_seven_z">Dieses 7z-Archiv lässt sich nicht öffnen. Es ist vielleicht beschädigt.</string>
 </resources>

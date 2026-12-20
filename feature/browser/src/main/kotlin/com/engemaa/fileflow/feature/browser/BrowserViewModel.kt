@@ -9,6 +9,7 @@ import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
 import com.engemaa.fileflow.core.archive.ArchiveConflictRules
 import com.engemaa.fileflow.core.archive.ArchiveLimits
 import com.engemaa.fileflow.core.archive.ArchivePassword
+import com.engemaa.fileflow.core.archive.ArchiveProblem
 import com.engemaa.fileflow.core.archive.ArchiveException
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
@@ -2543,11 +2544,11 @@ class BrowserViewModel(
                 } catch (error: Exception) {
                     // A protected archive is not a broken one: ask for the password instead
                     // of suggesting the other method, which would not help.
-                    val said = (error as? ArchiveException)?.message.orEmpty()
-                    if (said == ArchivePassword.NEEDS || said == ArchivePassword.WRONG) {
+                    val problem = (error as? ArchiveException)?.problem
+                    if (problem == ArchiveProblem.NEEDS_PASSWORD || problem == ArchiveProblem.WRONG_PASSWORD) {
                         _state.update { it.copy(archivePasswordAsk = archive) }
                         setMessage(
-                            if (said == ArchivePassword.WRONG) {
+                            if (problem == ArchiveProblem.WRONG_PASSWORD) {
                                 Message.Words(R.string.msg_archive_password_wrong)
                             } else {
                                 Message.Words(R.string.msg_archive_password_needed)
@@ -2627,8 +2628,8 @@ class BrowserViewModel(
                 } catch (error: Exception) {
                     // The contents can be protected while the names are not: the archive
                     // opened, and the password is only needed to take anything out of it.
-                    val said = (error as? ArchiveException)?.message.orEmpty()
-                    if (said == ArchivePassword.NEEDS || said == ArchivePassword.WRONG ||
+                    val problem = (error as? ArchiveException)?.problem
+                    if (problem == ArchiveProblem.NEEDS_PASSWORD || problem == ArchiveProblem.WRONG_PASSWORD ||
                         ArchivePassword.looksEncrypted(error) ||
                         (!isSevenZ && password == null)
                     ) {
@@ -2645,7 +2646,14 @@ class BrowserViewModel(
                         )
                     } else {
                         setMessage(
-                            Message.Words(R.string.msg_nothing_extracted, listOf(error.message.orEmpty())),
+                            Message.Around(
+                                R.string.msg_nothing_extracted,
+                                listOf(
+                                    (error as? ArchiveException)?.let { failure ->
+                                        Message.Archive(failure.problem, failure.limit)
+                                    } ?: Message.Said(error.message.orEmpty()),
+                                ),
+                            ),
                         )
                     }
                     return@runAction

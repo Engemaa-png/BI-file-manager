@@ -24,7 +24,53 @@ data class ArchiveLimits(
     val maxPathLength: Int = 1024,
 )
 
-class ArchiveException(message: String, cause: Throwable? = null) : Exception(message, cause)
+/** Why an archive could not be read, written or taken apart. */
+enum class ArchiveProblem {
+    /** More entries than the app will open. */
+    TOO_MANY_ENTRIES,
+
+    /** More bytes once opened than the app will take out. */
+    TOO_MUCH_UNCOMPRESSED,
+
+    /** One entry bigger than the app will take out. */
+    ENTRY_TOO_LARGE,
+
+    /** The entries add up to more than the size limit. */
+    EXPANDS_TOO_FAR,
+
+    /** The phone had no room for the working copy. */
+    NO_ROOM_TO_OPEN,
+
+    /** The phone had no room to write the archive. */
+    NO_ROOM_TO_BUILD,
+
+    /** An entry could not be written out. */
+    ENTRY_UNWRITABLE,
+
+    /** The archive wants a password. */
+    NEEDS_PASSWORD,
+
+    /** The password given does not open it. */
+    WRONG_PASSWORD,
+
+    /** A ZIP that will not open and does not look protected. */
+    DAMAGED_ZIP,
+
+    /** A 7z that will not open and does not look protected. */
+    DAMAGED_SEVEN_Z,
+}
+
+/**
+ * An archive that could not be read, written or taken apart.
+ *
+ * [problem] is the useful part and the one a screen words, in the language that is on; [limit]
+ * carries the number the sentence needs. The message stays for the log, where English is fine.
+ */
+class ArchiveException(
+    val problem: ArchiveProblem,
+    val limit: Long? = null,
+    cause: Throwable? = null,
+) : Exception(problem.name, cause)
 
 /** Where extracted entries are written. Kept free of Android so it is testable. */
 interface ZipSink {

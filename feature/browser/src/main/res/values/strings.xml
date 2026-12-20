@@ -1034,4 +1034,14 @@
     <string name="item_name_taken">An item called %1$s is already there.</string>
     <string name="item_did_not_arrive">%1$s did not arrive.</string>
     <string name="journal_line">%1$s: %2$s</string>
+
+    <string name="archive_too_many_entries">This archive has more than %1$d entries.</string>
+    <string name="archive_too_much">This archive holds more than %1$s.</string>
+    <string name="archive_entry_too_large">An entry in this archive is too large.</string>
+    <string name="archive_expands_too_far">This archive expands beyond the size limit.</string>
+    <string name="archive_no_room_open">There is no room to open this archive.</string>
+    <string name="archive_no_room_build">There is no room to build this archive.</string>
+    <string name="archive_entry_unwritable">An entry in this archive could not be written.</string>
+    <string name="archive_damaged_zip">This ZIP cannot be opened. It may be damaged.</string>
+    <string name="archive_damaged_seven_z">This 7z archive cannot be opened. It may be damaged.</string>
 </resources>

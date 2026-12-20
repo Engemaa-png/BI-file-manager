@@ -223,6 +223,12 @@ Three files in `docs` describe it:
   The two labels the app hands the browser when it uploads or saves to the phone, the place it
   names when it saves to a picked folder, and the line it says when a place has no folder to put
   something in, come from resources now as well.
+  An archive that will not open says why in his language: too many entries, more bytes than the
+  app will take out, one entry too large, entries that expand past the size limit, no room to
+  open or to build it, an entry that could not be written, a ZIP or a 7z that looks damaged, and
+  the password it wants or refuses. The kind is the useful part - "this ZIP is damaged" and
+  "there is no room to open it" are different problems - so the archive core reports the kind
+  and the number, and the browser writes the sentence.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

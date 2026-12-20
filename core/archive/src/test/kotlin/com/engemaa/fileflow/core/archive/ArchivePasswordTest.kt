@@ -32,7 +32,7 @@ class ArchivePasswordTest {
         }.exceptionOrNull()
 
         assertTrue("it failed: " + error, error is ArchiveException)
-        assertEquals(ArchivePassword.NEEDS, (error as ArchiveException).message)
+        assertEquals(ArchiveProblem.NEEDS_PASSWORD, (error as ArchiveException).problem)
     }
 
     @Test
@@ -60,7 +60,7 @@ class ArchivePasswordTest {
         }.exceptionOrNull()
 
         assertTrue("it failed: " + error, error is ArchiveException)
-        assertEquals(ArchivePassword.WRONG, (error as ArchiveException).message)
+        assertEquals(ArchiveProblem.WRONG_PASSWORD, (error as ArchiveException).problem)
     }
 
     @Test

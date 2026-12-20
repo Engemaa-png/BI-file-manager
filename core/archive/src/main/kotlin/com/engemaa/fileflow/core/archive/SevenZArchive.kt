@@ -37,7 +37,8 @@ class SevenZArchiveReader(
                 seen++
                 if (seen > limits.maxEntries) {
                     throw ArchiveException(
-                        "This archive has more than " + limits.maxEntries + " entries.",
+                        ArchiveProblem.TOO_MANY_ENTRIES,
+                        limits.maxEntries.toLong(),
                     )
                 }
                 val path = ArchivePaths.sanitizeOrNull(entry.name) ?: continue
@@ -74,11 +75,11 @@ class SevenZArchiveReader(
             // for the wrong problem.
             throw ArchiveException(
                 when {
-                    password != null -> ArchivePassword.WRONG
-                    ArchivePassword.looksEncrypted(error) -> ArchivePassword.NEEDS
-                    else -> "This 7z archive cannot be opened. It may be damaged."
+                    password != null -> ArchiveProblem.WRONG_PASSWORD
+                    ArchivePassword.looksEncrypted(error) -> ArchiveProblem.NEEDS_PASSWORD
+                    else -> ArchiveProblem.DAMAGED_SEVEN_Z
                 },
-                error,
+                cause = error,
             )
         }
 
@@ -87,7 +88,7 @@ class SevenZArchiveReader(
         val copy = try {
             File.createTempFile("catfe-", ".7z")
         } catch (error: Exception) {
-            throw ArchiveException("There is no room to open this archive.", error)
+            throw ArchiveException(ArchiveProblem.NO_ROOM_TO_OPEN, cause = error)
         }
         return try {
             copy.outputStream().use { output ->
@@ -116,7 +117,7 @@ class SevenZExtractor(
         val copy = try {
             File.createTempFile("catfe-", ".7z")
         } catch (error: Exception) {
-            throw ArchiveException("There is no room to open this archive.", error)
+            throw ArchiveException(ArchiveProblem.NO_ROOM_TO_OPEN, cause = error)
         }
         return try {
             copy.outputStream().use { output ->
@@ -148,11 +149,11 @@ class SevenZExtractor(
         } catch (error: Exception) {
             throw ArchiveException(
                 when {
-                    password != null -> ArchivePassword.WRONG
-                    ArchivePassword.looksEncrypted(error) -> ArchivePassword.NEEDS
-                    else -> "This 7z archive cannot be opened. It may be damaged."
+                    password != null -> ArchiveProblem.WRONG_PASSWORD
+                    ArchivePassword.looksEncrypted(error) -> ArchiveProblem.NEEDS_PASSWORD
+                    else -> ArchiveProblem.DAMAGED_SEVEN_Z
                 },
-                error,
+                cause = error,
             )
         }
 
@@ -162,7 +163,8 @@ class SevenZExtractor(
                 seen++
                 if (seen > limits.maxEntries) {
                     throw ArchiveException(
-                        "This archive has more than " + limits.maxEntries + " entries.",
+                        ArchiveProblem.TOO_MANY_ENTRIES,
+                        limits.maxEntries.toLong(),
                     )
                 }
 
@@ -190,11 +192,11 @@ class SevenZExtractor(
                                 entryBytes += read
                                 totalBytes += read
                                 if (entryBytes > limits.maxEntryBytes) {
-                                    throw ArchiveException("An entry in this archive is too large.")
+                                    throw ArchiveException(ArchiveProblem.ENTRY_TOO_LARGE)
                                 }
                                 if (totalBytes > limits.maxTotalUncompressedBytes) {
                                     throw ArchiveException(
-                                        "This archive expands beyond the size limit.",
+                                        ArchiveProblem.EXPANDS_TOO_FAR,
                                     )
                                 }
                                 output.write(buffer, 0, read)

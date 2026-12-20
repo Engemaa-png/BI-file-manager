@@ -76,7 +76,7 @@ class SevenZArchiveTest {
             SevenZArchiveReader().list(ByteArrayInputStream(notAnArchive))
         }
 
-        assertTrue(error.message!!.contains("7z"))
+        assertEquals(ArchiveProblem.DAMAGED_SEVEN_Z, (error as ArchiveException).problem)
     }
 
     @Test

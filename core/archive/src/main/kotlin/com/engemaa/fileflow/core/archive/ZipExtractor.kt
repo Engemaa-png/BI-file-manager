@@ -32,7 +32,7 @@ class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
                 val entry = zip.nextEntry ?: break
                 seen++
                 if (seen > limits.maxEntries) {
-                    throw ArchiveException("This archive has more than " + limits.maxEntries + " entries.")
+                    throw ArchiveException(ArchiveProblem.TOO_MANY_ENTRIES, limits.maxEntries.toLong())
                 }
 
                 val path = ArchivePaths.sanitizeOrNull(entry.name)
@@ -63,10 +63,10 @@ class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
                                 entryBytes += read
                                 totalBytes += read
                                 if (entryBytes > limits.maxEntryBytes) {
-                                    throw ArchiveException("An entry in this archive is too large.")
+                                    throw ArchiveException(ArchiveProblem.ENTRY_TOO_LARGE)
                                 }
                                 if (totalBytes > limits.maxTotalUncompressedBytes) {
-                                    throw ArchiveException("This archive expands beyond the size limit.")
+                                    throw ArchiveException(ArchiveProblem.EXPANDS_TOO_FAR)
                                 }
                                 output.write(buffer, 0, read)
                             }

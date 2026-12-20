@@ -1265,4 +1265,14 @@
     <string name="item_name_taken">يوجد عنصر باسم %1$s هناك بالفعل.</string>
     <string name="item_did_not_arrive">%1$s لم يصل.</string>
     <string name="journal_line">%1$s: %2$s</string>
+
+    <string name="archive_too_many_entries">هذا الأرشيف فيه أكثر من %1$d عنصر.</string>
+    <string name="archive_too_much">هذا الأرشيف يحمل أكثر من %1$s.</string>
+    <string name="archive_entry_too_large">عنصر في هذا الأرشيف أكبر من المسموح.</string>
+    <string name="archive_expands_too_far">هذا الأرشيف يتجاوز حد الحجم عند فتحه.</string>
+    <string name="archive_no_room_open">لا مساحة لفتح هذا الأرشيف.</string>
+    <string name="archive_no_room_build">لا مساحة لبناء هذا الأرشيف.</string>
+    <string name="archive_entry_unwritable">تعذّرت كتابة عنصر من هذا الأرشيف.</string>
+    <string name="archive_damaged_zip">تعذّر فتح هذا الملف المضغوط. قد يكون تالفاً.</string>
+    <string name="archive_damaged_seven_z">تعذّر فتح أرشيف 7z هذا. قد يكون تالفاً.</string>
 </resources>

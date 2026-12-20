@@ -18,7 +18,7 @@ class ZipArchiveReader(private val limits: ArchiveLimits = ArchiveLimits()) {
                 val entry = zip.nextEntry ?: break
                 seen++
                 if (seen > limits.maxEntries) {
-                    throw ArchiveException("This archive has more than " + limits.maxEntries + " entries.")
+                    throw ArchiveException(ArchiveProblem.TOO_MANY_ENTRIES, limits.maxEntries.toLong())
                 }
                 val path = ArchivePaths.sanitizeOrNull(entry.name)
                 zip.closeEntry()

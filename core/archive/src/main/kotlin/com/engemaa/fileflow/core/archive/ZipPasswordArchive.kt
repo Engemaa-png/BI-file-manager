@@ -33,7 +33,7 @@ class ZipPasswordArchive(
                 }
                 seen++
                 if (seen > limits.maxEntries) {
-                    throw ArchiveException("This archive has more than " + limits.maxEntries + " entries.")
+                    throw ArchiveException(ArchiveProblem.TOO_MANY_ENTRIES, limits.maxEntries.toLong())
                 }
                 val path = ArchivePaths.sanitizeOrNull(header.fileName) ?: continue
                 entries += ZipEntryInfo(
@@ -73,7 +73,7 @@ class ZipPasswordArchive(
                 }
                 seen++
                 if (seen > limits.maxEntries) {
-                    throw ArchiveException("This archive has more than " + limits.maxEntries + " entries.")
+                    throw ArchiveException(ArchiveProblem.TOO_MANY_ENTRIES, limits.maxEntries.toLong())
                 }
                 val path = ArchivePaths.sanitizeOrNull(header.fileName)
                 if (path == null) {
@@ -99,8 +99,8 @@ class ZipPasswordArchive(
                             totalBytes += read
                             if (totalBytes > limits.maxTotalUncompressedBytes) {
                                 throw ArchiveException(
-                                    "This archive holds more than " +
-                                        limits.maxTotalUncompressedBytes + " bytes.",
+                                    ArchiveProblem.TOO_MUCH_UNCOMPRESSED,
+                                    limits.maxTotalUncompressedBytes,
                                 )
                             }
                             output.write(buffer, 0, read)
@@ -128,11 +128,11 @@ class ZipPasswordArchive(
     /** The library's own failures, said the way the rest of the app says them. */
     private fun said(error: Exception): ArchiveException = ArchiveException(
         when {
-            password == null -> ArchivePassword.NEEDS
-            isWrongPassword(error) -> ArchivePassword.WRONG
-            else -> "This ZIP cannot be opened. It may be damaged."
+            password == null -> ArchiveProblem.NEEDS_PASSWORD
+            isWrongPassword(error) -> ArchiveProblem.WRONG_PASSWORD
+            else -> ArchiveProblem.DAMAGED_ZIP
         },
-        error,
+        cause = error,
     )
 
     private fun isWrongPassword(error: Exception): Boolean {

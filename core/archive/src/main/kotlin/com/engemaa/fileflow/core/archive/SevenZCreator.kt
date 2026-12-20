@@ -25,7 +25,7 @@ class SevenZCreator {
         val temp = try {
             File.createTempFile("catfe-", ".7z")
         } catch (error: Exception) {
-            throw ArchiveException("There is no room to build this archive.", error)
+            throw ArchiveException(ArchiveProblem.NO_ROOM_TO_BUILD, cause = error)
         }
         try {
             SevenZOutputFile(temp).use { sevenZ ->

@@ -74,7 +74,7 @@ class ZipPasswordTest {
             }.exceptionOrNull()
 
             assertTrue(name + " failed: " + error, error is ArchiveException)
-            assertEquals(name, ArchivePassword.WRONG, (error as ArchiveException).message)
+            assertEquals(name, ArchiveProblem.WRONG_PASSWORD, (error as ArchiveException).problem)
         }
     }
 
@@ -86,7 +86,7 @@ class ZipPasswordTest {
             }.exceptionOrNull()
 
             assertTrue(name + " failed: " + error, error is ArchiveException)
-            assertEquals(name, ArchivePassword.NEEDS, (error as ArchiveException).message)
+            assertEquals(name, ArchiveProblem.NEEDS_PASSWORD, (error as ArchiveException).problem)
         }
     }
 }
