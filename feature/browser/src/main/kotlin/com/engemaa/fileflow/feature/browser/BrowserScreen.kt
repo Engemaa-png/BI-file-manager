@@ -851,6 +851,7 @@ fun BrowserScreen(
             onDismissRedo = actions.dismissRedo,
             onClear = actions.clearHistory,
             onBack = actions.closeHistory,
+            onSave = actions.setHistorySaved,
         )
     }
 

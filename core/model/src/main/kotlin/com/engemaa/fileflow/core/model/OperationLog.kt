@@ -75,6 +75,13 @@ data class LoggedOperation(
      */
     val legacySummary: String? = null,
     val entries: List<LoggedEntry> = emptyList(),
+    /**
+     * Whether he asked to keep this one.
+     *
+     * A saved row is never dropped to make room: the list is a window on the last fifty
+     * things that happened, and this is the one he said mattered.
+     */
+    val saved: Boolean = false,
 ) {
     /**
      * Whether the bin took these deletes, which is the only way a delete comes back.
@@ -124,9 +131,14 @@ object OperationLogRules {
         history: List<LoggedOperation>,
         operation: LoggedOperation,
         keep: Int = MAX_ENTRIES,
-    ): List<LoggedOperation> =
-        (listOf(operation) + history.filterNot { it.id == operation.id })
-            .take(keep.coerceAtLeast(1))
+    ): List<LoggedOperation> {
+        val others = history.filterNot { it.id == operation.id }
+        val room = keep.coerceAtLeast(1) - (if (operation.saved) 1 else 0)
+        val recent = others.filterNot { it.saved }.take(room.coerceAtLeast(0))
+        val saved = others.filter { it.saved }
+        // Saved rows sit at the front and never count against the window.
+        return (saved + listOf(operation) + recent)
+    }
 
     fun without(history: List<LoggedOperation>, id: String): List<LoggedOperation> =
         history.filterNot { it.id == id }

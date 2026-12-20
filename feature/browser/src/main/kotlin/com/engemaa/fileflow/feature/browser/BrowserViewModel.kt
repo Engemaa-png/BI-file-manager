@@ -5598,6 +5598,19 @@ class BrowserViewModel(
 
     /** Runs one long action, replacing any earlier one. */
     /** Adds one finished operation to the history, when a history is configured. */
+    /**
+     * Keeps one operation in the saved part of history, or lets it go again.
+     *
+     * His "زرار save عشان لو يوزر حابب يحفظ عملية معينة دائما": a saved row is not a copy, it
+     * is the same row marked, so undo still works on it and it still says what it did.
+     */
+    fun setHistorySaved(operation: LoggedOperation, saved: Boolean) {
+        val repository = historyRepository ?: return
+        repository.record(operation.copy(saved = saved))
+        _state.update { it.copy(history = repository.all()) }
+        setMessage(if (saved) "Saved in history" else "No longer saved")
+    }
+
     private fun record(
         kind: LoggedOperationKind,
         entries: List<LoggedEntry>,

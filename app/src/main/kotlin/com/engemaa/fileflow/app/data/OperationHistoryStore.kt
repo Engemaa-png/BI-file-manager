@@ -73,6 +73,7 @@ class OperationHistoryStore(context: Context) :
                     heldUntil = json.optLong("heldUntil").takeIf { it > 0L },
                     // Rows written before the record kept facts carry a finished sentence.
                     legacySummary = json.optString("summary").takeIf { it.isNotEmpty() },
+                    saved = json.optBoolean("saved"),
                     entries = (0 until entries.length()).mapNotNull { entryIndex ->
                         val entry = entries.optJSONObject(entryIndex) ?: return@mapNotNull null
                         LoggedEntry(
@@ -122,6 +123,7 @@ class OperationHistoryStore(context: Context) :
                     .put("destinationName", operation.destinationName ?: "")
                     .put("madeFolder", operation.madeFolder)
                     .put("heldUntil", operation.heldUntil ?: 0L)
+                    .put("saved", operation.saved)
                     .put("entries", entries),
             )
         }

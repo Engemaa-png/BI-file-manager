@@ -800,4 +800,7 @@
     <string name="compare_edit_line_title">السطر %1$d</string>
     <string name="compare_edit_save">احفظ السطر</string>
     <string name="compare_add_to_all">add to all: اكتبه في الملف التاني كمان</string>
+    <string name="history_save">احفظ</string>
+    <string name="history_saved">محفوظة</string>
+    <string name="history_saved_section">المحفوظة</string>
 </resources>

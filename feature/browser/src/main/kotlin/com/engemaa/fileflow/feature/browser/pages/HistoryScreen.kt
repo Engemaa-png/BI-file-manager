@@ -330,6 +330,8 @@ fun HistoryScreen(
     onBack: () -> Unit,
     /** The tag colours, which the theme owns and he can change there. */
     colours: HistoryTagColours = HistoryTagColours(),
+    /** Keeps a row in the saved part, or lets it go. */
+    onSave: (LoggedOperation, Boolean) -> Unit = { _, _ -> },
 ) {
     val undoable = history.count { it.undoable }
     var chosen by remember { mutableStateOf<LoggedOperationKind?>(null) }
@@ -462,12 +464,33 @@ fun HistoryScreen(
                     HorizontalDivider()
                 }
 
-                HistoryFilters.matching(history, chosen).forEach { operation ->
+                // The saved part comes first and on its own, so a row he kept is where he
+                // looks for it rather than fifty rows down among what happened since.
+                val kept = history.filter { it.saved }
+                if (kept.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.history_saved_section),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    kept.forEach { operation ->
+                        HistoryRow(
+                            operation = operation,
+                            colour = colours.of(operation.kind),
+                            whenItHappened = whenItHappened(operation.atMillis, locale),
+                            onUndo = { onUndo(operation) },
+                            onSave = { onSave(operation, false) },
+                        )
+                    }
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                }
+                HistoryFilters.matching(history.filterNot { it.saved }, chosen).forEach { operation ->
                     HistoryRow(
                         operation = operation,
                         colour = colours.of(operation.kind),
                         whenItHappened = whenItHappened(operation.atMillis, locale),
                         onUndo = { onUndo(operation) },
+                        onSave = { onSave(operation, true) },
                     )
                 }
 
@@ -521,6 +544,7 @@ private fun HistoryRow(
     colour: androidx.compose.ui.graphics.Color,
     whenItHappened: String,
     onUndo: () -> Unit,
+    onSave: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -576,6 +600,15 @@ private fun HistoryRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
+                // Keeping a row is not about whether it can still be undone: the point of
+                // saving one is to remember what happened, so it stays offered either way.
+                TextButton(onClick = onSave) {
+                    Text(
+                        stringResource(
+                            if (operation.saved) R.string.history_saved else R.string.history_save,
+                        ),
+                    )
+                }
                 // Only when it can still act: a button that cannot undo is a lie.
                 if (operation.undoable) {
                     TextButton(onClick = onUndo) { Text(stringResource(R.string.history_undo)) }

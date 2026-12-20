@@ -689,4 +689,7 @@
     <string name="compare_edit_line_title">Line %1$d</string>
     <string name="compare_edit_save">Save the line</string>
     <string name="compare_add_to_all">Add to all: write it into the other file too</string>
+    <string name="history_save">Save</string>
+    <string name="history_saved">Saved</string>
+    <string name="history_saved_section">Saved</string>
 </resources>
