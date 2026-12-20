@@ -27,6 +27,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.data.CollectionStore
+import com.engemaa.fileflow.feature.browser.textOrNull
+import com.engemaa.fileflow.feature.browser.Message
 
 /**
  * Adding several selected files to a collection in one action.
@@ -102,7 +104,7 @@ class CollectionSelectionTest {
         assertFalse("the selection is put away", viewModel.state.value.selectionMode)
         assertTrue(
             "the message says what happened: " + viewModel.state.value.message,
-            viewModel.state.value.message.orEmpty().contains("3 items added"),
+            viewModel.state.value.message?.textOrNull.orEmpty().contains("3 items added"),
         )
     }
 
@@ -116,7 +118,8 @@ class CollectionSelectionTest {
 
         assertFalse(viewModel.state.value.addSelectionToCollection)
         assertTrue(
-            viewModel.state.value.message.orEmpty().contains("Choose what should go"),
+            (viewModel.state.value.message as? Message.Words)?.id ==
+                com.engemaa.fileflow.feature.browser.R.string.msg_choose_collection_items,
         )
     }
 

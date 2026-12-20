@@ -271,7 +271,27 @@ fun BrowserScreen(
     val storageRootWord = stringResource(R.string.chrome_internal_storage)
 
     LaunchedEffect(state.message, state.messageVerdict, state.startNotice) {
-        val message = state.message
+        val message = state.message?.let { said ->
+            when (said) {
+                is Message.Words -> context.getString(
+                    said.id,
+                    *said.args.toTypedArray(),
+                )
+                is Message.Count -> context.resources.getQuantityString(
+                    said.id,
+                    said.count,
+                    said.count,
+                    *said.args.toTypedArray(),
+                )
+                is Message.Count -> context.resources.getQuantityString(
+                    said.id,
+                    said.count,
+                    said.count,
+                    *said.args.toTypedArray(),
+                )
+                is Message.Said -> said.text
+            }
+        }
             ?: state.startNotice?.let { notice -> context.getString(notice.messageRes) }
             ?: state.messageVerdict?.let { verdict -> SearchWords.verdict(context, verdict) }
         if (message != null) {

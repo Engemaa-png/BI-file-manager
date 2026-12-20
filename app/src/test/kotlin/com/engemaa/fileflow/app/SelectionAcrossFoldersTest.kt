@@ -27,6 +27,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.engemaa.fileflow.feature.browser.textOrNull
 
 /**
  * A selection that is not one folder's.
@@ -169,7 +170,7 @@ class SelectionAcrossFoldersTest {
         viewModel.delete(viewModel.state.value.selectedFiles)
 
         awaitCondition("the file that is still there goes") { !File(second, "two.txt").exists() }
-        val message = viewModel.state.value.message.orEmpty()
+        val message = viewModel.state.value.message?.textOrNull.orEmpty()
         assertTrue("the message says one had gone: " + message, message.contains("already gone"))
         assertFalse("nothing is left picked", viewModel.state.value.picked.isNotEmpty())
     }
@@ -194,7 +195,7 @@ class SelectionAcrossFoldersTest {
             !File(second, "two.txt").exists()
         }
         assertTrue("the moved file is not touched", moved.exists())
-        val message = viewModel.state.value.message.orEmpty()
+        val message = viewModel.state.value.message?.textOrNull.orEmpty()
         assertTrue("the message says one had gone: " + message, message.contains("already gone"))
     }
 

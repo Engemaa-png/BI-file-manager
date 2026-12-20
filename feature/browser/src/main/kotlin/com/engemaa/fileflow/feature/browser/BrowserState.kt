@@ -299,7 +299,7 @@ data class BrowserUiState(
      * stays as the fallback for a failure that has no better name.
      */
     val errorKind: StorageErrorKind? = null,
-    val message: String? = null,
+    val message: Message? = null,
 
     /** A message that is a fact about a result, said in the phone's language. */
     val messageVerdict: RevalidationVerdict? = null,
@@ -736,3 +736,35 @@ data class BrowserTab(
     val title: String,
     val crumbs: List<Crumb>,
 )
+
+/**
+ * A line the browser says when something finishes.
+ *
+ * The words live in the module's resources, in the language that is on: the view model has no
+ * Context, so it says which line and with what numbers, and the screen writes it. [Said] carries
+ * text that was already worded elsewhere - a report's own summary, or a failure the error words
+ * already turned into a sentence.
+ */
+sealed interface Message {
+    data class Words(@androidx.annotation.StringRes val id: Int, val args: List<Any> = emptyList()) : Message
+
+    /** A line with a count in it, so the language's own plural form is used. */
+    data class Count(
+        @androidx.annotation.PluralsRes val id: Int,
+        val count: Int,
+        val args: List<Any> = emptyList(),
+    ) : Message
+
+    /** A line with a count in it, so the language's own plural form is used. */
+    data class Count(
+        @androidx.annotation.PluralsRes val id: Int,
+        val count: Int,
+        val args: List<Any> = emptyList(),
+    ) : Message
+
+    data class Said(val text: String) : Message
+}
+
+/** The words a message already carries, or null when the screen has to write them. */
+val Message?.textOrNull: String?
+    get() = (this as? Message.Said)?.text

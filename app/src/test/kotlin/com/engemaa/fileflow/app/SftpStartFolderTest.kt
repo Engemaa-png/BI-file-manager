@@ -110,7 +110,7 @@ class SftpStartFolderTest {
     fun `no saved folder opens the top one and says nothing`() = runTest {
         val model = browser(null)
         awaitCondition("the top folder is open") { model.state.value.folderId == root.absolutePath }
-        assertTrue(model.state.value.message.isNullOrEmpty())
+        assertTrue(model.state.value.message == null)
         assertEquals(null, model.state.value.startNotice)
     }
 

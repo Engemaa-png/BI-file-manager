@@ -181,6 +181,11 @@ Three files in `docs` describe it:
   forms), the tools sheet, the bin's first-time explanation, and the banner that asks for all
   files access. What is left in English on a screen is the line the browser shows when something
   finishes, which is the next piece.
+  The first half of that is in: the lines the browser shows about hidden folders and
+  passphrases, tabs, creating and renaming, the bin, collections, archives, comparing, find and
+  replace, copying to the clipboard, the history switch and the search fingerprint now come from
+  resources in the three languages, with counts in each language's own plural forms. The view
+  model says which line and with what numbers; the screen writes it.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

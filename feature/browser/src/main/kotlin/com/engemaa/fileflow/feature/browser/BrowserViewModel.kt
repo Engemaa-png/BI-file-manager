@@ -538,7 +538,7 @@ class BrowserViewModel(
         val state = _state.value
         val folderId = state.folderId ?: return
         if (state.tabs.size >= tabLimit) {
-            setMessage("That is " + tabLimit + " tabs already. Close one to open another.")
+            setMessage(Message.Words(R.string.msg_tab_limit, listOf(tabLimit)))
             return
         }
         val tab = BrowserTab(
@@ -868,7 +868,7 @@ class BrowserViewModel(
                 val files = mutableListOf<Pair<SecretFile, StorageFile>>()
                 collectForSecret(folderId, "", files)
                 if (files.isEmpty()) {
-                    setMessage("There is nothing in this folder to hide.")
+                    setMessage(Message.Words(R.string.msg_nothing_to_hide))
                     return@runAction
                 }
                 // The bytes are read before the hide, because the hide hands them to the
@@ -892,7 +892,7 @@ class BrowserViewModel(
                     open = { wanted -> ByteArrayInputStream(bytes[wanted.path] ?: ByteArray(0)) },
                 )
                 if (made == null) {
-                    setMessage("The folder was not hidden: the passphrase is too short.")
+                    setMessage(Message.Words(R.string.msg_hide_passphrase_short))
                     return@runAction
                 }
                 // The folder on the device goes once its files are safely inside the app, so
@@ -907,7 +907,7 @@ class BrowserViewModel(
                 }
                 refreshSecrets()
                 _state.value.folderId?.let { loadNow(it) }
-                setMessage("Hidden: " + made.name)
+                setMessage(Message.Words(R.string.msg_hidden_named, listOf(made.name)))
             }
         }
     }
@@ -956,9 +956,7 @@ class BrowserViewModel(
             if (folders.isEmpty()) {
                 // Nothing to choose between, so the question is about this folder, as before.
                 if (parentId == null) {
-                    setMessage(
-                        "This folder has no folder above it, so there is nowhere to hide it from.",
-                    )
+                    setMessage(Message.Words(R.string.msg_hide_no_parent))
                     return@trackedLaunch
                 }
                 openHideQuestion(target = null)
@@ -1039,10 +1037,7 @@ class BrowserViewModel(
         if (parentId != null) {
             val taken = secretBridge?.atParent(parentId, gesture, tapFileName)
             if (taken != null) {
-                setMessage(
-                    "Another hidden folder in this one already opens that way. " +
-                        "Pick a different gesture or a different file.",
-                )
+                setMessage(Message.Words(R.string.msg_hide_gesture_taken))
                 return
             }
         }
@@ -1107,7 +1102,7 @@ class BrowserViewModel(
         val bridge = secretBridge ?: return false
         val id = _state.value.secretUnlockFor ?: return false
         if (!bridge.opens(id, text)) {
-            setMessage("That passphrase does not open it. Try again.")
+            setMessage(Message.Words(R.string.msg_passphrase_wrong))
             return false
         }
         _state.update { it.copy(secretUnlockFor = null) }
@@ -1226,7 +1221,7 @@ class BrowserViewModel(
                         },
                     )
                 }
-                if (!still) setMessage("The folder is back on the device.")
+                if (!still) setMessage(Message.Words(R.string.msg_folder_restored))
             }
         }
     }
@@ -1235,7 +1230,16 @@ class BrowserViewModel(
     fun openSecret(id: String, passphrase: String): Boolean {
         val bridge = secretBridge ?: return false
         val opens = bridge.opens(id, passphrase)
-        setMessage(if (opens) "Open: " + (bridge.folders().firstOrNull { it.id == id }?.name.orEmpty()) else "That passphrase does not open it.")
+        setMessage(
+            if (opens) {
+                Message.Words(
+                    R.string.msg_opened_named,
+                    listOf(bridge.folders().firstOrNull { it.id == id }?.name.orEmpty()),
+                )
+            } else {
+                Message.Words(R.string.msg_passphrase_wrong)
+            },
+        )
         return opens
     }
 
@@ -1263,7 +1267,7 @@ class BrowserViewModel(
         val bridge = secretBridge ?: return
         bridge.forget(id)
         refreshSecrets()
-        setMessage("The hidden folder is gone, with what was in it.")
+        setMessage(Message.Words(R.string.msg_hidden_folder_gone))
     }
 
     /** Re-reads the hidden folders, for the screen that lists them. */
@@ -1535,10 +1539,7 @@ class BrowserViewModel(
      * opens the name question at all.
      */
     fun refuseCreateHere() {
-        setMessage(
-            "This collection has no folder of its own, so there is nowhere to create " +
-                "it. Choose a folder for the collection first.",
-        )
+        setMessage(Message.Words(R.string.msg_collection_no_folder))
     }
 
     /** Creates an empty file in the folder being browsed, or in the collection's folder. */
@@ -1595,7 +1596,13 @@ class BrowserViewModel(
                 } else {
                     loadNow(target)
                 }
-                setMessage(if (folder) "Folder created" else "Created " + created.name)
+                setMessage(
+                    if (folder) {
+                        Message.Words(R.string.msg_folder_created)
+                    } else {
+                        Message.Words(R.string.msg_created_named, listOf(created.name))
+                    },
+                )
             }
         }
     }
@@ -1643,7 +1650,7 @@ class BrowserViewModel(
                         trigger = BinTrigger.EDIT,
                     )
                 }
-                setMessage("Renamed to " + FileNames.normalize(newName))
+                setMessage(Message.Words(R.string.msg_renamed_to, listOf(FileNames.normalize(newName))))
             }
         }
     }
@@ -1840,14 +1847,14 @@ class BrowserViewModel(
         val bridge = binBridge ?: return
         bridge.drop(item.id)
         refreshBin()
-        setMessage("Removed " + item.name + " from the bin")
+        setMessage(Message.Words(R.string.msg_removed_from_bin, listOf(item.name)))
     }
 
     fun emptyBin() {
         val bridge = binBridge ?: return
         val gone = bridge.empty()
         refreshBin()
-        setMessage(if (gone == 1) "Emptied the bin: 1 item" else "Emptied the bin: " + gone + " items")
+        setMessage(Message.Count(R.plurals.msg_bin_emptied, gone))
     }
 
     /**
@@ -1867,7 +1874,7 @@ class BrowserViewModel(
         fromThisPlace: Boolean,
     ) {
         if (files.isEmpty()) {
-            setMessage("Nothing was picked, so nothing was carried.")
+            setMessage(Message.Words(R.string.msg_nothing_picked))
             return
         }
         trackedLaunch {
@@ -1950,7 +1957,7 @@ class BrowserViewModel(
     fun compareClash(file: StorageFile) {
         val existing = _state.value.items.firstOrNull { it.name == file.name && it.id != file.id }
         if (existing == null) {
-            setMessage("Nothing here has that name any more, so there is nothing to compare.")
+            setMessage(Message.Words(R.string.msg_nothing_to_compare))
             return
         }
         trackedLaunch {
@@ -2082,7 +2089,7 @@ class BrowserViewModel(
         val replacements = request?.replacements ?: emptySet()
         val carrying = clipboard.files.filterNot { it.name in skipped }
         if (carrying.isEmpty()) {
-            setMessage("Nothing was carried: the files that were going are the same as the ones here.")
+            setMessage(Message.Words(R.string.msg_nothing_carried_same))
             return
         }
         val here = _state.value.items
@@ -2213,12 +2220,12 @@ class BrowserViewModel(
     fun share(files: List<StorageFile>) {
         val source = shareUriSource
         if (source == null) {
-            setMessage("This location cannot be shared.")
+            setMessage(Message.Words(R.string.msg_cannot_share_location))
             return
         }
         val uris = files.mapNotNull { source.shareUriFor(it.id) }
         if (uris.isEmpty()) {
-            setMessage("These files cannot be shared.")
+            setMessage(Message.Words(R.string.msg_cannot_share_files))
             return
         }
         _events.tryEmit(BrowserEvent.ShareFiles(uris))
@@ -2344,7 +2351,7 @@ class BrowserViewModel(
         )
         loadNow(folderId)
         _state.update { it.copy(selection = emptySet(), picked = emptyMap()) }
-        setMessage("Created " + targetName)
+        setMessage(Message.Words(R.string.msg_created_named, listOf(targetName)))
     }
 
     /**
@@ -2359,7 +2366,7 @@ class BrowserViewModel(
         val repository = collectionRepository ?: return
         val collection = _state.value.collections.firstOrNull { it.id == collectionId }
         if (collection == null) {
-            setMessage("That collection is gone")
+            setMessage(Message.Words(R.string.msg_collection_gone))
             return
         }
         val already = collection.entries.map { entry -> entry.providerId + "|" + entry.fileId }.toSet()
@@ -2472,7 +2479,7 @@ class BrowserViewModel(
     fun cancelArchiveConflict() {
         pendingArchive = null
         _state.update { it.copy(archiveConflict = null) }
-        setMessage("Nothing was packed")
+        setMessage(Message.Words(R.string.msg_nothing_packed))
     }
 
     /**
@@ -2552,9 +2559,9 @@ class BrowserViewModel(
                         setMessage(said)
                     } else if (askOnFailure) {
                         _state.update { it.copy(extractionRetry = archive) }
-                        setMessage("This archive could not be opened. Try the other method.")
+                        setMessage(Message.Words(R.string.msg_archive_open_other_method))
                     } else {
-                        setMessage("This archive could not be opened either way.")
+                        setMessage(Message.Words(R.string.msg_archive_open_failed))
                     }
                     return@runAction
                 }
@@ -2562,7 +2569,7 @@ class BrowserViewModel(
                     if (askOnFailure) {
                         _state.update { it.copy(extractionRetry = archive) }
                     }
-                    setMessage("This archive is empty or unreadable.")
+                    setMessage(Message.Words(R.string.msg_archive_empty))
                     return@runAction
                 }
                 val baseName = FileNames.baseName(archive.name)
@@ -3525,7 +3532,7 @@ class BrowserViewModel(
     fun startAddSelectionToCollection() {
         val state = _state.value
         if (state.selectedFiles.isEmpty()) {
-            setMessage("Choose what should go into the collection first")
+            setMessage(Message.Words(R.string.msg_choose_collection_items))
             return
         }
         _state.update {
@@ -4060,7 +4067,7 @@ class BrowserViewModel(
     fun openBatchRename() {
         val files = _state.value.selectedFiles
         if (files.isEmpty()) {
-            setMessage("Select the files to rename first.")
+            setMessage(Message.Words(R.string.msg_select_to_rename))
             return
         }
         _state.update { it.copy(batchRenameOpen = true, renameTexts = emptyMap()) }
@@ -4125,13 +4132,13 @@ class BrowserViewModel(
             return
         }
         if (!BatchRename.canApply(steps)) {
-            setMessage("That pattern cannot be used for all of them.")
+            setMessage(Message.Words(R.string.msg_pattern_not_for_all))
             return
         }
         val changes = BatchRename.changes(steps)
         if (changes.isEmpty()) {
             _state.update { it.copy(batchRenameOpen = false) }
-            setMessage("Nothing would change.")
+            setMessage(Message.Words(R.string.msg_nothing_would_change))
             return
         }
         trackedLaunch {
@@ -4167,7 +4174,7 @@ class BrowserViewModel(
                 record(LoggedOperationKind.RENAME, done)
                 _state.update { it.copy(batchRenameOpen = false, selection = emptySet(), picked = emptyMap(), selectionMode = false) }
                 loadNow(folderId)
-                setMessage("Renamed " + done.size + " items")
+                setMessage(Message.Count(R.plurals.msg_renamed_count, done.size))
             }
         }
     }
@@ -4187,15 +4194,15 @@ class BrowserViewModel(
     fun compareSelection() {
         val files = _state.value.selectedFiles
         if (files.size != 2) {
-            setMessage("Select exactly two files to compare.")
+            setMessage(Message.Words(R.string.msg_select_two_to_compare))
             return
         }
         if (files.any { it.isDirectory }) {
-            setMessage("Only files can be compared, not folders.")
+            setMessage(Message.Words(R.string.msg_compare_files_only))
             return
         }
         if (files.any { PreviewRules.kindFor(it.name) != com.engemaa.fileflow.core.model.PreviewKind.TEXT }) {
-            setMessage("Only text files can be compared.")
+            setMessage(Message.Words(R.string.msg_compare_text_only))
             return
         }
         val first = files[0]
@@ -4333,7 +4340,7 @@ class BrowserViewModel(
     fun replaceInDiff(find: String, replace: String) {
         val diff = _state.value.diff ?: return
         if (find.isEmpty()) {
-            setMessage("Type the text to replace first.")
+            setMessage(Message.Words(R.string.msg_type_replacement))
             return
         }
         val ignoreCase = diff.strictness == DiffStrictness.LOOSE
@@ -4344,7 +4351,7 @@ class BrowserViewModel(
         val places = TextReplace.count(diff.firstText, find, ignoreCase) +
             TextReplace.count(diff.secondText, find, ignoreCase)
         if (places == 0) {
-            setMessage("That text is in neither file.")
+            setMessage(Message.Words(R.string.msg_text_in_neither))
             return
         }
         trackedLaunch {
@@ -4570,7 +4577,7 @@ class BrowserViewModel(
         val target = if (keepFirst) diff.secondFile else diff.firstFile
         val text = if (keepFirst) diff.firstText else diff.secondText
         if (source == null || target == null) {
-            setMessage("One of the two files cannot be written back.")
+            setMessage(Message.Words(R.string.msg_file_not_writable))
             return
         }
         trackedLaunch {
@@ -4622,7 +4629,7 @@ class BrowserViewModel(
             }
         }
         if (shown.isEmpty()) {
-            setMessage("There is nothing on the screen to copy.")
+            setMessage(Message.Words(R.string.msg_nothing_to_copy))
             return
         }
         val text = shown.joinToString("\n") { line ->
@@ -4633,7 +4640,7 @@ class BrowserViewModel(
             }
         }
         _events.tryEmit(BrowserEvent.CopyText(text))
-        setMessage("Copied " + shown.size + " lines")
+        setMessage(Message.Count(R.plurals.msg_copied_lines, shown.size))
     }
 
     /**
@@ -4649,7 +4656,7 @@ class BrowserViewModel(
                 PreviewRules.kindFor(it.name) == com.engemaa.fileflow.core.model.PreviewKind.TEXT
         }
         if (textFiles.size < 2) {
-            setMessage("Pick two or more text files to compare.")
+            setMessage(Message.Words(R.string.msg_pick_two_or_more))
             return
         }
         trackedLaunch {
@@ -4797,7 +4804,7 @@ class BrowserViewModel(
         val query = tools.hashQuery.replace(" ", "").replace(":", "").lowercase()
         val folderId = state.folderId ?: return
         if (query.isEmpty()) {
-            setMessage("Type a fingerprint to look for first.")
+            setMessage(Message.Words(R.string.msg_type_fingerprint))
             return
         }
         trackedLaunch {
@@ -4945,7 +4952,7 @@ class BrowserViewModel(
         val tools = _state.value.tools ?: return
         val chosen = tools.emptyFolders.filter { it.file.id in tools.emptyChosen }
         if (chosen.isEmpty()) {
-            setMessage("Nothing is ticked, so nothing was deleted.")
+            setMessage(Message.Words(R.string.msg_nothing_ticked_deleted))
             return
         }
         _state.update {
@@ -5271,7 +5278,7 @@ class BrowserViewModel(
         val tools = _state.value.tools ?: return
         val chosenIds = tools.spaceChosen
         if (chosenIds.isEmpty()) {
-            setMessage("Nothing is ticked, so nothing was compressed.")
+            setMessage(Message.Words(R.string.msg_nothing_ticked_compressed))
             return
         }
         val chosen = tools.space.filter { it.id != null && it.id in chosenIds }
@@ -5626,8 +5633,13 @@ class BrowserViewModel(
         setMessage(text)
     }
 
+    private fun setMessage(message: Message) {
+        _state.update { it.copy(message = message) }
+    }
+
+    /** Text that was worded elsewhere: a report's summary, or a failure already said. */
     private fun setMessage(text: String) {
-        _state.update { it.copy(message = text) }
+        setMessage(Message.Said(text))
     }
 
     /** Runs one long action, replacing any earlier one. */
@@ -5642,7 +5654,13 @@ class BrowserViewModel(
         val repository = historyRepository ?: return
         repository.record(operation.copy(saved = saved))
         _state.update { it.copy(history = repository.all()) }
-        setMessage(if (saved) "Saved in history" else "No longer saved")
+        setMessage(
+                if (saved) {
+                    Message.Words(R.string.msg_saved_history)
+                } else {
+                    Message.Words(R.string.msg_no_longer_saved)
+                },
+            )
     }
 
     private fun record(
@@ -5706,7 +5724,7 @@ class BrowserViewModel(
      */
     fun finishInterrupted(request: RepeatRequest) {
         if (request.files.isEmpty()) {
-            setMessage("There was nothing left to run.")
+            setMessage(Message.Words(R.string.msg_nothing_left_to_run))
             return
         }
         val moving = request.kind == RepeatKind.MOVE

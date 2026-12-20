@@ -27,6 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.data.CollectionStore
+import com.engemaa.fileflow.feature.browser.textOrNull
 
 /**
  * Creating a file inside a collection.
@@ -194,7 +195,7 @@ class CollectionCreateTest {
 
         viewModel.createFile("note.txt")
 
-        val message = viewModel.state.value.message.orEmpty()
+        val message = viewModel.state.value.message?.textOrNull.orEmpty()
         assertTrue(
             "the message explains what to do: " + message,
             message.contains("no folder", ignoreCase = true),
