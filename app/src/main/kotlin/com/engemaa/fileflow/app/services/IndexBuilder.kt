@@ -22,6 +22,16 @@ data class IndexBuildResult(
     val entries: List<IndexEntry>,
     val stoppedEarly: Boolean,
     val foldersSkipped: Int,
+    /**
+     * What this build added, and how much of it was already in the group.
+     *
+     * A rebuild of a phone that has not changed much is almost all "already there", and
+     * saying so is the difference between a rebuild he can trust and one that looks like it
+     * did the same work again. A first build has nothing to compare with, so both stay zero
+     * and the line says nothing about new or old.
+     */
+    val newItems: Int = 0,
+    val sameItems: Int = 0,
 )
 
 /**

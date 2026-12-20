@@ -453,6 +453,15 @@
         <item quantity="many">%1$d عنصراً</item>
         <item quantity="other">%1$d عنصر</item>
     </plurals>
+    <string name="index_report_changed">%1$s (%2$s، %3$s)</string>
+    <plurals name="index_new_items">
+        <item quantity="one">%1$d جديد</item>
+        <item quantity="other">%1$d جديد</item>
+    </plurals>
+    <plurals name="index_same_items">
+        <item quantity="one">%1$d موجود بالفعل</item>
+        <item quantity="other">%1$d موجود بالفعل</item>
+    </plurals>
     <plurals name="index_folders_unread">
         <item quantity="one">تعذّرت قراءة مجلد واحد</item>
         <item quantity="two">تعذّرت قراءة مجلدين</item>

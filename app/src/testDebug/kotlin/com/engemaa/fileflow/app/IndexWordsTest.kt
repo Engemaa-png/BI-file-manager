@@ -183,6 +183,43 @@ class IndexWordsTest {
     }
 
     @Test
+    fun `a rebuild says what it added and what was already there`() {
+        val context = english()
+        val entries = (1..3).map { number ->
+            com.engemaa.fileflow.core.index.IndexEntry(
+                fileId = "f$number",
+                providerId = "p",
+                name = "file$number.jpg",
+                folderId = "folder",
+                path = "Folder/file$number.jpg",
+                isDirectory = false,
+                sizeBytes = 1L,
+                modifiedAt = null,
+            )
+        }
+        val rebuilt = IndexBuildResult(
+            entries = entries,
+            stoppedEarly = false,
+            foldersSkipped = 0,
+            newItems = 2,
+            sameItems = 1,
+        )
+        assertEquals(
+            "Photos: 3 items (2 new, 1 already there)",
+            buildReportLine(context, IndexGroup(id = "a", name = "Photos"), rebuilt),
+        )
+        // A first build has nothing to compare with and says nothing about new or old.
+        assertEquals(
+            "Photos: 3 items",
+            buildReportLine(
+                context,
+                IndexGroup(id = "a", name = "Photos"),
+                rebuilt.copy(newItems = 0, sameItems = 0),
+            ),
+        )
+    }
+
+    @Test
     fun `how long ago something was read reads in the app language`() {
         val english = english()
         val now = 1_800_000_000_000L

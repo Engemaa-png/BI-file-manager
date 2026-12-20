@@ -747,6 +747,11 @@ Three files in `docs` describe it:
   after it lands ("Index built: Everything, 4,120 items"). Asking for a second build
   while one is running says one is already going rather than starting a second walk of
   the phone.
+- A rebuild says what it changed: the line that lands reads "Photos: 3 items (2 new,
+  1 already there)". The count of what was already there is read from the rows before
+  they are replaced, which is the only record of the previous build. A first build has
+  nothing to compare with, so it says nothing about new or old rather than calling
+  every item new.
 - A build replaces that group's rows in one transaction, and records when it ran
   and how many items it holds. A group half written would answer with half a
   device, so either the new build lands or the old one stays.

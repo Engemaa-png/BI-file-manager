@@ -31,11 +31,18 @@ internal suspend fun buildIndexGroup(
         scope = group.scope,
         onProgress = onProgress,
     )
+    // What was there before this build, so the line can say what changed. It is read
+    // before the rows are replaced, because after that they are gone.
+    val before = store.entryKeys(group.id)
     store.replaceEntries(group.id, built.entries, System.currentTimeMillis())
+    val counted = built.copy(
+        newItems = if (before.isEmpty()) 0 else built.entries.count { store.entryKey(it) !in before },
+        sameItems = if (before.isEmpty()) 0 else built.entries.count { store.entryKey(it) in before },
+    )
     // The scan is finished and its rows are written: a rule that asked to run after a scan
     // runs now. One hook, in the one place both routes build an index.
     onScanFinished()
-    built
+    counted
 }
 
 /**
@@ -60,6 +67,24 @@ internal fun buildReportLine(
         ),
     )
     if (built.stoppedEarly) line = context.getString(R.string.index_report_stopped, line)
+    // A rebuild says what it changed. A first build has nothing to compare with, so it says
+    // nothing rather than claiming every item is new.
+    if (built.sameItems > 0) {
+        line = context.getString(
+            R.string.index_report_changed,
+            line,
+            context.resources.getQuantityString(
+                R.plurals.index_new_items,
+                built.newItems,
+                built.newItems,
+            ),
+            context.resources.getQuantityString(
+                R.plurals.index_same_items,
+                built.sameItems,
+                built.sameItems,
+            ),
+        )
+    }
     if (built.foldersSkipped > 0) {
         line = context.getString(
             R.string.index_report_and,

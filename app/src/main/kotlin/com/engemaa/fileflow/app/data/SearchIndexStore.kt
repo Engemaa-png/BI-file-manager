@@ -117,6 +117,34 @@ class SearchIndexStore(context: Context) {
         }
     }
 
+    /**
+     * The keys of what a group already holds, before a rebuild replaces it.
+     *
+     * A rebuild needs to say what it added and what it found already there, and the rows it
+     * is about to delete are the only record of what "already there" means.
+     */
+    fun entryKeys(groupId: String): Set<String> = runCatching {
+        val db = helper.readableDatabase
+        db.query(
+            TABLE,
+            arrayOf(COL_PROVIDER, COL_FILE),
+            "$COL_GROUP = ?",
+            arrayOf(groupId),
+            null,
+            null,
+            null,
+        ).use { cursor ->
+            buildSet {
+                while (cursor.moveToNext()) {
+                    add(cursor.getString(0) + "\u0000" + cursor.getString(1))
+                }
+            }
+        }
+    }.getOrDefault(emptySet())
+
+    /** The key a build uses to tell a new item from one it already had. */
+    fun entryKey(entry: IndexEntry): String = entry.providerId + "\u0000" + entry.fileId
+
     /** Replaces one group's entries in a single transaction, and records the build. */
     fun replaceEntries(groupId: String, entries: List<IndexEntry>, builtAt: Long) {
         val db = helper.writableDatabase

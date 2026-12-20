@@ -247,6 +247,54 @@ class IndexTest {
     }
 
     @Test
+    fun `every so many hours is the number he typed`() {
+        val now = 1_700_000_000_000L
+        val hour = 60 * 60 * 1000L
+        val everyThree = IndexGroup(
+            id = "h",
+            name = "Every three hours",
+            updateMode = IndexUpdateMode.AUTOMATIC,
+            frequency = IndexFrequency.HOURLY,
+            every = 3,
+            state = IndexState(builtAt = now - 2 * hour, entries = 1),
+        )
+
+        // Two hours after a build set to every three is not due; the number is the period.
+        assertTrue("not due before the third hour", !everyThree.due(now))
+        assertTrue("due once three hours have gone", everyThree.due(now + hour))
+    }
+
+    @Test
+    fun `opening a folder rebuilds only the groups that watch that folder`() {
+        val now = 1_700_000_000_000L
+        fun group(id: String, frequency: IndexFrequency, folder: String, mode: IndexUpdateMode = IndexUpdateMode.AUTOMATIC) =
+            IndexGroup(
+                id = id,
+                name = id,
+                scope = IndexScope(
+                    kind = IndexScopeKind.FOLDER,
+                    folders = listOf(IndexFolder(id = folder, path = folder)),
+                ),
+                updateMode = mode,
+                frequency = frequency,
+                state = IndexState(builtAt = now, entries = 1),
+            )
+
+        val groups = listOf(
+            group("watching", IndexFrequency.ON_FOLDER_OPEN, "folder-a"),
+            group("elsewhere", IndexFrequency.ON_FOLDER_OPEN, "folder-b"),
+            group("by-the-clock", IndexFrequency.DAILY, "folder-a"),
+            group("manual", IndexFrequency.ON_FOLDER_OPEN, "folder-a", IndexUpdateMode.MANUAL),
+        )
+
+        val due = IndexRebuildRules.dueOnFolderOpen(groups, "folder-a", now)
+
+        assertEquals(listOf("watching"), due.map { it.id })
+        // A folder-open group is never rebuilt by the clock: that is what it asked for.
+        assertEquals(emptyList<String>(), IndexRebuildRules.dueOnClock(groups, now).map { it.id })
+    }
+
+    @Test
     fun `a group needs a name that is not blank and not taken`() {
         val existing = listOf(IndexGroup(id = "a", name = "Python files"))
 
