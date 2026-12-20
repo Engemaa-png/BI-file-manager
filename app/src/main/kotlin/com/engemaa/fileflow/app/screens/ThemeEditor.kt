@@ -77,8 +77,16 @@ internal fun ThemeEditor(
     themes: List<com.engemaa.fileflow.app.SavedTheme> = emptyList(),
     onKeepTheme: (String, ThemeSettings) -> Unit = { _, _ -> },
     onForgetTheme: (String) -> Unit = {},
+    /**
+     * A theme to start the draft from, when he picked a kept one before the editor opened.
+     *
+     * The kept themes are on the Themes page as well as in here, so a tap there has to hand
+     * the editor the colours it should open on; without this the editor opened on the saved
+     * theme and the tap looked like it had done nothing.
+     */
+    startFrom: ThemeSettings? = null,
 ) {
-    var draft by remember { mutableStateOf(saved) }
+    var draft by remember { mutableStateOf(startFrom ?: saved) }
     var editing by remember { mutableStateOf<ThemeEditorSection?>(null) }
     var askingToSave by remember { mutableStateOf(false) }
     var naming by remember { mutableStateOf(false) }
@@ -132,47 +140,12 @@ internal fun ThemeEditor(
         // and keep it, switch between them with one tap. A saved theme is put into the draft
         // rather than onto the app, so the old/new comparison and Save still decide what he
         // ends up with.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.theme_saved_title),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = { naming = true }) {
-                Text(stringResource(R.string.theme_saved_keep))
-            }
-        }
-        if (themes.isEmpty()) {
-            Text(
-                text = stringResource(R.string.theme_saved_none),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            themes.forEach { theme ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable { draft = theme.settings }
-                            .padding(vertical = 6.dp),
-                    ) {
-                        Text(text = theme.name, style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            text = stringResource(R.string.theme_saved_load),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(onClick = { onForgetTheme(theme.name) }) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = stringResource(R.string.theme_saved_forget),
-                        )
-                    }
-                }
-            }
-        }
+        SavedThemesBlock(
+            themes = themes,
+            onLoad = { draft = it },
+            onForget = onForgetTheme,
+            onKeep = { naming = true },
+        )
 
         ThemeEditorSection.entries.forEach { entry ->
             Card(
@@ -460,6 +433,67 @@ private fun draftOf(
         historyPacked = saved.historyPacked,
         historyOther = saved.historyOther,
     )
+}
+
+/**
+ * The themes he kept, as a list he can load or forget.
+ *
+ * It is drawn twice: inside the editor, where a tap puts the theme into the draft, and on
+ * the Themes page with the editor closed, where a tap opens the editor on that theme. He
+ * kept a theme, went back, and found nothing - the list was only ever inside the editor, so
+ * keeping one looked like it had saved a name and no more. The same list is in both places
+ * now, and only the editor offers Keep, because only it has a draft to keep.
+ */
+@Composable
+internal fun SavedThemesBlock(
+    themes: List<com.engemaa.fileflow.app.SavedTheme>,
+    onLoad: (ThemeSettings) -> Unit,
+    onForget: (String) -> Unit,
+    onKeep: (() -> Unit)? = null,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(R.string.theme_saved_title),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f),
+        )
+        if (onKeep != null) {
+            TextButton(onClick = onKeep) {
+                Text(stringResource(R.string.theme_saved_keep))
+            }
+        }
+    }
+    if (themes.isEmpty()) {
+        Text(
+            text = stringResource(R.string.theme_saved_none),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    themes.forEach { theme ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onLoad(theme.settings) }
+                    .padding(vertical = 6.dp),
+            ) {
+                Text(text = theme.name, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = stringResource(R.string.theme_saved_load),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = { onForget(theme.name) }) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.theme_saved_forget),
+                )
+            }
+        }
+    }
 }
 
 /**

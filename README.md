@@ -1321,6 +1321,11 @@ Three files in `docs` describe it:
   is a short list of the four things a theme is made of, and each line opens an editor
   holding only that one thing. That editor opens inside Settings, not over it: back
   goes to the editor's list, and back again to Settings.
+- Themes he keeps by name are on the Themes page itself, not only inside the editor: a
+  tap on one opens the editor already wearing it, and the bin beside it forgets it. The
+  same list sits at the top of the editor, where Keep is, because that is where a draft
+  exists to be kept. He kept a theme, came back out, and found no sign of it - the list
+  lived only inside the editor, so keeping one looked like saving a name and nothing else.
 - Nothing an editor does reaches the app until Save. He edits a copy, so a colour he
   does not like is left behind by Cancel, and cancelling one section keeps what he had
   already done in the others. Leaving the editor with unsaved changes asks whether to

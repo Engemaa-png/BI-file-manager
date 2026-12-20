@@ -36,6 +36,51 @@ class SavedThemesTest {
         assertEquals(kept, back)
     }
 
+    /**
+     * Every part of the theme, kept and read back.
+     *
+     * He said a kept theme came back as a name and nothing else. The store is written by
+     * hand, one key per field, so a field that is written but never read (or the other way
+     * round) is exactly how a theme loses its colours without anything looking broken. This
+     * one names every field the theme has, so adding a field and forgetting the store fails
+     * here rather than on his phone.
+     */
+    @Test
+    fun `a kept theme brings back every colour it had`() {
+        val whole = SavedTheme(
+            name = "Everything",
+            settings = ThemeSettings(
+                mode = ThemeMode.LIGHT,
+                accentSeed = 0xFF203040.toInt(),
+                backgroundUri = "content://pictures/9",
+                backgroundDim = 0.25f,
+                surfaceTint = 0xFF010203.toInt(),
+                textColour = 0xFF040506.toInt(),
+                typeface = AppTypeface.SERIF,
+                panelAlpha = 0.55f,
+                menuSurface = 0xFF070809.toInt(),
+                menuText = 0xFF0A0B0C.toInt(),
+                settingsSurface = 0xFF0D0E0F.toInt(),
+                settingsText = 0xFF101112.toInt(),
+                backgroundColour = 0xFF131415.toInt(),
+                frameSurface = 0xFF161718.toInt(),
+                separatorColour = 0xFF191A1B.toInt(),
+                textWeight = AppTextWeight.LIGHT,
+                folderColour = 0xFF1C1D1E.toInt(),
+                toolsSurface = 0xFF1F2021.toInt(),
+                historyCopy = 0xFF222324.toInt(),
+                historyDelete = 0xFF252627.toInt(),
+                historyMove = 0xFF28292A.toInt(),
+                historyRename = 0xFF2B2C2D.toInt(),
+                historyUnpacked = 0xFF2E2F30.toInt(),
+                historyPacked = 0xFF313233.toInt(),
+                historyOther = 0xFF343536.toInt(),
+            ),
+        )
+        val back = SavedThemesStore.decode(SavedThemesStore.encode(listOf(whole)))
+        assertEquals(listOf(whole), back)
+    }
+
     @Test
     fun `a theme without a colour keeps the absence`() {
         val plain = SavedTheme("Plain", ThemeSettings(textColour = null, surfaceTint = null))

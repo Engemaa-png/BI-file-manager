@@ -235,6 +235,9 @@ internal fun SettingsScreen(
 ) {
     var openSection by rememberSaveable { mutableStateOf(openSection) }
     var themeEditorOpen by rememberSaveable { mutableStateOf(false) }
+    // The kept theme he tapped on the Themes page, which the editor opens on. Cleared when
+    // the editor closes, so opening it again starts from the theme the app is wearing.
+    var themeStart by remember { mutableStateOf<ThemeSettings?>(null) }
     // A notification tap lands on the run it was about, not on the top of the list.
     LaunchedEffect(openAutomationRun) {
         if (openAutomationRun != null) openSection = SettingsSection.AUTOMATIONS.name
@@ -337,14 +340,31 @@ internal fun SettingsScreen(
                             onSave = { saved ->
                                 onThemeChange(saved)
                                 themeEditorOpen = false
+                                themeStart = null
                             },
-                            onClose = { themeEditorOpen = false },
+                            onClose = {
+                                themeEditorOpen = false
+                                themeStart = null
+                            },
                             onPreview = onPreviewTheme,
                             themes = savedThemes,
                             onKeepTheme = onKeepTheme,
                             onForgetTheme = onForgetTheme,
+                            startFrom = themeStart,
                         )
                     } else {
+                        // The kept themes are here as well as inside the editor. He kept one,
+                        // came back out, and there was no sign of it: the list only lived in
+                        // the editor, so the theme he named looked like a name and nothing
+                        // else. A tap here opens the editor already wearing it.
+                        SavedThemesBlock(
+                            themes = savedThemes,
+                            onLoad = {
+                                themeStart = it
+                                themeEditorOpen = true
+                            },
+                            onForget = onForgetTheme,
+                        )
                         ThemeEditorEntry(
                             theme = theme,
                             onOpen = { themeEditorOpen = true },
