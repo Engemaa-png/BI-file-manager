@@ -30,7 +30,6 @@ import com.engemaa.fileflow.core.automation.AutomationReports
 import com.engemaa.fileflow.core.automation.AutomationRuns
 import com.engemaa.fileflow.core.automation.RunItem
 import com.engemaa.fileflow.core.automation.RunState
-import com.engemaa.fileflow.core.automation.summaryText
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -90,7 +89,7 @@ internal fun AutomationRunsSection(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(rule.ruleName, style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        text = AutomationReports.summary(rule),
+                        text = AutomationWords.totals(context, rule),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -277,7 +276,7 @@ internal fun shareSummary(
     context: android.content.Context,
     totals: List<AutomationReports.Totals>,
 ) {
-    val text = AutomationReports.summaryText(totals, System.currentTimeMillis())
+    val text = AutomationWords.summaryText(context, totals, System.currentTimeMillis())
     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(

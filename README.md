@@ -160,6 +160,12 @@ Three files in `docs` describe it:
   is read back as it was written and shown as that build's words, because guessing what they
   meant would be worse. The report file a run writes, the notification it raises, and the text
   the share sheet carries all use the same words, so nothing about one run is said two ways.
+- The totals under the runs are worded by the app too. "3 runs, 12 matched, 10 done, 2 refused
+  (83% of actions worked), 1 finished cleanly. About 1.2 s a run. Most often refused because:
+  a file with that name is already there" used to be built in the core, which has no language;
+  the core counts now and the app says it, in the same words the run rows use, and the report
+  a schedule writes is worded the same way so a summary that arrives on its own matches one he
+  asked for.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

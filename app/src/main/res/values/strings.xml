@@ -966,6 +966,27 @@
         <item quantity="one">%1$d refused</item>
         <item quantity="other">%1$d refused</item>
     </plurals>
+    <string name="totals_no_runs">No runs yet.</string>
+    <plurals name="totals_runs">
+        <item quantity="one">%1$d run</item>
+        <item quantity="other">%1$d runs</item>
+    </plurals>
+    <string name="totals_nothing_matched">%1$s, nothing matched.</string>
+    <string name="totals_line">%1$s, %2$d matched, %3$d done, %4$d refused (%5$d%% of actions worked)</string>
+    <plurals name="totals_clean_runs">
+        <item quantity="one">%1$d finished cleanly</item>
+        <item quantity="other">%1$d finished cleanly</item>
+    </plurals>
+    <string name="totals_clean">, %1$s</string>
+    <string name="totals_average">. About %1$s a run</string>
+    <string name="totals_common">. Most often refused because: %1$s</string>
+    <string name="totals_report_title">Catfe automation summary</string>
+    <string name="totals_report_written">Written %1$s</string>
+    <string name="totals_report_nothing">Nothing has run yet.</string>
+    <string name="totals_report_rule">  %1$s, %2$d done, %3$d refused</string>
+    <string name="totals_report_average">  Average run %1$s, last run %2$s</string>
+    <string name="totals_report_last">  Last run %1$s</string>
+    <string name="totals_report_common">  Most often refused: %1$s</string>
 
     <string name="automation_add_action">Add an action</string>
 

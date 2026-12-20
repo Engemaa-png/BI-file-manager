@@ -942,6 +942,27 @@
         <item quantity="one">%1$d abgelehnt</item>
         <item quantity="other">%1$d abgelehnt</item>
     </plurals>
+    <string name="totals_no_runs">Noch keine Läufe.</string>
+    <plurals name="totals_runs">
+        <item quantity="one">%1$d Lauf</item>
+        <item quantity="other">%1$d Läufe</item>
+    </plurals>
+    <string name="totals_nothing_matched">%1$s, nichts passte.</string>
+    <string name="totals_line">%1$s, %2$d passten, %3$d erledigt, %4$d abgelehnt (%5$d%% der Aktionen klappten)</string>
+    <plurals name="totals_clean_runs">
+        <item quantity="one">%1$d endete sauber</item>
+        <item quantity="other">%1$d endeten sauber</item>
+    </plurals>
+    <string name="totals_clean">, %1$s</string>
+    <string name="totals_average">. Etwa %1$s je Lauf</string>
+    <string name="totals_common">. Am häufigsten abgelehnt, weil: %1$s</string>
+    <string name="totals_report_title">Catfe-Automatisierung, Zusammenfassung</string>
+    <string name="totals_report_written">Geschrieben am %1$s</string>
+    <string name="totals_report_nothing">Es ist noch nichts gelaufen.</string>
+    <string name="totals_report_rule">  %1$s, %2$d erledigt, %3$d abgelehnt</string>
+    <string name="totals_report_average">  Durchschnittlicher Lauf %1$s, letzter Lauf %2$s</string>
+    <string name="totals_report_last">  Letzter Lauf %1$s</string>
+    <string name="totals_report_common">  Am häufigsten abgelehnt: %1$s</string>
 
     <string name="automation_add_action">Aktion hinzufügen</string>
 

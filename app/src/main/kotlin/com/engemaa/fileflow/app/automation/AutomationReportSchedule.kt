@@ -8,7 +8,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.engemaa.fileflow.core.automation.AutomationReports
-import com.engemaa.fileflow.core.automation.summaryText
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
@@ -76,7 +75,7 @@ internal object AutomationReportWrite {
         val folder = File(schedule.folder)
         if (!folder.isDirectory && !folder.mkdirs()) return null
         val totals = AutomationReports.of(AutomationRunStore(context).runs())
-        val text = AutomationReports.summaryText(totals, now)
+        val text = AutomationWords.summaryText(context, totals, now)
         val stamp = DateTimeFormatter.ofPattern("yyyy-MM-dd")
             .format(Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()))
         // The date is in the name, so a summary written twice in a day replaces itself

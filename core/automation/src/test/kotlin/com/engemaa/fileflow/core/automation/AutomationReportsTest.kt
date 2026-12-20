@@ -22,16 +22,16 @@ class AutomationReportsTest {
         items = items,
     )
 
-    private fun ok(path: String) = RunItem(path, "moveTo", "moved", true)
+    private fun ok(path: String) = RunItem(path, "moveTo", RunOutcome.Moved("/there"), true)
 
-    private fun no(path: String, why: String) = RunItem(path, "moveTo", why, false)
+    private fun no(path: String, why: RefusalReason) = RunItem(path, "moveTo", RunOutcome.Refused(why), false)
 
     @Test
     fun `totals add up per rule, newest rule first`() {
         val totals = AutomationReports.of(
             listOf(
                 run("a", "Tidy", 1_000, listOf(ok("/1"), ok("/2"))),
-                run("a", "Tidy", 2_000, listOf(ok("/3"), no("/4", "a file with that name is already there"))),
+                run("a", "Tidy", 2_000, listOf(ok("/3"), no("/4", RefusalReason.NameTaken))),
                 run("b", "Older", 500, listOf(ok("/5"))),
             ),
         )
@@ -42,39 +42,35 @@ class AutomationReportsTest {
         assertEquals(3, first.done)
         assertEquals(1, first.refused)
         assertEquals(75, first.successRate)
-        assertEquals("a file with that name is already there", first.commonRefusal)
+        assertEquals(RunOutcome.Refused(RefusalReason.NameTaken), first.commonRefusal)
     }
 
     @Test
     fun `the most common refusal is the one named`() {
         val totals = AutomationReports.of(
             listOf(
-                run("a", "Tidy", 1_000, listOf(no("/1", "busy"), no("/2", "busy"), no("/3", "gone"))),
+                run(
+                    "a",
+                    "Tidy",
+                    1_000,
+                    listOf(
+                        no("/1", RefusalReason.DeleteFailed),
+                        no("/2", RefusalReason.DeleteFailed),
+                        no("/3", RefusalReason.NameTaken),
+                    ),
+                ),
             ),
         ).single()
-        assertEquals("busy", totals.commonRefusal)
+        assertEquals(RunOutcome.Refused(RefusalReason.DeleteFailed), totals.commonRefusal)
     }
 
     @Test
-    fun `a rule with runs but nothing matched says so instead of dividing by nothing`() {
+    fun `a rule with runs but nothing matched divides by nothing safely`() {
         val totals = AutomationReports.of(
             listOf(run("a", "Tidy", 1_000, emptyList())),
         ).single()
         assertEquals(0, totals.successRate)
-        assertTrue(AutomationReports.summary(totals).contains("nothing matched"))
-    }
-
-    @Test
-    fun `the summary line carries the numbers a person asks for`() {
-        val totals = AutomationReports.of(
-            listOf(run("a", "Tidy", 1_000, listOf(ok("/1"), no("/2", "busy")))),
-        ).single()
-        val line = AutomationReports.summary(totals)
-        assertTrue(line.contains("1 run"))
-        assertTrue(line.contains("1 done"))
-        assertTrue(line.contains("1 refused"))
-        assertTrue(line.contains("50% of actions worked"))
-        assertTrue(line.contains("busy"))
+        assertEquals(0, totals.done + totals.refused)
     }
 }
 
@@ -124,12 +120,13 @@ class AutomationReportsDurationTest {
     }
 
     @Test
-    fun `the summary carries the time and the clean runs`() {
+    fun `the time and the clean runs are counted for the screen to word`() {
+        // The sentence is the app's now, in the language that is on; what is decided here is
+        // the average and how many runs ended with nothing left over.
         val totals = AutomationReports.of(
             listOf(run(1_000, 1_500, RunState.SUCCEEDED, true)),
         ).single()
-        val line = AutomationReports.summary(totals)
-        assertTrue(line.contains("1 finished cleanly"))
-        assertTrue(line.contains("About 1.5 s a run"))
+        assertEquals(1_500L, totals.averageMillis)
+        assertEquals(1, totals.cleanRuns)
     }
 }

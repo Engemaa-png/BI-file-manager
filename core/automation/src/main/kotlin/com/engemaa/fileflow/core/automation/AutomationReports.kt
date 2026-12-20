@@ -21,7 +21,7 @@ object AutomationReports {
         val refused: Int,
         val lastRunAt: Long,
         /** The refusal seen most often, when anything was refused. */
-        val commonRefusal: String?,
+        val commonRefusal: RunOutcome?,
         /** How long a run takes on average, from the runs that finished. Zero when none did. */
         val averageMillis: Long = 0L,
         /** Runs that finished with nothing refused. */
@@ -77,65 +77,5 @@ object AutomationReports {
         else -> (millis / 60_000L).toString() + " min"
     }
 
-    /** One line for a rule's totals, or the plain truth when there is nothing to add up. */
-    fun summary(totals: Totals): String {
-        if (totals.runs == 0) return "No runs yet."
-        val runs = totals.runs.toString() + (if (totals.runs == 1) " run" else " runs")
-        if (totals.done + totals.refused == 0) {
-            return runs + ", nothing matched."
-        }
-        val base = runs + ", " + totals.matched + " matched, " + totals.done + " done, " +
-            totals.refused + " refused (" + totals.successRate + "% of actions worked)" +
-            if (totals.cleanRuns > 0) ", " + totals.cleanRuns + " finished cleanly" else ""
-        val time = duration(totals.averageMillis).let {
-            if (it.isEmpty()) "" else ". About " + it + " a run"
-        }
-        val common = totals.commonRefusal
-        return base + time + (if (common == null) "" else ". Most often refused because: " + common)
-    }
 }
 
-/**
- * The totals as one plain-text report.
- *
- * It is the same text whether it is shared by hand or written by a schedule, so a report
- * that arrives on its own says exactly what one he asked for says. Nothing is measured
- * here that is not already in the run records: a rule that did not run is not in it.
- */
-fun AutomationReports.summaryText(
-    totals: List<AutomationReports.Totals>,
-    writtenAt: Long,
-    zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
-): String = buildString {
-    val stamp = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm")
-        .format(java.time.Instant.ofEpochMilli(writtenAt).atZone(zone))
-    val day = java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm")
-    appendLine("Catfe automation summary")
-    appendLine("Written " + stamp)
-    appendLine()
-    if (totals.isEmpty()) {
-        appendLine("Nothing has run yet.")
-        return@buildString
-    }
-    totals.forEach { total ->
-        appendLine(total.ruleName)
-        appendLine(
-            "  " + total.runs + (if (total.runs == 1) " run, " else " runs, ") +
-                total.done + " done, " + total.refused + " refused",
-        )
-        if (total.averageMillis > 0) {
-            appendLine("  Average run " + seconds(total.averageMillis) + ", last run " +
-                day.format(java.time.Instant.ofEpochMilli(total.lastRunAt).atZone(zone)))
-        } else {
-            appendLine("  Last run " + day.format(java.time.Instant.ofEpochMilli(total.lastRunAt).atZone(zone)))
-        }
-        total.commonRefusal?.let { appendLine("  Most often refused: " + it) }
-        appendLine()
-    }
-}
-
-/** A duration in whole seconds, because a report is read, not timed. */
-private fun seconds(millis: Long): String {
-    val whole = (millis / 1000).coerceAtLeast(1)
-    return if (whole == 1L) "1 second" else whole.toString() + " seconds"
-}

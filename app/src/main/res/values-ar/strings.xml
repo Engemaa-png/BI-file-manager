@@ -1041,6 +1041,35 @@
         <item quantity="many">رُفض %1$d</item>
         <item quantity="other">رُفض %1$d</item>
     </plurals>
+    <string name="totals_no_runs">لا توجد تشغيلات بعد.</string>
+    <plurals name="totals_runs">
+        <item quantity="zero">لا تشغيلات</item>
+        <item quantity="one">تشغيل واحد</item>
+        <item quantity="two">تشغيلان</item>
+        <item quantity="few">%1$d تشغيلات</item>
+        <item quantity="many">%1$d تشغيلًا</item>
+        <item quantity="other">%1$d تشغيل</item>
+    </plurals>
+    <string name="totals_nothing_matched">%1$s، ولم يطابق شيء.</string>
+    <string name="totals_line">%1$s، طابق %2$d، وتم %3$d، ورُفض %4$d (%5$d%% من الإجراءات نجحت)</string>
+    <plurals name="totals_clean_runs">
+        <item quantity="zero">لم ينتهِ أي منها نظيفًا</item>
+        <item quantity="one">انتهى واحد نظيفًا</item>
+        <item quantity="two">انتهى اثنان نظيفين</item>
+        <item quantity="few">انتهت %1$d نظيفة</item>
+        <item quantity="many">انتهى %1$d نظيفًا</item>
+        <item quantity="other">انتهى %1$d نظيفًا</item>
+    </plurals>
+    <string name="totals_clean">، %1$s</string>
+    <string name="totals_average">. في نحو %1$s للتشغيل</string>
+    <string name="totals_common">. الأكثر رفضًا كان بسبب: %1$s</string>
+    <string name="totals_report_title">ملخص أتمتة Catfe</string>
+    <string name="totals_report_written">كُتب في %1$s</string>
+    <string name="totals_report_nothing">لم يعمل شيء بعد.</string>
+    <string name="totals_report_rule">  %1$s، تم %2$d، رُفض %3$d</string>
+    <string name="totals_report_average">  متوسط التشغيل %1$s، وآخر تشغيل %2$s</string>
+    <string name="totals_report_last">  آخر تشغيل %1$s</string>
+    <string name="totals_report_common">  الأكثر رفضًا: %1$s</string>
 
     <string name="automation_add_action">إضافة إجراء</string>
 

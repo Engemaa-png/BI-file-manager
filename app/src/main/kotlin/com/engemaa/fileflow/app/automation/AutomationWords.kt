@@ -26,6 +26,7 @@ import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.app.screens.describe
 import com.engemaa.fileflow.core.automation.RunOutcome
 import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.AutomationReports
 
 /**
  * The words of an automation.
@@ -464,6 +465,100 @@ internal object AutomationWords {
                 verdicts(context, stopped),
             )
             context.getString(R.string.automation_reason_block, reason.blockNumber, line)
+        }
+    }
+
+    /**
+     * One rule's totals, in the language that is on.
+     *
+     * The core counts; the words are here. Every count carries the language's own plural
+     * form, and the commonest refusal is named with the same words the run rows use.
+     */
+    fun totals(context: Context, totals: AutomationReports.Totals): String {
+        if (totals.runs == 0) return context.getString(R.string.totals_no_runs)
+        val runs = context.resources.getQuantityString(
+            R.plurals.totals_runs,
+            totals.runs,
+            totals.runs,
+        )
+        if (totals.done + totals.refused == 0) {
+            return context.getString(R.string.totals_nothing_matched, runs)
+        }
+        var line = context.getString(
+            R.string.totals_line,
+            runs,
+            totals.matched,
+            totals.done,
+            totals.refused,
+            totals.successRate,
+        )
+        if (totals.cleanRuns > 0) {
+            line += context.getString(
+                R.string.totals_clean,
+                context.resources.getQuantityString(
+                    R.plurals.totals_clean_runs,
+                    totals.cleanRuns,
+                    totals.cleanRuns,
+                ),
+            )
+        }
+        val average = AutomationReports.duration(totals.averageMillis)
+        if (average.isNotEmpty()) line += context.getString(R.string.totals_average, average)
+        totals.commonRefusal?.let { common ->
+            line += context.getString(R.string.totals_common, runOutcome(context, common))
+        }
+        return line
+    }
+
+    /**
+     * The totals as one plain-text report.
+     *
+     * The same text whether it is shared by hand or written by a schedule, so a report that
+     * arrives on its own says exactly what one he asked for says.
+     */
+    fun summaryText(
+        context: Context,
+        totals: List<AutomationReports.Totals>,
+        writtenAt: Long,
+        zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+    ): String = buildString {
+        val stamp = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm")
+            .format(java.time.Instant.ofEpochMilli(writtenAt).atZone(zone))
+        val day = java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm")
+        appendLine(context.getString(R.string.totals_report_title))
+        appendLine(context.getString(R.string.totals_report_written, stamp))
+        appendLine()
+        if (totals.isEmpty()) {
+            appendLine(context.getString(R.string.totals_report_nothing))
+            return@buildString
+        }
+        totals.forEach { total ->
+            appendLine(total.ruleName)
+            appendLine(
+                context.getString(
+                    R.string.totals_report_rule,
+                    context.resources.getQuantityString(
+                        R.plurals.totals_runs,
+                        total.runs,
+                        total.runs,
+                    ),
+                    total.done,
+                    total.refused,
+                ),
+            )
+            val last = day.format(java.time.Instant.ofEpochMilli(total.lastRunAt).atZone(zone))
+            val average = AutomationReports.duration(total.averageMillis)
+            if (average.isNotEmpty()) {
+                appendLine(context.getString(R.string.totals_report_average, average, last))
+            } else {
+                appendLine(context.getString(R.string.totals_report_last, last))
+            }
+            total.commonRefusal?.let { common ->
+                appendLine(
+                    context.getString(R.string.totals_report_common, runOutcome(context, common)),
+                )
+            }
+            appendLine()
         }
     }
 
