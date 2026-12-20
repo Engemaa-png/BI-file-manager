@@ -3970,6 +3970,9 @@ class BrowserViewModel(
                             },
                         )
                     }
+                    // An index is the app's own record, not a file: there is nothing here
+                    // to put back, and the row says so instead of offering it.
+                    LoggedOperationKind.INDEX_BUILD, LoggedOperationKind.INDEX_DELETE -> Unit
                 }
                 repository.remove(operation.id)
                 _state.update { it.copy(history = repository.all()) }
@@ -4061,6 +4064,7 @@ class BrowserViewModel(
                         _state.update { it.copy(redoOffer = null) }
                         return@runAction
                     }
+                    LoggedOperationKind.INDEX_BUILD, LoggedOperationKind.INDEX_DELETE -> Unit
                 }
                 _state.update { it.copy(redoOffer = null) }
                 folderId?.let { loadNow(it) }
@@ -5663,6 +5667,26 @@ class BrowserViewModel(
                     Message.Words(R.string.msg_no_longer_saved)
                 },
             )
+    }
+
+    /**
+     * Keeps an index built, or an index thrown away, in the history.
+     *
+     * He asked for it there: an index is work the app did for him, and the history is where
+     * he looks for what the app did. The row names the group and says how many items the
+     * build took, and nothing in it can be undone, because no file moved.
+     */
+    fun recordIndex(kind: LoggedOperationKind, groupName: String) {
+        val repository = historyRepository ?: return
+        repository.record(
+            LoggedOperation(
+                id = java.util.UUID.randomUUID().toString(),
+                kind = kind,
+                atMillis = System.currentTimeMillis(),
+                entries = listOf(LoggedEntry(name = groupName)),
+            ),
+        )
+        _state.update { it.copy(history = repository.all()) }
     }
 
     private fun record(

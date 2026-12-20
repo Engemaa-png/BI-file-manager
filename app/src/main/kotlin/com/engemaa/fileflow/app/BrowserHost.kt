@@ -898,6 +898,7 @@ internal fun BrowserHost(
             // A group that was just built or changed is what the search chips
             // read, so the browser is told rather than left showing the old list.
             onBuilt = { viewModel.refreshIndexes() },
+            onRecorded = { kind, name -> viewModel.recordIndex(kind, name) },
             onBack = { indexGroupsOpen = false },
         )
         return

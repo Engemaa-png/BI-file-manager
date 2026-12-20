@@ -84,6 +84,8 @@ internal fun IndexGroupsScreen(
     currentFolderId: String?,
     currentFolderPath: String,
     onBuilt: () -> Unit = {},
+    /** An index built or thrown away, so the history can say so. */
+    onRecorded: (com.engemaa.fileflow.core.model.LoggedOperationKind, String) -> Unit = { _, _ -> },
     onBack: () -> Unit,
 ) {
     var groups by remember { mutableStateOf(store.groups()) }
@@ -135,6 +137,7 @@ internal fun IndexGroupsScreen(
         }
         reload()
         onBuilt()
+        onRecorded(com.engemaa.fileflow.core.model.LoggedOperationKind.INDEX_BUILD, group.name)
     }
 
     Column(
@@ -227,6 +230,10 @@ internal fun IndexGroupsScreen(
                                 store.deleteGroup(group.id)
                                 reload()
                                 onBuilt()
+                                onRecorded(
+                                    com.engemaa.fileflow.core.model.LoggedOperationKind.INDEX_DELETE,
+                                    group.name,
+                                )
                             },
                             enabled = buildingId != group.id,
                         ) { Text(stringResource(R.string.index_delete)) }

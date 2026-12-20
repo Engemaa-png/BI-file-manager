@@ -1047,4 +1047,9 @@
     <string name="tag_panel_close">Liste schließen</string>
     <string name="tag_panel_empty">Hier trägt nichts diesen Tag.</string>
     <string name="tag_panel_more">und %1$d weitere</string>
+    <string name="history_index_built_one">Index für %1$s gebaut</string>
+    <string name="history_index_deleted_one">Index für %1$s verworfen</string>
+    <string name="history_kind_index_build">Index gebaut</string>
+    <string name="history_kind_index_delete">Index entfernt</string>
+    <string name="history_index_no_undo">Keine Datei bewegt, also nichts rückgängig zu machen.</string>
 </resources>

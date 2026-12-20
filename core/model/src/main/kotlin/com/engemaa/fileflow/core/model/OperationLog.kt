@@ -1,7 +1,22 @@
 package com.engemaa.fileflow.core.model
 
 /** The operations worth remembering, in the order a person thinks of them. */
-enum class LoggedOperationKind { CREATE, RENAME, COPY, MOVE, ZIP, EXTRACTED, DELETE, REPLACE }
+enum class LoggedOperationKind {
+    CREATE,
+    RENAME,
+    COPY,
+    MOVE,
+    ZIP,
+    EXTRACTED,
+    DELETE,
+    REPLACE,
+
+    /** An index built for a group, which is work on the app's own records. */
+    INDEX_BUILD,
+
+    /** An index thrown away, with the group it belonged to named. */
+    INDEX_DELETE,
+}
 
 /**
  * One item as it was before an operation, so the operation can be reversed.
@@ -99,6 +114,9 @@ data class LoggedOperation(
             LoggedOperationKind.DELETE -> fromBin
             // A replace comes back only when the text it overwrote was kept.
             LoggedOperationKind.REPLACE -> entries.all { it.previousText != null }
+            // An index is the app's own record of files, not the files: there is nothing in
+            // the folders to put back, so it is not offered.
+            LoggedOperationKind.INDEX_BUILD, LoggedOperationKind.INDEX_DELETE -> false
             else -> true
         }
 

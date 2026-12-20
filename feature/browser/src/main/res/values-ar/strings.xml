@@ -1289,4 +1289,9 @@
     <string name="tag_panel_close">إغلاق القائمة</string>
     <string name="tag_panel_empty">لا شيء هنا يحمل هذا الوسم.</string>
     <string name="tag_panel_more">و%1$d غيرها</string>
+    <string name="history_index_built_one">بُني فهرس %1$s</string>
+    <string name="history_index_deleted_one">حُذف فهرس %1$s</string>
+    <string name="history_kind_index_build">فهرس مبني</string>
+    <string name="history_kind_index_delete">فهرس محذوف</string>
+    <string name="history_index_no_undo">لم يُنقل أي ملف، فلا شيء للتراجع عنه.</string>
 </resources>

@@ -127,6 +127,11 @@ object HistoryWords {
                 } else {
                     pluralStringResource(R.plurals.history_unpacked_anywhere, count, count)
                 }
+            // One row is one group, so there is no count to put in the plural forms here.
+            LoggedOperationKind.INDEX_BUILD ->
+                stringResource(R.string.history_index_built_one, first)
+            LoggedOperationKind.INDEX_DELETE ->
+                stringResource(R.string.history_index_deleted_one, first)
             LoggedOperationKind.DELETE -> {
                 val said = if (count == 1) {
                     stringResource(R.string.history_deleted_one, first)
@@ -211,6 +216,7 @@ object HistoryWords {
                 LoggedOperationKind.DELETE -> from ?: (to ?: "") + tail
                 LoggedOperationKind.CREATE -> (to ?: "") + tail
                 LoggedOperationKind.ZIP, LoggedOperationKind.EXTRACTED -> (to ?: "") + tail
+                LoggedOperationKind.INDEX_BUILD, LoggedOperationKind.INDEX_DELETE -> ""
                 LoggedOperationKind.REPLACE -> (to ?: from ?: "") + tail
             }
         }
@@ -235,6 +241,8 @@ object HistoryWords {
             LoggedOperationKind.CREATE -> (first?.name ?: "") + tail
             LoggedOperationKind.ZIP -> operation.destinationName ?: (first?.name ?: "")
             LoggedOperationKind.EXTRACTED -> operation.destinationName ?: (first?.name ?: "")
+            // The row's heading already names the group, so the second line stays empty.
+            LoggedOperationKind.INDEX_BUILD, LoggedOperationKind.INDEX_DELETE -> ""
         }
     }
 
@@ -249,6 +257,7 @@ object HistoryWords {
         LoggedOperationKind.EXTRACTED -> R.string.history_undo_extract
         LoggedOperationKind.DELETE -> R.string.history_undo_delete
         LoggedOperationKind.REPLACE -> R.string.history_undo_replace
+        LoggedOperationKind.INDEX_BUILD, LoggedOperationKind.INDEX_DELETE -> 0
     }
 }
 
@@ -277,6 +286,8 @@ object HistoryFilters {
         LoggedOperationKind.EXTRACTED -> R.string.history_kind_extract
         LoggedOperationKind.DELETE -> R.string.history_kind_delete
         LoggedOperationKind.REPLACE -> R.string.history_kind_replace
+        LoggedOperationKind.INDEX_BUILD -> R.string.history_kind_index_build
+        LoggedOperationKind.INDEX_DELETE -> R.string.history_kind_index_delete
     }
 }
 
@@ -308,6 +319,8 @@ data class HistoryTagColours(
         LoggedOperationKind.EXTRACTED -> unpacked
         LoggedOperationKind.ZIP -> packed
         LoggedOperationKind.CREATE, LoggedOperationKind.REPLACE -> other
+        LoggedOperationKind.INDEX_BUILD -> packed
+        LoggedOperationKind.INDEX_DELETE -> delete
     }
 }
 
@@ -630,10 +643,12 @@ private fun HistoryRow(
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = if (operation.undoable) {
-                        stringResource(HistoryWords.undoHint(operation.kind))
-                    } else {
-                        stringResource(R.string.history_gone_for_good)
+                    text = when {
+                        operation.undoable -> stringResource(HistoryWords.undoHint(operation.kind))
+                        operation.kind == LoggedOperationKind.INDEX_BUILD ||
+                            operation.kind == LoggedOperationKind.INDEX_DELETE ->
+                            stringResource(R.string.history_index_no_undo)
+                        else -> stringResource(R.string.history_gone_for_good)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

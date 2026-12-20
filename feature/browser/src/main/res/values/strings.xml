@@ -1054,4 +1054,9 @@
     <string name="tag_panel_close">Put the list away</string>
     <string name="tag_panel_empty">Nothing here carries this tag.</string>
     <string name="tag_panel_more">and %1$d more</string>
+    <string name="history_index_built_one">Built the index for %1$s</string>
+    <string name="history_index_deleted_one">Threw away the index for %1$s</string>
+    <string name="history_kind_index_build">Index built</string>
+    <string name="history_kind_index_delete">Index removed</string>
+    <string name="history_index_no_undo">No file moved, so there is nothing to undo.</string>
 </resources>

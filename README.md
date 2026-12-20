@@ -247,6 +247,9 @@ Three files in `docs` describe it:
   refusing the second request, so its buttons are open now and a group waiting its turn says so.
   Changing or deleting is only held back for the group that is being built, and a new group can
   be made at any time.
+  An index built, and an index thrown away, are rows in the history now: the row names the group,
+  the filter has a word for each, and the row says plainly that no file moved so there is
+  nothing to undo, rather than offering an undo that would do nothing.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he
