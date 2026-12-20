@@ -203,6 +203,8 @@ Three files in `docs` describe it:
   and how many items were done, skipped or failed, and an extraction reports how many entries
   came out and how many did not, so the line that sums either of them up is written in the
   language that is on rather than assembled in English where there is no language at all.
+  The two lines an archive says when it wants a password, and the line that says an index
+  already has that name, are resources too.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

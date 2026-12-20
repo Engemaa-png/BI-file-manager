@@ -1196,4 +1196,8 @@
         <item quantity="many">فشل %1$d</item>
         <item quantity="other">فشل %1$d</item>
     </plurals>
+
+    <string name="msg_index_name_same">هذا الاسم هو نفسه. اكتب اسماً آخر.</string>
+    <string name="msg_archive_password_needed">هذا الأرشيف يحتاج كلمة مرور.</string>
+    <string name="msg_archive_password_wrong">كلمة المرور هذه لا تفتح هذا الأرشيف.</string>
 </resources>

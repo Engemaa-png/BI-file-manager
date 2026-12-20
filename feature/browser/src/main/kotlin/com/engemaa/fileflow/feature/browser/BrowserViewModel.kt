@@ -2424,7 +2424,7 @@ class BrowserViewModel(
                         duplicate = pending.duplicate,
                         remaining = pending.remaining,
                     ),
-                    message = Message.Said("That name is the same one. Type a different name."),
+                    message = Message.Words(R.string.msg_index_name_same),
                 )
             }
             return
@@ -2548,7 +2548,13 @@ class BrowserViewModel(
                     val said = (error as? ArchiveException)?.message.orEmpty()
                     if (said == ArchivePassword.NEEDS || said == ArchivePassword.WRONG) {
                         _state.update { it.copy(archivePasswordAsk = archive) }
-                        setMessage(said)
+                        setMessage(
+                            if (said == ArchivePassword.WRONG) {
+                                Message.Words(R.string.msg_archive_password_wrong)
+                            } else {
+                                Message.Words(R.string.msg_archive_password_needed)
+                            },
+                        )
                     } else if (askOnFailure) {
                         _state.update { it.copy(extractionRetry = archive) }
                         setMessage(Message.Words(R.string.msg_archive_open_other_method))
@@ -2636,7 +2642,7 @@ class BrowserViewModel(
                             if (!isSevenZ && password == null && !ArchivePassword.looksEncrypted(error)) {
                                 Message.Words(R.string.msg_zip_needs_password)
                             } else {
-                                Message.Said(ArchivePassword.NEEDS)
+                                Message.Words(R.string.msg_archive_password_needed)
                             },
                         )
                     } else {

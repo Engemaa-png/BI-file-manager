@@ -970,4 +970,8 @@
         <item quantity="one">%1$d fehlgeschlagen</item>
         <item quantity="other">%1$d fehlgeschlagen</item>
     </plurals>
+
+    <string name="msg_index_name_same">Der Name ist derselbe. Gib einen anderen ein.</string>
+    <string name="msg_archive_password_needed">Dieses Archiv braucht ein Passwort.</string>
+    <string name="msg_archive_password_wrong">Dieses Passwort öffnet das Archiv nicht.</string>
 </resources>

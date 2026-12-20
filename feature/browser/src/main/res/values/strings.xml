@@ -977,4 +977,8 @@
         <item quantity="one">%1$d failed</item>
         <item quantity="other">%1$d failed</item>
     </plurals>
+
+    <string name="msg_index_name_same">That name is the same one. Type a different name.</string>
+    <string name="msg_archive_password_needed">This archive needs a password.</string>
+    <string name="msg_archive_password_wrong">That password does not open this archive.</string>
 </resources>
