@@ -80,8 +80,9 @@ class TemplateManifestTest {
         val read = TemplateManifest.read(manifest(entry(schema = 0)))
 
         assertTrue(read.entries.isEmpty())
+        // A schema of 0 means the entry says nothing about its shape at all.
         assertEquals(
-            TemplateProblem.EntryOlderShape("Old APKs", 0),
+            TemplateProblem.EntryNoShape("Old APKs"),
             read.refused.first(),
         )
     }
