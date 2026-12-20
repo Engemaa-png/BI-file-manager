@@ -416,6 +416,22 @@
     <string name="index_freq_hourly">Every hour</string>
     <string name="index_freq_daily">Every day</string>
     <string name="index_freq_weekly">Every week</string>
+    <string name="index_freq_folder_open">Every time the folder opens</string>
+    <string name="index_freq_count">How many</string>
+    <string name="index_rebuilt_folder_open">rebuilt every time its folder opens</string>
+    <string name="index_rebuilt_every">rebuilt %1$s</string>
+    <plurals name="index_every_hours">
+        <item quantity="one">every hour</item>
+        <item quantity="other">every %1$d hours</item>
+    </plurals>
+    <plurals name="index_every_days">
+        <item quantity="one">every day</item>
+        <item quantity="other">every %1$d days</item>
+    </plurals>
+    <plurals name="index_every_weeks">
+        <item quantity="one">every week</item>
+        <item quantity="other">every %1$d weeks</item>
+    </plurals>
     <string name="index_problem_blank">Give the index a name</string>
     <string name="index_problem_long">That name is too long</string>
     <string name="index_problem_taken">There is already an index called %1$s</string>

@@ -80,14 +80,15 @@ private const val DAY = 24L * HOUR
 internal fun IndexGroup.describe(context: Context): String {
     val update = when (updateMode) {
         IndexUpdateMode.MANUAL -> context.getString(R.string.index_update_manual)
-        IndexUpdateMode.AUTOMATIC -> context.getString(
-            when (frequency) {
-                IndexFrequency.ON_OPEN -> R.string.index_rebuilt_on_open
-                IndexFrequency.HOURLY -> R.string.index_rebuilt_hourly
-                IndexFrequency.DAILY -> R.string.index_rebuilt_daily
-                IndexFrequency.WEEKLY -> R.string.index_rebuilt_weekly
-            },
-        )
+        IndexUpdateMode.AUTOMATIC -> when (frequency) {
+            IndexFrequency.ON_OPEN -> context.getString(R.string.index_rebuilt_on_open)
+            IndexFrequency.ON_FOLDER_OPEN -> context.getString(R.string.index_rebuilt_folder_open)
+            // The number he picked is part of the line: "every 3 hours" is what he set.
+            IndexFrequency.HOURLY,
+            IndexFrequency.DAILY,
+            IndexFrequency.WEEKLY,
+            -> context.getString(R.string.index_rebuilt_every, every.describe(context, frequency))
+        }
     }
     return context.getString(
         R.string.index_describe,
@@ -110,6 +111,21 @@ internal fun IndexFrequency.labelRes(): Int = when (this) {
     IndexFrequency.HOURLY -> R.string.index_freq_hourly
     IndexFrequency.DAILY -> R.string.index_freq_daily
     IndexFrequency.WEEKLY -> R.string.index_freq_weekly
+    IndexFrequency.ON_FOLDER_OPEN -> R.string.index_freq_folder_open
+}
+
+/** How many hours, days or weeks, in the language the app is speaking. */
+internal fun Int.describe(context: Context, frequency: IndexFrequency): String {
+    val count = coerceAtLeast(1)
+    val plurals = when (frequency) {
+        IndexFrequency.HOURLY -> R.plurals.index_every_hours
+        IndexFrequency.DAILY -> R.plurals.index_every_days
+        IndexFrequency.WEEKLY -> R.plurals.index_every_weeks
+        IndexFrequency.ON_OPEN,
+        IndexFrequency.ON_FOLDER_OPEN,
+        -> return ""
+    }
+    return context.resources.getQuantityString(plurals, count, count)
 }
 
 /** Why a name cannot be used, in the language the app is speaking. */

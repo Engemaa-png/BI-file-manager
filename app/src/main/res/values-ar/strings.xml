@@ -410,6 +410,22 @@
     <string name="index_freq_hourly">كل ساعة</string>
     <string name="index_freq_daily">كل يوم</string>
     <string name="index_freq_weekly">كل أسبوع</string>
+    <string name="index_freq_folder_open">في كل فتح للمجلد</string>
+    <string name="index_freq_count">كام</string>
+    <string name="index_rebuilt_folder_open">يُعاد بناؤه في كل فتح لمجلده</string>
+    <string name="index_rebuilt_every">يُعاد بناؤه %1$s</string>
+    <plurals name="index_every_hours">
+        <item quantity="one">كل ساعة</item>
+        <item quantity="other">كل %1$d ساعات</item>
+    </plurals>
+    <plurals name="index_every_days">
+        <item quantity="one">كل يوم</item>
+        <item quantity="other">كل %1$d أيام</item>
+    </plurals>
+    <plurals name="index_every_weeks">
+        <item quantity="one">كل أسبوع</item>
+        <item quantity="other">كل %1$d أسابيع</item>
+    </plurals>
     <string name="index_problem_blank">أعطِ الفهرس اسماً</string>
     <string name="index_problem_long">هذا الاسم طويل جداً</string>
     <string name="index_problem_taken">يوجد فهرس بهذا الاسم: %1$s</string>

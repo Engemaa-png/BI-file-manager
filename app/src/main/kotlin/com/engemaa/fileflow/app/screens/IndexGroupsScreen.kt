@@ -287,6 +287,13 @@ internal fun IndexGroupsScreen(
 /** How many of an existing group's extensions go into its first block when it is opened. */
 private const val BLOCK_EXTENSIONS = 4
 
+/** The choices that carry a number: every so many hours, days or weeks. */
+private val clockFrequencies = listOf(
+    IndexFrequency.HOURLY,
+    IndexFrequency.DAILY,
+    IndexFrequency.WEEKLY,
+)
+
 internal fun indexKindLabel(kind: IndexFileKind): Int = when (kind) {
     IndexFileKind.PHOTOS -> R.string.index_kind_photos
     IndexFileKind.VIDEOS -> R.string.index_kind_videos
@@ -331,6 +338,9 @@ internal fun IndexGroupDialog(
     }
     var updateMode by remember { mutableStateOf(group?.updateMode ?: IndexUpdateMode.MANUAL) }
     var frequency by remember { mutableStateOf(group?.frequency ?: IndexFrequency.DAILY) }
+    // The number he picks: "every 3 hours" and "every 2 weeks" are both a count and a unit.
+    var every by remember { mutableStateOf((group?.every ?: 1).toString()) }
+    val everyNumber = every.toIntOrNull()?.coerceIn(1, 99) ?: 1
     val problem = IndexGroupRules.nameProblem(name, others, ignoreId = group?.id)
     val problemLine = problem?.describe(context, name)
 
@@ -615,13 +625,35 @@ internal fun IndexGroupDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        IndexFrequency.entries.forEach { option ->
-                            FilterChip(
-                                selected = frequency == option,
-                                onClick = { frequency = option },
-                                label = { Text(stringResource(option.labelRes())) },
-                            )
-                        }
+                        IndexFrequency.entries
+                            // "Every time the folder opens" is only a thing to say when the
+                            // index is a set of folders. Offering it on any other index would
+                            // be a choice that cannot happen.
+                            .filter { it != IndexFrequency.ON_FOLDER_OPEN || folders.isNotEmpty() }
+                            .forEach { option ->
+                                FilterChip(
+                                    selected = frequency == option,
+                                    onClick = { frequency = option },
+                                    label = { Text(stringResource(option.labelRes())) },
+                                )
+                            }
+                    }
+                    if (frequency in clockFrequencies) {
+                        OutlinedTextField(
+                            value = every,
+                            onValueChange = { typed -> every = typed.filter { it.isDigit() }.take(3) },
+                            label = { Text(stringResource(R.string.index_freq_count)) },
+                            supportingText = {
+                                Text(
+                                    text = stringResource(R.string.index_rebuilt_every, everyNumber.describe(context, frequency)),
+                                )
+                            },
+                            singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
             }
@@ -635,7 +667,12 @@ internal fun IndexGroupDialog(
                             name = name.trim(),
                             scope = scope,
                             updateMode = updateMode,
-                            frequency = frequency,
+                            frequency = if (frequency == IndexFrequency.ON_FOLDER_OPEN && folders.isEmpty()) {
+                                IndexFrequency.DAILY
+                            } else {
+                                frequency
+                            },
+                            every = everyNumber,
                             state = group?.state ?: com.engemaa.fileflow.core.index.IndexState(),
                         ),
                     )

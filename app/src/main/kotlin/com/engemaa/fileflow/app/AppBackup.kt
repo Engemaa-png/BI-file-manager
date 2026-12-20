@@ -408,6 +408,7 @@ object AppBackup {
                     put("scopeExtensions", group.scope.extensions.joinToString(","))
                     put("updateMode", group.updateMode.name)
                     put("frequency", group.frequency.name)
+                    put("every", group.every.coerceAtLeast(1))
                     put("builtAt", group.state.builtAt)
                     put("entries", group.state.entries)
                 },
@@ -437,6 +438,7 @@ object AppBackup {
                     .getOrDefault(IndexUpdateMode.MANUAL),
                 frequency = runCatching { IndexFrequency.valueOf(one.optString("frequency")) }
                     .getOrDefault(IndexFrequency.DAILY),
+                every = one.optInt("every", 1).coerceAtLeast(1),
                 state = IndexState(
                     builtAt = one.optLong("builtAt", 0L),
                     entries = one.optInt("entries", 0),

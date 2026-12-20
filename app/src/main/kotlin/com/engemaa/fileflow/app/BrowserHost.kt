@@ -634,6 +634,19 @@ internal fun BrowserHost(
         viewModel.refreshIndexes()
     }
 
+    // A group set to "every time the folder opens" is built when that folder is opened,
+    // and only then: opening a different folder is not the moment he asked for.
+    val openFolderId = state.folderId
+    LaunchedEffect(openFolderId, provider.providerId) {
+        val store = indexStore ?: return@LaunchedEffect
+        val runner = builds ?: return@LaunchedEffect
+        val folder = openFolderId ?: return@LaunchedEffect
+        val due = IndexRebuildRules.dueOnFolderOpen(store.groups(), folder, System.currentTimeMillis())
+        if (due.isEmpty()) return@LaunchedEffect
+        due.forEach { group -> runner.start(group) }
+        viewModel.refreshIndexes()
+    }
+
     val editing = editingText
     if (editing != null) {
         TextEditor(document = editing, onClose = { editingText = null })

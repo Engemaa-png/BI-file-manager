@@ -40,6 +40,7 @@ class SearchIndexStore(context: Context) {
                     $COL_SCOPE_EXTENSIONS TEXT NOT NULL,
                     $COL_UPDATE_MODE TEXT NOT NULL,
                     $COL_FREQUENCY TEXT NOT NULL,
+                    $COL_EVERY INTEGER NOT NULL DEFAULT 1,
                     $COL_BUILT_AT INTEGER NOT NULL,
                     $COL_ENTRIES INTEGER NOT NULL
                 )
@@ -258,6 +259,7 @@ class SearchIndexStore(context: Context) {
                 cursor.getString(cursor.getColumnIndexOrThrow(COL_FREQUENCY)),
                 IndexFrequency.DAILY,
             ),
+            every = cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVERY)).coerceAtLeast(1),
             state = IndexState(
                 builtAt = cursor.getLong(cursor.getColumnIndexOrThrow(COL_BUILT_AT)),
                 entries = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ENTRIES)),
@@ -284,6 +286,7 @@ class SearchIndexStore(context: Context) {
         put(COL_SCOPE_EXTENSIONS, group.scope.extensions.joinToString(","))
         put(COL_UPDATE_MODE, group.updateMode.name)
         put(COL_FREQUENCY, group.frequency.name)
+        put(COL_EVERY, group.every.coerceAtLeast(1))
         put(COL_BUILT_AT, group.state.builtAt)
         put(COL_ENTRIES, group.state.entries)
     }
@@ -298,7 +301,7 @@ class SearchIndexStore(context: Context) {
 
     private companion object {
         const val DATABASE_NAME = "search-index.db"
-        const val DATABASE_VERSION = 3
+        const val DATABASE_VERSION = 4
         const val GROUP_TABLE = "index_groups"
         const val TABLE = "index_entries"
         const val COL_GROUP = "group_id"
@@ -308,6 +311,7 @@ class SearchIndexStore(context: Context) {
         const val COL_SCOPE_EXTENSIONS = "scope_extensions"
         const val COL_UPDATE_MODE = "update_mode"
         const val COL_FREQUENCY = "frequency"
+        const val COL_EVERY = "every"
         const val COL_BUILT_AT = "built_at"
         const val COL_ENTRIES = "entries"
         const val COL_FILE = "file_id"

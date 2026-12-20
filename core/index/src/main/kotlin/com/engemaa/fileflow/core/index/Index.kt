@@ -142,6 +142,9 @@ enum class IndexUpdateMode {
 enum class IndexFrequency(val millis: Long) {
     /** Rebuilt the next time the app opens, however long that takes. */
     ON_OPEN(0L),
+
+    /** Rebuilt every time the folder it covers is opened. Only a group of folders can say this. */
+    ON_FOLDER_OPEN(0L),
     HOURLY(60L * 60L * 1000L),
     DAILY(24L * 60L * 60L * 1000L),
     WEEKLY(7L * 24L * 60L * 60L * 1000L),
@@ -183,6 +186,14 @@ data class IndexGroup(
     val scope: IndexScope = IndexScope(),
     val updateMode: IndexUpdateMode = IndexUpdateMode.MANUAL,
     val frequency: IndexFrequency = IndexFrequency.DAILY,
+    /**
+     * How many hours, days or weeks between builds.
+     *
+     * He asked to pick the number himself: "every 3 hours" is a thing a person wants and the
+     * fixed hourly/daily/weekly list could not say. One is what a group gets unless he says
+     * otherwise, so the old choices still mean what they meant.
+     */
+    val every: Int = 1,
     val state: IndexState = IndexState(),
 ) {
     /** Whether it is time to build this group again. */
@@ -190,8 +201,9 @@ data class IndexGroup(
         IndexUpdateMode.MANUAL -> false
         // "Every time the app opens" is decided by the app opening, not a clock.
         IndexUpdateMode.AUTOMATIC -> when (frequency) {
-            IndexFrequency.ON_OPEN -> false
-            else -> !state.exists || now - state.builtAt >= frequency.millis
+            // Both of these are decided by something opening, not by a clock.
+            IndexFrequency.ON_OPEN, IndexFrequency.ON_FOLDER_OPEN -> false
+            else -> !state.exists || now - state.builtAt >= frequency.millis * every.coerceAtLeast(1)
         }
     }
 }
@@ -228,6 +240,19 @@ object IndexRebuildRules {
             }
         }
     }
+
+    /**
+     * The groups that should be built because [folderId] was just opened.
+     *
+     * Only the ones he set to "every time the folder opens", and only when the folder they
+     * cover is the one being opened: opening another folder is not the moment they asked for.
+     */
+    fun dueOnFolderOpen(groups: List<IndexGroup>, folderId: String, now: Long): List<IndexGroup> =
+        groups.filter { group ->
+            group.updateMode == IndexUpdateMode.AUTOMATIC &&
+                group.frequency == IndexFrequency.ON_FOLDER_OPEN &&
+                folderId in group.scope.folders
+        }
 }
 
 /** Rules for the list of groups itself, kept here so every screen agrees. */
