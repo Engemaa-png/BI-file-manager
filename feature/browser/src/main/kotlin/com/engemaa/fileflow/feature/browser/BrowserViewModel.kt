@@ -619,7 +619,7 @@ class BrowserViewModel(
             // it there, so what he sees is the file itself rather than a folder to hunt in.
             openFolderById(parentId, bookmark.parentName ?: "")
             _state.update {
-                it.copy(selection = setOf(id), selectionMode = true, message = "Bookmarked: " + name)
+                it.copy(selection = setOf(id), selectionMode = true, message = Message.Said("Bookmarked: " + name))
             }
             return
         }
@@ -816,9 +816,9 @@ class BrowserViewModel(
                 selection = emptySet(),
                 picked = emptyMap(),
                 selectionMode = false,
-                message = files.size.toString() +
+                message = Message.Said(files.size.toString() +
                     (if (files.size == 1) " item added to " else " items added to ") +
-                    created.name,
+                    created.name),
             )
         }
     }
@@ -1373,8 +1373,8 @@ class BrowserViewModel(
             it.copy(
                 collections = repository.all(),
                 addFilesPicker = null,
-                message = files.size.toString() +
-                    (if (files.size == 1) " item added to " else " items added to ") + name,
+                message = Message.Said(files.size.toString() +
+                    (if (files.size == 1) " item added to " else " items added to ") + name),
             )
         }
     }
@@ -1689,7 +1689,7 @@ class BrowserViewModel(
                 if (binBridge?.keeps(BinTrigger.DELETE) != true) {
                     recentDeletes?.let { keeper ->
                         settled.live.forEach { file ->
-                            _state.update { it.copy(message = "Keeping a copy of " + file.name + " for five minutes") }
+                            _state.update { it.copy(message = Message.Said("Keeping a copy of " + file.name + " for five minutes")) }
                             keeper.hold(file, file.parentId ?: folderId, path).let { holdId ->
                                 if (holdId != null) held[file.id] = holdId
                             }
@@ -2435,7 +2435,7 @@ class BrowserViewModel(
                         duplicate = pending.duplicate,
                         remaining = pending.remaining,
                     ),
-                    message = "That name is the same one. Type a different name.",
+                    message = Message.Said("That name is the same one. Type a different name."),
                 )
             }
             return
@@ -2609,7 +2609,7 @@ class BrowserViewModel(
                             val sink = archiveBridge.sink(destinationId)
                             val progress = { entry: String ->
                                 written++
-                                _state.update { it.copy(message = "Extracting " + entry) }
+                                _state.update { it.copy(message = Message.Said("Extracting " + entry)) }
                                 checkpoint(written, 0)
                             }
                             if (isSevenZ) {
@@ -2936,11 +2936,11 @@ class BrowserViewModel(
                         searching = false,
                         searchNote = null,
                         searchGroupsAsked = 0,
-                        message = if (groups.any { group -> group.state.exists }) {
+                        message = Message.Said(if (groups.any { group -> group.state.exists }) {
                             "Choose an index to search in"
                         } else {
                             "No index yet: create one in Settings"
-                        },
+                        }),
                     )
                 }
                 return
@@ -3041,7 +3041,7 @@ class BrowserViewModel(
                     it.copy(
                         searching = false,
                         searchNote = null,
-                        message = "Index: " + errorWords.forError(error),
+                        message = Message.Said("Index: " + errorWords.forError(error)),
                     )
                 }
             }
@@ -3199,11 +3199,11 @@ class BrowserViewModel(
         _state.update {
             it.copy(
                 favourites = repository.all(),
-                message = if (favourite.isFile) {
+                message = Message.Said(if (favourite.isFile) {
                     "Bookmark removed: " + favourite.name
                 } else {
                     "Removed from favourites: " + favourite.name
-                },
+                }),
             )
         }
     }
@@ -3217,7 +3217,7 @@ class BrowserViewModel(
                     pinned = it.favourites,
                     removed = autoFavourites?.removed() ?: emptySet(),
                 ),
-                message = file.name + " removed from favourites",
+                message = Message.Said(file.name + " removed from favourites"),
             )
         }
     }
@@ -3236,11 +3236,11 @@ class BrowserViewModel(
             repository.remove(existing.id)
             _state.update {
                 it.copy(
-                    message = if (existing.isFile) {
+                    message = Message.Said(if (existing.isFile) {
                         "Bookmark removed: " + file.name
                     } else {
                         "Removed from favourites"
-                    },
+                    }),
                 )
             }
         } else {
@@ -3256,11 +3256,11 @@ class BrowserViewModel(
             )
             _state.update {
                 it.copy(
-                    message = if (file.isDirectory) {
+                    message = Message.Said(if (file.isDirectory) {
                         "Added to favourites"
                     } else {
                         "Bookmarked: " + file.name
-                    },
+                    }),
                 )
             }
         }
@@ -3485,7 +3485,7 @@ class BrowserViewModel(
                 manualOrder = emptyList(),
                 isLoading = false,
                 selection = emptySet(), picked = emptyMap(),
-                message = if (missing.isEmpty()) {
+                message = Message.Said(if (missing.isEmpty()) {
                     null
                 } else {
                     missing.size.toString() + if (missing.size == 1) {
@@ -3493,7 +3493,7 @@ class BrowserViewModel(
                     } else {
                         " items have gone from their folders"
                     }
-                },
+                }),
             )
         }
     }
@@ -3567,9 +3567,9 @@ class BrowserViewModel(
                     addSelectionToCollection = false,
                     selection = emptySet(), picked = emptyMap(),
                     selectionMode = false,
-                    message = files.size.toString() +
+                    message = Message.Said(files.size.toString() +
                         (if (files.size == 1) " item added to " else " items added to ") +
-                        (name ?: "the collection"),
+                        (name ?: "the collection")),
                 )
             }
             return
@@ -3588,7 +3588,7 @@ class BrowserViewModel(
             it.copy(
                 collections = repository.all(),
                 addToCollectionTarget = null,
-                message = "Added to the collection",
+                message = Message.Said("Added to the collection"),
             )
         }
     }
@@ -5482,10 +5482,10 @@ class BrowserViewModel(
                 clipboard = Clipboard(files, mode),
                 selection = emptySet(), picked = emptyMap(),
                 selectionMode = false,
-                message = when (mode) {
+                message = Message.Said(when (mode) {
                     ClipboardMode.COPY -> "Copied " + files.size + " item(s)"
                     ClipboardMode.MOVE -> "Cut " + files.size + " item(s)"
-                },
+                }),
             )
         }
     }
@@ -5933,7 +5933,7 @@ class BrowserViewModel(
         try {
             block()
         } catch (cancelled: CancellationException) {
-            _state.update { it.copy(message = label + " stopped. What was half-done was taken away.") }
+            _state.update { it.copy(message = Message.Said(label + " stopped. What was half-done was taken away.")) }
         } catch (error: Exception) {
             _state.update { it.copy(errorMessage = label + ": " + errorWords.forError(error)) }
         } finally {

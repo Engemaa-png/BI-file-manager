@@ -755,13 +755,6 @@ sealed interface Message {
         val args: List<Any> = emptyList(),
     ) : Message
 
-    /** A line with a count in it, so the language's own plural form is used. */
-    data class Count(
-        @androidx.annotation.PluralsRes val id: Int,
-        val count: Int,
-        val args: List<Any> = emptyList(),
-    ) : Message
-
     data class Said(val text: String) : Message
 }
 
