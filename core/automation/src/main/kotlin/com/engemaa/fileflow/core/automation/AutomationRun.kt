@@ -72,7 +72,7 @@ sealed interface RunOutcome {
 
     data class Compressed(val to: String) : RunOutcome
 
-    data class Unpacked(val files: Int) : RunOutcome
+    data class Unpacked(val files: Int, val into: String, val failed: Int = 0) : RunOutcome
 
     data object ReportWritten : RunOutcome
 

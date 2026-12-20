@@ -86,7 +86,18 @@ class AutomationReportsDurationTest {
             startedAt = startedAt,
             finishedAt = startedAt + durationMillis,
             state = state,
-            items = listOf(RunItem("/f", "moveTo", if (ok) "moved" else "refused", ok)),
+            items = listOf(
+                RunItem(
+                    "/f",
+                    "moveTo",
+                    if (ok) {
+                        RunOutcome.Moved("/there")
+                    } else {
+                        RunOutcome.Refused(RefusalReason.DeleteFailed)
+                    },
+                    ok,
+                ),
+            ),
         )
 
     @Test

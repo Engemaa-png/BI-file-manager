@@ -28,6 +28,8 @@ import com.engemaa.fileflow.app.automation.AutomationRunDetail
 import com.engemaa.fileflow.app.screens.BackupSection
 import com.engemaa.fileflow.app.screens.ThemeEditor
 import com.engemaa.fileflow.app.screens.ThemeEditorEntry
+import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.RunOutcome
 
 /**
  * The screens a compile and a unit test cannot check: they open, or they take the app
@@ -224,11 +226,11 @@ class ScreenSmokeTest {
         state = RunState.PARTIALLY_SUCCEEDED,
         looked = 7,
         items = listOf(
-            RunItem("/storage/emulated/0/Download/a.apk", "moveToBin", "in the bin", true),
+            RunItem("/storage/emulated/0/Download/a.apk", "moveToBin", RunOutcome.InBin, true),
             RunItem(
                 "/storage/emulated/0/Download/b.apk",
                 "rename",
-                "a file with that name is already there",
+                RunOutcome.Refused(RefusalReason.NameTaken),
                 false,
             ),
         ),
@@ -331,11 +333,11 @@ class ScreenSmokeTest {
                 state = RunState.PARTIALLY_SUCCEEDED,
                 looked = 20,
                 items = listOf(
-                    RunItem("/storage/emulated/0/Download/old.apk", "moveToBin", "in the bin", true),
+                    RunItem("/storage/emulated/0/Download/old.apk", "moveToBin", RunOutcome.InBin, true),
                     RunItem(
                         "/storage/emulated/0/Download/busy.apk",
                         "moveToBin",
-                        "the file could not be deleted",
+                        RunOutcome.Refused(RefusalReason.DeleteFailed),
                         false,
                     ),
                 ),

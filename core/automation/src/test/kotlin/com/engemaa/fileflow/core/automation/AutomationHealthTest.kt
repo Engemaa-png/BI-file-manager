@@ -19,7 +19,7 @@ class AutomationHealthTest {
         state: RunState = RunState.SUCCEEDED,
         unreadable: List<String> = emptyList(),
         finishedAt: Long? = 2000L,
-        items: List<RunItem> = listOf(RunItem("/a.apk", "moveToBin", "in the bin", true)),
+        items: List<RunItem> = listOf(RunItem("/a.apk", "moveToBin", RunOutcome.InBin, true)),
     ) = AutomationRun(
         id = "run-" + matched + state.name,
         ruleId = "rule-1",
@@ -73,8 +73,8 @@ class AutomationHealthTest {
         val lines = AutomationHealth.of(
             rule(),
             listOf(
-                run(state = RunState.FAILED, items = listOf(RunItem("/a", "moveToBin", "no", false))),
-                run(state = RunState.FAILED, items = listOf(RunItem("/b", "moveToBin", "no", false))),
+                run(state = RunState.FAILED, items = listOf(RunItem("/a", "moveToBin", RunOutcome.Refused(RefusalReason.DeleteFailed), false))),
+                run(state = RunState.FAILED, items = listOf(RunItem("/b", "moveToBin", RunOutcome.Refused(RefusalReason.DeleteFailed), false))),
             ),
         )
         assertEquals(1, lines.count { it == HealthNote.RecentRunsAllFailed(2) })
@@ -88,7 +88,7 @@ class AutomationHealthTest {
                 run(matched = 0, items = emptyList()),
                 run(
                     matched = 12,
-                    items = (1..12).map { RunItem("/f$it.apk", "moveToBin", "in the bin", true) },
+                    items = (1..12).map { RunItem("/f$it.apk", "moveToBin", RunOutcome.InBin, true) },
                 ),
             ),
         )

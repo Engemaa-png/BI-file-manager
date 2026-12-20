@@ -66,9 +66,9 @@ class AutomationReconcileWorker(
                 recorder = runStore,
                 catalog = AppCatalog(applicationContext),
                 reindex = IndexGroupRebuild.of(applicationContext),
-            outcomeWords = { outcome -> AutomationWords.runOutcome(applicationContext, outcome) },
-            summaryWords = { facts -> AutomationWords.summary(applicationContext, facts) },
-                outcomeWords = { outcome -> AutomationWords.runOutcome(applicationContext, outcome) },
+                outcomeWords = { outcome ->
+                    AutomationWords.runOutcome(applicationContext, outcome)
+                },
                 summaryWords = { facts -> AutomationWords.summary(applicationContext, facts) },
             )
             val result = runner.run(rule)

@@ -7,7 +7,16 @@ import org.junit.Test
 class AutomationRunTest {
 
     private fun item(ok: Boolean, path: String = "a.txt") =
-        RunItem(path = path, action = "rename", outcome = if (ok) "done" else "refused", ok = ok)
+        RunItem(
+            path = path,
+            action = "rename",
+            outcome = if (ok) {
+                RunOutcome.Renamed("b.txt")
+            } else {
+                RunOutcome.Refused(RefusalReason.NameTaken)
+            },
+            ok = ok,
+        )
 
     @Test
     fun `a run whose items all worked succeeded`() {

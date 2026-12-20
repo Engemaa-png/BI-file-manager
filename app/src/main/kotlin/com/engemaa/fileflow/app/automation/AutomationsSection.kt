@@ -2360,7 +2360,13 @@ private fun RunResultDialog(rule: AutomationRule, result: RunResult, onDismiss: 
             ) {
                 if (result.problem != null) {
                     Text(
-                        stringResource(R.string.automation_preview_problem, result.problem.detail),
+                        when (result.problem.kind) {
+                            RunProblem.Kind.FOLDERS_UNREADABLE -> stringResource(
+                                R.string.automation_preview_problem,
+                                result.problem.detail,
+                            )
+                            RunProblem.Kind.STOPPED_ABOVE -> result.problem.detail
+                        },
                     )
                 } else {
                     Text(

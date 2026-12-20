@@ -11,6 +11,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.automation.AutomationRunStore
+import com.engemaa.fileflow.core.automation.RefusalReason
+import com.engemaa.fileflow.core.automation.RunOutcome
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -33,11 +35,11 @@ class AutomationInterruptedRunTest {
         val store = AutomationRunStore(context)
         store.finished(
             run("done", RunState.SUCCEEDED, 2000L).copy(
-                items = listOf(RunItem("/a.txt", "moveTo", "moved", true)),
+                items = listOf(RunItem("/a.txt", "moveTo", RunOutcome.Moved("/b"), true)),
             ),
         )
         store.started(run("cut-short", RunState.RUNNING, null).copy(
-            items = listOf(RunItem("/b.txt", "moveTo", "moved", true)),
+            items = listOf(RunItem("/b.txt", "moveTo", RunOutcome.Moved("/c"), true)),
         ))
 
         assertEquals(1, store.closeOpenRuns())

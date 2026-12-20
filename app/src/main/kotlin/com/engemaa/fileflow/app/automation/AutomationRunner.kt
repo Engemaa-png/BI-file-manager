@@ -59,6 +59,16 @@ internal interface IndexGroupRebuilder {
     suspend fun rebuild(groupId: String): ReindexOutcome
 }
 
+/**
+ * Why a run could not do its work at all.
+ *
+ * The detail is a system message or words already made in the language that is on; the
+ * sentence around it belongs to the screen.
+ */
+internal data class RunProblem(val kind: Kind, val detail: String) {
+    enum class Kind { FOLDERS_UNREADABLE, STOPPED_ABOVE }
+}
+
 /** What a notification about a run says, as facts. */
 internal data class SummaryFacts(
     val ruleName: String,
@@ -96,7 +106,7 @@ internal data class RunResult(
     val unreadable: List<String> = emptyList(),
     /** Whether the run was stopped before it reached the end of the matches. */
     val stopped: Boolean = false,
-    val problem: String? = null,
+    val problem: RunProblem? = null,
     val history: List<LoggedOperation> = emptyList(),
 ) {
     val changed: Int get() = changes.count { it.ok }
@@ -251,7 +261,10 @@ internal class AutomationRunner(
                 ),
             )
             return@withContext RunResult(
-                problem = "The folders could not be read: " + error.message.orEmpty(),
+                problem = RunProblem(
+                    RunProblem.Kind.FOLDERS_UNREADABLE,
+                    error.message.orEmpty(),
+                ),
             )
         }
         val now = Instant.now()
@@ -287,7 +300,10 @@ internal class AutomationRunner(
                 looked = scan.files.size,
                 truncated = scan.truncated,
                 unreadable = scan.unreadable,
-                problem = line,
+                problem = RunProblem(
+                    RunProblem.Kind.STOPPED_ABOVE,
+                    summaryWords(SummaryFacts(rule.name, matched.size, 0, 0, true)),
+                ),
             )
         }
 
