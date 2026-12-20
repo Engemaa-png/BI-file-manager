@@ -781,4 +781,116 @@
     <string name="tag_filter_all">Alle</string>
     <string name="history_saved_section">Gemerkt</string>
     <string name="history_saved_nothing">Noch nichts gemerkt. Merke eine Zeile im Verlauf, dann steht sie hier.</string>
+
+    <!-- What the browser says when something finishes: what a delete did, what a collection
+         took, what a comparison changed, and what undo and redo could and could not do. -->
+    <plurals name="msg_delete_in_bin">
+        <item quantity="one">%1$d Element im Papierkorb</item>
+        <item quantity="other">%1$d Elemente im Papierkorb</item>
+    </plurals>
+    <plurals name="msg_delete_done">
+        <item quantity="one">%1$d Element gelöscht</item>
+        <item quantity="other">%1$d Elemente gelöscht</item>
+    </plurals>
+    <plurals name="msg_delete_left_alone">
+        <item quantity="one">%1$d Element konnte nicht in den Papierkorb und blieb liegen</item>
+        <item quantity="other">%1$d Elemente konnten nicht in den Papierkorb und blieben liegen</item>
+    </plurals>
+    <plurals name="msg_delete_already_gone">
+        <item quantity="one">%1$d Element war schon fort</item>
+        <item quantity="other">%1$d Elemente waren schon fort</item>
+    </plurals>
+    <string name="msg_nothing_to_delete">Nichts zu löschen</string>
+    <plurals name="msg_gone_left_out">
+        <item quantity="one">%1$d Element war schon fort und blieb außen vor</item>
+        <item quantity="other">%1$d Elemente waren schon fort und blieben außen vor</item>
+    </plurals>
+    <plurals name="msg_item_count">
+        <item quantity="one">%1$d Element</item>
+        <item quantity="other">%1$d Elemente</item>
+    </plurals>
+    <string name="msg_added_to_named">%1$s zu %2$s hinzugefügt</string>
+    <string name="msg_the_collection">die Sammlung</string>
+    <plurals name="msg_already_there">
+        <item quantity="one">%1$d war schon da</item>
+        <item quantity="other">%1$d waren schon da</item>
+    </plurals>
+    <string name="msg_added_to_the_collection">Zur Sammlung hinzugefügt</string>
+    <string name="msg_removed_from_collection_one">Aus der Sammlung entfernt. Die Datei bleibt, wo sie war.</string>
+    <string name="msg_removed_from_collection_many">%1$d aus der Sammlung entfernt. Die Dateien bleiben, wo sie waren.</string>
+    <string name="msg_bookmarked">Gemerkt: %1$s</string>
+    <string name="msg_bookmark_removed">Lesezeichen entfernt: %1$s</string>
+    <string name="msg_removed_from_favourites">Aus den Favoriten entfernt</string>
+    <string name="msg_removed_from_favourites_named">%1$s aus den Favoriten entfernt</string>
+    <string name="msg_added_to_favourites">Zu den Favoriten hinzugefügt</string>
+    <string name="msg_hidden_not_removed">Versteckt, aber der Ordner ließ sich nicht vom Gerät entfernen: %1$s</string>
+    <string name="msg_reveal_nothing">Nichts kam zurück: die Dateien ließen sich nicht schreiben.</string>
+    <plurals name="msg_reveal_back">
+        <item quantity="one">%1$d Datei ist wieder da, wo der Ordner war</item>
+        <item quantity="other">%1$d Dateien sind wieder da, wo der Ordner war</item>
+    </plurals>
+    <string name="msg_restored_named">%1$s zurückgelegt</string>
+    <string name="msg_restore_failed_named">%1$s ließ sich nicht zurücklegen: die Datei ist nicht mehr da</string>
+    <string name="msg_keeping_copy">Eine Kopie von %1$s wird fünf Minuten behalten</string>
+    <string name="msg_extracting">%1$s wird entpackt</string>
+    <string name="msg_zip_needs_password">Diese ZIP-Datei ließ sich nicht öffnen. Wenn sie geschützt ist, gib ihr Passwort ein.</string>
+    <string name="msg_nothing_extracted">Nichts wurde entpackt: %1$s</string>
+    <string name="msg_compare_utf16">%1$s ist als UTF-16 gespeichert. Hier lassen sich nur UTF-8-Texte vergleichen.</string>
+    <string name="msg_compare_not_utf8">%1$s ist kein UTF-8-Text und lässt sich hier nicht vergleichen.</string>
+    <string name="msg_compare_binary">%1$s sieht nicht nach Text aus und lässt sich hier nicht vergleichen.</string>
+    <plurals name="msg_replaced_places">
+        <item quantity="one">%1$d Stelle</item>
+        <item quantity="other">%1$d Stellen</item>
+    </plurals>
+    <plurals name="msg_replaced_files">
+        <item quantity="one">%1$d Datei</item>
+        <item quantity="other">%1$d Dateien</item>
+    </plurals>
+    <string name="msg_replaced_in">Ersetzt: %1$s in %2$s</string>
+    <string name="msg_changed_line_named">Die Zeile in %1$s wurde geändert</string>
+    <string name="msg_changed_line_both">Die Zeile wurde in beiden Dateien geändert</string>
+    <string name="msg_choose_index">Wähle einen Index zum Suchen</string>
+    <string name="msg_no_index_yet">Noch kein Index: leg einen in den Einstellungen an</string>
+    <string name="msg_index_error">Index: %1$s</string>
+    <string name="msg_undo_impossible">Das lässt sich nicht rückgängig machen: diese Dateien wurden endgültig gelöscht.</string>
+    <string name="msg_undo_copy_missing">Die Kopie, die es zurückbringen würde, ist hier nicht verfügbar.</string>
+    <string name="msg_undo_too_old">Dieses Löschen ist zu alt: die fünf Minuten sind um.</string>
+    <string name="msg_undo_bin_not_open">Der Papierkorb ist hier nicht offen, also lässt es sich nicht zurücklegen.</string>
+    <string name="msg_undo_nothing_back">Nichts kam zurück: die Kopie ließ sich nicht schreiben.</string>
+    <plurals name="msg_undo_back">
+        <item quantity="one">%1$d wieder an seinem Platz</item>
+        <item quantity="other">%1$d wieder an ihren Plätzen</item>
+    </plurals>
+    <string name="msg_undo_from_bin_one">Aus dem Papierkorb zurückgelegt</string>
+    <plurals name="msg_undo_from_bin">
+        <item quantity="one">%1$d Element aus dem Papierkorb zurückgelegt</item>
+        <item quantity="other">%1$d Elemente aus dem Papierkorb zurückgelegt</item>
+    </plurals>
+    <string name="msg_undo_bin_gone">Nichts kam zurück: der Papierkorb hat diese Dateien nicht mehr</string>
+    <string name="msg_undo_bin_partly">%1$d zurückgelegt; %2$d sind nicht mehr im Papierkorb</string>
+    <string name="msg_redo_too_old">Dieses Rückgängigmachen ist über fünf Minuten her und lässt sich nicht wiederholen.</string>
+    <string name="msg_redo_no_folder">Dafür ist kein Ordner festgehalten, also lässt es sich nicht wiederholen.</string>
+    <string name="msg_redo_files_gone">Die Dateien, um die es ging, sind nicht mehr an ihrem Ort.</string>
+    <string name="msg_redo_create">Ein Anlegen lässt sich nicht wiederholen: leg es neu an.</string>
+    <string name="msg_redo_unpack">Entpacken wird hier nicht wiederholt: entpacke das Archiv neu, wenn du es brauchst.</string>
+    <string name="msg_redo_delete">Ein Löschen lässt sich hier nicht wiederholen: lösche neu.</string>
+    <string name="msg_redo_replace">Ein Ersetzen wird hier nicht wiederholt: ersetze neu, wenn du es brauchst.</string>
+    <string name="msg_redone">Wiederholt.</string>
+    <string name="msg_fingerprint_found">%1$d von %2$d Dateien gefunden</string>
+    <string name="msg_fingerprint_none_device">Nichts auf dem Gerät passt zu diesem Fingerabdruck.</string>
+    <string name="msg_fingerprint_none_near">Keine Datei in der Nähe passt zu diesem Fingerabdruck.</string>
+    <string name="msg_nothing_compressed">Es ließ sich nichts komprimieren.</string>
+    <string name="msg_compressed_named">%1$s komprimiert</string>
+    <plurals name="msg_folders_compressed">
+        <item quantity="one">%1$d Ordner komprimiert</item>
+        <item quantity="other">%1$d Ordner komprimiert</item>
+    </plurals>
+    <plurals name="msg_copied_items">
+        <item quantity="one">%1$d Element kopiert</item>
+        <item quantity="other">%1$d Elemente kopiert</item>
+    </plurals>
+    <plurals name="msg_cut_items">
+        <item quantity="one">%1$d Element ausgeschnitten</item>
+        <item quantity="other">%1$d Elemente ausgeschnitten</item>
+    </plurals>
 </resources>

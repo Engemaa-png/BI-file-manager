@@ -271,27 +271,7 @@ fun BrowserScreen(
     val storageRootWord = stringResource(R.string.chrome_internal_storage)
 
     LaunchedEffect(state.message, state.messageVerdict, state.startNotice) {
-        val message = state.message?.let { said ->
-            when (said) {
-                is Message.Words -> context.getString(
-                    said.id,
-                    *said.args.toTypedArray(),
-                )
-                is Message.Count -> context.resources.getQuantityString(
-                    said.id,
-                    said.count,
-                    said.count,
-                    *said.args.toTypedArray(),
-                )
-                is Message.Count -> context.resources.getQuantityString(
-                    said.id,
-                    said.count,
-                    said.count,
-                    *said.args.toTypedArray(),
-                )
-                is Message.Said -> said.text
-            }
-        }
+        val message = state.message?.let { said -> written(context, said) }
             ?: state.startNotice?.let { notice -> context.getString(notice.messageRes) }
             ?: state.messageVerdict?.let { verdict -> SearchWords.verdict(context, verdict) }
         if (message != null) {
@@ -1349,4 +1329,26 @@ private fun FrameBand(
             )
         }
     }
+}
+
+/**
+ * A message in the language that is on.
+ *
+ * The view model has no Context, so it says which line and with what numbers; this is where
+ * the line is written, with the plural form that language actually uses for that count.
+ */
+private fun written(context: android.content.Context, message: Message): String = when (message) {
+    is Message.Words -> context.getString(message.id, *message.args.toTypedArray())
+    is Message.Count -> context.resources.getQuantityString(
+        message.id,
+        message.count,
+        message.count,
+        *message.args.toTypedArray(),
+    )
+    is Message.Said -> message.text
+    is Message.Run -> message.parts.joinToString(message.separator) { written(context, it) }
+    is Message.Around -> context.getString(
+        message.id,
+        *message.parts.map { written(context, it) }.toTypedArray(),
+    )
 }

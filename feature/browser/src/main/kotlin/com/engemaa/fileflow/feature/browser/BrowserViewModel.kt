@@ -124,7 +124,6 @@ import com.engemaa.fileflow.core.secret.SecretFile
 import com.engemaa.fileflow.core.secret.SecretGestureRules
 import java.io.ByteArrayInputStream
 import com.engemaa.fileflow.feature.browser.ports.BinBridge.BinKeep
-import com.engemaa.fileflow.feature.browser.ports.DeletePlan
 import com.engemaa.fileflow.feature.browser.ports.CollectionRepository
 import com.engemaa.fileflow.feature.browser.ports.DetailField
 import com.engemaa.fileflow.feature.browser.ports.DetailSettings
@@ -619,7 +618,7 @@ class BrowserViewModel(
             // it there, so what he sees is the file itself rather than a folder to hunt in.
             openFolderById(parentId, bookmark.parentName ?: "")
             _state.update {
-                it.copy(selection = setOf(id), selectionMode = true, message = Message.Said("Bookmarked: " + name))
+                it.copy(selection = setOf(id), selectionMode = true, message = Message.Words(R.string.msg_bookmarked, listOf(name)))
             }
             return
         }
@@ -816,9 +815,11 @@ class BrowserViewModel(
                 selection = emptySet(),
                 picked = emptyMap(),
                 selectionMode = false,
-                message = Message.Said(files.size.toString() +
-                    (if (files.size == 1) " item added to " else " items added to ") +
-                    created.name),
+                message = BrowserWords.addedToCollection(
+                    added = files.size,
+                    name = Message.Said(created.name),
+                    skipped = 0,
+                ),
             )
         }
     }
@@ -901,8 +902,10 @@ class BrowserViewModel(
                     provider.get(folderId)?.let { folder -> engine.delete(listOf(folder)) }
                 } catch (error: Exception) {
                     setMessage(
-                        "Hidden, but the folder could not be removed from the phone: " +
-                            errorWords.forError(error),
+                        Message.Words(
+                            R.string.msg_hidden_not_removed,
+                            listOf(errorWords.forError(error)),
+                        ),
                     )
                 }
                 refreshSecrets()
@@ -1252,10 +1255,10 @@ class BrowserViewModel(
                 refreshSecrets()
                 _state.value.folderId?.let { loadNow(it) }
                 setMessage(
-                    when (back) {
-                        0 -> "Nothing came back: the files could not be written."
-                        1 -> "One file is back where the folder was"
-                        else -> back.toString() + " files are back where the folder was"
+                    if (back == 0) {
+                        Message.Words(R.string.msg_reveal_nothing)
+                    } else {
+                        Message.Count(R.plurals.msg_reveal_back, back)
                     },
                 )
             }
@@ -1373,8 +1376,11 @@ class BrowserViewModel(
             it.copy(
                 collections = repository.all(),
                 addFilesPicker = null,
-                message = Message.Said(files.size.toString() +
-                    (if (files.size == 1) " item added to " else " items added to ") + name),
+                message = BrowserWords.addedToCollection(
+                    added = files.size,
+                    name = Message.Said(name),
+                    skipped = 0,
+                ),
             )
         }
     }
@@ -1689,7 +1695,14 @@ class BrowserViewModel(
                 if (binBridge?.keeps(BinTrigger.DELETE) != true) {
                     recentDeletes?.let { keeper ->
                         settled.live.forEach { file ->
-                            _state.update { it.copy(message = Message.Said("Keeping a copy of " + file.name + " for five minutes")) }
+                            _state.update {
+                                it.copy(
+                                    message = Message.Words(
+                                        R.string.msg_keeping_copy,
+                                        listOf(file.name),
+                                    ),
+                                )
+                            }
                             keeper.hold(file, file.parentId ?: folderId, path).let { holdId ->
                                 if (holdId != null) held[file.id] = holdId
                             }
@@ -1733,7 +1746,13 @@ class BrowserViewModel(
                 }
                 loadNow(folderId)
                 _state.update { it.copy(selection = emptySet(), picked = emptyMap(), selectionMode = false) }
-                setMessage(deleteSummary(plan, report?.summary(), settled.gone))
+                setMessage(
+                    BrowserWords.deleteSummary(
+                        plan = plan,
+                        removed = report?.let { Message.Said(it.summary()) },
+                        goneAlready = settled.gone,
+                    ),
+                )
             }
         }
     }
@@ -1769,31 +1788,6 @@ class BrowserViewModel(
                 files.size.toString() + " removed from the collection. The files are still where they were."
             },
         )
-    }
-
-    /** Says what went to the bin and what was left alone. */
-    private fun deleteSummary(plan: DeletePlan, removed: String?, goneAlready: Int = 0): String {
-        val parts = mutableListOf<String>()
-        if (plan.held.isNotEmpty()) {
-            parts += plan.held.size.toString() + (if (plan.held.size == 1) " item in the bin" else " items in the bin")
-        }
-        if (plan.gone.isNotEmpty()) {
-            parts += plan.gone.size.toString() + (if (plan.gone.size == 1) " item deleted" else " items deleted")
-        }
-        if (plan.leftAlone.isNotEmpty()) {
-            parts += plan.leftAlone.size.toString() +
-                (if (plan.leftAlone.size == 1) " item could not be put in the bin and was left alone" else " items could not be put in the bin and were left alone")
-        }
-        if (goneAlready > 0) {
-            parts += goneAlready.toString() +
-                (if (goneAlready == 1) {
-                    " item had already gone"
-                } else {
-                    " items had already gone"
-                })
-        }
-        if (parts.isEmpty()) return removed ?: "Nothing to delete"
-        return parts.joinToString(", ")
     }
 
     /** Opens the bin: a place of its own, so the list behind it does not move. */
@@ -1833,9 +1827,9 @@ class BrowserViewModel(
                 if (done) loadNow(folderId)
                 setMessage(
                     if (done) {
-                        "Put " + item.name + " back"
+                        Message.Words(R.string.msg_restored_named, listOf(item.name))
                     } else {
-                        item.name + " could not be put back: the file is not where it was"
+                        Message.Words(R.string.msg_restore_failed_named, listOf(item.name))
                     },
                 )
             }
@@ -2041,14 +2035,7 @@ class BrowserViewModel(
     /** For a copy or a cut, which have no summary of their own to carry this. */
     private fun sayWhatWasGone(settled: SettledSelection) {
         if (settled.gone == 0) return
-        setMessage(
-            settled.gone.toString() +
-                if (settled.gone == 1) {
-                    " item had already gone, so it was left out"
-                } else {
-                    " items had already gone, so they were left out"
-                },
-        )
+        setMessage(Message.Count(R.plurals.msg_gone_left_out, settled.gone))
     }
 
     fun paste() {
@@ -2399,15 +2386,11 @@ class BrowserViewModel(
             trackedLaunch { loadCollectionPlace(updated) }
         }
         setMessage(
-            buildString {
-                append(added)
-                append(if (added == 1) " added to the collection" else " added to the collection")
-                if (skipped > 0) {
-                    append(", ")
-                    append(skipped)
-                    append(if (skipped == 1) " was already there" else " were already there")
-                }
-            },
+            BrowserWords.addedToCollection(
+                added = added,
+                name = Message.Words(R.string.msg_the_collection),
+                skipped = skipped,
+            ),
         )
     }
 
@@ -2609,7 +2592,9 @@ class BrowserViewModel(
                             val sink = archiveBridge.sink(destinationId)
                             val progress = { entry: String ->
                                 written++
-                                _state.update { it.copy(message = Message.Said("Extracting " + entry)) }
+                                _state.update {
+                                    it.copy(message = Message.Words(R.string.msg_extracting, listOf(entry)))
+                                }
                                 checkpoint(written, 0)
                             }
                             if (isSevenZ) {
@@ -2640,13 +2625,15 @@ class BrowserViewModel(
                         _state.update { it.copy(archivePasswordAsk = archive) }
                         setMessage(
                             if (!isSevenZ && password == null && !ArchivePassword.looksEncrypted(error)) {
-                                "This ZIP could not be opened. If it is protected, give its password."
+                                Message.Words(R.string.msg_zip_needs_password)
                             } else {
-                                ArchivePassword.NEEDS
+                                Message.Said(ArchivePassword.NEEDS)
                             },
                         )
                     } else {
-                        setMessage("Nothing was extracted: " + error.message.orEmpty())
+                        setMessage(
+                            Message.Words(R.string.msg_nothing_extracted, listOf(error.message.orEmpty())),
+                        )
                     }
                     return@runAction
                 }
@@ -2936,11 +2923,11 @@ class BrowserViewModel(
                         searching = false,
                         searchNote = null,
                         searchGroupsAsked = 0,
-                        message = Message.Said(if (groups.any { group -> group.state.exists }) {
-                            "Choose an index to search in"
+                        message = if (groups.any { group -> group.state.exists }) {
+                            Message.Words(R.string.msg_choose_index)
                         } else {
-                            "No index yet: create one in Settings"
-                        }),
+                            Message.Words(R.string.msg_no_index_yet)
+                        },
                     )
                 }
                 return
@@ -3041,7 +3028,7 @@ class BrowserViewModel(
                     it.copy(
                         searching = false,
                         searchNote = null,
-                        message = Message.Said("Index: " + errorWords.forError(error)),
+                        message = Message.Words(R.string.msg_index_error, listOf(errorWords.forError(error))),
                     )
                 }
             }
@@ -3199,11 +3186,11 @@ class BrowserViewModel(
         _state.update {
             it.copy(
                 favourites = repository.all(),
-                message = Message.Said(if (favourite.isFile) {
-                    "Bookmark removed: " + favourite.name
+                message = if (favourite.isFile) {
+                    Message.Words(R.string.msg_bookmark_removed, listOf(favourite.name))
                 } else {
-                    "Removed from favourites: " + favourite.name
-                }),
+                    Message.Words(R.string.msg_removed_from_favourites_named, listOf(favourite.name))
+                },
             )
         }
     }
@@ -3217,7 +3204,7 @@ class BrowserViewModel(
                     pinned = it.favourites,
                     removed = autoFavourites?.removed() ?: emptySet(),
                 ),
-                message = Message.Said(file.name + " removed from favourites"),
+                message = Message.Words(R.string.msg_removed_from_favourites_named, listOf(file.name)),
             )
         }
     }
@@ -3236,11 +3223,11 @@ class BrowserViewModel(
             repository.remove(existing.id)
             _state.update {
                 it.copy(
-                    message = Message.Said(if (existing.isFile) {
-                        "Bookmark removed: " + file.name
+                    message = if (existing.isFile) {
+                        Message.Words(R.string.msg_bookmark_removed, listOf(file.name))
                     } else {
-                        "Removed from favourites"
-                    }),
+                        Message.Words(R.string.msg_removed_from_favourites)
+                    },
                 )
             }
         } else {
@@ -3256,11 +3243,11 @@ class BrowserViewModel(
             )
             _state.update {
                 it.copy(
-                    message = Message.Said(if (file.isDirectory) {
-                        "Added to favourites"
+                    message = if (file.isDirectory) {
+                        Message.Words(R.string.msg_added_to_favourites)
                     } else {
-                        "Bookmarked: " + file.name
-                    }),
+                        Message.Words(R.string.msg_bookmarked, listOf(file.name))
+                    },
                 )
             }
         }
@@ -3563,9 +3550,12 @@ class BrowserViewModel(
                     addSelectionToCollection = false,
                     selection = emptySet(), picked = emptyMap(),
                     selectionMode = false,
-                    message = Message.Said(files.size.toString() +
-                        (if (files.size == 1) " item added to " else " items added to ") +
-                        (name ?: "the collection")),
+                    message = BrowserWords.addedToCollection(
+                        added = files.size,
+                        name = name?.let { Message.Said(it) }
+                            ?: Message.Words(R.string.msg_the_collection),
+                        skipped = 0,
+                    ),
                 )
             }
             return
@@ -3584,7 +3574,7 @@ class BrowserViewModel(
             it.copy(
                 collections = repository.all(),
                 addToCollectionTarget = null,
-                message = Message.Said("Added to the collection"),
+                message = Message.Words(R.string.msg_added_to_the_collection),
             )
         }
     }
@@ -3789,7 +3779,7 @@ class BrowserViewModel(
     fun undoOperation(operation: LoggedOperation) {
         val repository = historyRepository ?: return
         if (!operation.undoable) {
-            setMessage("This one cannot be undone: those files were deleted for good.")
+            setMessage(Message.Words(R.string.msg_undo_impossible))
             return
         }
         // A delete with the bin off is held for five minutes by the app's own storage, and
@@ -3799,11 +3789,11 @@ class BrowserViewModel(
         if (operation.kind == LoggedOperationKind.DELETE && heldUntil != null) {
             val keeper = recentDeletes
             if (keeper == null) {
-                setMessage("The copy that would bring it back is not available here.")
+                setMessage(Message.Words(R.string.msg_undo_copy_missing))
                 return
             }
             if (System.currentTimeMillis() >= heldUntil) {
-                setMessage("That delete is too old to take back: the five minutes are up.")
+                setMessage(Message.Words(R.string.msg_undo_too_old))
                 return
             }
             trackedLaunch {
@@ -3818,9 +3808,9 @@ class BrowserViewModel(
                     _state.value.folderId?.let { loadNow(it) }
                     setMessage(
                         if (back == 0) {
-                            "Nothing came back: the copy could not be written."
+                            Message.Words(R.string.msg_undo_nothing_back)
                         } else {
-                            back.toString() + (if (back == 1) " back where it was" else " back where they were")
+                            Message.Count(R.plurals.msg_undo_back, back)
                         },
                     )
                 }
@@ -3833,7 +3823,7 @@ class BrowserViewModel(
         if (operation.fromBin) {
             val bridge = binBridge
             if (bridge == null) {
-                setMessage("The bin is not open in this part of the app, so it cannot be put back.")
+                setMessage(Message.Words(R.string.msg_undo_bin_not_open))
                 return
             }
             trackedLaunch {
@@ -3853,10 +3843,13 @@ class BrowserViewModel(
                     _state.value.folderId?.let { loadNow(it) }
                     setMessage(
                         when {
-                            missing == 0 && back == 1 -> "Put it back from the bin"
-                            missing == 0 -> "Put " + back + " items back from the bin"
-                            back == 0 -> "Nothing came back: the bin no longer has those files"
-                            else -> "Put " + back + " back; " + missing + " are no longer in the bin"
+                            missing == 0 && back == 1 -> Message.Words(R.string.msg_undo_from_bin_one)
+                            missing == 0 -> Message.Count(R.plurals.msg_undo_from_bin, back)
+                            back == 0 -> Message.Words(R.string.msg_undo_bin_gone)
+                            else -> Message.Words(
+                                R.string.msg_undo_bin_partly,
+                                listOf(back, missing),
+                            )
                         },
                     )
                 }
@@ -3938,7 +3931,7 @@ class BrowserViewModel(
                         val keeper = recentDeletes
                         val until = operation.heldUntil
                         if (keeper == null || until == null || System.currentTimeMillis() >= until) {
-                            setMessage("That delete is too old to take back: the five minutes are up.")
+                            setMessage(Message.Words(R.string.msg_undo_too_old))
                             _state.update { it.copy(redoOffer = null) }
                             return@runAction
                         }
@@ -3949,9 +3942,9 @@ class BrowserViewModel(
                         }
                         setMessage(
                             if (back == 0) {
-                                "Nothing came back: the copy could not be written."
+                                Message.Words(R.string.msg_undo_nothing_back)
                             } else {
-                                back.toString() + " back where it was"
+                                Message.Count(R.plurals.msg_undo_back, back)
                             },
                         )
                     }
@@ -3982,7 +3975,7 @@ class BrowserViewModel(
         val offer = _state.value.redoOffer ?: return
         if (!RedoRules.canRedo(offer.undoneAt, System.currentTimeMillis())) {
             _state.update { it.copy(redoOffer = null) }
-            setMessage("That undo is more than five minutes old, so it cannot be redone.")
+            setMessage(Message.Words(R.string.msg_redo_too_old))
             return
         }
         val operation = offer.operation
@@ -4000,7 +3993,7 @@ class BrowserViewModel(
 
                     LoggedOperationKind.MOVE, LoggedOperationKind.COPY -> {
                         if (destination == null) {
-                            setMessage("There is no folder recorded for this one, so it cannot be redone.")
+                            setMessage(Message.Words(R.string.msg_redo_no_folder))
                             _state.update { it.copy(redoOffer = null) }
                             return@runAction
                         }
@@ -4012,7 +4005,7 @@ class BrowserViewModel(
                             }
                         }
                         if (sources.isEmpty()) {
-                            setMessage("The files this was about are no longer where they came from.")
+                            setMessage(Message.Words(R.string.msg_redo_files_gone))
                             _state.update { it.copy(redoOffer = null) }
                             return@runAction
                         }
@@ -4024,32 +4017,32 @@ class BrowserViewModel(
                     }
 
                     LoggedOperationKind.CREATE, LoggedOperationKind.ZIP -> {
-                        setMessage("A create cannot be redone: make it again.")
+                        setMessage(Message.Words(R.string.msg_redo_create))
                         _state.update { it.copy(redoOffer = null) }
                         return@runAction
                     }
 
                     LoggedOperationKind.EXTRACTED -> {
-                        setMessage("Unpacking is not done again from here: unpack the archive again if you need it.")
+                        setMessage(Message.Words(R.string.msg_redo_unpack))
                         _state.update { it.copy(redoOffer = null) }
                         return@runAction
                     }
 
                     LoggedOperationKind.DELETE -> {
-                        setMessage("A delete cannot be redone from here: delete it again.")
+                        setMessage(Message.Words(R.string.msg_redo_delete))
                         _state.update { it.copy(redoOffer = null) }
                         return@runAction
                     }
 
                     LoggedOperationKind.REPLACE -> {
-                        setMessage("A replace is not done again from here: replace again if you need it.")
+                        setMessage(Message.Words(R.string.msg_redo_replace))
                         _state.update { it.copy(redoOffer = null) }
                         return@runAction
                     }
                 }
                 _state.update { it.copy(redoOffer = null) }
                 folderId?.let { loadNow(it) }
-                setMessage("Redone.")
+                setMessage(Message.Words(R.string.msg_redone))
             }
         }
     }
@@ -4228,14 +4221,14 @@ class BrowserViewModel(
                 val before = when (val decoded = TextBytes.decode(firstBytes)) {
                     is TextBytes.Decoded.Text -> decoded.text
                     is TextBytes.Decoded.Refused -> {
-                        setMessage(refusalFor(first.name, decoded.reason))
+                        setMessage(BrowserWords.compareRefusal(first.name, decoded.reason))
                         return@runAction
                     }
                 }
                 val after = when (val decoded = TextBytes.decode(secondBytes)) {
                     is TextBytes.Decoded.Text -> decoded.text
                     is TextBytes.Decoded.Refused -> {
-                        setMessage(refusalFor(second.name, decoded.reason))
+                        setMessage(BrowserWords.compareRefusal(second.name, decoded.reason))
                         return@runAction
                     }
                 }
@@ -4266,16 +4259,6 @@ class BrowserViewModel(
                 }
             }
         }
-    }
-
-    /** Why a file could not be compared, in words that say what it is. */
-    private fun refusalFor(name: String, reason: TextBytes.Refusal): String = when (reason) {
-        TextBytes.Refusal.UTF16 ->
-            name + " is saved as UTF-16. Only UTF-8 text can be compared here."
-        TextBytes.Refusal.NOT_UTF8 ->
-            name + " is not UTF-8 text, so it cannot be compared here."
-        TextBytes.Refusal.BINARY ->
-            name + " does not look like text, so it cannot be compared here."
     }
 
     /** Which lines the compare screen shows: all, the differences, or the matches. */
@@ -4401,10 +4384,7 @@ class BrowserViewModel(
                     )
                 }
                 record(LoggedOperationKind.REPLACE, journal)
-                setMessage(
-                    "Replaced " + places + (if (places == 1) " place" else " places") +
-                        " in " + files + (if (files == 1) " file" else " files"),
-                )
+                setMessage(BrowserWords.replacedIn(places, files))
             }
         }
     }
@@ -4536,9 +4516,9 @@ class BrowserViewModel(
                 record(LoggedOperationKind.REPLACE, journal)
                 setMessage(
                     if (journal.size == 1) {
-                        "Changed the line in " + journal.first().name
+                        Message.Words(R.string.msg_changed_line_named, listOf(journal.first().name))
                     } else {
-                        "Changed the line in both files"
+                        Message.Words(R.string.msg_changed_line_both)
                     },
                 )
             }
@@ -4675,7 +4655,9 @@ class BrowserViewModel(
                 val texts = textFiles.map { it to read(it) }
                 val unreadable = texts.firstOrNull { it.second == null }
                 if (unreadable != null) {
-                    setMessage(unreadable.first.name + " is not UTF-8 text, so it cannot be compared here.")
+                    setMessage(
+                        Message.Words(R.string.msg_compare_not_utf8, listOf(unreadable.first.name)),
+                    )
                     return@runAction
                 }
                 val first = textFiles.first()
@@ -4834,10 +4816,12 @@ class BrowserViewModel(
                 }
                 setMessage(
                     when {
-                        scan.files.isNotEmpty() ->
-                            "Found " + scan.files.size + " of " + scan.hashed + " files"
-                        wholeDevice -> "Nothing on the device matches that fingerprint."
-                        else -> "No file near here matches that fingerprint."
+                        scan.files.isNotEmpty() -> Message.Words(
+                            R.string.msg_fingerprint_found,
+                            listOf(scan.files.size, scan.hashed),
+                        )
+                        wholeDevice -> Message.Words(R.string.msg_fingerprint_none_device)
+                        else -> Message.Words(R.string.msg_fingerprint_none_near)
                     },
                 )
             } catch (error: Exception) {
@@ -5021,7 +5005,7 @@ class BrowserViewModel(
         val tools = _state.value.tools ?: return
         val chosenIds = tools.emptyFileChosen
         if (chosenIds.isEmpty()) {
-            setMessage("Nothing is ticked, so nothing was deleted.")
+            setMessage(Message.Words(R.string.msg_nothing_ticked_deleted))
             return
         }
         val chosen = tools.emptyFiles.filter { it.file.id in chosenIds }
@@ -5180,7 +5164,7 @@ class BrowserViewModel(
         val tools = _state.value.tools ?: return
         val chosenIds = tools.largestChosen
         if (chosenIds.isEmpty()) {
-            setMessage("Nothing is ticked, so nothing was deleted.")
+            setMessage(Message.Words(R.string.msg_nothing_ticked_deleted))
             return
         }
         val files = tools.largest.filter { it.id in chosenIds }
@@ -5303,9 +5287,9 @@ class BrowserViewModel(
                 }
                 setMessage(
                     when (made.size) {
-                        0 -> "Nothing could be compressed."
-                        1 -> "Compressed " + made.first()
-                        else -> made.size.toString() + " folders compressed"
+                        0 -> Message.Words(R.string.msg_nothing_compressed)
+                        1 -> Message.Words(R.string.msg_compressed_named, listOf(made.first()))
+                        else -> Message.Count(R.plurals.msg_folders_compressed, made.size)
                     },
                 )
                 _state.update { it.copy(tools = it.tools?.copy(spaceChosen = emptySet())) }
@@ -5426,7 +5410,7 @@ class BrowserViewModel(
         val tools = _state.value.tools ?: return
         val chosenIds = tools.spaceChosen
         if (chosenIds.isEmpty()) {
-            setMessage("Nothing is ticked, so nothing was deleted.")
+            setMessage(Message.Words(R.string.msg_nothing_ticked_deleted))
             return
         }
         val chosen = tools.space.filter { it.id != null && it.id in chosenIds }
@@ -5478,10 +5462,10 @@ class BrowserViewModel(
                 clipboard = Clipboard(files, mode),
                 selection = emptySet(), picked = emptyMap(),
                 selectionMode = false,
-                message = Message.Said(when (mode) {
-                    ClipboardMode.COPY -> "Copied " + files.size + " item(s)"
-                    ClipboardMode.MOVE -> "Cut " + files.size + " item(s)"
-                }),
+                message = when (mode) {
+                    ClipboardMode.COPY -> Message.Count(R.plurals.msg_copied_items, files.size)
+                    ClipboardMode.MOVE -> Message.Count(R.plurals.msg_cut_items, files.size)
+                },
             )
         }
     }

@@ -27,7 +27,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import com.engemaa.fileflow.feature.browser.textOrNull
 
 /**
  * A selection that is not one folder's.
@@ -170,8 +169,14 @@ class SelectionAcrossFoldersTest {
         viewModel.delete(viewModel.state.value.selectedFiles)
 
         awaitCondition("the file that is still there goes") { !File(second, "two.txt").exists() }
-        val message = viewModel.state.value.message?.textOrNull.orEmpty()
-        assertTrue("the message says one had gone: " + message, message.contains("already gone"))
+        val message = viewModel.state.value.message
+        assertTrue(
+            "the message says one had gone: " + message,
+            message?.saysCount(
+                com.engemaa.fileflow.feature.browser.R.plurals.msg_delete_already_gone,
+                1,
+            ) == true,
+        )
         assertFalse("nothing is left picked", viewModel.state.value.picked.isNotEmpty())
     }
 
@@ -195,8 +200,14 @@ class SelectionAcrossFoldersTest {
             !File(second, "two.txt").exists()
         }
         assertTrue("the moved file is not touched", moved.exists())
-        val message = viewModel.state.value.message?.textOrNull.orEmpty()
-        assertTrue("the message says one had gone: " + message, message.contains("already gone"))
+        val message = viewModel.state.value.message
+        assertTrue(
+            "the message says one had gone: " + message,
+            message?.saysCount(
+                com.engemaa.fileflow.feature.browser.R.plurals.msg_delete_already_gone,
+                1,
+            ) == true,
+        )
     }
 
     private fun awaitCondition(what: String, condition: () -> Boolean) {

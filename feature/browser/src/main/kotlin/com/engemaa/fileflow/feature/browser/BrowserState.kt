@@ -756,6 +756,16 @@ sealed interface Message {
     ) : Message
 
     data class Said(val text: String) : Message
+
+    /** Several lines said one after another, in the order they are listed. */
+    data class Run(val parts: List<Message>, val separator: String = ", ") : Message
+
+    /**
+     * One sentence with other lines inside it: [id]'s %1$s, %2$s ... are [parts], in order.
+     * It is what lets a language put the number and the name where its own grammar wants them,
+     * rather than gluing a count onto the front of a sentence.
+     */
+    data class Around(@androidx.annotation.StringRes val id: Int, val parts: List<Message>) : Message
 }
 
 /** The words a message already carries, or null when the screen has to write them. */

@@ -186,6 +186,15 @@ Three files in `docs` describe it:
   replace, copying to the clipboard, the history switch and the search fingerprint now come from
   resources in the three languages, with counts in each language's own plural forms. The view
   model says which line and with what numbers; the screen writes it.
+  The second half is in too, and it is the whole of what the browser says when something
+  finishes: what a delete did (into the bin, gone for good, left alone, already gone), what a
+  collection took and what it already had, bookmarks and favourites, hidden folders put back,
+  extracting and the ZIP that will not open, the five-minute copy kept before a delete, undo and
+  redo and every reason either can refuse, the index lines, why a file cannot be compared, what
+  a replace changed inside the comparison, finding a file by its fingerprint, compressing, and
+  what went on the clipboard. Several of those lines are several sentences joined, or one
+  sentence with another inside it, so a language can put the number and the name where its own
+  grammar wants them instead of gluing a count onto the front.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

@@ -923,4 +923,176 @@
     <string name="tag_filter_all">الكل</string>
     <string name="history_saved_section">المحفوظة</string>
     <string name="history_saved_nothing">لا شيء محفوظ بعد. احفظ سطراً من السجل وهتلاقيه هنا.</string>
+
+    <!-- What the browser says when something finishes: what a delete did, what a collection
+         took, what a comparison changed, and what undo and redo could and could not do. -->
+    <plurals name="msg_delete_in_bin">
+        <item quantity="zero">لا شيء في السلة</item>
+        <item quantity="one">عنصر واحد في السلة</item>
+        <item quantity="two">عنصران في السلة</item>
+        <item quantity="few">%1$d عناصر في السلة</item>
+        <item quantity="many">%1$d عنصراً في السلة</item>
+        <item quantity="other">%1$d عنصر في السلة</item>
+    </plurals>
+    <plurals name="msg_delete_done">
+        <item quantity="zero">لم يُحذف شيء</item>
+        <item quantity="one">حُذف عنصر واحد</item>
+        <item quantity="two">حُذف عنصران</item>
+        <item quantity="few">حُذف %1$d عناصر</item>
+        <item quantity="many">حُذف %1$d عنصراً</item>
+        <item quantity="other">حُذف %1$d عنصر</item>
+    </plurals>
+    <plurals name="msg_delete_left_alone">
+        <item quantity="zero">لم يتعذّر شيء</item>
+        <item quantity="one">تعذّر وضع عنصر واحد في السلة فتُرك كما هو</item>
+        <item quantity="two">تعذّر وضع عنصرين في السلة فتُركا كما هما</item>
+        <item quantity="few">تعذّر وضع %1$d عناصر في السلة فتُركت كما هي</item>
+        <item quantity="many">تعذّر وضع %1$d عنصراً في السلة فتُركت كما هي</item>
+        <item quantity="other">تعذّر وضع %1$d عنصر في السلة فتُرك كما هو</item>
+    </plurals>
+    <plurals name="msg_delete_already_gone">
+        <item quantity="zero">لا شيء كان قد ذهب</item>
+        <item quantity="one">عنصر واحد كان قد ذهب بالفعل</item>
+        <item quantity="two">عنصران كانا قد ذهبا بالفعل</item>
+        <item quantity="few">%1$d عناصر كانت قد ذهبت بالفعل</item>
+        <item quantity="many">%1$d عنصراً كان قد ذهب بالفعل</item>
+        <item quantity="other">%1$d عنصر كان قد ذهب بالفعل</item>
+    </plurals>
+    <string name="msg_nothing_to_delete">لا شيء ليُحذف</string>
+    <plurals name="msg_gone_left_out">
+        <item quantity="zero">لا شيء كان قد ذهب</item>
+        <item quantity="one">عنصر واحد كان قد ذهب فتُرك خارجاً</item>
+        <item quantity="two">عنصران كانا قد ذهبا فتُركا خارجين</item>
+        <item quantity="few">%1$d عناصر كانت قد ذهبت فتُركت خارجاً</item>
+        <item quantity="many">%1$d عنصراً كان قد ذهب فتُرك خارجاً</item>
+        <item quantity="other">%1$d عنصر كان قد ذهب فتُرك خارجاً</item>
+    </plurals>
+    <plurals name="msg_item_count">
+        <item quantity="zero">لا عناصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصراً</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <string name="msg_added_to_named">أُضيف %1$s إلى %2$s</string>
+    <string name="msg_the_collection">المجموعة</string>
+    <plurals name="msg_already_there">
+        <item quantity="zero">لا شيء كان موجوداً بالفعل</item>
+        <item quantity="one">واحد كان موجوداً بالفعل</item>
+        <item quantity="two">اثنان كانا موجودين بالفعل</item>
+        <item quantity="few">%1$d كانت موجودة بالفعل</item>
+        <item quantity="many">%1$d كان موجوداً بالفعل</item>
+        <item quantity="other">%1$d كان موجوداً بالفعل</item>
+    </plurals>
+    <string name="msg_added_to_the_collection">أُضيف إلى المجموعة</string>
+    <string name="msg_removed_from_collection_one">أُزيل من المجموعة. الملف ما زال في مكانه.</string>
+    <string name="msg_removed_from_collection_many">أُزيل %1$d من المجموعة. الملفات ما زالت في أماكنها.</string>
+    <string name="msg_bookmarked">أُضيفت علامة: %1$s</string>
+    <string name="msg_bookmark_removed">أُزيلت العلامة: %1$s</string>
+    <string name="msg_removed_from_favourites">أُزيل من المفضلة</string>
+    <string name="msg_removed_from_favourites_named">أُزيل %1$s من المفضلة</string>
+    <string name="msg_added_to_favourites">أُضيف إلى المفضلة</string>
+    <string name="msg_hidden_not_removed">أُخفي، لكن تعذّر حذف المجلد من الهاتف: %1$s</string>
+    <string name="msg_reveal_nothing">لم يرجع شيء: تعذّرت كتابة الملفات.</string>
+    <plurals name="msg_reveal_back">
+        <item quantity="zero">لم يرجع ملف</item>
+        <item quantity="one">رجع ملف واحد إلى مكان المجلد</item>
+        <item quantity="two">رجع ملفان إلى مكان المجلد</item>
+        <item quantity="few">رجعت %1$d ملفات إلى مكان المجلد</item>
+        <item quantity="many">رجع %1$d ملفاً إلى مكان المجلد</item>
+        <item quantity="other">رجع %1$d ملف إلى مكان المجلد</item>
+    </plurals>
+    <string name="msg_restored_named">أُعيد %1$s إلى مكانه</string>
+    <string name="msg_restore_failed_named">تعذّرت إعادة %1$s: الملف ليس في مكانه</string>
+    <string name="msg_keeping_copy">نُسخة من %1$s محفوظة خمس دقائق</string>
+    <string name="msg_extracting">يُستخرج %1$s</string>
+    <string name="msg_zip_needs_password">تعذّر فتح هذا الملف المضغوط. إن كان محمياً بكلمة مرور، أدخلها.</string>
+    <string name="msg_nothing_extracted">لم يُستخرج شيء: %1$s</string>
+    <string name="msg_compare_utf16">%1$s محفوظ بترميز UTF-16. المقارنة هنا تعمل على نصوص UTF-8 فقط.</string>
+    <string name="msg_compare_not_utf8">%1$s ليس نصاً بترميز UTF-8، فلا يمكن مقارنته هنا.</string>
+    <string name="msg_compare_binary">%1$s لا يبدو نصاً، فلا يمكن مقارنته هنا.</string>
+    <plurals name="msg_replaced_places">
+        <item quantity="zero">لا مواضع</item>
+        <item quantity="one">موضع واحد</item>
+        <item quantity="two">موضعان</item>
+        <item quantity="few">%1$d مواضع</item>
+        <item quantity="many">%1$d موضعاً</item>
+        <item quantity="other">%1$d موضع</item>
+    </plurals>
+    <plurals name="msg_replaced_files">
+        <item quantity="zero">لا ملفات</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%1$d ملفات</item>
+        <item quantity="many">%1$d ملفاً</item>
+        <item quantity="other">%1$d ملف</item>
+    </plurals>
+    <string name="msg_replaced_in">استُبدل %1$s في %2$s</string>
+    <string name="msg_changed_line_named">تغيّر السطر في %1$s</string>
+    <string name="msg_changed_line_both">تغيّر السطر في الملفين</string>
+    <string name="msg_choose_index">اختر فهرساً تبحث فيه</string>
+    <string name="msg_no_index_yet">لا فهرس بعد: أنشئ واحداً من الإعدادات</string>
+    <string name="msg_index_error">الفهرس: %1$s</string>
+    <string name="msg_undo_impossible">لا يمكن التراجع عن هذه: تلك الملفات حُذفت نهائياً.</string>
+    <string name="msg_undo_copy_missing">النسخة التي كانت سترجعه غير متاحة هنا.</string>
+    <string name="msg_undo_too_old">هذا الحذف أقدم من أن يُرجَع: الخمس دقائق انتهت.</string>
+    <string name="msg_undo_bin_not_open">السلة غير مفتوحة في هذا الجزء من التطبيق، فلا يمكن الإرجاع.</string>
+    <string name="msg_undo_nothing_back">لم يرجع شيء: تعذّرت كتابة النسخة.</string>
+    <plurals name="msg_undo_back">
+        <item quantity="zero">لم يرجع شيء</item>
+        <item quantity="one">رجع واحد إلى مكانه</item>
+        <item quantity="two">رجع اثنان إلى مكانهما</item>
+        <item quantity="few">رجعت %1$d إلى مكانها</item>
+        <item quantity="many">رجع %1$d إلى مكانه</item>
+        <item quantity="other">رجع %1$d إلى مكانه</item>
+    </plurals>
+    <string name="msg_undo_from_bin_one">أُعيد من السلة</string>
+    <plurals name="msg_undo_from_bin">
+        <item quantity="zero">لم يُعَد شيء من السلة</item>
+        <item quantity="one">أُعيد عنصر واحد من السلة</item>
+        <item quantity="two">أُعيد عنصران من السلة</item>
+        <item quantity="few">أُعيد %1$d عناصر من السلة</item>
+        <item quantity="many">أُعيد %1$d عنصراً من السلة</item>
+        <item quantity="other">أُعيد %1$d عنصر من السلة</item>
+    </plurals>
+    <string name="msg_undo_bin_gone">لم يرجع شيء: السلة لم تعد تحمل تلك الملفات</string>
+    <string name="msg_undo_bin_partly">أُعيد %1$d؛ و%2$d لم يعودا في السلة</string>
+    <string name="msg_redo_too_old">هذا التراجع أقدم من خمس دقائق، فلا يمكن إعادته.</string>
+    <string name="msg_redo_no_folder">لا مجلد مسجَّل لهذا، فلا يمكن إعادته.</string>
+    <string name="msg_redo_files_gone">الملفات التي كان الأمر عنها لم تعد في أماكنها الأصلية.</string>
+    <string name="msg_redo_create">الإنشاء لا يُعاد من هنا: أنشئه من جديد.</string>
+    <string name="msg_redo_unpack">فك الضغط لا يُعاد من هنا: فُكّ الأرشيف من جديد إن احتجته.</string>
+    <string name="msg_redo_delete">الحذف لا يُعاد من هنا: احذفه من جديد.</string>
+    <string name="msg_redo_replace">الاستبدال لا يُعاد من هنا: استبدل من جديد إن احتجته.</string>
+    <string name="msg_redone">أُعيد.</string>
+    <string name="msg_fingerprint_found">وُجد %1$d من %2$d ملفاً</string>
+    <string name="msg_fingerprint_none_device">لا شيء على الجهاز يطابق هذا البصمة.</string>
+    <string name="msg_fingerprint_none_near">لا ملف قريب هنا يطابق هذه البصمة.</string>
+    <string name="msg_nothing_compressed">تعذّر ضغط أي شيء.</string>
+    <string name="msg_compressed_named">ضُغط %1$s</string>
+    <plurals name="msg_folders_compressed">
+        <item quantity="zero">لم يُضغط مجلد</item>
+        <item quantity="one">ضُغط مجلد واحد</item>
+        <item quantity="two">ضُغط مجلدان</item>
+        <item quantity="few">ضُغطت %1$d مجلدات</item>
+        <item quantity="many">ضُغط %1$d مجلداً</item>
+        <item quantity="other">ضُغط %1$d مجلد</item>
+    </plurals>
+    <plurals name="msg_copied_items">
+        <item quantity="zero">لم يُنسخ شيء</item>
+        <item quantity="one">نُسخ عنصر واحد</item>
+        <item quantity="two">نُسخ عنصران</item>
+        <item quantity="few">نُسخت %1$d عناصر</item>
+        <item quantity="many">نُسخ %1$d عنصراً</item>
+        <item quantity="other">نُسخ %1$d عنصر</item>
+    </plurals>
+    <plurals name="msg_cut_items">
+        <item quantity="zero">لم يُقص شيء</item>
+        <item quantity="one">قُصّ عنصر واحد</item>
+        <item quantity="two">قُصّ عنصران</item>
+        <item quantity="few">قُصّت %1$d عناصر</item>
+        <item quantity="many">قُصّ %1$d عنصراً</item>
+        <item quantity="other">قُصّ %1$d عنصر</item>
+    </plurals>
 </resources>

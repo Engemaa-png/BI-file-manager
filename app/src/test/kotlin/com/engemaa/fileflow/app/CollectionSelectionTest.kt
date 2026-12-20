@@ -27,7 +27,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import com.engemaa.fileflow.app.data.CollectionStore
-import com.engemaa.fileflow.feature.browser.textOrNull
 import com.engemaa.fileflow.feature.browser.Message
 
 /**
@@ -102,9 +101,16 @@ class CollectionSelectionTest {
         )
         assertFalse("the picker closes", viewModel.state.value.addSelectionToCollection)
         assertFalse("the selection is put away", viewModel.state.value.selectionMode)
+        val said = viewModel.state.value.message
         assertTrue(
-            "the message says what happened: " + viewModel.state.value.message,
-            viewModel.state.value.message?.textOrNull.orEmpty().contains("3 items added"),
+            "the message says what happened: " + said,
+            said?.saysCount(
+                com.engemaa.fileflow.feature.browser.R.plurals.msg_item_count,
+                3,
+            ) == true &&
+                said.saysLine(
+                    com.engemaa.fileflow.feature.browser.R.string.msg_added_to_named,
+                ),
         )
     }
 

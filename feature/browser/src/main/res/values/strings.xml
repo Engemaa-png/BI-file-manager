@@ -788,4 +788,116 @@
     <string name="tag_filter_all">All</string>
     <string name="history_saved_section">Saved</string>
     <string name="history_saved_nothing">Nothing saved yet. Save a row from the history and it lands here.</string>
+
+    <!-- What the browser says when something finishes: what a delete did, what a collection
+         took, what a comparison changed, and what undo and redo could and could not do. -->
+    <plurals name="msg_delete_in_bin">
+        <item quantity="one">%1$d item in the bin</item>
+        <item quantity="other">%1$d items in the bin</item>
+    </plurals>
+    <plurals name="msg_delete_done">
+        <item quantity="one">%1$d item deleted</item>
+        <item quantity="other">%1$d items deleted</item>
+    </plurals>
+    <plurals name="msg_delete_left_alone">
+        <item quantity="one">%1$d item could not be put in the bin and was left alone</item>
+        <item quantity="other">%1$d items could not be put in the bin and were left alone</item>
+    </plurals>
+    <plurals name="msg_delete_already_gone">
+        <item quantity="one">%1$d item had already gone</item>
+        <item quantity="other">%1$d items had already gone</item>
+    </plurals>
+    <string name="msg_nothing_to_delete">Nothing to delete</string>
+    <plurals name="msg_gone_left_out">
+        <item quantity="one">%1$d item had already gone, so it was left out</item>
+        <item quantity="other">%1$d items had already gone, so they were left out</item>
+    </plurals>
+    <plurals name="msg_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="msg_added_to_named">%1$s added to %2$s</string>
+    <string name="msg_the_collection">the collection</string>
+    <plurals name="msg_already_there">
+        <item quantity="one">%1$d was already there</item>
+        <item quantity="other">%1$d were already there</item>
+    </plurals>
+    <string name="msg_added_to_the_collection">Added to the collection</string>
+    <string name="msg_removed_from_collection_one">Removed from the collection. The file is still where it was.</string>
+    <string name="msg_removed_from_collection_many">%1$d removed from the collection. The files are still where they were.</string>
+    <string name="msg_bookmarked">Bookmarked: %1$s</string>
+    <string name="msg_bookmark_removed">Bookmark removed: %1$s</string>
+    <string name="msg_removed_from_favourites">Removed from favourites</string>
+    <string name="msg_removed_from_favourites_named">%1$s removed from favourites</string>
+    <string name="msg_added_to_favourites">Added to favourites</string>
+    <string name="msg_hidden_not_removed">Hidden, but the folder could not be removed from the phone: %1$s</string>
+    <string name="msg_reveal_nothing">Nothing came back: the files could not be written.</string>
+    <plurals name="msg_reveal_back">
+        <item quantity="one">%1$d file is back where the folder was</item>
+        <item quantity="other">%1$d files are back where the folder was</item>
+    </plurals>
+    <string name="msg_restored_named">Put %1$s back</string>
+    <string name="msg_restore_failed_named">%1$s could not be put back: the file is not where it was</string>
+    <string name="msg_keeping_copy">Keeping a copy of %1$s for five minutes</string>
+    <string name="msg_extracting">Extracting %1$s</string>
+    <string name="msg_zip_needs_password">This ZIP could not be opened. If it is protected, give its password.</string>
+    <string name="msg_nothing_extracted">Nothing was extracted: %1$s</string>
+    <string name="msg_compare_utf16">%1$s is saved as UTF-16. Only UTF-8 text can be compared here.</string>
+    <string name="msg_compare_not_utf8">%1$s is not UTF-8 text, so it cannot be compared here.</string>
+    <string name="msg_compare_binary">%1$s does not look like text, so it cannot be compared here.</string>
+    <plurals name="msg_replaced_places">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+    <plurals name="msg_replaced_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="msg_replaced_in">Replaced %1$s in %2$s</string>
+    <string name="msg_changed_line_named">Changed the line in %1$s</string>
+    <string name="msg_changed_line_both">Changed the line in both files</string>
+    <string name="msg_choose_index">Choose an index to search in</string>
+    <string name="msg_no_index_yet">No index yet: create one in Settings</string>
+    <string name="msg_index_error">Index: %1$s</string>
+    <string name="msg_undo_impossible">This one cannot be undone: those files were deleted for good.</string>
+    <string name="msg_undo_copy_missing">The copy that would bring it back is not available here.</string>
+    <string name="msg_undo_too_old">That delete is too old to take back: the five minutes are up.</string>
+    <string name="msg_undo_bin_not_open">The bin is not open in this part of the app, so it cannot be put back.</string>
+    <string name="msg_undo_nothing_back">Nothing came back: the copy could not be written.</string>
+    <plurals name="msg_undo_back">
+        <item quantity="one">%1$d back where it was</item>
+        <item quantity="other">%1$d back where they were</item>
+    </plurals>
+    <string name="msg_undo_from_bin_one">Put it back from the bin</string>
+    <plurals name="msg_undo_from_bin">
+        <item quantity="one">Put %1$d item back from the bin</item>
+        <item quantity="other">Put %1$d items back from the bin</item>
+    </plurals>
+    <string name="msg_undo_bin_gone">Nothing came back: the bin no longer has those files</string>
+    <string name="msg_undo_bin_partly">Put %1$d back; %2$d are no longer in the bin</string>
+    <string name="msg_redo_too_old">That undo is more than five minutes old, so it cannot be redone.</string>
+    <string name="msg_redo_no_folder">There is no folder recorded for this one, so it cannot be redone.</string>
+    <string name="msg_redo_files_gone">The files this was about are no longer where they came from.</string>
+    <string name="msg_redo_create">A create cannot be redone: make it again.</string>
+    <string name="msg_redo_unpack">Unpacking is not done again from here: unpack the archive again if you need it.</string>
+    <string name="msg_redo_delete">A delete cannot be redone from here: delete it again.</string>
+    <string name="msg_redo_replace">A replace is not done again from here: replace again if you need it.</string>
+    <string name="msg_redone">Redone.</string>
+    <string name="msg_fingerprint_found">Found %1$d of %2$d files</string>
+    <string name="msg_fingerprint_none_device">Nothing on the device matches that fingerprint.</string>
+    <string name="msg_fingerprint_none_near">No file near here matches that fingerprint.</string>
+    <string name="msg_nothing_compressed">Nothing could be compressed.</string>
+    <string name="msg_compressed_named">Compressed %1$s</string>
+    <plurals name="msg_folders_compressed">
+        <item quantity="one">%1$d folder compressed</item>
+        <item quantity="other">%1$d folders compressed</item>
+    </plurals>
+    <plurals name="msg_copied_items">
+        <item quantity="one">Copied %1$d item</item>
+        <item quantity="other">Copied %1$d items</item>
+    </plurals>
+    <plurals name="msg_cut_items">
+        <item quantity="one">Cut %1$d item</item>
+        <item quantity="other">Cut %1$d items</item>
+    </plurals>
 </resources>
