@@ -67,18 +67,20 @@ class OperationJournalTest {
     @Test
     fun `an interrupted operation is never described as finished`() {
         val notice = RecoveryRules.noticeFor(entry(completed = 2, failed = 0), now)!!
-        assertTrue(notice.title.contains("interrupted"))
-        assertTrue(notice.detail.contains("cannot prove"))
-        assertFalse(notice.detail.contains("Nothing is left to do"))
+        assertEquals(RecoveryKind.INTERRUPTED, notice.kind)
+        assertTrue(notice.facts.uncertain)
+        assertFalse(notice.facts.nothingAttempted)
+        assertFalse(notice.facts.allAttempted)
         // The three items that never reported are the uncertainty.
-        assertTrue(notice.detail.contains("3 are not accounted for"))
+        assertEquals(3, notice.facts.unaccounted)
     }
 
     @Test
     fun `an operation that never started says so`() {
         val notice = RecoveryRules.noticeFor(entry(total = 4), now)!!
-        assertTrue(notice.title.contains("did not start"))
-        assertTrue(notice.detail.contains("Nothing had been changed"))
+        assertEquals(RecoveryKind.NOT_STARTED, notice.kind)
+        assertTrue(notice.facts.nothingAttempted)
+        assertEquals(0, notice.facts.completed)
         // Nothing to keep, nothing to repeat.
         assertEquals(listOf(RecoveryChoice.DISMISS), notice.choices)
     }
@@ -106,7 +108,9 @@ class OperationJournalTest {
             entry(state = JournalState.NEEDS_RECOVERY, completed = 3, failed = 2),
             now,
         )!!
-        assertTrue(notice.detail.contains("2 failed"))
+        assertEquals(RecoveryKind.UNFINISHED, notice.kind)
+        assertTrue(notice.facts.allAttempted)
+        assertEquals(2, notice.facts.failed)
         assertFalse(notice.choices.contains(RecoveryChoice.TRY_AGAIN))
         assertTrue(notice.choices.contains(RecoveryChoice.DISMISS))
     }
