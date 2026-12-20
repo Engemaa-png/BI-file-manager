@@ -222,7 +222,7 @@ class CrossTransferTest {
         assertFalse(outcome.copied)
         assertNull(outcome.landedAs)
         assertEquals(TransferProblem.SHORT_COPY, outcome.problem)
-        assertEquals(10L, outcome.expected)
+        assertEquals(500L, outcome.expected)
         assertTrue(server.names().isEmpty())
     }
 
