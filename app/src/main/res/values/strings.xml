@@ -157,6 +157,17 @@
     <string name="text_editor_save">Save</string>
     <string name="text_editor_saved">Saved</string>
     <string name="text_editor_unsaved">Changes are not saved yet</string>
+    <string name="text_editor_replace">Find and replace</string>
+    <string name="text_editor_find">Find</string>
+    <string name="text_editor_replace_with">Replace with</string>
+    <string name="text_editor_replace_all">Replace all</string>
+    <string name="text_editor_replace_hint">Type a word to change it everywhere in the file.</string>
+    <string name="text_editor_match_case">Match case</string>
+    <string name="text_editor_ignore_case">Ignore case</string>
+    <plurals name="text_editor_matches">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
     <string name="text_editor_read_only">This file is opened read only</string>
     <string name="text_editor_leave_title">Leave without saving?</string>
     <string name="text_editor_leave_text">This file has changes that are not saved. Leaving now puts the file back the way it was.</string>

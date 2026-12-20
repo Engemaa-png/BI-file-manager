@@ -746,6 +746,12 @@ Three files in `docs` describe it:
   {(n+1)*2} both work. A clash, a slash, or a pattern that leaves a name empty is
   shown on the row that has it and the button stays off, so a batch never
   renames half of a selection.
+- A text file opens in a page of its own and is edited there. It also has find and replace:
+  a word typed once is changed everywhere in the file with one press, with the count of what
+  will change shown before he presses it. The search is the text itself rather than a
+  pattern, so a full stop or a bracket is not read as anything but itself, and it is
+  case-sensitive unless he turns that off. An empty search changes nothing. He asked for
+  this one and it had been missed.
 - A row in the history can be saved, and the saved ones have a tab of their own: History
   and Saved are two screens rather than one list with a part on top, so what he marked is
   not something to scroll past everything that happened since. A saved row is the same row

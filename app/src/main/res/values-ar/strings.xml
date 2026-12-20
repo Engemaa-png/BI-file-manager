@@ -151,6 +151,17 @@
     <string name="text_editor_save">حفظ</string>
     <string name="text_editor_saved">محفوظ</string>
     <string name="text_editor_unsaved">في تغييرات لسه ماتحفظتش</string>
+    <string name="text_editor_replace">بحث واستبدال</string>
+    <string name="text_editor_find">ابحث عن</string>
+    <string name="text_editor_replace_with">استبدل بـ</string>
+    <string name="text_editor_replace_all">استبدل الكل</string>
+    <string name="text_editor_replace_hint">اكتب كلمة عشان تتغير في الملف كله.</string>
+    <string name="text_editor_match_case">طبق الحالة</string>
+    <string name="text_editor_ignore_case">تجاهل الحالة</string>
+    <plurals name="text_editor_matches">
+        <item quantity="one">تطابق واحد</item>
+        <item quantity="other">%1$d تطابق</item>
+    </plurals>
     <string name="text_editor_read_only">الملف ده مفتوح للقراية بس</string>
     <string name="text_editor_leave_title">تخرج من غير ما تحفظ؟</string>
     <string name="text_editor_leave_text">الملف فيه تغييرات ماتحفظتش. لو خرجت دلوقتي هيرجع زي ما كان.</string>

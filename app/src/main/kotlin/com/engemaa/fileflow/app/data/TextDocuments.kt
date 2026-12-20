@@ -141,3 +141,51 @@ internal fun java.io.InputStream.readAtMost(limit: Int): ByteArray {
     }
     return buffer.toByteArray()
 }
+
+/**
+ * Changing a word everywhere in a file.
+ *
+ * He asked for the thing that changes one word and changes it everywhere in the file, and
+ * it was missing. The rules are plain and live here so they can be tested without a screen:
+ * the search is literal (no patterns, so a full stop or a bracket is just itself), it is
+ * case-sensitive unless he says otherwise, and an empty search changes nothing rather than
+ * putting the replacement between every letter.
+ */
+object TextReplace {
+
+    /** How many times [find] appears in [text], counted the way the replacement counts. */
+    fun count(text: String, find: String, matchCase: Boolean = true): Int {
+        if (find.isEmpty()) return 0
+        val haystack = if (matchCase) text else text.lowercase()
+        val needle = if (matchCase) find else find.lowercase()
+        var found = 0
+        var at = haystack.indexOf(needle)
+        while (at >= 0) {
+            found++
+            at = haystack.indexOf(needle, at + needle.length)
+        }
+        return found
+    }
+
+    /** [text] with every appearance of [find] replaced. Nothing changes when [find] is empty. */
+    fun all(text: String, find: String, replacement: String, matchCase: Boolean = true): String {
+        if (find.isEmpty()) return text
+        if (matchCase) return text.replace(find, replacement)
+        // Replacing without regard to case has to keep what it did not touch, so the walk is
+        // done by hand: a case-insensitive replace of the whole string would need a pattern,
+        // and a pattern would read his full stop as "any character".
+        val out = StringBuilder()
+        var from = 0
+        val haystack = text.lowercase()
+        val needle = find.lowercase()
+        var at = haystack.indexOf(needle)
+        while (at >= 0) {
+            out.append(text, from, at)
+            out.append(replacement)
+            from = at + needle.length
+            at = haystack.indexOf(needle, from)
+        }
+        out.append(text, from, text.length)
+        return out.toString()
+    }
+}

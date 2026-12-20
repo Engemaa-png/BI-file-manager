@@ -17,12 +17,16 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FindReplace
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
@@ -63,6 +68,13 @@ fun TextEditor(
     var asking by remember { mutableStateOf(false) }
     var problem by remember(document) { mutableStateOf(document.problem) }
     var saving by remember { mutableStateOf(false) }
+    // Find and replace, which he asked for and the editor did not have: a word he changes
+    // once is changed everywhere in the file, not line by line.
+    var finding by remember { mutableStateOf(false) }
+    var find by remember { mutableStateOf("") }
+    var replaceWith by remember { mutableStateOf("") }
+    var matchCase by remember { mutableStateOf(true) }
+    val matches = com.engemaa.fileflow.app.data.TextReplace.count(text, find, matchCase)
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     val dirty = text != saved
@@ -118,6 +130,15 @@ fun TextEditor(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                IconButton(
+                    onClick = { finding = !finding },
+                    enabled = !document.readOnly,
+                ) {
+                    Icon(
+                        Icons.Default.FindReplace,
+                        contentDescription = stringResource(R.string.text_editor_replace),
+                    )
+                }
                 TextButton(
                     enabled = dirty && !saving && !document.readOnly,
                     onClick = {
@@ -135,6 +156,83 @@ fun TextEditor(
                     },
                 ) {
                     Text(stringResource(R.string.text_editor_save))
+                }
+            }
+            if (finding) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = find,
+                            onValueChange = { find = it },
+                            singleLine = true,
+                            label = { Text(stringResource(R.string.text_editor_find)) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = replaceWith,
+                            onValueChange = { replaceWith = it },
+                            singleLine = true,
+                            label = { Text(stringResource(R.string.text_editor_replace_with)) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = if (find.isEmpty()) {
+                                stringResource(R.string.text_editor_replace_hint)
+                            } else {
+                                pluralStringResource(
+                                    R.plurals.text_editor_matches,
+                                    matches,
+                                    matches,
+                                )
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { matchCase = !matchCase }) {
+                            Text(
+                                text = stringResource(
+                                    if (matchCase) {
+                                        R.string.text_editor_match_case
+                                    } else {
+                                        R.string.text_editor_ignore_case
+                                    },
+                                ),
+                            )
+                        }
+                        Button(
+                            enabled = matches > 0,
+                            onClick = {
+                                text = com.engemaa.fileflow.app.data.TextReplace.all(
+                                    text = text,
+                                    find = find,
+                                    replacement = replaceWith,
+                                    matchCase = matchCase,
+                                )
+                            },
+                        ) { Text(stringResource(R.string.text_editor_replace_all)) }
+                        IconButton(onClick = { finding = false }) {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = stringResource(R.string.settings_close),
+                            )
+                        }
+                    }
                 }
             }
             Box(

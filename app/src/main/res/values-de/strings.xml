@@ -151,6 +151,17 @@
     <string name="text_editor_save">Speichern</string>
     <string name="text_editor_saved">Gespeichert</string>
     <string name="text_editor_unsaved">Änderungen sind noch nicht gespeichert</string>
+    <string name="text_editor_replace">Suchen und ersetzen</string>
+    <string name="text_editor_find">Suchen</string>
+    <string name="text_editor_replace_with">Ersetzen durch</string>
+    <string name="text_editor_replace_all">Alle ersetzen</string>
+    <string name="text_editor_replace_hint">Ein Wort eingeben, um es überall in der Datei zu ändern.</string>
+    <string name="text_editor_match_case">Gross/klein beachten</string>
+    <string name="text_editor_ignore_case">Gross/klein egal</string>
+    <plurals name="text_editor_matches">
+        <item quantity="one">%1$d Treffer</item>
+        <item quantity="other">%1$d Treffer</item>
+    </plurals>
     <string name="text_editor_read_only">Diese Datei ist nur zum Lesen geöffnet</string>
     <string name="text_editor_leave_title">Ohne Speichern verlassen?</string>
     <string name="text_editor_leave_text">Diese Datei hat ungespeicherte Änderungen. Wenn du jetzt gehst, steht sie wieder wie vorher.</string>
