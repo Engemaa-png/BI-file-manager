@@ -6,8 +6,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.engemaa.fileflow.feature.browser.dialogs.DialogBody
+import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.core.model.RecoveryChoice
+import com.engemaa.fileflow.core.model.RecoveryKind
 import com.engemaa.fileflow.core.model.RecoveryNotice
 
 /**
@@ -25,20 +28,66 @@ internal fun RecoveryDialog(
     onChoice: (RecoveryChoice) -> Unit,
 ) {
     val canTryAgain = notice.choices.contains(RecoveryChoice.TRY_AGAIN)
+    val facts = notice.facts
+    // The notice is facts, not a sentence: the core has no language, so the sentence is
+    // written here, in the language that is on.
+    val title = stringResource(
+        when (notice.kind) {
+            RecoveryKind.NOT_STARTED -> R.string.recovery_not_started
+            RecoveryKind.INTERRUPTED -> R.string.recovery_interrupted
+            RecoveryKind.UNFINISHED -> R.string.recovery_unfinished
+        },
+        facts.operation,
+    )
+    val head = if (facts.destination != null) {
+        stringResource(R.string.recovery_head, facts.operation, facts.source, facts.destination)
+    } else {
+        stringResource(R.string.recovery_head_plain, facts.operation, facts.source)
+    }
+    val age = (facts.now - facts.startedAt).coerceAtLeast(0)
+    val started = when {
+        age < 60_000L -> stringResource(R.string.recovery_started_moment)
+        age < 60 * 60_000L ->
+            stringResource(R.string.recovery_started_minutes, (age / 60_000L).toInt())
+        age < 24 * 60 * 60_000L ->
+            stringResource(R.string.recovery_started_hours, (age / (60 * 60_000L)).toInt())
+        else -> stringResource(R.string.recovery_started_days, (age / (24 * 60 * 60_000L)).toInt())
+    }
+    val counts = when {
+        facts.nothingAttempted -> stringResource(R.string.recovery_counts_nothing)
+        facts.uncertain -> stringResource(
+            R.string.recovery_counts_uncertain,
+            facts.completed,
+            facts.total,
+            facts.unaccounted,
+        )
+        facts.allAttempted && facts.failed > 0 -> stringResource(
+            R.string.recovery_counts_failed,
+            facts.completed,
+            facts.total,
+            facts.failed,
+        )
+        else -> stringResource(R.string.recovery_counts_done, facts.completed, facts.total)
+    }
+    val tail = when {
+        facts.allAttempted && facts.failed == 0 -> stringResource(R.string.recovery_tail_none)
+        facts.failed > 0 -> stringResource(R.string.recovery_tail_kept)
+        else -> stringResource(R.string.recovery_tail_rest)
+    }
+    val detail = listOf(head, started, counts, tail).joinToString(" ")
     val keep = notice.choices.contains(RecoveryChoice.KEEP_PARTIAL)
     AlertDialog(
         onDismissRequest = { onChoice(RecoveryChoice.DISMISS) },
-        title = { Text(notice.title) },
+        title = { Text(title) },
         text = {
             DialogBody {
                 Text(
-                    text = notice.detail,
+                    text = detail,
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (canTryAgain) {
                     Text(
-                        text = "Finishing it runs the same files into the same place and " +
-                            "leaves anything that already arrived where it is.",
+                        text = stringResource(R.string.recovery_finish_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -58,11 +107,13 @@ internal fun RecoveryDialog(
                 },
             ) {
                 Text(
-                    when {
-                        canTryAgain -> "Finish it"
-                        keep -> "Keep what finished"
-                        else -> "Close"
-                    },
+                    stringResource(
+                        when {
+                            canTryAgain -> R.string.recovery_finish
+                            keep -> R.string.recovery_keep
+                            else -> R.string.recovery_close
+                        },
+                    ),
                 )
             }
         },
@@ -70,10 +121,12 @@ internal fun RecoveryDialog(
             Row {
                 if (keep && canTryAgain) {
                     TextButton(onClick = { onChoice(RecoveryChoice.KEEP_PARTIAL) }) {
-                        Text("Keep what finished")
+                        Text(stringResource(R.string.recovery_keep))
                     }
                 }
-                TextButton(onClick = { onChoice(RecoveryChoice.DISMISS) }) { Text("Dismiss") }
+                TextButton(onClick = { onChoice(RecoveryChoice.DISMISS) }) {
+                    Text(stringResource(R.string.recovery_dismiss))
+                }
             }
         },
     )

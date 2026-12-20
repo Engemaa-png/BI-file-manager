@@ -22,10 +22,45 @@ enum class RecoveryChoice {
  * What the app says about one unfinished operation, in words a person can read
  * at the moment they open the app.
  */
+/** How far an unfinished operation got, which is what the notice is named after. */
+enum class RecoveryKind {
+    /** Nothing was attempted, so nothing is half done. */
+    NOT_STARTED,
+
+    /** Some items are not accounted for: the app cannot prove they landed. */
+    INTERRUPTED,
+
+    /** It stopped with the counts adding up. */
+    UNFINISHED,
+}
+
+/**
+ * What happened, as facts rather than as a sentence.
+ *
+ * This module has no resources and no language, so it cannot write the notice. It says what
+ * happened - how many items, how many failed, how many are unknown, when it started - and
+ * the screen writes the sentence in the language that is on. Storing a finished English
+ * sentence here is what made the recovery dialog English in every language.
+ */
+data class RecoveryFacts(
+    val operation: String,
+    val source: String,
+    val destination: String?,
+    val startedAt: Long,
+    val now: Long,
+    val total: Int,
+    val completed: Int,
+    val failed: Int,
+    val unaccounted: Int,
+    val allAttempted: Boolean,
+    val nothingAttempted: Boolean,
+    val uncertain: Boolean,
+)
+
 data class RecoveryNotice(
     val entryId: String,
-    val title: String,
-    val detail: String,
+    val kind: RecoveryKind,
+    val facts: RecoveryFacts,
     val choices: List<RecoveryChoice>,
 )
 
@@ -54,10 +89,10 @@ object RecoveryRules {
         val allAttempted = entry.total > 0 && attempted >= entry.total
         val uncertain = entry.unaccounted > 0
 
-        val title = when {
-            nothingAttempted -> entry.operation + " did not start"
-            uncertain -> entry.operation + " was interrupted"
-            else -> entry.operation + " did not finish"
+        val kind = when {
+            nothingAttempted -> RecoveryKind.NOT_STARTED
+            uncertain -> RecoveryKind.INTERRUPTED
+            else -> RecoveryKind.UNFINISHED
         }
 
         val choices = buildList {
@@ -70,59 +105,23 @@ object RecoveryRules {
 
         return RecoveryNotice(
             entryId = entry.id,
-            title = title,
-            detail = detailFor(entry, now, nothingAttempted, allAttempted, uncertain),
+            kind = kind,
+            facts = RecoveryFacts(
+                operation = entry.operation,
+                source = entry.source,
+                destination = entry.destination,
+                startedAt = entry.startedAt,
+                now = now,
+                total = entry.total,
+                completed = entry.completed,
+                failed = entry.failed,
+                unaccounted = entry.unaccounted,
+                allAttempted = allAttempted,
+                nothingAttempted = nothingAttempted,
+                uncertain = uncertain,
+            ),
             choices = choices,
         )
     }
 
-    private fun detailFor(
-        entry: JournalEntry,
-        now: Long,
-        nothingAttempted: Boolean,
-        allAttempted: Boolean,
-        uncertain: Boolean,
-    ): String {
-        val where = entry.destination?.let { " into " + it } ?: ""
-        val head = entry.operation + " of " + entry.source + where
-        val whenItHappened = "It started " + whenPhrase(entry.startedAt, now) + "."
-
-        val counts = when {
-            nothingAttempted ->
-                "Nothing had been changed yet, so nothing is half done."
-
-            uncertain ->
-                entry.completed.toString() + " of " + entry.total +
-                    " items finished and " + entry.unaccounted +
-                    " are not accounted for. The app cannot prove whether the last one " +
-                    "landed, so treat those as unknown rather than done."
-
-            allAttempted && entry.failed > 0 ->
-                entry.completed.toString() + " of " + entry.total + " items finished and " +
-                    entry.failed + " failed."
-
-            else ->
-                entry.completed.toString() + " of " + entry.total + " items finished."
-        }
-
-        val tail = if (allAttempted && entry.failed == 0) {
-            "Nothing is left to do."
-        } else if (entry.failed > 0) {
-            "Finished items were kept; the ones that failed are still as they were."
-        } else {
-            "The rest of the work was not done."
-        }
-
-        return listOf(head + ".", whenItHappened, counts, tail).joinToString(" ")
-    }
-
-    private fun whenPhrase(startedAt: Long, now: Long): String {
-        val age = (now - startedAt).coerceAtLeast(0)
-        return when {
-            age < RECENT_MS -> "a moment ago"
-            age < 60 * RECENT_MS -> (age / RECENT_MS).toString() + " minutes ago"
-            age < 24 * 60 * RECENT_MS -> (age / (60 * RECENT_MS)).toString() + " hours ago"
-            else -> (age / (24 * 60 * RECENT_MS)).toString() + " days ago"
-        }
-    }
 }

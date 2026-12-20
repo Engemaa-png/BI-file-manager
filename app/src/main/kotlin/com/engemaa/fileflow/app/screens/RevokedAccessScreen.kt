@@ -22,6 +22,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
@@ -69,26 +70,27 @@ internal fun RevokedAccessScreen(
                     modifier = Modifier.size(48.dp),
                 )
                 Text(
-                    text = "Android no longer lets Catfe into this folder",
+                    text = stringResource(R.string.revoked_title),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "The permission for \"" + folderName + "\" was taken away, either in " +
-                        "the system settings or when the device restarted. Nothing was deleted.",
+                    text = stringResource(R.string.revoked_body, folderName),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
                 Button(onClick = onChooseAgain, modifier = Modifier.fillMaxWidth()) {
-                    Text("Pick the folder again")
+                    Text(stringResource(R.string.revoked_choose_again))
                 }
                 if (onUseAllFiles != null) {
                     OutlinedButton(onClick = onUseAllFiles, modifier = Modifier.fillMaxWidth()) {
-                        Text("Use all files access instead")
+                        Text(stringResource(R.string.revoked_use_all_files))
                     }
                 }
-                TextButton(onClick = onForget) { Text("Forget this folder") }
+                TextButton(onClick = onForget) {
+                    Text(stringResource(R.string.revoked_forget))
+                }
             }
         }
     }

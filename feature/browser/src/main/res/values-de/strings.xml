@@ -687,6 +687,16 @@
     <string name="compare_add_to_all">Add to all: auch in die andere Datei schreiben</string>
     <string name="history_save">Merken</string>
     <string name="history_saved">Gemerkt</string>
+    <string name="tag_dialog_title">Schlagworte fuer %1$s</string>
+    <string name="tag_dialog_none">Noch keine Schlagworte auf diesem Element.</string>
+    <string name="tag_dialog_on_item">Auf diesem Element</string>
+    <string name="tag_dialog_elsewhere">Anderswo verwendet</string>
+    <string name="tag_dialog_new">Ein neues Schlagwort</string>
+    <string name="tag_dialog_field">Schlagwort</string>
+    <string name="tag_dialog_add">Hinzufuegen</string>
+    <string name="tag_dialog_note">Schlagworte bleiben in der App; die Datei selbst wird nicht geaendert.</string>
+    <string name="tag_dialog_close">Schliessen</string>
+    <string name="tag_filter_all">Alle</string>
     <string name="history_saved_section">Gemerkt</string>
     <string name="history_saved_nothing">Noch nichts gemerkt. Merke eine Zeile im Verlauf, dann steht sie hier.</string>
 </resources>

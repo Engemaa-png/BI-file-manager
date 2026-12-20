@@ -24,7 +24,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.core.storage.StorageRoot
 
 /**
@@ -60,37 +62,28 @@ internal fun AccessScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                text = "Catfe needs to see your files",
+                text = stringResource(R.string.access_title),
                 style = MaterialTheme.typography.headlineSmall,
             )
             Text(
-                text = "A file manager cannot do its job without reaching your storage. " +
-                    "Android makes apps ask for that, and it does not let an app grant it " +
-                    "itself.",
+                text = stringResource(R.string.access_why),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "All files access lets Catfe read and change every folder on internal " +
-                    "storage and on the SD card, which is the access a file manager needs. " +
-                    "Nothing is uploaded anywhere on its own. The app can reach the " +
-                    "network only when you dial a server you saved, or ask for a " +
-                    "templates repository.",
+                text = stringResource(R.string.access_all_files),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onGrantAllFiles, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = if (allFilesGranted) {
-                        "Open the access screen again"
-                    } else {
-                        "Open the access screen"
-                    },
+                    text = stringResource(
+                        if (allFilesGranted) R.string.access_open_again else R.string.access_open,
+                    ),
                 )
             }
             Text(
-                text = "Android opens its own settings screen. Turn on access for Catfe " +
-                    "there, then come back to this app.",
+                text = stringResource(R.string.access_how),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -98,22 +91,21 @@ internal fun AccessScreen(
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
             Text(
-                text = "Prefer to keep it narrow?",
+                text = stringResource(R.string.access_narrow_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text = "Catfe can also work inside one folder you pick. It will only see that " +
-                    "folder, and some folders such as Android/data stay out of reach.",
+                text = stringResource(R.string.access_narrow_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedButton(onClick = onChooseFolder, modifier = Modifier.fillMaxWidth()) {
-                Text("Choose one folder instead")
+                Text(stringResource(R.string.access_choose_folder))
             }
 
             if (savedRoots.isNotEmpty()) {
                 Text(
-                    text = "Folders you added",
+                    text = stringResource(R.string.access_folders_added),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 // Laid out inside the scrolling column rather than in a lazy
@@ -142,8 +134,12 @@ internal fun AccessScreen(
                                         .padding(start = 12.dp),
                                     style = MaterialTheme.typography.bodyLarge,
                                 )
-                                TextButton(onClick = { onOpenRoot(root) }) { Text("Open") }
-                                TextButton(onClick = { onForgetRoot(root) }) { Text("Remove") }
+                                TextButton(onClick = { onOpenRoot(root) }) {
+                                    Text(stringResource(R.string.access_open_folder))
+                                }
+                                TextButton(onClick = { onForgetRoot(root) }) {
+                                    Text(stringResource(R.string.access_remove_folder))
+                                }
                             }
                             HorizontalDivider()
                         }

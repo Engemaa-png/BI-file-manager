@@ -120,6 +120,10 @@ Three files in `docs` describe it:
   that language too. Storing a finished sentence is what made every row English. A row recorded
   before that change still carries its own sentence, and the page shows it rather than showing
   nothing: an old row with no line at all reads as broken.
+- The access screen and the screen that says a folder's permission was taken away are
+  written from resources like the rest of the app, in all three languages. They used to be
+  English sentences written into the screen itself, which is why the first thing a new
+  person sees stayed English whatever language the app was set to.
 - What went wrong is said in the language that is on. The core still names the kind of
   failure - not found, permission refused, sign-in refused, no answer, connection dropped,
   the server's key changed - and the app turns that kind into a sentence, so an Arabic app

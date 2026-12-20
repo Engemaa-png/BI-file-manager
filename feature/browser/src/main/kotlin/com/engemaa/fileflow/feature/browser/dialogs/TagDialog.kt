@@ -23,10 +23,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.TagAssignment
 import com.engemaa.fileflow.core.model.TagRules
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * The tags on one item: the ones it already has, the ones used elsewhere that
@@ -47,7 +49,7 @@ internal fun TagDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Tags for " + file.name) },
+        title = { Text(stringResource(R.string.tag_dialog_title, file.name)) },
         text = {
             Column(
                 modifier = Modifier
@@ -58,12 +60,15 @@ internal fun TagDialog(
             ) {
                 if (onThisItem.isEmpty()) {
                     Text(
-                        text = "No tags on this item yet.",
+                        text = stringResource(R.string.tag_dialog_none),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    Text(text = "On this item", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = stringResource(R.string.tag_dialog_on_item),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         onThisItem.sortedBy { it.lowercase() }.forEach { tag ->
                             FilterChip(
@@ -76,7 +81,10 @@ internal fun TagDialog(
                 }
 
                 if (usedElsewhere.isNotEmpty()) {
-                    Text(text = "Used elsewhere", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = stringResource(R.string.tag_dialog_elsewhere),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         usedElsewhere.forEach { tag ->
                             AssistChip(
@@ -87,13 +95,16 @@ internal fun TagDialog(
                     }
                 }
 
-                Text(text = "A new tag", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = stringResource(R.string.tag_dialog_new),
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 OutlinedTextField(
                     value = newTag,
                     onValueChange = { newTag = it },
                     singleLine = true,
                     isError = newTag.isNotEmpty() && !valid,
-                    label = { Text("Tag") },
+                    label = { Text(stringResource(R.string.tag_dialog_field)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -104,10 +115,10 @@ internal fun TagDialog(
                             newTag = ""
                         },
                     ) {
-                        Text("Add")
+                        Text(stringResource(R.string.tag_dialog_add))
                     }
                     Text(
-                        text = "Tags stay in the app; the file itself is not changed.",
+                        text = stringResource(R.string.tag_dialog_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 12.dp),
@@ -116,7 +127,9 @@ internal fun TagDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.tag_dialog_close))
+            }
         },
     )
 }
@@ -139,7 +152,7 @@ internal fun TagFilterRow(
         FilterChip(
             selected = active == null,
             onClick = { onSelect(null) },
-            label = { Text("All") },
+            label = { Text(stringResource(R.string.tag_filter_all)) },
         )
         tags.forEach { tag ->
             FilterChip(

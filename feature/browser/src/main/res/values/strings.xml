@@ -694,6 +694,16 @@
     <string name="compare_add_to_all">Add to all: write it into the other file too</string>
     <string name="history_save">Save</string>
     <string name="history_saved">Saved</string>
+    <string name="tag_dialog_title">Tags for %1$s</string>
+    <string name="tag_dialog_none">No tags on this item yet.</string>
+    <string name="tag_dialog_on_item">On this item</string>
+    <string name="tag_dialog_elsewhere">Used elsewhere</string>
+    <string name="tag_dialog_new">A new tag</string>
+    <string name="tag_dialog_field">Tag</string>
+    <string name="tag_dialog_add">Add</string>
+    <string name="tag_dialog_note">Tags stay in the app; the file itself is not changed.</string>
+    <string name="tag_dialog_close">Close</string>
+    <string name="tag_filter_all">All</string>
     <string name="history_saved_section">Saved</string>
     <string name="history_saved_nothing">Nothing saved yet. Save a row from the history and it lands here.</string>
 </resources>

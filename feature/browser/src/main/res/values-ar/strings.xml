@@ -805,6 +805,16 @@
     <string name="compare_add_to_all">add to all: اكتبه في الملف التاني كمان</string>
     <string name="history_save">احفظ</string>
     <string name="history_saved">محفوظة</string>
+    <string name="tag_dialog_title">وسوم %1$s</string>
+    <string name="tag_dialog_none">مفيش وسوم على الحاجة دي لسه.</string>
+    <string name="tag_dialog_on_item">على الحاجة دي</string>
+    <string name="tag_dialog_elsewhere">مستخدمة في مكان تاني</string>
+    <string name="tag_dialog_new">وسم جديد</string>
+    <string name="tag_dialog_field">وسم</string>
+    <string name="tag_dialog_add">ضيف</string>
+    <string name="tag_dialog_note">الوسوم بتفضل جوّه التطبيق؛ الملف نفسه مبيتغيرش.</string>
+    <string name="tag_dialog_close">إغلاق</string>
+    <string name="tag_filter_all">الكل</string>
     <string name="history_saved_section">المحفوظة</string>
     <string name="history_saved_nothing">لا شيء محفوظ بعد. احفظ سطراً من السجل وهتلاقيه هنا.</string>
 </resources>

@@ -112,19 +112,24 @@ class OperationJournalTest {
     }
 
     @Test
-    fun `the time is said in words a person reads`() {
-        assertTrue(
-            RecoveryRules.noticeFor(entry(startedAt = now - 30_000), now)!!
-                .detail.contains("a moment ago"),
-        )
-        assertTrue(
-            RecoveryRules.noticeFor(entry(startedAt = now - 5 * 60_000), now)!!
-                .detail.contains("5 minutes ago"),
-        )
-        assertTrue(
-            RecoveryRules.noticeFor(entry(startedAt = now - 3 * 3_600_000), now)!!
-                .detail.contains("3 hours ago"),
-        )
+    fun `the notice carries when it started, so the screen can say it in any language`() {
+        // The sentence is the screen's, not this module's: what it needs from here is the
+        // two times, and the counts, unchanged.
+        val started = now - 5 * 60_000
+        val notice = RecoveryRules.noticeFor(entry(startedAt = started), now)!!
+        assertEquals(started, notice.facts.startedAt)
+        assertEquals(now, notice.facts.now)
+        assertEquals(RecoveryKind.NOT_STARTED, notice.kind)
+    }
+
+    @Test
+    fun `how far it got decides the name the notice carries`() {
+        val nothing = RecoveryRules.noticeFor(entry(total = 4), now)!!
+        assertEquals(RecoveryKind.NOT_STARTED, nothing.kind)
+        val some = RecoveryRules.noticeFor(entry(completed = 2, failed = 0), now)!!
+        assertEquals(RecoveryKind.UNFINISHED, some.kind)
+        assertEquals(2, some.facts.completed)
+        assertEquals(0, some.facts.failed)
     }
 
     @Test
