@@ -17,12 +17,18 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -165,6 +171,56 @@ object HistoryWords {
         }
     }
 
+    /**
+     * The name of the thing that changed, which is what the row leads with.
+     *
+     * The first entry's name, because that is the item he acted on; the destination when the
+     * row has entries without names; and the sentence only for a row old enough to carry one.
+     */
+    fun what(operation: LoggedOperation): String {
+        val first = operation.entries.firstOrNull()?.name
+        return first
+            ?: operation.destinationName
+            ?: operation.legacySummary
+            ?: ""
+    }
+
+    /**
+     * Where it was and where it went.
+     *
+     * Built from the names the row kept, which is what a rename and a copy can say exactly. A
+     * folder trail is not kept on the row yet, so a row says the name rather than inventing a
+     * path it does not have.
+     */
+    fun where(operation: LoggedOperation): String {
+        val arrow = " \u2192 "
+        val first = operation.entries.firstOrNull()
+        val many = operation.entries.size - 1
+        val tail = if (many > 0) " (+" + many + ")" else ""
+        return when (operation.kind) {
+            LoggedOperationKind.RENAME -> {
+                val was = first?.originalName ?: first?.name ?: return ""
+                was + arrow + (first?.name ?: "")
+            }
+            LoggedOperationKind.COPY, LoggedOperationKind.MOVE -> {
+                val name = first?.name ?: return ""
+                val to = operation.destinationName ?: return name
+                name + arrow + to
+            }
+            LoggedOperationKind.REPLACE -> {
+                val name = first?.name ?: return ""
+                val places = operation.entries.sumOf { it.replacedPlaces }
+                places.toString() + " " + name + tail
+            }
+            // The name is already the row's heading, and a delete's folder trail is not kept
+            // on the row yet, so the second line stays empty rather than saying it twice.
+            LoggedOperationKind.DELETE -> ""
+            LoggedOperationKind.CREATE -> (first?.name ?: "") + tail
+            LoggedOperationKind.ZIP -> operation.destinationName ?: (first?.name ?: "")
+            LoggedOperationKind.EXTRACTED -> operation.destinationName ?: (first?.name ?: "")
+        }
+    }
+
     /** What undo will do for [kind], or null when there is nothing to say. */
     @StringRes
     fun undoHint(kind: LoggedOperationKind): Int = when (kind) {
@@ -207,6 +263,37 @@ object HistoryFilters {
     }
 }
 
+/**
+ * The colour each kind of change is tagged with.
+ *
+ * His colours, and his to change: every one of them is a theme colour, so a theme carries them
+ * with it and a backup brings them back. He named green for a rename and orange for a rename as
+ * well, which cannot both be true of one kind, so green is the rename and orange is what he did
+ * not name: a file or folder made, and a replace.
+ */
+data class HistoryTagColours(
+    val copy: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF2F6FD0),
+    val delete: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFFC0392B),
+    val move: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF7B3FA0),
+    val rename: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF2E7D32),
+    /** Brown: what came out of an archive. */
+    val unpacked: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF6D4C41),
+    /** Yellow: what went into one. */
+    val packed: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFFB8860B),
+    /** The rest: a file or folder made, and a replace. */
+    val other: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFFE07B00),
+) {
+    fun of(kind: LoggedOperationKind): androidx.compose.ui.graphics.Color = when (kind) {
+        LoggedOperationKind.COPY -> copy
+        LoggedOperationKind.DELETE -> delete
+        LoggedOperationKind.MOVE -> move
+        LoggedOperationKind.RENAME -> rename
+        LoggedOperationKind.EXTRACTED -> unpacked
+        LoggedOperationKind.ZIP -> packed
+        LoggedOperationKind.CREATE, LoggedOperationKind.REPLACE -> other
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HistoryScreen(
@@ -225,6 +312,8 @@ fun HistoryScreen(
     onDismissRedo: () -> Unit = {},
     onClear: () -> Unit,
     onBack: () -> Unit,
+    /** The tag colours, which the theme owns and he can change there. */
+    colours: HistoryTagColours = HistoryTagColours(),
 ) {
     val undoable = history.count { it.undoable }
     var chosen by remember { mutableStateOf<LoggedOperationKind?>(null) }
@@ -358,43 +447,12 @@ fun HistoryScreen(
                 }
 
                 HistoryFilters.matching(history, chosen).forEach { operation ->
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(HistoryWords.line(operation), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            text = whenItHappened(operation.atMillis, locale) + " · " +
-                                stringResource(HistoryFilters.label(operation.kind)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (operation.entries.isNotEmpty()) {
-                            val names = operation.entries.take(6).joinToString(", ") { it.name }
-                            val more = operation.entries.size - 6
-                            Text(
-                                text = if (more > 0) {
-                                    stringResource(R.string.history_and_more, names, more)
-                                } else {
-                                    names
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = if (operation.undoable) {
-                                    stringResource(HistoryWords.undoHint(operation.kind))
-                                } else {
-                                    stringResource(R.string.history_gone_for_good)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (operation.undoable) {
-                                TextButton(onClick = { onUndo(operation) }) { Text(stringResource(R.string.history_undo)) }
-                            }
-                        }
-                        HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
-                    }
+                    HistoryRow(
+                        operation = operation,
+                        colour = colours.of(operation.kind),
+                        whenItHappened = whenItHappened(operation.atMillis, locale),
+                        onUndo = { onUndo(operation) },
+                    )
                 }
 
                 if (unfinished.isNotEmpty()) {
@@ -432,6 +490,84 @@ fun HistoryScreen(
             }
         }
     }
+}
+
+/**
+ * One change, as a tag and what it says.
+ *
+ * His shape: a coloured square with the kind of change in it, the thing's name on top in that
+ * same colour so the eye lands on it, the time under it, and under that where it was and where
+ * it went. Undo sits at the end of the row and only when it can still act.
+ */
+@Composable
+private fun HistoryRow(
+    operation: LoggedOperation,
+    colour: androidx.compose.ui.graphics.Color,
+    whenItHappened: String,
+    onUndo: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        // The tag: a coloured square with the kind in it, readable on its own colour.
+        Box(
+            modifier = Modifier
+                .padding(end = 10.dp)
+                .size(84.dp, 42.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+                .background(colour),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(HistoryFilters.label(operation.kind)),
+                style = MaterialTheme.typography.labelMedium,
+                color = androidx.compose.ui.graphics.Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = HistoryWords.what(operation),
+                style = MaterialTheme.typography.titleSmall,
+                color = colour,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = whenItHappened,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = HistoryWords.where(operation),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (operation.undoable) {
+                        stringResource(HistoryWords.undoHint(operation.kind))
+                    } else {
+                        stringResource(R.string.history_gone_for_good)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                // Only when it can still act: a button that cannot undo is a lie.
+                if (operation.undoable) {
+                    TextButton(onClick = onUndo) { Text(stringResource(R.string.history_undo)) }
+                }
+            }
+        }
+    }
+    HorizontalDivider()
 }
 
 /**

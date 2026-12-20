@@ -734,6 +734,88 @@ class ReviewRoundShotsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "w900dp-h1500dp-xhdpi")
+    fun `history as coloured tags, each with its name, time and where`() {
+        val now = 1_766_000_000_000L
+        fun entry(name: String, was: String? = null) =
+            com.engemaa.fileflow.core.model.LoggedEntry(
+                fileId = "f-$name",
+                name = name,
+                originalName = was,
+            )
+        val history = listOf(
+            com.engemaa.fileflow.core.model.LoggedOperation(
+                id = "1",
+                kind = com.engemaa.fileflow.core.model.LoggedOperationKind.COPY,
+                atMillis = now,
+                destinationName = "DCIM/Camera",
+                entries = listOf(entry("IMG_2041.jpg")),
+            ),
+            com.engemaa.fileflow.core.model.LoggedOperation(
+                id = "2",
+                kind = com.engemaa.fileflow.core.model.LoggedOperationKind.RENAME,
+                atMillis = now - 90_000L,
+                entries = listOf(entry("renamed_file.png", was = "File.png")),
+            ),
+            com.engemaa.fileflow.core.model.LoggedOperation(
+                id = "3",
+                kind = com.engemaa.fileflow.core.model.LoggedOperationKind.MOVE,
+                atMillis = now - 180_000L,
+                destinationName = "Internal/mv/cf",
+                entries = listOf(entry("invoice.pdf")),
+            ),
+            com.engemaa.fileflow.core.model.LoggedOperation(
+                id = "4",
+                kind = com.engemaa.fileflow.core.model.LoggedOperationKind.ZIP,
+                atMillis = now - 240_000L,
+                destinationName = "Movies.zip",
+                entries = listOf(entry("Movies")),
+            ),
+            com.engemaa.fileflow.core.model.LoggedOperation(
+                id = "5",
+                kind = com.engemaa.fileflow.core.model.LoggedOperationKind.EXTRACTED,
+                atMillis = now - 300_000L,
+                destinationName = "Music",
+                entries = listOf(entry("Music.zip")),
+            ),
+            com.engemaa.fileflow.core.model.LoggedOperation(
+                id = "6",
+                kind = com.engemaa.fileflow.core.model.LoggedOperationKind.DELETE,
+                atMillis = now - 3_600_000L,
+                heldUntil = now - 3_300_000L,
+                entries = listOf(entry("old-plan.txt")),
+            ),
+            com.engemaa.fileflow.core.model.LoggedOperation(
+                id = "7",
+                kind = com.engemaa.fileflow.core.model.LoggedOperationKind.REPLACE,
+                atMillis = now - 3_900_000L,
+                entries = listOf(
+                    com.engemaa.fileflow.core.model.LoggedEntry(
+                        fileId = "a",
+                        name = "list-today.txt",
+                        replacedPlaces = 3,
+                        previousText = "milk",
+                    ),
+                    com.engemaa.fileflow.core.model.LoggedEntry(
+                        fileId = "b",
+                        name = "list-tomorrow.txt",
+                        replacedPlaces = 2,
+                        previousText = "milk",
+                    ),
+                ),
+            ),
+        )
+        render("review-history-tags") {
+            com.engemaa.fileflow.feature.browser.pages.HistoryScreen(
+                history = history,
+                onUndo = {},
+                onClear = {},
+                onBack = {},
+            )
+        }
+    }
+
+    @Test
     fun `the comparison with a line open for editing, and add to all`() {
         val lines = listOf(
             com.engemaa.fileflow.core.model.DiffLine(
