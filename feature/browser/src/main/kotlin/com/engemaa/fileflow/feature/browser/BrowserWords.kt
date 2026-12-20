@@ -1,7 +1,11 @@
 package com.engemaa.fileflow.feature.browser
 
-import com.engemaa.fileflow.feature.browser.ports.DeletePlan
+import androidx.annotation.StringRes
+import com.engemaa.fileflow.core.archive.ZipExtractReport
+import com.engemaa.fileflow.core.model.OperationKind
+import com.engemaa.fileflow.core.model.OperationReport
 import com.engemaa.fileflow.core.model.TextBytes
+import com.engemaa.fileflow.feature.browser.ports.DeletePlan
 
 /**
  * The lines the browser says when something finishes, put together out of the pieces the
@@ -62,5 +66,45 @@ object BrowserWords {
         TextBytes.Refusal.UTF16 -> Message.Words(R.string.msg_compare_utf16, listOf(name))
         TextBytes.Refusal.NOT_UTF8 -> Message.Words(R.string.msg_compare_not_utf8, listOf(name))
         TextBytes.Refusal.BINARY -> Message.Words(R.string.msg_compare_binary, listOf(name))
+    }
+
+    /** The line that sums a finished operation up: what it was, and what became of each item. */
+    fun reportSummary(report: OperationReport): Message {
+        val label = Message.Words(kindLine(report.kind))
+        if (report.items.isEmpty()) {
+            return Message.Around(R.string.msg_report_nothing, listOf(label))
+        }
+        val parts = mutableListOf<Message>()
+        if (report.succeeded > 0) parts += Message.Count(R.plurals.msg_report_done, report.succeeded)
+        if (report.skipped > 0) parts += Message.Count(R.plurals.msg_report_skipped, report.skipped)
+        if (report.failed > 0) parts += Message.Count(R.plurals.msg_report_failed, report.failed)
+        if (parts.isEmpty()) parts += Message.Count(R.plurals.msg_report_done, 0)
+        return Message.Around(R.string.msg_report_line, listOf(label, Message.Run(parts)))
+    }
+
+    /** What came out of an archive, and what did not. */
+    fun extractSummary(report: ZipExtractReport): Message {
+        if (report.isEmpty) return Message.Words(R.string.msg_nothing_to_extract)
+        val parts = mutableListOf<Message>()
+        if (report.extracted.isNotEmpty()) {
+            parts += Message.Count(R.plurals.msg_extracted, report.extracted.size)
+        }
+        if (report.failed.isNotEmpty()) {
+            parts += Message.Count(R.plurals.msg_extract_failed, report.failed.size)
+        }
+        return if (parts.size == 1) parts.first() else Message.Run(parts)
+    }
+
+    /** The name of an operation, as the line that names it. */
+    @StringRes
+    fun kindLine(kind: OperationKind): Int = when (kind) {
+        OperationKind.COPY -> R.string.kind_copy
+        OperationKind.MOVE -> R.string.kind_move
+        OperationKind.DELETE -> R.string.kind_delete
+        OperationKind.RENAME -> R.string.kind_rename
+        OperationKind.RENAME_BY_PATTERN -> R.string.kind_rename_pattern
+        OperationKind.REPLACE_IN_COMPARISON -> R.string.kind_replace_compare
+        OperationKind.EDIT_LINE -> R.string.kind_edit_line
+        OperationKind.EXTRACT -> R.string.kind_extract
     }
 }

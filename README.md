@@ -199,6 +199,10 @@ Three files in `docs` describe it:
   notification carries while he is in another app, and the sentence a stopped or finished
   operation leaves behind. The label travels as a line to say rather than as a word, and the
   progress line is built in one place by both the screen and the notification.
+  The sentences core used to write for itself are gone: an operation reports what kind it was
+  and how many items were done, skipped or failed, and an extraction reports how many entries
+  came out and how many did not, so the line that sums either of them up is written in the
+  language that is on rather than assembled in English where there is no language at all.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

@@ -19,11 +19,19 @@ data class ItemResult(
 )
 
 /**
+ * What a batch operation was.
+ *
+ * It is a kind rather than a word because the line that sums the operation up is said in the
+ * language that is on, and a word written here could never be anything but English.
+ */
+enum class OperationKind { COPY, MOVE, DELETE, RENAME, RENAME_BY_PATTERN, REPLACE_IN_COMPARISON, EDIT_LINE, EXTRACT }
+
+/**
  * Per-item outcome of a batch operation. A batch is never atomic, so this
  * keeps partial failure visible instead of reporting a misleading success.
  */
 data class OperationReport(
-    val operation: String,
+    val kind: OperationKind,
     val items: List<ItemResult>,
 ) {
     val total: Int get() = items.size
@@ -42,17 +50,6 @@ data class OperationReport(
     val isFullSuccess: Boolean get() = items.isNotEmpty() && failed == 0 && skipped == 0
 
     val hasPartialFailure: Boolean get() = failed > 0 && succeeded > 0
-
-    /** One line the UI can show without re-deriving anything. */
-    fun summary(): String {
-        if (items.isEmpty()) return "$operation: nothing to do"
-        if (isFullSuccess) return "$operation: ${items.size} done"
-        val parts = mutableListOf<String>()
-        if (succeeded > 0) parts += "$succeeded done"
-        if (skipped > 0) parts += "$skipped skipped"
-        if (failed > 0) parts += "$failed failed"
-        return "$operation: " + parts.joinToString(", ")
-    }
 
     val firstFailureMessage: String?
         get() = items.firstOrNull { it.status == ItemStatus.FAILED }?.message

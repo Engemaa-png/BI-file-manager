@@ -1749,7 +1749,7 @@ class BrowserViewModel(
                 setMessage(
                     BrowserWords.deleteSummary(
                         plan = plan,
-                        removed = report?.let { Message.Said(it.summary()) },
+                        removed = report?.let { BrowserWords.reportSummary(it) },
                         goneAlready = settled.gone,
                     ),
                 )
@@ -1901,7 +1901,7 @@ class BrowserViewModel(
                         checkpoint(index + 1, if (outcome.copied) 0 else 1)
                         outcome
                     }
-                    transferReport(label, outcomes)
+                    transferReport(com.engemaa.fileflow.core.model.OperationKind.COPY, outcomes)
                 }
                 record(
                     kind = LoggedOperationKind.COPY,
@@ -1926,9 +1926,15 @@ class BrowserViewModel(
                 }
                 setMessage(
                     if (report.failed > 0 && report.firstFailureMessage != null) {
-                        report.summary() + " " + report.firstFailureMessage
+                        Message.Run(
+                            listOf(
+                                BrowserWords.reportSummary(report),
+                                Message.Said(report.firstFailureMessage.orEmpty()),
+                            ),
+                            separator = " ",
+                        )
                     } else {
-                        report.summary()
+                        BrowserWords.reportSummary(report)
                     },
                 )
             }
@@ -2199,7 +2205,7 @@ class BrowserViewModel(
                         )
                     }
                 }
-                setMessage(report.summary())
+                setMessage(BrowserWords.reportSummary(report))
             }
         }
     }
@@ -2660,7 +2666,7 @@ class BrowserViewModel(
                     )
                 }
                 loadNow(folderId)
-                setMessage(report.summary())
+                setMessage(BrowserWords.extractSummary(report))
             }
         }
     }
@@ -5740,7 +5746,13 @@ class BrowserViewModel(
                 setMessage(
                     when {
                         report.failed > 0 && report.firstFailureMessage != null ->
-                            Message.Said(report.summary() + " " + report.firstFailureMessage)
+                            Message.Run(
+                                listOf(
+                                    BrowserWords.reportSummary(report),
+                                    Message.Said(report.firstFailureMessage.orEmpty()),
+                                ),
+                                separator = " ",
+                            )
 
                         skipped > 0 && done > 0 -> Message.Around(
                             R.string.msg_op_finished_skipped,

@@ -944,4 +944,37 @@
     <string name="op_extract_archive">Extract %1$s</string>
     <string name="op_extract_plain">Extract the archive</string>
     <string name="op_carry">%1$s</string>
+
+    <!-- What a finished operation says: what it was, and how many of each thing happened. -->
+    <string name="kind_copy">Copy</string>
+    <string name="kind_move">Move</string>
+    <string name="kind_delete">Delete</string>
+    <string name="kind_rename">Rename</string>
+    <string name="kind_rename_pattern">Rename by pattern</string>
+    <string name="kind_replace_compare">Replace in the comparison</string>
+    <string name="kind_edit_line">Edit a line in the comparison</string>
+    <string name="kind_extract">Extract</string>
+    <string name="msg_report_nothing">%1$s: nothing to do</string>
+    <string name="msg_report_line">%1$s: %2$s</string>
+    <plurals name="msg_report_done">
+        <item quantity="one">%1$d done</item>
+        <item quantity="other">%1$d done</item>
+    </plurals>
+    <plurals name="msg_report_skipped">
+        <item quantity="one">%1$d skipped</item>
+        <item quantity="other">%1$d skipped</item>
+    </plurals>
+    <plurals name="msg_report_failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <string name="msg_nothing_to_extract">Nothing to extract</string>
+    <plurals name="msg_extracted">
+        <item quantity="one">%1$d extracted</item>
+        <item quantity="other">%1$d extracted</item>
+    </plurals>
+    <plurals name="msg_extract_failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
 </resources>

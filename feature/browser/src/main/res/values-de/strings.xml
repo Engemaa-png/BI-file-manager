@@ -937,4 +937,37 @@
     <string name="op_extract_archive">%1$s entpacken</string>
     <string name="op_extract_plain">Das Archiv entpacken</string>
     <string name="op_carry">%1$s</string>
+
+    <!-- What a finished operation says: what it was, and how many of each thing happened. -->
+    <string name="kind_copy">Kopieren</string>
+    <string name="kind_move">Verschieben</string>
+    <string name="kind_delete">Löschen</string>
+    <string name="kind_rename">Umbenennen</string>
+    <string name="kind_rename_pattern">Nach Muster umbenennen</string>
+    <string name="kind_replace_compare">In der Gegenüberstellung ersetzen</string>
+    <string name="kind_edit_line">Eine Zeile in der Gegenüberstellung ändern</string>
+    <string name="kind_extract">Entpacken</string>
+    <string name="msg_report_nothing">%1$s: nichts zu tun</string>
+    <string name="msg_report_line">%1$s: %2$s</string>
+    <plurals name="msg_report_done">
+        <item quantity="one">%1$d erledigt</item>
+        <item quantity="other">%1$d erledigt</item>
+    </plurals>
+    <plurals name="msg_report_skipped">
+        <item quantity="one">%1$d übersprungen</item>
+        <item quantity="other">%1$d übersprungen</item>
+    </plurals>
+    <plurals name="msg_report_failed">
+        <item quantity="one">%1$d fehlgeschlagen</item>
+        <item quantity="other">%1$d fehlgeschlagen</item>
+    </plurals>
+    <string name="msg_nothing_to_extract">Nichts zu entpacken</string>
+    <plurals name="msg_extracted">
+        <item quantity="one">%1$d entpackt</item>
+        <item quantity="other">%1$d entpackt</item>
+    </plurals>
+    <plurals name="msg_extract_failed">
+        <item quantity="one">%1$d fehlgeschlagen</item>
+        <item quantity="other">%1$d fehlgeschlagen</item>
+    </plurals>
 </resources>

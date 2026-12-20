@@ -1829,7 +1829,7 @@ class ScreenShotsTest {
         )
         return JournalEntry(
             id = "op-1",
-            operation = "Copy",
+            kind = com.engemaa.fileflow.core.model.OperationKind.COPY,
             source = files.joinToString(", ") { it.name },
             destination = "DCIM",
             startedAt = 1_700_000_000_000L,

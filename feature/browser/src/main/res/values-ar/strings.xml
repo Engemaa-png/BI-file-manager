@@ -1143,4 +1143,57 @@
     <string name="op_extract_archive">استخراج %1$s</string>
     <string name="op_extract_plain">استخراج الأرشيف</string>
     <string name="op_carry">%1$s</string>
+
+    <!-- What a finished operation says: what it was, and how many of each thing happened. -->
+    <string name="kind_copy">نسخ</string>
+    <string name="kind_move">نقل</string>
+    <string name="kind_delete">حذف</string>
+    <string name="kind_rename">إعادة تسمية</string>
+    <string name="kind_rename_pattern">إعادة تسمية بنمط</string>
+    <string name="kind_replace_compare">استبدال في المقارنة</string>
+    <string name="kind_edit_line">تعديل سطر في المقارنة</string>
+    <string name="kind_extract">استخراج</string>
+    <string name="msg_report_nothing">%1$s: لا شيء لفعله</string>
+    <string name="msg_report_line">%1$s: %2$s</string>
+    <plurals name="msg_report_done">
+        <item quantity="zero">لم يُنجز شيء</item>
+        <item quantity="one">أُنجز واحد</item>
+        <item quantity="two">أُنجز اثنان</item>
+        <item quantity="few">أُنجز %1$d</item>
+        <item quantity="many">أُنجز %1$d</item>
+        <item quantity="other">أُنجز %1$d</item>
+    </plurals>
+    <plurals name="msg_report_skipped">
+        <item quantity="zero">لم يُتخطَّ شيء</item>
+        <item quantity="one">تُخطّي واحد</item>
+        <item quantity="two">تُخطّي اثنان</item>
+        <item quantity="few">تُخطّي %1$d</item>
+        <item quantity="many">تُخطّي %1$d</item>
+        <item quantity="other">تُخطّي %1$d</item>
+    </plurals>
+    <plurals name="msg_report_failed">
+        <item quantity="zero">لم يفشل شيء</item>
+        <item quantity="one">فشل واحد</item>
+        <item quantity="two">فشل اثنان</item>
+        <item quantity="few">فشل %1$d</item>
+        <item quantity="many">فشل %1$d</item>
+        <item quantity="other">فشل %1$d</item>
+    </plurals>
+    <string name="msg_nothing_to_extract">لا شيء ليُستخرج</string>
+    <plurals name="msg_extracted">
+        <item quantity="zero">لم يُستخرج شيء</item>
+        <item quantity="one">استُخرج واحد</item>
+        <item quantity="two">استُخرج اثنان</item>
+        <item quantity="few">استُخرج %1$d</item>
+        <item quantity="many">استُخرج %1$d</item>
+        <item quantity="other">استُخرج %1$d</item>
+    </plurals>
+    <plurals name="msg_extract_failed">
+        <item quantity="zero">لم يفشل شيء</item>
+        <item quantity="one">فشل واحد</item>
+        <item quantity="two">فشل اثنان</item>
+        <item quantity="few">فشل %1$d</item>
+        <item quantity="many">فشل %1$d</item>
+        <item quantity="other">فشل %1$d</item>
+    </plurals>
 </resources>

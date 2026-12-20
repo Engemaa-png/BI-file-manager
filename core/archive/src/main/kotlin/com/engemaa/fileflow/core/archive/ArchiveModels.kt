@@ -49,9 +49,7 @@ data class ZipExtractReport(
     val isFullSuccess: Boolean
         get() = failed.isEmpty() && extracted.isNotEmpty()
 
-    fun summary(): String {
-        if (extracted.isEmpty() && failed.isEmpty()) return "Nothing to extract"
-        if (failed.isEmpty()) return "${extracted.size} extracted"
-        return "${extracted.size} extracted, ${failed.size} failed"
-    }
+    /** Whether the archive held nothing to take out at all. */
+    val isEmpty: Boolean
+        get() = extracted.isEmpty() && failed.isEmpty()
 }

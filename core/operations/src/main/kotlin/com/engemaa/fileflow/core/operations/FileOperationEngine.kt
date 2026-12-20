@@ -5,6 +5,7 @@ import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.ItemResult
 import com.engemaa.fileflow.core.model.ItemStatus
 import com.engemaa.fileflow.core.model.MimeTypes
+import com.engemaa.fileflow.core.model.OperationKind
 import com.engemaa.fileflow.core.model.OperationReport
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.TransferProgress
@@ -104,7 +105,7 @@ class FileOperationEngine(
                 ItemResult(file.name, null, ItemStatus.FAILED, StorageErrors.messageFor(error))
             }
         }
-        OperationReport("Delete", results)
+        OperationReport(OperationKind.DELETE, results)
     }
 
     suspend fun copy(
@@ -132,7 +133,7 @@ class FileOperationEngine(
         moveSource: Boolean,
         onProgress: (TransferProgress) -> Unit,
     ): OperationReport {
-        val label = if (moveSource) "Move" else "Copy"
+        val kind = if (moveSource) OperationKind.MOVE else OperationKind.COPY
         val results = mutableListOf<ItemResult>()
 
         files.forEachIndexed { index, file ->
@@ -156,7 +157,7 @@ class FileOperationEngine(
                 ItemResult(file.name, null, ItemStatus.FAILED, StorageErrors.messageFor(error))
             }
         }
-        return OperationReport(label, results)
+        return OperationReport(kind, results)
     }
 
     private suspend fun copyItem(

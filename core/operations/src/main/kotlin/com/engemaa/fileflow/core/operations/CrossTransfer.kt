@@ -3,6 +3,7 @@ package com.engemaa.fileflow.core.operations
 import com.engemaa.fileflow.core.model.ConflictPolicy
 import com.engemaa.fileflow.core.model.ItemResult
 import com.engemaa.fileflow.core.model.ItemStatus
+import com.engemaa.fileflow.core.model.OperationKind
 import com.engemaa.fileflow.core.model.OperationReport
 import com.engemaa.fileflow.core.model.FileNames
 import com.engemaa.fileflow.core.model.StorageFile
@@ -204,8 +205,8 @@ fun TransferOutcome.toItemResult(): ItemResult = ItemResult(
     message = if (copied) null else note,
 )
 
-fun transferReport(operation: String, outcomes: List<TransferOutcome>): OperationReport =
-    OperationReport(operation = operation, items = outcomes.map { it.toItemResult() })
+fun transferReport(kind: OperationKind, outcomes: List<TransferOutcome>): OperationReport =
+    OperationReport(kind = kind, items = outcomes.map { it.toItemResult() })
 
 /** One sentence for the whole sheet: what arrived, what did not, and why. */
 fun transferSummary(outcomes: List<TransferOutcome>): String {

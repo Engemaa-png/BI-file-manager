@@ -218,7 +218,9 @@ class FileOperationEngineTest {
         assertEquals(1, report.failed)
         assertTrue(report.hasPartialFailure)
         assertFalse(report.isFullSuccess)
-        assertEquals("Copy: 1 done, 1 failed", report.summary())
+        assertEquals(OperationKind.COPY, report.kind)
+        assertEquals(1, report.succeeded)
+        assertEquals(1, report.failed)
     }
 
     @Test
