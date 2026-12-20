@@ -769,6 +769,9 @@
     <string name="tools_hash_search_note">أول جزء من SHA-256 أو SHA-1 يكفي. البحث معناه إن كل ملف هنا يتحسب بصمته واحد واحد، فممكن ياخد وقت مع الملفات الكبيرة.</string>
     <string name="tools_hash_field">البصمة</string>
     <string name="tools_hash_find">دوّر</string>
+    <string name="tools_hash_offer">مفيش حاجة قريبة من كده بتطابق. تدور على الجهاز كله؟</string>
+    <string name="tools_hash_search_all">دور على الجهاز كله</string>
+    <string name="tools_hash_not_now">مش دلوقتي</string>
     <string name="tools_hash_none">مفيش حاجة طابقت في %1$d ملف اتفحص.</string>
     <string name="tools_hash_found">%1$d ملف طابق من %2$d اتفحصوا.</string>
     <string name="tool_compare">المقارنة</string>

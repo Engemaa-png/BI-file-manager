@@ -658,6 +658,9 @@
     <string name="tools_hash_search_note">The start of a SHA-256 or a SHA-1 is enough. Finding one means hashing the files here one by one, so it can take a while on big ones.</string>
     <string name="tools_hash_field">Fingerprint</string>
     <string name="tools_hash_find">Find</string>
+    <string name="tools_hash_offer">Nothing near here matches. Search the whole device?</string>
+    <string name="tools_hash_search_all">Search the whole device</string>
+    <string name="tools_hash_not_now">Not now</string>
     <string name="tools_hash_none">Nothing matched in the %1$d files it looked at.</string>
     <string name="tools_hash_found">%1$d files match, out of %2$d looked at.</string>
     <string name="tool_compare">Compare</string>

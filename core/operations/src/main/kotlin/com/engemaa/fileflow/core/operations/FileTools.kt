@@ -116,6 +116,84 @@ class FileTools(
     }
 
     /**
+     * Files under [rootId] whose fingerprint starts with [query].
+     *
+     * He asked for the search to look around first and only then offer the whole device:
+     * hashing is slow, so the nearby answer is cheap and the wide one is his choice. The
+     * walk stops at [maxEntries] entries and hashes at most [maxHashed] files, and
+     * [FingerprintScan.truncated] says when it stopped early rather than implying the
+     * device holds nothing else.
+     */
+    suspend fun findByFingerprint(
+        rootId: String,
+        query: String,
+        maxEntries: Int = 1500,
+        maxHashed: Int = 300,
+        descendants: Boolean = true,
+    ): FingerprintScan = withContext(ioDispatcher) {
+        val wanted = query.replace(" ", "").replace(":", "").lowercase()
+        val found = mutableListOf<StorageFile>()
+        var entriesSeen = 0
+        var hashed = 0
+        var truncated = false
+
+        val pending = ArrayDeque<String>()
+        pending.addLast(rootId)
+        while (pending.isNotEmpty()) {
+            if (entriesSeen >= maxEntries || hashed >= maxHashed) {
+                truncated = true
+                break
+            }
+            val folderId = pending.removeFirst()
+            for (child in provider.list(folderId)) {
+                currentCoroutineContext().ensureActive()
+                entriesSeen++
+                if (child.isDirectory) {
+                    if (descendants) pending.addLast(child.id)
+                    continue
+                }
+                if (hashed >= maxHashed) {
+                    truncated = true
+                    break
+                }
+                hashed++
+                val longer = runCatching { sha256(child.id) }.getOrNull() ?: continue
+                val shorter = runCatching { sha1(child.id) }.getOrNull()
+                if (longer.startsWith(wanted) || shorter?.startsWith(wanted) == true) {
+                    found += child
+                }
+            }
+        }
+        FingerprintScan(found, entriesSeen, hashed, truncated)
+    }
+
+    /**
+     * The top of the storage the folder at [folderId] sits in.
+     *
+     * Walking up rather than asking for a root id keeps this working for every provider:
+     * the first folder whose parent is itself, or which has no parent, is the top.
+     */
+    suspend fun storageRootOf(folderId: String): String {
+        var current = folderId
+        var guard = 0
+        while (guard++ < 64) {
+            val file = runCatching { provider.get(current) }.getOrNull() ?: return current
+            val parent = file.parentId ?: return current
+            if (parent == current) return current
+            current = parent
+        }
+        return current
+    }
+
+    /** What a fingerprint search found, and how much of the folder it had to read. */
+    data class FingerprintScan(
+        val files: List<StorageFile>,
+        val entriesSeen: Int,
+        val hashed: Int,
+        val truncated: Boolean,
+    )
+
+    /**
      * The biggest files under [rootId], largest first.
      *
      * The walk stops after [maxEntries] entries. Only that many files are

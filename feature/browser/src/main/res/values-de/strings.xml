@@ -651,6 +651,9 @@
     <string name="tools_hash_search_note">Der Anfang einer SHA-256 oder SHA-1 genügt. Die Suche berechnet die Fingerabdrücke hier nacheinander, bei großen Dateien dauert das.</string>
     <string name="tools_hash_field">Fingerabdruck</string>
     <string name="tools_hash_find">Suchen</string>
+    <string name="tools_hash_offer">In der Naehe passt nichts. Das ganze Geraet durchsuchen?</string>
+    <string name="tools_hash_search_all">Ganzes Geraet durchsuchen</string>
+    <string name="tools_hash_not_now">Jetzt nicht</string>
     <string name="tools_hash_none">In den %1$d geprüften Dateien passte nichts.</string>
     <string name="tools_hash_found">%1$d Dateien passen, von %2$d geprüften.</string>
     <string name="tool_compare">Vergleichen</string>

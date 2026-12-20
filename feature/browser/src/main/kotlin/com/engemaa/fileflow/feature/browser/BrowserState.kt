@@ -194,6 +194,15 @@ data class ToolsState(
     val hashMatches: List<StorageFile> = emptyList(),
     /** How many files were hashed to answer it, and whether it has been asked at all. */
     val hashScanned: Int? = null,
+    /**
+     * Whether he should be asked to search the whole device.
+     *
+     * He asked for the search to look nearby first, and to ask before hashing the whole
+     * phone: it is slow, and the answer he wants is usually a few folders away.
+     */
+    val hashOfferWhole: Boolean = false,
+    /** Whether the wide search was the one that answered, so the line can say so. */
+    val hashWhole: Boolean = false,
     /** The empty folders he ticked, by id. Only these are deleted. */
     val emptyChosen: Set<String> = emptySet(),
     /** The tool opened full screen, or null while the sheet is what is showing. */

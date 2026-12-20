@@ -80,6 +80,9 @@ fun ToolFullScreen(
     onCopyChecksumSha1: () -> Unit = {},
     onHashQuery: (String) -> Unit = {},
     onHashSearch: () -> Unit = {},
+    /** The wide search he agreed to, and the answer that it is not needed. */
+    onHashSearchWhole: () -> Unit = {},
+    onHashDismissOffer: () -> Unit = {},
     onToggleComparePick: (StorageFile) -> Unit = {},
     onRunCompare: (List<StorageFile>) -> Unit = {},
     onScope: (EmptyFolderScope) -> Unit,
@@ -153,6 +156,8 @@ fun ToolFullScreen(
                     onCopySha1 = onCopyChecksumSha1,
                     onQuery = onHashQuery,
                     onSearch = onHashSearch,
+                    onSearchWhole = onHashSearchWhole,
+                    onDismissOffer = onHashDismissOffer,
                     state = state,
                     files = files,
                     onPickFile = onPickFile,
@@ -209,6 +214,8 @@ private fun ChecksumBody(
     onCopySha1: () -> Unit = {},
     onQuery: (String) -> Unit = {},
     onSearch: () -> Unit = {},
+    onSearchWhole: () -> Unit = {},
+    onDismissOffer: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         val chosen = state.checksumFile
@@ -288,6 +295,24 @@ private fun ChecksumBody(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 4.dp),
                     )
+                }
+            }
+            // Nothing nearby is the moment to ask, not to hash the whole phone on his
+            // behalf: he asked for the search to look around first and for the wide one to
+            // be his choice.
+            if (state.hashOfferWhole) {
+                Text(
+                    text = stringResource(R.string.tools_hash_offer),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onSearchWhole) {
+                        Text(stringResource(R.string.tools_hash_search_all))
+                    }
+                    TextButton(onClick = onDismissOffer) {
+                        Text(stringResource(R.string.tools_hash_not_now))
+                    }
                 }
             }
         }

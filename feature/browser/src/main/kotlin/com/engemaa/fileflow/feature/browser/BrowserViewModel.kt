@@ -4778,7 +4778,17 @@ class BrowserViewModel(
      * running until the phone gives up. Both lengths are matched: what he pasted may be a
      * SHA-1 from somewhere or a SHA-256 from here.
      */
-    fun searchByHash() {
+    fun searchByHash() = searchByHash(wholeDevice = false)
+
+    /**
+     * Looks for a fingerprint, nearby first and the whole device only when he says so.
+     *
+     * He asked for this: the search used to look at the files sitting in this one folder,
+     * which is neither "nearby" nor "everywhere", and it never said that it had stopped
+     * there. Now the first search goes under the folder he is standing in, and if nothing
+     * matches it asks whether to search the whole device instead of deciding for him.
+     */
+    fun searchByHash(wholeDevice: Boolean) {
         val state = _state.value
         val tools = state.tools ?: return
         val query = tools.hashQuery.replace(" ", "").replace(":", "").lowercase()
@@ -4788,34 +4798,40 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
-            _state.update { it.copy(tools = it.tools?.copy(running = "Fingerprint search")) }
-            val found = mutableListOf<StorageFile>()
-            var scanned = 0
+            _state.update {
+                it.copy(
+                    tools = it.tools?.copy(
+                        running = if (wholeDevice) "Searching the whole device" else "Fingerprint search",
+                        hashOfferWhole = false,
+                    ),
+                )
+            }
             try {
-                val files = provider.list(folderId).filter { !it.isDirectory }
-                files.take(HASH_SEARCH_LIMIT).forEach { file ->
-                    if (found.size >= 20) return@forEach
-                    scanned++
-                    val longer = runCatching { fileTools.sha256(file.id) }.getOrNull() ?: return@forEach
-                    val shorter = runCatching { fileTools.sha1(file.id) }.getOrNull()
-                    if (longer.startsWith(query) || shorter?.startsWith(query) == true) {
-                        found += file
-                    }
-                }
+                val root = if (wholeDevice) fileTools.storageRootOf(folderId) else folderId
+                val scan = fileTools.findByFingerprint(
+                    rootId = root,
+                    query = query,
+                    maxEntries = if (wholeDevice) 6000 else 1500,
+                    maxHashed = if (wholeDevice) 900 else 300,
+                )
                 _state.update {
                     it.copy(
                         tools = it.tools?.copy(
                             running = null,
-                            hashMatches = found,
-                            hashScanned = scanned,
+                            hashMatches = scan.files,
+                            hashScanned = scan.hashed,
+                            hashWhole = wholeDevice,
+                            // Nothing nearby is the moment to ask, not to keep hashing.
+                            hashOfferWhole = !wholeDevice && scan.files.isEmpty(),
                         ),
                     )
                 }
                 setMessage(
-                    if (found.isEmpty()) {
-                        "No file here matches that fingerprint."
-                    } else {
-                        "Found " + found.size + " of " + scanned + " files"
+                    when {
+                        scan.files.isNotEmpty() ->
+                            "Found " + scan.files.size + " of " + scan.hashed + " files"
+                        wholeDevice -> "Nothing on the device matches that fingerprint."
+                        else -> "No file near here matches that fingerprint."
                     },
                 )
             } catch (error: Exception) {
@@ -4829,6 +4845,11 @@ class BrowserViewModel(
                 }
             }
         }
+    }
+
+    /** He said no to the wide search, so the question goes away and nothing is hashed. */
+    fun dismissHashOffer() {
+        _state.update { it.copy(tools = it.tools?.copy(hashOfferWhole = false)) }
     }
 
     fun runChecksumFor(file: StorageFile) {

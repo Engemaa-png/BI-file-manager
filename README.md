@@ -78,6 +78,11 @@ Three files in `docs` describe it:
   the bottom of the screen, "Internal storage" with a back arrow, that takes him out of it and
   back to where he was. It sits beside the New button rather than under it, and the side sheet
   keeps its own row for the same thing.
+- Finding a file by its fingerprint looks around first: the search goes through the folder
+  he is standing in and everything under it, and only when nothing matches does it ask
+  whether to search the whole device. Hashing is slow, so the wide search is his choice
+  rather than something the app decides for him, and the line above the results says which
+  of the two answered. Both lengths still match, because what he pasted may be a SHA-1.
 - Each tool opens as a page of its own from the button on its row in the tools sheet, where
   there is room to work: SHA-256 lists the files in the folder, fingerprints the one he picks
   and copies the result; Empty folders looks at the folders directly inside the one he is in

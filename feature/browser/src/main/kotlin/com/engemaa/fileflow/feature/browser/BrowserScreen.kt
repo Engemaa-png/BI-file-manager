@@ -1020,6 +1020,8 @@ fun BrowserScreen(
             onCopyChecksumSha1 = actions.copyChecksumSha1,
             onHashQuery = actions.setHashQuery,
             onHashSearch = actions.searchByHash,
+            onHashSearchWhole = actions.searchByHashEverywhere,
+            onHashDismissOffer = actions.dismissHashOffer,
             onToggleComparePick = actions.toggleComparePick,
             onRunCompare = actions.openCompareFor,
             onScope = actions.setEmptyFolderScope,

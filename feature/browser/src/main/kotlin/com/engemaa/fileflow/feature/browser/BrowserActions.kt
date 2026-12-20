@@ -250,6 +250,10 @@ class BrowserActions(
     /** Compares the files ticked in the tools page. */
     val openCompareFor: (List<StorageFile>) -> Unit = {},
     val searchByHash: () -> Unit = {},
+    /** The same search, everywhere on the device, once he has said yes. */
+    val searchByHashEverywhere: () -> Unit = {},
+    /** He said no: the question goes away and nothing else is hashed. */
+    val dismissHashOffer: () -> Unit = {},
     val setEmptyFolderScope: (EmptyFolderScope) -> Unit = {},
     val setLargestMinBytes: (Long) -> Unit = {},
     val toggleEmptyFolder: (String) -> Unit = {},
@@ -465,6 +469,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         toggleComparePick = viewModel::toggleComparePick,
         openCompareFor = viewModel::openCompareFor,
         searchByHash = viewModel::searchByHash,
+        searchByHashEverywhere = { viewModel.searchByHash(wholeDevice = true) },
+        dismissHashOffer = viewModel::dismissHashOffer,
         setEmptyFolderScope = viewModel::setEmptyFolderScope,
         setLargestMinBytes = viewModel::setLargestMinBytes,
         toggleEmptyFolder = viewModel::toggleEmptyFolder,
