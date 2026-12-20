@@ -334,6 +334,7 @@ fun HistoryScreen(
     /** Keeps a row in the saved part, or lets it go. */
     onSave: (LoggedOperation, Boolean) -> Unit = { _, _ -> },
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val undoable = history.count { it.undoable }
     var chosen by remember { mutableStateOf<LoggedOperationKind?>(null) }
     // He asked for the saved rows to be a tab of their own that opens its own screen,
@@ -542,7 +543,11 @@ fun HistoryScreen(
                     unfinished.forEach { entry ->
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = entry.operation + ": " + entry.source,
+                                text = context.getString(
+                                    R.string.journal_line,
+                                    JournalWords.operation(context, entry.operation),
+                                    entry.source,
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Text(

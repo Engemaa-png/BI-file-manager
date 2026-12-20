@@ -216,6 +216,10 @@ Three files in `docs` describe it:
   names. The words a server or the system itself wrote still travel with the item and are said
   as they came, because those cannot be translated. The dead English sentence that summed a
   transfer for the sheet is gone.
+  The journal's word for an operation is read rather than replaced: the rows this app writes
+  are mapped to their line in the language that is on, and a row from an older build keeps the
+  word that build used, because showing it is better than showing nothing. The history and the
+  recovery notice both read it that way.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

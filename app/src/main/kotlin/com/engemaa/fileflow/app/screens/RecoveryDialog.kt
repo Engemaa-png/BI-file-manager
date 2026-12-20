@@ -29,6 +29,12 @@ internal fun RecoveryDialog(
 ) {
     val canTryAgain = notice.choices.contains(RecoveryChoice.TRY_AGAIN)
     val facts = notice.facts
+    // The journal kept a word for the operation; this is the same word in the language that
+    // is on, and a word from an older build is shown as it was kept.
+    val operation = com.engemaa.fileflow.feature.browser.pages.JournalWords.operation(
+        androidx.compose.ui.platform.LocalContext.current,
+        facts.operation,
+    )
     // The notice is facts, not a sentence: the core has no language, so the sentence is
     // written here, in the language that is on.
     val title = stringResource(
@@ -37,14 +43,14 @@ internal fun RecoveryDialog(
             RecoveryKind.INTERRUPTED -> R.string.recovery_interrupted
             RecoveryKind.UNFINISHED -> R.string.recovery_unfinished
         },
-        facts.operation,
+        operation,
     )
     // Read out of the facts once: a property of another module's class cannot be smart cast.
     val destination = facts.destination
     val head = if (destination != null) {
-        stringResource(R.string.recovery_head, facts.operation, facts.source, destination)
+        stringResource(R.string.recovery_head, operation, facts.source, destination)
     } else {
-        stringResource(R.string.recovery_head_plain, facts.operation, facts.source)
+        stringResource(R.string.recovery_head_plain, operation, facts.source)
     }
     val age = (facts.now - facts.startedAt).coerceAtLeast(0)
     val started = when {
