@@ -114,6 +114,39 @@ class RenamePatternTest {
     }
 
     @Test
+    fun `a counter can be multiplied, which is what he wrote`() {
+        // "ler-for-me {n*2}" is his own pattern: it was refused as a block holding more than
+        // one expression, because the language had no product.
+        assertEquals("ler-for-me 2", name("ler-for-me {n*2}", file("learning_profile.md")))
+        assertEquals("ler-for-me 6", name("ler-for-me {n*2}", file("a.md"), counter = 3))
+    }
+
+    @Test
+    fun `multiplication binds tighter than addition`() {
+        assertEquals("3", name("{n+1*2}"))
+        assertEquals("4", name("{(n+1)*2}"))
+        assertEquals("6", name("{(n+1)*2}", counter = 2))
+        assertEquals("4", name("{n*2+2}"))
+    }
+
+    @Test
+    fun `division and the arithmetic signs work too`() {
+        assertEquals("4", name("{n/2}", counter = 8))
+        assertEquals("3", name("{n/2}", counter = 7))
+        assertEquals("8", name("{n\u00d72}", counter = 4))
+        assertEquals("2", name("{n\u00f72}", counter = 4))
+    }
+
+    @Test
+    fun `only numbers multiply, and nothing divides by zero`() {
+        val compiled = RenamePattern.parse("{name*2}").getOrThrow()
+        val built = RenamePattern.build(compiled, file("holiday.png"), 1, 1, text(null))
+        assertNotNull(built.problem)
+        val zero = RenamePattern.parse("{n/0}").getOrThrow()
+        assertNotNull(RenamePattern.build(zero, file("holiday.png"), 1, 1, text(null)).problem)
+    }
+
+    @Test
     fun `an unclosed brace is refused and says where`() {
         val failure = RenamePattern.parse("a {name").exceptionOrNull()
         assertNotNull(failure)

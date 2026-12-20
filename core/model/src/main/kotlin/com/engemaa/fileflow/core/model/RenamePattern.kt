@@ -7,7 +7,9 @@ package com.engemaa.fileflow.core.model
  * wants a real brace in its name puts a backslash before it, the way a programming language
  * does. So `File {n}` renames, and `a \{b\}` is a file called `a {b}`.
  *
- * Inside a block: numbers and text, `+` and `-`, and the commands below. A pattern that does
+ * Inside a block: numbers and text, `+`, `-`, `*` and `/`, and the commands below.
+ * Multiplication and division bind tighter than addition, as in arithmetic: `{n*2+1}` is
+ * two of the counter plus one, and `{n+1*2}` is the counter plus two. A pattern that does
  * not parse is refused with the place it went wrong, and a pattern that parses but cannot be
  * worked out for a file (a line number past the end of it) is refused for that file. Nothing
  * is renamed while any row has a problem.
@@ -59,6 +61,7 @@ object RenamePattern {
         data class Number(val value: Long) : Expr
         data class Text(val text: String) : Expr
         data class Sum(val left: Expr, val right: Expr, val minus: Boolean) : Expr
+        data class Product(val left: Expr, val right: Expr, val divide: Boolean) : Expr
         data class Name(val which: NameKind) : Expr
         data class Counter(val padding: Int) : Expr
         data class Line(val line: Expr, val word: Expr?) : Expr
@@ -135,6 +138,7 @@ object RenamePattern {
         is Expr.Line -> true
         is Expr.LineCount -> true
         is Expr.Sum -> readsText(expression.left) || readsText(expression.right)
+        is Expr.Product -> readsText(expression.left) || readsText(expression.right)
         is Expr.Call -> expression.arguments.any { readsText(it) }
         else -> false
     }
@@ -151,7 +155,7 @@ object RenamePattern {
         fun readExpression(): Outcome = readSum()
 
         private fun readSum(): Outcome {
-            val first = readValue()
+            val first = readProduct()
             if (first is Refused) return first
             var left = (first as Parsed).expression
             while (true) {
@@ -160,9 +164,34 @@ object RenamePattern {
                 val sign = source[position]
                 if (sign != '+' && sign != '-') break
                 position++
-                val next = readValue()
+                val next = readProduct()
                 if (next is Refused) return next
                 left = Expr.Sum(left, (next as Parsed).expression, minus = sign == '-')
+            }
+            return Parsed(left)
+        }
+
+        /**
+         * One product: the values that `*` and `/` join.
+         *
+         * He wrote `{n*2}` and was told the block held more than one expression, because the
+         * language had only `+` and `-` and the `*` was left over. It sits here, under the
+         * sum, so it binds tighter: `{n+1*2}` is the counter plus two, the way arithmetic
+         * reads, not three times two.
+         */
+        private fun readProduct(): Outcome {
+            val first = readValue()
+            if (first is Refused) return first
+            var left = (first as Parsed).expression
+            while (true) {
+                skipSpaces()
+                if (position >= source.length) break
+                val sign = source[position]
+                if (sign != '*' && sign != '/' && sign != '\u00d7' && sign != '\u00f7') break
+                position++
+                val next = readValue()
+                if (next is Refused) return next
+                left = Expr.Product(left, (next as Parsed).expression, divide = sign == '/' || sign == '\u00f7')
             }
             return Parsed(left)
         }
@@ -174,6 +203,20 @@ object RenamePattern {
             }
             val char = source[position]
             if (char == '\'' || char == '"') return readString(char)
+            // A bracket groups, the way it does in arithmetic: `{(n+1)*2}` is twice the
+            // counter plus one. It costs nothing to parse and keeps him from meeting a
+            // refusal the day he wants the sum before the product.
+            if (char == '(') {
+                position++
+                val inner = readSum()
+                if (inner is Refused) return inner
+                skipSpaces()
+                if (position >= source.length || source[position] != ')') {
+                    return Refused("A ( was opened and never closed", position)
+                }
+                position++
+                return inner
+            }
             if (char.isDigit()) {
                 val start = position
                 while (position < source.length && source[position].isDigit()) position++
@@ -457,6 +500,22 @@ object RenamePattern {
                 return ResultValue.Ok(Value.Num(leftNumber + rightNumber))
             }
             return ResultValue.Ok(Value.Txt(asText(a) + asText(b)))
+        }
+
+        is Expr.Product -> {
+            val left = evaluate(expression.left, file, counter, padding, text)
+            if (left is ResultValue.Failed) return left
+            val right = evaluate(expression.right, file, counter, padding, text)
+            if (right is ResultValue.Failed) return right
+            val a = asNumber((left as ResultValue.Ok).value)
+                ?: return ResultValue.Failed("Only numbers can be multiplied or divided.")
+            val b = asNumber((right as ResultValue.Ok).value)
+                ?: return ResultValue.Failed("Only numbers can be multiplied or divided.")
+            if (expression.divide) {
+                if (b == 0L) return ResultValue.Failed("A number cannot be divided by zero.")
+                return ResultValue.Ok(Value.Num(a / b))
+            }
+            return ResultValue.Ok(Value.Num(a * b))
         }
 
         is Expr.Call -> {

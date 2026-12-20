@@ -735,9 +735,12 @@ Three files in `docs` describe it:
   make on its own.
 - Batch rename: with files selected, the rename-by-pattern button opens a sheet
   with a pattern field and a preview of every new name. {name} is the name
-  without its extension, {ext} the extension, {n} a counter from 1. A clash, a
-  slash, or a pattern that leaves a name empty is shown on the row that has it
-  and the button stays off, so a batch never renames half of a selection.
+  without its extension, {ext} the extension, {n} a counter from 1. A block is
+  arithmetic as well as text: numbers add, subtract, multiply and divide, a
+  bracket groups, and multiplication comes before addition, so {n*2} and
+  {(n+1)*2} both work. A clash, a slash, or a pattern that leaves a name empty is
+  shown on the row that has it and the button stays off, so a batch never
+  renames half of a selection.
 - History: a button in the top bar lists what the app has done lately, newest
   first, with Undo where undo is honest. A rename goes back to its old name, a
   move goes back where it came from, a copy has its copies deleted, and a file or
