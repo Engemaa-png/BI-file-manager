@@ -842,6 +842,14 @@
     </plurals>
     <string name="tools_dialog_close">إغلاق</string>
     <string name="msg_tab_limit">هذه %1$d تبويبات بالفعل. أغلق واحدًا لتفتح آخر.</string>
+    <plurals name="msg_missing_from_folders">
+        <item quantity="zero">لم يغب شيء من مجلداته</item>
+        <item quantity="one">غاب عنصر واحد من مجلده</item>
+        <item quantity="two">غاب عنصران من مجلديهما</item>
+        <item quantity="few">غابت %1$d عناصر من مجلداتها</item>
+        <item quantity="many">غاب %1$d عنصرًا من مجلداته</item>
+        <item quantity="other">غاب %1$d عنصر من مجلداته</item>
+    </plurals>
     <string name="msg_nothing_to_hide">لا يوجد شيء في هذا المجلد ليُخفى.</string>
     <string name="msg_hide_passphrase_short">لم يُخفَ المجلد: عبارة المرور قصيرة جدًا.</string>
     <string name="msg_hidden_named">أُخفي: %1$s</string>

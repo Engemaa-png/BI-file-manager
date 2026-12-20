@@ -3485,15 +3485,11 @@ class BrowserViewModel(
                 manualOrder = emptyList(),
                 isLoading = false,
                 selection = emptySet(), picked = emptyMap(),
-                message = Message.Said(if (missing.isEmpty()) {
+                message = if (missing.isEmpty()) {
                     null
                 } else {
-                    missing.size.toString() + if (missing.size == 1) {
-                        " item has gone from its folder"
-                    } else {
-                        " items have gone from their folders"
-                    }
-                }),
+                    Message.Count(R.plurals.msg_missing_from_folders, missing.size)
+                },
             )
         }
     }

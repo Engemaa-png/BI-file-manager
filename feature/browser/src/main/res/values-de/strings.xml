@@ -716,6 +716,10 @@
     </plurals>
     <string name="tools_dialog_close">Schließen</string>
     <string name="msg_tab_limit">Das sind schon %1$d Tabs. Schließe einen, um einen zu öffnen.</string>
+    <plurals name="msg_missing_from_folders">
+        <item quantity="one">%1$d Element fehlt in seinem Ordner</item>
+        <item quantity="other">%1$d Elemente fehlen in ihren Ordnern</item>
+    </plurals>
     <string name="msg_nothing_to_hide">In diesem Ordner ist nichts zu verbergen.</string>
     <string name="msg_hide_passphrase_short">Der Ordner wurde nicht verborgen: die Passphrase ist zu kurz.</string>
     <string name="msg_hidden_named">Verborgen: %1$s</string>

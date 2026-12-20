@@ -723,6 +723,10 @@
     </plurals>
     <string name="tools_dialog_close">Close</string>
     <string name="msg_tab_limit">That is %1$d tabs already. Close one to open another.</string>
+    <plurals name="msg_missing_from_folders">
+        <item quantity="one">%1$d item has gone from its folder</item>
+        <item quantity="other">%1$d items have gone from their folders</item>
+    </plurals>
     <string name="msg_nothing_to_hide">There is nothing in this folder to hide.</string>
     <string name="msg_hide_passphrase_short">The folder was not hidden: the passphrase is too short.</string>
     <string name="msg_hidden_named">Hidden: %1$s</string>
