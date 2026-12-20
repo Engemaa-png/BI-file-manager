@@ -1219,4 +1219,8 @@
     <string name="notif_keeps_working">The app keeps working while you are elsewhere. Come back to see it finish.</string>
     <string name="notif_channel">Long operations</string>
     <string name="notif_channel_description">A copy, a move or an archive that is still running</string>
+    <string name="app_no_folder_here">This place has no folder to put it in.</string>
+    <string name="app_upload">Upload</string>
+    <string name="app_save_to_phone">Save to the phone</string>
+    <string name="app_the_folder_you_picked">the folder you picked</string>
 </resources>

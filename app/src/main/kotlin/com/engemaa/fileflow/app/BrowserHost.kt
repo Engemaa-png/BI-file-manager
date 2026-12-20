@@ -438,7 +438,7 @@ internal fun BrowserHost(
         val folderId = state.folderId
         if (uri == null) return@rememberLauncherForActivityResult
         if (folderId == null) {
-            viewModel.showMessage("This place has no folder to put it in.")
+            viewModel.showMessage(context.getString(R.string.app_no_folder_here))
             return@rememberLauncherForActivityResult
         }
         val picked = PickedDocument(context, uri)
@@ -446,7 +446,7 @@ internal fun BrowserHost(
             files = listOf(picked.entry),
             other = picked,
             intoFolderId = folderId,
-            label = "Upload",
+            label = context.getString(R.string.app_upload),
             where = root.displayName,
             fromThisPlace = false,
         )
@@ -461,8 +461,8 @@ internal fun BrowserHost(
             files = chosen,
             other = folder,
             intoFolderId = folder.rootDocumentId,
-            label = "Save to the phone",
-            where = "the folder you picked",
+            label = context.getString(R.string.app_save_to_phone),
+            where = context.getString(R.string.app_the_folder_you_picked),
             fromThisPlace = true,
         )
     }

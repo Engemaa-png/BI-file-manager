@@ -1194,4 +1194,8 @@
     <string name="notif_keeps_working">Die App arbeitet weiter, während du woanders bist. Komm zurück und sieh es zu Ende.</string>
     <string name="notif_channel">Lange Vorgänge</string>
     <string name="notif_channel_description">Ein Kopieren, Verschieben oder Archiv, das noch läuft</string>
+    <string name="app_no_folder_here">Dieser Ort hat keinen Ordner, in den es gehört.</string>
+    <string name="app_upload">Hochladen</string>
+    <string name="app_save_to_phone">Auf das Gerät speichern</string>
+    <string name="app_the_folder_you_picked">der Ordner, den du gewählt hast</string>
 </resources>
