@@ -1200,4 +1200,64 @@
     <string name="msg_index_name_same">هذا الاسم هو نفسه. اكتب اسماً آخر.</string>
     <string name="msg_archive_password_needed">هذا الأرشيف يحتاج كلمة مرور.</string>
     <string name="msg_archive_password_wrong">كلمة المرور هذه لا تفتح هذا الأرشيف.</string>
+
+    <!-- Why a rename pattern cannot be used, or why one name could not be worked out. The
+         pattern's own place is kept, so the line can say where the reading stopped. -->
+    <string name="pattern_brace_not_closed">فُتح { ولم يُغلق (الموضع %1$d)</string>
+    <string name="pattern_paren_not_closed">فُتح ( ولم يُغلق (الموضع %1$d)</string>
+    <string name="pattern_stray_close">هذا الـ } لا يُغلق شيئاً: ضع شرطة مائلة قبله ليكون قوساً حقيقياً (الموضع %1$d)</string>
+    <string name="pattern_brace_many">الـ { يحمل أكثر من تعبير واحد (الموضع %1$d)</string>
+    <string name="pattern_unknown_command">لا أمر باسم %1$s: الأوامر هي name وext وfullname وn وnl وline[i] وline[i][w] وType وUpper وLower وCapitalize وReverse وNum وLen وTrim وRepeat وReplace وPad (الموضع %2$d)</string>
+    <string name="pattern_bad_start">هذا الحرف لا يبدأ قيمة (الموضع %1$d)</string>
+    <string name="pattern_line_needs_number">line يحتاج رقم سطر، يُكتب line[1] (الموضع %1$d)</string>
+    <string name="pattern_line_bracket">line[ ينقصه الـ ] (الموضع %1$d)</string>
+    <string name="pattern_word_bracket">رقم الكلمة ينقصه الـ ] (الموضع %1$d)</string>
+    <string name="pattern_call_not_closed">%1$s( لم يُغلق (الموضع %2$d)</string>
+    <string name="pattern_call_junk">%1$s( يحمل شيئاً ليس قيمة (الموضع %2$d)</string>
+    <string name="pattern_no_function">لا أمر باسم %1$s() (الموضع %2$d)</string>
+    <string name="pattern_wrong_count">%1$s يأخذ %2$s، لا %3$d (الموضع %4$d)</string>
+    <string name="pattern_num_many">Num يأخذ قيمة واحدة أو لا شيء (الموضع %1$d)</string>
+    <string name="pattern_quote">هذا القوس لم يُغلق (الموضع %1$d)</string>
+    <string name="pattern_text_unreadable">تعذّرت قراءة نص الملف.</string>
+    <string name="pattern_line_not_number">رقم السطر يجب أن يكون رقماً.</string>
+    <string name="pattern_line_out_of_range">line[%1$d]: هذا الملف فيه %2$s.</string>
+    <string name="pattern_word_not_number">رقم الكلمة يجب أن يكون رقماً.</string>
+    <string name="pattern_word_out_of_range">line[%1$d][%2$d]: هذا السطر فيه %3$s.</string>
+    <string name="pattern_subtract">الأرقام فقط تُطرح.</string>
+    <string name="pattern_multiply">الأرقام فقط تُضرب أو تُقسم.</string>
+    <string name="pattern_divide_zero">لا يُقسم رقم على صفر.</string>
+    <string name="pattern_repeat_needs">Repeat يحتاج عدد المرات.</string>
+    <string name="pattern_repeat_range">Repeat يكرر بين 0 و200 مرة.</string>
+    <string name="pattern_pad_needs">Pad يحتاج عرضاً.</string>
+    <string name="pattern_pad_range">Pad يملأ بين 1 و12 خانة.</string>
+    <string name="pattern_pad_number">Pad يملأ رقماً، لا نصاً.</string>
+    <string name="pattern_no_function_named">لا أمر باسم %1$s()</string>
+    <string name="pattern_name_empty">النمط يترك هذا الاسم فارغاً.</string>
+    <string name="pattern_name_unusable">هذا ليس اسماً صالحاً لملف.</string>
+    <string name="pattern_name_too_long">هذا الاسم طويل جداً.</string>
+    <string name="pattern_name_repeat">ملف آخر سيأخذ الاسم نفسه.</string>
+    <plurals name="pattern_values">
+        <item quantity="zero">قيمة واحدة</item>
+        <item quantity="one">قيمة واحدة</item>
+        <item quantity="two">قيمتان</item>
+        <item quantity="few">%1$d قيم</item>
+        <item quantity="many">%1$d قيمة</item>
+        <item quantity="other">%1$d قيمة</item>
+    </plurals>
+    <plurals name="pattern_lines">
+        <item quantity="zero">لا سطور</item>
+        <item quantity="one">سطر واحد</item>
+        <item quantity="two">سطران</item>
+        <item quantity="few">%1$d سطور</item>
+        <item quantity="many">%1$d سطراً</item>
+        <item quantity="other">%1$d سطر</item>
+    </plurals>
+    <plurals name="pattern_words">
+        <item quantity="zero">لا كلمات</item>
+        <item quantity="one">كلمة واحدة</item>
+        <item quantity="two">كلمتان</item>
+        <item quantity="few">%1$d كلمات</item>
+        <item quantity="many">%1$d كلمة</item>
+        <item quantity="other">%1$d كلمة</item>
+    </plurals>
 </resources>

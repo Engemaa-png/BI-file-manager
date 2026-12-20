@@ -26,6 +26,9 @@ package com.engemaa.fileflow.core.model
  * - `nl` how many lines the file has
  * - `Len(x)`, `Trim(x)`, `Repeat(x, times)`, `Replace(x, from, to)` (mine)
  */
+/** A pattern that could not be read, with the reason kept as a kind rather than a sentence. */
+class PatternRefused(val problem: PatternProblem) : Exception()
+
 object RenamePattern {
 
     /** What the text of a file is, when the pattern asks for its lines. */
@@ -96,17 +99,11 @@ object RenamePattern {
                     val parser = BlockParser(pattern, index + 1)
                     val expression = parser.readExpression()
                     if (expression is BlockParser.Refused) {
-                        return Result.failure(
-                            IllegalArgumentException(
-                                expression.message + " (position " + expression.position + ")",
-                            ),
-                        )
+                        return Result.failure(PatternRefused(expression.problem))
                     }
                     val close = parser.expectClose()
                     if (close is BlockParser.Refused) {
-                        return Result.failure(
-                            IllegalArgumentException(close.message + " (position " + close.position + ")"),
-                        )
+                        return Result.failure(PatternRefused(close.problem))
                     }
                     parts += Part.Block(
                         expression = (expression as BlockParser.Parsed).expression,
@@ -116,12 +113,7 @@ object RenamePattern {
                 }
 
                 char == '}' -> {
-                    return Result.failure(
-                        IllegalArgumentException(
-                            "A } here closes nothing: put a backslash before it for a real brace " +
-                                "(position " + index + ")",
-                        ),
-                    )
+                    return Result.failure(PatternRefused(PatternProblem.StrayCloseBrace(index)))
                 }
 
                 else -> {
@@ -150,7 +142,7 @@ object RenamePattern {
 
         sealed interface Outcome
         data class Parsed(val expression: Expr) : Outcome
-        data class Refused(val message: String, val position: Int) : Outcome
+        data class Refused(val problem: PatternProblem) : Outcome
 
         fun readExpression(): Outcome = readSum()
 
@@ -199,7 +191,7 @@ object RenamePattern {
         private fun readValue(): Outcome {
             skipSpaces()
             if (position >= source.length) {
-                return Refused("A { was opened and never closed", position)
+                return Refused(PatternProblem.BraceNotClosed(position))
             }
             val char = source[position]
             if (char == '\'' || char == '"') return readString(char)
@@ -212,7 +204,7 @@ object RenamePattern {
                 if (inner is Refused) return inner
                 skipSpaces()
                 if (position >= source.length || source[position] != ')') {
-                    return Refused("A ( was opened and never closed", position)
+                    return Refused(PatternProblem.ParenNotClosed(position))
                 }
                 position++
                 return inner
@@ -242,28 +234,23 @@ object RenamePattern {
                     "nl" -> Parsed(Expr.LineCount(null))
                     "type" -> Parsed(Expr.TypeOf(start))
                     "line" -> readLine(start)
-                    else -> Refused(
-                        "There is no command called " + word + ": the commands are name, ext, " +
-                            "fullname, n, nl, line[i], line[i][w], Type, Upper, Lower, " +
-                            "Capitalize, Reverse, Num, Len, Trim, Repeat, Replace, Pad",
-                        start,
-                    )
+                    else -> Refused(PatternProblem.UnknownCommand(start, word))
                 }
             }
-            return Refused("This character cannot start a value", position)
+            return Refused(PatternProblem.BadValueStart(position))
         }
 
         private fun readLine(start: Int): Outcome {
             skipSpaces()
             if (position >= source.length || source[position] != '[') {
-                return Refused("line needs a line number, written line[1]", start)
+                return Refused(PatternProblem.LineNeedsNumber(start))
             }
             position++
             val first = readSum()
             if (first is Refused) return first
             skipSpaces()
             if (position >= source.length || source[position] != ']') {
-                return Refused("line[ is missing its ]", position)
+                return Refused(PatternProblem.LineBracketNotClosed(position))
             }
             position++
             skipSpaces()
@@ -273,7 +260,7 @@ object RenamePattern {
                 if (second is Refused) return second
                 skipSpaces()
                 if (position >= source.length || source[position] != ']') {
-                    return Refused("The word number is missing its ]", position)
+                    return Refused(PatternProblem.WordNumberBracketNotClosed(position))
                 }
                 position++
                 return Parsed(Expr.Line((first as Parsed).expression, (second as Parsed).expression))
@@ -296,7 +283,7 @@ object RenamePattern {
                 arguments += (argument as Parsed).expression
                 skipSpaces()
                 if (position >= source.length) {
-                    return Refused(word + "( is never closed", start)
+                    return Refused(PatternProblem.CallNotClosed(start, word))
                 }
                 if (source[position] == ',') {
                     position++
@@ -306,7 +293,7 @@ object RenamePattern {
                     position++
                     break
                 }
-                return Refused(word + "( holds something that is not a value", position)
+                return Refused(PatternProblem.CallHoldsJunk(position, word))
             }
             return finishCall(word, arguments, start)
         }
@@ -316,20 +303,15 @@ object RenamePattern {
                 "upper", "lower", "capitalize", "cabtialize", "reverse", "len", "trim" -> 1
                 "repeat", "replace", "pad" -> if (word.lowercase() == "replace") 3 else 2
                 "num" -> -1
-                else -> return Refused(
-                    "There is no command called " + word + "()",
-                    start,
-                )
+                else -> return Refused(PatternProblem.NoSuchFunction(start, word))
             }
             if (arity >= 0 && arguments.size != arity) {
                 return Refused(
-                    word + " takes " + arity + (if (arity == 1) " value" else " values") +
-                        ", not " + arguments.size,
-                    start,
+                    PatternProblem.WrongValueCount(start, word, arity, arguments.size),
                 )
             }
             if (arity < 0 && arguments.size > 1) {
-                return Refused("Num takes one value or none", start)
+                return Refused(PatternProblem.NumTooManyValues(start))
             }
             return Parsed(Expr.Call(word.lowercase(), arguments, start))
         }
@@ -352,16 +334,16 @@ object RenamePattern {
                 text.append(char)
                 position++
             }
-            return Refused("This quote is never closed", start)
+            return Refused(PatternProblem.QuoteNotClosed(start))
         }
 
         fun expectClose(): Outcome {
             skipSpaces()
             if (position >= source.length) {
-                return Refused("A { was opened and never closed", position)
+                return Refused(PatternProblem.BraceNotClosed(position))
             }
             if (source[position] != '}') {
-                return Refused("A { holds more than one expression", position)
+                return Refused(PatternProblem.BraceHoldsMoreThanOne(position))
             }
             position++
             return Parsed(Expr.Number(0))
@@ -375,7 +357,7 @@ object RenamePattern {
     // ------------------------------------------------------------- evaluating
 
     /** What one file's name comes out as, or why it could not be worked out. */
-    data class Built(val text: String, val problem: String? = null)
+    data class Built(val text: String, val problem: PatternProblem? = null)
 
     fun build(
         compiled: Compiled,
@@ -392,7 +374,7 @@ object RenamePattern {
                 is Part.Block -> {
                     when (val value = evaluate(part.expression, file, counter, padding) { text }) {
                         is ResultValue.Ok -> out.append(asText(value.value))
-                        is ResultValue.Failed -> return Built("", value.message)
+                        is ResultValue.Failed -> return Built("", value.problem)
                     }
                 }
             }
@@ -402,7 +384,7 @@ object RenamePattern {
 
     private sealed interface ResultValue {
         data class Ok(val value: Value) : ResultValue
-        data class Failed(val message: String) : ResultValue
+        data class Failed(val problem: PatternProblem) : ResultValue
     }
 
     private fun asText(value: Value): String = when (value) {
@@ -444,36 +426,32 @@ object RenamePattern {
         )
 
         is Expr.LineCount -> {
-            val body = text() ?: return ResultValue.Failed("The file's text could not be read.")
+            val body = text() ?: return ResultValue.Failed(PatternProblem.TextUnreadable)
             ResultValue.Ok(Value.Num(if (body.isEmpty()) 0L else body.lines().size.toLong()))
         }
 
         is Expr.Line -> {
-            val body = text() ?: return ResultValue.Failed("The file's text could not be read.")
+            val body = text() ?: return ResultValue.Failed(PatternProblem.TextUnreadable)
             val lines = if (body.isEmpty()) emptyList() else body.lines()
             val wanted = when (val index = evaluate(expression.line, file, counter, padding, text)) {
                 is ResultValue.Failed -> return index
                 is ResultValue.Ok -> asNumber(index.value)
-                    ?: return ResultValue.Failed("A line number has to be a number.")
+                    ?: return ResultValue.Failed(PatternProblem.LineNumberNotANumber)
             }
             if (wanted < 1 || wanted > lines.size) {
-                return ResultValue.Failed(
-                    "line[" + wanted + "]: this file has " + lines.size +
-                        (if (lines.size == 1) " line" else " lines") + ".",
-                )
+                return ResultValue.Failed(PatternProblem.LineOutOfRange(wanted, lines.size))
             }
             val line = lines[(wanted - 1).toInt()]
             val word = expression.word ?: return ResultValue.Ok(Value.Txt(line))
             val position = when (val index = evaluate(word, file, counter, padding, text)) {
                 is ResultValue.Failed -> return index
                 is ResultValue.Ok -> asNumber(index.value)
-                    ?: return ResultValue.Failed("A word number has to be a number.")
+                    ?: return ResultValue.Failed(PatternProblem.WordNumberNotANumber)
             }
             val words = line.split(' ', '\t').filter { it.isNotEmpty() }
             if (position < 1 || position > words.size) {
                 return ResultValue.Failed(
-                    "line[" + wanted + "][" + position + "]: that line has " + words.size +
-                        (if (words.size == 1) " word" else " words") + ".",
+                    PatternProblem.WordOutOfRange(wanted, position, words.size),
                 )
             }
             ResultValue.Ok(Value.Txt(words[(position - 1).toInt()]))
@@ -490,7 +468,7 @@ object RenamePattern {
             val rightNumber = asNumber(b)
             if (expression.minus) {
                 if (leftNumber == null || rightNumber == null) {
-                    return ResultValue.Failed("Only numbers can be subtracted.")
+                    return ResultValue.Failed(PatternProblem.SubtractNeedsNumbers)
                 }
                 return ResultValue.Ok(Value.Num(leftNumber - rightNumber))
             }
@@ -508,11 +486,11 @@ object RenamePattern {
             val right = evaluate(expression.right, file, counter, padding, text)
             if (right is ResultValue.Failed) return right
             val a = asNumber((left as ResultValue.Ok).value)
-                ?: return ResultValue.Failed("Only numbers can be multiplied or divided.")
+                ?: return ResultValue.Failed(PatternProblem.MultiplyNeedsNumbers)
             val b = asNumber((right as ResultValue.Ok).value)
-                ?: return ResultValue.Failed("Only numbers can be multiplied or divided.")
+                ?: return ResultValue.Failed(PatternProblem.MultiplyNeedsNumbers)
             if (expression.divide) {
-                if (b == 0L) return ResultValue.Failed("A number cannot be divided by zero.")
+                if (b == 0L) return ResultValue.Failed(PatternProblem.DivideByZero)
                 return ResultValue.Ok(Value.Num(a / b))
             }
             return ResultValue.Ok(Value.Num(a * b))
@@ -556,9 +534,9 @@ object RenamePattern {
             "trim" -> ResultValue.Ok(Value.Txt(text(0).trim()))
             "repeat" -> {
                 val times = asNumber(arguments[1])
-                    ?: return ResultValue.Failed("Repeat needs a number of times.")
+                    ?: return ResultValue.Failed(PatternProblem.RepeatNeedsTimes)
                 if (times < 0 || times > 200) {
-                    return ResultValue.Failed("Repeat can repeat between 0 and 200 times.")
+                    return ResultValue.Failed(PatternProblem.RepeatOutOfRange)
                 }
                 ResultValue.Ok(Value.Txt(text(0).repeat(times.toInt())))
             }
@@ -566,15 +544,13 @@ object RenamePattern {
             "replace" -> ResultValue.Ok(Value.Txt(text(0).replace(text(1), text(2))))
             "pad" -> {
                 val width = asNumber(arguments[1])
-                    ?: return ResultValue.Failed("Pad needs a width.")
+                    ?: return ResultValue.Failed(PatternProblem.PadNeedsWidth)
                 if (width < 1 || width > 12) {
-                    return ResultValue.Failed("Pad fills between 1 and 12 places.")
+                    return ResultValue.Failed(PatternProblem.PadOutOfRange)
                 }
                 ResultValue.Ok(
                     Value.Num(
-                        asNumber(arguments[0]) ?: return ResultValue.Failed(
-                            "Pad fills a number, not text.",
-                        ),
+                        asNumber(arguments[0]) ?: return ResultValue.Failed(PatternProblem.PadNeedsNumber),
                         text(0).padStart(width.toInt(), '0'),
                     ),
                 )
@@ -586,7 +562,7 @@ object RenamePattern {
                 Value.Num(countIn(baseName, arguments.firstOrNull()?.let { asText(it) })),
             )
 
-            else -> ResultValue.Failed("There is no command called " + name + "()")
+            else -> ResultValue.Failed(PatternProblem.NoSuchFunctionNamed(name))
         }
     }
 

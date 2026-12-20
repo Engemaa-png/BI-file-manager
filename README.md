@@ -205,6 +205,12 @@ Three files in `docs` describe it:
   language that is on rather than assembled in English where there is no language at all.
   The two lines an archive says when it wants a password, and the line that says an index
   already has that name, are resources too.
+  The batch rename is the last of it: why a pattern cannot be read (a brace or a bracket never
+  closed, a command that does not exist, a function given the wrong number of values, a quote
+  left open, with the place in the pattern where the reading stopped) and why one name could not
+  be worked out (a line the file does not have, a word the line does not have, a sum of text, a
+  division by zero, a name left empty, a name two files would share) are kinds now, and the
+  dialog and the screen word them in the language that is on.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

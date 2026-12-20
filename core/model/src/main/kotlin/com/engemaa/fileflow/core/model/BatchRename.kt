@@ -4,7 +4,7 @@ package com.engemaa.fileflow.core.model
 data class RenameStep(
     val file: StorageFile,
     val newName: String,
-    val problem: String? = null,
+    val problem: PatternProblem? = null,
 )
 
 /**
@@ -26,8 +26,8 @@ object BatchRename {
     /** A plan: what each file would be called, and what is wrong with the pattern itself. */
     data class Plan(
         val steps: List<RenameStep>,
-        /** The pattern could not be understood, in words that say where. */
-        val patternProblem: String? = null,
+        /** The pattern could not be understood, and why. */
+        val patternProblem: PatternProblem? = null,
     )
 
     /** Applies [pattern] to [files] and reports a problem per step where there is one. */
@@ -39,9 +39,10 @@ object BatchRename {
         textOf: RenamePattern.TextOf = RenamePattern.TextOf { null },
     ): Plan {
         val compiled = RenamePattern.parse(pattern).getOrElse { failure ->
+            val problem = (failure as? PatternRefused)?.problem ?: PatternProblem.BadValueStart(0)
             return Plan(
-                steps = files.map { RenameStep(it, it.name, problem = failure.message) },
-                patternProblem = failure.message,
+                steps = files.map { RenameStep(it, it.name, problem = problem) },
+                patternProblem = problem,
             )
         }
         val steps = files.mapIndexed { index, file ->
@@ -58,9 +59,9 @@ object BatchRename {
                 replaced + "." + extension
             }
             val problem = when {
-                replaced.isEmpty() -> "The pattern leaves this name empty."
-                !FileNames.isValid(newName) -> "That is not a usable file name."
-                newName.length > MAX_LENGTH -> "That name is too long."
+                replaced.isEmpty() -> PatternProblem.NameWouldBeEmpty
+                !FileNames.isValid(newName) -> PatternProblem.NameNotUsable
+                newName.length > MAX_LENGTH -> PatternProblem.NameTooLong
                 else -> null
             }
             RenameStep(file = file, newName = newName, problem = problem)
@@ -74,7 +75,7 @@ object BatchRename {
             .keys
         val checked = steps.map { step ->
             if (step.problem == null && step.newName.lowercase() in duplicates) {
-                step.copy(problem = "Another file would get the same name.")
+                step.copy(problem = PatternProblem.NameWouldRepeat)
             } else {
                 step
             }

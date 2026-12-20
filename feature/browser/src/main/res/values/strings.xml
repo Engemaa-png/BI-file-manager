@@ -981,4 +981,52 @@
     <string name="msg_index_name_same">That name is the same one. Type a different name.</string>
     <string name="msg_archive_password_needed">This archive needs a password.</string>
     <string name="msg_archive_password_wrong">That password does not open this archive.</string>
+
+    <!-- Why a rename pattern cannot be used, or why one name could not be worked out. The
+         pattern's own place is kept, so the line can say where the reading stopped. -->
+    <string name="pattern_brace_not_closed">A { was opened and never closed (position %1$d)</string>
+    <string name="pattern_paren_not_closed">A ( was opened and never closed (position %1$d)</string>
+    <string name="pattern_stray_close">A } here closes nothing: put a backslash before it for a real brace (position %1$d)</string>
+    <string name="pattern_brace_many">A { holds more than one expression (position %1$d)</string>
+    <string name="pattern_unknown_command">There is no command called %1$s: the commands are name, ext, fullname, n, nl, line[i], line[i][w], Type, Upper, Lower, Capitalize, Reverse, Num, Len, Trim, Repeat, Replace, Pad (position %2$d)</string>
+    <string name="pattern_bad_start">This character cannot start a value (position %1$d)</string>
+    <string name="pattern_line_needs_number">line needs a line number, written line[1] (position %1$d)</string>
+    <string name="pattern_line_bracket">line[ is missing its ] (position %1$d)</string>
+    <string name="pattern_word_bracket">The word number is missing its ] (position %1$d)</string>
+    <string name="pattern_call_not_closed">%1$s( is never closed (position %2$d)</string>
+    <string name="pattern_call_junk">%1$s( holds something that is not a value (position %2$d)</string>
+    <string name="pattern_no_function">There is no command called %1$s() (position %2$d)</string>
+    <string name="pattern_wrong_count">%1$s takes %2$s, not %3$d (position %4$d)</string>
+    <string name="pattern_num_many">Num takes one value or none (position %1$d)</string>
+    <string name="pattern_quote">This quote is never closed (position %1$d)</string>
+    <string name="pattern_text_unreadable">The file's text could not be read.</string>
+    <string name="pattern_line_not_number">A line number has to be a number.</string>
+    <string name="pattern_line_out_of_range">line[%1$d]: this file has %2$s.</string>
+    <string name="pattern_word_not_number">A word number has to be a number.</string>
+    <string name="pattern_word_out_of_range">line[%1$d][%2$d]: that line has %3$s.</string>
+    <string name="pattern_subtract">Only numbers can be subtracted.</string>
+    <string name="pattern_multiply">Only numbers can be multiplied or divided.</string>
+    <string name="pattern_divide_zero">A number cannot be divided by zero.</string>
+    <string name="pattern_repeat_needs">Repeat needs a number of times.</string>
+    <string name="pattern_repeat_range">Repeat can repeat between 0 and 200 times.</string>
+    <string name="pattern_pad_needs">Pad needs a width.</string>
+    <string name="pattern_pad_range">Pad fills between 1 and 12 places.</string>
+    <string name="pattern_pad_number">Pad fills a number, not text.</string>
+    <string name="pattern_no_function_named">There is no command called %1$s()</string>
+    <string name="pattern_name_empty">The pattern leaves this name empty.</string>
+    <string name="pattern_name_unusable">That is not a usable file name.</string>
+    <string name="pattern_name_too_long">That name is too long.</string>
+    <string name="pattern_name_repeat">Another file would get the same name.</string>
+    <plurals name="pattern_values">
+        <item quantity="one">%1$d value</item>
+        <item quantity="other">%1$d values</item>
+    </plurals>
+    <plurals name="pattern_lines">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+    <plurals name="pattern_words">
+        <item quantity="one">%1$d word</item>
+        <item quantity="other">%1$d words</item>
+    </plurals>
 </resources>

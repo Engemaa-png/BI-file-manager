@@ -178,16 +178,17 @@ class RenamePatternTest {
     fun `a line past the end of the file is refused for that file`() {
         val compiled = RenamePattern.parse("{line[9]}").getOrThrow()
         val built = RenamePattern.build(compiled, file("a.txt"), 1, 1, text("one\ntwo"))
-        assertNotNull(built.problem)
-        assertTrue(built.problem!!.contains("this file has 2 lines"))
+        assertEquals(PatternProblem.LineOutOfRange(wanted = 9, lines = 2), built.problem)
     }
 
     @Test
     fun `a word past the end of a line is refused`() {
         val compiled = RenamePattern.parse("{line[1][4]}").getOrThrow()
         val built = RenamePattern.build(compiled, file("a.txt"), 1, 1, text("one two"))
-        assertNotNull(built.problem)
-        assertTrue(built.problem!!.contains("that line has 2 words"))
+        assertEquals(
+            PatternProblem.WordOutOfRange(line = 1, word = 4, words = 2),
+            built.problem,
+        )
     }
 
     @Test

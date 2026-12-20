@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.model.BatchRename
 import com.engemaa.fileflow.feature.browser.R
+import com.engemaa.fileflow.feature.browser.PatternWords
 import com.engemaa.fileflow.core.model.RenameStep
 import com.engemaa.fileflow.core.model.StorageFile
 import androidx.compose.ui.res.pluralStringResource
@@ -49,6 +50,7 @@ fun BatchRenameDialog(
     initialPattern: String = "{name} {n}",
 ) {
     var pattern by remember { mutableStateOf(initialPattern) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val plan = BatchRename.plan(files, pattern, textOf = textOf)
     val steps = plan.steps
     val canApply = plan.patternProblem == null &&
@@ -98,7 +100,7 @@ fun BatchRenameDialog(
                 }
                 plan.patternProblem?.let { problem ->
                     Text(
-                        text = problem,
+                        text = PatternWords.problem(context, problem),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -123,6 +125,7 @@ fun BatchRenameDialog(
 
 @Composable
 private fun RenamePreviewRow(step: RenameStep) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -147,7 +150,7 @@ private fun RenamePreviewRow(step: RenameStep) {
             )
             step.problem?.let { problem ->
                 Text(
-                    text = problem,
+                    text = PatternWords.problem(context, problem),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )

@@ -755,6 +755,9 @@ sealed interface Message {
      * rather than gluing a count onto the front of a sentence.
      */
     data class Around(@androidx.annotation.StringRes val id: Int, val parts: List<Message>) : Message
+
+    /** A rename pattern's problem, which the screen writes because it has the language. */
+    data class Problem(val problem: com.engemaa.fileflow.core.model.PatternProblem) : Message
 }
 
 /** The words a message already carries, or null when the screen has to write them. */

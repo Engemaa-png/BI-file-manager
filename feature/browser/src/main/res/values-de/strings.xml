@@ -974,4 +974,52 @@
     <string name="msg_index_name_same">Der Name ist derselbe. Gib einen anderen ein.</string>
     <string name="msg_archive_password_needed">Dieses Archiv braucht ein Passwort.</string>
     <string name="msg_archive_password_wrong">Dieses Passwort öffnet das Archiv nicht.</string>
+
+    <!-- Why a rename pattern cannot be used, or why one name could not be worked out. The
+         pattern's own place is kept, so the line can say where the reading stopped. -->
+    <string name="pattern_brace_not_closed">Eine { wurde geöffnet und nie geschlossen (Position %1$d)</string>
+    <string name="pattern_paren_not_closed">Eine ( wurde geöffnet und nie geschlossen (Position %1$d)</string>
+    <string name="pattern_stray_close">Eine } schließt hier nichts: setz einen Backslash davor für eine echte Klammer (Position %1$d)</string>
+    <string name="pattern_brace_many">Eine { enthält mehr als einen Ausdruck (Position %1$d)</string>
+    <string name="pattern_unknown_command">Es gibt kein Kommando %1$s: die Kommandos sind name, ext, fullname, n, nl, line[i], line[i][w], Type, Upper, Lower, Capitalize, Reverse, Num, Len, Trim, Repeat, Replace, Pad (Position %2$d)</string>
+    <string name="pattern_bad_start">Dieses Zeichen kann keinen Wert beginnen (Position %1$d)</string>
+    <string name="pattern_line_needs_number">line braucht eine Zeilennummer, geschrieben line[1] (Position %1$d)</string>
+    <string name="pattern_line_bracket">Bei line[ fehlt die ] (Position %1$d)</string>
+    <string name="pattern_word_bracket">Bei der Wortnummer fehlt die ] (Position %1$d)</string>
+    <string name="pattern_call_not_closed">%1$s( wird nie geschlossen (Position %2$d)</string>
+    <string name="pattern_call_junk">%1$s( enthält etwas, das kein Wert ist (Position %2$d)</string>
+    <string name="pattern_no_function">Es gibt kein Kommando %1$s() (Position %2$d)</string>
+    <string name="pattern_wrong_count">%1$s nimmt %2$s, nicht %3$d (Position %4$d)</string>
+    <string name="pattern_num_many">Num nimmt einen Wert oder keinen (Position %1$d)</string>
+    <string name="pattern_quote">Dieses Anführungszeichen wird nie geschlossen (Position %1$d)</string>
+    <string name="pattern_text_unreadable">Der Text der Datei ließ sich nicht lesen.</string>
+    <string name="pattern_line_not_number">Eine Zeilennummer muss eine Zahl sein.</string>
+    <string name="pattern_line_out_of_range">line[%1$d]: diese Datei hat %2$s.</string>
+    <string name="pattern_word_not_number">Eine Wortnummer muss eine Zahl sein.</string>
+    <string name="pattern_word_out_of_range">line[%1$d][%2$d]: diese Zeile hat %3$s.</string>
+    <string name="pattern_subtract">Nur Zahlen lassen sich subtrahieren.</string>
+    <string name="pattern_multiply">Nur Zahlen lassen sich multiplizieren oder teilen.</string>
+    <string name="pattern_divide_zero">Eine Zahl lässt sich nicht durch null teilen.</string>
+    <string name="pattern_repeat_needs">Repeat braucht eine Anzahl.</string>
+    <string name="pattern_repeat_range">Repeat wiederholt zwischen 0 und 200 Mal.</string>
+    <string name="pattern_pad_needs">Pad braucht eine Breite.</string>
+    <string name="pattern_pad_range">Pad füllt zwischen 1 und 12 Stellen.</string>
+    <string name="pattern_pad_number">Pad füllt eine Zahl, keinen Text.</string>
+    <string name="pattern_no_function_named">Es gibt kein Kommando %1$s()</string>
+    <string name="pattern_name_empty">Das Muster lässt diesen Namen leer.</string>
+    <string name="pattern_name_unusable">Das ist kein brauchbarer Dateiname.</string>
+    <string name="pattern_name_too_long">Dieser Name ist zu lang.</string>
+    <string name="pattern_name_repeat">Eine andere Datei bekäme denselben Namen.</string>
+    <plurals name="pattern_values">
+        <item quantity="one">%1$d Wert</item>
+        <item quantity="other">%1$d Werte</item>
+    </plurals>
+    <plurals name="pattern_lines">
+        <item quantity="one">%1$d Zeile</item>
+        <item quantity="other">%1$d Zeilen</item>
+    </plurals>
+    <plurals name="pattern_words">
+        <item quantity="one">%1$d Wort</item>
+        <item quantity="other">%1$d Wörter</item>
+    </plurals>
 </resources>

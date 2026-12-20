@@ -4133,7 +4133,7 @@ class BrowserViewModel(
         val steps = plan.steps
         val patternProblem = plan.patternProblem
         if (patternProblem != null) {
-            setMessage(patternProblem)
+            setMessage(Message.Problem(patternProblem))
             return
         }
         if (!BatchRename.canApply(steps)) {
