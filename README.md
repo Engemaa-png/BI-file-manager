@@ -229,6 +229,9 @@ Three files in `docs` describe it:
   the password it wants or refuses. The kind is the useful part - "this ZIP is damaged" and
   "there is no room to open it" are different problems - so the archive core reports the kind
   and the number, and the browser writes the sentence.
+  The storage error kind moved down into the model, so a batch can say what actually stopped an
+  item: the server refused the sign-in, the folder is gone, the name is taken, the place did not
+  answer. The storage module keeps the old name as an alias, so nothing else had to change.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

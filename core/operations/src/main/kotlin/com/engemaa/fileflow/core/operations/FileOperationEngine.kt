@@ -109,6 +109,7 @@ class FileOperationEngine(
                     ItemStatus.FAILED,
                     StorageErrors.messageFor(error),
                     ItemProblem.STORAGE,
+                    (error as? StorageException)?.kind,
                 )
             }
         }
@@ -172,6 +173,7 @@ class FileOperationEngine(
                     ItemStatus.FAILED,
                     StorageErrors.messageFor(error),
                     ItemProblem.STORAGE,
+                    (error as? StorageException)?.kind,
                 )
             }
         }

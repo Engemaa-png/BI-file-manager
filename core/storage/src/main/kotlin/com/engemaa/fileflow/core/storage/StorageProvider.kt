@@ -5,29 +5,13 @@ import com.engemaa.fileflow.core.model.StorageFile
 import java.io.InputStream
 import java.io.OutputStream
 
-/** Why a storage call failed, in terms the UI can act on. */
-enum class StorageErrorKind {
-    NOT_FOUND,
-    PERMISSION_DENIED,
-    NOT_SUPPORTED,
-    NAME_CONFLICT,
-    INVALID_NAME,
-    /** The place did not answer in the time the app was willing to wait. */
-    TIMEOUT,
-
-    /** The server refused the sign-in: the user name, the password or the key. */
-    SIGN_IN_REFUSED,
-
-    /** The server offered a different key than the one saved, so the connection was stopped. */
-    HOST_KEY_CHANGED,
-
-    /** Nothing answered at that address and port. */
-    NO_ANSWER,
-
-    /** The connection opened and then went away. */
-    CONNECTION_LOST,
-    UNKNOWN,
-}
+/**
+ * The kind of failure a storage call hit.
+ *
+ * The enum lives in the model now, so a report of a batch can carry it; this name keeps every
+ * place that already says [StorageErrorKind] saying it.
+ */
+typealias StorageErrorKind = com.engemaa.fileflow.core.model.StorageErrorKind
 
 open class StorageException(
     val kind: StorageErrorKind,

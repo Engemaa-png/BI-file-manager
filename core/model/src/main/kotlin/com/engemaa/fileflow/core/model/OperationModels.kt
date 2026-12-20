@@ -17,6 +17,8 @@ data class ItemResult(
     val status: ItemStatus,
     val message: String? = null,
     val problem: ItemProblem? = null,
+    /** What kind of storage failure it was, when that is what stopped it. */
+    val errorKind: StorageErrorKind? = null,
 )
 
 /**

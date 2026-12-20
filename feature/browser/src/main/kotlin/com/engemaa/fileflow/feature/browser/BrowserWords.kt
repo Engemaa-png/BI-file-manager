@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.model.OperationKind
 import com.engemaa.fileflow.core.model.OperationReport
 import com.engemaa.fileflow.core.model.TextBytes
 import com.engemaa.fileflow.feature.browser.ports.DeletePlan
+import com.engemaa.fileflow.feature.browser.ports.StorageWords
 
 /**
  * The lines the browser says when something finishes, put together out of the pieces the
@@ -127,7 +128,10 @@ object BrowserWords {
                 R.string.item_did_not_arrive,
                 listOf(item.name),
             )
-            ItemProblem.STORAGE, null -> null
+            ItemProblem.STORAGE -> item.errorKind?.let { kind ->
+                StorageWords.nameFor(kind)?.let { line -> Message.Words(line) }
+            }
+            null -> null
         }
         val said = item.message?.takeIf { it.isNotBlank() }?.let { Message.Said(it) }
         return when {
