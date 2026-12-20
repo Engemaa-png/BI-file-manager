@@ -133,11 +133,11 @@ object OperationLogRules {
         keep: Int = MAX_ENTRIES,
     ): List<LoggedOperation> {
         val others = history.filterNot { it.id == operation.id }
-        val room = keep.coerceAtLeast(1) - (if (operation.saved) 1 else 0)
-        val recent = others.filterNot { it.saved }.take(room.coerceAtLeast(0))
+        val recent = others.filterNot { it.saved }.take((keep.coerceAtLeast(1) - 1).coerceAtLeast(0))
         val saved = others.filter { it.saved }
-        // Saved rows sit at the front and never count against the window.
-        return (saved + listOf(operation) + recent)
+        // Newest first, as it was; the saved rows keep their place behind it and never count
+        // against the window, so the one he said mattered cannot fall off the end.
+        return listOf(operation) + saved + recent
     }
 
     fun without(history: List<LoggedOperation>, id: String): List<LoggedOperation> =
