@@ -16,6 +16,7 @@ fun Message.numbers(): List<Int> = when (this) {
     is Message.Words -> args.filterIsInstance<Int>()
     is Message.Said -> emptyList()
     is Message.Problem -> emptyList()
+    is Message.Archive -> emptyList()
 }
 
 /** True when the message says a counted line, with that count. */
