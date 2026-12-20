@@ -976,6 +976,11 @@ internal fun BrowserHost(
             Color(ThemeText.readable(chosen, surface))
         },
         header = {
+            HashSearchBar(
+                search = state.hashSearch,
+                onOpen = { viewModel.openToolFull(com.engemaa.fileflow.feature.browser.pages.BrowserTool.CHECKSUMS) },
+                onDismiss = { viewModel.dismissHashSearch() },
+            )
             IndexBuildBar(progress = buildProgress)
             AccessOfferBanner(
                 offerAllFiles = offerAllFiles,

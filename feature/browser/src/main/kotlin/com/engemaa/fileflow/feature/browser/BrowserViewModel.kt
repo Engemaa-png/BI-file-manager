@@ -4812,12 +4812,13 @@ class BrowserViewModel(
             return
         }
         trackedLaunch {
+            // The search is a job of its own, not a state of the panel it was started from:
+            // he can leave the page and it keeps going, and the bar on the main screen is
+            // where he watches it and where he opens the result.
             _state.update {
                 it.copy(
-                    tools = it.tools?.copy(
-                        running = if (wholeDevice) "Searching the whole device" else "Fingerprint search",
-                        hashOfferWhole = false,
-                    ),
+                    tools = it.tools?.copy(hashOfferWhole = false),
+                    hashSearch = HashSearch(query = query, wholeDevice = wholeDevice),
                 )
             }
             try {
@@ -4827,16 +4828,26 @@ class BrowserViewModel(
                     query = query,
                     maxEntries = if (wholeDevice) 6000 else 1500,
                     maxHashed = if (wholeDevice) 900 else 300,
+                    onHashed = { hashed ->
+                        _state.update { current ->
+                            current.copy(hashSearch = current.hashSearch?.copy(hashed = hashed))
+                        }
+                    },
                 )
                 _state.update {
                     it.copy(
                         tools = it.tools?.copy(
-                            running = null,
                             hashMatches = scan.files,
                             hashScanned = scan.hashed,
                             hashWhole = wholeDevice,
                             // Nothing nearby is the moment to ask, not to keep hashing.
                             hashOfferWhole = !wholeDevice && scan.files.isEmpty(),
+                        ),
+                        // It stays, finished and openable, until he opens it or closes the bar.
+                        hashSearch = it.hashSearch?.copy(
+                            hashed = scan.hashed,
+                            running = false,
+                            found = scan.files.size,
                         ),
                     )
                 }
@@ -4853,14 +4864,19 @@ class BrowserViewModel(
             } catch (error: Exception) {
                 _state.update {
                     it.copy(
-                        tools = it.tools?.copy(
-                            running = null,
-                            error = errorWords.forError(error),
-                        ),
+                        // A search that failed is not a search that found nothing, so the bar
+                        // goes and the error says what happened instead.
+                        hashSearch = null,
+                        tools = it.tools?.copy(error = errorWords.forError(error)),
                     )
                 }
             }
         }
+    }
+
+    /** Closes the fingerprint bar, after the result has been opened or instead of it. */
+    fun dismissHashSearch() {
+        _state.update { it.copy(hashSearch = null) }
     }
 
     /** He said no to the wide search, so the question goes away and nothing is hashed. */

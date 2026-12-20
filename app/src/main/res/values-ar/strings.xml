@@ -443,6 +443,14 @@
         <item quantity="other">%1$d مجلد</item>
     </plurals>
     <string name="index_build_busy">هناك فهرس قيد البناء بالفعل: انتظر انتهاءه أولًا</string>
+    <string name="hash_bar_running">بيدور على البصمة: اتعمل هاش لـ %1$s</string>
+    <string name="hash_bar_found">بحث البصمة: %1$s، دوس عشان تفتحها</string>
+    <string name="hash_bar_none">بحث البصمة: مفيش نتايج</string>
+    <string name="hash_bar_close">إغلاق</string>
+    <plurals name="hash_bar_files">
+        <item quantity="one">%1$d ملف</item>
+        <item quantity="other">%1$d ملفات</item>
+    </plurals>
     <string name="index_build_running">جارٍ بناء %1$s: %2$s حتى الآن</string>
     <string name="index_build_done">تم بناء الفهرس: %1$s، %2$s</string>
     <string name="index_build_failed">تعذّر بناء الفهرس %1$s</string>

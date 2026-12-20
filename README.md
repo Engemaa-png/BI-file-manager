@@ -770,6 +770,13 @@ Three files in `docs` describe it:
   deleted since the index was built", leaves the list, and is dropped from every
   group that held it, so the same dead row cannot come back. That is the only
   change the browser ever makes to an index, and it only ever removes.
+- A fingerprint search is a job of its own, not a state of the panel it was started from. It
+  keeps running while he browses, and a bar on the main screen says so while it works ("Looking
+  for that fingerprint: 320 files hashed") with a bar that moves, because hashing has no total to
+  divide by. When it lands the line stays: "Fingerprint search: 2 files found, tap to open" takes
+  him back to the matches, which are still in the panel, and a search that found nothing says so
+  with a way to close it. A search that failed clears the bar rather than reading as "nothing
+  found".
 - The groups themselves are stored in a SQLite table beside their entries, so a
   build, a rename of a group and a deletion are each one transaction.
 - Index groups are reached two ways, and both edit the same groups. The Index

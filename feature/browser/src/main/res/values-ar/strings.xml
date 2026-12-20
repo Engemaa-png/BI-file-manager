@@ -773,6 +773,11 @@
     <string name="tools_hash_search_all">دور على الجهاز كله</string>
     <string name="tools_hash_not_now">مش دلوقتي</string>
     <string name="tools_hash_none">مفيش حاجة طابقت في %1$d ملف اتفحص.</string>
+    <string name="tools_hash_running">لسه بيدور: اتعمل هاش لـ %1$s لحد دلوقتي</string>
+    <plurals name="tools_hash_hashed">
+        <item quantity="one">%1$d ملف</item>
+        <item quantity="other">%1$d ملفات</item>
+    </plurals>
     <string name="tools_hash_found">%1$d ملف طابق من %2$d اتفحصوا.</string>
     <string name="tool_compare">المقارنة</string>
     <string name="tool_compare_detail">ملفين نص أو أكتر جنب بعض، والتغيير متعلم عليه</string>

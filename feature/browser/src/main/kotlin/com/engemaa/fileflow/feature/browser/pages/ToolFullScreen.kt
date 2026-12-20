@@ -38,6 +38,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +58,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.TreemapChart
 import com.engemaa.fileflow.feature.browser.EmptyFolderScope
 import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.feature.browser.ToolsState
+import com.engemaa.fileflow.feature.browser.HashSearch
 
 /**
  * One tool, with the whole screen to itself.
@@ -70,6 +72,8 @@ import com.engemaa.fileflow.feature.browser.ToolsState
 fun ToolFullScreen(
     tool: BrowserTool,
     state: ToolsState,
+    /** The fingerprint search in flight, so the panel it was started from says it is running. */
+    hashSearch: HashSearch? = null,
     files: List<StorageFile>,
     folderPath: String,
     /** What this phone calls internal storage in the language that is on. */
@@ -267,6 +271,25 @@ private fun ChecksumBody(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // The search keeps running when he leaves this page, so it says here that it is
+            // still going rather than leaving the panel looking as if nothing happened.
+            hashSearch?.let { search ->
+                if (search.running) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Text(
+                        text = stringResource(
+                            R.string.tools_hash_running,
+                            pluralStringResource(
+                                R.plurals.tools_hash_hashed,
+                                search.hashed,
+                                search.hashed,
+                            ),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = state.hashQuery,

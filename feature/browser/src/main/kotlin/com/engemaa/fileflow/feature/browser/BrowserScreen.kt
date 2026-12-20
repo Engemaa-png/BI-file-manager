@@ -1052,6 +1052,7 @@ fun BrowserScreen(
         ToolFullScreen(
             tool = fullTool,
             state = state.tools,
+            hashSearch = state.hashSearch,
             files = state.items.filterNot { it.isDirectory },
             folderPath = state.crumbs.joinToString(" / ") { crumb ->
                 if (crumb.id == state.deviceStorageRootId) storageRootWord else crumb.name

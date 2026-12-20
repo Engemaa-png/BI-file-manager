@@ -662,6 +662,11 @@
     <string name="tools_hash_search_all">Search the whole device</string>
     <string name="tools_hash_not_now">Not now</string>
     <string name="tools_hash_none">Nothing matched in the %1$d files it looked at.</string>
+    <string name="tools_hash_running">Still searching: %1$s hashed so far</string>
+    <plurals name="tools_hash_hashed">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
     <string name="tools_hash_found">%1$d files match, out of %2$d looked at.</string>
     <string name="tool_compare">Compare</string>
     <string name="tool_compare_detail">Two or more text files side by side, with what changed marked</string>

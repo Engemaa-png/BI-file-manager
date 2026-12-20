@@ -655,6 +655,11 @@
     <string name="tools_hash_search_all">Ganzes Geraet durchsuchen</string>
     <string name="tools_hash_not_now">Jetzt nicht</string>
     <string name="tools_hash_none">In den %1$d geprüften Dateien passte nichts.</string>
+    <string name="tools_hash_running">Suche läuft: bisher %1$s gehasht</string>
+    <plurals name="tools_hash_hashed">
+        <item quantity="one">%1$d Datei</item>
+        <item quantity="other">%1$d Dateien</item>
+    </plurals>
     <string name="tools_hash_found">%1$d Dateien passen, von %2$d geprüften.</string>
     <string name="tool_compare">Vergleichen</string>
     <string name="tool_compare_detail">Zwei oder mehr Textdateien nebeneinander, Änderungen markiert</string>

@@ -446,6 +446,14 @@
         <item quantity="other">%1$d folders</item>
     </plurals>
     <string name="index_build_busy">One index is being built already: let it finish first</string>
+    <string name="hash_bar_running">Looking for that fingerprint: %1$s hashed</string>
+    <string name="hash_bar_found">Fingerprint search: %1$s found, tap to open</string>
+    <string name="hash_bar_none">Fingerprint search: nothing found</string>
+    <string name="hash_bar_close">Close</string>
+    <plurals name="hash_bar_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
     <string name="index_build_running">Building %1$s: %2$s so far</string>
     <string name="index_build_done">Index built: %1$s, %2$s</string>
     <string name="index_build_failed">The index %1$s could not be built</string>

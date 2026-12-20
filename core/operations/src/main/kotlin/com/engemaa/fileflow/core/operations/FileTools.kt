@@ -130,6 +130,14 @@ class FileTools(
         maxEntries: Int = 1500,
         maxHashed: Int = 300,
         descendants: Boolean = true,
+        /**
+         * How many files have been hashed so far.
+         *
+         * A fingerprint search can read hundreds of files, and the screen shows that it is
+         * still working rather than a spinner with nothing behind it. Hashing is slow, so
+         * this is the one number that tells him it is moving.
+         */
+        onHashed: (Int) -> Unit = {},
     ): FingerprintScan = withContext(ioDispatcher) {
         val wanted = query.replace(" ", "").replace(":", "").lowercase()
         val found = mutableListOf<StorageFile>()
@@ -157,6 +165,7 @@ class FileTools(
                     break
                 }
                 hashed++
+                onHashed(hashed)
                 val longer = runCatching { sha256(child.id) }.getOrNull() ?: continue
                 val shorter = runCatching { sha1(child.id) }.getOrNull()
                 if (longer.startsWith(wanted) || shorter?.startsWith(wanted) == true) {

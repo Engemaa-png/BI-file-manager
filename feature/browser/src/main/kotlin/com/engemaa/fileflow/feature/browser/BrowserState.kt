@@ -238,6 +238,23 @@ data class SettledSelection(
     val gone: Int,
 )
 
+/**
+ * A fingerprint search that outlives the screen that started it.
+ *
+ * He asked for this: a bar that says it is searching, the work kept running in the background,
+ * the bar shown on the main screen, and the result still there to open when it lands instead of
+ * the search vanishing with the page it was started from.
+ */
+data class HashSearch(
+    val query: String,
+    val wholeDevice: Boolean,
+    /** How many files have been hashed so far, so the bar can say it is moving. */
+    val hashed: Int = 0,
+    val running: Boolean = true,
+    /** How many files matched. Only meaningful once [running] is false. */
+    val found: Int = 0,
+)
+
 /** One picked file, and the folder it was in when he picked it. */
 data class PickedFile(
     val file: StorageFile,
@@ -389,6 +406,8 @@ data class BrowserUiState(
     /** The questions he asked to keep, oldest first, shown above the results. */
     val savedSearches: List<SavedSearch> = emptyList(),
     val tools: ToolsState? = null,
+    /** The fingerprint search in flight, or the one that last landed and is still to be opened. */
+    val hashSearch: HashSearch? = null,
     val iconOverrides: IconOverrides = IconOverrides(),
     /** The item whose icon is being chosen, when the picker is open. */
     val iconTarget: StorageFile? = null,
