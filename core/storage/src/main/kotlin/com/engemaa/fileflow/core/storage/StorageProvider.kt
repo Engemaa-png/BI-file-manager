@@ -29,11 +29,27 @@ enum class StorageErrorKind {
     UNKNOWN,
 }
 
-class StorageException(
+open class StorageException(
     val kind: StorageErrorKind,
     message: String,
     cause: Throwable? = null,
 ) : Exception(message, cause)
+
+/**
+ * A server offering a different key than the one saved.
+ *
+ * The warning is a sentence a person has to read, so it cannot be built here: this module
+ * has no resources and no language. It carries the two fingerprints instead, and the screen
+ * writes the warning around them, which is also what keeps the fingerprints themselves
+ * exact in every language.
+ */
+class HostKeyChangedException(
+    val remembered: String,
+    val current: String,
+) : StorageException(
+    StorageErrorKind.HOST_KEY_CHANGED,
+    "The server presented a different key than the one saved.",
+)
 
 /** A place the user granted access to, shown as an entry point in the app. */
 data class StorageRoot(

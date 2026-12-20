@@ -2,6 +2,7 @@ package com.engemaa.fileflow.app.sftp
 
 import com.engemaa.fileflow.core.model.ProviderCapabilities
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.storage.HostKeyChangedException
 import com.engemaa.fileflow.core.storage.StorageErrorKind
 import com.engemaa.fileflow.core.storage.StorageException
 import com.engemaa.fileflow.core.storage.StorageProvider
@@ -388,9 +389,9 @@ class SftpStorageProvider(
         sshClient.serverKeyVerifier = org.apache.sshd.client.keyverifier.ServerKeyVerifier { _, _, key ->
             val fingerprint = SftpFingerprints.of(key.encoded)
             when (SftpHostKeys.decide(trust.remembered(), fingerprint)) {
-                HostKeyDecision.CHANGED -> throw StorageException(
-                    StorageErrorKind.HOST_KEY_CHANGED,
-                    SftpHostKeys.refusal(trust.remembered().orEmpty(), fingerprint),
+                HostKeyDecision.CHANGED -> throw HostKeyChangedException(
+                    remembered = trust.remembered().orEmpty(),
+                    current = fingerprint,
                 )
                 HostKeyDecision.FIRST_TIME -> {
                     trust.accept(fingerprint)

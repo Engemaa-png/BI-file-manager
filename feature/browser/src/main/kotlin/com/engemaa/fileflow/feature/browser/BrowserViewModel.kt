@@ -109,6 +109,7 @@ import com.engemaa.fileflow.feature.browser.search.SearchScope
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.feature.browser.pages.HistorySettingsRepository
 import com.engemaa.fileflow.feature.browser.ports.ArchiveBridge
+import com.engemaa.fileflow.feature.browser.ports.ErrorWords
 import com.engemaa.fileflow.feature.browser.ports.ArchiveOptions
 import com.engemaa.fileflow.feature.browser.ports.ArchiveOptionsRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavouriteRepository
@@ -194,6 +195,8 @@ class BrowserViewModel(
     private val rootNameIsTheAppsOwn: Boolean = false,
     /** Where a place wants the browser to start, when it has a folder of its own in mind. */
     private val startFolderId: String? = null,
+    /** The sentences for what went wrong, in the language he is reading. */
+    private val errorWords: ErrorWords = ErrorWords.English,
     private val zipExtractor: ZipExtractor = ZipExtractor(),
     private val sevenZReader: SevenZArchiveReader = SevenZArchiveReader(),
     private val sevenZExtractor: SevenZExtractor = SevenZExtractor(),
@@ -899,7 +902,7 @@ class BrowserViewModel(
                 } catch (error: Exception) {
                     setMessage(
                         "Hidden, but the folder could not be removed from the phone: " +
-                            StorageErrors.messageFor(error),
+                            errorWords.forError(error),
                     )
                 }
                 refreshSecrets()
@@ -3031,7 +3034,7 @@ class BrowserViewModel(
                     it.copy(
                         searching = false,
                         searchNote = null,
-                        message = "Index: " + StorageErrors.messageFor(error),
+                        message = "Index: " + errorWords.forError(error),
                     )
                 }
             }
@@ -3100,7 +3103,7 @@ class BrowserViewModel(
                 _state.update {
                     it.copy(
                         searching = false,
-                        errorMessage = "Search: " + StorageErrors.messageFor(error),
+                        errorMessage = "Search: " + errorWords.forError(error),
                     )
                 }
             }
@@ -3659,7 +3662,7 @@ class BrowserViewModel(
                     name = file.name,
                     kind = kind,
                     loading = false,
-                    note = StorageErrors.messageFor(error),
+                    note = errorWords.forError(error),
                 )
             }
             _state.update { it.copy(preview = state) }
@@ -3700,7 +3703,7 @@ class BrowserViewModel(
                     name = file.name,
                     kind = PreviewKind.ARCHIVE,
                     loading = false,
-                    note = "This archive could not be read: " + StorageErrors.messageFor(error),
+                    note = "This archive could not be read: " + errorWords.forError(error),
                 )
             }
             _state.update { it.copy(preview = preview) }
@@ -4758,7 +4761,7 @@ class BrowserViewModel(
                 _state.update { it.copy(tools = it.tools?.copy(running = null, lines = lines)) }
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                    it.copy(tools = it.tools?.copy(running = null, error = errorWords.forError(error)))
                 }
             }
         }
@@ -4839,7 +4842,7 @@ class BrowserViewModel(
                     it.copy(
                         tools = it.tools?.copy(
                             running = null,
-                            error = StorageErrors.messageFor(error),
+                            error = errorWords.forError(error),
                         ),
                     )
                 }
@@ -4882,7 +4885,7 @@ class BrowserViewModel(
                     it.copy(
                         tools = it.tools?.copy(
                             running = null,
-                            error = StorageErrors.messageFor(error),
+                            error = errorWords.forError(error),
                         ),
                     )
                 }
@@ -4983,7 +4986,7 @@ class BrowserViewModel(
                 }
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                    it.copy(tools = it.tools?.copy(running = null, error = errorWords.forError(error)))
                 }
             }
         }
@@ -5082,7 +5085,7 @@ class BrowserViewModel(
                 }
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                    it.copy(tools = it.tools?.copy(running = null, error = errorWords.forError(error)))
                 }
             }
         }
@@ -5137,7 +5140,7 @@ class BrowserViewModel(
                 }
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                    it.copy(tools = it.tools?.copy(running = null, error = errorWords.forError(error)))
                 }
             }
         }
@@ -5237,7 +5240,7 @@ class BrowserViewModel(
                 }
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                    it.copy(tools = it.tools?.copy(running = null, error = errorWords.forError(error)))
                 }
             }
         }
@@ -5388,7 +5391,7 @@ class BrowserViewModel(
                 }
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(tools = it.tools?.copy(running = null, error = StorageErrors.messageFor(error)))
+                    it.copy(tools = it.tools?.copy(running = null, error = errorWords.forError(error)))
                 }
             }
         }
@@ -5490,7 +5493,7 @@ class BrowserViewModel(
                 loadNow(folderId)
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(isLoading = false, errorMessage = StorageErrors.messageFor(error))
+                    it.copy(isLoading = false, errorMessage = errorWords.forError(error))
                 }
             }
         }
@@ -5568,12 +5571,12 @@ class BrowserViewModel(
                 _state.update {
                     it.copy(isLoading = false, errorMessage = null, listingReadFailed = true)
                 }
-                setMessage(StorageErrors.messageFor(error))
+                setMessage(errorWords.forError(error))
             } else {
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = StorageErrors.messageFor(error),
+                        errorMessage = errorWords.forError(error),
                         errorKind = (error as? StorageException)?.kind,
                     )
                 }
@@ -5839,7 +5842,7 @@ class BrowserViewModel(
                     JournalState.NEEDS_RECOVERY,
                     completed = 0,
                     failed = 0,
-                    lastMessage = StorageErrors.messageFor(error),
+                    lastMessage = errorWords.forError(error),
                 )
             }
             throw error
@@ -5889,7 +5892,7 @@ class BrowserViewModel(
                     JournalState.NEEDS_RECOVERY,
                     completed = 0,
                     failed = 1,
-                    lastMessage = StorageErrors.messageFor(error),
+                    lastMessage = errorWords.forError(error),
                 )
             }
             throw error
@@ -5914,7 +5917,7 @@ class BrowserViewModel(
         } catch (cancelled: CancellationException) {
             _state.update { it.copy(message = label + " stopped. What was half-done was taken away.") }
         } catch (error: Exception) {
-            _state.update { it.copy(errorMessage = label + ": " + StorageErrors.messageFor(error)) }
+            _state.update { it.copy(errorMessage = label + ": " + errorWords.forError(error)) }
         } finally {
             _state.update { it.copy(isBusy = false, operationLabel = null, progress = null) }
         }

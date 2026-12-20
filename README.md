@@ -120,6 +120,13 @@ Three files in `docs` describe it:
   that language too. Storing a finished sentence is what made every row English. A row recorded
   before that change still carries its own sentence, and the page shows it rather than showing
   nothing: an old row with no line at all reads as broken.
+- What went wrong is said in the language that is on. The core still names the kind of
+  failure - not found, permission refused, sign-in refused, no answer, connection dropped,
+  the server's key changed - and the app turns that kind into a sentence, so an Arabic app
+  says an Arabic sentence. The server's key warning carries the two fingerprints as data
+  rather than inside a finished English sentence, which keeps them exact in every language.
+  Before this, every failure went through one English `when` in the core, so a refused
+  password read as English whatever language was chosen.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

@@ -414,6 +414,9 @@ internal fun BrowserHost(
                 hiddenFilesRepository = hiddenFiles,
                 journal = journal,
                 listingCache = listingCache,
+                // The sentences for what went wrong, in the language he is reading: every
+                // failure the browser shows is worded by the app, not by the core.
+                errorWords = com.engemaa.fileflow.app.data.StorageErrorWords(context),
                 rootFolderId = root.id,
                 rootFolderName = root.displayName,
                 // The device's own storage is named by the app, in English, in the module
