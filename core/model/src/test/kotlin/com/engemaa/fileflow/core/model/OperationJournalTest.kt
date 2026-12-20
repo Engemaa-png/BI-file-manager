@@ -130,10 +130,16 @@ class OperationJournalTest {
     fun `how far it got decides the name the notice carries`() {
         val nothing = RecoveryRules.noticeFor(entry(total = 4), now)!!
         assertEquals(RecoveryKind.NOT_STARTED, nothing.kind)
+        // Two of five reported, so three are unaccounted for: it stopped in the middle and
+        // the app cannot say those three landed.
         val some = RecoveryRules.noticeFor(entry(completed = 2, failed = 0), now)!!
-        assertEquals(RecoveryKind.UNFINISHED, some.kind)
+        assertEquals(RecoveryKind.INTERRUPTED, some.kind)
         assertEquals(2, some.facts.completed)
         assertEquals(0, some.facts.failed)
+        // Every item reported, so the counts add up and the notice is only about the ending.
+        val counted = RecoveryRules.noticeFor(entry(completed = 3, failed = 2), now)!!
+        assertEquals(RecoveryKind.UNFINISHED, counted.kind)
+        assertEquals(2, counted.facts.failed)
     }
 
     @Test

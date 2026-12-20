@@ -39,8 +39,10 @@ internal fun RecoveryDialog(
         },
         facts.operation,
     )
-    val head = if (facts.destination != null) {
-        stringResource(R.string.recovery_head, facts.operation, facts.source, facts.destination)
+    // Read out of the facts once: a property of another module's class cannot be smart cast.
+    val destination = facts.destination
+    val head = if (destination != null) {
+        stringResource(R.string.recovery_head, facts.operation, facts.source, destination)
     } else {
         stringResource(R.string.recovery_head_plain, facts.operation, facts.source)
     }
