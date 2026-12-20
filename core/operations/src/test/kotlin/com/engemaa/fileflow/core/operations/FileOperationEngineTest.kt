@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.core.operations
 
+import com.engemaa.fileflow.core.model.OperationKind
 import com.engemaa.fileflow.core.model.ConflictPolicy
 import com.engemaa.fileflow.core.model.ItemStatus
 import com.engemaa.fileflow.core.model.TransferProgress
