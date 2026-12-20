@@ -1046,4 +1046,5 @@
     <string name="archive_damaged_seven_z">This 7z archive cannot be opened. It may be damaged.</string>
     <string name="sheet_item_tags">Tags</string>
     <string name="sheet_item_tags_detail">The page that holds every tag, and the button above the list that opens it.</string>
+    <string name="chrome_stop_operation">Stop what is running</string>
 </resources>

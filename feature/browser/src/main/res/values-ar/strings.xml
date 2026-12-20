@@ -1277,4 +1277,5 @@
     <string name="archive_damaged_seven_z">تعذّر فتح أرشيف 7z هذا. قد يكون تالفاً.</string>
     <string name="sheet_item_tags">الوسوم</string>
     <string name="sheet_item_tags_detail">الصفحة التي تحمل كل الوسوم، والزر فوق القائمة الذي يفتحها.</string>
+    <string name="chrome_stop_operation">إيقاف ما يعمل الآن</string>
 </resources>

@@ -236,6 +236,10 @@ Three files in `docs` describe it:
   switch in Settings now, under the sheet's items: he could not take either of them off, and
   they are the same page reached two ways, so one switch covers both. The bottom of Settings
   says which build he is on, name and number, read from the package rather than typed in.
+  A copy, a move or an unzip can be stopped from the top of the screen: an × sits in the band
+  above the list, and in the selection row too, only while something is running. The line that
+  says what is running used to carry its own Cancel button and scroll away with the list; the ×
+  does that job now and cannot scroll out of reach.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

@@ -1039,4 +1039,5 @@
     <string name="archive_damaged_seven_z">Dieses 7z-Archiv lässt sich nicht öffnen. Es ist vielleicht beschädigt.</string>
     <string name="sheet_item_tags">Tags</string>
     <string name="sheet_item_tags_detail">Die Seite mit allen Tags und die Schaltfläche über der Liste, die sie öffnet.</string>
+    <string name="chrome_stop_operation">Anhalten, was läuft</string>
 </resources>

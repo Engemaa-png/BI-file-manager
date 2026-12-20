@@ -184,6 +184,7 @@ internal fun BrowserControls(
             IconButton(onClick = { onSearchOpenChange(false) }) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chrome_close_search))
             }
+            StopButton(state = state, actions = actions)
             // The way into the places and settings stays in the row while
             // searching too: a search is exactly when a jump to another place is
             // wanted, and a control that vanishes is a control that is missed.
@@ -245,6 +246,9 @@ internal fun BrowserControls(
                     Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.chrome_refresh))
                 }
             }
+            // The way out of a copy, a move or an unzip: at the top, where he asked for it,
+            // and only while there is something to stop.
+            StopButton(state = state, actions = actions)
             // Outside the scrolling part on purpose: the way into the places and
             // settings is the one control that must never scroll out of reach.
             IconButton(onClick = onOpenSheet) {
@@ -316,6 +320,7 @@ private fun SelectionRow(
         )
         // What is selected is not only what is on screen any more, so there is a list of it:
         // the name and the folder of every item, and a way to drop one.
+        StopButton(state = state, actions = actions)
         IconButton(onClick = actions.openSelectionList) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.List,
@@ -364,6 +369,23 @@ private fun SelectionRow(
                 SelectionAction(Icons.Default.Check, stringResource(R.string.chrome_select_all)) { actions.selectAll() }
             }
         }
+    }
+}
+
+/**
+ * Stops what is running, from the top of the screen.
+ *
+ * A copy, a move or an unzip can take a while, and the line that says it is running scrolls
+ * with the list: the way to stop it belongs where it cannot scroll away.
+ */
+@Composable
+private fun StopButton(state: BrowserUiState, actions: BrowserActions) {
+    if (!state.isBusy) return
+    IconButton(onClick = actions.cancelOperation) {
+        Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = stringResource(R.string.chrome_stop_operation),
+        )
     }
 }
 

@@ -486,9 +486,7 @@ fun BrowserScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(onClick = actions.cancelOperation) {
-                                Text(stringResource(R.string.op_cancel))
-                            }
+
                         }
                     }
                 }
