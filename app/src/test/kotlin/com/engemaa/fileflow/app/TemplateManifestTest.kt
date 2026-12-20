@@ -61,7 +61,7 @@ class TemplateManifestTest {
 
         assertTrue(read.entries.isEmpty())
         assertEquals(2, read.refused.size)
-        assertTrue(read.refused.first().contains("outside the repository"))
+        assertTrue(read.refused.first() is TemplateProblem.EntryOutsideRepository)
     }
 
     @Test
@@ -71,7 +71,7 @@ class TemplateManifestTest {
         )
 
         assertTrue(read.entries.isEmpty())
-        assertTrue(read.refused.first().contains("newer Catfe"))
+        assertTrue(read.refused.first() is TemplateProblem.EntryFromNewerBuild)
     }
 
     @Test
@@ -79,7 +79,10 @@ class TemplateManifestTest {
         val read = TemplateManifest.read(manifest(entry(schema = 0)))
 
         assertTrue(read.entries.isEmpty())
-        assertTrue(read.refused.first().isNotEmpty())
+        assertEquals(
+            TemplateProblem.EntryOlderShape("Old APKs", 0),
+            read.refused.first(),
+        )
     }
 
     @Test
@@ -92,7 +95,10 @@ class TemplateManifestTest {
 
         assertEquals(listOf("Old APKs"), read.entries.map { it.name })
         assertEquals(1, read.refused.size)
-        assertTrue(read.refused.first().contains("cloudUpload"))
+        assertTrue(
+            (read.refused.first() as TemplateProblem.EntryNeedsCapabilities)
+                .needs.contains("cloudUpload"),
+        )
     }
 
     @Test
@@ -100,13 +106,13 @@ class TemplateManifestTest {
         val read = TemplateManifest.read("""{"format":9,"templates":[]}""")
 
         assertEquals(null, read.entries.firstOrNull())
-        assertTrue(read.whole!!.contains("newer Catfe"))
+        assertEquals(TemplateProblem.ManifestFromNewerBuild, read.whole)
     }
 
     @Test
     fun `something that is not a manifest is refused rather than guessed at`() {
-        assertTrue(TemplateManifest.read("<html>404</html>").whole!!.contains("not a Catfe"))
-        assertTrue(TemplateManifest.read("""{"format":1}""").whole!!.contains("no templates"))
-        assertTrue(TemplateManifest.read("""{"templates":[]}""").whole!!.contains("format"))
+        assertEquals(TemplateProblem.NotAManifest, TemplateManifest.read("<html>404</html>").whole)
+        assertEquals(TemplateProblem.NoTemplates, TemplateManifest.read("""{"format":1}""").whole)
+        assertEquals(TemplateProblem.NoFormat, TemplateManifest.read("""{"templates":[]}""").whole)
     }
 }

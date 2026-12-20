@@ -1070,6 +1070,23 @@
     <string name="totals_report_average">  متوسط التشغيل %1$s، وآخر تشغيل %2$s</string>
     <string name="totals_report_last">  آخر تشغيل %1$s</string>
     <string name="totals_report_common">  الأكثر رفضًا: %1$s</string>
+    <string name="template_problem_nothing_there">لا يوجد شيء على هذا العنوان. تحقق من اسم المستودع، وأنه عام.</string>
+    <string name="template_problem_answered">أجاب المستودع بالرمز %1$d.</string>
+    <string name="template_problem_too_large">هذا الملف أكبر من %1$d كيلوبايت، فهو ليس ملف قالب.</string>
+    <string name="template_problem_unreachable">تعذّر الوصول إلى المستودع: %1$s</string>
+    <string name="template_problem_not_manifest">هذا ليس بيان قوالب Catfe.</string>
+    <string name="template_problem_no_format">هذا البيان لا يذكر صيغته، فتعذّرت قراءته.</string>
+    <string name="template_problem_newer_manifest">هذا المستودع معمول بنسخة أحدث من Catfe. حدّث التطبيق أولًا؛ لم يُقرأ شيء.</string>
+    <string name="template_problem_no_templates">هذا البيان لا يسرد أي قالب.</string>
+    <string name="template_problem_entry_unreadable">القالب %1$d غير قابل للقراءة.</string>
+    <string name="template_problem_entry_incomplete">%1$s بلا معرّف أو اسم أو ملف.</string>
+    <string name="template_problem_entry_outside">%1$s يشير إلى ملف خارج المستودع.</string>
+    <string name="template_problem_entry_no_shape">%1$s لا يذكر شكل القاعدة الذي يستخدمه، فتعذّرت قراءته.</string>
+    <string name="template_problem_entry_newer">%1$s معمول بنسخة أحدث من Catfe. حدّث التطبيق أولًا.</string>
+    <string name="template_problem_entry_older">%1$s يستخدم شكل قاعدة أقدم (الإصدار %2$d)، وهذه النسخة لا تقرأه كما هو.</string>
+    <string name="template_problem_entry_needs">%1$s يحتاج %2$s، وهذه النسخة لا تملكها. حدّث التطبيق أولًا.</string>
+    <string name="template_entry_line">%1$s · الإصدار %2$d · %3$s</string>
+    <string name="template_category_other">أخرى</string>
 
     <string name="automation_add_action">إضافة إجراء</string>
 

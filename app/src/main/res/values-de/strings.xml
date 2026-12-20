@@ -963,6 +963,23 @@
     <string name="totals_report_average">  Durchschnittlicher Lauf %1$s, letzter Lauf %2$s</string>
     <string name="totals_report_last">  Letzter Lauf %1$s</string>
     <string name="totals_report_common">  Am häufigsten abgelehnt: %1$s</string>
+    <string name="template_problem_nothing_there">Unter dieser Adresse ist nichts. Prüfe den Namen des Repositoriums und ob es öffentlich ist.</string>
+    <string name="template_problem_answered">Das Repositorium antwortete mit %1$d.</string>
+    <string name="template_problem_too_large">Diese Datei ist größer als %1$d KB, also keine Vorlagendatei.</string>
+    <string name="template_problem_unreachable">Das Repositorium war nicht erreichbar: %1$s</string>
+    <string name="template_problem_not_manifest">Das ist kein Catfe-Vorlagenmanifest.</string>
+    <string name="template_problem_no_format">Dieses Manifest sagt nicht, welches Format es hat, deshalb ist es nicht lesbar.</string>
+    <string name="template_problem_newer_manifest">Dieses Repositorium stammt aus einer neueren Version von Catfe. Aktualisiere zuerst die App; es wurde nichts gelesen.</string>
+    <string name="template_problem_no_templates">Dieses Manifest listet keine Vorlagen.</string>
+    <string name="template_problem_entry_unreadable">Vorlage %1$d ist nicht lesbar.</string>
+    <string name="template_problem_entry_incomplete">%1$s hat keine ID, keinen Namen oder keine Datei.</string>
+    <string name="template_problem_entry_outside">%1$s zeigt auf eine Datei außerhalb des Repositoriums.</string>
+    <string name="template_problem_entry_no_shape">%1$s sagt nicht, welche Regelform es nutzt, deshalb ist es nicht lesbar.</string>
+    <string name="template_problem_entry_newer">%1$s stammt aus einer neueren Version von Catfe. Aktualisiere zuerst die App.</string>
+    <string name="template_problem_entry_older">%1$s nutzt eine ältere Regelform (Version %2$d), die dieser Build so nicht lesen kann.</string>
+    <string name="template_problem_entry_needs">%1$s braucht %2$s, was dieser Build nicht hat. Aktualisiere zuerst die App.</string>
+    <string name="template_entry_line">%1$s · Version %2$d · %3$s</string>
+    <string name="template_category_other">Sonstiges</string>
 
     <string name="automation_add_action">Aktion hinzufügen</string>
 

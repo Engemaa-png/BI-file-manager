@@ -743,7 +743,7 @@ private fun RepositoryDialog(
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var entries by remember { mutableStateOf<List<TemplateManifest.Entry>>(emptyList()) }
-    var refused by remember { mutableStateOf<List<String>>(emptyList()) }
+    var refused by remember { mutableStateOf<List<TemplateProblem>>(emptyList()) }
     var chosen by remember { mutableStateOf<Pair<TemplateManifest.Entry, AutomationRule>?>(null) }
     var looked by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -759,14 +759,14 @@ private fun RepositoryDialog(
         scope.launch {
             val fetched = TemplateRepositoryClient.fetch(target.raw(TemplateRepository.MANIFEST))
             if (fetched.text == null) {
-                message = fetched.problem
+                message = fetched.problem?.let { AutomationWords.templateProblem(context, it) }
                 entries = emptyList()
                 refused = emptyList()
             } else {
                 val manifest = TemplateManifest.read(fetched.text)
                 entries = manifest.entries
                 refused = manifest.refused
-                message = manifest.whole
+                message = manifest.whole?.let { AutomationWords.templateProblem(context, it) }
                 looked = manifest.whole == null
                 store.rememberRepository(url.trim())
             }
@@ -781,7 +781,7 @@ private fun RepositoryDialog(
         scope.launch {
             val fetched = TemplateRepositoryClient.fetch(target.raw(entry.file))
             if (fetched.text == null) {
-                message = fetched.problem
+                message = fetched.problem?.let { AutomationWords.templateProblem(context, it) }
             } else {
                 val imported = AutomationTransfer.import(fetched.text)
                 val rule = imported.rules.firstOrNull()
@@ -859,8 +859,14 @@ private fun RepositoryDialog(
                                 )
                             }
                             Text(
-                                text = entry.category + " · version " + entry.version +
-                                    " · " + entry.file,
+                                text = stringResource(
+                                    R.string.template_entry_line,
+                                    entry.category.ifBlank {
+                                        stringResource(R.string.template_category_other)
+                                    },
+                                    entry.version,
+                                    entry.file,
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -896,7 +902,7 @@ private fun RepositoryDialog(
                 }
                 refused.forEach { line ->
                     Text(
-                        text = line,
+                        text = AutomationWords.templateProblem(context, line),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )

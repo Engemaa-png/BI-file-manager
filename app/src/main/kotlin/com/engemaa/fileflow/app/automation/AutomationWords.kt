@@ -595,6 +595,45 @@ internal object AutomationWords {
         )
     }
 
+    /** Why a repository, or one template in it, could not be used. */
+    fun templateProblem(context: Context, problem: TemplateProblem): String = when (problem) {
+        TemplateProblem.NothingAtAddress ->
+            context.getString(R.string.template_problem_nothing_there)
+        is TemplateProblem.Answered ->
+            context.getString(R.string.template_problem_answered, problem.code)
+        TemplateProblem.TooLarge ->
+            context.getString(R.string.template_problem_too_large, TemplateRepositoryClient.MAX_BYTES / 1024)
+        is TemplateProblem.Unreachable ->
+            context.getString(R.string.template_problem_unreachable, problem.detail)
+        TemplateProblem.NotAManifest -> context.getString(R.string.template_problem_not_manifest)
+        TemplateProblem.NoFormat -> context.getString(R.string.template_problem_no_format)
+        TemplateProblem.ManifestFromNewerBuild ->
+            context.getString(R.string.template_problem_newer_manifest)
+        TemplateProblem.NoTemplates -> context.getString(R.string.template_problem_no_templates)
+        is TemplateProblem.EntryUnreadable ->
+            context.getString(R.string.template_problem_entry_unreadable, problem.number)
+        is TemplateProblem.EntryIncomplete ->
+            context.getString(R.string.template_problem_entry_incomplete, problem.label)
+        is TemplateProblem.EntryOutsideRepository ->
+            context.getString(R.string.template_problem_entry_outside, problem.label)
+        is TemplateProblem.EntryNoShape ->
+            context.getString(R.string.template_problem_entry_no_shape, problem.label)
+        is TemplateProblem.EntryFromNewerBuild ->
+            context.getString(R.string.template_problem_entry_newer, problem.label)
+        is TemplateProblem.EntryOlderShape ->
+            context.getString(
+                R.string.template_problem_entry_older,
+                problem.label,
+                problem.version,
+            )
+        is TemplateProblem.EntryNeedsCapabilities ->
+            context.getString(
+                R.string.template_problem_entry_needs,
+                problem.label,
+                problem.needs,
+            )
+    }
+
     /** What a run did to one file, in the language that is on. */
     fun runOutcome(context: Context, outcome: RunOutcome): String = when (outcome) {
         is RunOutcome.Moved -> context.getString(R.string.run_outcome_moved, outcome.to)

@@ -166,6 +166,16 @@ Three files in `docs` describe it:
   the core counts now and the app says it, in the same words the run rows use, and the report
   a schedule writes is worded the same way so a summary that arrives on its own matches one he
   asked for.
+- The templates dialog says why a repository, or one template in it, could not be used, in the
+  language that is on: nothing at that address, the repository answered a number, the file is
+  too large, it could not be reached, it is not a manifest, it says no format, it is from a newer
+  Catfe, it lists nothing, or one template is unreadable, incomplete, points outside the
+  repository, names no rule shape, is from a newer Catfe, uses an older shape, or needs a
+  capability this build lacks. The client reports the reason and the dialog words it; the
+  category line under each template ("Storage · version 3 · templates/old-apks.json") comes from
+  resources too, with "Other" said in the language rather than left in the manifest's English.
+  The messages still carried inside a storage exception (Downloads, a picked file) are not on
+  any screen: the browser words the kind, and the message is only a log line.
 - One field for both looking and going. A word in the search field searches; a path goes to a
   folder, read the way a Linux shell reads one: "/" starts at the top of the place, "~" is that
   top said another way, "./" is the folder he is looking at and "../" the one above it. While he

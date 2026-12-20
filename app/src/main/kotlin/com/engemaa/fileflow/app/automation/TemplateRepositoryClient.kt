@@ -13,13 +13,37 @@ import org.json.JSONObject
  * capped in size, and it is read by [TemplateManifest] and [AutomationTransfer] before
  * anything is offered to him. Nothing here runs, and nothing here touches his files.
  */
+/**
+ * Why a repository, or one template in it, could not be used.
+ *
+ * A reason rather than a sentence: the words are the screen's, in the language that is on,
+ * and [AutomationWords.templateProblem] will not compile without an entry for each of these.
+ */
+internal sealed interface TemplateProblem {
+    data object NothingAtAddress : TemplateProblem
+    data class Answered(val code: Int) : TemplateProblem
+    data object TooLarge : TemplateProblem
+    data class Unreachable(val detail: String) : TemplateProblem
+    data object NotAManifest : TemplateProblem
+    data object NoFormat : TemplateProblem
+    data object ManifestFromNewerBuild : TemplateProblem
+    data object NoTemplates : TemplateProblem
+    data class EntryUnreadable(val number: Int) : TemplateProblem
+    data class EntryIncomplete(val label: String) : TemplateProblem
+    data class EntryOutsideRepository(val label: String) : TemplateProblem
+    data class EntryNoShape(val label: String) : TemplateProblem
+    data class EntryFromNewerBuild(val label: String) : TemplateProblem
+    data class EntryOlderShape(val label: String, val version: Int) : TemplateProblem
+    data class EntryNeedsCapabilities(val label: String, val needs: String) : TemplateProblem
+}
+
 internal object TemplateRepositoryClient {
 
     /** A template file is a few kilobytes; anything near this is not one. */
     const val MAX_BYTES = 512 * 1024
 
-    /** Plain words for what went wrong, because a stack trace is not an answer. */
-    data class Fetched(val text: String? = null, val problem: String? = null)
+    /** What went wrong, as a reason the screen words. */
+    data class Fetched(val text: String? = null, val problem: TemplateProblem? = null)
 
     suspend fun fetch(url: String): Fetched = kotlinx.coroutines.withContext(
         kotlinx.coroutines.Dispatchers.IO,
@@ -35,13 +59,10 @@ internal object TemplateRepositoryClient {
             }
             val code = connection.responseCode
             if (code == 404) {
-                return@withContext Fetched(
-                    problem = "Nothing is at that address. Check the repository name, and that " +
-                        "the repository is public.",
-                )
+                return@withContext Fetched(problem = TemplateProblem.NothingAtAddress)
             }
             if (code != 200) {
-                return@withContext Fetched(problem = "The repository answered " + code + ".")
+                return@withContext Fetched(problem = TemplateProblem.Answered(code))
             }
             val text = connection.inputStream.use { input ->
                 val buffer = ByteArray(16 * 1024)
@@ -57,14 +78,15 @@ internal object TemplateRepositoryClient {
                 whole.toString("UTF-8")
             }
             if (text == null) {
-                Fetched(problem = "That file is larger than " + (MAX_BYTES / 1024) + " KB, so it is not a template file.")
+                Fetched(problem = TemplateProblem.TooLarge)
             } else {
                 Fetched(text = text)
             }
         } catch (error: Exception) {
             Fetched(
-                problem = "The repository could not be reached: " +
-                    (error.message ?: error.javaClass.simpleName),
+                problem = TemplateProblem.Unreachable(
+                    error.message ?: error.javaClass.simpleName,
+                ),
             )
         } finally {
             connection?.disconnect()
@@ -100,59 +122,55 @@ internal object TemplateManifest {
 
     data class Read(
         val entries: List<Entry> = emptyList(),
-        /** One line per entry that could not be used. */
-        val refused: List<String> = emptyList(),
+        /** One entry per template that could not be used. */
+        val refused: List<TemplateProblem> = emptyList(),
         /** Set when the whole manifest is unusable. */
-        val whole: String? = null,
+        val whole: TemplateProblem? = null,
     )
 
     fun read(text: String): Read {
         val whole = runCatching { JSONObject(text) }.getOrNull()
-            ?: return Read(whole = "That is not a Catfe template manifest.")
+            ?: return Read(whole = TemplateProblem.NotAManifest)
         val format = whole.optInt("format", 0)
         if (format <= 0) {
-            return Read(whole = "That manifest does not say which format it is, so it cannot be read.")
+            return Read(whole = TemplateProblem.NoFormat)
         }
         if (format > FORMAT) {
-            return Read(
-                whole = "That repository was made for a newer Catfe. Update the app first; " +
-                    "nothing was read.",
-            )
+            return Read(whole = TemplateProblem.ManifestFromNewerBuild)
         }
         val list = whole.optJSONArray("templates")
-            ?: return Read(whole = "That manifest lists no templates.")
+            ?: return Read(whole = TemplateProblem.NoTemplates)
         val entries = mutableListOf<Entry>()
-        val refused = mutableListOf<String>()
+        val refused = mutableListOf<TemplateProblem>()
         (0 until list.length()).forEach { index ->
             val entry = list.optJSONObject(index)
             if (entry == null) {
-                refused += "Template " + (index + 1) + " is not readable."
+                refused += TemplateProblem.EntryUnreadable(index + 1)
                 return@forEach
             }
             val name = entry.optString("name").trim()
             val label = if (name.isEmpty()) "Template " + (index + 1) else name
             val file = entry.optString("file").trim()
             if (entry.optString("id").isBlank() || name.isEmpty() || file.isEmpty()) {
-                refused += label + " has no id, name or file."
+                refused += TemplateProblem.EntryIncomplete(label)
                 return@forEach
             }
             // A file path that leaves the repository is not a template file.
             if (file.startsWith("/") || file.split('/').any { it == ".." || it == "." || it.isEmpty() }) {
-                refused += label + " points at a file outside the repository."
+                refused += TemplateProblem.EntryOutsideRepository(label)
                 return@forEach
             }
             val schema = entry.optInt("schemaVersion", 0)
             if (schema <= 0) {
-                refused += label + " does not say which rule shape it uses, so it cannot be read."
+                refused += TemplateProblem.EntryNoShape(label)
                 return@forEach
             }
             if (schema > AutomationRule.SCHEMA_VERSION) {
-                refused += label + " was made for a newer Catfe. Update the app first."
+                refused += TemplateProblem.EntryFromNewerBuild(label)
                 return@forEach
             }
             if (schema < AutomationRule.SCHEMA_VERSION) {
-                refused += label + " uses an older rule shape (version " + schema + "), which this " +
-                    "build cannot read as it stands."
+                refused += TemplateProblem.EntryOlderShape(label, schema)
                 return@forEach
             }
             // A template may say which capabilities it needs. One this build does not have
@@ -164,15 +182,17 @@ internal object TemplateManifest {
             }.orEmpty()
             val lacking = AutomationCapabilities.missing(requires)
             if (lacking.isNotEmpty()) {
-                refused += label + " needs " + lacking.joinToString(", ") +
-                    ", which this build does not have. Update the app first."
+                refused += TemplateProblem.EntryNeedsCapabilities(
+                    label,
+                    lacking.joinToString(", "),
+                )
                 return@forEach
             }
             entries += Entry(
                 id = entry.optString("id").trim(),
                 name = name,
                 summary = entry.optString("summary").trim(),
-                category = entry.optString("category").trim().ifEmpty { "Other" },
+                category = entry.optString("category").trim(),
                 version = entry.optInt("version", 1),
                 file = file,
                 schemaVersion = schema,

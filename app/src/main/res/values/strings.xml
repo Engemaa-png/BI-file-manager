@@ -987,6 +987,23 @@
     <string name="totals_report_average">  Average run %1$s, last run %2$s</string>
     <string name="totals_report_last">  Last run %1$s</string>
     <string name="totals_report_common">  Most often refused: %1$s</string>
+    <string name="template_problem_nothing_there">Nothing is at that address. Check the repository name, and that the repository is public.</string>
+    <string name="template_problem_answered">The repository answered %1$d.</string>
+    <string name="template_problem_too_large">That file is larger than %1$d KB, so it is not a template file.</string>
+    <string name="template_problem_unreachable">The repository could not be reached: %1$s</string>
+    <string name="template_problem_not_manifest">That is not a Catfe template manifest.</string>
+    <string name="template_problem_no_format">That manifest does not say which format it is, so it cannot be read.</string>
+    <string name="template_problem_newer_manifest">That repository was made for a newer Catfe. Update the app first; nothing was read.</string>
+    <string name="template_problem_no_templates">That manifest lists no templates.</string>
+    <string name="template_problem_entry_unreadable">Template %1$d is not readable.</string>
+    <string name="template_problem_entry_incomplete">%1$s has no id, name or file.</string>
+    <string name="template_problem_entry_outside">%1$s points at a file outside the repository.</string>
+    <string name="template_problem_entry_no_shape">%1$s does not say which rule shape it uses, so it cannot be read.</string>
+    <string name="template_problem_entry_newer">%1$s was made for a newer Catfe. Update the app first.</string>
+    <string name="template_problem_entry_older">%1$s uses an older rule shape (version %2$d), which this build cannot read as it stands.</string>
+    <string name="template_problem_entry_needs">%1$s needs %2$s, which this build does not have. Update the app first.</string>
+    <string name="template_entry_line">%1$s · version %2$d · %3$s</string>
+    <string name="template_category_other">Other</string>
 
     <string name="automation_add_action">Add an action</string>
 
