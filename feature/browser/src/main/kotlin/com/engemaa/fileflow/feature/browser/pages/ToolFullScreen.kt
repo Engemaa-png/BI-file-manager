@@ -164,6 +164,7 @@ fun ToolFullScreen(
                     onDismissOffer = onHashDismissOffer,
                     state = state,
                     files = files,
+                    hashSearch = hashSearch,
                     onPickFile = onPickFile,
                     onCopy = onCopyChecksum,
                 )
@@ -213,6 +214,8 @@ fun ToolFullScreen(
 private fun ChecksumBody(
     state: ToolsState,
     files: List<StorageFile>,
+    /** The fingerprint search in flight, so this panel says it is still going. */
+    hashSearch: HashSearch? = null,
     onPickFile: (StorageFile) -> Unit,
     onCopy: () -> Unit,
     onCopySha1: () -> Unit = {},
