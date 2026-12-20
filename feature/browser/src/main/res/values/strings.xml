@@ -999,7 +999,7 @@
     <string name="pattern_wrong_count">%1$s takes %2$s, not %3$d (position %4$d)</string>
     <string name="pattern_num_many">Num takes one value or none (position %1$d)</string>
     <string name="pattern_quote">This quote is never closed (position %1$d)</string>
-    <string name="pattern_text_unreadable">The file's text could not be read.</string>
+    <string name="pattern_text_unreadable">The file\'s text could not be read.</string>
     <string name="pattern_line_not_number">A line number has to be a number.</string>
     <string name="pattern_line_out_of_range">line[%1$d]: this file has %2$s.</string>
     <string name="pattern_word_not_number">A word number has to be a number.</string>
