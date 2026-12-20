@@ -448,6 +448,9 @@
     <string name="hash_bar_found">بحث البصمة: %1$s، دوس عشان تفتحها</string>
     <string name="hash_bar_none">بحث البصمة: مفيش نتايج</string>
     <string name="hash_bar_close">إغلاق</string>
+    <string name="hash_bar_stopped">وقف بعد %1$s: لسه ما دورش في كل حاجة</string>
+    <string name="hash_bar_stopped_found">%1$s ظهروا لحد دلوقتي، ووقف بعد %2$s</string>
+    <string name="hash_bar_carry_on">كمّل</string>
     <plurals name="hash_bar_files">
         <item quantity="one">%1$d ملف</item>
         <item quantity="other">%1$d ملفات</item>

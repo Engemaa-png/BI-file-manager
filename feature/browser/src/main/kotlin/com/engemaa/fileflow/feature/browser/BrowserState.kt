@@ -253,6 +253,18 @@ data class HashSearch(
     val running: Boolean = true,
     /** How many files matched. Only meaningful once [running] is false. */
     val found: Int = 0,
+    /**
+     * Whether the search ran out of its allowance rather than reaching the end.
+     *
+     * A search that stops at a cap and a search that finished with nothing look the same from
+     * the outside, and he read it as the search giving up. The bar says which one it was, and
+     * offers the way on.
+     */
+    val stoppedShort: Boolean = false,
+    /** How many files this search is allowed to hash before it stops and offers to carry on. */
+    val allowance: Int = 0,
+    /** The files it matched, kept so carrying on adds to them instead of starting over. */
+    val matches: List<StorageFile> = emptyList(),
 )
 
 /** One picked file, and the folder it was in when he picked it. */

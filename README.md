@@ -785,6 +785,16 @@ Three files in `docs` describe it:
   him back to the matches, which are still in the panel, and a search that found nothing says so
   with a way to close it. A search that failed clears the bar rather than reading as "nothing
   found".
+- A search has an allowance, because hashing a whole phone is not instant, and it says when it
+  ran out instead of stopping at a number as if it had finished: "Stopped after 900 files: it has
+  not looked everywhere yet", with Carry on. Carrying on steps over the files the last run already
+  read and hashes the next lot, adding what it finds to what it already found, and each carry-on
+  doubles the allowance, so a phone bigger than the last round takes one more tap rather than a
+  new search. The panel it was started from says the same thing and points at the bar, which is
+  where the way on is.
+- The search runs on a job of its own rather than the app's one operation job. Every other action
+  cancels that one, and a search any tap could end is the halt he reported: it stopped because
+  something else started, not because it had finished.
 - The groups themselves are stored in a SQLite table beside their entries, so a
   build, a rename of a group and a deletion are each one transaction.
 - Index groups are reached two ways, and both edit the same groups. The Index

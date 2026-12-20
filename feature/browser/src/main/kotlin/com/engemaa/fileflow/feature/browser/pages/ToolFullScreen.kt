@@ -277,6 +277,20 @@ private fun ChecksumBody(
             // The search keeps running when he leaves this page, so it says here that it is
             // still going rather than leaving the panel looking as if nothing happened.
             hashSearch?.let { search ->
+                if (!search.running && search.stoppedShort) {
+                    Text(
+                        text = stringResource(
+                            R.string.tools_hash_stopped,
+                            pluralStringResource(
+                                R.plurals.tools_hash_hashed,
+                                search.hashed,
+                                search.hashed,
+                            ),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 if (search.running) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     Text(

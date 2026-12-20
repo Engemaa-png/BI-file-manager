@@ -662,6 +662,7 @@
     <string name="tools_hash_search_all">Search the whole device</string>
     <string name="tools_hash_not_now">Not now</string>
     <string name="tools_hash_none">Nothing matched in the %1$d files it looked at.</string>
+    <string name="tools_hash_stopped">It stopped after %1$s without seeing everything. Carry on from the bar on the main screen.</string>
     <string name="tools_hash_running">Still searching: %1$s hashed so far</string>
     <plurals name="tools_hash_hashed">
         <item quantity="one">%1$d file</item>

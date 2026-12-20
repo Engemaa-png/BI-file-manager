@@ -451,6 +451,9 @@
     <string name="hash_bar_found">Fingerprint search: %1$s found, tap to open</string>
     <string name="hash_bar_none">Fingerprint search: nothing found</string>
     <string name="hash_bar_close">Close</string>
+    <string name="hash_bar_stopped">Stopped after %1$s: it has not looked everywhere yet</string>
+    <string name="hash_bar_stopped_found">%1$s found so far, stopped after %2$s</string>
+    <string name="hash_bar_carry_on">Carry on</string>
     <plurals name="hash_bar_files">
         <item quantity="one">%1$d file</item>
         <item quantity="other">%1$d files</item>

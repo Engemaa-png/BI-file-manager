@@ -237,6 +237,9 @@ class BrowserViewModel(
     /** Where a collection place was opened from, so back returns there. */
     private var placeReturn: Pair<List<Crumb>, String?>? = null
     private var operationJob: Job? = null
+
+    /** The fingerprint search's own job, so nothing else in the app cancels it. */
+    private var hashJob: Job? = null
     /** Counting the folders inside each folder in the list. */
     private var countJob: Job? = null
     /** The archive waiting for his answer about a name that would appear twice. */
@@ -4811,14 +4814,58 @@ class BrowserViewModel(
             setMessage(Message.Words(R.string.msg_type_fingerprint))
             return
         }
-        trackedLaunch {
-            // The search is a job of its own, not a state of the panel it was started from:
-            // he can leave the page and it keeps going, and the bar on the main screen is
-            // where he watches it and where he opens the result.
+        runHashSearch(wholeDevice = wholeDevice, query = query, folderId = folderId, carryOn = false)
+    }
+
+    /**
+     * Carries on with the fingerprint search that stopped at its allowance.
+     *
+     * He reported the search stopping at a number and never moving again. The allowance is why
+     * it stopped, and this is the way on: it steps over the files the last run already read and
+     * hashes the next lot, adding what it finds to what it already found.
+     */
+    fun carryOnHashSearch() {
+        val search = _state.value.hashSearch ?: return
+        if (search.running || !search.stoppedShort) return
+        val folderId = _state.value.folderId ?: return
+        runHashSearch(
+            wholeDevice = search.wholeDevice,
+            query = search.query,
+            folderId = folderId,
+            carryOn = true,
+        )
+    }
+
+    private fun runHashSearch(
+        wholeDevice: Boolean,
+        query: String,
+        folderId: String,
+        carryOn: Boolean,
+    ) {
+        val before = if (carryOn) _state.value.hashSearch else null
+        val allowance = when {
+            before == null -> if (wholeDevice) WHOLE_DEVICE_HASHES else NEARBY_HASHES
+            // Each "carry on" doubles the allowance: a phone with more files than the last
+            // round covered takes one more tap, not a new search.
+            else -> before.allowance * 2
+        }
+        // The search runs on its own job rather than the operation job: every other action in
+        // the app cancels the operation job, and a background search that any tap ends is the
+        // halt he saw.
+        hashJob?.cancel()
+        hashJob = viewModelScope.launch {
             _state.update {
                 it.copy(
                     tools = it.tools?.copy(hashOfferWhole = false),
-                    hashSearch = HashSearch(query = query, wholeDevice = wholeDevice),
+                    hashSearch = HashSearch(
+                        query = query,
+                        wholeDevice = wholeDevice,
+                        hashed = before?.hashed ?: 0,
+                        running = true,
+                        found = before?.found ?: 0,
+                        allowance = allowance,
+                        matches = before?.matches ?: emptyList(),
+                    ),
                 )
             }
             try {
@@ -4826,41 +4873,50 @@ class BrowserViewModel(
                 val scan = fileTools.findByFingerprint(
                     rootId = root,
                     query = query,
-                    maxEntries = if (wholeDevice) 6000 else 1500,
-                    maxHashed = if (wholeDevice) 900 else 300,
+                    maxEntries = if (wholeDevice) 200_000 else 20_000,
+                    maxHashed = allowance,
+                    alreadyHashed = before?.hashed ?: 0,
                     onHashed = { hashed ->
                         _state.update { current ->
                             current.copy(hashSearch = current.hashSearch?.copy(hashed = hashed))
                         }
                     },
                 )
+                val matches = (before?.matches ?: emptyList())
+                    .plus(scan.files)
+                    .distinctBy { it.providerId + "\u0000" + it.id }
+                val total = (before?.hashed ?: 0) + scan.hashed
                 _state.update {
                     it.copy(
                         tools = it.tools?.copy(
-                            hashMatches = scan.files,
-                            hashScanned = scan.hashed,
+                            hashMatches = matches,
+                            hashScanned = total,
                             hashWhole = wholeDevice,
                             // Nothing nearby is the moment to ask, not to keep hashing.
-                            hashOfferWhole = !wholeDevice && scan.files.isEmpty(),
+                            hashOfferWhole = !wholeDevice && matches.isEmpty(),
                         ),
                         // It stays, finished and openable, until he opens it or closes the bar.
                         hashSearch = it.hashSearch?.copy(
-                            hashed = scan.hashed,
+                            hashed = total,
                             running = false,
-                            found = scan.files.size,
+                            found = matches.size,
+                            stoppedShort = scan.truncated,
+                            matches = matches,
                         ),
                     )
                 }
                 setMessage(
                     when {
-                        scan.files.isNotEmpty() -> Message.Words(
+                        matches.isNotEmpty() -> Message.Words(
                             R.string.msg_fingerprint_found,
-                            listOf(scan.files.size, scan.hashed),
+                            listOf(matches.size, total),
                         )
                         wholeDevice -> Message.Words(R.string.msg_fingerprint_none_device)
                         else -> Message.Words(R.string.msg_fingerprint_none_near)
                     },
                 )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 _state.update {
                     it.copy(
@@ -6073,8 +6129,11 @@ class BrowserViewModel(
         /** How much of a file's old text a replace keeps, so undo can put it back. */
         const val MAX_REPLACE_UNDO_CHARS = 64 * 1024
 
-        /** How many files one fingerprint search will hash before it stops. */
-        const val HASH_SEARCH_LIMIT = 300
+        /** How many files a nearby fingerprint search hashes before it stops and offers more. */
+        const val NEARBY_HASHES = 300
+
+        /** How many files the whole-device search hashes before it stops and offers more. */
+        const val WHOLE_DEVICE_HASHES = 900
 
         /** How long a delete can be taken back, which the history row says out loud. */
         const val FIVE_MINUTES: Long = 5 * 60 * 1000L

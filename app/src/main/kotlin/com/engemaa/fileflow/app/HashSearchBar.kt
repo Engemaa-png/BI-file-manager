@@ -31,6 +31,7 @@ fun HashSearchBar(
     search: HashSearch?,
     onOpen: () -> Unit,
     onDismiss: () -> Unit,
+    onCarryOn: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (search == null) return
@@ -40,12 +41,15 @@ fun HashSearchBar(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         val files = pluralStringResource(R.plurals.hash_bar_files, search.hashed, search.hashed)
+        val found = pluralStringResource(R.plurals.hash_bar_files, search.found, search.found)
         val line = when {
             search.running -> stringResource(R.string.hash_bar_running, files)
-            search.found > 0 -> stringResource(
-                R.string.hash_bar_found,
-                pluralStringResource(R.plurals.hash_bar_files, search.found, search.found),
-            )
+            // A search that ran out of its allowance is not a finished search, and it must not
+            // read like one: it says where it stopped and offers to go on.
+            search.stoppedShort && search.found > 0 ->
+                stringResource(R.string.hash_bar_stopped_found, found, files)
+            search.stoppedShort -> stringResource(R.string.hash_bar_stopped, files)
+            search.found > 0 -> stringResource(R.string.hash_bar_found, found)
             else -> stringResource(R.string.hash_bar_none)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -66,6 +70,11 @@ fun HashSearchBar(
                         },
                     ),
             )
+            if (!search.running && search.stoppedShort) {
+                TextButton(onClick = onCarryOn) {
+                    Text(stringResource(R.string.hash_bar_carry_on))
+                }
+            }
             if (!search.running) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.hash_bar_close)) }
             }

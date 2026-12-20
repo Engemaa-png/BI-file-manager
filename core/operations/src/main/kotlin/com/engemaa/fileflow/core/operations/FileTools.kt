@@ -131,6 +131,16 @@ class FileTools(
         maxHashed: Int = 300,
         descendants: Boolean = true,
         /**
+         * How many files an earlier run of the same search already hashed.
+         *
+         * A search over a whole phone can stop at its cap, and the way on is to carry on
+         * rather than to start again: the walk is in the same order each time, so the first
+         * [alreadyHashed] files are stepped over without reading them, and the run picks up
+         * where the last one stopped. They are counted in [onHashed] so the screen shows one
+         * growing number instead of starting from zero again.
+         */
+        alreadyHashed: Int = 0,
+        /**
          * How many files have been hashed so far.
          *
          * A fingerprint search can read hundreds of files, and the screen shows that it is
@@ -143,6 +153,7 @@ class FileTools(
         val found = mutableListOf<StorageFile>()
         var entriesSeen = 0
         var hashed = 0
+        var skipped = 0
         var truncated = false
 
         val pending = ArrayDeque<String>()
@@ -160,12 +171,17 @@ class FileTools(
                     if (descendants) pending.addLast(child.id)
                     continue
                 }
+                // The files an earlier run already read are stepped over, not read again.
+                if (skipped < alreadyHashed) {
+                    skipped++
+                    continue
+                }
                 if (hashed >= maxHashed) {
                     truncated = true
                     break
                 }
                 hashed++
-                onHashed(hashed)
+                onHashed(alreadyHashed + hashed)
                 val longer = runCatching { sha256(child.id) }.getOrNull() ?: continue
                 val shorter = runCatching { sha1(child.id) }.getOrNull()
                 if (longer.startsWith(wanted) || shorter?.startsWith(wanted) == true) {

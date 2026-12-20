@@ -655,6 +655,7 @@
     <string name="tools_hash_search_all">Ganzes Geraet durchsuchen</string>
     <string name="tools_hash_not_now">Jetzt nicht</string>
     <string name="tools_hash_none">In den %1$d geprüften Dateien passte nichts.</string>
+    <string name="tools_hash_stopped">Nach %1$s gestoppt, ohne alles gesehen zu haben. Über den Balken auf dem Hauptbildschirm weitermachen.</string>
     <string name="tools_hash_running">Suche läuft: bisher %1$s gehasht</string>
     <plurals name="tools_hash_hashed">
         <item quantity="one">%1$d Datei</item>

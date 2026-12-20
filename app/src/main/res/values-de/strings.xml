@@ -439,6 +439,9 @@
     <string name="hash_bar_found">Fingerabdruck-Suche: %1$s gefunden, zum Öffnen tippen</string>
     <string name="hash_bar_none">Fingerabdruck-Suche: nichts gefunden</string>
     <string name="hash_bar_close">Schließen</string>
+    <string name="hash_bar_stopped">Nach %1$s gestoppt: es hat noch nicht alles gesehen</string>
+    <string name="hash_bar_stopped_found">Bisher %1$s gefunden, nach %2$s gestoppt</string>
+    <string name="hash_bar_carry_on">Weitermachen</string>
     <plurals name="hash_bar_files">
         <item quantity="one">%1$d Datei</item>
         <item quantity="other">%1$d Dateien</item>

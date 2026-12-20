@@ -990,6 +990,7 @@ internal fun BrowserHost(
                 search = state.hashSearch,
                 onOpen = { viewModel.openToolFull(com.engemaa.fileflow.feature.browser.pages.BrowserTool.CHECKSUMS) },
                 onDismiss = { viewModel.dismissHashSearch() },
+                onCarryOn = { viewModel.carryOnHashSearch() },
             )
             IndexBuildBar(progress = buildProgress)
             AccessOfferBanner(

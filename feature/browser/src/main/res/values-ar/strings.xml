@@ -773,6 +773,7 @@
     <string name="tools_hash_search_all">دور على الجهاز كله</string>
     <string name="tools_hash_not_now">مش دلوقتي</string>
     <string name="tools_hash_none">مفيش حاجة طابقت في %1$d ملف اتفحص.</string>
+    <string name="tools_hash_stopped">وقف بعد %1$s قبل ما يشوف كل حاجة. كمّل من الشريط اللي على الشاشة الرئيسية.</string>
     <string name="tools_hash_running">لسه بيدور: اتعمل هاش لـ %1$s لحد دلوقتي</string>
     <plurals name="tools_hash_hashed">
         <item quantity="one">%1$d ملف</item>
