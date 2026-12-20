@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.core.automation
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
