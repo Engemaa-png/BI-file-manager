@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -335,6 +336,10 @@ fun HistoryScreen(
 ) {
     val undoable = history.count { it.undoable }
     var chosen by remember { mutableStateOf<LoggedOperationKind?>(null) }
+    // He asked for the saved rows to be a tab of their own that opens its own screen,
+    // rather than a part of this list: what he keeps is looked for on purpose, not passed
+    // on the way down.
+    var showingSaved by remember { mutableStateOf(false) }
     // Dates follow the language the app is speaking rather than the phone's own.
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     Surface(
@@ -464,15 +469,44 @@ fun HistoryScreen(
                     HorizontalDivider()
                 }
 
-                // The saved part comes first and on its own, so a row he kept is where he
-                // looks for it rather than fifty rows down among what happened since.
-                val kept = history.filter { it.saved }
-                if (kept.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.history_saved_section),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = 12.dp),
+                // Two screens, chosen by the tab: what happened, and what he kept. The
+                // saved rows used to sit above the list, which still meant scrolling past
+                // everything that happened since to reach the thing he had marked.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(
+                        selected = !showingSaved,
+                        onClick = { showingSaved = false },
+                        label = { Text(stringResource(R.string.history_title)) },
                     )
+                    FilterChip(
+                        selected = showingSaved,
+                        onClick = { showingSaved = true },
+                        label = {
+                            val kept = history.count { it.saved }
+                            Text(
+                                if (kept == 0) {
+                                    stringResource(R.string.history_saved_section)
+                                } else {
+                                    stringResource(R.string.history_saved_section) + " " + kept
+                                },
+                            )
+                        },
+                    )
+                }
+                if (showingSaved) {
+                    val kept = history.filter { it.saved }
+                    if (kept.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.history_saved_nothing),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     kept.forEach { operation ->
                         HistoryRow(
                             operation = operation,
@@ -482,16 +516,16 @@ fun HistoryScreen(
                             onSave = { onSave(operation, false) },
                         )
                     }
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                }
-                HistoryFilters.matching(history.filterNot { it.saved }, chosen).forEach { operation ->
-                    HistoryRow(
-                        operation = operation,
-                        colour = colours.of(operation.kind),
-                        whenItHappened = whenItHappened(operation.atMillis, locale),
-                        onUndo = { onUndo(operation) },
-                        onSave = { onSave(operation, true) },
-                    )
+                } else {
+                    HistoryFilters.matching(history.filterNot { it.saved }, chosen).forEach { operation ->
+                        HistoryRow(
+                            operation = operation,
+                            colour = colours.of(operation.kind),
+                            whenItHappened = whenItHappened(operation.atMillis, locale),
+                            onUndo = { onUndo(operation) },
+                            onSave = { onSave(operation, true) },
+                        )
+                    }
                 }
 
                 if (unfinished.isNotEmpty()) {

@@ -746,6 +746,12 @@ Three files in `docs` describe it:
   {(n+1)*2} both work. A clash, a slash, or a pattern that leaves a name empty is
   shown on the row that has it and the button stays off, so a batch never
   renames half of a selection.
+- A row in the history can be saved, and the saved ones have a tab of their own: History
+  and Saved are two screens rather than one list with a part on top, so what he marked is
+  not something to scroll past everything that happened since. A saved row is the same row
+  marked rather than a copy, so its undo still works and it still says what happened, and
+  it is never dropped to make room for a newer one. He asked for exactly this: a tab that
+  opens its own screen with the saved ones in it.
 - History: a button in the top bar lists what the app has done lately, newest
   first, with Undo where undo is honest. A rename goes back to its old name, a
   move goes back where it came from, a copy has its copies deleted, and a file or

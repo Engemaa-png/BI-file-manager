@@ -685,4 +685,5 @@
     <string name="history_save">Merken</string>
     <string name="history_saved">Gemerkt</string>
     <string name="history_saved_section">Gemerkt</string>
+    <string name="history_saved_nothing">Noch nichts gemerkt. Merke eine Zeile im Verlauf, dann steht sie hier.</string>
 </resources>
