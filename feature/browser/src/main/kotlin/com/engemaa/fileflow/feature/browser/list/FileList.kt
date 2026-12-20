@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.feature.browser.list
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -35,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -44,6 +46,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.isActive
 import androidx.compose.ui.zIndex
 import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.StorageFile
@@ -186,6 +189,48 @@ fun FileList(
                     if (consumed.y != 0f) pulledAt = null
                 }
                 return androidx.compose.ui.geometry.Offset.Zero
+            }
+        }
+    }
+
+    // A drag that reaches the top or the bottom of the screen scrolls the list under the
+    // finger. Without it a row could only travel as far as the rows already on screen, so
+    // the very top or the very bottom of a long folder was out of reach however long he
+    // dragged - which is what he reported, in a list where the gesture had worked before.
+    // The trade rule runs on every frame of the scroll as well as on every movement of the
+    // finger, because here the rows pass the held one while the finger is still.
+    LaunchedEffect(draggingId, rowHeightPx) {
+        if (draggingId == null) return@LaunchedEffect
+        var lastDirection = 0f
+        while (isActive) {
+            withFrameNanos { }
+            val layout = listState.layoutInfo
+            val info = layout.visibleItemsInfo.firstOrNull { it.key == draggingId }
+            val step = rowHeightPx / 5f
+            if (info == null) {
+                // It has left the screen, so the list keeps going the way it was going
+                // until it comes back.
+                if (lastDirection != 0f) {
+                    listState.scrollBy(lastDirection * step)
+                    order = drag.settle(order, rowHeightPx)
+                }
+                continue
+            }
+            val top = info.offset + drag.offset
+            val bottom = top + info.size
+            val delta = when {
+                top < layout.viewportStartOffset ->
+                    (top - layout.viewportStartOffset).coerceAtLeast(-step)
+                bottom > layout.viewportEndOffset ->
+                    (bottom - layout.viewportEndOffset).coerceAtMost(step)
+                else -> 0f
+            }
+            if (delta == 0f) {
+                lastDirection = 0f
+            } else {
+                lastDirection = if (delta < 0f) -1f else 1f
+                listState.scrollBy(delta)
+                order = drag.settle(order, rowHeightPx)
             }
         }
     }

@@ -368,6 +368,11 @@ Three files in `docs` describe it:
   different row: that was the jump to another order and back, and the counts that changed
   under his hand. A lifted row draws above its neighbours, and the line between rows is drawn
   before the row so it no longer crosses one.
+- A drag that reaches the top or the bottom of the screen scrolls the list under the
+  finger, so a row can be taken to the very top or the very bottom of a long folder instead
+  of only as far as the rows already on screen. The rows trade places on every frame of that
+  scroll, not only when the finger moves, because there the list moves and the finger is
+  still.
 - Tapping Show old or Show new in the theme editor opens the thing that section colours -
   a list with a picked row, the file menu, a settings page - on a screen of its own, in that
   version, with a way back. Holding the button still compares in place, which is what it was
