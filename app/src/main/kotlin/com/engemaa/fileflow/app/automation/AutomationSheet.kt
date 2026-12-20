@@ -121,7 +121,7 @@ internal fun AutomationSheet(
 internal data class LastRunLine(
     val age: Age,
     val count: Long = 0,
-    val changed: Long = 0,
+    val changed: Int = 0,
     val refused: Int = 0,
 ) {
     enum class Age { NEVER, JUST_NOW, MINUTES, HOURS, DAYS }
@@ -162,7 +162,7 @@ private fun lastRunText(line: LastRunLine): String {
         )
     }
     val changes = pluralStringResource(
-        R.plurals.automation_changes, line.changed.toInt(), line.changed.toInt(),
+        R.plurals.automation_changes, line.changed, line.changed,
     )
     return if (line.refused > 0) {
         stringResource(

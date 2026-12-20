@@ -25,7 +25,7 @@ class AutomationLastRunTest {
     fun `a run a moment ago is just now`() {
         val line = lastRunFacts(LastRun(now - 5_000, changed = 3, refused = 0), now)
         assertEquals(LastRunLine.Age.JUST_NOW, line.age)
-        assertEquals(3L, line.changed)
+        assertEquals(3, line.changed)
         assertEquals(0, line.refused)
     }
 
@@ -45,7 +45,7 @@ class AutomationLastRunTest {
     @Test
     fun `refusals are carried so the line can mention them`() {
         val line = lastRunFacts(LastRun(now - 60_000, changed = 4, refused = 2), now)
-        assertEquals(4L, line.changed)
+        assertEquals(4, line.changed)
         assertEquals(2, line.refused)
     }
 
