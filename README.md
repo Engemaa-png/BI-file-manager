@@ -1943,6 +1943,17 @@ than the list being emptied. The snapshots are capped at thirty folders and two 
 entries each, because this is a memory of what was seen, not a copy of the folder, and a
 folder that could not be read at all is never written down as empty.
 
+The SSH library is given a home directory before it is loaded. It reads the JVM's
+`user.home` while its own classes are being set up - the default keys folder, the client
+configuration at `~/.ssh/config`, the known-hosts file all hang off it - and Android has no
+such property, so the first class that touches it threw "No user home" in a static
+initializer and took the screen with it, once, for the whole process. The application now
+points `user.home` and `java.io.tmpdir` at the app's own files and cache folders before
+anything from the library is loaded, and every SSH call checks that happened: a process that
+was never prepared says so in a sentence instead of dying. Everything else in the library
+that resolves a home directory resolves it through that one property, so one setting covers
+the keys folder, the client configuration and known_hosts alike.
+
 Nothing that talks to a server runs on the thread drawing the screen. Every call into
 the transport moves to a background dispatcher, a file carried between the phone and a
 server is streamed on one, and so are packing and unpacking an archive, which read and

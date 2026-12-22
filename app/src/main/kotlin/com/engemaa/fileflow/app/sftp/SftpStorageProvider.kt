@@ -696,6 +696,9 @@ class SftpStorageProvider(
      * attempt and pins no host key.
      */
     private fun openConnection(mine: Long): SftpClient {
+        // Before anything from the library is touched - reading a key pair loads it just as
+        // surely as dialling does - the process has to have been given a home directory.
+        SshProcess.ensurePrepared()
         if (!credentials.usable) {
             throw StorageException(
                 StorageErrorKind.NOT_SUPPORTED,
@@ -728,7 +731,18 @@ class SftpStorageProvider(
         // which wraps it, retries it, and renames it "could not be reached".
         val changedKey = AtomicReference<HostKeyChangedException?>(null)
         val trustFailure = AtomicReference<Throwable?>(null)
-        val sshClient = SshClient.setUpDefaultClient()
+        // Setting the default client up loads the library's own classes, so it is inside
+        // the guard with everything else: whatever it throws is a sentence on the screen,
+        // not the end of the process.
+        val sshClient = try {
+            SshClient.setUpDefaultClient()
+        } catch (error: Throwable) {
+            throw StorageException(
+                StorageErrorKind.UNKNOWN,
+                "The SSH library could not start on this phone.",
+                error,
+            )
+        }
         sshClient.serverKeyVerifier =
             org.apache.sshd.client.keyverifier.ServerKeyVerifier { _, _, key ->
                 verifyHostKey(key, changedKey, trustFailure)
