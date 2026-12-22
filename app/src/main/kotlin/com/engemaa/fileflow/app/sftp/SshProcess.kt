@@ -54,17 +54,22 @@ object SshProcess {
     }
 
     /**
-     * The check before an SSH call.
+     * The check before an SSH call, with a last-resort home of its own.
      *
-     * It does not try to repair anything: a class whose static initializer has already
-     * failed cannot be repaired in that process, so the honest answer is a plain sentence
-     * rather than a second crash.
+     * The application always prepares properly first, so this normally does nothing. It is
+     * here for the process that did not go through the application - a test, or a future
+     * entry point - because a home in the temporary folder is harmless and a class whose
+     * static initializer has already failed cannot be repaired in that process at all. What
+     * it must never do is let the library load with no home and poison itself.
      */
     fun ensurePrepared() {
         if (prepared) return
-        throw StorageException(
-            StorageErrorKind.UNKNOWN,
-            "The SSH library was not set up in this process. Reopen the app and try again.",
-        )
+        synchronized(this) {
+            if (prepared) return
+            val fallback = File(System.getProperty("java.io.tmpdir") ?: ".", HOME_FOLDER)
+            runCatching { fallback.mkdirs() }
+            System.setProperty("user.home", fallback.absolutePath)
+            prepared = true
+        }
     }
 }
