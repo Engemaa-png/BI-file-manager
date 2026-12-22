@@ -228,6 +228,22 @@ class BrowserViewModel(
         provider = provider,
         limits = SearchLimits(maxDepth = 24, maxEntries = 20000, maxResults = 400),
     )
+
+    /**
+     * The engine behind "Full scan": the whole device, with room to walk it.
+     *
+     * The other two scans are bounded tightly because they are asked constantly while he
+     * types. This one is asked on purpose, once, and its answer is meant to be "everywhere",
+     * so the bounds are there only to stop a tree that loops or a provider that never ends:
+     * sixty-four levels, two hundred thousand entries, two thousand results. When it does
+     * stop at one of them the outcome says so, and the line under the count says it too -
+     * a full scan that quietly stopped short is the fault he reported with the fingerprint
+     * search.
+     */
+    private val fullScanEngine = FileSearchEngine(
+        provider = provider,
+        limits = SearchLimits(maxDepth = 64, maxEntries = 200_000, maxResults = 2000),
+    )
     private val fileTools = FileTools(provider)
     private var searchJob: Job? = null
 
@@ -2960,6 +2976,9 @@ class BrowserViewModel(
                 SearchMode.IN_GROUP -> listOfNotNull(
                     groups.firstOrNull { it.id == state.searchGroupId && it.state.exists },
                 )
+                // A full scan does not ask an index at all: what was built covers what it
+                // was built for, and he asked for everything.
+                SearchMode.FULL -> emptyList()
             }
             if (state.searchMode == SearchMode.IN_GROUP && asked.isEmpty()) {
                 _state.update {
@@ -3087,16 +3106,25 @@ class BrowserViewModel(
      * Null when there is no folder to walk from, which is the case in a collection:
      * its rows are pointers, not a tree.
      */
-    private suspend fun liveOutcome(query: String, state: BrowserUiState): SearchOutcome? {
+    private suspend fun liveOutcome(
+        query: String,
+        state: BrowserUiState,
+        onProgress: (Int) -> Unit = {},
+    ): SearchOutcome? {
         val folderId = state.folderId ?: return null
         // The whole storage means the root the user opened, not the folder they
         // happen to be standing in.
         val storageRootId = state.crumbs.firstOrNull()?.id ?: folderId
+        val full = state.searchMode == SearchMode.FULL
         val scope = state.searchScope
-        val searchRoot = if (scope == SearchScope.STORAGE) storageRootId else folderId
+        val searchRoot = if (full || scope == SearchScope.STORAGE) storageRootId else folderId
         val rootLabel = state.crumbs.joinToString(" / ") { it.name }
-        val engine = if (scope == SearchScope.STORAGE) deepSearchEngine else searchEngine
-        return engine.search(searchRoot, rootLabel, query)
+        val engine = when {
+            full -> fullScanEngine
+            scope == SearchScope.STORAGE -> deepSearchEngine
+            else -> searchEngine
+        }
+        return engine.search(searchRoot, rootLabel, query, onProgress)
     }
 
     /** The hits, best first, by the words he typed and what he actually opens. */
@@ -3122,11 +3150,17 @@ class BrowserViewModel(
     private fun startLiveSearch(query: String, fellBack: Boolean) {
         val state = _state.value
         if (state.folderId == null) return
-        _state.update { it.copy(searching = true) }
+        // One search at a time on the screen: a walk of the whole device and a fingerprint
+        // search both report on the main screen, and two bars saying different things at
+        // once is the confusion worth avoiding. Starting this one puts the other away.
+        hashJob?.cancel()
+        _state.update { it.copy(searching = true, searchScanned = 0, hashSearch = null) }
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MILLIS)
             try {
-                val outcome = liveOutcome(query, _state.value)
+                val outcome = liveOutcome(query, _state.value) { scanned ->
+                    _state.update { it.copy(searchScanned = scanned) }
+                }
                     ?: return@launch
                 _state.update {
                     it.copy(
@@ -4898,9 +4932,13 @@ class BrowserViewModel(
         // the app cancels the operation job, and a background search that any tap ends is the
         // halt he saw.
         hashJob?.cancel()
+        // The other way round from a scan starting: one search at a time on the screen.
+        searchJob?.cancel()
         hashJob = viewModelScope.launch {
             _state.update {
                 it.copy(
+                    searching = false,
+                    searchScanned = 0,
                     tools = it.tools?.copy(hashOfferWhole = false),
                     hashSearch = HashSearch(
                         query = query,

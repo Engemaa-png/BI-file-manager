@@ -186,6 +186,7 @@ internal object SearchWords {
     fun mode(mode: SearchMode): Int = when (mode) {
         SearchMode.SMART -> R.string.search_mode_smart
         SearchMode.IN_GROUP -> R.string.search_mode_in_group
+        SearchMode.FULL -> R.string.search_mode_full
     }
 
     /** The word on a scope's chip. */

@@ -269,6 +269,8 @@
     <string name="search_kind_audio">Audio</string>
     <string name="search_kind_video">Video</string>
     <string name="search_kind_archives">Archives</string>
+    <string name="search_mode_full">Full scan</string>
+    <string name="search_full_scanning">Full scan: %1$d items looked at so far</string>
     <string name="search_mode_smart">Smart scan</string>
     <string name="search_mode_in_group">Scan in</string>
     <string name="search_scope_folder">This folder</string>

@@ -588,6 +588,7 @@ fun BrowserScreen(
                             tagsFor = { file -> state.tags.tagsFor(file.providerId, file.id) },
                             summary = state.searchSummary,
                             searching = state.searching,
+                            scanned = state.searchScanned,
                             onOpen = actions.openSearchHit,
                             iconFor = state::iconFor,
                             kind = state.searchKind,

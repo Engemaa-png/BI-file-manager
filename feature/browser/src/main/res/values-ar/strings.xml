@@ -298,6 +298,8 @@
     <string name="search_kind_audio">الصوت</string>
     <string name="search_kind_video">الفيديو</string>
     <string name="search_kind_archives">الأرشيفات</string>
+    <string name="search_mode_full">مسح كامل</string>
+    <string name="search_full_scanning">مسح كامل: اتشاف %1$d عنصر لحد دلوقتي</string>
     <string name="search_mode_smart">فحص ذكي</string>
     <string name="search_mode_in_group">فحص في</string>
     <string name="search_scope_folder">هذا المجلد</string>

@@ -53,6 +53,8 @@ fun SearchResults(
     hits: List<SearchHit>,
     summary: SearchSummary?,
     searching: Boolean,
+    /** How many entries the running search has looked at, for a full scan's line. */
+    scanned: Int = 0,
     onOpen: (SearchHit) -> Unit,
     modifier: Modifier = Modifier,
     iconFor: (StorageFile) -> FileIconChoice? = { null },
@@ -214,13 +216,16 @@ fun SearchResults(
         }
         if (searching) {
             Text(
-                text = stringResource(
-                    if (mode == SearchMode.IN_GROUP) {
-                        R.string.search_reading_index
-                    } else {
-                        R.string.search_scanning_folder
-                    },
-                ),
+                text = when {
+                    mode == SearchMode.IN_GROUP -> stringResource(R.string.search_reading_index)
+                    // A walk of the whole device can take a while, so it says how far it has
+                    // got rather than only that it is going.
+                    mode == SearchMode.FULL && scanned > 0 -> stringResource(
+                        R.string.search_full_scanning,
+                        scanned,
+                    )
+                    else -> stringResource(R.string.search_scanning_folder)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(horizontal = 16.dp),

@@ -675,8 +675,8 @@ Three files in `docs` describe it:
   deleted since the index was built", leaves the list, and is dropped from the
   index so the same dead row cannot come back. That is the only change the
   browser ever makes to the index, and it only ever removes.
-- Two small buttons above the results choose how the question is answered:
-  "Smart scan" and "Scan in". Smart scan is what runs when nobody touches them.
+- Three buttons above the results choose how the question is answered:
+  "Smart scan", "Scan in" and "Full scan". Smart scan is what runs when nobody touches them.
   Smart scan asks the indexes first, newest build first, and then walks the
   folders for the rest whether the indexes had anything or not, because an index
   only knows the files that were there when it was built: what it found comes
@@ -685,7 +685,18 @@ Three files in `docs` describe it:
   a live scan of the folders". "Scan in" points at one named
   index, shows its name as a chip, and answers from that index alone with no
   falling back, because that is what it says. Pointing "Scan in" at nothing says
-  "Choose an index to search in" instead of searching somewhere else.
+  "Choose an index to search in" instead of searching somewhere else. "Full scan" ignores the
+  indexes entirely and walks the whole device from the top of the storage, whatever folder he
+  happens to be standing in: what was built covers only what it was built for, and sometimes
+  the question really is "everywhere". It is bounded like the other scans, but far wider -
+  sixty-four levels, two hundred thousand entries, two thousand results - because those
+  bounds are there to stop a tree that loops, not to shorten the answer, and when it does
+  reach one the outcome says it stopped early instead of presenting a partial walk as the
+  whole device.
+- Only one search reports at a time. A full scan says how far it has got while it runs
+  ("Full scan: 1,240 items looked at so far"), and starting it puts away the fingerprint
+  search's bar, because two searches reporting on the same screen at once is a screen that
+  cannot be read. Starting a fingerprint search puts the scan away in the same way.
 - A search he runs often can be kept: a chip above the results saves the whole question,
   filters and all, under a name he chooses, and tapping that chip later puts the words back
   in the field and runs it. Each chip carries a small cross that removes it. Saving the same

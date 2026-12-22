@@ -45,6 +45,32 @@ class FileSearchEngineTest {
     }
 
     @Test
+    fun `a full scan reaches a folder the nearby scan stops short of`() = runTest {
+        // Twelve levels down, which the nearby limits (eight) never reach: this is the
+        // difference a third mode exists for.
+        var parent = root
+        for (level in 1..12) {
+            parent = provider.addFolder(parent, "level" + level).id
+        }
+        provider.addFile(parent, "buried-report.pdf", "deep")
+
+        val nearby = FileSearchEngine(provider).search(root, "Internal storage", "buried")
+        assertEquals("the nearby scan does not go that deep", emptyList<String>(), nearby.hits.map { it.file.name })
+        assertTrue("and it says it stopped rather than that nothing is there", nearby.stoppedEarly)
+
+        // The full scan's own limits: deep enough for a real device tree, and it says how
+        // much of it it looked at.
+        val full = FileSearchEngine(
+            provider,
+            SearchLimits(maxDepth = 64, maxEntries = 200_000, maxResults = 2000),
+        ).search(root, "Internal storage", "buried")
+
+        assertEquals(listOf("buried-report.pdf"), full.hits.map { it.file.name })
+        assertFalse("a full scan that finished does not claim to have stopped", full.stoppedEarly)
+        assertTrue("it reports what it looked at", full.scanned > 0)
+    }
+
+    @Test
     fun `matching ignores case`() = runTest {
         buildTree()
 

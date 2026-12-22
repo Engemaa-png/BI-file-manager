@@ -311,6 +311,16 @@ enum class SearchMode {
 
     /** One named group, and nothing else. */
     IN_GROUP,
+
+    /**
+     * The whole device, walked now, with no index involved.
+     *
+     * He asked for it as a third choice beside the two: a smart scan answers from what was
+     * built and only walks when nothing is built, and "scan in" answers from one group. This
+     * one does not care what is built - it reads every folder the app can reach and says how
+     * much of it it looked at, because "search everything" is sometimes exactly the question.
+     */
+    FULL,
 }
 
 /** What a group is asked for. */

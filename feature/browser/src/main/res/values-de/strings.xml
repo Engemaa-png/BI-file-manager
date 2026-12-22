@@ -262,6 +262,8 @@
     <string name="search_kind_audio">Audio</string>
     <string name="search_kind_video">Video</string>
     <string name="search_kind_archives">Archive</string>
+    <string name="search_mode_full">Vollständige Suche</string>
+    <string name="search_full_scanning">Vollständige Suche: bisher %1$d Einträge gesehen</string>
     <string name="search_mode_smart">Intelligente Suche</string>
     <string name="search_mode_in_group">Suche in</string>
     <string name="search_scope_folder">Dieser Ordner</string>

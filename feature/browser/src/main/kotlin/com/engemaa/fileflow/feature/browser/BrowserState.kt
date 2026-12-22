@@ -307,6 +307,8 @@ data class BrowserUiState(
     val showHidden: Boolean = false,
     /** How many folders sit directly inside each folder in the list, by id. */
     val folderCounts: Map<String, FolderTally> = emptyMap(),
+    /** How many entries the search that is running has looked at so far. */
+    val searchScanned: Int = 0,
     /** Which small details appear under a file name in the list. */
     val detailSettings: DetailSettings = DetailSettings(),
     val sort: SortSpec = SortSpec(),
