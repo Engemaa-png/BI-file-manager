@@ -124,7 +124,12 @@ class SecretFolderTest {
 
         viewModel.revealSecret(hidden.id)
 
-        awaitCondition("the files are back") { File(secret, "a.txt").exists() }
+        // Both files, not the first one: revealing writes them one at a time, so waiting
+        // for a.txt alone lets the test read the second before it is back and fail as if
+        // the work had lost it.
+        awaitCondition("the files are back") {
+            File(secret, "a.txt").exists() && File(secret, "inner/b.txt").exists()
+        }
         assertEquals("one", File(secret, "a.txt").readText())
         assertEquals("two", File(secret, "inner/b.txt").readText())
         awaitCondition("nothing is hidden any more") { bridge.folders().isEmpty() }
