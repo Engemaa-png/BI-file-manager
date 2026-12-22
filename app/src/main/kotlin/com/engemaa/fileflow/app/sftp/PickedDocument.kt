@@ -8,6 +8,7 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageErrorKind
 import com.engemaa.fileflow.core.storage.StorageException
 import com.engemaa.fileflow.core.storage.StorageProvider
+import java.io.FileNotFoundException
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -26,11 +27,20 @@ class PickedDocument(
 
     override val providerId: String = PROVIDER_ID
 
-    /** What the picked file is called, as the picker reported it. */
-    val name: String = readName() ?: "upload"
+    /**
+     * What the picked file is called, as the picker reported it - made safe
+     * to use as a name on the server. A display name is another app's text:
+     * it can be empty, and it can hold slashes that would write the upload
+     * into a different folder than the one being looked at.
+     */
+    val name: String = safeName(readName())
 
-    /** How big it is, when the picker says so. */
-    val size: Long? = readSize()
+    /**
+     * How big it is, when the picker says so. A size of nothing or less is
+     * the picker not knowing, and is kept as not knowing: a transfer judged
+     * against a made-up size would delete a good upload as a short copy.
+     */
+    val size: Long? = readSize()?.takeIf { it > 0L }
 
     val entry: StorageFile = StorageFile(
         id = uri.toString(),
@@ -39,7 +49,7 @@ class PickedDocument(
         isDirectory = false,
         size = size,
         modifiedAt = null,
-        mimeType = context.contentResolver.getType(uri),
+        mimeType = runCatching { context.contentResolver.getType(uri) }.getOrNull(),
         providerId = PROVIDER_ID,
     )
 
@@ -68,11 +78,35 @@ class PickedDocument(
         throw unsupported()
     }
 
-    override suspend fun openRead(fileId: String): InputStream =
-        context.contentResolver.openInputStream(uri) ?: throw StorageException(
+    override suspend fun openRead(fileId: String): InputStream {
+        // Only the picked file is here; asking for anything else is a mistake
+        // upstream, and answering with this file would upload it under a
+        // name it was never picked for.
+        if (fileId != entry.id) {
+            throw StorageException(
+                StorageErrorKind.NOT_FOUND,
+                "That is not the file that was picked.",
+            )
+        }
+        return try {
+            context.contentResolver.openInputStream(uri)
+        } catch (error: FileNotFoundException) {
+            throw StorageException(
+                StorageErrorKind.NOT_FOUND,
+                "The file that was picked is no longer there.",
+                error,
+            )
+        } catch (error: SecurityException) {
+            throw StorageException(
+                StorageErrorKind.PERMISSION_DENIED,
+                "The phone would not open the file that was picked.",
+                error,
+            )
+        } ?: throw StorageException(
             StorageErrorKind.NOT_FOUND,
             "The phone would not open the file that was picked.",
         )
+    }
 
     override suspend fun openWrite(parentId: String, name: String, mimeType: String?): OutputStream =
         throw unsupported()
@@ -102,5 +136,14 @@ class PickedDocument(
 
     companion object {
         const val PROVIDER_ID = "phone-pick"
+
+        /**
+         * A display name as one file name: the last segment of whatever path
+         * it arrived as, or a plain fallback when nothing usable is left.
+         */
+        internal fun safeName(reported: String?): String {
+            val last = reported.orEmpty().replace('\\', '/').substringAfterLast('/')
+            return if (SftpPaths.isValidName(last)) last else "upload"
+        }
     }
 }

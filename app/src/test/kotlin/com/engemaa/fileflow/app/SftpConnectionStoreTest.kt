@@ -8,6 +8,8 @@ import org.junit.Test
 import com.engemaa.fileflow.app.sftp.KeyValueStore
 import com.engemaa.fileflow.app.sftp.SecretBox
 import com.engemaa.fileflow.app.sftp.SftpConnection
+import com.engemaa.fileflow.app.sftp.SftpAddress
+import com.engemaa.fileflow.app.sftp.SftpAuth
 import com.engemaa.fileflow.app.sftp.SftpConnectionStore
 
 class SftpConnectionStoreTest {
@@ -27,12 +29,19 @@ class SftpConnectionStoreTest {
         override fun keys(): Set<String> = values.keys.toSet()
     }
 
-    /** A box that is obviously not encryption, so the test can see what is stored. */
+    /**
+     * A box that is obviously not encryption, so the test can see what is stored.
+     * It does bind the additional data in, the way the real box does, so a
+     * secret sealed for one server does not open for another.
+     */
     private class ReversingBox : SecretBox {
         var destroyed = 0
-        override fun seal(plain: String): String = "sealed:" + plain.reversed()
-        override fun open(sealed: String): String? =
-            sealed.removePrefix("sealed:").takeIf { sealed.startsWith("sealed:") }?.reversed()
+        override fun seal(plain: String, aad: String): String =
+            "sealed:" + aad.hashCode() + ":" + plain.reversed()
+        override fun open(sealed: String, aad: String): String? {
+            val prefix = "sealed:" + aad.hashCode() + ":"
+            return sealed.removePrefix(prefix).takeIf { sealed.startsWith(prefix) }?.reversed()
+        }
         override fun destroy() {
             destroyed++
         }
@@ -115,8 +124,106 @@ class SftpConnectionStoreTest {
     @Test
     fun `a fingerprint is remembered on the connection`() {
         store.save(connection())
-        store.rememberFingerprint("c1", "SHA256:abc")
+        assertTrue(store.rememberFingerprint("c1", "SHA256:abc", replacing = null))
         assertEquals("SHA256:abc", store.find("c1")?.fingerprint)
+    }
+
+    @Test
+    fun `a remembered fingerprint is never silently overwritten`() {
+        store.save(connection())
+        store.rememberFingerprint("c1", "SHA256:abc", replacing = null)
+        // A second first-connection racing the first must not replace the pin.
+        assertTrue(!store.rememberFingerprint("c1", "SHA256:evil", replacing = null))
+        assertEquals("SHA256:abc", store.find("c1")?.fingerprint)
+        // Replacing the exact old spelling is the deliberate migration path.
+        assertTrue(store.rememberFingerprint("c1", "SHA256:def", replacing = "SHA256:abc"))
+        assertEquals("SHA256:def", store.find("c1")?.fingerprint)
+    }
+
+    @Test
+    fun `using and editing a server does not move it in the list`() {
+        store.save(connection("c1"), password = "one")
+        store.save(connection("c2", name = "Second"), password = "two")
+        store.markUsed("c1", at = 99L)
+        store.rememberFingerprint("c1", "SHA256:abc", replacing = null)
+        store.save(connection("c1", name = "Renamed"))
+        assertEquals(listOf("c1", "c2"), store.all().map { it.id })
+    }
+
+    @Test
+    fun `pointing a connection at another server drops its secret and host key`() {
+        store.save(
+            connection().copy(fingerprint = "SHA256:abc"),
+            password = "hunter2",
+        )
+        store.save(connection().copy(host = "other.test", fingerprint = "SHA256:abc"))
+        assertNull(store.find("c1")?.fingerprint)
+        assertNull(store.password("c1"))
+        assertFalse(store.hasPassword("c1"))
+    }
+
+    @Test
+    fun `changing the user drops the kept password too`() {
+        store.save(connection(), password = "hunter2")
+        store.save(connection().copy(user = "someone-else"))
+        assertNull(store.password("c1"))
+    }
+
+    @Test
+    fun `switching how it signs in deletes the other secret`() {
+        store.save(connection(), password = "hunter2")
+        store.save(connection().copy(auth = SftpAuth.KEY))
+        assertNull(store.password("c1"))
+        store.saveKey("c1", "key-text", "phrase")
+        assertEquals("key-text", store.keyText("c1"))
+        store.save(connection().copy(auth = SftpAuth.PASSWORD))
+        assertNull(store.keyText("c1"))
+        assertNull(store.keyPassphrase("c1"))
+    }
+
+    @Test
+    fun `an empty password is a password, and can be kept`() {
+        store.save(connection(), password = "")
+        assertTrue(store.hasPassword("c1"))
+        assertEquals("", store.password("c1"))
+    }
+
+    @Test
+    fun `a kept key's passphrase can be corrected without the key file`() {
+        store.save(connection().copy(auth = SftpAuth.KEY))
+        store.saveKey("c1", "key-text", "wrong")
+        store.saveKeyPassphrase("c1", "right")
+        assertEquals("key-text", store.keyText("c1"))
+        assertEquals("right", store.keyPassphrase("c1"))
+        assertTrue(store.find("c1")?.keyHasPassphrase == true)
+    }
+
+    @Test
+    fun `a pasted address is read as the host and port it means`() {
+        store.save(connection().copy(host = "sftp://ahmed@example.test:2222/files"))
+        val saved = store.find("c1")!!
+        assertEquals("example.test", saved.host)
+        assertEquals(2222, saved.port)
+        assertEquals("example.test" to 2222, SftpAddress.parse("example.test:2222"))
+        assertEquals("::1" to 22, SftpAddress.parse("[::1]:22"))
+        assertNull(SftpAddress.parse("example.test:ssh"))
+        assertNull(SftpAddress.parse("not a host"))
+        assertNull(SftpAddress.parse(""))
+    }
+
+    @Test
+    fun `an unreadable saved list is never overwritten`() {
+        list.putString("connections", "this is not json")
+        assertTrue(store.all().isEmpty())
+        assertTrue(runCatching { store.save(connection()) }.isFailure)
+        assertEquals("this is not json", list.values["connections"])
+    }
+
+    @Test
+    fun `a secret that cannot be opened does not count as kept`() {
+        store.save(connection())
+        secrets.putString("c1", "sealed-for-someone-else")
+        assertFalse(store.hasPassword("c1"))
     }
 
     @Test

@@ -33,6 +33,8 @@ fun SftpExitBar(
     onInternalStorage: () -> Unit,
     onDisconnect: () -> Unit,
     modifier: Modifier = Modifier,
+    // While a transfer runs, leaving would cut it: the way out waits.
+    enabled: Boolean = true,
 ) {
     FlowRow(
         modifier = modifier
@@ -42,7 +44,7 @@ fun SftpExitBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        OutlinedButton(onClick = onInternalStorage) {
+        OutlinedButton(onClick = onInternalStorage, enabled = enabled) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = null,
@@ -53,7 +55,7 @@ fun SftpExitBar(
                 style = MaterialTheme.typography.labelLarge,
             )
         }
-        OutlinedButton(onClick = onDisconnect) {
+        OutlinedButton(onClick = onDisconnect, enabled = enabled) {
             Icon(
                 Icons.Default.LinkOff,
                 contentDescription = null,

@@ -6,7 +6,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,7 +21,7 @@ class SftpProviderFailureTest {
 
     private val trust = object : HostKeyTrust {
         override fun remembered(): String? = null
-        override fun accept(fingerprint: String) = Unit
+        override fun accept(fingerprint: String, replacing: String?) = true
     }
 
     private fun provider(port: Int = 1) = SftpStorageProvider(
@@ -51,13 +50,37 @@ class SftpProviderFailureTest {
     }
 
     @Test
-    fun `a file that cannot be read is not a file`() = runBlocking {
+    fun `an unreachable server is an error, not an empty answer`() = runBlocking {
+        // get() used to answer null for every failure, so a dead server, a
+        // refused sign-in and a changed host key all read as "not there".
         val server = provider()
         try {
-            assertNull(withTimeout(40_000) { server.get("/nothing/here.txt") })
+            val failure = runCatching {
+                withTimeout(40_000) { server.get("/nothing/here.txt") }
+            }.exceptionOrNull()
+            assertTrue("the call has to fail, not answer null", failure is StorageException)
         } finally {
             server.closeNow()
         }
+    }
+
+    @Test
+    fun `each saved server is its own place`() {
+        val one = SftpStorageProvider(
+            host = "127.0.0.1", port = 1, user = "nobody",
+            credentials = SftpCredentials(password = "x"), trust = trust,
+            connectionId = "one",
+        )
+        val other = SftpStorageProvider(
+            host = "127.0.0.1", port = 1, user = "nobody",
+            credentials = SftpCredentials(password = "x"), trust = trust,
+            connectionId = "two",
+        )
+        // Everything keyed by place - the browser, its cache, favourites -
+        // tells servers apart by this, so two servers must never share it.
+        assertTrue(one.providerId != other.providerId)
+        one.closeNow()
+        other.closeNow()
     }
 
     @Test

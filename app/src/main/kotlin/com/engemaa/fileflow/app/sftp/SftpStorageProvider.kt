@@ -6,16 +6,26 @@ import com.engemaa.fileflow.core.storage.HostKeyChangedException
 import com.engemaa.fileflow.core.storage.StorageErrorKind
 import com.engemaa.fileflow.core.storage.StorageException
 import com.engemaa.fileflow.core.storage.StorageProvider
+import java.io.Closeable
+import java.io.FilterInputStream
+import java.io.FilterOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import org.apache.sshd.client.SshClient
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.apache.sshd.client.SshClient
 import org.apache.sshd.client.session.ClientSession
 import org.apache.sshd.sftp.client.SftpClient
 import org.apache.sshd.sftp.client.SftpClientFactory
@@ -30,23 +40,23 @@ import org.apache.sshd.sftp.client.SftpClientFactory
  */
 interface HostKeyTrust {
     fun remembered(): String?
-    fun accept(fingerprint: String)
+
+    /**
+     * Writes [fingerprint] down as the remembered key, replacing [replacing]
+     * (null on the first connection, the old spelling of the same key when a
+     * remembered fingerprint is being brought up to date). Returns whether the
+     * fingerprint is the one now remembered: if another connection pinned a
+     * different key in the meantime, this returns false and the connection
+     * being opened must not proceed on trust it never actually recorded.
+     */
+    fun accept(fingerprint: String, replacing: String?): Boolean
 }
 
 /**
- * A server, seen through the same contract as the phone's own storage.
- *
- * It says what it can do through [capabilities] rather than throwing at the moment he
- * tries: the browser reads that before it offers an action, so a place that cannot
- * rename or delete does not offer those actions at all.
- *
- * The connection is opened on first use and kept until [close]. Every call goes
- * through one session, because opening an SSH session per folder would be slow and
- * would hammer the server with logins.
- */
-/**
  * What a connection signs in with: a password, or a private key and the passphrase
- * that opens it. Exactly one of the two is used, so a refusal has one cause.
+ * that opens it. The editor keeps one method at a time, so a refusal has one
+ * cause; if both are ever handed in, both are offered, which is what a server
+ * asking for a key and then a password (partial authentication) needs.
  */
 data class SftpCredentials(
     val password: String? = null,
@@ -59,6 +69,20 @@ data class SftpCredentials(
     override fun toString(): String = "SftpCredentials(usable=$usable)"
 }
 
+/**
+ * A server, seen through the same contract as the phone's own storage.
+ *
+ * It says what it can do through [capabilities] rather than throwing at the moment he
+ * tries: the browser reads that before it offers an action, so a place that cannot
+ * rename or delete does not offer those actions at all.
+ *
+ * The connection is opened on first use and kept until [close]. Every call goes
+ * through one session, because opening an SSH session per folder would be slow and
+ * would hammer the server with logins. [providerId] names the saved connection,
+ * not just the protocol: two servers are two places, and everything keyed by
+ * place - the browser, the listing snapshot, favourites, tags - has to keep
+ * them apart or one server's files are shown, and acted on, as another's.
+ */
 class SftpStorageProvider(
     private val host: String,
     private val port: Int,
@@ -68,74 +92,45 @@ class SftpStorageProvider(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     /** Told when a sign-in actually succeeded, so a connection can be dated. */
     private val onOpened: (() -> Unit)? = null,
+    /** Which saved connection this is, so this server is its own place. */
+    connectionId: String? = null,
 ) : StorageProvider, AutoCloseable {
 
+    init {
+        require(host.isNotBlank()) { "An SFTP connection needs a host." }
+        require(user.isNotBlank()) { "An SFTP connection needs a user." }
+        require(port in 1..65535) { "An SFTP port is between 1 and 65535." }
+    }
+
+    override val providerId: String =
+        connectionId?.takeIf { it.isNotBlank() }?.let { "$PROVIDER_ID:$it" } ?: PROVIDER_ID
+
+    @Volatile
     private var client: SshClient? = null
+
+    @Volatile
     private var session: ClientSession? = null
+
+    @Volatile
+    private var sftp: SftpClient? = null
+
+    /**
+     * Which connection the fields above hold. Every open takes the next number,
+     * and a close, a timeout or a dropped line only ever tears down the number
+     * it belongs to - never a healthy connection opened after it.
+     */
+    @Volatile
+    private var serial: Long = 0L
+
+    /** The number the connection being opened right now will carry, or 0. */
+    @Volatile
+    private var openingSerial: Long = 0L
+
+    private var nextSerial: Long = 0L
 
     /** The account's home on this server, once the server has said where it is. */
     @Volatile
     private var home: String? = null
-    private var sftp: SftpClient? = null
-
-    /** One open or close at a time: two calls must never open two sessions or close one twice. */
-    private val connectionLock = Any()
-
-    /** Where a close runs: tearing a session down is network work, not drawing work. */
-    private val closeScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-
-    override val providerId: String = PROVIDER_ID
-
-    override suspend fun capabilities(fileId: String?): ProviderCapabilities =
-        ProviderCapabilities(
-            canRead = true,
-            canWrite = true,
-            canCreateDirectory = true,
-            canRename = true,
-            canDelete = true,
-            canUpload = true,
-            canDownload = true,
-            canSearch = false,
-            supportsStreaming = true,
-            supportsResume = false,
-        )
-
-    override suspend fun list(parentId: String): List<StorageFile> =
-        withContext(ioDispatcher) { withinTheListingTime { listNow(parentId) } }
-
-    /**
-     * Runs one request against the server with an end to it.
-     *
-     * A blocking read cannot be cancelled from the outside, so a request that never comes
-     * back is answered by dropping the session: that unblocks the read, and the screen is
-     * told the server stopped answering instead of showing a spinner for ever.
-     */
-    private suspend fun <T> withinTheListingTime(request: suspend () -> T): T = try {
-        kotlinx.coroutines.withTimeout(SftpTimeouts.LIST_MILLIS) { request() }
-    } catch (timedOut: kotlinx.coroutines.TimeoutCancellationException) {
-        closeNow()
-        throw StorageException(
-            StorageErrorKind.TIMEOUT,
-            "The server stopped answering.",
-            timedOut,
-        )
-    }
-
-    /**
-     * The account's home on this server, as the server itself answers.
-     *
-     * Asked once per connection, and forgotten when the connection is: it is what the
-     * browser's "/" means, and a server that will not say gets the plain root as before.
-     */
-    private fun homePath(): String {
-        home?.let { return it }
-        val answered = runCatching { sftp().canonicalPath(".") }.getOrNull()
-        val resolved = answered?.let { SftpPaths.normalise(it) }?.takeIf { it.isNotEmpty() }
-        if (resolved == null) homeWasGuessed = true
-        val settled = resolved ?: SftpPaths.ROOT
-        home = settled
-        return settled
-    }
 
     /**
      * Whether the home had to be guessed because the server would not say.
@@ -144,47 +139,188 @@ class SftpStorageProvider(
      * "realpath ." looks as if the app opens at the root. The screen says so rather than
      * leaving it unexplained.
      */
+    @Volatile
     var homeWasGuessed: Boolean = false
         private set
 
     override val startWasGuessed: Boolean get() = homeWasGuessed
 
-    override suspend fun startIdFor(path: String): String? = withContext(ioDispatcher) {
-        if (path.isBlank()) return@withContext SftpPaths.ROOT
-        SftpHome.browserId(homePath(), path)
+    /** One open at a time: two calls must never open two sessions. */
+    private val connectionLock = Any()
+
+    /** Resolving the home is one question, asked once, however many callers arrive. */
+    private val homeLock = Any()
+
+    /** Where a close and the request watchdogs run: network work, not drawing work. */
+    private val closeScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    /** A live session and the number it carries. */
+    private class Link(val sftp: SftpClient, val serial: Long)
+
+    /** A session taken out of the fields, ready to be closed outside the lock. */
+    private class Detached(
+        val sftp: SftpClient?,
+        val session: ClientSession?,
+        val client: SshClient?,
+    ) {
+        fun close(immediately: Boolean) {
+            runCatching { sftp?.close() }
+            runCatching { session?.close(immediately) }
+            runCatching { client?.stop() }
+        }
+    }
+
+    /** Wraps a failure from the batch consumer, which is not the server's failure. */
+    private class ConsumerFailure(cause: Throwable) : Exception(cause)
+
+    override suspend fun capabilities(fileId: String?): ProviderCapabilities {
+        val atRoot = fileId == null || SftpPaths.normalise(fileId) == SftpPaths.ROOT
+        return ProviderCapabilities(
+            canRead = true,
+            canWrite = true,
+            canCreateDirectory = true,
+            // The top folder is the account's home; it is not renamed or deleted.
+            canRename = !atRoot,
+            canDelete = !atRoot,
+            canUpload = true,
+            canDownload = true,
+            canSearch = false,
+            supportsStreaming = true,
+            supportsResume = false,
+        )
+    }
+
+    override suspend fun list(parentId: String): List<StorageFile> {
+        // A folder with many entries, or many links to look through, is a
+        // long job rather than a stalled one: each entry is progress.
+        val progress = AtomicLong(0L)
+        return request(progress) { link -> listNow(link, parentId, progress) }
+    }
+
+    /**
+     * Runs one request against the server with an end to it.
+     *
+     * Opening the connection comes first and is bounded by its own limits; the
+     * stall limit below covers only the request itself, so a slow sign-in is
+     * not counted against the folder being read. A blocking read cannot be
+     * cancelled from the outside, so a request that stops answering is ended
+     * by dropping its session from a watchdog - that unblocks the read, and
+     * the screen is told the server stopped answering instead of showing a
+     * spinner for ever. Work that arrives in pieces touches [progress] as it
+     * goes, so only a genuine stall, never a long job, is cut off.
+     */
+    private suspend fun <T> request(
+        progress: AtomicLong? = null,
+        block: suspend (Link) -> T,
+    ): T = withContext(ioDispatcher) {
+        val link = link()
+        val timedOut = AtomicBoolean(false)
+        val watchdog = closeScope.launch {
+            var seen = progress?.get() ?: 0L
+            var lastChange = System.currentTimeMillis()
+            while (true) {
+                delay(WATCHDOG_STEP_MILLIS)
+                val now = System.currentTimeMillis()
+                val current = progress?.get() ?: 0L
+                if (current != seen) {
+                    seen = current
+                    lastChange = now
+                }
+                if (now - lastChange >= SftpTimeouts.LIST_MILLIS) {
+                    timedOut.set(true)
+                    detach(link.serial, immediately = true)
+                    break
+                }
+            }
+        }
+        try {
+            block(link)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (consumer: ConsumerFailure) {
+            throw consumer.cause ?: consumer
+        } catch (error: Throwable) {
+            if (timedOut.get()) {
+                throw StorageException(
+                    StorageErrorKind.TIMEOUT,
+                    "The server stopped answering.",
+                    error,
+                )
+            }
+            dropIfBroken(error, link.serial)
+            throw SftpErrors.map(error)
+        } finally {
+            watchdog.cancel()
+        }
+    }
+
+    /**
+     * The account's home on this server, as the server itself answers.
+     *
+     * Asked once per connection, and forgotten when the connection is: it is what the
+     * browser's "/" means, and a server that will not say gets the plain root as before.
+     * Only the question itself may fail soft: a connection that never opened is an
+     * error to report, not a home to guess, or a refused sign-in would be retried
+     * by the operation that asked and count as a second failed login.
+     */
+    private fun homePath(link: Link): String {
+        home?.let { return it }
+        synchronized(homeLock) {
+            home?.let { return it }
+            val answered = try {
+                link.sftp.canonicalPath(".")
+            } catch (error: Throwable) {
+                if (SftpErrors.isBrokenConnection(error)) {
+                    detach(link.serial, immediately = true)
+                    throw SftpErrors.map(error)
+                }
+                null
+            }
+            val resolved = answered?.let { SftpPaths.normalise(it) }?.takeIf { it.isNotEmpty() }
+            homeWasGuessed = resolved == null
+            val settled = resolved ?: SftpPaths.ROOT
+            home = settled
+            return settled
+        }
+    }
+
+    override suspend fun startIdFor(path: String): String? {
+        if (path.isBlank()) return SftpPaths.ROOT
+        return request { link ->
+            val id = SftpHome.browserId(homePath(link), path) ?: return@request null
+            // A starting folder that is gone, or is a file, has no id to open:
+            // the browser falls back to the top folder and says why. A sign-in
+            // that was refused is not that, and is reported as itself.
+            val attributes = try {
+                link.sftp.stat(serverPath(link, id))
+            } catch (error: Throwable) {
+                if (SftpErrors.map(error).kind == StorageErrorKind.NOT_FOUND) {
+                    return@request null
+                }
+                throw error
+            }
+            if (attributes.isDirectory) id else null
+        }
     }
 
     /** The server path a browser id means, with the home standing in for the app's "/". */
-    private fun serverPath(id: String): String = SftpHome.serverPath(homePath(), id)
+    private fun serverPath(link: Link, id: String): String =
+        SftpHome.serverPath(homePath(link), id)
 
-    private fun listNow(parentId: String): List<StorageFile> {
+    private suspend fun listNow(
+        link: Link,
+        parentId: String,
+        progress: AtomicLong,
+    ): List<StorageFile> {
         val path = SftpPaths.normalise(parentId)
-        val entries = try {
-            sftp().readDir(serverPath(path))
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Throwable) {
-            dropIfBroken(error)
-            throw SftpErrors.map(error)
+        val entries = mutableListOf<StorageFile>()
+        readEntries(link, serverPath(link, path)) { entry ->
+            progress.incrementAndGet()
+            entryFile(link, path, entry)?.let { entries += it }
         }
-        return entries
-            .mapNotNull { entry ->
-                val name = entry.filename
-                if (name == "." || name == "..") return@mapNotNull null
-                val attributes = entry.attributes
-                val directory = attributes.isDirectory
-                StorageFile(
-                    id = SftpPaths.join(path, name),
-                    name = name,
-                    parentId = path,
-                    isDirectory = directory,
-                    size = if (directory) null else attributes.size,
-                    modifiedAt = attributes.modifyTime?.toMillis()?.takeIf { it > 0L },
-                    mimeType = null,
-                    providerId = PROVIDER_ID,
-                )
-            }
-            .sortedWith(compareByDescending<StorageFile> { it.isDirectory }.thenBy { it.name.lowercase() })
+        return entries.sortedWith(
+            compareByDescending<StorageFile> { it.isDirectory }.thenBy { it.name.lowercase() },
+        )
     }
 
     /**
@@ -197,285 +333,561 @@ class SftpStorageProvider(
     override suspend fun listInBatches(
         parentId: String,
         onBatch: suspend (items: List<StorageFile>, last: Boolean) -> Unit,
-    ) = withContext(ioDispatcher) { withinTheListingTime {
-        val path = SftpPaths.normalise(parentId)
-        val pending = ArrayList<StorageFile>(BATCH_SIZE)
-        try {
-            for (entry in sftp().readDir(serverPath(path))) {
-                val name = entry.filename
-                if (name == "." || name == "..") continue
-                val attributes = entry.attributes
-                val directory = attributes.isDirectory
-                pending += StorageFile(
-                    id = SftpPaths.join(path, name),
-                    name = name,
-                    parentId = path,
-                    isDirectory = directory,
-                    size = if (directory) null else attributes.size,
-                    modifiedAt = attributes.modifyTime?.toMillis()?.takeIf { it > 0L },
-                    mimeType = null,
-                    providerId = PROVIDER_ID,
-                )
-                if (pending.size >= BATCH_SIZE) {
-                    onBatch(pending.toList(), false)
-                    pending.clear()
+    ) {
+        val progress = AtomicLong(0L)
+        request(progress) { link ->
+            val path = SftpPaths.normalise(parentId)
+            val pending = ArrayList<StorageFile>(BATCH_SIZE)
+            suspend fun deliver(last: Boolean) {
+                progress.incrementAndGet()
+                try {
+                    onBatch(pending.toList(), last)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Throwable) {
+                    throw ConsumerFailure(error)
                 }
+                pending.clear()
             }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Throwable) {
-            dropIfBroken(error)
-            throw SftpErrors.map(error)
+            readEntries(link, serverPath(link, path)) { entry ->
+                entryFile(link, path, entry)?.let { pending += it }
+                if (pending.size >= BATCH_SIZE) deliver(false)
+            }
+            deliver(true)
         }
-        onBatch(pending.toList(), true)
-    } }
+    }
+
+    /**
+     * Walks one directory on the server, closing the directory handle however
+     * the walk ends. Abandoning the iterator without closing it leaks a handle
+     * on the server for every cancelled listing.
+     */
+    private suspend inline fun readEntries(
+        link: Link,
+        serverPath: String,
+        onEntry: suspend (SftpClient.DirEntry) -> Unit,
+    ) {
+        val iterator = link.sftp.readDir(serverPath).iterator()
+        try {
+            while (iterator.hasNext()) {
+                onEntry(iterator.next())
+            }
+        } finally {
+            (iterator as? Closeable)?.let { runCatching { it.close() } }
+        }
+    }
+
+    /**
+     * One listed entry as a file, or null for "." / ".." and for a name no
+     * folder can hold. A link is shown as what it points at - a link to a
+     * folder opens like a folder - and a broken link as the file it appears
+     * to be, so it can still be deleted.
+     */
+    private fun entryFile(
+        link: Link,
+        parentPath: String,
+        entry: SftpClient.DirEntry,
+    ): StorageFile? {
+        val name = entry.filename
+        if (name == "." || name == ".." || !SftpPaths.isValidName(name)) return null
+        val id = SftpPaths.join(parentPath, name)
+        val attributes = entry.attributes
+        val shown = if (attributes.isSymbolicLink) {
+            runCatching { link.sftp.stat(serverPath(link, id)) }.getOrNull() ?: attributes
+        } else {
+            attributes
+        }
+        return StorageFile(
+            id = id,
+            name = name,
+            parentId = parentPath,
+            isDirectory = shown.isDirectory,
+            size = if (shown.isDirectory) null else shown.size,
+            modifiedAt = shown.modifyTime?.toMillis()?.takeIf { it > 0L },
+            mimeType = null,
+            providerId = providerId,
+        )
+    }
 
     override suspend fun get(fileId: String): StorageFile? =
-        withContext(ioDispatcher) { withinTheListingTime { getNow(fileId) } }
+        request { link -> getNow(link, fileId) }
 
-    private fun getNow(fileId: String): StorageFile? {
+    /**
+     * One entry by id, or null when it is not there. Only "not there" is null:
+     * a refused sign-in, a changed host key or a dead line are errors, and
+     * reporting them as a missing file sends every caller looking in the
+     * wrong place.
+     */
+    private fun getNow(link: Link, fileId: String): StorageFile? {
         val path = SftpPaths.normalise(fileId)
+        val server = serverPath(link, path)
         val attributes = try {
-            sftp().stat(serverPath(path))
-        } catch (cancelled: CancellationException) {
-            throw cancelled
+            link.sftp.lstat(server)
         } catch (error: Throwable) {
-            return null
+            if (SftpErrors.map(error).kind == StorageErrorKind.NOT_FOUND) return null
+            throw error
         }
-        val directory = attributes.isDirectory
+        val shown = if (attributes.isSymbolicLink) {
+            runCatching { link.sftp.stat(server) }.getOrNull() ?: attributes
+        } else {
+            attributes
+        }
         return StorageFile(
             id = path,
             name = SftpPaths.nameOf(path),
             parentId = SftpPaths.parentOf(path),
-            isDirectory = directory,
-            size = if (directory) null else attributes.size,
-            modifiedAt = attributes.modifyTime?.toMillis()?.takeIf { it > 0L },
+            isDirectory = shown.isDirectory,
+            size = if (shown.isDirectory) null else shown.size,
+            modifiedAt = shown.modifyTime?.toMillis()?.takeIf { it > 0L },
             mimeType = null,
-            providerId = PROVIDER_ID,
+            providerId = providerId,
         )
     }
 
     override suspend fun openRead(fileId: String): InputStream =
-        withContext(ioDispatcher) {
-            try {
-                sftp().read(serverPath(SftpPaths.normalise(fileId)))
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Throwable) {
-                dropIfBroken(error)
-                throw SftpErrors.map(error)
+        request { link ->
+            val server = serverPath(link, SftpPaths.normalise(fileId))
+            val attributes = link.sftp.stat(server)
+            if (attributes.isDirectory || attributes.isOther) {
+                throw StorageException(
+                    StorageErrorKind.NOT_SUPPORTED,
+                    "That cannot be opened as a file.",
+                )
+            }
+            MappedInputStream(link.sftp.read(server), link.serial)
+        }
+
+    override suspend fun createDirectory(parentId: String, name: String): StorageFile {
+        requireValidName(name)
+        return request { link ->
+            val path = SftpPaths.join(parentId, name)
+            if (existsNow(link, path)) throw nameConflict()
+            link.sftp.mkdir(serverPath(link, path))
+            runCatching { getNow(link, path) }.getOrNull() ?: StorageFile(
+                id = path,
+                name = name,
+                parentId = SftpPaths.normalise(parentId),
+                isDirectory = true,
+                size = null,
+                modifiedAt = null,
+                mimeType = null,
+                providerId = providerId,
+            )
+        }
+    }
+
+    override suspend fun rename(fileId: String, newName: String): StorageFile {
+        requireValidName(newName)
+        val from = SftpPaths.normalise(fileId)
+        if (from == SftpPaths.ROOT) {
+            throw StorageException(
+                StorageErrorKind.NOT_SUPPORTED,
+                "The top folder on a server cannot be renamed.",
+            )
+        }
+        return request { link ->
+            val to = SftpPaths.join(SftpPaths.parentOf(from), newName)
+            if (to == from) {
+                return@request getNow(link, from) ?: throw StorageException(
+                    StorageErrorKind.NOT_FOUND,
+                    "That is not on the server any more.",
+                )
+            }
+            // Renaming onto a name that is taken is refused here, plainly,
+            // rather than left to the server: some overwrite the other file.
+            if (existsNow(link, to)) throw nameConflict()
+            val wasDirectory = runCatching {
+                link.sftp.lstat(serverPath(link, from)).isDirectory
+            }.getOrDefault(false)
+            link.sftp.rename(serverPath(link, from), serverPath(link, to))
+            runCatching { getNow(link, to) }.getOrNull() ?: StorageFile(
+                id = to,
+                name = newName,
+                parentId = SftpPaths.parentOf(to),
+                isDirectory = wasDirectory,
+                size = null,
+                modifiedAt = null,
+                mimeType = null,
+                providerId = providerId,
+            )
+        }
+    }
+
+    override suspend fun delete(fileId: String) {
+        val path = SftpPaths.normalise(fileId)
+        if (path == SftpPaths.ROOT) {
+            throw StorageException(
+                StorageErrorKind.NOT_SUPPORTED,
+                "The top folder on a server cannot be deleted.",
+            )
+        }
+        val progress = AtomicLong(0L)
+        request(progress) { link -> deleteNow(link, path, progress) }
+    }
+
+    /**
+     * Deletes a file, a link, or a folder with everything in it.
+     *
+     * lstat, never stat: a link is deleted as a link. Following it would empty
+     * the folder it points at - possibly outside the home - and then fail on
+     * the link itself, leaving the damage done and the link still there. A
+     * folder is emptied first because SFTP removes only empty folders, and
+     * the walk is a stack rather than recursion so a deep tree cannot take
+     * the app down with it. Each folder's entries are collected and its
+     * handle closed before anything inside it is removed.
+     */
+    private suspend fun deleteNow(link: Link, path: String, progress: AtomicLong) {
+        val server = serverPath(link, path)
+        val attributes = link.sftp.lstat(server)
+        if (!attributes.isDirectory) {
+            link.sftp.remove(server)
+            return
+        }
+        val folders = ArrayDeque<String>()
+        val emptied = mutableListOf<String>()
+        folders.addLast(server)
+        while (folders.isNotEmpty()) {
+            currentCoroutineContext().ensureActive()
+            val folder = folders.removeLast()
+            emptied += folder
+            val children = mutableListOf<Pair<String, Boolean>>()
+            readEntries(link, folder) { entry ->
+                val name = entry.filename
+                if (name == "." || name == ".." || !SftpPaths.isValidName(name)) {
+                    return@readEntries
+                }
+                // Entry attributes describe the entry itself, so a link to a
+                // folder is a file here and is removed as a link below.
+                progress.incrementAndGet()
+                children += SftpPaths.join(folder, name) to entry.attributes.isDirectory
+            }
+            for ((child, isDirectory) in children) {
+                currentCoroutineContext().ensureActive()
+                progress.incrementAndGet()
+                if (isDirectory) folders.addLast(child) else link.sftp.remove(child)
             }
         }
-
-    override suspend fun createDirectory(parentId: String, name: String): StorageFile =
-        withContext(ioDispatcher) { createDirectoryNow(parentId, name) }
-
-    private fun createDirectoryNow(parentId: String, name: String): StorageFile {
-        val path = SftpPaths.join(parentId, name)
-        try {
-            sftp().mkdir(serverPath(path))
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Throwable) {
-            dropIfBroken(error)
-            throw SftpErrors.map(error)
+        // Deepest first: a folder goes only once everything under it has gone.
+        for (folder in emptied.asReversed()) {
+            currentCoroutineContext().ensureActive()
+            progress.incrementAndGet()
+            link.sftp.rmdir(folder)
         }
-        return getNow(path) ?: StorageFile(
-            id = path,
-            name = name,
-            parentId = SftpPaths.normalise(parentId),
-            isDirectory = true,
-            size = null,
-            modifiedAt = null,
-            mimeType = null,
-            providerId = PROVIDER_ID,
-        )
-    }
-
-    override suspend fun rename(fileId: String, newName: String): StorageFile =
-        withContext(ioDispatcher) { renameNow(fileId, newName) }
-
-    private fun renameNow(fileId: String, newName: String): StorageFile {
-        val from = SftpPaths.normalise(fileId)
-        val to = SftpPaths.join(SftpPaths.parentOf(from), newName)
-        try {
-            sftp().rename(serverPath(from), serverPath(to))
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Throwable) {
-            dropIfBroken(error)
-            throw SftpErrors.map(error)
-        }
-        return getNow(to) ?: StorageFile(
-            id = to,
-            name = newName,
-            parentId = SftpPaths.parentOf(to),
-            isDirectory = false,
-            size = null,
-            modifiedAt = null,
-            mimeType = null,
-            providerId = PROVIDER_ID,
-        )
-    }
-
-    override suspend fun delete(fileId: String) =
-        withContext(ioDispatcher) { deleteNow(fileId) }
-
-    private fun deleteNow(fileId: String) {
-        val path = SftpPaths.normalise(fileId)
-        try {
-            // A folder is emptied first: SFTP's remove is for files, and rmdir only
-            // removes an empty folder, so a folder with anything in it would fail
-            // halfway and leave a half-deleted tree behind.
-            val server = serverPath(path)
-            val attributes = sftp().stat(server)
-            if (attributes.isDirectory) deleteFolder(server) else sftp().remove(server)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Throwable) {
-            dropIfBroken(error)
-            throw SftpErrors.map(error)
-        }
-    }
-
-    private fun deleteFolder(path: String) {
-        sftp().readDir(path).forEach { entry ->
-            val name = entry.filename
-            if (name == "." || name == "..") return@forEach
-            val child = SftpPaths.join(path, name)
-            if (entry.attributes.isDirectory) deleteFolder(child) else sftp().remove(child)
-        }
-        sftp().rmdir(path)
     }
 
     override suspend fun openWrite(
         parentId: String,
         name: String,
         mimeType: String?,
-    ): OutputStream = withContext(ioDispatcher) {
-        val path = SftpPaths.join(parentId, name)
-        try {
-            sftp().write(serverPath(path))
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Throwable) {
-            dropIfBroken(error)
-            throw SftpErrors.map(error)
+    ): OutputStream {
+        requireValidName(name)
+        return request { link ->
+            val path = SftpPaths.join(parentId, name)
+            MappedOutputStream(link.sftp.write(serverPath(link, path)), link.serial)
         }
     }
 
     /**
-     * Opens the connection, checking the host key before the password is used.
-     *
-     * The order matters: the key is verified while the session is being set up, so a
-     * server that is not the one expected never receives the password at all.
+     * Whether a name is taken, spelled exactly. A server's names are
+     * case-sensitive, so "file.txt" beside "File.txt" is a different file,
+     * not a clash.
      */
-    private fun sftp(): SftpClient = synchronized(connectionLock) {
-        val cached = sftp
-        if (cached != null && cached.isOpen && session?.isOpen == true) return cached
-        // A session that closed is not reusable, and keeping it would make every
-        // later call fail for a reason that has nothing to do with what was asked.
-        if (cached != null) closeNow()
-        openConnection()
+    override suspend fun exists(parentId: String, name: String): Boolean {
+        if (!SftpPaths.isValidName(name)) return false
+        return request { link -> existsNow(link, SftpPaths.join(parentId, name)) }
+    }
+
+    private fun existsNow(link: Link, path: String): Boolean = try {
+        link.sftp.lstat(serverPath(link, path))
+        true
+    } catch (error: Throwable) {
+        if (SftpErrors.map(error).kind == StorageErrorKind.NOT_FOUND) false else throw error
+    }
+
+    private fun requireValidName(name: String) {
+        if (!SftpPaths.isValidName(name)) {
+            throw StorageException(
+                StorageErrorKind.INVALID_NAME,
+                "That name cannot be used on a server.",
+            )
+        }
+    }
+
+    private fun nameConflict() = StorageException(
+        StorageErrorKind.NAME_CONFLICT,
+        "Something with that name is already there.",
+    )
+
+    /**
+     * The live session, opening it on first use. Opening holds the lock, so
+     * two callers arriving together share the one sign-in instead of racing
+     * two; a session that has closed is forgotten rather than reused.
+     */
+    private fun link(): Link {
+        var stale: Detached? = null
+        try {
+            return synchronized(connectionLock) {
+                val cached = sftp
+                if (cached != null && cached.isOpen && session?.isOpen == true) {
+                    return@synchronized Link(cached, serial)
+                }
+                if (cached != null || session != null || client != null) {
+                    stale = detachLocked()
+                }
+                val mine = ++nextSerial
+                openingSerial = mine
+                try {
+                    openConnection(mine)
+                } finally {
+                    openingSerial = 0L
+                }
+                Link(sftp!!, mine)
+            }
+        } finally {
+            stale?.close(immediately = true)
+        }
     }
 
     /** Forgets a connection that died, so the next call opens a fresh one. */
-    private fun dropIfBroken(error: Throwable) {
-        if (SftpErrors.isBrokenConnection(error) || session?.isOpen == false) closeNow()
+    private fun dropIfBroken(error: Throwable, serial: Long) {
+        if (SftpErrors.isBrokenConnection(error) || session?.isOpen == false) {
+            detach(serial, immediately = true)
+        }
     }
 
-    private fun openConnection(): SftpClient {
-        val sshClient = SshClient.setUpDefaultClient()
-        sshClient.serverKeyVerifier = org.apache.sshd.client.keyverifier.ServerKeyVerifier { _, _, key ->
-            val fingerprint = SftpFingerprints.of(key.encoded)
-            when (SftpHostKeys.decide(trust.remembered(), fingerprint)) {
-                HostKeyDecision.CHANGED -> throw HostKeyChangedException(
-                    remembered = trust.remembered().orEmpty(),
-                    current = fingerprint,
-                )
-                HostKeyDecision.FIRST_TIME -> {
-                    trust.accept(fingerprint)
-                    true
-                }
-                HostKeyDecision.MATCH -> true
-            }
+    /**
+     * Takes the session numbered [expected] out of the fields and closes it
+     * outside the lock, or does nothing when a newer session has taken its
+     * place. A null [expected] closes whatever is there.
+     */
+    private fun detach(expected: Long?, immediately: Boolean): Boolean {
+        val detached = synchronized(connectionLock) {
+            if (expected != null && serial != expected) return false
+            detachLocked()
+        } ?: return false
+        detached.close(immediately)
+        return true
+    }
+
+    /** The fields, emptied. The caller holds [connectionLock]. */
+    private fun detachLocked(): Detached? {
+        val detached = Detached(sftp, session, client)
+        sftp = null
+        session = null
+        client = null
+        serial = 0L
+        // A new connection may be a different account, so where its home is has
+        // to be asked again rather than remembered.
+        home = null
+        homeWasGuessed = false
+        return if (detached.sftp == null && detached.session == null && detached.client == null) {
+            null
+        } else {
+            detached
         }
-        // A session that sits idle for too long is treated as gone rather than
-        // left to hang the next call on a socket that will never answer.
+    }
+
+    /**
+     * Opens the connection, checking the host key before any secret is used.
+     *
+     * The order matters: the key is verified while the session is being set up, so a
+     * server that is not the one expected never receives the password at all. A key
+     * that cannot even be read is found out before dialling, so it costs no login
+     * attempt and pins no host key.
+     */
+    private fun openConnection(mine: Long): SftpClient {
+        if (!credentials.usable) {
+            throw StorageException(
+                StorageErrorKind.NOT_SUPPORTED,
+                "This server has nothing kept to sign in with.",
+            )
+        }
+        val keyPairs = credentials.keyText?.let { text ->
+            val pairs = try {
+                readKeyPairs(text, credentials.keyPassphrase)
+            } catch (error: Throwable) {
+                throw StorageException(
+                    StorageErrorKind.UNKNOWN,
+                    "The kept key could not be read. If it has a passphrase, the " +
+                        "passphrase may be wrong.",
+                    error,
+                )
+            }
+            if (pairs.isEmpty()) {
+                throw StorageException(
+                    StorageErrorKind.UNKNOWN,
+                    "The kept key could not be read. If it has a passphrase, the " +
+                        "passphrase may be wrong.",
+                )
+            }
+            pairs
+        }
+
+        // A changed key is remembered here and reported as itself after the
+        // connection fails, instead of being thrown through the library -
+        // which wraps it, retries it, and renames it "could not be reached".
+        val changedKey = AtomicReference<HostKeyChangedException?>(null)
+        val trustFailure = AtomicReference<Throwable?>(null)
+        val sshClient = SshClient.setUpDefaultClient()
+        sshClient.serverKeyVerifier =
+            org.apache.sshd.client.keyverifier.ServerKeyVerifier { _, _, key ->
+                verifyHostKey(key, changedKey, trustFailure)
+            }
+        // A heartbeat keeps a quiet session warm through NATs and notices a
+        // dead one; the idle limit is only a long backstop behind it.
+        org.apache.sshd.core.CoreModuleProperties.HEARTBEAT_INTERVAL.set(
+            sshClient,
+            java.time.Duration.ofMillis(SftpTimeouts.HEARTBEAT_MILLIS),
+        )
+        org.apache.sshd.core.CoreModuleProperties.HEARTBEAT_NO_REPLY_MAX.set(
+            sshClient,
+            SftpTimeouts.HEARTBEAT_NO_REPLY_MAX,
+        )
         org.apache.sshd.core.CoreModuleProperties.IDLE_TIMEOUT.set(
             sshClient,
             java.time.Duration.ofMillis(SftpTimeouts.IDLE_MILLIS),
         )
+
         val newSession = try {
             // Starting the client loads the library's own machinery, so it is inside the
             // guard too: a failure here is the server being unreachable in the app's terms,
             // not something that should take the app down with it.
             sshClient.start()
-            connectWithOneRetry(sshClient)
-        } catch (cancelled: CancellationException) {
-            runCatching { sshClient.stop() }
-            throw cancelled
+            connectWithOneRetry(sshClient, changedKey)
         } catch (error: Throwable) {
             runCatching { sshClient.stop() }
+            changedKey.get()?.let { throw it }
+            trustFailure.get()?.let { failure ->
+                throw StorageException(
+                    StorageErrorKind.UNKNOWN,
+                    "The server's key could not be saved, so the connection was stopped.",
+                    failure,
+                )
+            }
             throw SftpErrors.unreachable(error)
         }
 
-        when {
-            credentials.keyText != null -> {
-                val pairs = try {
-                    readKeyPairs(credentials.keyText, credentials.keyPassphrase)
-                } catch (cancelled: CancellationException) {
-                    runCatching { newSession.close() }
-                    runCatching { sshClient.stop() }
-                    throw cancelled
-                } catch (error: Throwable) {
-                    runCatching { newSession.close() }
-                    runCatching { sshClient.stop() }
-                    throw StorageException(
-                        StorageErrorKind.UNKNOWN,
-                        "The kept key could not be read. If it has a passphrase, the " +
-                            "passphrase may be wrong.",
-                        error,
-                    )
-                }
-                pairs.forEach { newSession.addPublicKeyIdentity(it) }
-            }
-            credentials.password != null -> newSession.addPasswordIdentity(credentials.password)
-            else -> {
-                runCatching { newSession.close() }
-                runCatching { sshClient.stop() }
-                throw StorageException(
-                    StorageErrorKind.NOT_SUPPORTED,
-                    "This server has nothing kept to sign in with.",
-                )
-            }
-        }
         try {
+            keyPairs?.forEach { newSession.addPublicKeyIdentity(it) }
+            credentials.password?.let { newSession.addPasswordIdentity(it) }
             newSession.auth().verify(SftpTimeouts.AUTH_MILLIS)
-            onOpened?.invoke()
-        } catch (cancelled: CancellationException) {
-            runCatching { newSession.close() }
-            runCatching { sshClient.stop() }
-            throw cancelled
         } catch (error: Throwable) {
-            runCatching { newSession.close() }
+            runCatching { newSession.close(true) }
             runCatching { sshClient.stop() }
             throw SftpErrors.map(error)
         }
-        val channel = SftpClientFactory.instance().createSftpClient(newSession)
+
+        // The SFTP channel is part of opening: a server that signs in but
+        // refuses the subsystem has not opened, and leaving the session
+        // behind would leak it on every attempt.
+        val channel = try {
+            SftpClientFactory.instance().createSftpClient(newSession)
+        } catch (error: Throwable) {
+            runCatching { newSession.close(true) }
+            runCatching { sshClient.stop() }
+            throw SftpErrors.map(error)
+        }
+
         client = sshClient
         session = newSession
         sftp = channel
+        serial = mine
+        // Only a sign-in that reached a working SFTP channel dates the connection.
+        runCatching { onOpened?.invoke() }
         return channel
+    }
+
+    /**
+     * Decides about the key a server offered, during key exchange, before any
+     * secret is offered. Returning false stops the connection; the reason is
+     * kept aside so it can be reported as itself.
+     *
+     * A server with a certificate is asked about twice - its authority's key,
+     * then its own - so a refusal on the first question is only a candidate
+     * until the second is answered: either key matching the remembered one
+     * is the server that was trusted.
+     */
+    private fun verifyHostKey(
+        key: java.security.PublicKey,
+        changedKey: AtomicReference<HostKeyChangedException?>,
+        trustFailure: AtomicReference<Throwable?>,
+    ): Boolean {
+        // The SSH wire encoding, so the fingerprint is the one ssh-keygen
+        // prints. Older builds hashed the Java encoding instead; a remembered
+        // fingerprint in that spelling still proves the same key, and is
+        // brought up to date rather than reported as a changed key.
+        val fingerprint = org.apache.sshd.common.config.keys.KeyUtils.getFingerPrint(key)
+            ?.takeIf { it.startsWith("SHA256:") }
+            ?: key.encoded?.let { SftpFingerprints.of(it) }
+            ?: return false
+        val remembered = trust.remembered()
+        return when (SftpHostKeys.decide(remembered, fingerprint)) {
+            HostKeyDecision.MATCH -> {
+                changedKey.set(null)
+                true
+            }
+            HostKeyDecision.FIRST_TIME ->
+                pinHostKey(fingerprint, replacing = null, changedKey, trustFailure)
+            HostKeyDecision.CHANGED -> {
+                val legacy = key.encoded?.let { SftpFingerprints.of(it) }
+                if (remembered != null && legacy != null &&
+                    SftpFingerprints.same(remembered, legacy)
+                ) {
+                    pinHostKey(fingerprint, replacing = remembered, changedKey, trustFailure)
+                } else {
+                    changedKey.set(
+                        HostKeyChangedException(
+                            remembered = remembered.orEmpty(),
+                            current = fingerprint,
+                        ),
+                    )
+                    false
+                }
+            }
+        }
+    }
+
+    /** Writes a first-seen (or re-spelled) fingerprint down, and checks it stuck. */
+    private fun pinHostKey(
+        fingerprint: String,
+        replacing: String?,
+        changedKey: AtomicReference<HostKeyChangedException?>,
+        trustFailure: AtomicReference<Throwable?>,
+    ): Boolean {
+        val pinned = try {
+            trust.accept(fingerprint, replacing)
+        } catch (error: Throwable) {
+            trustFailure.set(error)
+            return false
+        }
+        if (pinned) {
+            changedKey.set(null)
+            return true
+        }
+        // Another connection pinned a key first. The same key is fine; a
+        // different one is exactly the change pinning exists to catch.
+        val now = trust.remembered()
+        if (now != null && SftpFingerprints.same(now, fingerprint)) {
+            changedKey.set(null)
+            return true
+        }
+        changedKey.set(
+            HostKeyChangedException(remembered = now.orEmpty(), current = fingerprint),
+        )
+        return false
     }
 
     /**
      * Opens the connection, trying once more if it never opened at all.
      *
-     * A retry here is only for a connection that failed: the password and the key
-     * are offered after this, so a retry can never be a second failed login.
+     * A retry here is only for a line that failed: the password and the key
+     * are offered after this, so a retry can never be a second failed login,
+     * and a changed host key or a name that does not exist is never retried.
      */
-    private fun connectWithOneRetry(sshClient: SshClient): ClientSession {
+    private fun connectWithOneRetry(
+        sshClient: SshClient,
+        changedKey: AtomicReference<HostKeyChangedException?>,
+    ): ClientSession {
         var attempt = 1
         while (true) {
             try {
@@ -483,8 +895,17 @@ class SftpStorageProvider(
                     .verify(SftpTimeouts.CONNECT_MILLIS)
                     .session
             } catch (error: Exception) {
-                if (!SftpTimeouts.worthAnotherTry(attempt, connectionFailed = true)) throw error
-                Thread.sleep(SftpTimeouts.delayBefore(attempt))
+                if (changedKey.get() != null ||
+                    !SftpTimeouts.worthAnotherTry(attempt, error)
+                ) {
+                    throw error
+                }
+                try {
+                    Thread.sleep(SftpTimeouts.delayBefore(attempt))
+                } catch (interrupted: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw error
+                }
                 attempt++
             }
         }
@@ -492,11 +913,15 @@ class SftpStorageProvider(
 
     /**
      * Reads a private key out of the text the user imported, using the passphrase
-     * when the key carries one. Nothing here writes the key or the passphrase
-     * anywhere: both stay in memory for the length of the connection.
+     * when the key carries one. The aggregate reader takes every form the import
+     * accepts - OpenSSH, traditional PEM and PKCS#8. Nothing here writes the key
+     * or the passphrase anywhere: both stay in memory for the connection.
      */
-    private fun readKeyPairs(keyText: String, passphrase: String?): Collection<java.security.KeyPair> =
-        org.apache.sshd.common.config.keys.loader.openssh.OpenSSHKeyPairResourceParser.INSTANCE
+    private fun readKeyPairs(
+        keyText: String,
+        passphrase: String?,
+    ): Collection<java.security.KeyPair> =
+        org.apache.sshd.common.util.security.SecurityUtils.getKeyPairResourceParser()
             .loadKeyPairs(
                 null,
                 null,
@@ -504,32 +929,80 @@ class SftpStorageProvider(
                     passphrase.orEmpty()
                 },
                 java.io.StringReader(keyText),
-            )
+            ) ?: emptyList()
 
     /**
      * Closes the connection without making the caller wait for it.
      *
      * A screen going away calls this, and a screen goes away on the drawing thread. On a
      * server that is not answering, closing the session can sit there for seconds: on that
-     * thread it is the app freezing, and a session torn down while it is still connecting is
-     * how a server that does not load takes the app with it.
+     * thread it is the app freezing. The close names the session it belongs to, so a
+     * connection opened after it - the same server opened again - is never the one
+     * it tears down.
      */
     override fun close() {
-        closeScope.launch { closeNow() }
+        val target = openingSerial.takeIf { it != 0L } ?: serial
+        if (target == 0L) return
+        closeScope.launch { detach(target, immediately = false) }
     }
 
     /** Closes here and now. The tests use it, and so does a call that found the link dead. */
     internal fun closeNow() {
-        synchronized(connectionLock) {
-            runCatching { sftp?.close() }
-            runCatching { session?.close() }
-            runCatching { client?.stop() }
-            sftp = null
-            session = null
-            client = null
-            // A new connection may be a different account, so where its home is has to be
-            // asked again rather than remembered.
-            home = null
+        detach(null, immediately = true)
+    }
+
+    /**
+     * A download stream whose failures are said in the app's own terms, like
+     * every other failure, instead of reaching the caller as a raw library
+     * exception. Closing twice is harmless.
+     */
+    private inner class MappedInputStream(
+        delegate: InputStream,
+        private val serial: Long,
+    ) : FilterInputStream(delegate) {
+        private val closed = AtomicBoolean(false)
+
+        override fun read(): Int = mapped { super.read() }
+        override fun read(bytes: ByteArray, offset: Int, length: Int): Int =
+            mapped { super.read(bytes, offset, length) }
+        override fun skip(count: Long): Long = mapped { super.skip(count) }
+        override fun available(): Int = mapped { super.available() }
+
+        override fun close() {
+            if (!closed.compareAndSet(false, true)) return
+            mapped { super.close() }
+        }
+
+        private fun <T> mapped(block: () -> T): T = try {
+            block()
+        } catch (error: IOException) {
+            dropIfBroken(error, serial)
+            throw SftpErrors.map(error)
+        }
+    }
+
+    /** An upload stream, with the same plain failures as [MappedInputStream]. */
+    private inner class MappedOutputStream(
+        delegate: OutputStream,
+        private val serial: Long,
+    ) : FilterOutputStream(delegate) {
+        private val closed = AtomicBoolean(false)
+
+        override fun write(byte: Int) = mapped { super.write(byte) }
+        override fun write(bytes: ByteArray, offset: Int, length: Int) =
+            mapped { super.write(bytes, offset, length) }
+        override fun flush() = mapped { super.flush() }
+
+        override fun close() {
+            if (!closed.compareAndSet(false, true)) return
+            mapped { super.close() }
+        }
+
+        private fun <T> mapped(block: () -> T): T = try {
+            block()
+        } catch (error: IOException) {
+            dropIfBroken(error, serial)
+            throw SftpErrors.map(error)
         }
     }
 
@@ -538,5 +1011,8 @@ class SftpStorageProvider(
 
         /** How many entries are handed on at a time while a folder is being read. */
         private const val BATCH_SIZE = 200
+
+        /** How often the watchdog looks at a request that is still running. */
+        private const val WATCHDOG_STEP_MILLIS = 1_000L
     }
 }

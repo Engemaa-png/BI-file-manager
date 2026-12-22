@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -190,8 +191,12 @@ internal fun BrowserHost(
     automationCopyMemory: CopyMemoryStore? = null,
     sftpConnections: SftpConnectionStore? = null,
     onBrowseSftp: (SftpConnection) -> Unit = {},
-    /** A bar at the bottom of the list, for a place that needs a way out of its own. */
-    footer: (@Composable () -> Unit)? = null,
+    /**
+     * A bar at the bottom of the list, for a place that needs a way out of its
+     * own. It is told whether work is running, so leaving can wait until a
+     * transfer is done instead of cutting it.
+     */
+    footer: (@Composable (busy: Boolean) -> Unit)? = null,
     /** A Settings section to open on arrival, and the signal that it has been opened. */
     startSettingsSection: String? = null,
     onSettingsSectionOpened: () -> Unit = {},
@@ -433,6 +438,7 @@ internal fun BrowserHost(
     // Carrying files between the phone and a server: the one direction the
     // browser cannot do on its own, because a phone folder and a server are two
     // different places. Everything else about it matches a copy in place.
+    val uploadScope = rememberCoroutineScope()
     val uploadPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -442,15 +448,19 @@ internal fun BrowserHost(
             viewModel.showMessage(context.getString(R.string.app_no_folder_here))
             return@rememberLauncherForActivityResult
         }
-        val picked = PickedDocument(context, uri)
-        viewModel.carryAcross(
-            files = listOf(picked.entry),
-            other = picked,
-            intoFolderId = folderId,
-            label = context.getString(R.string.app_upload),
-            where = root.displayName,
-            fromThisPlace = false,
-        )
+        // Asking the other app about the file can be slow, so it is not
+        // asked on the screen's thread.
+        uploadScope.launch {
+            val picked = withContext(Dispatchers.IO) { PickedDocument(context, uri) }
+            viewModel.carryAcross(
+                files = listOf(picked.entry),
+                other = picked,
+                intoFolderId = folderId,
+                label = context.getString(R.string.app_upload),
+                where = root.displayName,
+                fromThisPlace = false,
+            )
+        }
     }
     val savePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
@@ -587,11 +597,28 @@ internal fun BrowserHost(
         val id = state.folderId ?: return@LaunchedEffect
         onFolderChanged(id, state.crumbs.lastOrNull()?.name.orEmpty())
     }
-    val carriedServers = remember { mutableStateMapOf<String, SftpStorageProvider>() }
+    // Each opened server is kept with the connection it was opened for. If
+    // that connection is edited - another host, another user, another way
+    // in - the kept one is for the old server and must not be used again
+    // under the new name.
+    val carriedServers = remember {
+        mutableStateMapOf<String, Pair<SftpConnection, SftpStorageProvider>>()
+    }
+    // Servers replaced while a copy may still be using them: closed when
+    // this screen goes, not under the copy.
+    val retiredServers = remember { mutableListOf<SftpStorageProvider>() }
+    val busyNow = rememberUpdatedState(state.isBusy)
     DisposableEffect(Unit) {
         onDispose {
-            carriedServers.values.forEach { runCatching { it.close() } }
+            // A copy still running keeps its server: closing it here would
+            // cut the transfer. The connection closes itself when it has
+            // been idle a while, and the copy's own end is what matters.
+            if (!busyNow.value) {
+                carriedServers.values.forEach { runCatching { it.second.close() } }
+                retiredServers.forEach { runCatching { it.close() } }
+            }
             carriedServers.clear()
+            retiredServers.clear()
         }
     }
     LaunchedEffect(openPanel) {
@@ -936,7 +963,7 @@ internal fun BrowserHost(
         tagPageShown = shows(SheetItem.TAGS),
         state = state,
         actions = actions,
-        footer = footer,
+        footer = footer?.let { bar -> { bar(state.isBusy) } },
         searchOnStart = searchOnStart,
         onSearchStarted = { searchOnStart = false },
         // With a picture behind the app the screen keeps its own background
@@ -1147,22 +1174,53 @@ internal fun BrowserHost(
             connections = sftpTargets.invoke(),
             onPick = { connection ->
                 choosingServer = false
-                val other = carriedServers[connection.id] ?: sftpProvider.invoke(connection)
-                if (other != null) {
-                    carriedServers[connection.id] = other
-                    // The files he picked, or everything showing when nothing is picked:
-                    // the same rule the other ways of carrying files follow.
-                    val files = state.selectedFiles.ifEmpty {
-                        state.items.filterNot { it.isDirectory }
+                // The files he picked, or everything showing when nothing is picked:
+                // the same rule the other ways of carrying files follow.
+                val files = state.selectedFiles.ifEmpty {
+                    state.items.filterNot { it.isDirectory }
+                }
+                uploadScope.launch {
+                    val kept = carriedServers[connection.id]
+                    val other = if (
+                        kept != null &&
+                        kept.first.host == connection.host &&
+                        kept.first.port == connection.port &&
+                        kept.first.user == connection.user &&
+                        kept.first.auth == connection.auth
+                    ) {
+                        kept.second
+                    } else {
+                        // Opening a server reads its kept secret, and asking
+                        // where its start folder is can mean signing in:
+                        // neither belongs on the screen's thread.
+                        val fresh = withContext(Dispatchers.IO) {
+                            sftpProvider.invoke(connection)
+                        }
+                        if (fresh != null) {
+                            kept?.let { retiredServers.add(it.second) }
+                            carriedServers[connection.id] = connection to fresh
+                        }
+                        fresh
                     }
-                    viewModel.carryAcross(
-                        files = files,
-                        other = other,
-                        intoFolderId = SftpPaths.ROOT,
-                        label = context.getString(R.string.sheet_copy_to, connection.name),
-                        where = connection.name,
-                        fromThisPlace = true,
-                    )
+                    if (other != null) {
+                        // Into the folder that server opens on, when it has
+                        // one and it is still there; its top folder otherwise.
+                        val into = withContext(Dispatchers.IO) {
+                            runCatching { other.startIdFor(connection.startPath) }
+                                .getOrNull()
+                        } ?: SftpPaths.ROOT
+                        viewModel.carryAcross(
+                            files = files,
+                            other = other,
+                            intoFolderId = into,
+                            label = context.getString(
+                                R.string.sheet_copy_to,
+                                connection.name,
+                            ),
+                            where = connection.name,
+                            fromThisPlace = true,
+                        )
+                    }
                 }
             },
             onDismiss = { choosingServer = false },

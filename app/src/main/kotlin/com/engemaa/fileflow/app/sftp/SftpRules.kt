@@ -13,19 +13,35 @@ import java.util.Base64
  */
 object SftpFingerprints {
 
-    /** The fingerprint in the form SSH clients print: SHA256: followed by base64. */
+    /**
+     * The fingerprint in the form SSH clients print: SHA256: followed by base64,
+     * over the key's SSH wire encoding. The provider hands that encoding in, so
+     * the value shown here is the one `ssh-keygen -lf` prints for the same key
+     * and the two can be compared out of band.
+     */
     fun of(publicKeyBlob: ByteArray): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(publicKeyBlob)
         val base64 = Base64.getEncoder().encodeToString(digest).trimEnd('=')
         return "SHA256:" + base64
     }
 
-    /** Whether two fingerprints name the same key, allowing for the padding. */
+    /** Whether two fingerprints name the same key, allowing for padding and case of the prefix. */
     fun same(one: String, other: String): Boolean =
         normalise(one) == normalise(other)
 
-    private fun normalise(fingerprint: String): String =
-        fingerprint.trim().trimEnd('=')
+    private fun normalise(fingerprint: String): String {
+        val compact = fingerprint.filterNot { it.isWhitespace() }.trimEnd('=')
+        // The base64 body is case-sensitive; only the "SHA256:" prefix is not.
+        return if (compact.length > PREFIX.length &&
+            compact.substring(0, PREFIX.length).equals(PREFIX, ignoreCase = true)
+        ) {
+            PREFIX + compact.substring(PREFIX.length)
+        } else {
+            compact
+        }
+    }
+
+    private const val PREFIX = "SHA256:"
 }
 
 /** What to do about the key a server just offered. */
@@ -49,7 +65,6 @@ object SftpHostKeys {
     }
 }
 
-/** Remote paths, which always use a forward slash and start at the root. */
 /**
  * Where a browser id sits on the server.
  *
@@ -78,25 +93,32 @@ internal object SftpHome {
         return if (server.startsWith(base + "/")) server.removePrefix(base) else null
     }
 
-    /** The server path a typed or saved path means, with "." and ".." settled. */
+    /**
+     * The server path a typed or saved path means, with "." and ".." settled.
+     *
+     * This is the one place typed text is forgiven: surrounding spaces are dropped,
+     * backslashes are read as separators, and "~" means the home, because that is
+     * how a person writes a server path. Paths that came from the server itself
+     * never pass through here, so a real file whose name holds a backslash or a
+     * leading space keeps its name.
+     */
     fun resolve(home: String, typed: String): String {
         val base = SftpPaths.normalise(home)
-        val raw = typed.trim()
-        if (raw.isEmpty()) return base
-        val joined = if (raw.startsWith("/")) SftpPaths.normalise(raw) else SftpPaths.join(base, raw)
-        val parts = joined.split("/").filter { it.isNotEmpty() }
-        val settled = mutableListOf<String>()
-        parts.forEach { part ->
-            when (part) {
-                "." -> Unit
-                ".." -> if (settled.isNotEmpty()) settled.removeAt(settled.size - 1)
-                else -> settled.add(part)
-            }
+        val raw = typed.trim().replace('\\', '/')
+        if (raw.isEmpty() || raw == "~") return base
+        val fromHome = when {
+            raw.startsWith("~/") -> raw.removePrefix("~/")
+            raw.startsWith("/") -> return SftpPaths.normalise(raw)
+            else -> raw
         }
-        return "/" + settled.joinToString("/")
+        return SftpPaths.normalise(
+            if (base == SftpPaths.ROOT) "/$fromHome" else "$base/$fromHome",
+        )
     }
 
     fun serverPath(home: String, id: String): String {
+        // normalise settles "." and ".." clamped at the browser root, so an id
+        // can never address anything above the home it is relative to.
         val clean = SftpPaths.normalise(id)
         val base = SftpPaths.normalise(home)
         if (clean == SftpPaths.ROOT) return base
@@ -104,24 +126,47 @@ internal object SftpHome {
     }
 }
 
+/** Remote paths, which always use a forward slash and start at the root. */
 object SftpPaths {
 
     const val ROOT = "/"
 
+    /**
+     * Whether [name] can be one entry inside a folder: a single segment, exactly
+     * as written. Spaces and backslashes are legal in a server file name and are
+     * kept; a slash, "." or ".." would address a different place, so they are not
+     * names at all.
+     */
+    fun isValidName(name: String): Boolean =
+        name.isNotEmpty() && name != "." && name != ".." && '/' !in name && '\u0000' !in name
+
+    /**
+     * The id of [name] inside [parent]. The name is kept byte for byte: trimming
+     * it or rewriting its backslashes would point at a different file than the
+     * one the server listed.
+     */
     fun join(parent: String, name: String): String {
+        require(isValidName(name)) { "Not a single file name: $name" }
         val base = normalise(parent)
-        val clean = name.trim().trim('/')
-        if (clean.isEmpty()) return base
-        return if (base == ROOT) ROOT + clean else base + "/" + clean
+        return if (base == ROOT) ROOT + name else base + "/" + name
     }
 
+    /**
+     * One spelling for a path: a leading slash, no repeated slashes, no trailing
+     * slash, and "." / ".." settled without ever climbing above the root.
+     * Nothing else is touched - a segment's spaces and backslashes are part of
+     * the name the server gave it.
+     */
     fun normalise(path: String): String {
-        var result = path.trim().replace('\\', '/')
-        while (result.contains("//")) result = result.replace("//", "/")
-        if (result.isEmpty()) return ROOT
-        if (!result.startsWith("/")) result = "/" + result
-        if (result.length > 1 && result.endsWith("/")) result = result.dropLast(1)
-        return result
+        val settled = mutableListOf<String>()
+        path.split('/').forEach { part ->
+            when (part) {
+                "", "." -> Unit
+                ".." -> if (settled.isNotEmpty()) settled.removeAt(settled.size - 1)
+                else -> settled.add(part)
+            }
+        }
+        return if (settled.isEmpty()) ROOT else "/" + settled.joinToString("/")
     }
 
     fun nameOf(path: String): String {

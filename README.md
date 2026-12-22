@@ -1939,11 +1939,18 @@ transport ran on whatever thread called it, which for a folder being opened is t
 one, and archives were packed on that thread too.
 
 Every wait has an end, because a spinner that never stops tells nobody anything. Opening
-a connection is allowed twelve seconds, the password or key exchange twenty, and a
-session that sits idle for forty-five seconds is treated as gone. A connection that never
-opened at all is tried once more after a short pause; a refused password, a refused key
-or a changed host key is an answer from the server and is never tried again, so a retry
-can never become a second failed login. When the phone itself has no network, opening a
+a connection is allowed twelve seconds, the password or key exchange twenty, and a request
+that goes quiet for a stall limit is treated as a server that stopped answering. That limit
+is a stall, not a total budget: a folder with tens of thousands of entries, or a tree being
+deleted entry by entry, takes as long as it takes and counts each entry as progress. A
+quiet session is asked every thirty seconds whether it is still there, and three heartbeats
+in a row with no answer is what ends it; the idle backstop behind that is ten minutes,
+because a short one is a disconnect that kills a transfer whose other end paused. A
+connection that never opened for a reason that might pass - a refused line, a reset, a wait
+that ran out - is tried once more after a short pause. A refused password, a refused key, a
+changed host key, a name that does not resolve and a server with no encryption method in
+common are answers, and are never tried again, so a retry can never become a second failed
+login. When the phone itself has no network, opening a
 server says that plainly, with the server named and the promise that nothing was sent and
 nothing changed, instead of waiting on a connection that cannot happen.
 
@@ -1991,6 +1998,69 @@ rather than the screen saying a file arrived that Downloads never took. That rou
 Android 10 or newer; below that the sheet offers the folder picker only, because
 writing into Downloads there would mean asking for a storage permission the app
 otherwise does not use.
+
+## SFTP: round eight, what the server actually said
+
+A pass over the transport that fixed faults he hit on real servers, kept in one place
+because most of them were the same mistake in different clothes: the app was guessing
+instead of reading what the server, or the key, or the phone, actually said.
+
+- **Two servers were one place.** A saved connection had one browser identity for all of
+  them, so two servers shared the listing snapshot, the favourites, the tags and the open
+  tabs, and an operation meant for one could land on the other. A connection is now named
+  by its own id (`sftp:<id>`), and the provider carries the connection it was opened for,
+  so editing a connection's host, user or way in retires the provider that was opened
+  under the old one instead of reusing it under the new name.
+- **The host key that changed.** It was reported as "could not be reached" and retried.
+  It is now its own kind, is never retried, and the message says the key is not the one
+  that was remembered. A wrong password is told apart from a dropped line: a refused
+  sign-in is recognised before anything that reads an SSH exception as a broken
+  connection, and the server's own SFTP status code decides the rest of the mapping
+  before any wording is read.
+- **The fingerprint that never matched.** It was computed over the Java encoding of the
+  key rather than the SSH wire encoding, so it could never be compared with
+  `ssh-keygen -lf`. It is computed over the wire encoding now, and comparing two
+  fingerprints ignores the padding and the case of the `SHA256:` prefix but not the case
+  of the body.
+- **Keys that imported and could not sign in.** A key block is parsed whole before it is
+  accepted - matching BEGIN and END, a body that decodes - so a truncated file is refused
+  at import instead of failing later as if the passphrase were wrong. PKCS#8 and
+  encrypted PKCS#8 are named and read, an OpenSSH key's own cipher decides whether a
+  passphrase is required, and an encrypted key can no longer be saved without one.
+  Ed25519 comes from the `net.i2p.crypto:eddsa` library below Android 13, which is what
+  lets a server that offers only an Ed25519 host key be reached at all.
+- **Secrets that moved.** A sealed password or key is bound to the connection it belongs
+  to - its id, host, port and user - so a ciphertext left in a slot after the connection
+  is pointed elsewhere does not open there. A secret sealed before this is opened the old
+  way once and re-sealed bound, so the change costs nobody their saved password. Editing
+  the address or the way in says what will be dropped rather than dropping it silently,
+  and a switch between password and key removes the other one on save, out loud.
+- **The server's own path rules.** A typed path forgives what a person writes: surrounding
+  spaces, backslashes as separators, `~` and `~/` for the home. A path that came from the
+  server is never passed through that: a file whose name holds a backslash or a leading
+  space keeps its name byte for byte. `..` is clamped at the browser's root, so a path can
+  never address anything above the home, and the top folder cannot be renamed or deleted
+  at all - the provider does not offer it, rather than refusing afterwards.
+- **Names, as the server spells them.** A server's names are case-sensitive, so
+  `file.txt` beside `File.txt` is a second file and not a clash: the conflict check, the
+  rename, and the cleanup after a failed transfer all use the destination's own rule. That
+  matters most in the cleanup, which used to be able to take a differently-cased namesake
+  with it.
+- **What a transfer is allowed to remove.** Cleanup now takes away only what the transfer
+  itself put there. A name that was already at the destination is somebody else's file,
+  the source is opened before anything at the destination is removed, and a file that
+  grew while it was read is not condemned as a short copy. A stop cleans up outside the
+  cancellation, so the half-written file still goes.
+- **Partial downloads.** A file written into Downloads stays hidden until its writing
+  closes cleanly, and a delete that deletes nothing is reported as a file that is gone
+  rather than as success - a caller replacing a file has to know the old one really went.
+- **Deleting a link.** A symlink to a folder is removed as the link it is, instead of the
+  folder it points at being emptied; a broken link is deletable at all, because the entry
+  is judged by what the server said about the entry rather than by following it.
+- **Networks that are not the internet.** A NAS on the home Wi-Fi is reachable over a
+  network Android does not call internet-capable, so any Wi-Fi, cellular, ethernet or VPN
+  transport counts as a network now, and whether anything answers is left to the
+  connection itself.
 
 ## Backups
 

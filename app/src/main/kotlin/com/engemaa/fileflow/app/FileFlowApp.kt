@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -194,8 +195,30 @@ fun FileFlowApp(
     // The automation rules live in one place and both hosts edit the same list.
     val automationStore = remember { AutomationRuleStore(context) }
     val sftpStore = remember { SftpConnectionStore(context) }
-    // The server being looked at, if any. Read-only: the provider says so itself.
-    var browsingSftp by remember { mutableStateOf<SftpConnection?>(null) }
+    // The server being looked at, if any. Its id and the visit number survive
+    // the screen being rebuilt, so turning the phone does not throw him out
+    // of the server he was browsing; the connection itself is read back from
+    // the store then, as it was saved.
+    var browsingSftpId by rememberSaveable { mutableStateOf<String?>(null) }
+    var browsingSftpSession by rememberSaveable { mutableStateOf(0) }
+    var sftpOfflineOverride by rememberSaveable { mutableStateOf(false) }
+    var browsingSftp by remember {
+        mutableStateOf(browsingSftpId?.let { sftpStore.find(it) })
+    }
+
+    /** Opens a server as a fresh visit: its own browser, its start folder. */
+    fun browseSftp(connection: SftpConnection) {
+        browsingSftpSession++
+        sftpOfflineOverride = false
+        browsingSftpId = connection.id
+        browsingSftp = connection
+    }
+
+    fun leaveSftp() {
+        browsingSftp = null
+        browsingSftpId = null
+        sftpOfflineOverride = false
+    }
     var automationRules by remember { mutableStateOf(automationStore.read()) }
 
     val pickFolder = rememberLauncherForActivityResult(
@@ -262,7 +285,7 @@ fun FileFlowApp(
     }
 
     // Back from the root of a server returns to the list it was opened from.
-    BackHandler(enabled = browsingSftp != null) { browsingSftp = null }
+    BackHandler(enabled = browsingSftp != null) { leaveSftp() }
 
     /**
      * Whether a saved server has what it needs to sign in.
@@ -272,9 +295,9 @@ fun FileFlowApp(
      */
     fun canSignIn(connection: com.engemaa.fileflow.app.sftp.SftpConnection): Boolean =
         if (connection.auth == com.engemaa.fileflow.app.sftp.SftpAuth.KEY) {
-            sftpStore.keyText(connection.id) != null
+            sftpStore.hasKey(connection.id)
         } else {
-            sftpStore.password(connection.id) != null
+            sftpStore.hasPassword(connection.id)
         }
 
     /** Opens one saved server, the same way the server's own screen does. */
@@ -301,13 +324,13 @@ fun FileFlowApp(
                 override fun remembered(): String? =
                     sftpStore.find(connection.id)?.fingerprint
 
-                override fun accept(fingerprint: String) {
-                    sftpStore.rememberFingerprint(connection.id, fingerprint)
-                }
+                override fun accept(fingerprint: String, replacing: String?): Boolean =
+                    sftpStore.rememberFingerprint(connection.id, fingerprint, replacing)
             },
             // Only a sign-in that worked dates the connection: an attempt that never got
             // in is not a use.
             onOpened = { sftpStore.markUsed(connection.id) },
+            connectionId = connection.id,
         )
     }
 
@@ -323,22 +346,29 @@ fun FileFlowApp(
         val online = remember(sftpConnection.id, networkCheck) {
             com.engemaa.fileflow.app.sftp.PhoneNetwork.isOnline(context)
         }
-        if (!online) {
+        if (!online && !sftpOfflineOverride) {
             SftpOfflineScreen(
                 name = sftpConnection.name,
                 onRetry = { networkCheck++ },
-                onBack = { browsingSftp = null },
+                onTryAnyway = { sftpOfflineOverride = true },
+                onBack = { leaveSftp() },
             )
             return
         }
-        val provider = remember(sftpConnection.id) { providerFor(sftpConnection) }
+        val provider = remember(sftpConnection.id, browsingSftpSession) {
+            providerFor(sftpConnection)
+        }
         DisposableEffect(provider) {
             onDispose { provider?.close() }
         }
         if (provider == null) {
             SftpNoPasswordScreen(
                 name = sftpConnection.name,
-                onBack = { browsingSftp = null },
+                onBack = { leaveSftp() },
+                onSettings = {
+                    leaveSftp()
+                    settingsSectionAsked = "SFTP"
+                },
             )
         } else {
             BrowserHost(
@@ -349,9 +379,18 @@ fun FileFlowApp(
                 root = StorageRoot(
                     id = com.engemaa.fileflow.app.sftp.SftpPaths.ROOT,
                     displayName = sftpConnection.name,
-                    providerId = com.engemaa.fileflow.app.sftp.SftpStorageProvider.PROVIDER_ID,
+                    // This server is its own place, apart from every other
+                    // saved server, in the browser and in everything keyed
+                    // by place.
+                    providerId = provider.providerId,
                 ),
                 provider = provider,
+                // One visit, one browser: opening another server, or this
+                // one again, never resumes the last visit's folder, search
+                // or - worst - its provider and credentials.
+                paneKey = "sftp:" + sftpConnection.id + ":" + browsingSftpSession,
+                sftpConnections = sftpStore,
+                onBrowseSftp = { connection -> browseSftp(connection) },
                 theme = theme,
                 onThemeChange = onThemeChange,
                 onThemePreview = onThemePreview,
@@ -361,15 +400,16 @@ fun FileFlowApp(
                 hiddenFiles = hiddenFilesStore,
                 history = historyStore,
                 historySettings = historyStore,
-                footer = {
+                footer = { busy ->
                     SftpExitBar(
-                        onInternalStorage = { browsingSftp = null },
+                        enabled = !busy,
+                        onInternalStorage = { leaveSftp() },
                         onDisconnect = {
                             // Cutting the connection is its own act, and it lands on the list
                             // of servers rather than on his files: that is where he would go
                             // to connect again.
                             provider.close()
-                            browsingSftp = null
+                            leaveSftp()
                             settingsSectionAsked = "SFTP"
                         },
                     )
@@ -423,7 +463,7 @@ fun FileFlowApp(
                 automationCopyMemory = automationStore,
                 automationLastRun = automationStore,
                 sftpConnections = sftpStore,
-                onBrowseSftp = { connection -> browsingSftp = connection },
+                onBrowseSftp = { connection -> browseSftp(connection) },
                 sftpTargets = sftpTargets,
                 sftpProvider = { connection -> providerFor(connection) },
                 bin = binBridge,
@@ -508,7 +548,7 @@ fun FileFlowApp(
             automationCopyMemory = automationStore,
             automationLastRun = automationStore,
             sftpConnections = sftpStore,
-            onBrowseSftp = { connection -> browsingSftp = connection },
+            onBrowseSftp = { connection -> browseSftp(connection) },
             sftpTargets = sftpTargets,
             sftpProvider = { connection -> providerFor(connection) },
             bin = binBridge,

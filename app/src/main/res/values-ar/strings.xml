@@ -522,7 +522,7 @@
     <string name="sftp_add_server">أضف خادماً</string>
     <string name="sftp_change_server">غيّر الخادم</string>
     <string name="sftp_forget_everything">انسَ كل شيء</string>
-    <string name="sftp_test_note">اختبار الدخول يسجّل الدخول بكلمة المرور المحفوظة ويقرأ أعلى مجلد، فيثبت العنوان ومفتاح الخادم وكلمة المرور معاً. ولا يمس أي ملف.</string>
+    <string name="sftp_test_note">اختبار الدخول يسجّل الدخول بكلمة المرور أو المفتاح المحفوظ ويقرأ المجلد الذي يفتح عليه الخادم، فيثبت العنوان ومفتاح الخادم والسر وذلك المجلد معاً. ولا يمس أي ملف.</string>
     <string name="sftp_delete_title">أتحذف هذا الخادم؟</string>
     <string name="sftp_delete_body">يذهب الاتصال وكلمة المرور المحفوظة معاً. ولا يُمس شيء على الخادم.</string>
     <string name="sftp_keep">أبقِ</string>
@@ -544,12 +544,12 @@
     <string name="sftp_choose_key_file">اختر ملف مفتاح</string>
     <string name="sftp_key_kept_server">يُحفظ لهذا الخادم مفتاح.</string>
     <string name="sftp_no_key">لا مفتاح بعد.</string>
-    <string name="sftp_key_not_openssh">هذا الملف لا يبدو مفتاحاً خاصاً من نوع OpenSSH.</string>
+    <string name="sftp_key_not_openssh">هذا الملف لا يبدو مفتاحاً خاصاً.</string>
     <string name="sftp_key_encrypted">هذا المفتاح يقول إنه مشفّر، فتُحتاج عبارة مروره.</string>
     <string name="sftp_key_unknown_passphrase">هذا المفتاح لا يقول هل له عبارة مرور. اكتب واحدة إن كانت له.</string>
     <string name="sftp_key_no_passphrase">هذا المفتاح يقول إنه بلا عبارة مرور.</string>
     <string name="sftp_passphrase">عبارة مرور المفتاح، إن وُجدت</string>
-    <string name="sftp_key_note">يُقرأ ملف مفتاح OpenSSH من منتقي النظام وحده. ويُختم بالمفتاح نفسه الذي تُختم به كلمة المرور، وتُحفظ عبارة المرور سراً مختوماً ثانياً.</string>
+    <string name="sftp_key_note">يُقرأ ملف المفتاح من منتقي النظام وحده. ويُختم بالمفتاح نفسه الذي تُختم به كلمة المرور، وتُحفظ عبارة المرور سراً مختوماً ثانياً.</string>
     <string name="sftp_checking">يُفحص...</string>
     <string name="sftp_check_server">افحص الخادم</string>
     <string name="sftp_check_note"> يفتح اتصالاً ويقرأ ما يجيب.</string>
@@ -576,7 +576,20 @@
     </plurals>
     <string name="sftp_copy_to_server">انسخ إلى خادم</string>
     <string name="sftp_no_server_saved">مفيش خادم محفوظ لسه. ضيف واحد من الإعدادات، تحت «خوادم»، وهيبان هنا.</string>
-    <string name="sftp_files_top_folder">الملفات بتروح أول مجلد على الخادم، وتقدر تنقلها من هناك.</string>
+    <string name="sftp_files_top_folder">الملفات بتروح المجلد اللي الخادم بيفتح عليه، أو أول مجلد عنده، وتقدر تنقلها من هناك.</string>
+    <string name="sftp_try_anyway">حاول على أي حال</string>
+    <string name="sftp_open_settings">افتح إعدادات SFTP</string>
+    <string name="sftp_passphrase_keep">عبارة مرور المفتاح (اتركها فارغة للإبقاء على المحفوظة)</string>
+    <string name="sftp_host_invalid">هذا المضيف لا يمكن استخدامه. راجع العنوان.</string>
+    <string name="sftp_port_invalid">المنفذ يجب أن يكون بين 1 و65535.</string>
+    <string name="sftp_save_failed">لم يمكن حفظ الخادم. راجع الحقول وحاول مرة أخرى.</string>
+    <string name="sftp_store_failed">لم يمكن تنفيذ ذلك. بقيت الخوادم المحفوظة كما هي.</string>
+    <string name="sftp_identity_warning">هذا خادم أو مستخدم مختلف عن قبل، فلن تُنقل كلمة المرور أو المفتاح المحفوظ. أدخله مرة أخرى إن كان ما يزال صحيحاً.</string>
+    <string name="sftp_auth_switch_warning">تبديل طريقة تسجيل الدخول يحذف السر المحفوظ الآخر عند الحفظ.</string>
+    <string name="sftp_forget_host_key">انسَ مفتاح المضيف المتذكَّر</string>
+    <string name="sftp_host_key_forgotten">سيُنسى مفتاح المضيف المتذكَّر عند الحفظ. والاتصال التالي سيثق بالمفتاح الذي يعرضه الخادم حينها.</string>
+    <string name="sftp_password_empty">كلمة مرور هذا الخادم فارغة</string>
+    <string name="sftp_key_too_large">هذا الملف أكبر من أن يكون مفتاحاً خاصاً.</string>
     <string name="access_offer_sees_only">Catfe لا يرى إلا %1$s</string>
     <string name="access_offer_all_files">إذن «كل الملفات» مطفأ. تشغيله يتيح للتطبيق أن يتصفح الجهاز كله، كما يفعل مدير الملفات.</string>
     <string name="access_offer_not_now">ليس الآن</string>

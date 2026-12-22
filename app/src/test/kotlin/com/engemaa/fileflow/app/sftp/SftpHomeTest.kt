@@ -87,4 +87,28 @@ class SftpHomeTest {
         assertEquals("/", SftpHome.browserId("/", "/"))
         assertEquals("/", SftpHome.browserId("/", ""))
     }
+
+    @Test
+    fun `a tilde means the home, as a person writes it`() {
+        assertEquals("/", SftpHome.browserId("/home/ahmed", "~"))
+        assertEquals("/files", SftpHome.browserId("/home/ahmed", "~/files"))
+    }
+
+    @Test
+    fun `an id can never address anything above the home`() {
+        assertEquals("/home/ahmed/etc", SftpHome.serverPath("/home/ahmed", "/../../etc"))
+        assertEquals("/home/ahmed", SftpHome.serverPath("/home/ahmed", "/.."))
+    }
+
+    @Test
+    fun `a server name with spaces or a backslash survives the round trip`() {
+        assertEquals(
+            "/home/ahmed/ notes.txt ",
+            SftpHome.serverPath("/home/ahmed", "/ notes.txt "),
+        )
+        assertEquals(
+            "/home/ahmed/b\\c.txt",
+            SftpHome.serverPath("/home/ahmed", "/b\\c.txt"),
+        )
+    }
 }

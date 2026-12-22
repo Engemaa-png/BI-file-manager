@@ -498,7 +498,7 @@
     <string name="sftp_add_server">Server hinzufügen</string>
     <string name="sftp_change_server">Server ändern</string>
     <string name="sftp_forget_everything">Alles vergessen</string>
-    <string name="sftp_test_note">Der Anmeldetest meldet sich mit dem aufbewahrten Passwort an und liest den obersten Ordner, prüft also Adresse, Serverschlüssel und Passwort zusammen. An Dateien rührt er nicht.</string>
+    <string name="sftp_test_note">Der Anmeldetest meldet sich mit dem aufbewahrten Passwort oder Schlüssel an und liest den Ordner, den der Server öffnet, prüft also Adresse, Serverschlüssel, Geheimnis und diesen Ordner zusammen. An Dateien rührt er nicht.</string>
     <string name="sftp_delete_title">Diesen Server löschen?</string>
     <string name="sftp_delete_body">Die Verbindung und das aufbewahrte Passwort gehen beide. Auf dem Server wird nichts angefasst.</string>
     <string name="sftp_keep">Behalten</string>
@@ -520,12 +520,12 @@
     <string name="sftp_choose_key_file">Schlüsseldatei wählen</string>
     <string name="sftp_key_kept_server">Für diesen Server wird ein Schlüssel aufbewahrt.</string>
     <string name="sftp_no_key">Noch kein Schlüssel.</string>
-    <string name="sftp_key_not_openssh">Diese Datei sieht nicht wie ein privater OpenSSH-Schlüssel aus.</string>
+    <string name="sftp_key_not_openssh">Diese Datei sieht nicht wie ein privater Schlüssel aus.</string>
     <string name="sftp_key_encrypted">Dieser Schlüssel sagt, dass er verschlüsselt ist, seine Passphrase wird also gebraucht.</string>
     <string name="sftp_key_unknown_passphrase">Dieser Schlüssel sagt nicht, ob er eine Passphrase hat. Tippe eine, wenn er eine hat.</string>
     <string name="sftp_key_no_passphrase">Dieser Schlüssel sagt, dass er keine Passphrase hat.</string>
     <string name="sftp_passphrase">Schlüsselpassphrase, falls eine da ist</string>
-    <string name="sftp_key_note">Eine OpenSSH-Schlüsseldatei wird nur über die Systemauswahl gelesen. Sie wird mit demselben Schlüssel versiegelt wie ein Passwort, und eine Passphrase wird als zweites versiegeltes Geheimnis aufbewahrt.</string>
+    <string name="sftp_key_note">Eine Schlüsseldatei wird nur über die Systemauswahl gelesen. Sie wird mit demselben Schlüssel versiegelt wie ein Passwort, und eine Passphrase wird als zweites versiegeltes Geheimnis aufbewahrt.</string>
     <string name="sftp_checking">Wird geprüft...</string>
     <string name="sftp_check_server">Server prüfen</string>
     <string name="sftp_check_note"> Öffnet eine Verbindung und liest, was antwortet.</string>
@@ -549,7 +549,20 @@
     </plurals>
     <string name="sftp_copy_to_server">Auf einen Server kopieren</string>
     <string name="sftp_no_server_saved">Noch kein Server gespeichert. Füge einen in den Einstellungen unter „Server“ hinzu, dann steht er hier.</string>
-    <string name="sftp_files_top_folder">Die Dateien gehen in den obersten Ordner auf dem Server. Von dort kannst du sie verschieben.</string>
+    <string name="sftp_files_top_folder">Die Dateien gehen in den Ordner, den der Server öffnet, oder in seinen obersten Ordner. Von dort kannst du sie verschieben.</string>
+    <string name="sftp_try_anyway">Trotzdem versuchen</string>
+    <string name="sftp_open_settings">SFTP-Einstellungen öffnen</string>
+    <string name="sftp_passphrase_keep">Schlüssel-Passphrase (leer lassen, um die aufbewahrte zu behalten)</string>
+    <string name="sftp_host_invalid">Dieser Host kann nicht verwendet werden. Prüfe die Adresse.</string>
+    <string name="sftp_port_invalid">Der Port muss zwischen 1 und 65535 liegen.</string>
+    <string name="sftp_save_failed">Der Server konnte nicht gespeichert werden. Prüfe die Felder und versuche es erneut.</string>
+    <string name="sftp_store_failed">Das konnte nicht ausgeführt werden. Die gespeicherten Server blieben unverändert.</string>
+    <string name="sftp_identity_warning">Das ist ein anderer Server oder Benutzer als zuvor, also wird das aufbewahrte Passwort oder der Schlüssel nicht übernommen. Gib es erneut ein, wenn es noch stimmt.</string>
+    <string name="sftp_auth_switch_warning">Beim Wechsel der Anmeldeart wird das andere aufbewahrte Geheimnis beim Speichern entfernt.</string>
+    <string name="sftp_forget_host_key">Erinnerten Hostschlüssel vergessen</string>
+    <string name="sftp_host_key_forgotten">Der erinnerte Hostschlüssel wird beim Speichern vergessen. Die nächste Verbindung vertraut dann dem Schlüssel, den der Server zeigt.</string>
+    <string name="sftp_password_empty">Das Passwort dieses Servers ist leer</string>
+    <string name="sftp_key_too_large">Diese Datei ist zu groß für einen privaten Schlüssel.</string>
     <string name="access_offer_sees_only">Catfe sieht nur %1$s</string>
     <string name="access_offer_all_files">Der Zugriff auf alle Dateien ist aus. Eingeschaltet kann die App das ganze Gerät durchsehen, wie es ein Dateimanager tut.</string>
     <string name="access_offer_not_now">Nicht jetzt</string>

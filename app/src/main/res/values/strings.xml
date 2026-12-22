@@ -511,7 +511,7 @@
     <string name="sftp_add_server">Add a server</string>
     <string name="sftp_change_server">Change the server</string>
     <string name="sftp_forget_everything">Forget everything</string>
-    <string name="sftp_test_note">Test the login signs in with the kept password and reads the top folder, so it proves the address, the server key and the password together. It does not touch any file.</string>
+    <string name="sftp_test_note">Test the login signs in with the kept password or key and reads the folder the server opens on, so it proves the address, the server key, the secret and that folder together. It does not touch any file.</string>
     <string name="sftp_delete_title">Delete this server?</string>
     <string name="sftp_delete_body">The connection and its kept password both go. Nothing on the server is touched.</string>
     <string name="sftp_keep">Keep</string>
@@ -533,12 +533,12 @@
     <string name="sftp_choose_key_file">Choose a key file</string>
     <string name="sftp_key_kept_server">A key is kept for this server.</string>
     <string name="sftp_no_key">No key yet.</string>
-    <string name="sftp_key_not_openssh">That file does not look like an OpenSSH private key.</string>
+    <string name="sftp_key_not_openssh">That file does not look like a private key.</string>
     <string name="sftp_key_encrypted">This key says it is encrypted, so its passphrase is needed.</string>
     <string name="sftp_key_unknown_passphrase">This key does not say whether it has a passphrase. Type one if it does.</string>
     <string name="sftp_key_no_passphrase">This key says it has no passphrase.</string>
     <string name="sftp_passphrase">Key passphrase, if it has one</string>
-    <string name="sftp_key_note">An OpenSSH key file is read only through the system picker. It is sealed with the same key as a password, and a passphrase is kept as a second sealed secret.</string>
+    <string name="sftp_key_note">A key file is read only through the system picker. It is sealed with the same key as a password, and a passphrase is kept as a second sealed secret.</string>
     <string name="sftp_checking">Checking...</string>
     <string name="sftp_check_server">Check the server</string>
     <string name="sftp_check_note"> Opens a connection and reads what it answers.</string>
@@ -562,7 +562,20 @@
     </plurals>
     <string name="sftp_copy_to_server">Copy to a server</string>
     <string name="sftp_no_server_saved">No server is saved yet. Add one in Settings, under Servers, and it will be here.</string>
-    <string name="sftp_files_top_folder">The files go to the top folder on the server. You can move them from there.</string>
+    <string name="sftp_files_top_folder">The files go to the folder that server opens on, or its top folder. You can move them from there.</string>
+    <string name="sftp_try_anyway">Try anyway</string>
+    <string name="sftp_open_settings">Open SFTP settings</string>
+    <string name="sftp_passphrase_keep">Key passphrase (leave empty to keep the one kept)</string>
+    <string name="sftp_host_invalid">That host cannot be used. Check the address.</string>
+    <string name="sftp_port_invalid">The port must be between 1 and 65535.</string>
+    <string name="sftp_save_failed">The server could not be saved. Check the fields and try again.</string>
+    <string name="sftp_store_failed">That could not be done. The saved servers were left as they were.</string>
+    <string name="sftp_identity_warning">This is a different server or user than before, so the kept password or key will not be carried over. Enter it again if it is still the right one.</string>
+    <string name="sftp_auth_switch_warning">Switching how you sign in removes the other kept secret when you save.</string>
+    <string name="sftp_forget_host_key">Forget the remembered host key</string>
+    <string name="sftp_host_key_forgotten">The remembered host key will be forgotten when you save. The next connection will trust the key the server shows then.</string>
+    <string name="sftp_password_empty">This server\'s password is empty</string>
+    <string name="sftp_key_too_large">That file is too large to be a private key.</string>
     <string name="access_offer_sees_only">Catfe can only see %1$s</string>
     <string name="access_offer_all_files">All files access is off. Turning it on lets the app browse the whole device, the way a file manager should.</string>
     <string name="access_offer_not_now">Not now</string>

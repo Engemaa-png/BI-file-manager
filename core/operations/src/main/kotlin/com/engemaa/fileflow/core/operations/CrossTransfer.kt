@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
@@ -92,11 +93,27 @@ object CrossTransfer {
                 problem = TransferProblem.FOLDER_NOT_CARRIED,
             )
         }
-        val existing = runCatching { to.list(intoFolderId) }.getOrElse {
-            return failed(file.name, it)
+        if (file.name.isEmpty() || file.name == "." || file.name == ".." ||
+            '/' in file.name
+        ) {
+            return failed(file.name, IllegalArgumentException("That name cannot be carried."))
         }
+        val existing = try {
+            to.list(intoFolderId)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            return failed(file.name, error)
+        }
+        // A server's names are case-sensitive and the phone's usually are not:
+        // "file.txt" beside "File.txt" is a second file on one and a clash on
+        // the other, and treating them alike either renames needlessly or -
+        // worse, in the cleanup below - deletes the wrong one.
+        val caseSensitive = to.providerId == "sftp" || to.providerId.startsWith("sftp:")
+        fun sameName(one: String, other: String): Boolean =
+            if (caseSensitive) one == other else one.equals(other, ignoreCase = true)
         val taken = existing.mapTo(LinkedHashSet()) { it.name }
-        val alreadyThere = taken.firstOrNull { it.equals(file.name, ignoreCase = true) }
+        val alreadyThere = taken.firstOrNull { sameName(it, file.name) }
         val target = when {
             alreadyThere == null -> file.name
             conflict == ConflictPolicy.SKIP -> {
@@ -109,31 +126,48 @@ object CrossTransfer {
                     said = file.name,
                 )
             }
-            conflict == ConflictPolicy.RENAME ->
-                FileNames.uniqueName(file.name, taken, file.isDirectory)
+            conflict == ConflictPolicy.RENAME -> uniqueName(file.name, taken, caseSensitive)
             else -> file.name
         }
         val replaced = if (conflict == ConflictPolicy.REPLACE && alreadyThere != null) {
-            existing.firstOrNull { it.name.equals(file.name, ignoreCase = true) }
+            existing.firstOrNull { sameName(it.name, file.name) }
         } else {
             null
         }
+        // Only a file this transfer created may be cleaned up after a failure.
+        // A name that was already there - under any spelling the destination
+        // treats as the same - is somebody else's file.
+        val targetWasThere = taken.any { sameName(it, target) } && replaced == null
+        // Cleanup may only take away what this transfer actually put there.
+        // Until the destination is touched, a failure - a source that will
+        // not open, above all - must leave even a file marked for replacing
+        // exactly as it was.
+        var destinationTouched = false
         return try {
-            if (replaced != null) to.delete(replaced.id)
             val written = from.openRead(file.id).use { input ->
+                // The source is open before anything at the destination is
+                // removed, so a source that cannot be read costs nothing there.
+                if (replaced != null) {
+                    to.delete(replaced.id)
+                    destinationTouched = true
+                }
+                destinationTouched = true
                 to.openWrite(intoFolderId, target, file.mimeType).use { output ->
                     streamThrough(input, output, file.size, onProgress)
                 }
             }
             val expected = file.size
-            val short = expected != null && expected > 0 && written != expected
+            // Short means less arrived than the source said it held. More
+            // arriving is a source that grew while it was read, not a failure,
+            // and a stale size must not condemn a completed copy.
+            val short = expected != null && expected > 0 && written < expected
             val problem = when {
                 short -> TransferProblem.SHORT_COPY
                 target != file.name -> TransferProblem.SAVED_AS
                 replaced != null -> TransferProblem.REPLACED
                 else -> TransferProblem.COPIED
             }
-            if (short) removeQuietly(to, intoFolderId, target)
+            if (short && destinationTouched && !targetWasThere) removeQuietly(to, intoFolderId, target, caseSensitive)
             TransferOutcome(
                 source = file.name,
                 landedAs = if (short) null else target,
@@ -151,13 +185,21 @@ object CrossTransfer {
         } catch (stopped: kotlinx.coroutines.CancellationException) {
             // Stopping is not a failure of the file, but a half-written one is
             // left behind by every provider that opens a stream, so it goes.
-            removeQuietly(to, intoFolderId, target)
+            if (destinationTouched && !targetWasThere) {
+                withContext(NonCancellable) {
+                    removeQuietly(to, intoFolderId, target, caseSensitive)
+                }
+            }
             throw stopped
         } catch (error: StorageException) {
-            removeQuietly(to, intoFolderId, target)
+            if (destinationTouched && !targetWasThere) {
+                removeQuietly(to, intoFolderId, target, caseSensitive)
+            }
             failed(file.name, error)
         } catch (error: Exception) {
-            removeQuietly(to, intoFolderId, target)
+            if (destinationTouched && !targetWasThere) {
+                removeQuietly(to, intoFolderId, target, caseSensitive)
+            }
             failed(file.name, error)
         }
     }
@@ -174,11 +216,21 @@ object CrossTransfer {
     ): Long {
         val buffer = ByteArray(CHUNK)
         var copied = 0L
+        var emptyReads = 0
         onProgress?.invoke(0L, total)
         while (true) {
             currentCoroutineContext().ensureActive()
             val read = input.read(buffer)
-            if (read <= 0) break
+            if (read < 0) break
+            if (read == 0) {
+                // A stream may hand back nothing once without being finished;
+                // treating that as the end would truncate the copy silently.
+                if (++emptyReads > MAX_EMPTY_READS) {
+                    throw java.io.IOException("The source stopped giving data.")
+                }
+                continue
+            }
+            emptyReads = 0
             output.write(buffer, 0, read)
             copied += read
             onProgress?.invoke(copied, total)
@@ -187,15 +239,39 @@ object CrossTransfer {
         return copied
     }
 
-    /** Takes away what a stopped or failed transfer left behind, if it is there. */
-    private suspend fun removeQuietly(to: StorageProvider, intoFolderId: String, name: String) {
+    /**
+     * Takes away what a stopped or failed transfer left behind, if it is
+     * there - matched by the destination's own spelling rule, so the cleanup
+     * can never take a differently-cased namesake instead.
+     */
+    private suspend fun removeQuietly(
+        to: StorageProvider,
+        intoFolderId: String,
+        name: String,
+        caseSensitive: Boolean,
+    ) {
         runCatching {
-            val left = to.list(intoFolderId).firstOrNull { it.name.equals(name, ignoreCase = true) }
+            val left = to.list(intoFolderId).firstOrNull {
+                if (caseSensitive) it.name == name else it.name.equals(name, ignoreCase = true)
+            }
             if (left != null) to.delete(left.id)
         }
     }
 
+    /** The first free name, compared the way the destination compares names. */
+    private fun uniqueName(name: String, taken: Set<String>, caseSensitive: Boolean): String {
+        if (!caseSensitive) return FileNames.uniqueName(name, taken, isDirectory = false)
+        if (name !in taken) return name
+        var counter = 1
+        while (true) {
+            val candidate = FileNames.withSuffix(name, counter, isDirectory = false)
+            if (candidate !in taken) return candidate
+            counter++
+        }
+    }
+
     private const val CHUNK = 64 * 1024
+    private const val MAX_EMPTY_READS = 100
 
     /** One plain sentence for the result sheet, and whether anything arrived. */
     suspend fun carryAll(

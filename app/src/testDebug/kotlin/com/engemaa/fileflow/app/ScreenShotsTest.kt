@@ -2176,8 +2176,8 @@ class ScreenShotsTest {
 
     /** Not encryption, and it does not need to be: nothing here leaves the test. */
     private class PlainBox : SecretBox {
-        override fun seal(plain: String): String = "sealed:" + plain.reversed()
-        override fun open(sealed: String): String? =
+        override fun seal(plain: String, aad: String): String = "sealed:" + plain.reversed()
+        override fun open(sealed: String, aad: String): String? =
             sealed.removePrefix("sealed:").takeIf { sealed.startsWith("sealed:") }?.reversed()
         override fun destroy() = Unit
     }

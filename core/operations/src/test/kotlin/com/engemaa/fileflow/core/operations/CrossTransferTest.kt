@@ -293,4 +293,63 @@ class CrossTransferTest {
         assertTrue(server.names().isEmpty())
     }
 
+
+    @Test
+    fun `on a server, a differently-cased name is a different file`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp:one")
+        phone.put("file.txt", "new")
+        server.put("File.txt", "old")
+
+        val outcome = CrossTransfer.carry(file("file.txt", 3), phone, server, "root")
+
+        assertTrue(outcome.copied)
+        assertEquals("file.txt", outcome.landedAs)
+        assertEquals("old", server.body("File.txt"))
+        assertEquals("new", server.body("file.txt"))
+    }
+
+    @Test
+    fun `replacing does not delete the old file before the new one can be read`() =
+        runBlocking {
+            val phone = MapProvider(failRead = true)
+            val server = MapProvider("sftp")
+            phone.put("notes.txt", "new")
+            server.put("notes.txt", "old")
+
+            val outcome = CrossTransfer.carry(
+                file("notes.txt", 3),
+                phone,
+                server,
+                "root",
+                ConflictPolicy.REPLACE,
+            )
+
+            assertFalse(outcome.copied)
+            assertEquals("old", server.body("notes.txt"))
+        }
+
+    @Test
+    fun `a file that grew since it was listed is not a short copy`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        phone.put("notes.txt", "longer than listed")
+
+        val outcome = CrossTransfer.carry(file("notes.txt", 2), phone, server, "root")
+
+        assertTrue(outcome.copied)
+        assertEquals("longer than listed", server.body("notes.txt"))
+    }
+
+    @Test
+    fun `a name that would escape the folder is refused`() = runBlocking {
+        val phone = MapProvider()
+        val server = MapProvider("sftp")
+        phone.put("../evil.txt", "x")
+
+        val outcome = CrossTransfer.carry(file("../evil.txt", 1), phone, server, "root")
+
+        assertFalse(outcome.copied)
+        assertTrue(server.names().isEmpty())
+    }
 }

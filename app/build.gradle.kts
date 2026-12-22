@@ -45,8 +45,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 554
-        versionName = "0.2.110"
+        versionCode = 555
+        versionName = "0.2.111"
         resValue("string", "app_name", appName)
     }
 
@@ -153,6 +153,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.sshd.core)
     implementation(libs.sshd.sftp)
+    implementation(libs.eddsa)
     implementation(libs.kotlinx.coroutines.core)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
