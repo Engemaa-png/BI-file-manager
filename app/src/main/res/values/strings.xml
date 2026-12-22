@@ -140,6 +140,7 @@
     <string name="archive_when_extracting">When extracting</string>
     <string name="archive_extract_note">Take the contents out into a folder named after the archive, or straight into the folder you are in.</string>
     <string name="archive_straight_out">Straight out</string>
+    <string name="detail_folder_contents">Under a folder name</string>
     <string name="rows_intro">A row under a file name can say its size, the date it changed and what kind of file it is. Turn off what you do not need.</string>
     <string name="icons_intro">An icon set here applies to every file of that kind, in every folder. The icon of one file itself still wins over it.</string>
     <string name="icons_add_hint">Extension, such as pdf</string>

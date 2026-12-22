@@ -135,6 +135,7 @@
     <string name="archive_when_extracting">عند الاستخراج</string>
     <string name="archive_extract_note">أخرج المحتويات إلى مجلد باسم الأرشيف، أو مباشرة إلى المجلد الذي أنت فيه.</string>
     <string name="archive_straight_out">مباشرة</string>
+    <string name="detail_folder_contents">تحت اسم الفولدر</string>
     <string name="rows_intro">يمكن لسطر تحت اسم الملف أن يقول حجمه وتاريخ تغيّره ونوعه. أوقف ما لا تحتاجه.</string>
     <string name="icons_intro">الأيقونة المحددة هنا تسري على كل ملف من ذلك النوع، في كل مجلد. وأيقونة الملف نفسه تبقى أقوى منها.</string>
     <string name="icons_add_hint">الامتداد، مثل pdf</string>

@@ -135,6 +135,7 @@
     <string name="archive_when_extracting">Beim Entpacken</string>
     <string name="archive_extract_note">Lege den Inhalt in einen Ordner mit dem Namen des Archivs, oder direkt in den Ordner, in dem du bist.</string>
     <string name="archive_straight_out">Direkt heraus</string>
+    <string name="detail_folder_contents">Unter einem Ordnernamen</string>
     <string name="rows_intro">Eine Zeile unter dem Dateinamen kann Größe, Änderungsdatum und Art nennen. Schalte aus, was du nicht brauchst.</string>
     <string name="icons_intro">Ein hier gesetztes Symbol gilt für jede Datei dieser Art, in jedem Ordner. Das eigene Symbol einer Datei bleibt stärker.</string>
     <string name="icons_add_hint">Endung, etwa pdf</string>

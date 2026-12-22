@@ -779,6 +779,7 @@ private fun ArchiveSection(
  * The last one cannot be switched off: a row with nothing under it is a row he
  * cannot tell apart from the next, so the switch that would empty it stays on.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun RowsSection(
     settings: DetailSettings,
