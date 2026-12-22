@@ -145,6 +145,19 @@
 
     <string name="detail_size">Größe</string>
     <string name="detail_date">Datum</string>
+    <plurals name="row_folders">
+        <item quantity="one">%1$d Ordner</item>
+        <item quantity="other">%1$d Ordner</item>
+    </plurals>
+    <plurals name="row_files">
+        <item quantity="one">%1$d Datei</item>
+        <item quantity="other">%1$d Dateien</item>
+    </plurals>
+    <string name="row_folders_and_files">%1$s, %2$s</string>
+    <string name="detail_folder_contents">Unter einem Ordnernamen</string>
+    <string name="detail_contents_folders">Ordner</string>
+    <string name="detail_contents_files">Dateien</string>
+    <string name="detail_contents_both">Beides</string>
     <string name="detail_type">Typ</string>
 
     <string name="age_moment">vor einem Augenblick</string>

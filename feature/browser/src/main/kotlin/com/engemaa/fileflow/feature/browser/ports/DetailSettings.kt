@@ -31,15 +31,43 @@ enum class DetailField {
         }
 }
 
-data class DetailSettings(val fields: Set<DetailField> = setOf(DetailField.SIZE, DetailField.DATE)) {
+/** What a folder says about what is inside it, under its name. */
+enum class FolderContents {
+    FOLDERS,
+    FILES,
+    BOTH,
+    ;
+
+    @get:StringRes
+    val label: Int
+        get() = when (this) {
+            FOLDERS -> R.string.detail_contents_folders
+            FILES -> R.string.detail_contents_files
+            BOTH -> R.string.detail_contents_both
+        }
+}
+
+data class DetailSettings(
+    val fields: Set<DetailField> = setOf(DetailField.SIZE, DetailField.DATE),
+    /**
+     * Whether a folder says how many folders are inside it, how many files, or both.
+     *
+     * He asked for this: a folder seen from outside said "0 folder" and nothing about the
+     * files beside them, and which of the two he wants is his to choose, in the same place
+     * the rest of the row is chosen.
+     */
+    val folderContents: FolderContents = FolderContents.FOLDERS,
+) {
 
     fun shows(field: DetailField): Boolean = field in fields
 
     /** A change that can never leave the row with nothing to say. */
     fun with(field: DetailField, on: Boolean): DetailSettings {
         val next = if (on) fields + field else fields - field
-        return if (next.isEmpty()) this else DetailSettings(next)
+        return if (next.isEmpty()) this else copy(fields = next)
     }
+
+    fun withContents(contents: FolderContents): DetailSettings = copy(folderContents = contents)
 }
 
 /** Where the choice lives. The app supplies a store; the browser only reads it. */

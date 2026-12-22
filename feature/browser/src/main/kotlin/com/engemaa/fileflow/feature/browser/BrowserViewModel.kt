@@ -146,6 +146,7 @@ import com.engemaa.fileflow.feature.browser.ports.WatchedFiles
 import com.engemaa.fileflow.feature.browser.ports.WatchedFilesRepository
 import com.engemaa.fileflow.feature.browser.ports.asSearchHit
 import com.engemaa.fileflow.feature.browser.ports.planDelete
+import com.engemaa.fileflow.feature.browser.ports.FolderContents
 
 /**
  * Holds the state of one browser session: where the user is, what is there,
@@ -3214,6 +3215,14 @@ class BrowserViewModel(
         _state.update { it.copy(detailSettings = next) }
     }
 
+    /** Which of folders, files or both a folder row says are inside it. */
+    fun setFolderContents(contents: FolderContents) {
+        val repository = detailSettings ?: return
+        val next = repository.read().withContents(contents)
+        repository.write(next)
+        _state.update { it.copy(detailSettings = next) }
+    }
+
     /**
      * Removes one of the folders the device already has from the favourites.
      *
@@ -5709,8 +5718,12 @@ class BrowserViewModel(
         val worthCounting = folders.take(COUNT_LIMIT)
         countJob = viewModelScope.launch {
             worthCounting.forEach { folder ->
-                val count = try {
-                    provider.list(folder.id).count { it.isDirectory }
+                val tally = try {
+                    val inside = provider.list(folder.id)
+                    FolderTally(
+                        folders = inside.count { it.isDirectory },
+                        files = inside.count { !it.isDirectory },
+                    )
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
@@ -5720,7 +5733,7 @@ class BrowserViewModel(
                     if (state.items.none { it.id == folder.id }) {
                         state
                     } else {
-                        state.copy(folderCounts = state.folderCounts + (folder.id to count))
+                        state.copy(folderCounts = state.folderCounts + (folder.id to tally))
                     }
                 }
             }

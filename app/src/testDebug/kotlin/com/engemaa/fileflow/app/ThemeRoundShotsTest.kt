@@ -103,7 +103,10 @@ class ThemeRoundShotsTest {
             file("note.txt", "text/plain"),
             file("photo.jpg", "image/jpeg"),
         ),
-        folderCounts = mapOf("Photos" to 12, "Notes" to 3),
+        folderCounts = mapOf(
+            "Photos" to com.engemaa.fileflow.feature.browser.FolderTally(folders = 12, files = 40),
+            "Notes" to com.engemaa.fileflow.feature.browser.FolderTally(folders = 3, files = 7),
+        ),
     )
 
     /** The warm light theme: a painted background, a green frame and amber folders. */

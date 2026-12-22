@@ -145,6 +145,19 @@
 
     <string name="detail_size">الحجم</string>
     <string name="detail_date">التاريخ</string>
+    <plurals name="row_folders">
+        <item quantity="one">%1$d فولدر</item>
+        <item quantity="other">%1$d فولدر</item>
+    </plurals>
+    <plurals name="row_files">
+        <item quantity="one">%1$d ملف</item>
+        <item quantity="other">%1$d ملفات</item>
+    </plurals>
+    <string name="row_folders_and_files">%1$s، %2$s</string>
+    <string name="detail_folder_contents">تحت اسم الفولدر</string>
+    <string name="detail_contents_folders">الفولدرات</string>
+    <string name="detail_contents_files">الملفات</string>
+    <string name="detail_contents_both">الاتنين</string>
     <string name="detail_type">النوع</string>
 
     <string name="age_moment">قبل لحظة</string>

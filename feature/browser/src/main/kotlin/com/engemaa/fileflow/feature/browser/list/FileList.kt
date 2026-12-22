@@ -52,6 +52,11 @@ import com.engemaa.fileflow.core.model.FileIconChoice
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.feature.browser.ports.DetailField
 import com.engemaa.fileflow.feature.browser.ports.DetailSettings
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.engemaa.fileflow.feature.browser.FolderTally
+import com.engemaa.fileflow.feature.browser.ports.FolderContents
+import com.engemaa.fileflow.feature.browser.R
 
 /**
  * Row height at the default font size.
@@ -85,7 +90,7 @@ fun FileList(
     /** The list reached one of its ends, for a folder that opens there. */
     onReached: (SecretGesture) -> Unit = {},
     iconFor: (StorageFile) -> FileIconChoice? = { null },
-    folderCounts: Map<String, Int> = emptyMap(),
+    folderCounts: Map<String, FolderTally> = emptyMap(),
     details: DetailSettings = DetailSettings(),
     /** Whether a selection is being made, which makes a folder's icon a way in. */
     selecting: Boolean = false,
@@ -338,7 +343,7 @@ private fun FileRow(
     chosenIcon: FileIconChoice?,
     dragHandleModifier: Modifier,
     folderColour: androidx.compose.ui.graphics.Color? = null,
-    folderCount: Int? = null,
+    folderCount: FolderTally? = null,
     details: DetailSettings = DetailSettings(),
     modifier: Modifier = Modifier,
 ) {
@@ -417,11 +422,12 @@ private fun FileRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    // How many folders sit directly inside it, at the far end of
-                    // the same line, so a parent can be read without opening it.
+                    // What sits directly inside it, at the far end of the same line, so a
+                    // parent can be read without opening it: folders, files, or both, in
+                    // the words the app is speaking, because the choice is his.
                     if (inside != null) {
                         Text(
-                            text = if (inside == 1) "1 folder" else inside.toString() + " folders",
+                            text = folderTallyWords(inside, details.folderContents),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -442,6 +448,24 @@ private fun FileRow(
                 contentDescription = "Actions for " + file.name,
             )
         }
+    }
+}
+
+/**
+ * What a folder row says about what is inside it.
+ *
+ * Folders only, files only, or both as one line - his choice, kept in the same settings
+ * section as the rest of the row. It is worded here rather than built in the caller so the
+ * plural and the joining comma are the app's, in the language it is speaking.
+ */
+@Composable
+private fun folderTallyWords(tally: FolderTally, contents: FolderContents): String {
+    val folders = pluralStringResource(R.plurals.row_folders, tally.folders, tally.folders)
+    val files = pluralStringResource(R.plurals.row_files, tally.files, tally.files)
+    return when (contents) {
+        FolderContents.FOLDERS -> folders
+        FolderContents.FILES -> files
+        FolderContents.BOTH -> stringResource(R.string.row_folders_and_files, folders, files)
     }
 }
 

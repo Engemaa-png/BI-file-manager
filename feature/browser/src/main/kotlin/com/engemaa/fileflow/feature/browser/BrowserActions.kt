@@ -17,6 +17,7 @@ import com.engemaa.fileflow.core.secret.SecretGesture
 import com.engemaa.fileflow.feature.browser.search.SearchScope
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.feature.browser.ports.DetailField
+import com.engemaa.fileflow.feature.browser.ports.FolderContents
 
 /**
  * Everything the screen can ask for, in one object, so the screen itself stays
@@ -109,6 +110,8 @@ class BrowserActions(
     val createArchive: (ArchiveType) -> Unit,
     /** Packs the selection with a password on the archive, or null for a plain one. */
     val createArchiveWithPassword: (ArchiveType, String?) -> Unit,
+    /** Which of folders, files or both a folder row says are inside it. */
+    val setFolderContents: (FolderContents) -> Unit,
     val extractWith: (StorageFile, ArchiveType) -> Unit,
     val dismissExtractionRetry: () -> Unit,
     val openBin: () -> Unit,
@@ -378,6 +381,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         createArchiveWithPassword = { type, password ->
             viewModel.createArchive(type, password = password)
         },
+        setFolderContents = { contents -> viewModel.setFolderContents(contents) },
         extractWith = { file, type -> viewModel.extractArchiveWith(file, type) },
         dismissExtractionRetry = viewModel::dismissExtractionRetry,
         openBin = viewModel::openBin,

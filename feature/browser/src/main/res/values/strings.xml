@@ -150,6 +150,19 @@
 
     <string name="detail_size">Size</string>
     <string name="detail_date">Date</string>
+    <plurals name="row_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="row_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="row_folders_and_files">%1$s, %2$s</string>
+    <string name="detail_folder_contents">Under a folder name</string>
+    <string name="detail_contents_folders">Folders</string>
+    <string name="detail_contents_files">Files</string>
+    <string name="detail_contents_both">Both</string>
     <string name="detail_type">Type</string>
 
     <!-- The line above the list that says how old what is on screen is. -->

@@ -770,6 +770,7 @@ internal fun BrowserHost(
             automationBinKeeper = { bin?.keeper() },
             onAutomationHistory = { entries -> entries.forEach { history?.record(it) } },
             onDetailField = { field, on -> actions.setDetailField(field, on) },
+            onDetailContents = { contents -> actions.setFolderContents(contents) },
             onArchiveOptionsChange = { options ->
                 archiveOptionsStore.write(options)
                 archiveOptionsVersion++

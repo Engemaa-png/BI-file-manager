@@ -238,6 +238,9 @@ data class SettledSelection(
     val gone: Int,
 )
 
+/** How many folders and how many files sit directly inside a folder. */
+data class FolderTally(val folders: Int, val files: Int)
+
 /**
  * A fingerprint search that outlives the screen that started it.
  *
@@ -303,7 +306,7 @@ data class BrowserUiState(
     /** Whether the files whose names begin with a dot are on screen. */
     val showHidden: Boolean = false,
     /** How many folders sit directly inside each folder in the list, by id. */
-    val folderCounts: Map<String, Int> = emptyMap(),
+    val folderCounts: Map<String, FolderTally> = emptyMap(),
     /** Which small details appear under a file name in the list. */
     val detailSettings: DetailSettings = DetailSettings(),
     val sort: SortSpec = SortSpec(),

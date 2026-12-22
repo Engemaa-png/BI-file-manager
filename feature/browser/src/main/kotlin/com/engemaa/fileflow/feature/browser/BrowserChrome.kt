@@ -241,14 +241,18 @@ internal fun BrowserControls(
                     IconButton(onClick = actions.paste) {
                         Icon(Icons.Default.ContentPaste, contentDescription = stringResource(R.string.chrome_paste_here))
                     }
+                    // The way out, right beside the paste he just pressed: a copy in
+                    // progress keeps that button on screen, and the row is wide enough that
+                    // a way out further along it can be off the edge on a phone.
+                    StopButton(state = state, actions = actions)
                 }
                 IconButton(onClick = actions.refresh) {
                     Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.chrome_refresh))
                 }
             }
-            // The way out of a copy, a move or an unzip: at the top, where he asked for it,
-            // and only while there is something to stop.
-            StopButton(state = state, actions = actions)
+            // The same way out for a copy, a move or an unzip that was started without a
+            // paste on screen, at the top and only while there is something to stop.
+            if (state.clipboard == null) StopButton(state = state, actions = actions)
             // Outside the scrolling part on purpose: the way into the places and
             // settings is the one control that must never scroll out of reach.
             IconButton(onClick = onOpenSheet) {

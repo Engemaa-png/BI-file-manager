@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.feature.browser.ports.ArchiveOptions
 import com.engemaa.fileflow.feature.browser.ports.DetailField
 import com.engemaa.fileflow.feature.browser.ports.DetailSettings
+import com.engemaa.fileflow.feature.browser.ports.FolderContents
 import com.engemaa.fileflow.feature.browser.dialogs.DialogBody
 import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
 import com.engemaa.fileflow.core.archive.ArchiveType
@@ -209,6 +210,7 @@ internal fun SettingsScreen(
     onArchiveOptionsChange: (ArchiveOptions) -> Unit = {},
     detailSettings: DetailSettings = DetailSettings(),
     onDetailField: (DetailField, Boolean) -> Unit = { _, _ -> },
+    onDetailContents: (FolderContents) -> Unit = {},
     automationRules: List<AutomationRule> = emptyList(),
     sftpConnections: SftpConnectionStore? = null,
     onBrowseSftp: (SftpConnection) -> Unit = {},
@@ -435,6 +437,7 @@ internal fun SettingsScreen(
                     SettingsSection.ROWS -> RowsSection(
                         settings = detailSettings,
                         onChange = onDetailField,
+                        onContentsChange = onDetailContents,
                     )
 
                     // Not a section of its own: it opens the index groups page, so
@@ -780,6 +783,7 @@ private fun ArchiveSection(
 private fun RowsSection(
     settings: DetailSettings,
     onChange: (DetailField, Boolean) -> Unit,
+    onContentsChange: (FolderContents) -> Unit = {},
 ) {
     Text(
         text = stringResource(R.string.rows_intro),
@@ -800,6 +804,25 @@ private fun RowsSection(
                 checked = settings.shows(field),
                 onCheckedChange = { on -> onChange(field, on) },
                 enabled = !(settings.shows(field) && settings.fields.size == 1),
+            )
+        }
+    }
+    // What a folder says about what is inside it. He asked for the choice to live here
+    // rather than in a setting of its own: it is the same question as the rest of the row.
+    Text(
+        text = stringResource(R.string.detail_folder_contents),
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.padding(top = 12.dp),
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        FolderContents.entries.forEach { choice ->
+            FilterChip(
+                selected = settings.folderContents == choice,
+                onClick = { onContentsChange(choice) },
+                label = { Text(stringResource(choice.label)) },
             )
         }
     }
