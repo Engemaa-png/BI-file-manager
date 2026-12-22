@@ -52,6 +52,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.feature.browser.RedoOffer
+import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.clickable
 
 /**
  * The record of what the app did, as a page rather than a dialog.
@@ -346,6 +348,14 @@ fun HistoryScreen(
     colours: HistoryTagColours = HistoryTagColours(),
     /** Keeps a row in the saved part, or lets it go. */
     onSave: (LoggedOperation, Boolean) -> Unit = { _, _ -> },
+    /**
+     * Removes the rows he picked from the history.
+     *
+     * He asked for this: there was clear-all and nothing else, so dropping part of the list
+     * meant dropping all of it. This removes the rows and nothing else - no file is touched,
+     * because the history is a record of what happened, not the thing that happened.
+     */
+    onDeleteEntries: (Set<String>) -> Unit = {},
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val undoable = history.count { it.undoable }
@@ -354,6 +364,10 @@ fun HistoryScreen(
     // rather than a part of this list: what he keeps is looked for on purpose, not passed
     // on the way down.
     var showingSaved by remember { mutableStateOf(false) }
+    // Picking rows to remove them: on until he leaves it, so the bar cannot sit there with
+    // nothing behind it.
+    var picking by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf(setOf<String>()) }
     // Dates follow the language the app is speaking rather than the phone's own.
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     Surface(
@@ -528,6 +542,18 @@ fun HistoryScreen(
                             whenItHappened = whenItHappened(operation.atMillis, locale),
                             onUndo = { onUndo(operation) },
                             onSave = { onSave(operation, false) },
+                            picked = if (picking) operation.id in picked else null,
+                            onToggle = if (picking) {
+                                {
+                                    picked = if (operation.id in picked) {
+                                        picked - operation.id
+                                    } else {
+                                        picked + operation.id
+                                    }
+                                }
+                            } else {
+                                null
+                            },
                         )
                     }
                 } else {
@@ -538,6 +564,18 @@ fun HistoryScreen(
                             whenItHappened = whenItHappened(operation.atMillis, locale),
                             onUndo = { onUndo(operation) },
                             onSave = { onSave(operation, true) },
+                            picked = if (picking) operation.id in picked else null,
+                            onToggle = if (picking) {
+                                {
+                                    picked = if (operation.id in picked) {
+                                        picked - operation.id
+                                    } else {
+                                        picked + operation.id
+                                    }
+                                }
+                            } else {
+                                null
+                            },
                         )
                     }
                 }
@@ -574,8 +612,50 @@ fun HistoryScreen(
                 }
 
                 if (history.isNotEmpty()) {
-                    TextButton(onClick = onClear, modifier = Modifier.padding(top = 8.dp)) {
-                        Text(stringResource(R.string.history_clear))
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(
+                            onClick = {
+                                if (picking) {
+                                    picking = false
+                                    picked = emptySet()
+                                } else {
+                                    picking = true
+                                }
+                            },
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (picking) R.string.cancel else R.string.history_select,
+                                ),
+                            )
+                        }
+                        if (picking) {
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.history_selected,
+                                    picked.size,
+                                    picked.size,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(
+                                onClick = {
+                                    onDeleteEntries(picked)
+                                    picking = false
+                                    picked = emptySet()
+                                },
+                                enabled = picked.isNotEmpty(),
+                            ) { Text(stringResource(R.string.history_delete_chosen)) }
+                        } else {
+                            TextButton(onClick = onClear) {
+                                Text(stringResource(R.string.history_clear))
+                            }
+                        }
                     }
                 }
             }
@@ -597,13 +677,20 @@ private fun HistoryRow(
     whenItHappened: String,
     onUndo: () -> Unit,
     onSave: () -> Unit = {},
+    /** Whether this row is picked, or null when nothing is being picked. */
+    picked: Boolean? = null,
+    onToggle: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (onToggle != null) Modifier.clickable(onClick = onToggle) else Modifier)
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {
+        if (picked != null) {
+            Checkbox(checked = picked, onCheckedChange = { onToggle?.invoke() })
+        }
         // The tag: a coloured square with the kind in it, readable on its own colour.
         Box(
             modifier = Modifier

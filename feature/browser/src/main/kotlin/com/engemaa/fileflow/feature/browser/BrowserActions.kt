@@ -240,6 +240,8 @@ class BrowserActions(
     val openHistory: () -> Unit,
     val closeHistory: () -> Unit,
     val clearHistory: () -> Unit,
+    /** Removes the history rows he picked, and nothing else. */
+    val deleteHistoryEntries: (Set<String>) -> Unit,
     /** Keeps one history row in the saved part, or lets it go. */
     val setHistorySaved: (com.engemaa.fileflow.core.model.LoggedOperation, Boolean) -> Unit,
     val undoOperation: (LoggedOperation) -> Unit,
@@ -467,6 +469,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         openHistory = viewModel::openHistory,
         closeHistory = viewModel::closeHistory,
         clearHistory = viewModel::clearHistory,
+        deleteHistoryEntries = viewModel::deleteHistoryEntries,
         setHistorySaved = viewModel::setHistorySaved,
         undoOperation = viewModel::undoOperation,
         redoLast = viewModel::redoLast,

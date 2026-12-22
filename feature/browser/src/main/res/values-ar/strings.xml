@@ -17,6 +17,16 @@
     <string name="history_redo">إعادة</string>
     <string name="history_unfinished">عمليات لم تنتهِ ببساطة</string>
     <string name="history_unfinished_note">من سجل العمليات، فالإشعار الذي أُغلق ما زال هنا.</string>
+    <string name="history_select">تحديد</string>
+    <plurals name="history_selected">
+        <item quantity="one">%1$d مختار</item>
+        <item quantity="other">%1$d مختار</item>
+    </plurals>
+    <string name="history_delete_chosen">حذف</string>
+    <plurals name="msg_history_removed">
+        <item quantity="one">%1$d اتشالوا من الهيستوري</item>
+        <item quantity="other">%1$d اتشالوا من الهيستوري</item>
+    </plurals>
     <string name="history_clear">إفراغ القائمة</string>
     <string name="history_gone_for_good">حُذف نهائياً: لم يبقَ ما يمكن إعادته.</string>
     <string name="history_and_more">%1$s و%2$d غيرها</string>

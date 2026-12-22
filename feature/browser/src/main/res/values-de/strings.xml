@@ -17,6 +17,16 @@
     <string name="history_redo">Wiederholen</string>
     <string name="history_unfinished">Vorgänge, die nicht einfach zu Ende gingen</string>
     <string name="history_unfinished_note">Aus dem Vorgangsprotokoll, damit ein weggeklickter Hinweis hier bleibt.</string>
+    <string name="history_select">Auswählen</string>
+    <plurals name="history_selected">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <string name="history_delete_chosen">Löschen</string>
+    <plurals name="msg_history_removed">
+        <item quantity="one">%1$d aus dem Verlauf entfernt</item>
+        <item quantity="other">%1$d aus dem Verlauf entfernt</item>
+    </plurals>
     <string name="history_clear">Liste leeren</string>
     <string name="history_gone_for_good">Endgültig gelöscht: es ist nichts mehr da, das zurückgelegt werden könnte.</string>
     <string name="history_and_more">%1$s und %2$d weitere</string>

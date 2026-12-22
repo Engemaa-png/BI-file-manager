@@ -3819,6 +3819,21 @@ class BrowserViewModel(
         _state.update { it.copy(historyRecording = recording) }
     }
 
+    /**
+     * Removes the rows he picked from the history, and only those.
+     *
+     * Nothing on the device is touched: the history records what happened, and dropping a
+     * row from it is forgetting the note, not undoing the work. A row that was saved goes
+     * with the rest, because he picked it here, in the list it sits in.
+     */
+    fun deleteHistoryEntries(ids: Set<String>) {
+        val repository = historyRepository ?: return
+        if (ids.isEmpty()) return
+        ids.forEach { id -> repository.remove(id) }
+        _state.update { it.copy(history = repository.all()) }
+        setMessage(Message.Count(R.plurals.msg_history_removed, ids.size))
+    }
+
     fun clearHistory() {
         val repository = historyRepository ?: return
         repository.all().forEach { repository.remove(it.id) }

@@ -18,6 +18,16 @@
     <string name="history_redo">Redo</string>
     <string name="history_unfinished">Operations that did not simply finish</string>
     <string name="history_unfinished_note">From the operation journal, so a notice that was dismissed is still here.</string>
+    <string name="history_select">Select</string>
+    <plurals name="history_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="history_delete_chosen">Delete</string>
+    <plurals name="msg_history_removed">
+        <item quantity="one">%1$d removed from the history</item>
+        <item quantity="other">%1$d removed from the history</item>
+    </plurals>
     <string name="history_clear">Clear the list</string>
     <string name="history_gone_for_good">Deleted for good: there is nothing left to put back.</string>
     <string name="history_and_more">%1$s and %2$d more</string>
