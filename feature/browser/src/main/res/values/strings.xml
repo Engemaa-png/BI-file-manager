@@ -714,6 +714,10 @@
     <string name="conflict_dialog_rename">Rename</string>
     <string name="conflict_dialog_add_number">Add a number</string>
     <string name="conflict_dialog_overwrite">Overwrite</string>
+    <string name="archive_create_password_title">Password for the %1$s</string>
+    <string name="archive_create_password_note">Leave it empty for an archive with no password. With one, the contents are AES-256 encrypted and there is no way to open it again without it.</string>
+    <string name="archive_create_password_field">Password</string>
+    <string name="archive_create_password_create">Create</string>
     <string name="archive_type_a_file">A file ending in .%1$s</string>
     <plurals name="rename_dialog_title">
         <item quantity="one">Rename %1$d item</item>

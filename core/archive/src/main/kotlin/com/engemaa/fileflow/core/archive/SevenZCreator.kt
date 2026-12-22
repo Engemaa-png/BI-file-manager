@@ -19,6 +19,8 @@ class SevenZCreator {
     fun create(
         output: OutputStream,
         sources: List<ZipSource>,
+        /** The password the archive is written with, or null for a plain one. */
+        password: String? = null,
         onProgress: (String) -> Unit = {},
     ): List<String> {
         val written = mutableListOf<String>()
@@ -28,7 +30,14 @@ class SevenZCreator {
             throw ArchiveException(ArchiveProblem.NO_ROOM_TO_BUILD, cause = error)
         }
         try {
-            SevenZOutputFile(temp).use { sevenZ ->
+            // A password makes the archive's contents AES-256 encrypted; without one
+            // nothing about the file changes.
+            val archive = if (password.isNullOrEmpty()) {
+                SevenZOutputFile(temp)
+            } else {
+                SevenZOutputFile(temp, password.toCharArray())
+            }
+            archive.use { sevenZ ->
                 sevenZ.setContentCompression(SevenZMethod.LZMA2)
                 for (source in sources) {
                     val path = ArchivePaths.sanitizeOrNull(source.path) ?: continue

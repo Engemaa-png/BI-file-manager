@@ -93,6 +93,7 @@ import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.feature.browser.dialogs.AddToCollectionDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveConflictDialog
+import com.engemaa.fileflow.feature.browser.dialogs.ArchiveCreatePasswordDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchivePasswordDialog
 import com.engemaa.fileflow.feature.browser.dialogs.AddFilesPickerDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveTypeDialog
@@ -236,6 +237,8 @@ fun BrowserScreen(
     // The archive type question, shown only when Settings leaves more than one
     // type on: one type means the app does not ask.
     var archiveChoice by remember { mutableStateOf(false) }
+    // The type he chose, while the password for it is being asked.
+    var passwordForType by remember { mutableStateOf<ArchiveType?>(null) }
     var sheetOpen by remember { mutableStateOf(false) }
 
     BackHandler(
@@ -763,9 +766,22 @@ fun BrowserScreen(
                 types = archiveTypes,
                 onPick = { type ->
                     archiveChoice = false
-                    actions.createArchive(type)
+                    // The password is a second question, not a second dialog to dismiss
+                    // before anything happens: choosing the type still starts the work.
+                    passwordForType = type
                 },
                 onDismiss = { archiveChoice = false },
+            )
+        }
+
+        passwordForType?.let { type ->
+            ArchiveCreatePasswordDialog(
+                type = type,
+                onConfirm = { password ->
+                    passwordForType = null
+                    actions.createArchiveWithPassword(type, password)
+                },
+                onDismiss = { passwordForType = null },
             )
         }
 

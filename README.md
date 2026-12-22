@@ -1218,6 +1218,18 @@ Three files in `docs` describe it:
   reported as a wrong password rather than as a damaged file. Both kinds of encrypted ZIP
   entry are read (the old ZipCrypto one and the AES one), through zip4j: Apache License 2.0,
   208 KB, added for exactly this and nothing else.
+- Making an archive with a password on it, ZIP and 7z both. Choosing the type is followed by
+  one question: the password, empty by default, because an archive without one is what most
+  of them are. A ZIP is written AES-256 through the same library that reads it, and a 7z is
+  written with the password in its header, so both open in the app with that password and in
+  any other tool that reads AES ZIPs or protected 7z. A plain archive still goes through the
+  platform's own writer, because nothing about it changed. The password is used for that
+  archive and is not kept anywhere.
+- A protected ZIP is recognised before anything is taken out of it: its entries' headers say
+  they are encrypted, so the app asks for the password instead of trying, failing, saying the
+  archive could not be opened and then asking. A 7z keeps that in its header block, which the
+  reader reports as "needs a password", and the ask is the same. A ZIP with only some entries
+  protected is still caught, by the reader's own answer when it reaches the protected one.
 - A rule's deletes are in the history like anything else. One the bin took says "moved to the
   bin" and its entry offers to put the files back, into the folder each came from; one that
   was deleted for good says so and offers nothing, because there is nothing left to point at.

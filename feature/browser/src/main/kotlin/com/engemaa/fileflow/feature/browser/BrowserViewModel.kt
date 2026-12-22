@@ -2227,7 +2227,12 @@ class BrowserViewModel(
     }
 
     /** Packs the current selection into the folder being browsed, in the type asked for. */
-    fun createArchive(type: ArchiveType, archiveName: String? = null) {
+    fun createArchive(
+        type: ArchiveType,
+        archiveName: String? = null,
+        /** The password the archive is written with, or null for a plain one. */
+        password: String? = null,
+    ) {
         val selected = _state.value.selectedFiles
         val folderId = _state.value.folderId ?: return
         if (selected.isEmpty()) return
@@ -2301,7 +2306,7 @@ class BrowserViewModel(
                     }
                     return@runAction
                 }
-                writeArchive(type, folderId, targetName, packed)
+                writeArchive(type, folderId, targetName, packed, password)
             }
         }
     }
@@ -2317,6 +2322,7 @@ class BrowserViewModel(
         folderId: String,
         targetName: String,
         sources: List<ZipSource>,
+        password: String? = null,
     ) {
         val label = "Create " + type.label
         journaledWork(
@@ -2330,8 +2336,8 @@ class BrowserViewModel(
             withContext(Dispatchers.IO) {
                 provider.openWrite(folderId, targetName, type.mimeType).use { output ->
                     when (type) {
-                        ArchiveType.ZIP -> zipCreator.create(output, sources)
-                        ArchiveType.SEVEN_Z -> sevenZCreator.create(output, sources)
+                        ArchiveType.ZIP -> zipCreator.create(output, sources, password)
+                        ArchiveType.SEVEN_Z -> sevenZCreator.create(output, sources, password)
                     }
                 }
             }
@@ -2525,6 +2531,21 @@ class BrowserViewModel(
         val isSevenZ = type == ArchiveType.SEVEN_Z
         val label = "Extract " + (type?.label ?: "archive")
         trackedLaunch {
+            // A protected ZIP says so in its own headers, so it is asked for before the
+            // extraction is tried: one question instead of a failed attempt, a message
+            // about an archive that could not be opened, and then the same question.
+            if (type == ArchiveType.ZIP && password == null) {
+                val protected = runCatching {
+                    provider.openRead(archive.id).use { input ->
+                        ArchivePassword.needsPassword(input, ArchiveType.ZIP)
+                    }
+                }.getOrDefault(false)
+                if (protected) {
+                    _state.update { it.copy(archivePasswordAsk = archive) }
+                    setMessage(Message.Words(R.string.msg_archive_password_needed))
+                    return@trackedLaunch
+                }
+            }
             runAction(
                 if (type == null) R.string.op_extract_plain else R.string.op_extract_archive,
                 type?.label,

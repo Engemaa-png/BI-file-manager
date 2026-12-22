@@ -707,6 +707,10 @@
     <string name="conflict_dialog_rename">Umbenennen</string>
     <string name="conflict_dialog_add_number">Eine Nummer anhängen</string>
     <string name="conflict_dialog_overwrite">Überschreiben</string>
+    <string name="archive_create_password_title">Passwort für %1$s</string>
+    <string name="archive_create_password_note">Leer lassen für ein Archiv ohne Passwort. Mit einem Passwort werden die Inhalte mit AES-256 verschlüsselt, und ohne es lässt sich das Archiv nicht mehr öffnen.</string>
+    <string name="archive_create_password_field">Passwort</string>
+    <string name="archive_create_password_create">Erstellen</string>
     <string name="archive_type_a_file">Eine Datei mit der Endung .%1$s</string>
     <plurals name="rename_dialog_title">
         <item quantity="one">%1$d Element umbenennen</item>

@@ -825,6 +825,10 @@
     <string name="conflict_dialog_rename">أعد التسمية</string>
     <string name="conflict_dialog_add_number">أضف رقمًا</string>
     <string name="conflict_dialog_overwrite">استبدل</string>
+    <string name="archive_create_password_title">كلمة مرور لـ %1$s</string>
+    <string name="archive_create_password_note">سيبها فاضية لو عايز أرشيف من غير كلمة مرور. لو حطيت واحدة، المحتوى بيتشفر بـ AES-256 ومفيش طريقة تفتحه تاني من غيرها.</string>
+    <string name="archive_create_password_field">كلمة المرور</string>
+    <string name="archive_create_password_create">إنشاء</string>
     <string name="archive_type_a_file">ملف ينتهي بـ.%1$s</string>
     <plurals name="rename_dialog_title">
         <item quantity="zero">أعد تسمية العناصر</item>

@@ -107,6 +107,8 @@ class BrowserActions(
     val dismissPaste: () -> Unit,
     val share: (List<StorageFile>) -> Unit,
     val createArchive: (ArchiveType) -> Unit,
+    /** Packs the selection with a password on the archive, or null for a plain one. */
+    val createArchiveWithPassword: (ArchiveType, String?) -> Unit,
     val extractWith: (StorageFile, ArchiveType) -> Unit,
     val dismissExtractionRetry: () -> Unit,
     val openBin: () -> Unit,
@@ -373,6 +375,9 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         dismissPaste = viewModel::dismissPaste,
         share = viewModel::share,
         createArchive = { type -> viewModel.createArchive(type) },
+        createArchiveWithPassword = { type, password ->
+            viewModel.createArchive(type, password = password)
+        },
         extractWith = { file, type -> viewModel.extractArchiveWith(file, type) },
         dismissExtractionRetry = viewModel::dismissExtractionRetry,
         openBin = viewModel::openBin,
