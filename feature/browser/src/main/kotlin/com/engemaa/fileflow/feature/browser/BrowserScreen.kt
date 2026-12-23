@@ -674,6 +674,8 @@ fun BrowserScreen(
                             selecting = state.selectionMode,
                             onEnter = actions.enterFolder,
                             folderColour = folderColour,
+                            foldersApart = state.sort.folders !=
+                                com.engemaa.fileflow.core.model.FolderOrder.MIXED,
                         )
 
                         else -> FileGrid(

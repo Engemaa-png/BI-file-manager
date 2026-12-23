@@ -1525,11 +1525,18 @@ class BrowserViewModel(
         val visible = current.visibleItems
         if (fromIndex !in visible.indices || toIndex !in visible.indices) return
         val dragged = visible[fromIndex]
-        // The list always shows folders first and files below them, so a move only means
-        // something inside the dragged item's own group. A folder dropped among files used
-        // to slide away and come straight back, which is the jump he reported: the drop now
-        // lands on the nearest place in the group the item belongs to.
-        val group = visible.indices.filter { visible[it].isDirectory == dragged.isDirectory }
+        // A grouped list shows folders first and files below them, so a move only means
+        // something inside the dragged item's own kind, and the drop lands on the nearest
+        // place in that kind. When the two are mixed - his own choice in Settings - there is
+        // no such boundary, and applying it anyway pulled the row past the place he dropped
+        // it: the row jumps and the arrangement feels wrong, in a list where a move inside
+        // one kind worked.
+        val grouped = current.sort.folders != com.engemaa.fileflow.core.model.FolderOrder.MIXED
+        val group = if (grouped) {
+            visible.indices.filter { visible[it].isDirectory == dragged.isDirectory }
+        } else {
+            visible.indices.toList()
+        }
         if (group.isEmpty()) return
         val landing = toIndex.coerceIn(group.first(), group.last())
         if (landing == fromIndex) return

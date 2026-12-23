@@ -490,11 +490,16 @@ Three files in `docs` describe it:
   collection" (a list with a plus), which opens the same picker a single file uses and adds
   every selected item, then puts the selection away and says how many went in. Adding them
   one at a time was the only way before.
-- Dragging a row in the manual arrangement keeps it in its own group: the list always
-  shows folders first and files below them, so a folder dropped among the files lands on
-  the nearest folder place instead of sliding away and snapping back. The whole folder is
-  arranged, so a file a tag filter or the hidden-file setting is keeping off the screen
-  keeps its place while another is dragged.
+- Dragging a row in the manual arrangement keeps it in its own group only when the list
+  is grouped: with folders first (or last) a folder dropped among the files lands on the
+  nearest folder place instead of sliding away and snapping back, and with folders mixed
+  in with files there is no such boundary, so a row stays exactly where it was dropped.
+  The whole folder is arranged, so a file a tag filter or the hidden-file setting is
+  keeping off the screen keeps its place while another is dragged.
+- A drag follows the finger exactly: every place a movement earns is taken at once rather
+  than one per frame, so a fast pull does not leave the rows shuffling after the finger has
+  stopped, and the list scrolling under a held row carries the row with it instead of
+  letting it drift off the finger and then trading places because of the drift.
 - The tag filter offers only the tags something in the folder actually carries: a tag with
   nothing under it narrowed the list to nothing, which reads as a broken filter.
 - The comparison is three parts rather than one column of signs: a band at the top for the

@@ -58,20 +58,45 @@ class ManualDrag {
      * places right there, while the finger is still down. It is pure so the rule can be
      * tested without a finger, and so the render can show the frames of a drag.
      */
-    fun settle(order: List<String>, rowHeight: Float): List<String> {
+    fun settle(
+        order: List<String>,
+        rowHeight: Float,
+        /** Whether the list keeps folders above files, which the drop also holds it to. */
+        foldersApart: Boolean = false,
+        /** Which kind each id is, so a grouped list can refuse a trade across the two. */
+        kinds: Map<String, Boolean> = emptyMap(),
+    ): List<String> {
         val held = id ?: return order
         if (rowHeight <= 0f) return order
-        val at = order.indexOf(held)
-        if (at < 0) return order
-        if (offset > rowHeight / 2f && at < order.lastIndex) {
-            offset -= rowHeight
-            return order.toMutableList().apply { add(at + 1, removeAt(at)) }
+        if (order.indexOf(held) < 0) return order
+        // Every place it has earned is taken now rather than one per frame: a fast finger
+        // crosses two rows between two movements, and taking them one at a time made the
+        // list arrive after the finger had stopped, which is the second half of the jumping
+        // he described. The loop always ends, because each step costs a whole row of offset
+        // and the row runs out of places to go.
+        var current = order
+        var steps = 0
+        while (steps <= order.size) {
+            steps++
+            val at = current.indexOf(held)
+            if (at < 0) return current
+            val below = current.getOrNull(at + 1)
+            val above = current.getOrNull(at - 1)
+            val belowIsOther = foldersApart && below != null && kinds[below] != kinds[held]
+            val aboveIsOther = foldersApart && above != null && kinds[above] != kinds[held]
+            if (offset > rowHeight / 2f && at < current.lastIndex && !belowIsOther) {
+                offset -= rowHeight
+                current = current.toMutableList().apply { add(at + 1, removeAt(at)) }
+                continue
+            }
+            if (offset < -rowHeight / 2f && at > 0 && !aboveIsOther) {
+                offset += rowHeight
+                current = current.toMutableList().apply { add(at - 1, removeAt(at)) }
+                continue
+            }
+            return current
         }
-        if (offset < -rowHeight / 2f && at > 0) {
-            offset += rowHeight
-            return order.toMutableList().apply { add(at - 1, removeAt(at)) }
-        }
-        return order
+        return current
     }
 
     /** The place it lands in, from how far it was dragged and how tall a row is. */

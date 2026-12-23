@@ -108,6 +108,14 @@ fun FileList(
     dragPreview: Pair<String, Float>? = null,
     /** A working order to draw, so a render can show a drag halfway through. Null in the app. */
     previewOrder: List<String>? = null,
+    /**
+     * Whether folders sit above files in this list.
+     *
+     * The drop keeps a row inside its own kind when the list is grouped, so the drag has to
+     * do the same: a preview that lets a folder slide in among files, and a drop that puts it
+     * back beside the folders, is a row that jumps the moment he lets go.
+     */
+    foldersApart: Boolean = false,
 ) {
     val density = LocalDensity.current
     val rowHeight = RowHeight * density.fontScale
@@ -141,6 +149,7 @@ fun FileList(
     }
     val byId = items.associateBy { it.id }
     val drawn = order.mapNotNull { byId[it] }
+    val kinds = remember(items) { items.associate { it.id to it.isDirectory } }
 
     val listState = rememberLazyListState()
 
@@ -218,8 +227,14 @@ fun FileList(
                 // It has left the screen, so the list keeps going the way it was going
                 // until it comes back.
                 if (lastDirection != 0f) {
-                    listState.scrollBy(lastDirection * step)
-                    order = drag.settle(order, rowHeightPx)
+                    val scrolled = lastDirection * step
+                    listState.scrollBy(scrolled)
+                    // The list moved under the finger, so the held row moves with it. Without
+                    // this the row drifted a little off his finger on every frame of the
+                    // scroll and then traded places because of the drift rather than because
+                    // he took it there - which is what he saw at the two ends of the list.
+                    drag.drag(scrolled)
+                    order = drag.settle(order, rowHeightPx, foldersApart, kinds)
                 }
                 continue
             }
@@ -237,7 +252,8 @@ fun FileList(
             } else {
                 lastDirection = if (delta < 0f) -1f else 1f
                 listState.scrollBy(delta)
-                order = drag.settle(order, rowHeightPx)
+                drag.drag(delta)
+                order = drag.settle(order, rowHeightPx, foldersApart, kinds)
             }
         }
     }
@@ -305,7 +321,7 @@ fun FileList(
                             drag.drag(amount.y)
                             // Past the middle of a neighbour, the two trade places now,
                             // while the finger is still down.
-                            order = drag.settle(order, rowHeightPx)
+                            order = drag.settle(order, rowHeightPx, foldersApart, kinds)
                         },
                         onDragEnd = {
                             val held = drag.id
