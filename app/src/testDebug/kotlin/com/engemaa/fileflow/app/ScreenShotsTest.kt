@@ -1078,6 +1078,7 @@ class ScreenShotsTest {
         render("theme-preview-list-ar") {
             com.engemaa.fileflow.app.screens.ThemePreviewScreen(
                 section = com.engemaa.fileflow.app.screens.ThemeEditorSection.MODE,
+                shown = com.engemaa.fileflow.app.ThemeSettings(),
                 showingOld = false,
                 onShowOld = {},
                 onShowNew = {},
@@ -1093,6 +1094,7 @@ class ScreenShotsTest {
         render("theme-preview-menu-de") {
             com.engemaa.fileflow.app.screens.ThemePreviewScreen(
                 section = com.engemaa.fileflow.app.screens.ThemeEditorSection.MENU,
+                shown = com.engemaa.fileflow.app.ThemeSettings(),
                 showingOld = true,
                 onShowOld = {},
                 onShowNew = {},
