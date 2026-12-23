@@ -382,14 +382,20 @@ private fun ThemeSectionScreen(
                 label = stringResource(R.string.theme_editor_old),
                 pinned = showingOld,
                 onHold = { down -> holding = if (down) true else null },
-                onTap = { showingOld = true; previewing = true },
+                // A tap pins the version, so it stays while he looks around; the screen of
+                // its own is the button beside these, because a tap that jumped away was the
+                // part that made these two unclear.
+                onTap = { showingOld = true },
             )
             HoldToShowButton(
                 label = stringResource(R.string.theme_editor_new),
                 pinned = !showingOld,
                 onHold = { down -> holding = if (down) false else null },
-                onTap = { showingOld = false; previewing = false },
+                onTap = { showingOld = false },
             )
+            OutlinedButton(onClick = { previewing = showingOld }) {
+                Text(stringResource(R.string.theme_editor_open_screen))
+            }
         }
         Text(
             text = stringResource(R.string.theme_editor_old_new_note),
@@ -404,15 +410,19 @@ private fun ThemeSectionScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // The editors always edit the draft, whatever version is on screen. They used
+            // to be handed whichever version was showing, so editing while looking at the
+            // saved theme wrote a change that started from the saved theme and quietly
+            // dropped everything done in the other parts - which read as "it does not work".
             when (section) {
-                ThemeEditorSection.MODE -> ThemeModeAccentEditor(shown, onDraft)
-                ThemeEditorSection.TEXT -> ThemeTextLettersEditor(shown, onDraft)
-                ThemeEditorSection.BACKGROUND -> ThemeBackgroundEditor(shown, onDraft)
-                ThemeEditorSection.FRAME -> ThemeFrameEditor(shown, onDraft)
-                ThemeEditorSection.FOLDERS -> FoldersToolsSection(shown, onDraft)
-                ThemeEditorSection.MENU -> FileMenuSection(shown, onDraft)
-                ThemeEditorSection.SETTINGS -> SettingsColoursSection(shown, onDraft)
-                ThemeEditorSection.HISTORY -> HistoryColoursSection(shown, onDraft)
+                ThemeEditorSection.MODE -> ThemeModeAccentEditor(draft, onDraft)
+                ThemeEditorSection.TEXT -> ThemeTextLettersEditor(draft, onDraft)
+                ThemeEditorSection.BACKGROUND -> ThemeBackgroundEditor(draft, onDraft)
+                ThemeEditorSection.FRAME -> ThemeFrameEditor(draft, onDraft)
+                ThemeEditorSection.FOLDERS -> FoldersToolsSection(draft, onDraft)
+                ThemeEditorSection.MENU -> FileMenuSection(draft, onDraft)
+                ThemeEditorSection.SETTINGS -> SettingsColoursSection(draft, onDraft)
+                ThemeEditorSection.HISTORY -> HistoryColoursSection(draft, onDraft)
             }
         }
 

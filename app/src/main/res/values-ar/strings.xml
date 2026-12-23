@@ -241,11 +241,12 @@
     <string name="theme_editor_title">المظهر</string>
     <string name="theme_editor_changed">لديك تغييرات لم تُحفظ بعد.</string>
     <string name="theme_editor_unchanged">لا يُطبَّق شيء حتى تحفظ.</string>
+    <string name="theme_editor_open_screen">افتحها على شاشة لوحدها</string>
     <string name="theme_editor_old">القديم</string>
     <string name="theme_editor_new">الجديد</string>
     <string name="theme_editor_showing_old">بتشوف الثيم المحفوظ</string>
     <string name="theme_editor_showing_new">بتشوف التغييرات بتاعتك</string>
-    <string name="theme_editor_old_new_note">دوس مطول على أي واحد تقارن في مكانك، ودوس دوسة عادية يفتح على شاشة لوحده.</string>
+    <string name="theme_editor_old_new_note">اضغط مطولاً على أي منهما للمقارنة في مكانها، والضغطة الواحدة تثبّتها، والزر يفتحها في شاشة لوحدها.</string>
     <string name="theme_preview_heading">الثعلب البني السريع</string>
     <string name="theme_preview_body">نص عادي بالحجم اللي بتقرا بيه.</string>
     <string name="theme_preview_detail">السطر الصغير اللي تحت الاسم.</string>

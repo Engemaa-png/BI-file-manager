@@ -248,11 +248,12 @@
     <string name="theme_editor_title">The theme</string>
     <string name="theme_editor_changed">You have changes that are not saved yet.</string>
     <string name="theme_editor_unchanged">Nothing is applied until you save.</string>
+    <string name="theme_editor_open_screen">Open on its own screen</string>
     <string name="theme_editor_old">Old</string>
     <string name="theme_editor_new">New</string>
     <string name="theme_editor_showing_old">Showing the saved theme</string>
     <string name="theme_editor_showing_new">Showing your changes</string>
-    <string name="theme_editor_old_new_note">Hold either one to compare in place; tap it to open it on a screen of its own.</string>
+    <string name="theme_editor_old_new_note">Hold either one to compare in place; tap it to pin it, and the button opens it on a screen of its own.</string>
     <string name="theme_preview_heading">The quick brown fox</string>
     <string name="theme_preview_body">Body text at the size you read it.</string>
     <string name="theme_preview_detail">The smaller line under a name.</string>

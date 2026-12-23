@@ -909,11 +909,14 @@ Three files in `docs` describe it:
   ("report (1).pdf") instead of overwriting anything.
 - A batch reports per-item results, so a partly failed batch is shown as
   partly failed instead of as a success.
-- Compare: with exactly two text files selected, the compare button shows them
-  as one column with a sign on every line that only exists in one of them. A
-  folder, a picture, or any other number of files is refused with a sentence
-  saying why, because comparing those would need a decision this app should not
-  make on its own.
+- Compare: two text files are shown as one column with a sign on every line that
+  only exists in one of them. A folder, a picture, or a file that cannot be read as
+  text is refused with a sentence saying why.
+- Compare takes more than two files as well: the first file is the measure and every
+  other file gets a panel of its own beside it, in a row he can scroll sideways. All,
+  differences and same, and the strictness choices, reach every panel, so the filter
+  he picks is the filter he sees; editing a line and matching the two files are a
+  question about a pair, so they are off rather than doing nothing.
 - Batch rename: with files selected, the rename-by-pattern button opens a sheet
   with a pattern field and a preview of every new name. {name} is the name
   without its extension, {ext} the extension, {n} a counter from 1. A block is
@@ -1522,11 +1525,14 @@ Three files in `docs` describe it:
   screen section with a surface colour and a text colour, kept apart from the rest of
   the app, and the descriptions on that page are mixed from the text colour he chose so
   they stay readable on his surface instead of keeping the app's own dim tone.
-- A theme section compares itself with what he has: "Show old" and "Show new" put the
-  real page in front of him. Holding one shows that version for as long as his finger is
-  down and letting go after a real hold puts his own change back, which is how two
-  colours are compared; a quick tap pins the one he tapped, so it stays while he looks
-  around the screen.
+- A theme section compares itself with what he has: "Old" and "New" put the real
+  page in front of him, and a line above the sample says which of the two he is looking
+  at. Holding one shows that version for as long as his finger is down and letting go
+  after a real hold puts his own change back, which is how two colours are compared; a
+  quick tap pins the one he tapped, so it stays while he looks around the screen, and a
+  button beside them opens that same version on a screen of its own, with the section's
+  sample alone on it. The editors below always change his own version, whatever is on
+  screen, so looking at the saved theme never costs him work done in another section.
 - Themes opens the theme editor rather than spreading the controls through the
   section, with the mode still at hand because it is the change made most. The editor
   is a short list of the four things a theme is made of, and each line opens an editor
