@@ -184,8 +184,11 @@ private fun FileTile(
             .fillMaxWidth()
             .combinedClickable(
                 onClick = { onOpen(file) },
-                // In manual mode a long press belongs to the drag.
-                onLongClick = if (manualMode) null else ({ onMore(file) }),
+                // A long press opens the action list in both views and in every sort. It
+                // used to be taken away while arranging, on the idea that the drag needed
+                // it - but the drag has a handle of its own, so taking it away only left
+                // him with no way to act on a tile he was looking at.
+                onLongClick = { onMore(file) },
             ),
         colors = colors,
     ) {

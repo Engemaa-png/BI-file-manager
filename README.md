@@ -451,7 +451,7 @@ Three files in `docs` describe it:
   finger, and the rows it passes slide aside to make room. Let go and it stays
   where you dropped it, instead of swapping places with the row it landed on.
   The arrangement is saved as you move things.
-- The grid drags too, with a long press instead of a handle. The tile follows
+- The grid drags too, by the handle on the tile. The tile follows
   your finger and lands in the slot under it when you let go. The other tiles
   stay where they are until then: the list slides its rows aside as you pass
   them, the grid does not, because in a grid every tile would have to move on two
@@ -511,6 +511,9 @@ Three files in `docs` describe it:
 - Arranging by hand works the same in the grid as in the list: every tile carries the same
   grab handle, the tile follows the finger and lands in the slot under it. It did nothing in
   the grid because the tile's own tap was taking the press the drag needed.
+- A long press opens the action list in both views and in every sort, including while
+  arranging: the drag has a handle of its own, so taking the long press away while arranging
+  only left a tile he could not act on. He reported it in the grid.
 - A drag follows the row he grabbed, not the place it was in, so a list rebuilt while his
   finger is down - counts arriving, a filter changing, a refresh - no longer moves a
   different row: that was the jump to another order and back, and the counts that changed

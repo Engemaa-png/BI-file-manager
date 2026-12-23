@@ -372,9 +372,10 @@ private fun FileRow(
             .combinedClickable(
                 onClick = { onOpen(file) },
                 onDoubleClick = if (manualMode) null else ({ onDoubleTap(file) }),
-                // In manual mode a long press belongs to the drag handle, so the
-                // row does not open the action menu underneath it.
-                onLongClick = if (manualMode) null else ({ onMore(file) }),
+                // The action list, in every sort: the drag handle is its own grab area, so
+                // the row's long press has nothing else to do, and while arranging a row
+                // with no way to act on it is the fault he reported in the grid.
+                onLongClick = { onMore(file) },
             )
             .padding(start = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
