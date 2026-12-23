@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.app.screens.TextDocument
+import com.engemaa.fileflow.core.model.TextBytes
 import com.engemaa.fileflow.app.screens.TextFiles
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.storage.StorageProvider
@@ -20,19 +21,41 @@ import java.nio.charset.CodingErrorAction
  */
 object TextDocuments {
 
+    /**
+     * Whether a file in the list should open in the editor.
+     *
+     * The ending is no longer the answer, in either direction: a .py or a .cpp is text and
+     * opens, and a file called .txt whose bytes are a picture does not. What decides is the
+     * first few kilobytes. A file that cannot be read at all falls back to what its name and
+     * type say, because a file that will not open is not evidence about its contents.
+     */
+    suspend fun opensAsText(provider: StorageProvider, file: StorageFile): Boolean {
+        val head = withContext(Dispatchers.IO) {
+            runCatching { provider.openRead(file.id).use { it.readAtMost(SNIFF_BYTES) } }.getOrNull()
+        } ?: return TextFiles.wants(file.name, file.mimeType)
+        return TextBytes.looksLikeText(head)
+    }
+
+    /** How much of a file is enough to say whether it is text. */
+    private const val SNIFF_BYTES = 8 * 1024
+
     /** A file the browser found, opened through the provider that owns it. */
     suspend fun fromStorage(provider: StorageProvider, file: StorageFile): TextDocument {
-        val (text, tooBig, unreadable) = withContext(Dispatchers.IO) { read(provider, file) }
+        val (text, tooBig, unreadable, notText) =
+            withContext(Dispatchers.IO) { read(provider, file) }
         val canWrite = withContext(Dispatchers.IO) {
             runCatching { provider.capabilities(file.id).canWrite }.getOrDefault(false)
         }
         return TextDocument(
             name = file.name,
             text = text,
-            readOnly = tooBig || unreadable || !canWrite,
+            readOnly = tooBig || unreadable || !canWrite || notText,
             problem = when {
                 tooBig -> R.string.text_editor_too_big
                 unreadable -> R.string.text_editor_cannot_read
+                // A file that is not text is shown saying so rather than as a page of
+                // nonsense he could type over and save.
+                notText -> R.string.text_editor_not_text
                 else -> null
             },
             write = { newText ->
@@ -60,6 +83,8 @@ object TextDocuments {
         when {
             bytes == null -> problem = R.string.text_editor_cannot_read
             bytes.size > TextFiles.MAX_BYTES -> problem = R.string.text_editor_too_big
+            // The same answer as in the list: what is inside decides, not what it is called.
+            !TextBytes.looksLikeText(bytes) -> problem = R.string.text_editor_not_text
             else -> body = decode(bytes)
         }
         val readOnly = problem != null || !canWrite
@@ -108,15 +133,24 @@ object TextDocuments {
     private suspend fun read(
         provider: StorageProvider,
         file: StorageFile,
-    ): Triple<String, Boolean, Boolean> = try {
+    ): Read = try {
         val bytes = provider.openRead(file.id).use { it.readAtMost(TextFiles.MAX_BYTES + 1) }
         when {
-            bytes.size > TextFiles.MAX_BYTES -> Triple("", true, false)
-            else -> Triple(decode(bytes), false, false)
+            bytes.size > TextFiles.MAX_BYTES -> Read("", tooBig = true, unreadable = false)
+            !TextBytes.looksLikeText(bytes) -> Read("", tooBig = false, unreadable = false, notText = true)
+            else -> Read(decode(bytes), tooBig = false, unreadable = false)
         }
     } catch (error: Exception) {
-        Triple("", false, true)
+        Read("", tooBig = false, unreadable = true)
     }
+
+    /** What reading a file answered: its text, and the three reasons it may have none. */
+    private data class Read(
+        val text: String,
+        val tooBig: Boolean,
+        val unreadable: Boolean,
+        val notText: Boolean = false,
+    )
 
     /**
      * The bytes as text.

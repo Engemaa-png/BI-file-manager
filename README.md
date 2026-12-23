@@ -940,7 +940,14 @@ Three files in `docs` describe it:
   lives, so the name and the place are written down at the moment something is tagged; an
   item tagged before that was recorded says the place was not recorded rather than showing
   an id.
-- A text file opens in a page of its own and is edited there. It also has find and replace:
+- A text file opens in a page of its own and is edited there, and what counts as text is
+  read from the file rather than from its name: a `.py`, a `.cpp` or any other source file
+  opens, because its bytes are text, and a file called `.txt` whose bytes are a picture or an
+  archive opens saying it is not text instead of showing nonsense he could type over and
+  save. The test is the one the comparison already used - no zero bytes and almost no control
+  characters in the first few kilobytes, with a UTF-16 byte order mark counted as text - and
+  a note saved in another code page still opens, because the editor asks only whether the
+  bytes look like text, not which encoding they are in. It also has find and replace:
   a word typed once is changed everywhere in the file with one press, with the count of what
   will change shown before he presses it. The search is the text itself rather than a
   pattern, so a full stop or a bracket is not read as anything but itself, and it is

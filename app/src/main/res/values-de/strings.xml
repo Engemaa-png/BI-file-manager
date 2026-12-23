@@ -230,6 +230,7 @@
     <string name="text_editor_stay">Weiter schreiben</string>
     <string name="text_editor_too_big">Diese Datei ist zu groß, um sie hier zu bearbeiten.</string>
     <string name="text_editor_cannot_read">Diese Datei konnte nicht geöffnet werden.</string>
+    <string name="text_editor_not_text">Diese Datei ist kein Text und kann hier nicht bearbeitet werden.</string>
     <string name="text_editor_cannot_write">Die Änderung konnte nicht gespeichert werden.</string>
     <string name="text_editor_cannot_write_shared">Die Änderung konnte nicht gespeichert werden. Die App, die diese Datei geöffnet hat, erlaubt vielleicht kein Schreiben.</string>
 

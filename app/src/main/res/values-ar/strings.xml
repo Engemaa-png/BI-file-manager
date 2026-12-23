@@ -230,6 +230,7 @@
     <string name="text_editor_stay">كمل كتابة</string>
     <string name="text_editor_too_big">الملف ده كبير أوي على التعديل هنا.</string>
     <string name="text_editor_cannot_read">الملف ده ماتفتحش.</string>
+    <string name="text_editor_not_text">الملف ده مش نص، فمش ينفع يتعدل هنا.</string>
     <string name="text_editor_cannot_write">التغيير ماتحفظش.</string>
     <string name="text_editor_cannot_write_shared">التغيير ماتحفظش. يمكن التطبيق اللي فتح الملف ده مش سامح بالكتابة فيه.</string>
 

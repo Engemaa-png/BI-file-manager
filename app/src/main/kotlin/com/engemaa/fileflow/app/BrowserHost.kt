@@ -86,7 +86,6 @@ import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.app.data.TextDocuments
 import com.engemaa.fileflow.app.screens.TextDocument
 import com.engemaa.fileflow.app.screens.TextEditor
-import com.engemaa.fileflow.app.screens.TextFiles
 import com.engemaa.fileflow.core.storage.StorageProvider
 import com.engemaa.fileflow.core.storage.StorageRoot
 import com.engemaa.fileflow.core.storage.android.SafStorageProvider
@@ -485,11 +484,12 @@ internal fun BrowserHost(
     LaunchedEffect(viewModel, provider) {
         viewModel.events.collect { event ->
             when (event) {
-                // A txt or md file is opened in the app, not handed to another app: Catfe
-                // reads and writes text itself, which is what he asked for.
+                // A text file is opened in the app, not handed to another app: Catfe reads
+                // and writes text itself, which is what he asked for. What counts as text is
+                // read from the file's first bytes rather than from its ending, so a .py
+                // opens and a .txt full of binary does not.
                 is BrowserEvent.OpenFile -> if (
-                    !event.file.isDirectory &&
-                    TextFiles.wants(event.file.name, event.file.mimeType)
+                    !event.file.isDirectory && TextDocuments.opensAsText(provider, event.file)
                 ) {
                     editingText = runCatching {
                         TextDocuments.fromStorage(provider, event.file)

@@ -37,6 +37,45 @@ object TextBytes {
 
     private const val BOM_UTF8 = '\uFEFF'
 
+    /**
+     * Whether these bytes are text at all, without saying which encoding they are in.
+     *
+     * This is the editor's question, not the comparison's. Comparing two files has to know
+     * that both are the same encoding, so [decode] refuses anything that is not UTF-8. A file
+     * he opens is a different matter: a note saved in a Windows code page is still a note he
+     * wants to read, so this asks only whether the bytes look like text - no zero bytes and
+     * almost no control characters - and lets the reader deal with the encoding.
+     *
+     * It answers both halves of what he reported: a source file with an ending the app has
+     * never heard of is text and opens, and a file called .txt that is really a picture does
+     * not, because its bytes say so.
+     */
+    fun looksLikeText(bytes: ByteArray): Boolean {
+        if (bytes.isEmpty()) return true
+        // A UTF-16 file is half zero bytes, and it is still text.
+        if (bytes.size >= 2) {
+            val first = bytes[0].toInt() and 0xFF
+            val second = bytes[1].toInt() and 0xFF
+            if ((first == 0xFF && second == 0xFE) || (first == 0xFE && second == 0xFF)) return true
+        }
+        val probe = minOf(bytes.size, 8 * 1024)
+        var controls = 0
+        for (index in 0 until probe) {
+            val value = bytes[index].toInt() and 0xFF
+            when {
+                value == 0 -> return false
+                // Tab, newline, form feed and carriage return belong in text; DEL and the
+                // rest of the control range do not, and a file made of them is not a note.
+                value == 0x7F -> controls++
+                value < 0x20 && value != 0x09 && value != 0x0A && value != 0x0C && value != 0x0D ->
+                    controls++
+            }
+        }
+        // Two percent is generous for a text file and far below what a binary gives: a
+        // picture, an archive or an APK is well past it within the first few bytes.
+        return controls * 100 <= probe * 2
+    }
+
     fun decode(bytes: ByteArray): Decoded {
         if (bytes.isEmpty()) return Decoded.Text("")
         if (bytes.size >= 2) {
