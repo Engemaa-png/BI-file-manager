@@ -1,6 +1,10 @@
 package com.engemaa.fileflow.feature.browser.ports
 
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.model.TrackChange
+import com.engemaa.fileflow.core.model.TrackDiff
+import com.engemaa.fileflow.core.model.TrackEntry
+import com.engemaa.fileflow.core.model.TrackSnapshot
 
 /**
  * A file he asked the app to keep an eye on, as it looked when he asked.
@@ -15,6 +19,10 @@ data class WatchedFile(
     val size: Long?,
     val modifiedAt: Long?,
     val parentId: String?,
+    /** Whether what he follows is a folder, which is measured by what is inside it. */
+    val isFolder: Boolean = false,
+    /** The fingerprint of the contents, when the app has taken one. */
+    val sha: String? = null,
 )
 
 /** What became of a watched file, checked the next time the app opens. */
@@ -54,21 +62,57 @@ interface WatchedFilesRepository {
  */
 object WatchedFiles {
 
-    fun stateOf(watched: WatchedFile, now: StorageFile?): WatchState = when {
-        now == null -> WatchState.GONE
-        now.parentId != null && watched.parentId != null && now.parentId != watched.parentId ->
-            WatchState.MOVED
-        now.size != watched.size || now.modifiedAt != watched.modifiedAt -> WatchState.CHANGED
-        else -> WatchState.UNCHANGED
+    /**
+     * What became of it, asked of the same rule the track log uses.
+     *
+     * Two answers to "did this change" would drift apart - one notice saying nothing happened
+     * while the log says a line - so the decision is made once, in [TrackDiff], and this only
+     * words it for the notice the app already shows.
+     */
+    fun stateOf(watched: WatchedFile, now: StorageFile?): WatchState {
+        val before = TrackSnapshot(
+            self = TrackEntry(
+                id = watched.fileId,
+                name = watched.name,
+                isFolder = watched.isFolder,
+                parentId = watched.parentId,
+                size = watched.size,
+                modifiedAt = watched.modifiedAt,
+                sha = watched.sha,
+            ),
+        )
+        val after = now?.let {
+            TrackSnapshot(
+                self = TrackEntry(
+                    id = it.id,
+                    name = it.name,
+                    isFolder = it.isDirectory,
+                    parentId = it.parentId,
+                    size = it.size,
+                    modifiedAt = it.modifiedAt,
+                    // A fingerprint is only comparable with another of the same file; the
+                    // check that takes one fills it in before asking.
+                    sha = watched.sha,
+                ),
+            )
+        }
+        return when (TrackDiff.between(before, after).firstOrNull()?.change) {
+            null -> WatchState.UNCHANGED
+            TrackChange.MOVED -> WatchState.MOVED
+            TrackChange.DELETED -> WatchState.GONE
+            TrackChange.EDITED, TrackChange.RENAMED, TrackChange.ADDED -> WatchState.CHANGED
+        }
     }
 
     /** The record to keep for [file], from the place it was picked in. */
-    fun record(providerId: String, file: StorageFile): WatchedFile = WatchedFile(
+    fun record(providerId: String, file: StorageFile, sha: String? = null): WatchedFile = WatchedFile(
         providerId = providerId,
         fileId = file.id,
         name = file.name,
         size = file.size,
         modifiedAt = file.modifiedAt,
         parentId = file.parentId,
+        isFolder = file.isDirectory,
+        sha = sha,
     )
 }

@@ -50,6 +50,8 @@ class WatchedFileStore(context: Context) : WatchedFilesRepository {
                     null
                 },
                 parentId = row.optString("parentId").takeIf { it.isNotEmpty() },
+                isFolder = row.optBoolean("isFolder"),
+                sha = row.optString("sha").takeIf { it.isNotEmpty() },
             )
         }
     }
@@ -65,6 +67,8 @@ class WatchedFileStore(context: Context) : WatchedFilesRepository {
                     put("size", file.size ?: JSONObject.NULL)
                     put("modifiedAt", file.modifiedAt ?: JSONObject.NULL)
                     put("parentId", file.parentId ?: "")
+                    put("isFolder", file.isFolder)
+                    put("sha", file.sha ?: "")
                 },
             )
         }

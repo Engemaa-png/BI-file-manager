@@ -122,6 +122,21 @@ class TrackDiffTest {
     }
 
     @Test
+    fun `without a fingerprint the size and the date stand in for it`() {
+        val before = TrackSnapshot(
+            self = TrackEntry(id = "t", name = "todo.md", parentId = "notes", size = 10, modifiedAt = 1),
+        )
+        val same = TrackSnapshot(
+            self = TrackEntry(id = "t", name = "todo.md", parentId = "notes", size = 10, modifiedAt = 1),
+        )
+        val bigger = TrackSnapshot(
+            self = TrackEntry(id = "t", name = "todo.md", parentId = "notes", size = 11, modifiedAt = 1),
+        )
+        assertTrue(TrackDiff.between(before, same).isEmpty())
+        assertEquals(listOf(TrackChange.EDITED), TrackDiff.between(before, bigger).map { it.change })
+    }
+
+    @Test
     fun `nothing changing says nothing`() {
         val same = folder(children = mapOf("a" to file("a", "a.txt"), "b" to file("b", "b.txt")))
         assertTrue(TrackDiff.between(same, same).isEmpty())

@@ -161,7 +161,15 @@ object TrackDiff {
                 isFolder = now.isFolder,
             )
         }
-        if (was.sha != null && now.sha != null && was.sha != now.sha) {
+        // A fingerprint says it exactly, but it is not always there: hashing every file of a
+        // followed folder on every open would cost more than the log is worth, so the two
+        // facts a file carries - its size and when it was last written - stand in for it.
+        val edited = if (was.sha != null && now.sha != null) {
+            was.sha != now.sha
+        } else {
+            was.size != now.size || was.modifiedAt != now.modifiedAt
+        }
+        if (edited) {
             events += TrackEvent(
                 change = TrackChange.EDITED,
                 id = now.id,
