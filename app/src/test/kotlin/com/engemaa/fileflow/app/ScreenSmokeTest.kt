@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.engemaa.fileflow.core.automation.AutomationRule
@@ -209,12 +210,13 @@ class ScreenSmokeTest {
                 }
             }
         }
-        // Change the mode in its own screen, save that screen, then try to leave.
+        // Change the mode in its own screen, save that screen - which is the only Save
+        // there is, and it takes him back to the list - then try to leave the editor.
         compose.onNodeWithText("Mode and accent").performClick()
         compose.onNodeWithText("Dark").performClick()
         compose.onAllNodesWithText("Save")[0].performClick()
         compose.onNodeWithText("You have changes that are not saved yet.").assertIsDisplayed()
-        compose.onAllNodesWithText("Cancel")[0].performClick()
+        compose.onNodeWithContentDescription("Back to settings").performClick()
         compose.onNodeWithText("Save your changes first?").assertIsDisplayed()
         compose.onNodeWithText("Leave without saving").performClick()
         assert(closed)
