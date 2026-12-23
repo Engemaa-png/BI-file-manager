@@ -29,6 +29,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -356,6 +357,8 @@ fun HistoryScreen(
      * because the history is a record of what happened, not the thing that happened.
      */
     onDeleteEntries: (Set<String>) -> Unit = {},
+    /** Puts the rows he picked out of sight, or brings them back. */
+    onHideEntries: (Set<String>, Boolean) -> Unit = { _, _ -> },
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val undoable = history.count { it.undoable }
@@ -364,6 +367,15 @@ fun HistoryScreen(
     // rather than a part of this list: what he keeps is looked for on purpose, not passed
     // on the way down.
     var showingSaved by remember { mutableStateOf(false) }
+    // The third part: rows he hid. It is a place of its own because hiding is not deleting -
+    // what he hid has to be findable again, or hiding would be deleting with a softer word.
+    var showingHidden by remember { mutableStateOf(false) }
+    val hiddenRows = history.filter { it.hidden }
+    // Bringing the last hidden row back takes the Hidden part away with it, so the record
+    // comes forward rather than leaving him on a page that no longer has a tab.
+    LaunchedEffect(hiddenRows.isEmpty()) {
+        if (hiddenRows.isEmpty()) showingHidden = false
+    }
     // Picking rows to remove them: on until he leaves it, so the bar cannot sit there with
     // nothing behind it.
     var picking by remember { mutableStateOf(false) }
@@ -507,13 +519,36 @@ fun HistoryScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     FilterChip(
-                        selected = !showingSaved,
-                        onClick = { showingSaved = false },
+                        selected = !showingSaved && !showingHidden,
+                        onClick = {
+                            showingSaved = false
+                            showingHidden = false
+                        },
                         label = { Text(stringResource(R.string.history_title)) },
                     )
+                    // Hidden is offered only when something is hidden: a part of the history
+                    // that leads to an empty page is not a part he needs to see.
+                    if (hiddenRows.isNotEmpty()) {
+                        FilterChip(
+                            selected = showingHidden,
+                            onClick = {
+                                showingHidden = true
+                                showingSaved = false
+                            },
+                            label = {
+                                Text(
+                                    stringResource(R.string.history_hidden_section) + " " +
+                                        hiddenRows.size,
+                                )
+                            },
+                        )
+                    }
                     FilterChip(
                         selected = showingSaved,
-                        onClick = { showingSaved = true },
+                        onClick = {
+                            showingSaved = true
+                            showingHidden = false
+                        },
                         label = {
                             val kept = history.count { it.saved }
                             Text(
@@ -526,11 +561,55 @@ fun HistoryScreen(
                         },
                     )
                 }
-                if (showingSaved) {
-                    val kept = history.filter { it.saved }
+                if (showingHidden) {
+                    val kept = HistoryFilters.matching(hiddenRows, chosen)
                     if (kept.isEmpty()) {
                         Text(
-                            text = stringResource(R.string.history_saved_nothing),
+                            text = if (hiddenRows.isEmpty()) {
+                                stringResource(R.string.history_hidden_nothing)
+                            } else {
+                                stringResource(R.string.history_filter_none)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    kept.forEach { operation ->
+                        HistoryRow(
+                            operation = operation,
+                            colour = colours.of(operation.kind),
+                            whenItHappened = whenItHappened(operation.atMillis, locale),
+                            onUndo = { onUndo(operation) },
+                            onSave = { onSave(operation, !operation.saved) },
+                            picked = if (picking) operation.id in picked else null,
+                            onToggle = if (picking) {
+                                {
+                                    picked = if (operation.id in picked) {
+                                        picked - operation.id
+                                    } else {
+                                        picked + operation.id
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                } else if (showingSaved) {
+                    // The same filter as the record beside it. It used to reach only what
+                    // happened and leave what he kept untouched, so choosing copied changed
+                    // one screen and not the other.
+                    val kept = HistoryFilters.matching(
+                        history.filter { it.saved && !it.hidden },
+                        chosen,
+                    )
+                    if (kept.isEmpty()) {
+                        Text(
+                            text = if (history.any { it.saved && !it.hidden }) {
+                                stringResource(R.string.history_filter_none)
+                            } else {
+                                stringResource(R.string.history_saved_nothing)
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -557,7 +636,10 @@ fun HistoryScreen(
                         )
                     }
                 } else {
-                    HistoryFilters.matching(history.filterNot { it.saved }, chosen).forEach { operation ->
+                    HistoryFilters.matching(
+                        history.filterNot { it.saved || it.hidden },
+                        chosen,
+                    ).forEach { operation ->
                         HistoryRow(
                             operation = operation,
                             colour = colours.of(operation.kind),
@@ -643,6 +725,27 @@ fun HistoryScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
                             )
+                            // Two different things, said as two different things: hiding
+                            // puts the rows away and they come back from the Hidden part,
+                            // deleting removes them for good.
+                            TextButton(
+                                onClick = {
+                                    onHideEntries(picked, !showingHidden)
+                                    picking = false
+                                    picked = emptySet()
+                                },
+                                enabled = picked.isNotEmpty(),
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (showingHidden) {
+                                            R.string.history_show_again
+                                        } else {
+                                            R.string.history_hide_chosen
+                                        },
+                                    ),
+                                )
+                            }
                             TextButton(
                                 onClick = {
                                     onDeleteEntries(picked)

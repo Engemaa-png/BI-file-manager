@@ -244,6 +244,8 @@ class BrowserActions(
     val deleteHistoryEntries: (Set<String>) -> Unit,
     /** Keeps one history row in the saved part, or lets it go. */
     val setHistorySaved: (com.engemaa.fileflow.core.model.LoggedOperation, Boolean) -> Unit,
+    /** Puts the picked rows out of sight, or brings them back. */
+    val setHistoryHidden: (Set<String>, Boolean) -> Unit,
     val undoOperation: (LoggedOperation) -> Unit,
     /** Takes back the undo he just did. */
     val redoLast: () -> Unit,
@@ -471,6 +473,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         clearHistory = viewModel::clearHistory,
         deleteHistoryEntries = viewModel::deleteHistoryEntries,
         setHistorySaved = viewModel::setHistorySaved,
+        setHistoryHidden = viewModel::setHistoryHidden,
         undoOperation = viewModel::undoOperation,
         redoLast = viewModel::redoLast,
         dismissRedo = viewModel::dismissRedo,

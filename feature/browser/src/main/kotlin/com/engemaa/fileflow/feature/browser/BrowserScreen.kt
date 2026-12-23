@@ -916,6 +916,7 @@ fun BrowserScreen(
             onDismissRedo = actions.dismissRedo,
             onClear = actions.clearHistory,
             onDeleteEntries = actions.deleteHistoryEntries,
+            onHideEntries = actions.setHistoryHidden,
             onBack = actions.closeHistory,
             onSave = actions.setHistorySaved,
             colours = historyColours,

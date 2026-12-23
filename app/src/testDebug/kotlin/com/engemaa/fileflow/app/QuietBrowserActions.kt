@@ -161,6 +161,7 @@ internal fun quietActions(
     clearHistory = {},
     deleteHistoryEntries = { _ -> },
     setHistorySaved = { _, _ -> },
+    setHistoryHidden = { _, _ -> },
     undoOperation = { _ -> },
     redoLast = {},
     dismissRedo = {},

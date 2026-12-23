@@ -5822,6 +5822,25 @@ class BrowserViewModel(
      * His "زرار save عشان لو يوزر حابب يحفظ عملية معينة دائما": a saved row is not a copy, it
      * is the same row marked, so undo still works on it and it still says what it did.
      */
+    /**
+     * Puts rows out of sight, or brings them back.
+     *
+     * His "pick more than one history entry and hide them". A hidden row is not deleted: it
+     * keeps what it did, undo still works on it, and it is listed again the moment it comes
+     * back. Deleting is the separate choice beside it, which is why both are offered.
+     */
+    fun setHistoryHidden(ids: Set<String>, hidden: Boolean) {
+        val repository = historyRepository ?: return
+        if (ids.isEmpty()) return
+        repository.all().filter { it.id in ids }.forEach { row ->
+            repository.record(row.copy(hidden = hidden))
+        }
+        _state.update { it.copy(history = repository.all()) }
+        setMessage(
+            Message.Words(if (hidden) R.string.msg_history_hidden else R.string.msg_history_shown),
+        )
+    }
+
     fun setHistorySaved(operation: LoggedOperation, saved: Boolean) {
         val repository = historyRepository ?: return
         repository.record(operation.copy(saved = saved))

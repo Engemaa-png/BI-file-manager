@@ -1329,4 +1329,10 @@
     <string name="history_kind_index_build">فهرس مبني</string>
     <string name="history_kind_index_delete">فهرس محذوف</string>
     <string name="history_index_no_undo">لم يُنقل أي ملف، فلا شيء للتراجع عنه.</string>
+    <string name="history_hidden_section">المخفي</string>
+    <string name="history_hide_chosen">إخفاء</string>
+    <string name="history_show_again">إظهار تاني</string>
+    <string name="history_hidden_nothing">مفيش حاجة مخفية. اختار صفوف من السجل واخفيها: بتخرج من السجل من غير ما تتمسح، وبترجع من هنا.</string>
+    <string name="msg_history_hidden">اتخفت من السجل.</string>
+    <string name="msg_history_shown">رجعت للسجل.</string>
 </resources>

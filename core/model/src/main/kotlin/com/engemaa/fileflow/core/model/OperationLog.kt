@@ -97,6 +97,13 @@ data class LoggedOperation(
      * things that happened, and this is the one he said mattered.
      */
     val saved: Boolean = false,
+    /**
+     * Whether he put this one out of sight without deleting it.
+     *
+     * He asked to pick several rows and hide them. Hiding is not deleting: the row keeps
+     * everything it knows, and the Hidden part of the history is where it comes back from.
+     */
+    val hidden: Boolean = false,
 ) {
     /**
      * Whether the bin took these deletes, which is the only way a delete comes back.

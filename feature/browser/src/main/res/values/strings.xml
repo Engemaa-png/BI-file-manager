@@ -1094,4 +1094,10 @@
     <string name="history_kind_index_build">Index built</string>
     <string name="history_kind_index_delete">Index removed</string>
     <string name="history_index_no_undo">No file moved, so there is nothing to undo.</string>
+    <string name="history_hidden_section">Hidden</string>
+    <string name="history_hide_chosen">Hide</string>
+    <string name="history_show_again">Show again</string>
+    <string name="history_hidden_nothing">Nothing is hidden. Pick rows in the record and hide them: they leave the record without being deleted, and they come back from here.</string>
+    <string name="msg_history_hidden">Hidden from the history.</string>
+    <string name="msg_history_shown">Back in the history.</string>
 </resources>

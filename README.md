@@ -947,7 +947,11 @@ Three files in `docs` describe it:
   not something to scroll past everything that happened since. A saved row is the same row
   marked rather than a copy, so its undo still works and it still says what happened, and
   it is never dropped to make room for a newer one. He asked for exactly this: a tab that
-  opens its own screen with the saved ones in it.
+  opens its own screen with the saved ones in it. The kind filter above reaches every part
+  of the history, so choosing Copied changes what Saved shows as well as what happened.
+- History rows can be hidden as well as deleted: picking rows offers Hide beside Delete, and
+  hiding is not deleting - the row leaves the record and comes back from a Hidden tab that
+  appears only while something is hidden, with everything it knew and its undo intact.
 - History: a button in the top bar lists what the app has done lately, newest
   first, with Undo where undo is honest. A rename goes back to its old name, a
   move goes back where it came from, a copy has its copies deleted, and a file or

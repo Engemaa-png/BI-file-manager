@@ -1087,4 +1087,10 @@
     <string name="history_kind_index_build">Index gebaut</string>
     <string name="history_kind_index_delete">Index entfernt</string>
     <string name="history_index_no_undo">Keine Datei bewegt, also nichts rückgängig zu machen.</string>
+    <string name="history_hidden_section">Ausgeblendet</string>
+    <string name="history_hide_chosen">Ausblenden</string>
+    <string name="history_show_again">Wieder einblenden</string>
+    <string name="history_hidden_nothing">Nichts ist ausgeblendet. Zeilen im Verlauf auswählen und ausblenden: sie verschwinden aus dem Verlauf, ohne gelöscht zu werden, und kommen von hier zurück.</string>
+    <string name="msg_history_hidden">Aus dem Verlauf ausgeblendet.</string>
+    <string name="msg_history_shown">Wieder im Verlauf.</string>
 </resources>
