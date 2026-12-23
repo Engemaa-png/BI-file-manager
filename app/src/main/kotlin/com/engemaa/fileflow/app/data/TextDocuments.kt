@@ -79,6 +79,22 @@ object TextDocuments {
         )
     }
 
+    /**
+     * A document another app handed over that could not be opened at all.
+     *
+     * The page used to wait for a document that never arrived and spin for ever, which reads
+     * as the app ignoring him. Now it opens and says it cannot read the file, with the way
+     * back where it always is.
+     */
+    fun unreadable(context: Context, uri: Uri): TextDocument = TextDocument(
+        name = displayName(context, uri),
+        text = "",
+        readOnly = true,
+        problem = R.string.text_editor_cannot_read,
+        writeProblem = R.string.text_editor_cannot_write_shared,
+        write = { throw IllegalStateException("this document was never read") },
+    )
+
     /** What the file is called where it came from, which is what the page shows. */
     fun displayName(context: Context, uri: Uri): String {
         val fromProvider = runCatching {

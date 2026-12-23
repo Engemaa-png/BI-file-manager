@@ -13,10 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.activity.enableEdgeToEdge
+import com.engemaa.fileflow.app.data.IncomingFile
 import com.engemaa.fileflow.app.automation.AutomationNotifications
 import com.engemaa.fileflow.app.automation.AutomationRunStore
 import com.engemaa.fileflow.app.screens.CrashLog
-import com.engemaa.fileflow.app.screens.TextFiles
 import com.engemaa.fileflow.app.screens.CrashScreen
 import com.engemaa.fileflow.app.services.IndexRebuildSchedule
 
@@ -180,40 +180,23 @@ class MainActivity : ComponentActivity() {
 
     /** The uri, when the app was opened to view an archive from somewhere else. */
     private fun archiveFrom(intent: Intent?): Uri? =
-        if (intent?.action == Intent.ACTION_VIEW) {
-            intent.data?.takeIf { uri -> isArchive(uri, intent.type) }
-        } else {
-            null
-        }
-
-    /** The uri, when the app was opened to read a text file from somewhere else. */
-    private fun textFrom(intent: Intent?): Uri? =
-        if (intent?.action == Intent.ACTION_VIEW) {
-            intent.data?.takeIf { uri ->
-                !isArchive(uri, intent.type) &&
-                    TextFiles.wants(uri.lastPathSegment, intent.type)
-            }
+        if (IncomingFile.isView(intent?.action)) {
+            intent?.data?.takeIf { uri -> IncomingFile.isArchive(intent.type, uri.lastPathSegment) }
         } else {
             null
         }
 
     /**
-     * Whether a viewed file is an archive.
+     * The uri, when the app was opened to read a text file from somewhere else.
      *
-     * A file manager often hands a zip over as application/octet-stream with the ending as
-     * the only clue, which is why the ending is checked as well as the type.
+     * The name and the type are both passed because neither alone is enough: a provider that
+     * knows the type sends text/plain with a uri that carries no name at all, and a file
+     * manager sends application/octet-stream with the ending as the only clue.
      */
-    private fun isArchive(uri: Uri, type: String?): Boolean {
-        if (type in ARCHIVE_TYPES) return true
-        val ending = TextFiles.extensionOf(uri.lastPathSegment)
-        return ending == "zip" || ending == "7z"
-    }
-
-    private companion object {
-        val ARCHIVE_TYPES = setOf(
-            "application/zip",
-            "application/x-zip-compressed",
-            "application/x-7z-compressed",
-        )
-    }
+    private fun textFrom(intent: Intent?): Uri? =
+        if (IncomingFile.isView(intent?.action)) {
+            intent?.data?.takeIf { uri -> IncomingFile.isText(intent.type, uri.lastPathSegment) }
+        } else {
+            null
+        }
 }

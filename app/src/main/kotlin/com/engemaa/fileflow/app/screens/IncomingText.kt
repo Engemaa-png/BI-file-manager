@@ -34,13 +34,15 @@ fun IncomingText(uri: Uri, onDismiss: () -> Unit) {
 
     LaunchedEffect(uri) {
         document = withContext(Dispatchers.IO) {
-            val name = TextDocuments.displayName(context, uri)
-            // Asked before the page opens: a document another app shared read only is shown
-            // read only, rather than letting him type and find out at Save.
-            val canWrite = runCatching {
-                context.contentResolver.openFileDescriptor(uri, "rw")?.close()
-            }.isSuccess
-            TextDocuments.fromUri(context, uri, name, canWrite)
+            runCatching {
+                val name = TextDocuments.displayName(context, uri)
+                // Asked before the page opens: a document another app shared read only is
+                // shown read only, rather than letting him type and find out at Save.
+                val canWrite = runCatching {
+                    context.contentResolver.openFileDescriptor(uri, "rw")?.close()
+                }.isSuccess
+                TextDocuments.fromUri(context, uri, name, canWrite)
+            }.getOrNull() ?: TextDocuments.unreadable(context, uri)
         }
     }
 

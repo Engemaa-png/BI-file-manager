@@ -338,6 +338,25 @@ object TextFiles {
         return mimeType == "text/plain" || mimeType == "text/markdown"
     }
 
+    /**
+     * Whether a document another app handed over is one to read here.
+     *
+     * Not the same question as [wants]. There, the app is choosing what to do with a file it
+     * already has, so a name it does not know is handed to whatever else can open it. Here
+     * another app has already offered Catfe for this document and he picked it, so the answer
+     * has to be yes for anything that is text: a note sent as text/csv or text/html, or a
+     * document whose uri says nothing at all, is still a file he asked to read. Refusing it
+     * opened the browser instead, which is the fault he reported.
+     */
+    fun wantsIncoming(name: String?, mimeType: String?): Boolean {
+        if (wants(name, mimeType)) return true
+        val type = mimeType?.lowercase().orEmpty()
+        return type.startsWith("text/") ||
+            type == "application/json" ||
+            type == "application/xml" ||
+            type == "text/x-markdown"
+    }
+
     /** What to call this file's type when it is written back. */
     fun mimeFor(name: String?): String = when (extensionOf(name)) {
         "md", "markdown" -> "text/markdown"

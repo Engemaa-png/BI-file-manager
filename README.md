@@ -943,6 +943,14 @@ Three files in `docs` describe it:
   pattern, so a full stop or a bracket is not read as anything but itself, and it is
   case-sensitive unless he turns that off. An empty search changes nothing. He asked for
   this one and it had been missed.
+- A text file opened from another app opens in that same page: Catfe is in the system's
+  open-with list for the whole text family, by type and by ending, and the file is read and
+  written back through the permission Android granted for it, so the note he edits is the
+  note he opened. He reported this not working: the app answered the open-with list but
+  then decided for itself whether the document was text, and a document sent as text/csv or
+  text/html, or with a uri that carries no name at all, was refused and left him in the
+  browser. That decision now trusts the app that offered it, and a document that cannot be
+  read at all says so instead of waiting on a page that never opens.
 - A row in the history can be saved, and the saved ones have a tab of their own: History
   and Saved are two screens rather than one list with a part on top, so what he marked is
   not something to scroll past everything that happened since. A saved row is the same row
