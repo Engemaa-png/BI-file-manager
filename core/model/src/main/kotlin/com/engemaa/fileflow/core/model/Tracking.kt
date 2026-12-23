@@ -140,7 +140,10 @@ object TrackDiff {
         elsewhere: Map<String, String>,
     ): List<TrackEvent> {
         val events = mutableListOf<TrackEvent>()
-        if (was.parentId != now.parentId) {
+        // A provider that will not say which folder a file is in is not evidence that it
+        // moved: the place is only different when both answers are known and differ.
+        val moved = was.parentId != null && now.parentId != null && was.parentId != now.parentId
+        if (moved) {
             // A thing that is somewhere else is a move, even if it was renamed on the way:
             // one line saying where it went is what a log is for.
             events += TrackEvent(
