@@ -1398,7 +1398,7 @@ class ScreenShotsTest {
     }
 
     @Test
-    fun `a theme section, with Show old and Show new`() {
+    fun `a theme section, with Old and New`() {
         render("theme-section-behind") {
             Column(
                 modifier = Modifier
@@ -1413,7 +1413,7 @@ class ScreenShotsTest {
                 )
             }
         }
-        compose.onAllNodesWithText("Open")[0].performClick()
+        compose.onNodeWithText("Mode and accent").performClick()
         val bitmap = capture("theme-section")
         report("theme-section", bitmap)
     }

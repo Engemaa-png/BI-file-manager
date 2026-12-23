@@ -327,9 +327,9 @@ private fun ThemeSectionScreen(
     // the button is true.
     LaunchedEffect(shown) { onPreview(shown) }
 
-    // A tap on Old or New opens the thing this section colours, on a screen of its own,
-    // because Settings is not where a list's colours are judged. Holding still compares in
-    // place: both are useful, and the tap used to only pin a version he could not see.
+    // The button under Old and New opens the thing this section colours on a screen of its
+    // own, because Settings is not where a list's colours are judged. Holding compares in
+    // place, a tap pins the version, and the two no longer do each other's job.
     var previewing by remember { mutableStateOf<Boolean?>(null) }
     val opened = previewing
     if (opened != null) {

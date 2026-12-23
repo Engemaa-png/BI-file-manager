@@ -19,11 +19,12 @@ import org.robolectric.annotation.GraphicsMode
 import com.engemaa.fileflow.app.screens.ThemeEditor
 
 /**
- * Show old and Show new.
+ * Old and New.
  *
  * He asked for two buttons that put the real page in front of him while he holds one, so
  * the change is compared against what he has rather than described in words. A hold shows
- * that version and letting go puts back the one he pinned; a tap pins it.
+ * that version and letting go puts back the one he pinned; a tap pins it, and the button
+ * beside them opens the version on a screen of its own.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi")
@@ -46,41 +47,44 @@ class ThemeEditorHoldTest {
                 )
             }
         }
-        compose.onAllNodesWithText("Open")[0].performClick()
+        compose.onNodeWithText("Mode and accent").performClick()
         compose.waitForIdle()
     }
 
     @Test
-    fun `holding Show old puts the saved theme back, and letting go returns to the draft`() {
+    fun `holding Old puts the saved theme back, and letting go returns to the draft`() {
         openTheModeSection()
         // A change, so old and new are different things.
         compose.onNodeWithText("Dark").performClick()
         compose.waitForIdle()
         assertEquals(ThemeMode.DARK, previews.last()?.mode)
 
-        compose.onNodeWithText("Show old").performTouchInput { down(center) }
+        compose.onNodeWithText("Old").performTouchInput { down(center) }
         compose.waitForIdle()
         assertEquals("while held, the app wears what he has now", ThemeMode.SYSTEM, previews.last()?.mode)
 
         // A real hold, long enough to be a comparison rather than a tap.
         Thread.sleep(500)
-        compose.onNodeWithText("Show old").performTouchInput { up() }
+        compose.onNodeWithText("Old").performTouchInput { up() }
         compose.waitForIdle()
         assertEquals("letting go puts his change back", ThemeMode.DARK, previews.last()?.mode)
     }
 
     @Test
-    fun `a quick tap on Show old opens the thing it colours, wearing what he has now`() {
+    fun `a quick tap on Old pins it, and the button beside it opens the screen`() {
         openTheModeSection()
         compose.onNodeWithText("Dark").performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText("Show old").performClick()
+        // A tap pins: it stays on that version while he moves around the editor, and it
+        // does not take him anywhere, which is what made the two buttons unclear.
+        compose.onNodeWithText("Old").performClick()
         compose.waitForIdle()
-
-        // The tap takes him to a screen of the thing itself rather than pinning a version
-        // he can only judge as settings rows.
         assertEquals("the app wears what he has now", ThemeMode.SYSTEM, previews.last()?.mode)
+
+        compose.onNodeWithText("Open on its own screen").performClick()
+        compose.waitForIdle()
+        assertEquals("the screen shows the version he pinned", ThemeMode.SYSTEM, previews.last()?.mode)
         assertTrue(
             "the preview screen is on",
             compose.onAllNodesWithText("Preview").fetchSemanticsNodes().isNotEmpty(),

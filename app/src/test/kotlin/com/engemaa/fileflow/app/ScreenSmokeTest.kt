@@ -152,12 +152,16 @@ class ScreenSmokeTest {
                 }
             }
         }
-        compose.onAllNodesWithText("Open")[0].performClick()
+        // The section is opened by its name: the saved themes card above it carries an
+        // Open button of its own, so counting Open buttons is not a stable way in.
+        compose.onNodeWithText("Mode and accent").performClick()
         // The section screen replaces the list in place, so Settings stays underneath.
-        compose.onNodeWithText("Show old").assertIsDisplayed()
-        compose.onNodeWithText("Show new").assertIsDisplayed()
-        // A quick tap opens the thing the section colours, wearing what he has now.
-        compose.onNodeWithText("Show old").performClick()
+        compose.onNodeWithText("Old").assertIsDisplayed()
+        compose.onNodeWithText("New").assertIsDisplayed()
+        // A quick tap pins the version; the button beside it opens the screen of the thing
+        // the section colours, wearing what he has now.
+        compose.onNodeWithText("Old").performClick()
+        compose.onNodeWithText("Open on its own screen").performClick()
         compose.onNodeWithText("Preview").assertIsDisplayed()
         compose.onNodeWithText(
             "This is the app in the colours you are looking at. Back returns to the editor.",
@@ -206,7 +210,7 @@ class ScreenSmokeTest {
             }
         }
         // Change the mode in its own screen, save that screen, then try to leave.
-        compose.onAllNodesWithText("Open")[0].performClick()
+        compose.onNodeWithText("Mode and accent").performClick()
         compose.onNodeWithText("Dark").performClick()
         compose.onAllNodesWithText("Save")[0].performClick()
         compose.onNodeWithText("You have changes that are not saved yet.").assertIsDisplayed()
