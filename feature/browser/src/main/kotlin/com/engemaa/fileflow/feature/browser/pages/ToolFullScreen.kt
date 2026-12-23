@@ -828,10 +828,14 @@ private fun SpaceBody(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(320.dp),
-                        // The blocks are the folders: pressing one goes inside it, which is
-                        // what he asked for by marking the block itself rather than the Open
-                        // button. The list below still opens folders the old way.
-                        onTap = { index ->
+                        // The blocks are the folders, and they are a way in only after a full
+                        // scan: what "In this folder" measures is the picture of one level,
+                        // and he said pressing it should show the list normally instead of
+                        // taking him somewhere. After a full scan a block opens the same
+                        // distribution screen for that folder, as if he had entered it and
+                        // scanned it - which is what the tap does, since drilling measures
+                        // the folder it lands in. The list below opens folders either way.
+                        onTap = if (!state.spaceDeep) null else { index ->
                             val folder = state.space.getOrNull(index)
                             val id = folder?.id
                             if (folder != null && id != null) {

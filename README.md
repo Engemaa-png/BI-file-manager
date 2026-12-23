@@ -691,9 +691,10 @@ Three files in `docs` describe it:
   index, shows its name as a chip, and answers from that index alone with no
   falling back, because that is what it says. Pointing "Scan in" at nothing says
   "Choose an index to search in" instead of searching somewhere else. "Full scan" ignores the
-  indexes entirely and walks the whole device from the top of the storage, whatever folder he
-  happens to be standing in: what was built covers only what it was built for, and sometimes
-  the question really is "everywhere". It is bounded like the other scans, but far wider -
+  indexes entirely and walks from the folder he is standing in, everything under it: at the
+  top of a storage that is the whole device, because that is the folder he is in. It walked
+  the whole device wherever he stood when it was first built, and he asked for it to follow
+  him instead. It is bounded like the other scans, but far wider -
   sixty-four levels, two hundred thousand entries, two thousand results - because those
   bounds are there to stop a tree that loops, not to shorten the answer, and when it does
   reach one the outcome says it stopped early instead of presenting a partial walk as the
@@ -1588,10 +1589,13 @@ Three files in `docs` describe it:
   out by the squarified method, which keeps them close to square instead of
   leaving slivers, and only a block with room for a name gets one. The layout is
   plain arithmetic in the model module with tests of its own: every block is
-  proportional to its weight, the blocks fill the box, and no two overlap. A block is
-  also a way in: pressing one goes inside the folder it stands for, and what is inside
-  grows out of the picture rather than sliding in from the side, because the block he
-  pressed is what opened. The list under the map still opens folders the old way.
+  proportional to its weight, the blocks fill the box, and no two overlap. After a full
+  scan a block is also a way in: pressing one opens the same distribution screen for that
+  folder, as if he had entered it and measured it, and what is inside grows out of the
+  picture rather than sliding in from the side, because the block he pressed is what
+  opened. After "In this folder" the blocks are a picture and nothing else, because that
+  measurement is one level and a press took him somewhere he did not ask to go. The list
+  under the map opens folders either way.
 - The surface behind the list can be tinted on its own, apart from the picture
   behind the whole app: six presets or your own colour from red, green and blue
   sliders, or none to leave the list on the theme's own surface. The colour is

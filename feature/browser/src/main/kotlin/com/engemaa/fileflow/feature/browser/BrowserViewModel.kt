@@ -3124,7 +3124,11 @@ class BrowserViewModel(
         val storageRootId = state.crumbs.firstOrNull()?.id ?: folderId
         val full = state.searchMode == SearchMode.FULL
         val scope = state.searchScope
-        val searchRoot = if (full || scope == SearchScope.STORAGE) storageRootId else folderId
+        // A full scan walks where he is standing, not the whole device: inside a folder it
+        // takes that folder and everything under it, and at the top of a storage it is the
+        // whole device because that is the folder he is in. He asked for this after the
+        // first build walked everything wherever he stood.
+        val searchRoot = if (scope == SearchScope.STORAGE) storageRootId else folderId
         val rootLabel = state.crumbs.joinToString(" / ") { it.name }
         val engine = when {
             full -> fullScanEngine
