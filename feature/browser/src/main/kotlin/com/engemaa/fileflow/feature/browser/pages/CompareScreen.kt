@@ -111,14 +111,15 @@ fun CompareScreen(
     // The two panels are built from the alignment, then narrowed to what he asked to see:
     // only the differences, only the matches, or everything. It is the same alignment either
     // way, which is why one choice is all it takes.
-    val shown = lines.filter { line ->
-        when (filter) {
-            com.engemaa.fileflow.feature.browser.DiffFilter.ALL -> true
-            com.engemaa.fileflow.feature.browser.DiffFilter.DIFFERENCES ->
-                line.kind != DiffKind.SAME
-            com.engemaa.fileflow.feature.browser.DiffFilter.SAME -> line.kind == DiffKind.SAME
-        }
+    // What the filter keeps, in one place: the pair's rows and every other file's panel both
+    // ask this, so one chip changes everything he can see.
+    fun kept(line: DiffLine): Boolean = when (filter) {
+        com.engemaa.fileflow.feature.browser.DiffFilter.ALL -> true
+        com.engemaa.fileflow.feature.browser.DiffFilter.DIFFERENCES ->
+            line.kind != DiffKind.SAME
+        com.engemaa.fileflow.feature.browser.DiffFilter.SAME -> line.kind == DiffKind.SAME
     }
+    val shown = lines.filter { kept(it) }
     // Each panel's rows carry the line's own number in its file. The number is counted
     // before the filter, so hiding the matches or the differences cannot move it.
     val firstRows = mutableListOf<Pair<Int, DiffLine>>()
@@ -256,10 +257,12 @@ fun CompareScreen(
                     label = { Text(stringResource(R.string.compare_show_same)) },
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                TextButton(onClick = onMatch) {
+                TextButton(onClick = onMatch, enabled = others.isEmpty()) {
                     Text(stringResource(R.string.compare_match))
                 }
-                TextButton(onClick = onReplace) {
+                // Editing a line and matching two files both need a single other file to
+                // mean anything, so with more than two they are off rather than dead.
+                TextButton(onClick = onReplace, enabled = others.isEmpty()) {
                     Text(stringResource(R.string.compare_edit))
                 }
                 TextButton(onClick = onCopy) {
@@ -291,25 +294,29 @@ fun CompareScreen(
                     label = { Text(stringResource(R.string.compare_loose)) },
                 )
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // His third: every two matching lines face each other and the rest go below.
-                FilterChip(
-                    selected = linedUp,
-                    onClick = { onLineUp(!linedUp) },
-                    label = { Text(stringResource(R.string.compare_line_up)) },
-                )
+            // Lining two files up is a question about a pair, so it is not offered for more.
+            if (others.isEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // His third: every two matching lines face each other and the rest go below.
+                    FilterChip(
+                        selected = linedUp,
+                        onClick = { onLineUp(!linedUp) },
+                        label = { Text(stringResource(R.string.compare_line_up)) },
+                    )
+                }
             }
             HorizontalDivider()
             if (others.isNotEmpty()) {
                 // More than two files: one panel each, the first file as the measure, and the
                 // row scrolls sideways so he sees the side he wants without anything being
-                // lined up for him.
+                // lined up for him. The filter above reaches every panel, not only the two
+                // of a pair: a chip that changes nothing is a chip that is not working.
                 Row(
                     modifier = Modifier
                         .weight(1f)
@@ -318,7 +325,9 @@ fun CompareScreen(
                 ) {
                     Panel(
                         title = firstName,
-                        lines = numbered(lines.filter { it.kind != DiffKind.ADDED }),
+                        lines = numbered(
+                            lines.filter { it.kind != DiffKind.ADDED }.filter { kept(it) },
+                        ),
                         mark = DiffKind.REMOVED,
                         modifier = Modifier.width(260.dp),
                     )
@@ -326,7 +335,10 @@ fun CompareScreen(
                         VerticalDivider(modifier = Modifier.fillMaxHeight().width(1.dp))
                         Panel(
                             title = other.name,
-                            lines = numbered(other.lines.filter { it.kind != DiffKind.REMOVED }),
+                            lines = numbered(
+                                other.lines.filter { it.kind != DiffKind.REMOVED }
+                                    .filter { kept(it) },
+                            ),
                             mark = DiffKind.ADDED,
                             modifier = Modifier.width(260.dp),
                         )
