@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.unit.dp
@@ -90,7 +91,24 @@ internal fun ThemeEditor(
     var editing by remember { mutableStateOf<ThemeEditorSection?>(null) }
     var askingToSave by remember { mutableStateOf(false) }
     var naming by remember { mutableStateOf(false) }
+    // The kept themes are a screen of their own, not a block inside the list: he asked for a
+    // tab that opens a page holding them, their names and the way to add one.
+    var showingThemes by remember { mutableStateOf(false) }
     val changed = draft != saved
+
+    if (showingThemes) {
+        SavedThemesScreen(
+            themes = themes,
+            onLoad = { settings ->
+                draft = settings
+                showingThemes = false
+            },
+            onForget = onForgetTheme,
+            onKeep = { naming = true },
+            onBack = { showingThemes = false },
+        )
+        return
+    }
 
     val section = editing
     if (section != null) {
@@ -140,12 +158,39 @@ internal fun ThemeEditor(
         // and keep it, switch between them with one tap. A saved theme is put into the draft
         // rather than onto the app, so the old/new comparison and Save still decide what he
         // ends up with.
-        SavedThemesBlock(
-            themes = themes,
-            onLoad = { draft = it },
-            onForget = onForgetTheme,
-            onKeep = { naming = true },
-        )
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { showingThemes = true },
+        ) {
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.theme_saved_title),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = if (themes.isEmpty()) {
+                            stringResource(R.string.theme_saved_none)
+                        } else {
+                            pluralStringResource(
+                                R.plurals.theme_saved_count,
+                                themes.size,
+                                themes.size,
+                            )
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                OutlinedButton(onClick = { showingThemes = true }) {
+                    Text(stringResource(R.string.theme_editor_open))
+                }
+            }
+        }
 
         ThemeEditorSection.entries.forEach { entry ->
             Card(
@@ -174,18 +219,8 @@ internal fun ThemeEditor(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = {
-                    onPreview(null)
-                    onSave(draft)
-                },
-                enabled = changed,
-            ) { Text(stringResource(R.string.theme_editor_save)) }
-            OutlinedButton(
-                onClick = { if (changed) askingToSave = true else onClose() },
-            ) { Text(stringResource(R.string.theme_editor_cancel)) }
-        }
+        // No Save here: each section has the one Save that matters, and this list is a
+        // list of sections. Two Saves in one place is what he asked to be rid of.
     }
 
     if (naming) {
@@ -300,6 +335,7 @@ private fun ThemeSectionScreen(
     if (opened != null) {
         ThemePreviewScreen(
             section = section,
+            shown = shown,
             showingOld = opened,
             onShowOld = { showingOld = true; previewing = true },
             onShowNew = { showingOld = false; previewing = false },
@@ -328,32 +364,35 @@ private fun ThemeSectionScreen(
         // thing rather than a sample drawn in a box. Holding a button shows that version
         // for as long as his finger is down, which is how two colours are compared; a tap
         // pins the one he tapped, so it stays while he looks around.
+        // Which version is on screen, said first and in one line, because that was the
+        // part he had to work out: two buttons that look alike and a sentence underneath.
+        Text(
+            text = stringResource(
+                if (shown == saved) {
+                    R.string.theme_editor_showing_old
+                } else {
+                    R.string.theme_editor_showing_new
+                },
+            ),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HoldToShowButton(
-                label = stringResource(R.string.theme_editor_show_old),
+                label = stringResource(R.string.theme_editor_old),
                 pinned = showingOld,
                 onHold = { down -> holding = if (down) true else null },
                 onTap = { showingOld = true; previewing = true },
             )
             HoldToShowButton(
-                label = stringResource(R.string.theme_editor_show_new),
+                label = stringResource(R.string.theme_editor_new),
                 pinned = !showingOld,
                 onHold = { down -> holding = if (down) false else null },
                 onTap = { showingOld = false; previewing = false },
             )
         }
         Text(
-            text = if (shown == saved) {
-                stringResource(
-                    R.string.theme_editor_looking_saved,
-                    stringResource(R.string.theme_editor_show_new),
-                )
-            } else {
-                stringResource(
-                    R.string.theme_editor_looking_draft,
-                    stringResource(R.string.theme_editor_show_old),
-                )
-            },
+            text = stringResource(R.string.theme_editor_old_new_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -491,6 +530,80 @@ internal fun SavedThemesBlock(
                     imageVector = Icons.Default.Delete,
                     contentDescription = stringResource(R.string.theme_saved_forget),
                 )
+            }
+        }
+    }
+}
+
+/**
+ * The themes he keeps, on a screen of their own.
+ *
+ * Each one says its name and offers itself to the draft; adding one asks for a name and keeps
+ * the draft as it stands; the bin beside a name forgets it. Back returns to the editor with
+ * the draft as it was, so looking at what he has kept costs nothing.
+ */
+@Composable
+private fun SavedThemesScreen(
+    themes: List<com.engemaa.fileflow.app.SavedTheme>,
+    onLoad: (ThemeSettings) -> Unit,
+    onForget: (String) -> Unit,
+    onKeep: () -> Unit,
+    onBack: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.theme_saved_back),
+                )
+            }
+            Text(
+                stringResource(R.string.theme_saved_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onKeep) {
+                Text(stringResource(R.string.theme_saved_keep))
+            }
+        }
+        if (themes.isEmpty()) {
+            Text(
+                text = stringResource(R.string.theme_saved_none),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            return@Column
+        }
+        themes.forEach { theme ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { onLoad(theme.settings) }
+                            .padding(vertical = 4.dp),
+                    ) {
+                        Text(text = theme.name, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            text = stringResource(R.string.theme_saved_load),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = { onForget(theme.name) }) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.theme_saved_forget),
+                        )
+                    }
+                }
             }
         }
     }

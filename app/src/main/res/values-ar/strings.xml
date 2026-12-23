@@ -241,6 +241,23 @@
     <string name="theme_editor_title">المظهر</string>
     <string name="theme_editor_changed">لديك تغييرات لم تُحفظ بعد.</string>
     <string name="theme_editor_unchanged">لا يُطبَّق شيء حتى تحفظ.</string>
+    <string name="theme_editor_old">القديم</string>
+    <string name="theme_editor_new">الجديد</string>
+    <string name="theme_editor_showing_old">بتشوف الثيم المحفوظ</string>
+    <string name="theme_editor_showing_new">بتشوف التغييرات بتاعتك</string>
+    <string name="theme_editor_old_new_note">دوس مطول على أي واحد تقارن في مكانك، ودوس دوسة عادية يفتح على شاشة لوحده.</string>
+    <string name="theme_preview_heading">الثعلب البني السريع</string>
+    <string name="theme_preview_body">نص عادي بالحجم اللي بتقرا بيه.</string>
+    <string name="theme_preview_detail">السطر الصغير اللي تحت الاسم.</string>
+    <string name="theme_preview_folder_two">صور المصيف</string>
+    <string name="theme_preview_tools">أدوات</string>
+    <string name="theme_preview_history_copy">اتنسخ</string>
+    <string name="theme_preview_history_delete">اتحذف</string>
+    <string name="theme_preview_history_row">اسم-ملف.jpg</string>
+    <string name="theme_preview_frame_top">الشريط اللي فوق اللستة</string>
+    <string name="theme_preview_frame_bottom">الشريط اللي تحتها</string>
+    <string name="theme_preview_panel">لوحة فوق الصورة</string>
+    <string name="theme_preview_dim">معتّم %1$d%%</string>
     <string name="theme_editor_open">افتح</string>
     <string name="theme_preview_back">رجوع</string>
     <string name="theme_preview_title">معاينة</string>
@@ -1331,6 +1348,11 @@
     <string name="guide_secrets_ways_body">المجلد المخفي بيتفتح إما بشد القائمة بعد آخرها، أو بدوستين على الملف اللي سميته وقت ما خبيت. الضغط على صورة الصف مش بيفتح حاجة، وده اللي بيسيب الدوسة التانية فاضية.</string>
     <string name="guide_themes_saved_title">ثيمات محفوظة بالاسم</string>
     <string name="guide_themes_saved_body">الثيم اللي تعمله تقدر تسميه وتحفظه، ولما تدوس على واحد محفوظ بيتحمّل في المحرر عشان تشوفه قبل ما تحفظ.</string>
+    <string name="theme_saved_back">رجوع للثيم</string>
+    <plurals name="theme_saved_count">
+        <item quantity="one">%1$d ثيم محفوظ</item>
+        <item quantity="other">%1$d ثيمات محفوظة</item>
+    </plurals>
     <string name="theme_saved_title">الثيمات المحفوظة</string>
     <string name="theme_saved_keep">احفظ الثيم ده</string>
     <string name="theme_saved_none">مفيش حاجة محفوظة لسه. أي ثيم يعجبك تقدر تسميه وتحفظه هنا.</string>

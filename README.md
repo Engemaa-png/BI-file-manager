@@ -1917,6 +1917,25 @@ cipher inside the block, so the app says it does not know and takes a passphrase
 is typed. A wrong passphrase is reported as the key not being readable, not as a wrong
 password.
 
+## Themes: one Save, Old and New said plainly, a screen per part
+
+- One Save. Each part of the theme has the Save that keeps the draft, and the list of parts
+  no longer carries a second one: two Saves in the same place was the thing he asked to be rid
+  of. Leaving the list with changes still asks, and Back is the way out.
+- Old and New, said first. The part's screen now says which version is on screen in one line
+  before the buttons, and the buttons are Old and New rather than two sentences. Holding one
+  compares in place; a tap opens it on its own screen.
+- A screen per part, showing that part's own colours. Before this, six of the eight parts
+  showed the same sample list, so the preview answered a question he had not asked. Now the
+  letters part shows the typeface, weight and text colour; folders shows the folder colour and
+  the tools surface; history shows rows in the colours he gave each kind of change; frame shows
+  the band above and below the list; background shows the picture's colour with a panel at the
+  see-through he chose; the file menu and Settings keep their own samples; the mode part shows
+  the list in the accent.
+- Saved themes are a screen of their own. The editor lists one row for them, saying how many he
+  has, and opening it shows each theme by name with the bin beside it and a way to add the
+  draft as a new one. Back returns to the editor with the draft untouched.
+
 ## SFTP transport
 
 An SFTP server is read through the same storage contract as the phone's own

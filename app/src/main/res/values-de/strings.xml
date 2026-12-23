@@ -241,6 +241,23 @@
     <string name="theme_editor_title">Das Design</string>
     <string name="theme_editor_changed">Du hast Änderungen, die noch nicht gespeichert sind.</string>
     <string name="theme_editor_unchanged">Nichts wird übernommen, bis du speicherst.</string>
+    <string name="theme_editor_old">Alt</string>
+    <string name="theme_editor_new">Neu</string>
+    <string name="theme_editor_showing_old">Das gespeicherte Theme ist zu sehen</string>
+    <string name="theme_editor_showing_new">Deine Änderungen sind zu sehen</string>
+    <string name="theme_editor_old_new_note">Gedrückt halten vergleicht an Ort und Stelle; tippen öffnet es auf einem eigenen Bildschirm.</string>
+    <string name="theme_preview_heading">Der schnelle braune Fuchs</string>
+    <string name="theme_preview_body">Fließtext in der Größe, in der du liest.</string>
+    <string name="theme_preview_detail">Die kleinere Zeile unter einem Namen.</string>
+    <string name="theme_preview_folder_two">Urlaubsfotos</string>
+    <string name="theme_preview_tools">Werkzeuge</string>
+    <string name="theme_preview_history_copy">Kopiert</string>
+    <string name="theme_preview_history_delete">Gelöscht</string>
+    <string name="theme_preview_history_row">ein-dateiname.jpg</string>
+    <string name="theme_preview_frame_top">Der Streifen über der Liste</string>
+    <string name="theme_preview_frame_bottom">Der Streifen darunter</string>
+    <string name="theme_preview_panel">Eine Fläche über dem Bild</string>
+    <string name="theme_preview_dim">Abgedunkelt %1$d%%</string>
     <string name="theme_editor_open">Öffnen</string>
     <string name="theme_preview_back">Zurück</string>
     <string name="theme_preview_title">Vorschau</string>
@@ -1218,6 +1235,11 @@
     <string name="guide_secrets_ways_body">Ein verborgener Ordner öffnet sich, indem du die Liste über ihr Ende hinaus ziehst, oder mit einem Doppeltipp auf die Datei, die du beim Verbergen genannt hast. Ein Tipp auf das Bild einer Zeile öffnet nichts und lässt den zweiten Tipp frei.</string>
     <string name="guide_themes_saved_title">Designs mit Namen</string>
     <string name="guide_themes_saved_body">Ein Design, das du baust, lässt sich benennen und behalten; ein Tipp auf ein gespeichertes lädt es in den Editor, damit du es vor dem Speichern siehst.</string>
+    <string name="theme_saved_back">Zurück zum Theme</string>
+    <plurals name="theme_saved_count">
+        <item quantity="one">%1$d gespeichertes Theme</item>
+        <item quantity="other">%1$d gespeicherte Themes</item>
+    </plurals>
     <string name="theme_saved_title">Gespeicherte Designs</string>
     <string name="theme_saved_keep">Dieses Design behalten</string>
     <string name="theme_saved_none">Noch nichts behalten. Ein Design, das dir gefällt, lässt sich hier benennen und behalten.</string>
