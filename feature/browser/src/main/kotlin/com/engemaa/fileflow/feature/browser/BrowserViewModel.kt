@@ -155,6 +155,9 @@ import com.engemaa.fileflow.feature.browser.ports.FolderContents
  * Every file change goes through [FileOperationEngine], so the UI never
  * touches a stream itself and never runs file work on the main thread.
  */
+/** How big a followed file may be before its fingerprint is not taken on the way in. */
+private const val WATCH_HASH_LIMIT = 8L * 1024 * 1024
+
 class BrowserViewModel(
     private val provider: StorageProvider,
     private val engine: FileOperationEngine,
@@ -319,9 +322,27 @@ class BrowserViewModel(
                     // A place that will not answer is not a file that went away.
                     return@forEach
                 }
-                when (val state = WatchedFiles.stateOf(one, now)) {
-                    WatchState.UNCHANGED -> Unit
-                    else -> notices += WatchNotice(name = now?.name ?: one.name, state = state)
+                val state = WatchedFiles.stateOf(one, now)
+                // The size and the date say something happened; the hash says what. A file
+                // that was only touched has a new date and the same contents, and calling
+                // that an edit would fill his log with noise - which is why he asked for the
+                // hash by name. It is taken only when the two cheap facts disagree.
+                val fresh = if (state == WatchState.CHANGED && now != null && !one.isFolder) {
+                    runCatching { fileTools.sha256(now.id) }.getOrNull()
+                } else {
+                    null
+                }
+                val changed = when {
+                    state == WatchState.UNCHANGED -> false
+                    state == WatchState.CHANGED && fresh != null && one.sha == fresh -> false
+                    else -> true
+                }
+                if (changed) {
+                    notices += WatchNotice(name = now?.name ?: one.name, state = state)
+                    // What it looks like now is what the next check compares against.
+                    if (fresh != null && now != null) {
+                        store.add(WatchedFiles.record(provider.providerId, now, fresh))
+                    }
                 }
             }
             if (notices.isNotEmpty()) {
@@ -341,10 +362,21 @@ class BrowserViewModel(
             store.remove(provider.providerId, id)
         } else {
             val file = _state.value.items.firstOrNull { it.id == id }
-            store.add(
-                if (file != null) {
-                    WatchedFiles.record(provider.providerId, file)
-                } else {
+            if (file != null) {
+                // The fingerprint is taken once, now, so a later check can say whether the
+                // contents changed rather than only that the date did. A big file is left
+                // without one: hashing it on the way in would be a wait he did not ask for,
+                // and the size and the date still catch a change.
+                viewModelScope.launch {
+                    val sha = if (!file.isDirectory && (file.size ?: 0L) <= WATCH_HASH_LIMIT) {
+                        runCatching { fileTools.sha256(file.id) }.getOrNull()
+                    } else {
+                        null
+                    }
+                    store.add(WatchedFiles.record(provider.providerId, file, sha))
+                }
+            } else {
+                store.add(
                     WatchedFile(
                         providerId = provider.providerId,
                         fileId = id,
@@ -352,9 +384,9 @@ class BrowserViewModel(
                         size = null,
                         modifiedAt = properties.modifiedAt,
                         parentId = null,
-                    )
-                },
-            )
+                    ),
+                )
+            }
         }
         _state.update {
             it.copy(watched = if (already) it.watched - id else it.watched + id)
