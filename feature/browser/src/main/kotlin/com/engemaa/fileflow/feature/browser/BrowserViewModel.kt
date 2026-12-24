@@ -293,7 +293,8 @@ class BrowserViewModel(
                 detailSettings = detailSettings?.read() ?: DetailSettings(),
                 watched = watchedFiles?.all(provider.providerId)
                     ?.map { watched -> watched.fileId }
-                    ?.toSet()
+                    ?.toSet(),
+                tracking = watchedFiles?.all(provider.providerId).orEmpty(),
                     ?: emptySet(),
             )
         }
@@ -412,6 +413,20 @@ class BrowserViewModel(
      * The same store and the same record as the switch in the details sheet, so there is one
      * idea of what following something means, whichever way he got to it.
      */
+    /** Opens the page holding everything followed. */
+    fun openTracking() {
+        _state.update {
+            it.copy(
+                tracking = watchedFiles?.all(provider.providerId).orEmpty(),
+                trackingOpen = true,
+            )
+        }
+    }
+
+    fun closeTracking() {
+        _state.update { it.copy(trackingOpen = false) }
+    }
+
     fun toggleTracking(file: StorageFile) {
         val store = watchedFiles ?: return
         val already = file.id in _state.value.watched

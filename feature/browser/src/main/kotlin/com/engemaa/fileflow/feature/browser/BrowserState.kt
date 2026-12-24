@@ -352,6 +352,10 @@ data class BrowserUiState(
 
     /** The files in this place he follows, by id, so the details sheet can offer to stop. */
     val watched: Set<String> = emptySet(),
+    /** Everything followed, with its log, for the page that holds them. */
+    val tracking: List<com.engemaa.fileflow.feature.browser.ports.WatchedFile> = emptyList(),
+    /** Whether that page is open. */
+    val trackingOpen: Boolean = false,
 
     /** What became of them since he picked them, said on screen once the place is open. */
     val watchNotices: List<WatchNotice> = emptyList(),

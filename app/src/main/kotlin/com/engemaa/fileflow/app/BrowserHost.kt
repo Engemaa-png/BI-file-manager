@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -1044,6 +1045,15 @@ internal fun BrowserHost(
                 ) {
                     close()
                     actions.startHideSecret()
+                }
+            }
+            if (shows(SheetItem.TRACKING)) {
+                SheetEntry(
+                    Icons.Default.TrackChanges,
+                    stringResource(com.engemaa.fileflow.feature.browser.R.string.sheet_item_tracking),
+                ) {
+                    close()
+                    viewModel.openTracking()
                 }
             }
             if (shows(SheetItem.BIN)) {

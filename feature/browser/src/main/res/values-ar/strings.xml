@@ -1342,4 +1342,18 @@
     <string name="history_hidden_nothing">مفيش حاجة مخفية. اختار صفوف من السجل واخفيها: بتخرج من السجل من غير ما تتمسح، وبترجع من هنا.</string>
     <string name="msg_history_hidden">اتخفت من السجل.</string>
     <string name="msg_history_shown">رجعت للسجل.</string>
+    <string name="sheet_item_tracking">الحاجات اللي بتتابعها</string>
+    <string name="sheet_item_tracking_detail">صفحة فيها كل اللي التطبيق بيتابعه، وإيه اللي اتغير في كل واحد</string>
+    <string name="tracking_title">الحاجات اللي بتتابعها</string>
+    <string name="tracking_close">رجوع للملفات</string>
+    <string name="tracking_empty">لسه مفيش حاجة بتتابعها. اختار تابع الملف ده أو تابع الفولدر ده من لستة التعديل.</string>
+    <string name="tracking_nothing_yet">مفيش حاجة اتغيرت من ساعة ما اتنابعت.</string>
+    <string name="tracking_a_folder">فولدر</string>
+    <string name="tracking_a_file">ملف</string>
+    <string name="tracking_line_edited">%1$s اتغير</string>
+    <string name="tracking_line_added">%1$s اتضاف</string>
+    <string name="tracking_line_not_found">%1$s مش في مكانه اللي اتشاف فيه آخر مرة</string>
+    <string name="tracking_line_renamed">%1$s اتسمى %2$s</string>
+    <string name="tracking_line_moved">%1$s اتشاف في %2$s</string>
+    <string name="tracking_line_unchecked">%1$s ماتفحصش</string>
 </resources>

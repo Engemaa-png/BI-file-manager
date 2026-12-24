@@ -33,6 +33,9 @@ enum class SheetItem(
      * able to take both of them off, and two switches for one page would be a puzzle.
      */
     TAGS("tags", R.string.sheet_item_tags, R.string.sheet_item_tags_detail),
+
+    /** The page holding everything followed, and what changed about each thing. */
+    TRACKING("tracking", R.string.sheet_item_tracking, R.string.sheet_item_tracking_detail),
     ;
 
     companion object {

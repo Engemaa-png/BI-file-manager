@@ -1100,4 +1100,18 @@
     <string name="history_hidden_nothing">Nichts ist ausgeblendet. Zeilen im Verlauf auswählen und ausblenden: sie verschwinden aus dem Verlauf, ohne gelöscht zu werden, und kommen von hier zurück.</string>
     <string name="msg_history_hidden">Aus dem Verlauf ausgeblendet.</string>
     <string name="msg_history_shown">Wieder im Verlauf.</string>
+    <string name="sheet_item_tracking">Verfolgte Dinge</string>
+    <string name="sheet_item_tracking_detail">Eine Seite mit allem, was die App verfolgt, und was sich daran geändert hat</string>
+    <string name="tracking_title">Verfolgte Dinge</string>
+    <string name="tracking_close">Zurück zu den Dateien</string>
+    <string name="tracking_empty">Noch wird nichts verfolgt. Wähle Diese Datei verfolgen oder Diesen Ordner verfolgen im Menü eines Eintrags.</string>
+    <string name="tracking_nothing_yet">Seit dem Verfolgen hat sich nichts geändert.</string>
+    <string name="tracking_a_folder">Ordner</string>
+    <string name="tracking_a_file">Datei</string>
+    <string name="tracking_line_edited">%1$s wurde geändert</string>
+    <string name="tracking_line_added">%1$s wurde hinzugefügt</string>
+    <string name="tracking_line_not_found">%1$s ist nicht mehr dort, wo es zuletzt gesehen wurde</string>
+    <string name="tracking_line_renamed">%1$s wurde in %2$s umbenannt</string>
+    <string name="tracking_line_moved">%1$s wurde in %2$s gesehen</string>
+    <string name="tracking_line_unchecked">%1$s konnte nicht geprüft werden</string>
 </resources>

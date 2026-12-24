@@ -1107,4 +1107,18 @@
     <string name="history_hidden_nothing">Nothing is hidden. Pick rows in the record and hide them: they leave the record without being deleted, and they come back from here.</string>
     <string name="msg_history_hidden">Hidden from the history.</string>
     <string name="msg_history_shown">Back in the history.</string>
+    <string name="sheet_item_tracking">Followed things</string>
+    <string name="sheet_item_tracking_detail">A page holding everything the app follows, with what changed about each one</string>
+    <string name="tracking_title">Followed things</string>
+    <string name="tracking_close">Back to the files</string>
+    <string name="tracking_empty">Nothing is followed yet. Follow this file or Follow this folder in an item's action list.</string>
+    <string name="tracking_nothing_yet">Nothing has changed since it was followed.</string>
+    <string name="tracking_a_folder">Folder</string>
+    <string name="tracking_a_file">File</string>
+    <string name="tracking_line_edited">%1$s changed</string>
+    <string name="tracking_line_added">%1$s was added</string>
+    <string name="tracking_line_not_found">%1$s is not where it was last seen</string>
+    <string name="tracking_line_renamed">%1$s was renamed to %2$s</string>
+    <string name="tracking_line_moved">%1$s was seen in %2$s</string>
+    <string name="tracking_line_unchecked">%1$s could not be checked</string>
 </resources>

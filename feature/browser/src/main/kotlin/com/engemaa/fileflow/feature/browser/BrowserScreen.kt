@@ -797,6 +797,13 @@ fun BrowserScreen(
             extras = sheetExtras,
         )
     }
+    if (state.trackingOpen) {
+        com.engemaa.fileflow.feature.browser.pages.TrackingScreen(
+            things = state.tracking,
+            onClose = actions.closeTracking,
+        )
+    }
+
     state.properties?.let { properties ->
         PropertiesDialog(
             properties = properties,
