@@ -511,6 +511,11 @@ Three files in `docs` describe it:
 - Arranging by hand works the same in the grid as in the list: every tile carries the same
   grab handle, the tile follows the finger and lands in the slot under it. It did nothing in
   the grid because the tile's own tap was taking the press the drag needed.
+- A followed file now keeps a log, not only a notice: every change the app notices when it
+  opens - edited, moved, renamed, gone - is written down with the moment it was seen and
+  kept with the file it belongs to, up to a hundred lines. The notice on open is the newest
+  line; the log is what he can come back to. A change the hash disproves (the date moved,
+  the contents did not) is not written down at all.
 - A long press opens the action list in both views and in every sort, including while
   arranging: the drag has a handle of its own, so taking the long press away while arranging
   only left a tile he could not act on. He reported it in the grid.

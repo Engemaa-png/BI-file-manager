@@ -58,6 +58,8 @@ data class TrackEvent(
     val from: String? = null,
     val to: String? = null,
     val isFolder: Boolean = false,
+    /** When it was noticed. The rule is pure and does not know the time; the check stamps it. */
+    val atMillis: Long = 0L,
 )
 
 object TrackDiff {

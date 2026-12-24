@@ -23,6 +23,13 @@ data class WatchedFile(
     val isFolder: Boolean = false,
     /** The fingerprint of the contents, when the app has taken one. */
     val sha: String? = null,
+    /**
+     * What has happened to it since he started following it, newest last.
+     *
+     * He asked for a log per tracked thing, kept, so a change noticed once is still there to
+     * read a week later - the notice he gets when the app opens is only the newest line.
+     */
+    val log: List<TrackEvent> = emptyList(),
 )
 
 /** What became of a watched file, checked the next time the app opens. */
@@ -62,6 +69,58 @@ interface WatchedFilesRepository {
  */
 object WatchedFiles {
 
+    /** How many lines of a thing's log are kept. Older lines fall off the front. */
+    const val LOG_LIMIT = 100
+
+    /** Everything the rule found, stamped with the moment it was noticed. */
+    fun events(watched: WatchedFile, now: StorageFile?, atMillis: Long): List<TrackEvent> =
+        TrackDiff.between(before(watched), after(watched, now))
+            .map { it.copy(atMillis = atMillis) }
+
+    /** The record with these lines added, dropping the oldest past the cap. */
+    fun withLog(
+        watched: WatchedFile,
+        events: List<TrackEvent>,
+        cap: Int = LOG_LIMIT,
+    ): WatchedFile = watched.copy(log = (watched.log + events).takeLast(cap))
+
+    /** The record brought up to what the file looks like now, which is what the next check compares with. */
+    fun refreshed(watched: WatchedFile, now: StorageFile, sha: String?): WatchedFile = watched.copy(
+        name = now.name,
+        size = now.size,
+        modifiedAt = now.modifiedAt,
+        parentId = now.parentId ?: watched.parentId,
+        sha = sha ?: watched.sha,
+    )
+
+    private fun before(watched: WatchedFile): TrackSnapshot = TrackSnapshot(
+        self = TrackEntry(
+            id = watched.fileId,
+            name = watched.name,
+            isFolder = watched.isFolder,
+            parentId = watched.parentId,
+            size = watched.size,
+            modifiedAt = watched.modifiedAt,
+            sha = watched.sha,
+        ),
+    )
+
+    private fun after(watched: WatchedFile, now: StorageFile?): TrackSnapshot? = now?.let {
+        TrackSnapshot(
+            self = TrackEntry(
+                id = it.id,
+                name = it.name,
+                isFolder = it.isDirectory,
+                parentId = it.parentId,
+                size = it.size,
+                modifiedAt = it.modifiedAt,
+                // A fingerprint is only comparable with another of the same file; the check
+                // that takes one fills it in before asking.
+                sha = watched.sha,
+            ),
+        )
+    }
+
     /**
      * What became of it, asked of the same rule the track log uses.
      *
@@ -70,33 +129,7 @@ object WatchedFiles {
      * words it for the notice the app already shows.
      */
     fun stateOf(watched: WatchedFile, now: StorageFile?): WatchState {
-        val before = TrackSnapshot(
-            self = TrackEntry(
-                id = watched.fileId,
-                name = watched.name,
-                isFolder = watched.isFolder,
-                parentId = watched.parentId,
-                size = watched.size,
-                modifiedAt = watched.modifiedAt,
-                sha = watched.sha,
-            ),
-        )
-        val after = now?.let {
-            TrackSnapshot(
-                self = TrackEntry(
-                    id = it.id,
-                    name = it.name,
-                    isFolder = it.isDirectory,
-                    parentId = it.parentId,
-                    size = it.size,
-                    modifiedAt = it.modifiedAt,
-                    // A fingerprint is only comparable with another of the same file; the
-                    // check that takes one fills it in before asking.
-                    sha = watched.sha,
-                ),
-            )
-        }
-        return when (TrackDiff.between(before, after).firstOrNull()?.change) {
+        return when (TrackDiff.between(before(watched), after(watched, now)).firstOrNull()?.change) {
             null -> WatchState.UNCHANGED
             TrackChange.MOVED -> WatchState.MOVED
             TrackChange.DELETED -> WatchState.GONE

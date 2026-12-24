@@ -28,6 +28,7 @@ import com.engemaa.fileflow.core.model.FilePropertyBuilder
 import com.engemaa.fileflow.core.model.SortDirection
 import com.engemaa.fileflow.core.model.SortField
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.core.model.TrackChange
 import com.engemaa.fileflow.core.model.TransferProgress
 import com.engemaa.fileflow.core.storage.ShareUriSource
 import com.engemaa.fileflow.core.storage.StorageErrors
@@ -339,10 +340,15 @@ class BrowserViewModel(
                 }
                 if (changed) {
                     notices += WatchNotice(name = now?.name ?: one.name, state = state)
-                    // What it looks like now is what the next check compares against.
-                    if (fresh != null && now != null) {
-                        store.add(WatchedFiles.record(provider.providerId, now, fresh))
-                    }
+                    // The line stays: the notice is what he sees when the app opens, the log
+                    // is what he can come back to. An edit the hash disproved is not a line.
+                    val events = WatchedFiles
+                        .events(one, now, System.currentTimeMillis())
+                        .filterNot {
+                            it.change == TrackChange.EDITED && fresh != null && one.sha == fresh
+                        }
+                    val brought = if (now != null) WatchedFiles.refreshed(one, now, fresh) else one
+                    store.add(WatchedFiles.withLog(brought, events))
                 }
             }
             if (notices.isNotEmpty()) {

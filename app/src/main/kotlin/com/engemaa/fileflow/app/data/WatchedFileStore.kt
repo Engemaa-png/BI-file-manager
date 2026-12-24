@@ -1,6 +1,8 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
+import com.engemaa.fileflow.core.model.TrackChange
+import com.engemaa.fileflow.core.model.TrackEvent
 import com.engemaa.fileflow.feature.browser.ports.WatchedFile
 import com.engemaa.fileflow.feature.browser.ports.WatchedFilesRepository
 import org.json.JSONArray
@@ -52,6 +54,23 @@ class WatchedFileStore(context: Context) : WatchedFilesRepository {
                 parentId = row.optString("parentId").takeIf { it.isNotEmpty() },
                 isFolder = row.optBoolean("isFolder"),
                 sha = row.optString("sha").takeIf { it.isNotEmpty() },
+                log = row.optJSONArray("log")?.let { lines ->
+                    (0 until lines.length()).mapNotNull { index ->
+                        val line = lines.optJSONObject(index) ?: return@mapNotNull null
+                        val change = TrackChange.entries.firstOrNull {
+                            it.name == line.optString("change")
+                        } ?: return@mapNotNull null
+                        TrackEvent(
+                            change = change,
+                            id = line.optString("id"),
+                            name = line.optString("name"),
+                            from = line.optString("from").takeIf { it.isNotEmpty() },
+                            to = line.optString("to").takeIf { it.isNotEmpty() },
+                            isFolder = line.optBoolean("isFolder"),
+                            atMillis = line.optLong("atMillis"),
+                        )
+                    }
+                }.orEmpty(),
             )
         }
     }
@@ -69,6 +88,24 @@ class WatchedFileStore(context: Context) : WatchedFilesRepository {
                     put("parentId", file.parentId ?: "")
                     put("isFolder", file.isFolder)
                     put("sha", file.sha ?: "")
+                    put(
+                        "log",
+                        JSONArray().apply {
+                            file.log.forEach { line ->
+                                put(
+                                    JSONObject().apply {
+                                        put("change", line.change.name)
+                                        put("id", line.id)
+                                        put("name", line.name)
+                                        put("from", line.from ?: "")
+                                        put("to", line.to ?: "")
+                                        put("isFolder", line.isFolder)
+                                        put("atMillis", line.atMillis)
+                                    },
+                                )
+                            }
+                        },
+                    )
                 },
             )
         }
