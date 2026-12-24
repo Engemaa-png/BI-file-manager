@@ -192,7 +192,12 @@ object WatchedFiles {
     }
 
     /** The record to keep for [file], from the place it was picked in. */
-    fun record(providerId: String, file: StorageFile, sha: String? = null): WatchedFile = WatchedFile(
+    fun record(
+        providerId: String,
+        file: StorageFile,
+        sha: String? = null,
+        children: List<StorageFile> = emptyList(),
+    ): WatchedFile = WatchedFile(
         providerId = providerId,
         fileId = file.id,
         name = file.name,
@@ -201,5 +206,8 @@ object WatchedFiles {
         parentId = file.parentId,
         isFolder = file.isDirectory,
         sha = sha,
+        // A folder's first look is taken when he starts following it, so its log begins
+        // empty instead of opening with everything inside it added at once.
+        inside = children.map(::entry),
     )
 }

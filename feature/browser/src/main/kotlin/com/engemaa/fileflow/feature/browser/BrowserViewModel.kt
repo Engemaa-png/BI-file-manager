@@ -406,6 +406,45 @@ class BrowserViewModel(
         }
     }
 
+    /**
+     * Starts or stops following one item, from its row in the list.
+     *
+     * The same store and the same record as the switch in the details sheet, so there is one
+     * idea of what following something means, whichever way he got to it.
+     */
+    fun toggleTracking(file: StorageFile) {
+        val store = watchedFiles ?: return
+        val already = file.id in _state.value.watched
+        if (already) {
+            store.remove(provider.providerId, file.id)
+        } else {
+            viewModelScope.launch {
+                val sha = if (!file.isDirectory && (file.size ?: 0L) <= WATCH_HASH_LIMIT) {
+                    runCatching { fileTools.sha256(file.id) }.getOrNull()
+                } else {
+                    null
+                }
+                // A folder is followed by what is inside it, so the first look is taken now
+                // rather than at the next open: a log that starts with everything added at
+                // once is not a log.
+                val children = if (file.isDirectory) {
+                    runCatching { provider.list(file.id) }.getOrNull().orEmpty()
+                } else {
+                    emptyList()
+                }
+                store.add(WatchedFiles.record(provider.providerId, file, sha, children))
+            }
+        }
+        _state.update {
+            it.copy(watched = if (already) it.watched - file.id else it.watched + file.id)
+        }
+        setMessage(
+            Message.Words(
+                if (already) R.string.msg_tracking_stopped else R.string.msg_tracking_started,
+            ),
+        )
+    }
+
     /** Starts or stops following the file the details sheet is showing. */
     fun toggleWatch() {
         val properties = _state.value.properties ?: return

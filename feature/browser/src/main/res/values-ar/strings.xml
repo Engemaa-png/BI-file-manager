@@ -39,6 +39,10 @@
     <string name="menu_favourite_add">إضافة إلى المفضلة</string>
     <string name="menu_favourite_remove">إزالة من المفضلة</string>
     <string name="menu_bookmark_add">إضافة علامة لهذا الملف</string>
+    <string name="menu_track_folder">تابع الفولدر ده</string>
+    <string name="menu_track_stop_folder">بطّل متابعة الفولدر ده</string>
+    <string name="menu_track_file">تابع الملف ده</string>
+    <string name="menu_track_stop_file">بطّل متابعة الملف ده</string>
     <string name="menu_bookmark_remove">إزالة العلامة</string>
     <string name="menu_preview">معاينة</string>
     <string name="menu_add_to_collection">إضافة إلى مجموعة</string>
@@ -926,6 +930,8 @@
     <string name="msg_nothing_ticked_deleted">لا شيء محدد، فلم يُحذف شيء.</string>
     <string name="msg_nothing_ticked_compressed">لا شيء محدد، فلم يُضغط شيء.</string>
     <string name="msg_saved_history">محفوظ في السجل</string>
+    <string name="msg_tracking_started">بقى متتابع. التطبيق هيفحصه كل مرة يتفتح.</string>
+    <string name="msg_tracking_stopped">بطّلت متابعته.</string>
     <string name="msg_no_longer_saved">لم يبقَ محفوظًا</string>
     <string name="msg_nothing_left_to_run">لم يبقَ شيء لتنفيذه.</string>
     <plurals name="msg_bin_emptied">

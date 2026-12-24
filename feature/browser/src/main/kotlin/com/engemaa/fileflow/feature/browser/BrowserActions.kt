@@ -310,6 +310,8 @@ class BrowserActions(
     val runDuplicateScan: () -> Unit,
     /** Starts or stops following the file the details sheet is showing. */
     val toggleWatch: () -> Unit = {},
+    /** Starts or stops following one item, from its row rather than from the details sheet. */
+    val toggleTracking: (com.engemaa.fileflow.core.model.StorageFile) -> Unit = {},
     val dismissWatchNotices: () -> Unit = {},
     val dismissUndone: () -> Unit = {},
     /** Enter on a typed path, and the folder a suggestion names. */
@@ -524,6 +526,7 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         deleteChosenEmptyFiles = viewModel::deleteChosenEmptyFiles,
         runDuplicateScan = viewModel::runDuplicateScan,
         toggleWatch = viewModel::toggleWatch,
+        toggleTracking = viewModel::toggleTracking,
         dismissWatchNotices = viewModel::dismissWatchNotices,
         dismissUndone = viewModel::dismissUndone,
         submitTypedPath = viewModel::submitTypedPath,

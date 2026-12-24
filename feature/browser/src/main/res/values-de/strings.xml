@@ -39,6 +39,10 @@
     <string name="menu_favourite_add">Zu Favoriten</string>
     <string name="menu_favourite_remove">Aus Favoriten entfernen</string>
     <string name="menu_bookmark_add">Diese Datei merken</string>
+    <string name="menu_track_folder">Diesen Ordner verfolgen</string>
+    <string name="menu_track_stop_folder">Diesen Ordner nicht mehr verfolgen</string>
+    <string name="menu_track_file">Diese Datei verfolgen</string>
+    <string name="menu_track_stop_file">Diese Datei nicht mehr verfolgen</string>
     <string name="menu_bookmark_remove">Lesezeichen entfernen</string>
     <string name="menu_preview">Vorschau</string>
     <string name="menu_add_to_collection">Zu Sammlung hinzufügen</string>
@@ -796,6 +800,8 @@
     <string name="msg_nothing_ticked_deleted">Nichts ist angehakt, also wurde nichts gelöscht.</string>
     <string name="msg_nothing_ticked_compressed">Nichts ist angehakt, also wurde nichts gepackt.</string>
     <string name="msg_saved_history">Im Verlauf gespeichert</string>
+    <string name="msg_tracking_started">Wird verfolgt. Die App prüft es bei jedem Start.</string>
+    <string name="msg_tracking_stopped">Wird nicht mehr verfolgt.</string>
     <string name="msg_no_longer_saved">Nicht mehr gespeichert</string>
     <string name="msg_nothing_left_to_run">Es war nichts mehr zu tun.</string>
     <plurals name="msg_bin_emptied">

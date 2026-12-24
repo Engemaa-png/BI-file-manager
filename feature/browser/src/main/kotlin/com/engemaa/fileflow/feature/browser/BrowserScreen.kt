@@ -1229,6 +1229,11 @@ fun BrowserScreen(
             canRename = state.capabilities.canRename,
             canDelete = state.capabilities.canDelete,
             isFavourite = state.favourites.any { it.id == file.id },
+            tracked = file.id in state.watched,
+            onToggleTracking = {
+                actions.toggleTracking(file)
+                actionsFor = null
+            },
             onRename = {
                 dialog = BrowserDialog.Rename(file)
                 actionsFor = null

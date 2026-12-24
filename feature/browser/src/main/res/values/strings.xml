@@ -41,6 +41,10 @@
     <string name="menu_favourite_add">Add to favourites</string>
     <string name="menu_favourite_remove">Remove from favourites</string>
     <string name="menu_bookmark_add">Bookmark this file</string>
+    <string name="menu_track_folder">Follow this folder</string>
+    <string name="menu_track_stop_folder">Stop following this folder</string>
+    <string name="menu_track_file">Follow this file</string>
+    <string name="menu_track_stop_file">Stop following this file</string>
     <string name="menu_bookmark_remove">Remove bookmark</string>
     <string name="menu_preview">Preview</string>
     <string name="menu_add_to_collection">Add to collection</string>
@@ -803,6 +807,8 @@
     <string name="msg_nothing_ticked_deleted">Nothing is ticked, so nothing was deleted.</string>
     <string name="msg_nothing_ticked_compressed">Nothing is ticked, so nothing was compressed.</string>
     <string name="msg_saved_history">Saved in history</string>
+    <string name="msg_tracking_started">Following it. The app will check it each time it opens.</string>
+    <string name="msg_tracking_stopped">No longer following it.</string>
     <string name="msg_no_longer_saved">No longer saved</string>
     <string name="msg_nothing_left_to_run">There was nothing left to run.</string>
     <plurals name="msg_bin_emptied">

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.BottomSheetDefaults
@@ -205,6 +206,9 @@ internal fun FileActionsSheet(
     canRename: Boolean,
     canDelete: Boolean,
     isFavourite: Boolean,
+    /** Whether the app is already following this thing. */
+    tracked: Boolean = false,
+    onToggleTracking: () -> Unit = {},
     onRename: () -> Unit,
     onCopy: () -> Unit,
     onCut: () -> Unit,
@@ -290,6 +294,22 @@ internal fun FileActionsSheet(
                 },
                 colour = textColour,
                 onClick = { leave(onToggleFavourite) },
+            )
+            // Follow this thing: the app looks at it each time it opens and writes down what
+            // changed, including changes made outside the app. Offered for a folder as well
+            // as a file, because a folder is what he asked to follow.
+            SheetAction(
+                icon = Icons.Default.TrackChanges,
+                label = stringResource(
+                    when {
+                        tracked && file.isDirectory -> R.string.menu_track_stop_folder
+                        tracked -> R.string.menu_track_stop_file
+                        file.isDirectory -> R.string.menu_track_folder
+                        else -> R.string.menu_track_file
+                    },
+                ),
+                colour = textColour,
+                onClick = { leave(onToggleTracking) },
             )
             if (!file.isDirectory) {
                 SheetAction(Icons.Default.Visibility, stringResource(R.string.menu_preview), textColour) { leave(onPreview) }
