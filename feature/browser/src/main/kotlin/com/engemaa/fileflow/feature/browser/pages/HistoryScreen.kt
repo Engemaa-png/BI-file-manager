@@ -156,6 +156,10 @@ object HistoryWords {
                 }
             }
 
+            // Something the app follows changed while it was closed. The row says which
+            // thing and that it was not the app that changed it, because that is the part he
+            // cannot see anywhere else.
+            LoggedOperationKind.TRACKED -> stringResource(R.string.history_tracked, first)
             // A replace says how many places changed and which files it touched, because a
             // rewrite with no trace is the one thing on this page that would not fit.
             LoggedOperationKind.REPLACE -> {
@@ -220,6 +224,7 @@ object HistoryWords {
                 LoggedOperationKind.CREATE -> (to ?: "") + tail
                 LoggedOperationKind.ZIP, LoggedOperationKind.EXTRACTED -> (to ?: "") + tail
                 LoggedOperationKind.INDEX_BUILD, LoggedOperationKind.INDEX_DELETE -> ""
+                LoggedOperationKind.TRACKED -> to ?: from ?: ""
                 LoggedOperationKind.REPLACE -> (to ?: from ?: "") + tail
             }
         }
@@ -246,6 +251,8 @@ object HistoryWords {
             LoggedOperationKind.EXTRACTED -> operation.destinationName ?: (first?.name ?: "")
             // The row's heading already names the group, so the second line stays empty.
             LoggedOperationKind.INDEX_BUILD, LoggedOperationKind.INDEX_DELETE -> ""
+            // What changed is the heading's own sentence, so the second line says where.
+            LoggedOperationKind.TRACKED -> first?.fromPath ?: ""
         }
     }
 
@@ -259,6 +266,8 @@ object HistoryWords {
         LoggedOperationKind.ZIP -> R.string.history_undo_zip
         LoggedOperationKind.EXTRACTED -> R.string.history_undo_extract
         LoggedOperationKind.DELETE -> R.string.history_undo_delete
+        // Nothing to undo: the change was made by something else, not by the app.
+        LoggedOperationKind.TRACKED -> R.string.history_kind_tracked
         LoggedOperationKind.REPLACE -> R.string.history_undo_replace
         LoggedOperationKind.INDEX_BUILD, LoggedOperationKind.INDEX_DELETE -> 0
     }
@@ -288,6 +297,7 @@ object HistoryFilters {
         LoggedOperationKind.ZIP -> R.string.history_kind_zip
         LoggedOperationKind.EXTRACTED -> R.string.history_kind_extract
         LoggedOperationKind.DELETE -> R.string.history_kind_delete
+        LoggedOperationKind.TRACKED -> R.string.history_kind_tracked
         LoggedOperationKind.REPLACE -> R.string.history_kind_replace
         LoggedOperationKind.INDEX_BUILD -> R.string.history_kind_index_build
         LoggedOperationKind.INDEX_DELETE -> R.string.history_kind_index_delete
@@ -324,6 +334,7 @@ data class HistoryTagColours(
         LoggedOperationKind.CREATE, LoggedOperationKind.REPLACE -> other
         LoggedOperationKind.INDEX_BUILD -> packed
         LoggedOperationKind.INDEX_DELETE -> delete
+        LoggedOperationKind.TRACKED -> other
     }
 }
 

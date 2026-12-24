@@ -399,6 +399,18 @@ class BrowserViewModel(
                         one
                     }
                     store.add(WatchedFiles.withLog(brought, events))
+                    // And in the history, which is where he looks for what happened: one
+                    // row per check that found something, naming the thing and saying the
+                    // change was not the app's own doing.
+                    record(
+                        kind = LoggedOperationKind.TRACKED,
+                        entries = listOf(
+                            LoggedEntry(
+                                name = now?.name ?: one.name,
+                                fromPath = one.parentId,
+                            ),
+                        ),
+                    )
                 }
             }
             if (notices.isNotEmpty()) {

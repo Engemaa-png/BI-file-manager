@@ -16,6 +16,15 @@ enum class LoggedOperationKind {
 
     /** An index thrown away, with the group it belonged to named. */
     INDEX_DELETE,
+
+    /**
+     * Something the app was asked to follow changed while it was closed.
+     *
+     * Nothing moved by the app's own hand, which is why the row says "outside the app" and
+     * why there is nothing to undo: the file was changed by something else, and putting it
+     * back would be a change the app has no right to make.
+     */
+    TRACKED,
 }
 
 /**

@@ -434,6 +434,8 @@
         <item quantity="other">استُخرج %1$d عنصر</item>
     </plurals>
     <string name="history_kind_delete">حُذف</string>
+    <string name="history_kind_tracked">متابَع</string>
+    <string name="history_tracked">%1$s اتغير من برا التطبيق</string>
     <plurals name="history_delete_held">
         <item quantity="one">يمكن التراجع عنه لدقيقة أخرى.</item>
         <item quantity="two">يمكن التراجع عنه لدقيقتين أخريين.</item>

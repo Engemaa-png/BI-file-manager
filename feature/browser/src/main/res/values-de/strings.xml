@@ -370,6 +370,8 @@
         <item quantity="other">%1$d Elemente entpackt</item>
     </plurals>
     <string name="history_kind_delete">Gelöscht</string>
+    <string name="history_kind_tracked">Verfolgt</string>
+    <string name="history_tracked">%1$s wurde außerhalb der App geändert</string>
     <plurals name="history_delete_held">
         <item quantity="one">Noch eine Minute zum Rückgängigmachen.</item>
         <item quantity="other">Noch %1$d Minuten zum Rückgängigmachen.</item>
