@@ -4128,6 +4128,9 @@ class BrowserViewModel(
         trackedLaunch {
             runAction(R.string.op_undo) {
                 when (operation.kind) {
+                    // Nothing to undo: the change was made by something else, not by the
+                    // app, and putting it back would be a change of the app's own making.
+                    LoggedOperationKind.TRACKED -> Unit
                     LoggedOperationKind.RENAME -> {
                         operation.entries.forEach { entry ->
                             val id = entry.fileId ?: return@forEach
@@ -4255,6 +4258,8 @@ class BrowserViewModel(
             runAction(R.string.op_redo) {
                 val destination = operation.destinationParentId
                 when (operation.kind) {
+                    // Nothing to redo, for the same reason there is nothing to undo.
+                    LoggedOperationKind.TRACKED -> Unit
                     LoggedOperationKind.RENAME -> operation.entries.forEach { entry ->
                         val parent = entry.originalParentId ?: return@forEach
                         val before = entry.originalName ?: return@forEach
