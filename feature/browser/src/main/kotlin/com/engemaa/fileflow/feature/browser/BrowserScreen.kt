@@ -310,7 +310,8 @@ fun BrowserScreen(
                 when (notice.state) {
                     WatchState.CHANGED -> R.string.watch_changed
                     WatchState.MOVED -> R.string.watch_moved
-                    else -> R.string.watch_gone
+                    WatchState.UNCHECKED -> R.string.watch_unchecked
+                    else -> R.string.watch_not_found
                 },
                 notice.name,
             )

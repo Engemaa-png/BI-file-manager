@@ -29,7 +29,17 @@ data class TrackSnapshot(
     val inside: Map<String, TrackEntry> = emptyMap(),
 )
 
-/** The kinds of change a log records. */
+/**
+ * The kinds of change a log records.
+ *
+ * What is not here matters as much as what is. There is no "deleted": a look that does not
+ * find a file proves only that it was not there when the app looked, and calling that a
+ * permanent delete is a guess a log must not make. A file that is not where it was is
+ * [NOT_FOUND] - true, and exactly as much as the app knows - and [MOVED] needs evidence, the
+ * same file seen somewhere else. [UNCHECKED] is the third honest answer: the app could not
+ * look at all, because a folder was unreadable, a server was offline or a permission had been
+ * taken away, and not being able to look says nothing about what happened.
+ */
 enum class TrackChange {
     /** A file's contents changed. */
     EDITED,
@@ -37,14 +47,17 @@ enum class TrackChange {
     /** Something is inside the tracked folder that was not there before. */
     ADDED,
 
-    /** Something that was there is gone and is not anywhere the app can see. */
-    DELETED,
+    /** It was not where it was last seen. Not the same as deleted, and not said as deleted. */
+    NOT_FOUND,
 
     /** The same thing, in the same place, with a new name. */
     RENAMED,
 
-    /** The same thing, somewhere else. */
+    /** The same thing, seen somewhere else: the evidence, not the absence, is what says so. */
     MOVED,
+
+    /** The app could not look, so it says that and nothing else. */
+    UNCHECKED,
 }
 
 /** One line of a track log. */
@@ -79,8 +92,25 @@ object TrackDiff {
         before: TrackSnapshot?,
         after: TrackSnapshot?,
         elsewhere: Map<String, String> = emptyMap(),
+        /** The app could not look at all: a revoked grant, an offline server, a folder it cannot read. */
+        couldNotLook: Boolean = false,
+        /** The thing is there but what is inside it could not be listed. */
+        couldNotList: Boolean = false,
     ): List<TrackEvent> {
         if (before == null) return emptyList()
+        if (couldNotLook) {
+            // Not being able to look is the one thing that proves nothing, so it says only
+            // itself. Writing "gone" here is how a tracker loses the right to be believed.
+            return listOf(
+                TrackEvent(
+                    change = TrackChange.UNCHECKED,
+                    id = before.self.id,
+                    name = before.self.name,
+                    from = before.self.parentId,
+                    isFolder = before.self.isFolder,
+                ),
+            )
+        }
         if (after == null) {
             val was = before.self
             val nowAt = elsewhere[was.id]
@@ -95,8 +125,10 @@ object TrackDiff {
                         isFolder = was.isFolder,
                     )
                 } else {
+                    // Absence in one look is not proof of a delete. This is what the app
+                    // knows, said as what it knows.
                     TrackEvent(
-                        change = TrackChange.DELETED,
+                        change = TrackChange.NOT_FOUND,
                         id = was.id,
                         name = was.name,
                         from = was.parentId,
@@ -108,6 +140,17 @@ object TrackDiff {
         val events = mutableListOf<TrackEvent>()
         // The tracked thing itself.
         events += own(before.self, after.self, elsewhere)
+        if (couldNotList) {
+            // A folder it cannot read is not a folder that emptied itself.
+            events += TrackEvent(
+                change = TrackChange.UNCHECKED,
+                id = before.self.id,
+                name = before.self.name,
+                from = before.self.parentId,
+                isFolder = true,
+            )
+            return events
+        }
         // And everything inside it, when it is a folder.
         before.inside.forEach { (id, was) ->
             val now = after.inside[id]
@@ -116,7 +159,7 @@ object TrackDiff {
                 events += if (nowAt != null) {
                     TrackEvent(TrackChange.MOVED, id, was.name, was.parentId, nowAt, was.isFolder)
                 } else {
-                    TrackEvent(TrackChange.DELETED, id, was.name, was.parentId, null, was.isFolder)
+                    TrackEvent(TrackChange.NOT_FOUND, id, was.name, was.parentId, null, was.isFolder)
                 }
             } else {
                 events += own(was, now, elsewhere)

@@ -444,7 +444,8 @@
     <string name="props_watch_stop">أوقف المتابعة</string>
     <string name="watch_changed">تغيّر %1$s من خارج التطبيق.</string>
     <string name="watch_moved">نُقل %1$s إلى مجلد آخر.</string>
-    <string name="watch_gone">اختفى %1$s.</string>
+    <string name="watch_not_found">%1$s مش في مكانه اللي كان فيه آخر مرة التطبيق بص.</string>
+    <string name="watch_unchecked">%1$s ماتفحصش المرة دي.</string>
     <string name="history_made_folder">مجلد جديد %1$s</string>
     <string name="history_made_file">ملف جديد %1$s</string>
     <string name="history_renamed_one">أُعيدت تسمية %1$s</string>

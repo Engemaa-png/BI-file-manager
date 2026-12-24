@@ -516,6 +516,13 @@ Three files in `docs` describe it:
   kept with the file it belongs to, up to a hundred lines. The notice on open is the newest
   line; the log is what he can come back to. A change the hash disproves (the date moved,
   the contents did not) is not written down at all.
+- What the log will not claim: a look that does not find a file says it was not found where
+  it was last seen, never that it was deleted, because absence in one look is not proof; a
+  move is only ever written when the same file was seen somewhere else; and a look that could
+  not happen at all - a server offline, a permission taken away, a folder that will not open -
+  is written as exactly that, so an unreachable place can never read as an emptied one. The
+  hash is taken only when the size or the modified time disagrees, which is what makes the
+  check cheap and also means an edit that leaves both untouched is not noticed.
 - A long press opens the action list in both views and in every sort, including while
   arranging: the drag has a handle of its own, so taking the long press away while arranging
   only left a tile he could not act on. He reported it in the grid.

@@ -51,8 +51,11 @@ enum class WatchState {
     /** Still there, in a different folder. */
     MOVED,
 
-    /** Not there any more. */
+    /** Not where it was the last time it was seen. Not the same as deleted. */
     GONE,
+
+    /** The app could not look: an offline server, a revoked grant, a folder it cannot read. */
+    UNCHECKED,
 }
 
 /**
@@ -87,9 +90,16 @@ object WatchedFiles {
         atMillis: Long,
         children: List<StorageFile> = emptyList(),
         elsewhere: Map<String, String> = emptyMap(),
+        couldNotLook: Boolean = false,
+        couldNotList: Boolean = false,
     ): List<TrackEvent> =
-        TrackDiff.between(before(watched), after(watched, now, children), elsewhere)
-            .map { it.copy(atMillis = atMillis) }
+        TrackDiff.between(
+            before = before(watched),
+            after = after(watched, now, children),
+            elsewhere = elsewhere,
+            couldNotLook = couldNotLook,
+            couldNotList = couldNotList,
+        ).map { it.copy(atMillis = atMillis) }
 
     /** The record with these lines added, dropping the oldest past the cap. */
     fun withLog(
@@ -174,8 +184,10 @@ object WatchedFiles {
         ) {
             null -> WatchState.UNCHANGED
             TrackChange.MOVED -> WatchState.MOVED
-            TrackChange.DELETED -> WatchState.GONE
+            TrackChange.NOT_FOUND -> WatchState.GONE
             TrackChange.EDITED, TrackChange.RENAMED, TrackChange.ADDED -> WatchState.CHANGED
+            TrackChange.NOT_FOUND -> WatchState.GONE
+            TrackChange.UNCHECKED -> WatchState.UNCHECKED
         }
     }
 

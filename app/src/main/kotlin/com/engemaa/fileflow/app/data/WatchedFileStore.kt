@@ -58,8 +58,11 @@ class WatchedFileStore(context: Context) : WatchedFilesRepository {
                 log = row.optJSONArray("log")?.let { lines ->
                     (0 until lines.length()).mapNotNull { index ->
                         val line = lines.optJSONObject(index) ?: return@mapNotNull null
+                        // A log written by a build that still said "deleted" reads as what
+                        // this one can honestly say: it was not there.
+                        val saved = line.optString("change")
                         val change = TrackChange.entries.firstOrNull {
-                            it.name == line.optString("change")
+                            it.name == if (saved == "DELETED") "NOT_FOUND" else saved
                         } ?: return@mapNotNull null
                         TrackEvent(
                             change = change,

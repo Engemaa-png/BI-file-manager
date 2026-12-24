@@ -52,12 +52,46 @@ class TrackDiffTest {
     }
 
     @Test
-    fun `a file that left and is nowhere is a delete`() {
+    fun `a file that is not there is not found, and is never called deleted`() {
+        // Absence in one look proves only that it was not there when the app looked. Calling
+        // it a permanent delete is a guess, and a log that guesses is one he stops reading.
         val before = folder(children = mapOf("a" to file("a", "a.txt"), "b" to file("b", "b.txt")))
         val after = folder(children = mapOf("a" to file("a", "a.txt")))
         val events = TrackDiff.between(before, after)
-        assertEquals(listOf(TrackChange.DELETED), events.map { it.change })
+        assertEquals(listOf(TrackChange.NOT_FOUND), events.map { it.change })
         assertEquals("b.txt", events[0].name)
+        assertEquals("the last place it was seen", "p1", events[0].from)
+    }
+
+    @Test
+    fun `a look that could not happen says so and nothing else`() {
+        val before = folder(children = mapOf("a" to file("a", "a.txt")))
+        val events = TrackDiff.between(before, null, couldNotLook = true)
+        assertEquals(listOf(TrackChange.UNCHECKED), events.map { it.change })
+        // And the tracked file itself, which is the same rule.
+        val watchedFile = TrackSnapshot(self = file("t", "todo.md", parent = "notes"))
+        assertEquals(
+            listOf(TrackChange.UNCHECKED),
+            TrackDiff.between(watchedFile, null, couldNotLook = true).map { it.change },
+        )
+    }
+
+    @Test
+    fun `a folder it cannot list does not read as an emptied folder`() {
+        val before = folder(children = mapOf("a" to file("a", "a.txt"), "b" to file("b", "b.txt")))
+        val after = folder(children = emptyMap())
+        val events = TrackDiff.between(before, after, couldNotList = true)
+        assertEquals(listOf(TrackChange.UNCHECKED), events.map { it.change })
+    }
+
+    @Test
+    fun `a move needs the file to be seen somewhere else`() {
+        val before = TrackSnapshot(self = file("t", "todo.md", parent = "notes"))
+        // Not seen anywhere: not found, not moved.
+        assertEquals(listOf(TrackChange.NOT_FOUND), TrackDiff.between(before, null).map { it.change })
+        // Seen in another followed folder: that is the evidence a move needs.
+        val moved = TrackDiff.between(before, null, elsewhere = mapOf("t" to "Archive"))
+        assertEquals(listOf(TrackChange.MOVED), moved.map { it.change })
     }
 
     @Test
@@ -106,7 +140,7 @@ class TrackDiffTest {
         assertEquals("archive", events[0].to)
 
         val gone = TrackDiff.between(before, null)
-        assertEquals(listOf(TrackChange.DELETED), gone.map { it.change })
+        assertEquals(listOf(TrackChange.NOT_FOUND), gone.map { it.change })
         val movedAway = TrackDiff.between(before, null, elsewhere = mapOf("t" to "Archive"))
         assertEquals(listOf(TrackChange.MOVED), movedAway.map { it.change })
         assertEquals("Archive", movedAway[0].to)

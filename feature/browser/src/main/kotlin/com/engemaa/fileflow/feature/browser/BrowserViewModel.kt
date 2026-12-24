@@ -320,7 +320,20 @@ class BrowserViewModel(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
-                    // A place that will not answer is not a file that went away.
+                    // A place that will not answer is not a file that went away. It is
+                    // written down as what it is - a look that could not happen - so the
+                    // log never turns an offline server into a delete.
+                    store.add(
+                        WatchedFiles.withLog(
+                            one,
+                            WatchedFiles.events(
+                                one,
+                                now = null,
+                                atMillis = System.currentTimeMillis(),
+                                couldNotLook = true,
+                            ),
+                        ),
+                    )
                     return@forEach
                 }
                 val state = WatchedFiles.stateOf(one, now)
