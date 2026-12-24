@@ -31,6 +31,13 @@ data class WatchedFile(
      * read a week later - the notice he gets when the app opens is only the newest line.
      */
     val log: List<TrackEvent> = emptyList(),
+    /**
+     * Folders only: what was inside it the last time the app looked.
+     *
+     * A folder is not followed by its own size - that is its children's - but by what is in
+     * it, so the snapshot is the list of children and the comparison is against that.
+     */
+    val inside: List<TrackEntry> = emptyList(),
 )
 
 /** What became of a watched file, checked the next time the app opens. */
@@ -74,8 +81,14 @@ object WatchedFiles {
     const val LOG_LIMIT = 100
 
     /** Everything the rule found, stamped with the moment it was noticed. */
-    fun events(watched: WatchedFile, now: StorageFile?, atMillis: Long): List<TrackEvent> =
-        TrackDiff.between(before(watched), after(watched, now))
+    fun events(
+        watched: WatchedFile,
+        now: StorageFile?,
+        atMillis: Long,
+        children: List<StorageFile> = emptyList(),
+        elsewhere: Map<String, String> = emptyMap(),
+    ): List<TrackEvent> =
+        TrackDiff.between(before(watched), after(watched, now, children), elsewhere)
             .map { it.copy(atMillis = atMillis) }
 
     /** The record with these lines added, dropping the oldest past the cap. */
@@ -86,12 +99,28 @@ object WatchedFiles {
     ): WatchedFile = watched.copy(log = (watched.log + events).takeLast(cap))
 
     /** The record brought up to what the file looks like now, which is what the next check compares with. */
-    fun refreshed(watched: WatchedFile, now: StorageFile, sha: String?): WatchedFile = watched.copy(
+    fun refreshed(
+        watched: WatchedFile,
+        now: StorageFile,
+        sha: String?,
+        children: List<StorageFile> = emptyList(),
+    ): WatchedFile = watched.copy(
         name = now.name,
         size = now.size,
         modifiedAt = now.modifiedAt,
         parentId = now.parentId ?: watched.parentId,
         sha = sha ?: watched.sha,
+        inside = children.map { entry(it) },
+    )
+
+    /** One child, as the next check needs to remember it. */
+    fun entry(file: StorageFile): TrackEntry = TrackEntry(
+        id = file.id,
+        name = file.name,
+        isFolder = file.isDirectory,
+        parentId = file.parentId,
+        size = file.size,
+        modifiedAt = file.modifiedAt,
     )
 
     private fun before(watched: WatchedFile): TrackSnapshot = TrackSnapshot(
@@ -104,9 +133,14 @@ object WatchedFiles {
             modifiedAt = watched.modifiedAt,
             sha = watched.sha,
         ),
+        inside = watched.inside.associateBy { it.id },
     )
 
-    private fun after(watched: WatchedFile, now: StorageFile?): TrackSnapshot? = now?.let {
+    private fun after(
+        watched: WatchedFile,
+        now: StorageFile?,
+        children: List<StorageFile>,
+    ): TrackSnapshot? = now?.let {
         TrackSnapshot(
             self = TrackEntry(
                 id = it.id,
@@ -119,6 +153,7 @@ object WatchedFiles {
                 // that takes one fills it in before asking.
                 sha = watched.sha,
             ),
+            inside = children.map(::entry).associateBy { child -> child.id },
         )
     }
 
@@ -129,8 +164,14 @@ object WatchedFiles {
      * while the log says a line - so the decision is made once, in [TrackDiff], and this only
      * words it for the notice the app already shows.
      */
-    fun stateOf(watched: WatchedFile, now: StorageFile?): WatchState {
-        return when (TrackDiff.between(before(watched), after(watched, now)).firstOrNull()?.change) {
+    fun stateOf(
+        watched: WatchedFile,
+        now: StorageFile?,
+        children: List<StorageFile> = emptyList(),
+    ): WatchState {
+        return when (
+            TrackDiff.between(before(watched), after(watched, now, children)).firstOrNull()?.change
+        ) {
             null -> WatchState.UNCHANGED
             TrackChange.MOVED -> WatchState.MOVED
             TrackChange.DELETED -> WatchState.GONE

@@ -2,6 +2,7 @@ package com.engemaa.fileflow.app.data
 
 import android.content.Context
 import com.engemaa.fileflow.core.model.TrackChange
+import com.engemaa.fileflow.core.model.TrackEntry
 import com.engemaa.fileflow.core.model.TrackEvent
 import com.engemaa.fileflow.feature.browser.ports.WatchedFile
 import com.engemaa.fileflow.feature.browser.ports.WatchedFilesRepository
@@ -71,6 +72,29 @@ class WatchedFileStore(context: Context) : WatchedFilesRepository {
                         )
                     }
                 }.orEmpty(),
+                inside = row.optJSONArray("inside")?.let { children ->
+                    (0 until children.length()).mapNotNull { index ->
+                        val child = children.optJSONObject(index) ?: return@mapNotNull null
+                        val id = child.optString("id").takeIf { it.isNotEmpty() }
+                            ?: return@mapNotNull null
+                        TrackEntry(
+                            id = id,
+                            name = child.optString("name"),
+                            isFolder = child.optBoolean("isFolder"),
+                            parentId = child.optString("parentId").takeIf { it.isNotEmpty() },
+                            size = if (child.has("size") && !child.isNull("size")) {
+                                child.optLong("size")
+                            } else {
+                                null
+                            },
+                            modifiedAt = if (child.has("modifiedAt") && !child.isNull("modifiedAt")) {
+                                child.optLong("modifiedAt")
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }.orEmpty(),
             )
         }
     }
@@ -88,6 +112,23 @@ class WatchedFileStore(context: Context) : WatchedFilesRepository {
                     put("parentId", file.parentId ?: "")
                     put("isFolder", file.isFolder)
                     put("sha", file.sha ?: "")
+                    put(
+                        "inside",
+                        JSONArray().apply {
+                            file.inside.forEach { child ->
+                                put(
+                                    JSONObject().apply {
+                                        put("id", child.id)
+                                        put("name", child.name)
+                                        put("isFolder", child.isFolder)
+                                        put("parentId", child.parentId ?: "")
+                                        put("size", child.size ?: JSONObject.NULL)
+                                        put("modifiedAt", child.modifiedAt ?: JSONObject.NULL)
+                                    },
+                                )
+                            }
+                        },
+                    )
                     put(
                         "log",
                         JSONArray().apply {
