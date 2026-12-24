@@ -4,6 +4,7 @@ import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.core.model.TrackChange
 import com.engemaa.fileflow.core.model.TrackDiff
 import com.engemaa.fileflow.core.model.TrackEntry
+import com.engemaa.fileflow.core.model.TrackEvent
 import com.engemaa.fileflow.core.model.TrackSnapshot
 
 /**
