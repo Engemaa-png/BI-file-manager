@@ -314,7 +314,28 @@ class BrowserViewModel(
         if (watched.isEmpty()) return
         viewModelScope.launch {
             val notices = mutableListOf<WatchNotice>()
+            // What is inside each followed folder, looked at once and before anything is
+            // compared: a child that left one folder and turned up in another is the only
+            // evidence there is for a move, and it has to come from the other folder's own
+            // look, not from a guess.
+            val inside = mutableMapOf<String, List<StorageFile>>()
+            watched.filter { it.isFolder }.forEach { one ->
+                runCatching { provider.list(one.fileId) }.getOrNull()?.let { children ->
+                    inside[one.fileId] = children
+                }
+            }
+            // Which followed folder each child was seen in, by id, which is the identity a
+            // move keeps and a copy does not.
+            val seenIn = mutableMapOf<String, String>()
+            inside.forEach { (folderId, children) ->
+                val where = watched.firstOrNull { it.fileId == folderId }?.name.orEmpty()
+                children.forEach { child -> seenIn[child.id] = where }
+            }
             watched.forEach { one ->
+                val children = inside[one.fileId]
+                // Every other place, so a move is never proved by the place it left.
+                val elsewhere = seenIn.filterKeys { it != one.fileId }
+                val couldNotList = one.isFolder && children == null
                 val now = try {
                     provider.get(one.fileId)
                 } catch (cancelled: CancellationException) {
@@ -336,7 +357,11 @@ class BrowserViewModel(
                     )
                     return@forEach
                 }
-                val state = WatchedFiles.stateOf(one, now)
+                val state = WatchedFiles.stateOf(
+                    one,
+                    now,
+                    children.orEmpty(),
+                )
                 // The size and the date say something happened; the hash says what. A file
                 // that was only touched has a new date and the same contents, and calling
                 // that an edit would fill his log with noise - which is why he asked for the
@@ -356,11 +381,22 @@ class BrowserViewModel(
                     // The line stays: the notice is what he sees when the app opens, the log
                     // is what he can come back to. An edit the hash disproved is not a line.
                     val events = WatchedFiles
-                        .events(one, now, System.currentTimeMillis())
+                        .events(
+                            watched = one,
+                            now = now,
+                            atMillis = System.currentTimeMillis(),
+                            children = children.orEmpty(),
+                            elsewhere = elsewhere,
+                            couldNotList = couldNotList,
+                        )
                         .filterNot {
                             it.change == TrackChange.EDITED && fresh != null && one.sha == fresh
                         }
-                    val brought = if (now != null) WatchedFiles.refreshed(one, now, fresh) else one
+                    val brought = if (now != null) {
+                        WatchedFiles.refreshed(one, now, fresh, children.orEmpty())
+                    } else {
+                        one
+                    }
                     store.add(WatchedFiles.withLog(brought, events))
                 }
             }
