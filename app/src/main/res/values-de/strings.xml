@@ -1276,4 +1276,11 @@
     <string name="settings_version">Catfe %1$s · Build %2$d</string>
     <string name="settings_version_unknown">Catfe</string>
     <string name="index_waiting">Wartet auf seinen Durchlauf</string>
+    <string name="guide_group_tracking">Dinge verfolgen</string>
+    <string name="guide_track_what_title">Einen Ordner oder eine Datei verfolgen</string>
+    <string name="guide_track_what_body">Wähle Diesen Ordner verfolgen oder Diese Datei verfolgen im Menü eines Eintrags, und die App sieht bei jedem Start nach. Was sich geändert hat, wird mit dem Zeitpunkt notiert, an dem es gesehen wurde: auf der Seite Verfolgte Dinge im Seitenmenü und als Zeile im Verlauf. Ein Ordner wird über seinen Inhalt verfolgt: eine Datei, die hinzukommt, sich ändert, umbenannt wird oder nicht mehr dort ist, bekommt eine eigene Zeile. Verfolgen ist keine Überwachung im Hintergrund: Die App weiß nur, was sie sieht, während sie offen ist.</string>
+    <string name="guide_track_honest_title">Was der Verlauf nicht behauptet</string>
+    <string name="guide_track_honest_body">Findet ein Blick eine Datei nicht, steht dort, dass sie nicht mehr dort ist, wo sie zuletzt gesehen wurde - nie, dass sie gelöscht wurde, denn einmal nicht gefunden ist kein Beweis. Ein Umzug wird nur notiert, wenn dasselbe Ding anderswo gesehen wurde: in einem anderen verfolgten Ordner oder derselbe Hash an einer Stelle, die die App geprüft hat. Und ein Blick, der gar nicht möglich war, weil ein Server offline ist oder eine Berechtigung entzogen wurde, wird genau so notiert, damit ein unerreichbarer Ort nie wie ein leerer aussieht.</string>
+    <string name="guide_track_hash_title">Wie entschieden wird, dass sich etwas geändert hat</string>
+    <string name="guide_track_hash_body">Eine verfolgte Datei wird über ihre Größe, den Zeitpunkt der letzten Änderung und einen Hash ihres Inhalts gemerkt. Der Hash wird beim Start des Verfolgens genommen und danach nur, wenn Größe oder Zeitpunkt abweichen, weil jede Datei bei jedem Start zu hashen mehr kostet, als es wert ist. Diese Grenze steht offen da: Eine Änderung, die Größe und Änderungszeit unverändert lässt, wird nicht bemerkt. Dateien über 8 MB werden ohne Hash verfolgt, dort zählen nur Größe und Zeitpunkt.</string>
 </resources>

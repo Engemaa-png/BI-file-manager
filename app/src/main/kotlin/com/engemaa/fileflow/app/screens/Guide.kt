@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.ManageSearch
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.engemaa.fileflow.app.R
 
@@ -204,6 +205,24 @@ internal object Guide {
                 GuideEntry(
                     title = R.string.guide_collections_title,
                     body = R.string.guide_collections_body,
+                ),
+            ),
+        ),
+        GuideGroup(
+            title = R.string.guide_group_tracking,
+            icon = Icons.Default.TrackChanges,
+            entries = listOf(
+                GuideEntry(
+                    title = R.string.guide_track_what_title,
+                    body = R.string.guide_track_what_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_track_honest_title,
+                    body = R.string.guide_track_honest_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_track_hash_title,
+                    body = R.string.guide_track_hash_body,
                 ),
             ),
         ),

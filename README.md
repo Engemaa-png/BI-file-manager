@@ -516,6 +516,11 @@ Three files in `docs` describe it:
   kept with the file it belongs to, up to a hundred lines. The notice on open is the newest
   line; the log is what he can come back to. A change the hash disproves (the date moved,
   the contents did not) is not written down at all.
+- Everything followed is on one page, reached from the side menu: each followed folder or
+  file with its newest line, opening to its whole log newest first, worded per kind - changed,
+  added, not where it was last seen, renamed from, seen in, could not be checked. A change
+  also lands in the history as its own kind of row ("<name> changed outside the app", tagged
+  Tracked) with nothing to undo, because the app did not make that change.
 - What the log will not claim: a look that does not find a file says it was not found where
   it was last seen, never that it was deleted, because absence in one look is not proof; a
   move is only ever written when the same file was seen somewhere else; and a look that could
