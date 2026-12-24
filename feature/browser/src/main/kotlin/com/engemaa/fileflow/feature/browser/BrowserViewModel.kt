@@ -293,9 +293,9 @@ class BrowserViewModel(
                 detailSettings = detailSettings?.read() ?: DetailSettings(),
                 watched = watchedFiles?.all(provider.providerId)
                     ?.map { watched -> watched.fileId }
-                    ?.toSet(),
-                tracking = watchedFiles?.all(provider.providerId).orEmpty(),
+                    ?.toSet()
                     ?: emptySet(),
+                tracking = watchedFiles?.all(provider.providerId).orEmpty(),
             )
         }
         openLastFolder()
