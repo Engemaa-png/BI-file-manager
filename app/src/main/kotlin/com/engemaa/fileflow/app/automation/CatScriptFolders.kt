@@ -33,16 +33,15 @@ internal object CatScriptFolders {
         list: (String) -> List<String> = ::listFolders,
         limit: Int = 8,
     ): List<String> {
+        // A path that ends in a slash is asking what is inside it, not what continues it.
+        val inside = typed.endsWith("/")
         val cleaned = typed.trimEnd('/')
         val parent = when {
             cleaned.isEmpty() -> fallback.trimEnd('/')
-            cleaned.endsWith("/") -> cleaned.trimEnd('/')
+            inside -> cleaned
             else -> cleaned.substringBeforeLast('/', "")
         }
-        val prefix = when {
-            cleaned.isEmpty() || cleaned.endsWith("/") -> ""
-            else -> cleaned.substringAfterLast('/')
-        }
+        val prefix = if (cleaned.isEmpty() || inside) "" else cleaned.substringAfterLast('/')
         val base = when {
             parent.isEmpty() -> "/"
             else -> parent
