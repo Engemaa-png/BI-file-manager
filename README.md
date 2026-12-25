@@ -1893,6 +1893,10 @@ matched, with a checkbox and three answers. Approving does what the bin does wit
 file is copied into the bin first and removed only once the bin has it, and an approval that
 fails leaves both the file and the entry alone. Rejecting and "not sure" only change the entry.
 
+When anything is waiting, the browser says so once as it opens, with a way straight to the
+bin, because a queue nobody is told about is a queue nobody answers. The delete action is called
+"Put in the delete queue" now, and the warning under it says the same thing: it deletes nothing.
+
 The runner reaches the queue through `DeleteQueueSink`, and a run without one refuses the
 delete rather than deleting: a caller that forgot to wire a queue cannot lose a file. A queued
 file is not a change - it is counted as waiting, it writes no history entry, and there is

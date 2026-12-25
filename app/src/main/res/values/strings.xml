@@ -604,7 +604,7 @@
     <!-- The actions a rule can take. core/automation names an action by its id; these
          are the words, so a new language is a new column here and nothing else. -->
     <string name="automation_action_move_to_bin">Move to the bin</string>
-    <string name="automation_action_delete">Delete permanently</string>
+    <string name="automation_action_delete">Put in the delete queue</string>
     <string name="automation_action_rename">Rename by pattern</string>
     <string name="automation_action_copy_to">Copy to a folder</string>
     <string name="automation_action_move_to">Move to a folder</string>
@@ -618,7 +618,7 @@
     <string name="automation_action_reindex_group">Rebuild an index group</string>
     <string name="automation_action_unknown">An action this version does not know</string>
     <string name="automation_summary_move_to_bin">The safe delete: the file can be given back from the bin.</string>
-    <string name="automation_summary_delete">Gone for good, with no bin to bring it back from.</string>
+    <string name="automation_summary_delete">Waits in the bin's delete queue until you answer. Nothing is deleted without you.</string>
     <string name="automation_summary_rename">The same pattern a rename in the browser takes: {name}, {ext}, {n}.</string>
     <string name="automation_summary_copy_to">A copy stays where it is; the setting for copying once decides repeats.</string>
     <string name="automation_summary_move_to">The file leaves where it is and lands in the folder you pick.</string>
@@ -897,7 +897,7 @@
     <string name="automation_no_index_groups">There are no index groups yet. Make one in Index groups first, then come back.</string>
     <string name="automation_choose_group">Choose a group</string>
     <string name="automation_group_gone">A group that is no longer there</string>
-    <string name="automation_permanent_asks">The permanent delete will ask before it runs.</string>
+    <string name="automation_permanent_asks">The files it catches wait in the bin's delete queue for your answer. Nothing is deleted on its own.</string>
     <string name="automation_run_result">%1$d done, %2$d refused, out of %3$d files looked at.</string>
     <string name="automation_run_result_stopped">%1$d done, %2$d refused, out of %3$d files looked at. The walk stopped at its limit.</string>
     <string name="automation_sheet_hint">A rule runs when you press Run. Nothing else starts it yet.</string>
@@ -947,7 +947,7 @@
     </plurals>
     <string name="automation_template_no_rule">That file holds no rule this build can read.</string>
     <string name="automation_hash_unreadable">That file could not be read, so its hash is not known.</string>
-    <string name="automation_delete_for_good_warning">This deletes for good. The warning above decides whether the run asks first.</string>
+    <string name="automation_delete_for_good_warning">This no longer deletes anything: the file goes to the delete queue inside the bin and waits for your answer.</string>
     <string name="run_outcome_moved">moved to %1$s</string>
     <string name="run_outcome_copied">copied to %1$s</string>
     <string name="run_outcome_copied_retried">copied to %1$s on attempt %2$d</string>
@@ -1321,4 +1321,9 @@
     <string name="delete_queue_not_sure">Not sure</string>
     <string name="delete_queue_reject">Keep</string>
     <string name="delete_queue_approve">Delete</string>
+    <plurals name="delete_queue_waiting">
+        <item quantity="one">%1$d file is waiting for your answer in the delete queue</item>
+        <item quantity="other">%1$d files are waiting for your answer in the delete queue</item>
+    </plurals>
+    <string name="delete_queue_open">Open</string>
 </resources>

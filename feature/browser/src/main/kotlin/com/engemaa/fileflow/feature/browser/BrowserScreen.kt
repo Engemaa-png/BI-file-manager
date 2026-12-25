@@ -183,6 +183,8 @@ fun BrowserScreen(
     footer: (@Composable () -> Unit)? = null,
     /** The delete queue, drawn inside the bin above the files it already holds. */
     binQueue: (@Composable () -> Unit)? = null,
+    /** How many files a rule wants deleted and is waiting for him to answer. */
+    queueWaiting: Int = 0,
     /** The file menu's own surface colour, or null for the theme's. */
     menuSurface: Color? = null,
     /** The file menu's own text colour, or null for the theme's. */
@@ -296,6 +298,25 @@ fun BrowserScreen(
         if (state.pathMissing) {
             snackbarHostState.showSnackbar(context.getString(R.string.path_missing))
             actions.dismissPathMissing()
+        }
+    }
+
+    // A rule wanted something deleted and it is waiting for him. Said once when the place
+    // opens, with a way straight to it: a queue nobody is told about is a queue nobody answers.
+    LaunchedEffect(queueWaiting) {
+        if (queueWaiting > 0) {
+            val said = context.resources.getQuantityString(
+                R.plurals.delete_queue_waiting,
+                queueWaiting,
+                queueWaiting,
+            )
+            val answer = snackbarHostState.showSnackbar(
+                message = said,
+                actionLabel = context.getString(R.string.delete_queue_open),
+            )
+            if (answer == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                actions.openBin()
+            }
         }
     }
 

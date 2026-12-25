@@ -617,7 +617,7 @@
 
     <!-- إجراءات القاعدة. ‏core/automation يسمّي الإجراء بمعرّفه، وهذه هي الكلمات. -->
     <string name="automation_action_move_to_bin">نقل إلى سلة المحذوفات</string>
-    <string name="automation_action_delete">حذف نهائي</string>
+    <string name="automation_action_delete">حطها في طابور الحذف</string>
     <string name="automation_action_rename">إعادة التسمية بنمط</string>
     <string name="automation_action_copy_to">نسخ إلى مجلد</string>
     <string name="automation_action_move_to">نقل إلى مجلد</string>
@@ -631,7 +631,7 @@
     <string name="automation_action_reindex_group">إعادة بناء مجموعة فهرسة</string>
     <string name="automation_action_unknown">إجراء لا تعرفه هذه النسخة</string>
     <string name="automation_summary_move_to_bin">الحذف الآمن: يمكن استرجاع الملف من سلة المحذوفات.</string>
-    <string name="automation_summary_delete">يُحذف نهائيًا، ولا توجد سلة لاسترجاعه منها.</string>
+    <string name="automation_summary_delete">تستنى في طابور الحذف جوه السلة لحد ما ترد. مفيش حاجة بتتحذف من غيرك.</string>
     <string name="automation_summary_rename">النمط نفسه الذي تستخدمه إعادة التسمية في المتصفح: {name} و{ext} و{n}.</string>
     <string name="automation_summary_copy_to">تبقى النسخة في مكانها، وضبط النسخ مرة واحدة هو ما يحدد التكرار.</string>
     <string name="automation_summary_move_to">يترك الملف مكانه وينتقل إلى المجلد الذي تختاره.</string>
@@ -928,7 +928,7 @@
     <string name="automation_no_index_groups">لا توجد مجموعات فهرسة بعد. أنشئ واحدة في مجموعات الفهرس أولًا ثم عُد.</string>
     <string name="automation_choose_group">اختر مجموعة</string>
     <string name="automation_group_gone">مجموعة لم تعد موجودة</string>
-    <string name="automation_permanent_asks">الحذف النهائي سيسأل قبل أن يعمل.</string>
+    <string name="automation_permanent_asks">الملفات اللي بتلقطها بتستنى في طابور الحذف جوه السلة لحد ما ترد. مفيش حذف لوحده.</string>
     <string name="automation_run_result">تم %1$d، ورُفض %2$d، من أصل %3$d ملفًا جرى فحصها.</string>
     <string name="automation_run_result_stopped">تم %1$d، ورُفض %2$d، من أصل %3$d ملفًا جرى فحصها. توقف المرور عند حدّه.</string>
     <string name="automation_sheet_hint">القاعدة تعمل حين تضغط تشغيل. لا شيء آخر يشغّلها بعد.</string>
@@ -1006,7 +1006,7 @@
     </plurals>
     <string name="automation_template_no_rule">هذا الملف لا يحتوي على قاعدة تفهمها هذه النسخة.</string>
     <string name="automation_hash_unreadable">تعذّرت قراءة هذا الملف، فالبصمة غير معروفة.</string>
-    <string name="automation_delete_for_good_warning">هذا حذف نهائي. التحذير بالأعلى هو الذي يحدد إن كان التشغيل سيسأل أولًا.</string>
+    <string name="automation_delete_for_good_warning">ده مش بيحذف حاجة خلاص: الملف بيروح لطابور الحذف جوه السلة ويستنى قرارك.</string>
     <string name="run_outcome_moved">نُقل إلى %1$s</string>
     <string name="run_outcome_copied">نُسخ إلى %1$s</string>
     <string name="run_outcome_copied_retried">نُسخ إلى %1$s في المحاولة %2$d</string>
@@ -1409,4 +1409,9 @@
     <string name="delete_queue_not_sure">مش متأكد</string>
     <string name="delete_queue_reject">سيبها</string>
     <string name="delete_queue_approve">احذف</string>
+    <plurals name="delete_queue_waiting">
+        <item quantity="one">ملف واحد مستني قرارك في طابور الحذف</item>
+        <item quantity="other">%1$d ملفات مستنية قرارك في طابور الحذف</item>
+    </plurals>
+    <string name="delete_queue_open">افتح</string>
 </resources>

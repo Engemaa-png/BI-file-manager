@@ -972,6 +972,13 @@ internal fun BrowserHost(
         binQueue = bin?.let { bridge ->
             { DeleteQueueHost(keeper = { bridge.keeper() }) }
         },
+        // Counted when the place opens and when the bin closes, which is when the queue
+        // changes, so the line is not read on every recomposition.
+        queueWaiting = remember(state.binOpen) {
+            com.engemaa.fileflow.core.automation.DeleteQueue
+                .asking(com.engemaa.fileflow.app.data.DeleteQueueStore(context).read())
+                .size
+        },
         searchOnStart = searchOnStart,
         onSearchStarted = { searchOnStart = false },
         // With a picture behind the app the screen keeps its own background
