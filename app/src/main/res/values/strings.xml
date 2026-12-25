@@ -1367,4 +1367,8 @@
     <string name="automation_copy_script">Copy</string>
     <string name="automation_script_cannot">This rule cannot be shown as a script yet:</string>
     <string name="automation_open_guide">How rules work</string>
+    <string name="section_plugins">Extras</string>
+    <string name="section_plugins_summary">What this build carries beyond the app itself.</string>
+    <string name="extras_none">This build has no extras.</string>
+    <string name="extras_coming_soon">Coming soon</string>
 </resources>

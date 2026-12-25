@@ -1342,4 +1342,8 @@
     <string name="automation_copy_script">Kopieren</string>
     <string name="automation_script_cannot">Diese Regel lässt sich noch nicht als Skript zeigen:</string>
     <string name="automation_open_guide">Wie Regeln arbeiten</string>
+    <string name="section_plugins">Extras</string>
+    <string name="section_plugins_summary">Was dieser Build über die App hinaus mitbringt.</string>
+    <string name="extras_none">Dieser Build hat keine Extras.</string>
+    <string name="extras_coming_soon">Demnächst</string>
 </resources>

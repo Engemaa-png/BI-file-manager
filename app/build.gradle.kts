@@ -45,8 +45,8 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 625
-        versionName = "0.2.181"
+        versionCode = 626
+        versionName = "0.2.182"
         resValue("string", "app_name", appName)
     }
 
@@ -139,6 +139,13 @@ dependencies {
     implementation(project(":core:automation"))
     implementation(project(":core:storage-android"))
     implementation(project(":core:storage-filesystem"))
+
+    // Present only in the full edition. The app reaches it through one reflective call, so the
+    // simple edition - this repository with extras/ deleted - still builds and simply has no
+    // extras to show.
+    if (findProject(":extras") != null) {
+        implementation(project(":extras"))
+    }
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

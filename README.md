@@ -1906,6 +1906,29 @@ order, and what should happen. It covers the things a build and a test cannot pr
 SFTP dial, a run that moves and then deletes, importing a template from the repository,
 killing the app mid-run, the waiting list, and stopping a run.
 
+## Two editions, one repository
+
+The repository is the full edition. The simple edition is the same code with one folder deleted:
+`extras/`. Nothing else in the build refers to that folder by name, so it is the whole difference
+between the two, and the arrangement is deliberately boring - one top-level folder, a folder per
+extra inside it, and a build that works whether or not it is there.
+
+- `extras/README.md` says how it works and how to add an extra.
+- `extras/plugins/<name>/` is one extra: a `README.md` and, when it exists, its code. An extra
+  that is not built yet still gets its folder with `Coming soon` on the first line, so the
+  arrangement is visible before the work is.
+- `settings.gradle.kts` includes the `:extras` module only when the folder is here, and the app
+  takes it as a dependency only when the module is here.
+- The app reaches it through one reflective call in
+  `app/src/main/kotlin/com/engemaa/fileflow/app/extras/Extras.kt`: a direct reference would stop
+  the simple edition's build dead, and the point is that deleting the folder is a complete way to
+  build the simple edition. When the folder is gone the list is empty, and the Extras section in
+  settings says so rather than looking broken.
+- The Extras section lists what this build carries and marks a placeholder `Coming soon`.
+
+The first extra is `extras/plugins/coming-soon/`, a placeholder, so the arrangement is visible in
+a real build rather than only described here.
+
 ## CatScript
 
 The third way into a rule, and the one that is text. `CatScript.read` in `core:automation` turns

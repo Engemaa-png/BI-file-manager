@@ -1455,4 +1455,8 @@
     <string name="automation_copy_script">انسخ</string>
     <string name="automation_script_cannot">القاعدة دي مش ممكن تتعرض كسكربت لسه:</string>
     <string name="automation_open_guide">القواعد بتشتغل إزاي</string>
+    <string name="section_plugins">إضافات</string>
+    <string name="section_plugins_summary">اللي البيلد ده شايله زيادة عن التطبيق نفسه.</string>
+    <string name="extras_none">البيلد ده مفيهوش إضافات.</string>
+    <string name="extras_coming_soon">قريبًا</string>
 </resources>

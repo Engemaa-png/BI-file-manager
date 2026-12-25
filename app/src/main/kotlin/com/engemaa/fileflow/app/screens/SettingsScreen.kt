@@ -55,6 +55,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.engemaa.fileflow.app.extras.Extras
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -157,6 +158,10 @@ private enum class SettingsSection(
     SELECTION(R.string.section_selection, R.string.section_selection_summary),
     SFTP(R.string.section_sftp, R.string.section_sftp_summary),
     BACKUP(R.string.section_backup, R.string.section_backup_summary),
+
+    // Everything that is not the app itself: the full edition has these, the simple one has
+    // none, and the screen says which it is looking at.
+    PLUGINS(R.string.section_plugins, R.string.section_plugins_summary),
 
     // Last, because it is the thing you read once you have looked at everything else.
     GUIDE(R.string.section_guide, R.string.section_guide_summary),
@@ -452,6 +457,8 @@ internal fun SettingsScreen(
                         onBackup = onBackup,
                         onRestore = onRestore,
                     )
+
+                    SettingsSection.PLUGINS -> PluginsSection()
 
                     SettingsSection.GUIDE -> GuideSection()
                 }
@@ -1548,6 +1555,46 @@ internal fun presetNameRes(name: String): Int = when (name) {
  * change. The words are the same ones the screens use, so a person who reads it here meets
  * the same label on the row above the list.
  */
+@Composable
+/**
+ * The extras this build carries, and plainly when it carries none.
+ *
+ * An extra that is not built yet is listed as coming soon rather than hidden: the folder exists
+ * so the arrangement is visible, and a list that hid the placeholders would hide the arrangement
+ * with them.
+ */
+@Composable
+private fun PluginsSection() {
+    val extras = remember { Extras.all() }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (extras.isEmpty()) {
+            Text(
+                text = stringResource(R.string.extras_none),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            return@Column
+        }
+        extras.forEach { extra ->
+            Column {
+                Text(extra.title, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = extra.summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (!extra.available) {
+                    Text(
+                        text = stringResource(R.string.extras_coming_soon),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun GuideSection() {
     // One tab per group, with the picture of the thing it explains beside the word, and the
