@@ -1226,21 +1226,52 @@ Three files in `docs` describe it:
 - Automations also have a row in the side sheet: the rules with their switch and a
   last-run line ("Ran 5 minutes ago: 12 changes, 2 refused", or "Never run"), and
   a way into Settings for the full builder.
-- Automations, in Settings: a rule with a name, the folders it works in, whether
-  subfolders count, the conditions it matches and the actions it takes. The
-  conditions are blocks: conditions inside a block all have to hold, a file
-  matches when any one block holds, and a block can be negated. A condition is a
-  field (name, type, folder, size, modified, in the bin, deleted for good,
-  contents), a comparison and a value; the permanent-delete one says plainly that
-  it cannot act, because such a file no longer exists. Actions come from one open list, so
-  each action brings its own fields: move to the bin, delete permanently, rename
-  by pattern, copy to a folder, send a notification, write a report. A rule
-  cannot be saved while anything about it is wrong, and everything wrong is
-  listed at once. A rule can be looked at before it is trusted: "Show what it
-  would match" walks the folders, applies the conditions and lists the files it
-  would touch, with the actions in the order they would happen, and changes
-  nothing at all. Nothing runs yet: the rules are written and kept, and the run
-  comes next.
+- Automations, in Settings, in three tabs - the rules, the templates, and the script.
+  A rule has a name, a colour and an icon, the folders it works in, whether subfolders
+  count, when it runs, the conditions it matches and the actions it takes. The conditions
+  are blocks: conditions inside a block all have to hold, a file matches when any one block
+  holds, and a block can be negated. A condition is a field (name, type, folder, size,
+  modified, in the bin, contents), a comparison and a value. Actions come from one open
+  list, so each action brings its own fields, and each declares whether it can be undone
+  before it runs: move to the bin, rename by pattern, copy to a folder, send a
+  notification, write a report, and put the file in the delete queue.
+- **No rule deletes a file.** A rule that says delete puts the file in the delete queue
+  instead, which lives inside the bin: the file stays exactly where it is until he answers.
+  Each waiting line carries the rule's name and the condition that caught it; he ticks what
+  he means and answers delete, keep, or not sure. Approving copies the file into the bin
+  first and removes it only once the bin has it; a keep is remembered per rule and per file,
+  so that rule does not ask again; not sure leaves it waiting. The app says when it opens
+  that something is waiting, and one tap takes him there. Deleting for good happens by hand,
+  from the bin.
+- **One stored rule, three ways to write it.** The templates, the visual builder and
+  CatScript all produce the same rule, and every one of them goes through the same path:
+  a plan decides the files and the operations without touching anything, he approves it,
+  and the executor runs the plan and nothing else. That is why a preview cannot disagree
+  with a run, and why a rule cannot skip the approval.
+- A rule can be looked at before it is trusted: "Show what it would match" walks the
+  folders, applies the conditions and lists the files it would touch, with the actions in
+  the order they would happen, and changes nothing at all. The builder also shows a live
+  count that updates while he edits, and a "Test data" button that tries the rule on a fake
+  folder built to answer honestly - files that match, files that just miss an age or size
+  boundary, two copies of one content, a series, two files that want the same name, a file
+  of the wrong type, a folder and an empty folder.
+- A rule can be about sets rather than single files: `group by hash` keeps one of each
+  duplicate, `group by name_before("-")` keeps the newest of a series, and everything set
+  aside is listed with its reason.
+- CatScript, the third tab: one rule as text. `rule "old apks" { when every week, from
+  "Download" recursive, where ext == "apk" and age > 7d, do quarantine, do notify "{count}
+  moved", limit 200 }`. The editor reads as he types, colours the words by what they are,
+  offers the words and the real folder names, and puts each problem under the field with its
+  line and column and what to type instead ("moev is not an action, did you mean move?").
+  The language is declarative on purpose - no loops, no commands, no network, no permanent
+  delete - so a dry run can show everything a script could do. A rule saved from a script
+  arrives switched off and waiting for a dry run, and a `.cat` file tapped in another app
+  opens in the editor. Anything the builder makes is shown as a script too, and a rule the
+  language cannot say yet says so in words rather than being shown as code that would mean
+  something else.
+- The guide has an automations part, in all three languages, linked from the automations
+  screen: what a rule is, when it runs, what it does, the delete queue, keeping one of each
+  set, the test data, and the language with its errors.
 - Launcher shortcuts, from a long press on the app icon: Search, Index groups,
   Automations, Collections, Bin and Settings. Each one opens its own place rather than the
   app's front door - Search opens with the field focused and the keyboard up - and the app
@@ -1290,9 +1321,10 @@ Three files in `docs` describe it:
   reader reports as "needs a password", and the ask is the same. A ZIP with only some entries
   protected is still caught, by the reader's own answer when it reaches the protected one.
 - A rule's deletes are in the history like anything else. One the bin took says "moved to the
-  bin" and its entry offers to put the files back, into the folder each came from; one that
-  was deleted for good says so and offers nothing, because there is nothing left to point at.
-  An entry written before the history kept the bin's id is not offered as restorable.
+  bin" and its entry offers to put the files back, into the folder each came from. A file a
+  rule wanted deleted writes no history entry at all, because nothing happened to it: it is
+  waiting in the queue, and the queue is where he answers. An entry written before the
+  history kept the bin's id is not offered as restorable.
 - An automatic index group is rebuilt by a clock as well as when the app opens: the app
   asks WorkManager to check every six hours, and each group's own interval decides whether
   anything happens. Android decides when that check really runs, so a group set to daily is
