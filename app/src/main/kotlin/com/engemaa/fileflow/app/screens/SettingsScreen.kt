@@ -1555,7 +1555,6 @@ internal fun presetNameRes(name: String): Int = when (name) {
  * change. The words are the same ones the screens use, so a person who reads it here meets
  * the same label on the row above the list.
  */
-@Composable
 /**
  * The extras this build carries, and plainly when it carries none.
  *
