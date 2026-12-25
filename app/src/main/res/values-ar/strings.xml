@@ -1409,4 +1409,16 @@
     <string name="delete_queue_not_sure">مش متأكد</string>
     <string name="delete_queue_reject">سيبها</string>
     <string name="delete_queue_approve">احذف</string>
+    <string name="automation_live_checking">بيشوف الفولدرات...</string>
+    <string name="automation_live_problem">مقدرتش أبص دلوقتي</string>
+    <string name="automation_live_none">مفيش حاجة متطابقة دلوقتي</string>
+    <string name="automation_live_truncated">الفولدرات فيها أكتر من اللي القاعدة بتقراه، فيمكن يكون فيه أكتر.</string>
+    <plurals name="automation_live_files">
+        <item quantity="one">ملف واحد متطابق دلوقتي</item>
+        <item quantity="other">%1$d ملفات متطابقة دلوقتي</item>
+    </plurals>
+    <plurals name="automation_live_unreadable">
+        <item quantity="one">فولدر واحد مقدرتش أقراه</item>
+        <item quantity="other">%1$d فولدرات مقدرتش أقراها</item>
+    </plurals>
 </resources>

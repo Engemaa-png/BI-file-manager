@@ -1079,11 +1079,31 @@ private fun RuleBuilder(
         }
     }
     var preview by remember { mutableStateOf<PreviewResult?>(null) }
+    /**
+     * What the rule would catch now, kept up to date while he edits.
+     *
+     * Debounced, because a scan per keystroke would walk his folders while he is still
+     * typing, and skipped while the rule does not make sense yet: a count for a rule that
+     * cannot run would be a number about nothing.
+     */
+    var liveCount by remember { mutableStateOf<LiveCount?>(null) }
+    var liveLooked by remember { mutableStateOf(false) }
     /** The folder the preview was tried against, when it was not the rule's own. */
     var triedAgainst by remember { mutableStateOf<String?>(null) }
     var previewing by remember { mutableStateOf(false) }
     val problems = remember(draft) { AutomationRules.problems(draft) }
     var showingVersions by remember { mutableStateOf(false) }
+
+    LaunchedEffect(draft, problems.isEmpty()) {
+        if (problems.isNotEmpty()) {
+            liveCount = null
+            liveLooked = false
+            return@LaunchedEffect
+        }
+        kotlinx.coroutines.delay(500)
+        liveCount = LiveCount.of(previewRule(draft))
+        liveLooked = true
+    }
 
     LaunchedEffect(previewing, draft) {
         if (!previewing) return@LaunchedEffect
@@ -1126,6 +1146,7 @@ private fun RuleBuilder(
                 enabled = problems.isEmpty(),
             ) { Text(stringResource(R.string.automation_save)) }
         }
+        LiveCountLine(count = liveCount, looked = liveLooked, valid = problems.isEmpty())
 
         Column(
             modifier = Modifier

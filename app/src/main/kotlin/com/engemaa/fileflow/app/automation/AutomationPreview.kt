@@ -98,3 +98,28 @@ internal suspend fun previewRule(rule: AutomationRule): PreviewResult = withCont
         PreviewResult(problem = PreviewProblem(error.message.orEmpty()))
     }
 }
+
+/**
+ * What the builder says while he edits: how many files the rule would catch now.
+ *
+ * It is the same walk and the same matcher a run uses, so the number cannot disagree with
+ * what pressing run would do. Null when the rule could not look at all, because a count of
+ * zero from a folder nobody could read would be a lie he would act on.
+ */
+internal data class LiveCount(
+    val files: Int,
+    val truncated: Boolean,
+    val unreadable: Int,
+) {
+    companion object {
+        fun of(result: PreviewResult): LiveCount? = if (result.problem != null) {
+            null
+        } else {
+            LiveCount(
+                files = result.matched.size,
+                truncated = result.truncated,
+                unreadable = result.unreadable.size,
+            )
+        }
+    }
+}

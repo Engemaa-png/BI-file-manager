@@ -1296,4 +1296,16 @@
     <string name="delete_queue_not_sure">Nicht sicher</string>
     <string name="delete_queue_reject">Behalten</string>
     <string name="delete_queue_approve">Löschen</string>
+    <string name="automation_live_checking">Ordner werden geprüft ...</string>
+    <string name="automation_live_problem">konnte gerade nicht nachsehen</string>
+    <string name="automation_live_none">gerade passt nichts</string>
+    <string name="automation_live_truncated">die Ordner enthalten mehr, als die Regel liest, es können mehr sein.</string>
+    <plurals name="automation_live_files">
+        <item quantity="one">%1$d Datei passt gerade</item>
+        <item quantity="other">%1$d Dateien passen gerade</item>
+    </plurals>
+    <plurals name="automation_live_unreadable">
+        <item quantity="one">%1$d Ordner war nicht lesbar</item>
+        <item quantity="other">%1$d Ordner waren nicht lesbar</item>
+    </plurals>
 </resources>

@@ -1321,4 +1321,16 @@
     <string name="delete_queue_not_sure">Not sure</string>
     <string name="delete_queue_reject">Keep</string>
     <string name="delete_queue_approve">Delete</string>
+    <string name="automation_live_checking">checking the folders...</string>
+    <string name="automation_live_problem">could not look just now</string>
+    <string name="automation_live_none">nothing matches right now</string>
+    <string name="automation_live_truncated">the folders hold more than the rule reads, so there may be more.</string>
+    <plurals name="automation_live_files">
+        <item quantity="one">%1$d file matches right now</item>
+        <item quantity="other">%1$d files match right now</item>
+    </plurals>
+    <plurals name="automation_live_unreadable">
+        <item quantity="one">%1$d folder could not be read</item>
+        <item quantity="other">%1$d folders could not be read</item>
+    </plurals>
 </resources>

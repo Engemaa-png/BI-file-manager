@@ -1874,6 +1874,16 @@ order, and what should happen. It covers the things a build and a test cannot pr
 SFTP dial, a run that moves and then deletes, importing a template from the repository,
 killing the app mid-run, the waiting list, and stopping a run.
 
+## The live count
+
+The builder shows how many files the rule catches right now, and keeps it up to date while he
+edits. It is the same walk and the same matcher a run uses (`previewRule`), so the number cannot
+disagree with what pressing run would do, and it is debounced by half a second so typing does not
+start a scan per keystroke. While the rule does not make sense yet the line is not shown at all,
+and when the scan could not read a folder or hit the limit of what a rule reads, the line says so
+instead of giving a number it cannot stand behind: a confident zero from a folder nobody could
+read is exactly the kind of wrong number a person acts on.
+
 ## Deleting
 
 No rule deletes a file any more, not even one that says delete. A rule that wants a file gone
