@@ -112,6 +112,8 @@ internal fun AutomationsSection(
     /** A run to open straight away, from a notification. */
     openRunId: String? = null,
     onRunOpened: () -> Unit = {},
+    /** Opens the guide's automations part, where the same rules are explained in words. */
+    onOpenGuide: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -379,6 +381,10 @@ internal fun AutomationsSection(
                 onClick = { tab = TAB_SCRIPT },
                 text = { Text(stringResource(R.string.automation_tab_script)) },
             )
+        }
+
+        TextButton(onClick = onOpenGuide) {
+            Text(stringResource(R.string.automation_open_guide))
         }
 
         val queue by AutomationQueue.state.collectAsState()

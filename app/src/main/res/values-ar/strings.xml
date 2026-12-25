@@ -1454,4 +1454,5 @@
     <string name="automation_as_script">كنص سكربت</string>
     <string name="automation_copy_script">انسخ</string>
     <string name="automation_script_cannot">القاعدة دي مش ممكن تتعرض كسكربت لسه:</string>
+    <string name="automation_open_guide">القواعد بتشتغل إزاي</string>
 </resources>

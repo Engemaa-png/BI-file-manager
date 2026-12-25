@@ -1366,4 +1366,5 @@
     <string name="automation_as_script">As a script</string>
     <string name="automation_copy_script">Copy</string>
     <string name="automation_script_cannot">This rule cannot be shown as a script yet:</string>
+    <string name="automation_open_guide">How rules work</string>
 </resources>

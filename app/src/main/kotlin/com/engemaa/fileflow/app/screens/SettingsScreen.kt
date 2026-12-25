@@ -410,6 +410,9 @@ internal fun SettingsScreen(
                         binKeeper = automationBinKeeper,
                         onHistory = onAutomationHistory,
                         onRan = onAutomationRan,
+                        // The guide explains the rules in the same words the screens use, and
+                        // it is one tap from the place the rules are made.
+                        onOpenGuide = { openSection = SettingsSection.GUIDE.name },
                     )
                     SettingsSection.SORTING -> SortingSection(
                         folders = sort.folders,

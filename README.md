@@ -1926,6 +1926,12 @@ folder that cannot be read offers nothing rather than an invented name. Tapping 
 he was typing with the whole path, so the line reads as a path rather than as a path glued to half
 a word.
 
+## From the rules to the guide
+
+The automations screen carries a "How rules work" link that opens the guide's automations part,
+so the explanation sits one tap from the place the rules are made rather than only behind
+settings.
+
 ## A rule shown as code
 
 Anything made by tapping is shown as a script in the builder, read-only, with a copy action:
