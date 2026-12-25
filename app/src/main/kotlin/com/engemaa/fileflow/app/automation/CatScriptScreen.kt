@@ -28,7 +28,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.app.R
 import com.engemaa.fileflow.core.automation.ActionIds
@@ -52,18 +55,23 @@ fun CatScriptScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var script by remember {
+    var field by remember {
         mutableStateOf(
-            buildString {
-                appendLine("rule \"\" {")
-                if (startFolder.isNotBlank()) appendLine("  from \"$startFolder\" recursive")
-                appendLine("  where ext == \"apk\" and age > 7d")
-                appendLine("  do quarantine")
-                append("}")
-            },
+            TextFieldValue(
+                buildString {
+                    appendLine("rule \"\" {")
+                    if (startFolder.isNotBlank()) appendLine("  from \"$startFolder\" recursive")
+                    appendLine("  where ext == \"apk\" and age > 7d")
+                    appendLine("  do quarantine")
+                    append("}")
+                },
+            ),
         )
     }
+    val script = field.text
     val result = remember(script) { CatScript.read(script, id = UUID.randomUUID().toString()) }
+    // The key strip: the words a script is made of, so they do not have to be typed.
+    val strip = listOf("where", "and", "do", "group", "limit", "{", "}", "\"")
     val read = result as? CatScriptResult.Read
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -99,13 +107,35 @@ fun CatScriptScreen(
                 modifier = Modifier.padding(bottom = 8.dp),
             )
             OutlinedTextField(
-                value = script,
-                onValueChange = { script = it },
+                value = field,
+                onValueChange = { field = it },
                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                visualTransformation = CatScriptHighlight,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 240.dp),
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                strip.forEach { word ->
+                    TextButton(
+                        onClick = {
+                            // Inserted where the cursor is, and the cursor moves past it.
+                            val at = field.selection.start.coerceIn(0, field.text.length)
+                            val before = field.text.substring(0, at)
+                            val after = field.text.substring(at)
+                            field = TextFieldValue(
+                                text = before + word + after,
+                                selection = TextRange(at + word.length),
+                            )
+                        },
+                    ) { Text(word, fontFamily = FontFamily.Monospace) }
+                }
+            }
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             when (result) {
                 is CatScriptResult.Wrong -> Column(
