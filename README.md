@@ -1899,6 +1899,11 @@ followed by `recursive` or `flat`, `where` with `name`, `ext`, `size` (10mb, 500
 zip, extract, notify and report, and `limit`. `do delete` is refused with the words for what to
 do instead: no rule deletes, and deleting by hand happens in the bin.
 
+The editor is its own place, opened from the automations section: a monospace field, the reader's
+answer live under it - the problems at their line and column in red, or the rule it read with its
+folders, conditions and actions - and a save that leaves the rule switched off and waiting for a
+dry run, because a rule he has not seen work on his own folders is a rule he has not seen.
+
 The language is declarative on purpose: no loops, no commands, no network, no permanent delete,
 so a dry run can show everything a script could do. Every error carries the line and the column
 and says what to type: a misspelled action is answered with "moev is not an action, did you mean

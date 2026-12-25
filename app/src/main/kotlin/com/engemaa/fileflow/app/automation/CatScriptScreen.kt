@@ -1,0 +1,158 @@
+package com.engemaa.fileflow.app.automation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.core.automation.ActionIds
+import com.engemaa.fileflow.core.automation.AutomationRule
+import com.engemaa.fileflow.core.automation.CatScript
+import com.engemaa.fileflow.core.automation.CatScriptResult
+import java.util.UUID
+
+/**
+ * The script editor: the third way in, as its own place.
+ *
+ * The script is read as he types, and what the reader says is what he sees - the errors at the
+ * line and column they belong to, with the words for what to type instead, or the rule it read.
+ * A script that reads is not a rule that runs: saving it leaves it switched off and waiting for
+ * a dry run, because a rule he has not seen work on his own folders is a rule he has not seen.
+ */
+@Composable
+fun CatScriptScreen(
+    startFolder: String,
+    onSave: (AutomationRule) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var script by remember {
+        mutableStateOf(
+            buildString {
+                appendLine("rule \"\" {")
+                if (startFolder.isNotBlank()) appendLine("  from \"$startFolder\" recursive")
+                appendLine("  where ext == \"apk\" and age > 7d")
+                appendLine("  do quarantine")
+                append("}")
+            },
+        )
+    }
+    val result = remember(script) { CatScript.read(script, id = UUID.randomUUID().toString()) }
+    val read = result as? CatScriptResult.Read
+
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onClose) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.catscript_close),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.catscript_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Button(
+                    onClick = {
+                        read?.let { onSave(it.rule.copy(enabled = false, needsDryRun = true)) }
+                    },
+                    enabled = read != null,
+                ) { Text(stringResource(R.string.catscript_save)) }
+            }
+            Text(
+                text = stringResource(R.string.catscript_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+            OutlinedTextField(
+                value = script,
+                onValueChange = { script = it },
+                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 240.dp),
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            when (result) {
+                is CatScriptResult.Wrong -> Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.catscript_problems),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    result.errors.forEach { error ->
+                        Text(
+                            text = stringResource(
+                                R.string.catscript_problem_line,
+                                error.line,
+                                error.column,
+                                error.message,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                is CatScriptResult.Read -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.catscript_reads, result.rule.name),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.catscript_reads_body,
+                            result.rule.folders.size,
+                            result.rule.blocks.sumOf { it.conditions.size },
+                            result.rule.actions.count { it.id != ActionIds.NOTIFY },
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(R.string.catscript_dry_run_first),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    result.notes.forEach { note ->
+                        TextButton(onClick = {}) { Text(note) }
+                    }
+                }
+            }
+        }
+    }
+}

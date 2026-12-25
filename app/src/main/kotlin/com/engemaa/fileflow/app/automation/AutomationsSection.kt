@@ -105,6 +105,8 @@ internal fun AutomationsSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var transferMessage by remember { mutableStateOf<String?>(null) }
+    /** Whether the script editor is open, which is the third way in. */
+    var writingScript by remember { mutableStateOf(false) }
     val exportRules = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
@@ -277,6 +279,19 @@ internal fun AutomationsSection(
     val run = openRun
     if (run != null) {
         AutomationRunDetail(run = run, onBack = { openRun = null })
+        return
+    }
+    if (writingScript) {
+        CatScriptScreen(
+            startFolder = startFolder,
+            onClose = { writingScript = false },
+            onSave = { scripted ->
+                writingScript = false
+                // A script arrives switched off and needing a dry run: a rule he has not
+                // seen work on his own folders is a rule he has not seen.
+                onRulesChange(rules + scripted)
+            },
+        )
         return
     }
     if (showingRuns) {
@@ -464,6 +479,9 @@ internal fun AutomationsSection(
                     )
                 },
             ) { Text(stringResource(R.string.automation_new)) }
+            OutlinedButton(onClick = { writingScript = true }) {
+                Text(stringResource(R.string.catscript_write))
+            }
             OutlinedButton(
                 onClick = {
                     runs = runStore.runs()

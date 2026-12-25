@@ -1421,4 +1421,14 @@
         <item quantity="one">فولدر واحد مقدرتش أقراه</item>
         <item quantity="other">%1$d فولدرات مقدرتش أقراها</item>
     </plurals>
+    <string name="catscript_write">اكتب سكربت</string>
+    <string name="catscript_title">CatScript</string>
+    <string name="catscript_hint">قاعدة واحدة بالنص. بتتقرا وأنت بتكتب: اللي مش مفهوم بيظهر تحته رقم السطر والعمود، واللي فهمه بيتعرض قبل أي حاجة تتنفذ.</string>
+    <string name="catscript_save">احفظ</string>
+    <string name="catscript_close">رجوع</string>
+    <string name="catscript_problems">المشاكل</string>
+    <string name="catscript_problem_line">سطر %1$d:%2$d  %3$s</string>
+    <string name="catscript_reads">بتتقرا كقاعدة "%1$s"</string>
+    <string name="catscript_reads_body">%1$d فولدرات، %2$d شروط، %3$d أوامر.</string>
+    <string name="catscript_dry_run_first">السكربت بييجي مقفول ومستني تجربة على بيانات وهمية، عشان تشوف هيعمل إيه في فولدراتك الأول.</string>
 </resources>

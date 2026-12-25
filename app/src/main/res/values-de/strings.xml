@@ -1308,4 +1308,14 @@
         <item quantity="one">%1$d Ordner war nicht lesbar</item>
         <item quantity="other">%1$d Ordner waren nicht lesbar</item>
     </plurals>
+    <string name="catscript_write">Ein Skript schreiben</string>
+    <string name="catscript_title">CatScript</string>
+    <string name="catscript_hint">Eine Regel als Text. Sie wird beim Tippen gelesen: was nicht gelesen werden kann, steht mit Zeile und Spalte darunter, und was gelesen wird, wird gezeigt, bevor etwas läuft.</string>
+    <string name="catscript_save">Speichern</string>
+    <string name="catscript_close">Zurück</string>
+    <string name="catscript_problems">Probleme</string>
+    <string name="catscript_problem_line">Zeile %1$d:%2$d  %3$s</string>
+    <string name="catscript_reads">Wird als "%1$s" gelesen</string>
+    <string name="catscript_reads_body">%1$d Ordner, %2$d Bedingungen, %3$d Aktionen.</string>
+    <string name="catscript_dry_run_first">Ein Skript kommt ausgeschaltet an und wartet auf einen Probelauf, damit du zuerst siehst, was es in deinen Ordnern täte.</string>
 </resources>

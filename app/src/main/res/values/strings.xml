@@ -1333,4 +1333,14 @@
         <item quantity="one">%1$d folder could not be read</item>
         <item quantity="other">%1$d folders could not be read</item>
     </plurals>
+    <string name="catscript_write">Write a script</string>
+    <string name="catscript_title">CatScript</string>
+    <string name="catscript_hint">One rule, in text. It is read as you type: what it cannot read is underlined with the line and the column, and what it reads is shown before anything runs.</string>
+    <string name="catscript_save">Save</string>
+    <string name="catscript_close">Back</string>
+    <string name="catscript_problems">Problems</string>
+    <string name="catscript_problem_line">line %1$d:%2$d  %3$s</string>
+    <string name="catscript_reads">It reads as "%1$s"</string>
+    <string name="catscript_reads_body">%1$d folders, %2$d conditions, %3$d actions.</string>
+    <string name="catscript_dry_run_first">A script arrives switched off and waits for a dry run, so you see what it would do on your own folders first.</string>
 </resources>
