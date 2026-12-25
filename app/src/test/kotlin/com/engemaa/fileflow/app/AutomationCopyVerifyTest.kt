@@ -63,10 +63,12 @@ class AutomationCopyVerifyTest {
             ),
         )
 
-        assertEquals(2, result.changed)
+        assertEquals("the copy happened", 1, result.changed)
         assertTrue(File(destination, "note.txt").isFile)
         assertEquals("hello", File(destination, "note.txt").readText())
-        assertTrue(!file.exists())
+        // The delete is not a delete any more: the original waits for him to approve it.
+        assertEquals(1, result.waiting)
+        assertTrue(file.isFile)
     }
 
     @Test

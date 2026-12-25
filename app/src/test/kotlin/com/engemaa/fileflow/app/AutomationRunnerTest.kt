@@ -214,7 +214,7 @@ class AutomationRunnerTest {
             queue = sink,
             deleteReason = { rule, _ -> "name is " + rule.name },
         ).run(rule(source, listOf(Actions.delete())))
-        assertEquals("name is " + "test", queued.single().reason)
+        assertEquals("name is Test rule", queued.single().reason)
     }
 
     @Test
@@ -264,7 +264,15 @@ class AutomationRunnerTest {
         val source = folder.newFolder("source")
         val file = File(source, "note.txt").apply { writeText("hello") }
         file.setLastModified(System.currentTimeMillis() - 40L * 24 * 3600 * 1000)
-        val result = AutomationRunner(Memory()).run(
+        val queued = mutableListOf<QueuedForDeletion>()
+        val result = AutomationRunner(
+            Memory(),
+            queue = object : DeleteQueueSink {
+                override fun add(entry: QueuedForDeletion) {
+                    queued += entry
+                }
+            },
+        ).run(
             rule(
                 source,
                 listOf(Actions.delete()),
@@ -275,8 +283,10 @@ class AutomationRunnerTest {
                 )),
             ),
         )
-        assertFalse(file.exists())
-        assertEquals(1, result.changed)
+        assertTrue("an old file is offered for deletion, not deleted", file.isFile)
+        assertEquals(1, result.waiting)
+        assertEquals(0, result.changed)
+        assertEquals(1, queued.size)
     }
 
     @Test
