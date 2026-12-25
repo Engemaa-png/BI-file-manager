@@ -23,6 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
@@ -46,6 +48,7 @@ import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -89,6 +92,10 @@ import com.engemaa.fileflow.app.screens.describe
  * changing. The rule cannot be saved while anything about it is wrong, and the
  * list of what is wrong is shown in full rather than one item per attempt.
  */
+private const val TAB_RULES = 0
+private const val TAB_TEMPLATES = 1
+private const val TAB_SCRIPT = 2
+
 @Composable
 internal fun AutomationsSection(
     rules: List<AutomationRule>,
@@ -105,8 +112,8 @@ internal fun AutomationsSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var transferMessage by remember { mutableStateOf<String?>(null) }
-    /** Whether the script editor is open, which is the third way in. */
-    var writingScript by remember { mutableStateOf(false) }
+    /** Which of the three ways in is on screen: the rules, the templates, or a script. */
+    var tab by remember { mutableIntStateOf(0) }
     val exportRules = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
@@ -281,19 +288,6 @@ internal fun AutomationsSection(
         AutomationRunDetail(run = run, onBack = { openRun = null })
         return
     }
-    if (writingScript) {
-        CatScriptScreen(
-            startFolder = startFolder,
-            onClose = { writingScript = false },
-            onSave = { scripted ->
-                writingScript = false
-                // A script arrives switched off and needing a dry run: a rule he has not
-                // seen work on his own folders is a rule he has not seen.
-                onRulesChange(rules + scripted)
-            },
-        )
-        return
-    }
     if (showingRuns) {
         AutomationRunsSection(
             runs = runs,
@@ -350,6 +344,26 @@ internal fun AutomationsSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
+        // Three ways into the same rule, each in its own place: the rules he has, the
+        // templates to start from, and the language. One column holding all of it was a pile.
+        TabRow(selectedTabIndex = tab) {
+            Tab(
+                selected = tab == TAB_RULES,
+                onClick = { tab = TAB_RULES },
+                text = { Text(stringResource(R.string.automation_tab_rules)) },
+            )
+            Tab(
+                selected = tab == TAB_TEMPLATES,
+                onClick = { tab = TAB_TEMPLATES },
+                text = { Text(stringResource(R.string.automation_tab_templates)) },
+            )
+            Tab(
+                selected = tab == TAB_SCRIPT,
+                onClick = { tab = TAB_SCRIPT },
+                text = { Text(stringResource(R.string.automation_tab_script)) },
+            )
+        }
+
         val queue by AutomationQueue.state.collectAsState()
         if (queue.busy) {
             Text(
@@ -372,6 +386,7 @@ internal fun AutomationsSection(
             )
         }
 
+        if (tab == TAB_RULES) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -484,9 +499,6 @@ internal fun AutomationsSection(
                     )
                 },
             ) { Text(stringResource(R.string.automation_new)) }
-            OutlinedButton(onClick = { writingScript = true }) {
-                Text(stringResource(R.string.catscript_write))
-            }
             OutlinedButton(
                 onClick = {
                     runs = runStore.runs()
@@ -579,6 +591,9 @@ internal fun AutomationsSection(
             )
         }
 
+        }
+
+        if (tab == TAB_TEMPLATES) {
         Text(
             stringResource(R.string.automation_templates_heading),
             style = MaterialTheme.typography.titleSmall,
@@ -684,6 +699,20 @@ internal fun AutomationsSection(
                 text = stringResource(R.string.automation_write_first),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        }
+
+        if (tab == TAB_SCRIPT) {
+            CatScriptScreen(
+                startFolder = startFolder,
+                onClose = { tab = TAB_RULES },
+                onSave = { scripted ->
+                    tab = TAB_RULES
+                    // A script arrives switched off and needing a dry run: a rule he has not
+                    // seen work on his own folders is a rule he has not seen.
+                    onRulesChange(rules + scripted)
+                },
             )
         }
     }

@@ -1319,4 +1319,7 @@
     <string name="catscript_reads_body">%1$d Ordner, %2$d Bedingungen, %3$d Aktionen.</string>
     <string name="catscript_dry_run_first">Ein Skript kommt ausgeschaltet an und wartet auf einen Probelauf, damit du zuerst siehst, was es in deinen Ordnern täte.</string>
     <string name="automation_test_data">Testdaten</string>
+    <string name="automation_tab_rules">Regeln</string>
+    <string name="automation_tab_templates">Vorlagen</string>
+    <string name="automation_tab_script">Skript</string>
 </resources>

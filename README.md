@@ -1910,6 +1910,16 @@ and says what to type: a misspelled action is answered with "moev is not an acti
 move?", an unknown field with the list of fields a rule can ask about, and anything the language
 does not read yet says so rather than being read as something else.
 
+## The three ways in
+
+The automations screen is three tabs rather than one column: the rules he has, the templates to
+start from, and the script editor. The three are the same thing underneath - one stored rule, one
+matcher, one planner, one approval - and the tabs exist so that the three ways of writing a rule
+sit apart instead of piling up. The pause switch and the rules list are on the first tab, the
+built-in and saved templates with the repository are on the second, and a script is written and
+read on the third; saving a script drops him back on the rules tab with the new rule there,
+switched off and waiting for a dry run.
+
 ## A rule's mark
 
 Every rule can carry a colour and an icon, from a fixed set of eight of each (`RuleMarks` in
