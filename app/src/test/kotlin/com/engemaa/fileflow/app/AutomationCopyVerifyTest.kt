@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.app
 
 import com.engemaa.fileflow.core.automation.Actions
+import com.engemaa.fileflow.core.automation.QueuedForDeletion
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.automation.Condition
@@ -16,6 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import com.engemaa.fileflow.app.automation.AutomationRunner
+import com.engemaa.fileflow.app.automation.DeleteQueueSink
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
 import com.engemaa.fileflow.app.automation.copiesProblem
 import com.engemaa.fileflow.core.automation.RefusalReason
@@ -56,7 +58,15 @@ class AutomationCopyVerifyTest {
         val destination = folder.newFolder("destination")
         val file = File(source, "note.txt").apply { writeText("hello") }
 
-        val result = AutomationRunner(Memory()).run(
+        val queued = mutableListOf<QueuedForDeletion>()
+        val result = AutomationRunner(
+            Memory(),
+            queue = object : DeleteQueueSink {
+                override fun add(entry: QueuedForDeletion) {
+                    queued += entry
+                }
+            },
+        ).run(
             rule(
                 source,
                 listOf(Actions.copyTo(destination.absolutePath), Actions.delete()),
