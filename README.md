@@ -1910,6 +1910,14 @@ and says what to type: a misspelled action is answered with "moev is not an acti
 move?", an unknown field with the list of fields a rule can ask about, and anything the language
 does not read yet says so rather than being read as something else.
 
+## The guide
+
+The automation part of the guide carries eight more entries, in all three languages: the three ways
+in and the one engine behind them, the count that updates while he edits, that no rule deletes and
+what the queue does instead, keeping one of each set, trying a rule on test data, the language
+itself, what a script can and cannot do, and what the editor says when a script is wrong. They are
+data in `Guide.groups` like every other entry, so the test that walks the guide checks them.
+
 ## The three ways in
 
 The automations screen is three tabs rather than one column: the rules he has, the templates to

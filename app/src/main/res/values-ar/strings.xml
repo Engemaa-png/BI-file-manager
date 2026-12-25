@@ -1435,4 +1435,20 @@
     <string name="automation_tab_rules">القواعد</string>
     <string name="automation_tab_templates">القوالب</string>
     <string name="automation_tab_script">سكربت</string>
+    <string name="guide_auto_three_title">تلات طرق ومحرك واحد</string>
+    <string name="guide_auto_three_body">القوالب والمنشئ وCatScript كلهم بيعملوا نفس القاعدة. القالب قاعدة حد تاني كتبها، والمنشئ نفس القاعدة بالدوس، والسكربت نفس القاعدة بالنص. أي طريق تختاره، نفس المطابقة اللي بتحدد الملفات، ونفس الخطة اللي بتتعرض قبل أي حاجة، ونفس السجل بعدها - فمفيش طريق بيتخطى المعاينة.</string>
+    <string name="guide_auto_count_title">العداد اللي بيتحدث وأنت بتعدل</string>
+    <string name="guide_auto_count_body">تحت اسم القاعدة في المنشئ فيه سطر بيقول بتلقط كام ملف دلوقتي، وبيتغير وأنت بتعدل. بيجي من نفس المطابقة اللي الشغل بيستخدمها، فمستحيل يختلف مع اللي هيحصل لو دوست تشغيل. وبيقول بصراحة لو فولدر مقدرش يتقرا، أو الفولدرات فيها أكتر من اللي القاعدة بتقراه، لأن رقم غلط بثقة أسوأ من مفيش رقم.</string>
+    <string name="guide_auto_queue_title">مفيش قاعدة بتحذف</string>
+    <string name="guide_auto_queue_body">القاعدة ممكن تطلب حذف، واللي بتاخده هو مكان في طابور الحذف جوه السلة. الملف بيفضل مكانه بالظبط لحد ما ترد. افتح السلة وهتلاقي الملفات المستنية فوق اللي السلة شايلاها، كل واحد باسم القاعدة والشرط اللي لقطه. علّم على اللي تقصده ورد: احذف، سيبها، أو مش متأكد. الحذف بينسخ الملف للسلة الأول وبيشيله بعد ما السلة تستلمه؛ "سيبها" بتتفتكر فمش هتتسأل عنها تاني؛ و"مش متأكد" بتسيبها مستنية. والتطبيق بيقولك وأنت بتفتحه إن فيه حاجة مستنية، ودوسة واحدة توديك.</string>
+    <string name="guide_auto_group_title">تحتفظ بواحد من كل مجموعة</string>
+    <string name="guide_auto_group_body">القاعدة ممكن تكون عن مجموعات مش ملفات: group by hash بيسيب واحد من كل نسخة مكررة، و group by name_before("-") بيسيب الأحدث من سلسلة زي photo-1 و photo-2 و photo-3. وكل اللي بيتحط على جنب بيظهر مع السبب. والملف اللي مش ممكن يتجمع - مفيش هاش، أو مفيش فاصل في اسمه - بيتساب بدل التخمين.</string>
+    <string name="guide_auto_test_title">تجرب القاعدة على بيانات تجريبية</string>
+    <string name="guide_auto_test_body">زرار البيانات التجريبية في المنشئ بيجرب القاعدة على فولدر وهمي بدل فولدراتك. المجموعة معمولة عشان تجاوب بصدق مش عشان تجمّل القاعدة: ملفات متطابقة، وملفات بتفوت حد السن أو الحجم بالظبط، ونسختين من نفس المحتوى، وسلسلة، وملفين عايزين نفس الاسم، وملف من نوع تاني، وفولدر وفولدر فاضي. واللي بتتعلمه منها صح على الشغل الحقيقي، لأنها بتمر بنفس المطابقة ونفس الخطة.</string>
+    <string name="guide_auto_script_title">CatScript: القاعدة كنص</string>
+    <string name="guide_auto_script_body">السكربت قاعدة واحدة في كام سطر: rule "اسمها" { when every week، from "Download" recursive، where ext == "apk" and age > 7d، do quarantine، do notify "{count} ملف اتنقل"، limit 200 }. بيقرا when (manual، every hour، every N hours، every day، every week، on charge، on folder change، low storage، more than N files)، و from بـ recursive أو flat، و where بـ name و ext و size (10mb) و age (7d، 2m) موصولين بـ and، و do بـ quarantine و move و copy و rename و tag و favourite و collection و zip و extract و notify و report، و limit، و group by مع except oldest أو newest N.</string>
+    <string name="guide_auto_script_lines_title">السكربت بيعمل إيه ومش بيعمل إيه</string>
+    <string name="guide_auto_script_lines_body">اللغة إعلانية بقصد: مفيش حلقات، مفيش أوامر، مفيش نت، ومفيش حذف نهائي - "do delete" مرفوض ومقول له استخدم quarantine. ده اللي بيخلي المعاينة تقدر تعرض كل اللي السكربت ممكن يعمله. وأي حاجة اللغة لسه مش بتقراها بتقول كده برقم السطر والعمود بدل ما تتقرا غلط.</string>
+    <string name="guide_auto_script_errors_title">لما السكربت يكون غلط</string>
+    <string name="guide_auto_script_errors_body">المحرر بيقرا وأنت بتكتب. اللي مش مفهوم بيظهر تحت الخانة بالأحمر مع رقم السطر والعمود وجملة بتقول تكتب إيه: أمر متكتب غلط بيترد عليه "moev is not an action, did you mean move?"، وحقل مش معروف بياخد ليستة الحقول اللي القاعدة بتسأل عنها، والاقتباس اللي مش مقفول بيظهر عند بدايته. والسكربت اللي بيتقرا لسه مش قاعدة بتشتغل: حفظه بيسيبه مقفول ومستني تجربة.</string>
 </resources>

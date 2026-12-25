@@ -246,6 +246,38 @@ internal object Guide {
                     title = R.string.guide_auto_runs_title,
                     body = R.string.guide_auto_runs_body,
                 ),
+                GuideEntry(
+                    title = R.string.guide_auto_three_title,
+                    body = R.string.guide_auto_three_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_count_title,
+                    body = R.string.guide_auto_count_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_queue_title,
+                    body = R.string.guide_auto_queue_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_group_title,
+                    body = R.string.guide_auto_group_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_test_title,
+                    body = R.string.guide_auto_test_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_script_title,
+                    body = R.string.guide_auto_script_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_script_lines_title,
+                    body = R.string.guide_auto_script_lines_body,
+                ),
+                GuideEntry(
+                    title = R.string.guide_auto_script_errors_title,
+                    body = R.string.guide_auto_script_errors_body,
+                ),
             ),
         ),
         GuideGroup(
