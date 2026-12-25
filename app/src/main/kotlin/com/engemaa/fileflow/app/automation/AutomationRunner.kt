@@ -15,6 +15,7 @@ import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.AutomationRuns
 import com.engemaa.fileflow.core.automation.AutomationScan
+import com.engemaa.fileflow.core.automation.QueuedForDeletion
 import com.engemaa.fileflow.core.automation.RetryPolicy
 import com.engemaa.fileflow.core.automation.RunItem
 import com.engemaa.fileflow.core.automation.attempt
@@ -42,6 +43,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.engemaa.fileflow.core.automation.RefusalReason
 import com.engemaa.fileflow.core.automation.RunOutcome
+
+/**
+ * Where a rule's deletes go, so the runner can be tested without Android.
+ *
+ * A run never deletes: it hands the file to the queue, which is inside the bin, and he decides.
+ */
+internal interface DeleteQueueSink {
+    /** Adds one file the rule wants deleted, unless he already refused it. */
+    fun add(entry: QueuedForDeletion)
+}
 
 /** Where the copy-once memory lives, so the runner can be tested without Android. */
 internal interface CopyMemoryStore {
@@ -78,6 +89,8 @@ internal data class SummaryFacts(
     val done: Int,
     val refused: Int,
     val stopped: Boolean,
+    /** How many files the rule wants deleted and is waiting for him to approve. */
+    val waiting: Int = 0,
 )
 
 /** What a rebuild did, in the words the run's record shows. */
@@ -111,8 +124,11 @@ internal data class RunResult(
     val problem: RunProblem? = null,
     val history: List<LoggedOperation> = emptyList(),
 ) {
-    val changed: Int get() = changes.count { it.ok }
+    val changed: Int get() = changes.count { it.ok && it.outcome !is RunOutcome.WaitingForApproval }
     val refused: Int get() = changes.count { !it.ok }
+
+    /** Files the rule wants deleted, now waiting in the queue for him to decide. */
+    val waiting: Int get() = changes.count { it.outcome is RunOutcome.WaitingForApproval }
 }
 
 /** The history entry, or entries, a finished run leaves behind. */
@@ -238,6 +254,15 @@ internal class AutomationRunner(
     private val outcomeWords: (RunOutcome) -> String = { it.toString() },
     /** The line a notification says when the rule did not give one of its own. */
     private val summaryWords: (SummaryFacts) -> String = { it.toString() },
+    /**
+     * Where a delete goes to be approved, or null where there is nowhere to put one.
+     *
+     * A rule never deletes on its own any more. Without a queue the run refuses rather than
+     * deleting, so a caller that forgot to wire one cannot lose a file.
+     */
+    private val queue: DeleteQueueSink? = null,
+    /** Why the rule wants this file deleted, in the words the queue shows. */
+    private val deleteReason: (AutomationRule, AutomationFile) -> String = { _, _ -> "" },
 ) {
 
     suspend fun run(rule: AutomationRule): RunResult = withContext(Dispatchers.IO) {
@@ -371,9 +396,14 @@ internal class AutomationRunner(
                         SummaryFacts(
                             ruleName = rule.name,
                             matched = matched.size,
-                            done = changes.count { it.ok },
+                            done = changes.count {
+                                it.ok && it.outcome !is RunOutcome.WaitingForApproval
+                            },
                             refused = changes.count { !it.ok },
                             stopped = stopped,
+                            waiting = changes.count {
+                                it.outcome is RunOutcome.WaitingForApproval
+                            },
                         ),
                     )
                 },
@@ -460,7 +490,7 @@ internal class AutomationRunner(
         copies: MutableList<File> = mutableListOf(),
     ): Pair<RunChange?, String?> = when (action.id) {
         ActionIds.MOVE_TO_BIN -> toBin(file, entry, action) to null
-        ActionIds.DELETE -> delete(file, action, copies) to null
+        ActionIds.DELETE -> queueForApproval(entry, rule, action) to null
         ActionIds.RENAME -> rename(file, action, index) to null
         ActionIds.COPY_TO -> copy(file, rule, action, memory, copies)
         ActionIds.MOVE_TO -> move(file, rule, action) to null
@@ -501,24 +531,31 @@ internal class AutomationRunner(
     }
 
     /**
-     * Deleting for good, after checking that anything this run copied is really there.
+     * Putting a file in the delete queue instead of deleting it.
      *
-     * A copy that reported the right size can still be wrong, and a delete is the one
-     * action that cannot be undone, so a copy made earlier in the same run is read back
-     * and compared before the original goes. If it does not match, the original stays and
-     * the run says why.
+     * He settled this: a rule may say "delete", and what it gets is a file waiting for him in
+     * the bin, with the rule and the condition that caught it written next to it. The file is
+     * not touched here at all, so the one action that could not be undone no longer happens
+     * without him.
      */
-    private fun delete(file: File, action: AutomationAction, copies: List<File>): RunChange {
-        val problem = copiesProblem(file, copies)
-        if (problem != null) {
-            return refused(file.toAutomationFile(), action, problem)
-        }
-        return if (file.delete()) {
-        done(file.toAutomationFile(), action, RunOutcome.DeletedForGood)
-            .copy(kind = LoggedOperationKind.DELETE)
-    } else {
-        refused(file.toAutomationFile(), action, RefusalReason.DeleteFailed)
-    }
+    private fun queueForApproval(
+        entry: AutomationFile,
+        rule: AutomationRule,
+        action: AutomationAction,
+    ): RunChange {
+        val sink = queue
+            ?: return refused(entry, action, RefusalReason.DeleteNeedsApproval)
+        sink.add(
+            QueuedForDeletion(
+                id = rule.id + "\u0000" + entry.id,
+                ruleId = rule.id,
+                ruleName = rule.name,
+                reason = deleteReason(rule, entry),
+                file = entry,
+                queuedAt = System.currentTimeMillis(),
+            ),
+        )
+        return done(entry, action, RunOutcome.WaitingForApproval)
     }
 
     private fun rename(file: File, action: AutomationAction, index: Int): RunChange {

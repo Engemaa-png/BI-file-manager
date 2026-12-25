@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.app.automation
 
+import com.engemaa.fileflow.app.data.DeleteQueueStore
+import com.engemaa.fileflow.core.automation.AutomationExplainer
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -70,6 +72,13 @@ class AutomationReconcileWorker(
                     AutomationWords.runOutcome(applicationContext, outcome)
                 },
                 summaryWords = { facts -> AutomationWords.summary(applicationContext, facts) },
+                queue = DeleteQueueStore(applicationContext),
+                deleteReason = { rule, file ->
+                    AutomationWords.matchReason(
+                        applicationContext,
+                        AutomationExplainer.reason(rule, file),
+                    )
+                },
             )
             val result = runner.run(rule)
             store.saveLastRun(
@@ -126,6 +135,10 @@ class AutomationRuleWorker(
                 AutomationNotifications.show(applicationContext, title, text, runId)
             },
             reindex = IndexGroupRebuild.of(applicationContext),
+            queue = DeleteQueueStore(applicationContext),
+            deleteReason = { rule, file ->
+                AutomationWords.matchReason(applicationContext, AutomationExplainer.reason(rule, file))
+            },
         )
         val result = runner.run(rule)
         store.saveLastRun(

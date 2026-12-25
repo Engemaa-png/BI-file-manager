@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.app.automation
 
+import com.engemaa.fileflow.app.data.DeleteQueueStore
+import com.engemaa.fileflow.core.automation.AutomationExplainer
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -162,6 +164,13 @@ class AutomationWatchService : Service() {
                         reindex = IndexGroupRebuild.of(this@AutomationWatchService),
                         outcomeWords = { outcome -> AutomationWords.runOutcome(this@AutomationWatchService, outcome) },
                         summaryWords = { facts -> AutomationWords.summary(this@AutomationWatchService, facts) },
+                        queue = DeleteQueueStore(this@AutomationWatchService),
+                        deleteReason = { rule, file ->
+                            AutomationWords.matchReason(
+                                this@AutomationWatchService,
+                                AutomationExplainer.reason(rule, file),
+                            )
+                        },
                     )
                     // The watch takes the same gate as a rule he presses, so the two
                     // can never work on the same folder at the same moment.

@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.app.automation
 
+import com.engemaa.fileflow.app.data.DeleteQueueStore
+import com.engemaa.fileflow.core.automation.AutomationExplainer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -228,6 +230,10 @@ internal fun AutomationsSection(
                     reindex = IndexGroupRebuild.of(context),
                     outcomeWords = { outcome -> AutomationWords.runOutcome(context, outcome) },
                     summaryWords = { facts -> AutomationWords.summary(context, facts) },
+                    queue = DeleteQueueStore(context),
+                    deleteReason = { rule, file ->
+                        AutomationWords.matchReason(context, AutomationExplainer.reason(rule, file))
+                    },
                 )
                 val result = AutomationQueue.run(rule.name) {
                     runner.run(rule)

@@ -27,6 +27,7 @@ internal object RunOutcomeJson {
         is RunOutcome.Tagged -> kind("tagged").put("tag", outcome.tag)
         RunOutcome.InBin -> kind("inBin")
         RunOutcome.DeletedForGood -> kind("deleted")
+        RunOutcome.WaitingForApproval -> kind("waitingForApproval")
         is RunOutcome.InCollection -> kind("collection").put("name", outcome.name)
         RunOutcome.InFavourites -> kind("favourites")
         is RunOutcome.Compressed -> kind("compressed").put("to", outcome.to)
@@ -53,6 +54,7 @@ internal object RunOutcomeJson {
             "tagged" -> RunOutcome.Tagged(json.optString("tag"))
             "inBin" -> RunOutcome.InBin
             "deleted" -> RunOutcome.DeletedForGood
+            "waitingForApproval" -> RunOutcome.WaitingForApproval
             "collection" -> RunOutcome.InCollection(json.optString("name"))
             "favourites" -> RunOutcome.InFavourites
             "compressed" -> RunOutcome.Compressed(json.optString("to"))

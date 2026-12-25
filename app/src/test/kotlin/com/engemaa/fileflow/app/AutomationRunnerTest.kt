@@ -10,6 +10,7 @@ import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
 import com.engemaa.fileflow.core.automation.AutomationRun
 import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.automation.QueuedForDeletion
 import com.engemaa.fileflow.core.automation.OnNameTaken
 import com.engemaa.fileflow.core.model.LoggedOperationKind
 import com.engemaa.fileflow.core.automation.RunState
@@ -24,6 +25,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import com.engemaa.fileflow.app.automation.AutomationRunner
 import com.engemaa.fileflow.app.automation.CopyMemoryStore
+import com.engemaa.fileflow.app.automation.DeleteQueueSink
 import com.engemaa.fileflow.app.automation.RunRecorder
 import com.engemaa.fileflow.core.automation.RefusalReason
 import com.engemaa.fileflow.core.automation.RunOutcome
@@ -166,12 +168,53 @@ class AutomationRunnerTest {
     }
 
     @Test
-    fun `a permanent delete removes the file`() = runBlocking {
+    fun `a delete waits in the queue and the file stays`() = runBlocking {
+        val source = folder.newFolder("source")
+        val file = File(source, "note.txt").apply { writeText("hello") }
+        val queued = mutableListOf<QueuedForDeletion>()
+        val sink = object : DeleteQueueSink {
+            override fun add(entry: QueuedForDeletion) {
+                queued += entry
+            }
+        }
+        val result = AutomationRunner(Memory(), queue = sink).run(
+            rule(source, listOf(Actions.delete())),
+        )
+        assertTrue("the file is not touched", file.isFile)
+        assertEquals(1, result.waiting)
+        assertEquals(0, result.changed)
+        assertEquals(0, result.refused)
+        assertEquals("note.txt", queued.single().file.name)
+        // Nothing happened to the file, so there is nothing to undo.
+        assertTrue(result.history.isEmpty())
+    }
+
+    @Test
+    fun `without a queue a delete is refused and the file stays`() = runBlocking {
         val source = folder.newFolder("source")
         val file = File(source, "note.txt").apply { writeText("hello") }
         val result = AutomationRunner(Memory()).run(rule(source, listOf(Actions.delete())))
-        assertFalse(file.exists())
-        assertEquals(1, result.changed)
+        assertTrue(file.isFile)
+        assertEquals(1, result.refused)
+        assertEquals(0, result.waiting)
+    }
+
+    @Test
+    fun `a delete says why it is waiting`() = runBlocking {
+        val source = folder.newFolder("source")
+        File(source, "note.txt").apply { writeText("hello") }
+        val queued = mutableListOf<QueuedForDeletion>()
+        val sink = object : DeleteQueueSink {
+            override fun add(entry: QueuedForDeletion) {
+                queued += entry
+            }
+        }
+        AutomationRunner(
+            Memory(),
+            queue = sink,
+            deleteReason = { rule, _ -> "name is " + rule.name },
+        ).run(rule(source, listOf(Actions.delete())))
+        assertEquals("name is " + "test", queued.single().reason)
     }
 
     @Test

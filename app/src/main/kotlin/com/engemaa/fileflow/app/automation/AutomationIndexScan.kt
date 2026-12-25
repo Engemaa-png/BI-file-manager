@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.app.automation
 
+import com.engemaa.fileflow.app.data.DeleteQueueStore
+import com.engemaa.fileflow.core.automation.AutomationExplainer
 import android.content.Context
 import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.bin.BinKeeper
@@ -56,6 +58,10 @@ internal object AutomationOnIndexScan {
                 reindex = IndexGroupRebuild.of(context),
                 outcomeWords = { outcome -> AutomationWords.runOutcome(context, outcome) },
                 summaryWords = { facts -> AutomationWords.summary(context, facts) },
+                queue = DeleteQueueStore(context),
+                deleteReason = { rule, file ->
+                    AutomationWords.matchReason(context, AutomationExplainer.reason(rule, file))
+                },
             )
             val result = AutomationQueue.run(rule.name) { runner.run(rule) }
             store.saveLastRun(

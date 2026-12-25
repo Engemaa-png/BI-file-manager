@@ -1874,6 +1874,26 @@ order, and what should happen. It covers the things a build and a test cannot pr
 SFTP dial, a run that moves and then deletes, importing a template from the repository,
 killing the app mid-run, the waiting list, and stopping a run.
 
+## Deleting
+
+No rule deletes a file any more, not even one that says delete. A rule that wants a file gone
+puts it in the delete queue, and the file stays exactly where it is until he decides.
+
+The queue is `DeleteQueue.withPlan` in `core:automation`, and it holds one entry per file with
+the rule's name and the condition that caught it, because a list of files with no reasons is a
+list he approves blindly. He answers with three buttons rather than two: approve, reject, and
+"not sure", which leaves the file alone and keeps asking. A rejection is remembered in the
+store, keyed by the rule and the file, so the next run does not propose it again; a queue that
+keeps asking about the thing he refused is one he stops opening.
+
+The runner reaches the queue through `DeleteQueueSink`, and a run without one refuses the
+delete rather than deleting: a caller that forgot to wire a queue cannot lose a file. A queued
+file is not a change - it is counted as waiting, it writes no history entry, and there is
+nothing to undo because nothing happened. The words are `RunOutcome.WaitingForApproval` and
+`RefusalReason.DeleteNeedsApproval`, so a run's record says in the phone's language what it is
+waiting for. `DeleteQueueStore` keeps the queue and the refusals in the app's preferences, the
+same whole-file way the rules are kept.
+
 ## Adding a capability
 
 Everything a rule can be made of is listed in one place, `AutomationCapabilities`: the four

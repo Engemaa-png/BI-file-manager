@@ -1283,4 +1283,10 @@
     <string name="guide_track_honest_body">Findet ein Blick eine Datei nicht, steht dort, dass sie nicht mehr dort ist, wo sie zuletzt gesehen wurde - nie, dass sie gelöscht wurde, denn einmal nicht gefunden ist kein Beweis. Ein Umzug wird nur notiert, wenn dasselbe Ding anderswo gesehen wurde: in einem anderen verfolgten Ordner oder derselbe Hash an einer Stelle, die die App geprüft hat. Und ein Blick, der gar nicht möglich war, weil ein Server offline ist oder eine Berechtigung entzogen wurde, wird genau so notiert, damit ein unerreichbarer Ort nie wie ein leerer aussieht.</string>
     <string name="guide_track_hash_title">Wie entschieden wird, dass sich etwas geändert hat</string>
     <string name="guide_track_hash_body">Eine verfolgte Datei wird über ihre Größe, den Zeitpunkt der letzten Änderung und einen Hash ihres Inhalts gemerkt. Der Hash wird beim Start des Verfolgens genommen und danach nur, wenn Größe oder Zeitpunkt abweichen, weil jede Datei bei jedem Start zu hashen mehr kostet, als es wert ist. Diese Grenze steht offen da: Eine Änderung, die Größe und Änderungszeit unverändert lässt, wird nicht bemerkt. Dateien über 8 MB werden ohne Hash verfolgt, dort zählen nur Größe und Zeitpunkt.</string>
+    <string name="run_outcome_waiting">wartet auf deine Zustimmung</string>
+    <string name="run_refused_delete_needs_approval">diese Regel wollte endgültig löschen; Regeln legen Dateien jetzt in die Löschwarteschlange, gelöscht wurde nichts</string>
+    <plurals name="run_notify_waiting">
+        <item quantity="one">%1$d warten auf dich</item>
+        <item quantity="other">%1$d warten auf dich</item>
+    </plurals>
 </resources>

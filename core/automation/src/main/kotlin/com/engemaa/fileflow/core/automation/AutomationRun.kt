@@ -66,6 +66,14 @@ sealed interface RunOutcome {
 
     data object DeletedForGood : RunOutcome
 
+    /**
+     * The rule wanted the file deleted, so it went into the delete queue instead.
+     *
+     * Nothing has happened to the file: it is where it was, waiting for him to approve it,
+     * reject it or say he is not sure. A rule never deletes on its own.
+     */
+    data object WaitingForApproval : RunOutcome
+
     data class InCollection(val name: String) : RunOutcome
 
     data object InFavourites : RunOutcome
@@ -94,6 +102,9 @@ sealed interface RefusalReason {
     data object BinCopyKeptFileStays : RefusalReason
     data object BinSwitchedOff : RefusalReason
     data object DeleteFailed : RefusalReason
+
+    /** There is nowhere to put a delete for approval, so the rule will not delete. */
+    data object DeleteNeedsApproval : RefusalReason
     data object OriginalUnreadable : RefusalReason
     data class CopyMissing(val path: String) : RefusalReason
     data class CopyDifferentSize(val path: String) : RefusalReason

@@ -587,6 +587,13 @@ internal object AutomationWords {
                 facts.refused,
             ),
         )
+        if (facts.waiting > 0) {
+            parts += context.resources.getQuantityString(
+                R.plurals.run_notify_waiting,
+                facts.waiting,
+                facts.waiting,
+            )
+        }
         if (facts.stopped) parts += context.getString(R.string.run_notify_stopped)
         return context.getString(
             R.string.run_notify_summary,
@@ -651,6 +658,7 @@ internal object AutomationWords {
         is RunOutcome.Tagged -> context.getString(R.string.run_outcome_tagged, outcome.tag)
         RunOutcome.InBin -> context.getString(R.string.run_outcome_in_bin)
         RunOutcome.DeletedForGood -> context.getString(R.string.run_outcome_deleted)
+        RunOutcome.WaitingForApproval -> context.getString(R.string.run_outcome_waiting)
         is RunOutcome.InCollection ->
             context.getString(R.string.run_outcome_collection, outcome.name)
         RunOutcome.InFavourites -> context.getString(R.string.run_outcome_favourites)
@@ -687,6 +695,8 @@ internal object AutomationWords {
         RefusalReason.BinCopyKeptFileStays -> context.getString(R.string.run_refused_bin_copy_kept)
         RefusalReason.BinSwitchedOff -> context.getString(R.string.run_refused_bin_off)
         RefusalReason.DeleteFailed -> context.getString(R.string.run_refused_delete)
+        RefusalReason.DeleteNeedsApproval ->
+            context.getString(R.string.run_refused_delete_needs_approval)
         RefusalReason.OriginalUnreadable ->
             context.getString(R.string.run_refused_original_unreadable)
         is RefusalReason.CopyMissing ->

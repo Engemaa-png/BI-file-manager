@@ -1308,4 +1308,10 @@
     <string name="guide_track_honest_body">A look that does not find a file says it is not where it was last seen, never that it was deleted, because not finding something once is not proof. A move is only written when the same thing was seen somewhere else - another followed folder holding it, or the same hash in a place the app looked. And a look that could not happen at all, because a server is offline or a permission was taken away, is written as exactly that, so an unreachable place can never read as an emptied one.</string>
     <string name="guide_track_hash_title">How it decides something changed</string>
     <string name="guide_track_hash_body">A followed file is remembered by its size, the moment it was last written and a hash of its contents. The hash is taken when it starts being followed, and again only when the size or the moment disagrees, because hashing every file on every open would cost more than it is worth. The cost of that is stated plainly: an edit that leaves both the size and the modified time exactly as they were is not noticed. A file bigger than 8 MB is followed without a hash, so for those it is the size and the moment alone.</string>
+    <string name="run_outcome_waiting">waiting for your approval</string>
+    <string name="run_refused_delete_needs_approval">this rule wanted a permanent delete; rules put files in the delete queue now, so nothing was deleted</string>
+    <plurals name="run_notify_waiting">
+        <item quantity="one">%1$d waiting for you</item>
+        <item quantity="other">%1$d waiting for you</item>
+    </plurals>
 </resources>
