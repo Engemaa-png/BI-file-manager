@@ -271,7 +271,20 @@ internal class AutomationRunner(
         // A contents condition costs a read per file, so it is worked out only for the
         // files the rest of the rule already lets through.
         val files = AutomationHashes.fill(rule, scan.files, now, ::contentHashOf)
-        val matched = files.filter { AutomationMatcher.matches(rule, it, now) }
+        // Which files this run acts on is decided once, by the planner, so a preview shown
+        // before the run and the run itself cannot disagree about it. The plan is the same
+        // object the preview screen draws and the delete queue reads.
+        val plan = AutomationPlanner.plan(
+            rule = rule,
+            files = files,
+            now = now,
+            // The run's plan is not cut short by the preview's own limit: the scan has
+            // already bounded what it looked at, and cutting the plan again here would have
+            // the run quietly do less than the rule says. The preview asks for the smaller
+            // number because a screen shows what fits.
+            limit = ScanLimits.DEFAULT_MAX_FILES,
+        )
+        val matched = plan.steps.map { it.file }.distinctBy { it.id }
 
         // A count far above what he expected is the sign of a rule about to touch the
         // wrong thing, and a rule that runs on its own has nobody to ask. The stop is
