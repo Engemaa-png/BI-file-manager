@@ -1910,6 +1910,14 @@ and says what to type: a misspelled action is answered with "moev is not an acti
 move?", an unknown field with the list of fields a rule can ask about, and anything the language
 does not read yet says so rather than being read as something else.
 
+## A rule's mark
+
+Every rule can carry a colour and an icon, from a fixed set of eight of each (`RuleMarks` in
+`core:automation`), so a list of rules is read by eye and the same mark shows in the list, the
+builder and later in a notification. The colour is a plain ARGB value and the icon is a name;
+both are null until he chooses, and a rule with no mark draws an empty circle rather than a hole.
+Neither changes anything about what a rule does, which is why they are allowed to be missing.
+
 ## Test data
 
 The builder's "Test data" button runs the rule over a fake folder instead of his own, so a rule

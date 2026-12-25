@@ -145,6 +145,8 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         put(KEY_SCHEMA, rule.schemaVersion)
         put("onNameTaken", rule.onNameTaken.name)
         put("trigger", encodeTrigger(rule.trigger))
+        rule.colour?.let { put("colour", it) }
+        rule.icon?.let { put("icon", it) }
         rule.grouping?.let { grouping ->
             put(
                 "grouping",
@@ -270,6 +272,8 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
             warnBeforePermanentDelete = json.optBoolean("warnBeforePermanentDelete", true),
             copyOnce = json.optBoolean("copyOnce", true),
             stopAbove = json.optInt("stopAbove", 0).coerceAtLeast(0),
+            colour = if (json.has("colour")) json.optInt("colour") else null,
+            icon = json.optString("icon").takeIf { it.isNotBlank() },
             grouping = json.optJSONObject("grouping")?.let { stored ->
                 val by = stored.optString("by")
                 val how = when {

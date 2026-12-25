@@ -403,6 +403,11 @@ internal fun AutomationsSection(
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        RuleMark(
+                            colour = entry.colour,
+                            icon = entry.icon,
+                            modifier = Modifier.padding(end = 10.dp),
+                        )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(entry.name, style = MaterialTheme.typography.titleSmall)
                             Text(
@@ -1165,6 +1170,13 @@ private fun RuleBuilder(
             ) { Text(stringResource(R.string.automation_save)) }
         }
         LiveCountLine(count = liveCount, looked = liveLooked, valid = problems.isEmpty())
+        RuleMarkChooser(
+            colour = draft.colour,
+            icon = draft.icon,
+            onColour = { chosen -> draft = draft.copy(colour = chosen) },
+            onIcon = { chosen -> draft = draft.copy(icon = chosen) },
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
 
         Column(
             modifier = Modifier

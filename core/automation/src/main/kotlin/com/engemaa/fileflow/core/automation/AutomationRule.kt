@@ -48,6 +48,15 @@ data class AutomationRule(
      * and the group decides how many of each thing the rule touches. Null means every match.
      */
     val grouping: GroupRule? = null,
+    /**
+     * The colour and the icon he gave the rule, so a list of them is read by eye.
+     *
+     * A colour is a plain ARGB value and an icon is a name from [RuleMarks], both null until he
+     * chooses one. They change nothing about what a rule does, which is why they are allowed to
+     * be missing: a rule with no mark is still a rule.
+     */
+    val colour: Int? = null,
+    val icon: String? = null,
     /** Warn before a permanent delete; "do not warn me again" turns this off. */
     val warnBeforePermanentDelete: Boolean = true,
     /** When on, a file this rule already copied is never copied again. */
