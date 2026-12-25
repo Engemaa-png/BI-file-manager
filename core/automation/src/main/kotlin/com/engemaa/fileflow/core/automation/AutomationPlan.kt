@@ -24,11 +24,49 @@ data class PlannedStep(
     val reason: String = "",
 )
 
+/**
+ * Which files of a set a rule keeps, and which it leaves alone.
+ *
+ * This is the "keep the newest APK" and "one of each duplicate" the design asks for, and it is
+ * a planning concern rather than a condition: the conditions decide what the rule is about, and
+ * the group decides how many of each thing it acts on.
+ */
+sealed interface Grouping {
+
+    /** By content, which is what makes a duplicate finder. Files with no hash are kept. */
+    data object ByHash : Grouping
+
+    /** By the name before a separator: photo-1.jpg and photo-2.jpg are one set. */
+    data class ByNameBefore(val separator: String) : Grouping
+}
+
+/** Which member of a set is kept. */
+enum class Keep { OLDEST, NEWEST }
+
+/** A set's worth of files, and how many of them survive. */
+data class GroupRule(
+    val grouping: Grouping,
+    val keep: Keep = Keep.OLDEST,
+    /** How many of each set to keep. One, unless he says otherwise. */
+    val howMany: Int = 1,
+)
+
+/** A file a group rule left alone, with the words for why. */
+data class SetAside(val file: AutomationFile, val reason: String)
+
 data class AutomationPlan(
     val ruleId: String,
     val steps: List<PlannedStep> = emptyList(),
     /** Files the rule looked at and left alone, so a preview can say how many it did not take. */
     val leftAlone: Int = 0,
+    /**
+     * Files a group rule set aside, each with its reason.
+     *
+     * They are listed rather than only counted: a plan that quietly drops files is a plan that
+     * cannot be approved honestly, and "kept the newest, set these two aside as older copies"
+     * is the sentence he needs to see.
+     */
+    val setAside: List<SetAside> = emptyList(),
     /** Whether a limit cut the list short, which the screen has to say rather than hide. */
     val truncated: Boolean = false,
     /**
@@ -67,7 +105,10 @@ object AutomationPlanner {
         limit: Int = DEFAULT_LIMIT,
     ): AutomationPlan {
         val matched = AutomationMatcher.matching(rule, files, now)
-        val taken = matched.take(limit.coerceAtLeast(1))
+        val grouped = rule.grouping?.let { grouped(it, matched) }
+        val kept = grouped?.first ?: matched
+        val setAside = grouped?.second.orEmpty()
+        val taken = kept.take(limit.coerceAtLeast(1))
         val steps = mutableListOf<PlannedStep>()
         val landings = mutableMapOf<String, Int>()
         taken.forEach { file ->
@@ -80,10 +121,63 @@ object AutomationPlanner {
         return AutomationPlan(
             ruleId = rule.id,
             steps = steps,
-            leftAlone = files.size - matched.size,
+            leftAlone = files.size - kept.size,
+            setAside = setAside,
             truncated = matched.size > taken.size,
             collisions = landings.filterValues { count -> count > 1 }.keys.sorted(),
         )
+    }
+
+    /**
+     * The files a group rule keeps, and the ones it sets aside with their reasons.
+     *
+     * A file that cannot be grouped - no hash, or no separator in its name - is kept: the rule
+     * cannot show that it is one of a set, and setting aside a file on a guess is exactly what
+     * this must not do. A set no bigger than what is kept is left entirely alone.
+     */
+    fun grouped(
+        rule: GroupRule,
+        matched: List<AutomationFile>,
+    ): Pair<List<AutomationFile>, List<SetAside>> {
+        val keep = rule.howMany.coerceAtLeast(1)
+        val keyed = matched.groupBy { file -> keyOf(rule.grouping, file) }
+        val kept = mutableListOf<AutomationFile>()
+        val setAside = mutableListOf<SetAside>()
+        keyed.forEach { (key, set) ->
+            if (key == null || set.size <= keep) {
+                kept += set
+                return@forEach
+            }
+            val ordered = set.sortedBy { it.modifiedAt ?: Long.MIN_VALUE }
+            val survivors = if (rule.keep == Keep.OLDEST) {
+                ordered.take(keep)
+            } else {
+                ordered.takeLast(keep)
+            }
+            kept += survivors
+            set.filterNot { it.id in survivors.map { kept -> kept.id } }.forEach { file ->
+                setAside += SetAside(
+                    file = file,
+                    reason = when (rule.keep) {
+                        Keep.OLDEST -> "set aside: another file in its group is older"
+                        Keep.NEWEST -> "set aside: another file in its group is newer"
+                    },
+                )
+            }
+        }
+        // The plan walks files in the order the matcher gave them, so a preview's rows do not
+        // jump around because of the grouping.
+        val order = matched.map { it.id }
+        return kept.sortedBy { order.indexOf(it.id) } to setAside
+    }
+
+    /** What a file is grouped by, or null when it cannot be grouped at all. */
+    private fun keyOf(grouping: Grouping, file: AutomationFile): String? = when (grouping) {
+        Grouping.ByHash -> file.contentHash?.takeIf { it.isNotBlank() }
+        is Grouping.ByNameBefore -> {
+            val at = file.name.indexOf(grouping.separator)
+            if (at <= 0) null else file.name.substring(0, at)
+        }
     }
 
     /**

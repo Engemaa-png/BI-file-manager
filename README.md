@@ -1910,6 +1910,18 @@ and says what to type: a misspelled action is answered with "moev is not an acti
 move?", an unknown field with the list of fields a rule can ask about, and anything the language
 does not read yet says so rather than being read as something else.
 
+## Grouping
+
+A rule can be about sets rather than single files. `group by hash` with `except oldest 1` is the
+duplicate finder, and `group by name_before("-")` with `except newest 1` keeps the newest of a
+series of APKs. It is a planning concern, not a condition: the conditions decide what the rule is
+about and the group decides how many of each thing it touches. A file that cannot be grouped - no
+hash, or no separator in its name - is kept, because the rule cannot show it is one of a set, and
+a set no bigger than what is kept is left alone. What a group sets aside is listed with its
+reason rather than only counted: a plan that quietly drops files is a plan nobody can approve
+honestly. The preview groups the same way the plan does, so it can never say five while the run
+acts on two.
+
 ## The live count
 
 The builder shows how many files the rule catches right now, and keeps it up to date while he

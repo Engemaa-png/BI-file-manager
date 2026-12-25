@@ -41,6 +41,13 @@ data class AutomationRule(
     val blocks: List<ConditionBlock> = emptyList(),
     val actions: List<AutomationAction> = emptyList(),
     val trigger: AutomationTrigger = AutomationTrigger.OnDemand,
+    /**
+     * Which files of a set the rule acts on, when it is about sets rather than single files.
+     *
+     * "Keep the newest APK" and "one of each duplicate" are this: the conditions find the files,
+     * and the group decides how many of each thing the rule touches. Null means every match.
+     */
+    val grouping: GroupRule? = null,
     /** Warn before a permanent delete; "do not warn me again" turns this off. */
     val warnBeforePermanentDelete: Boolean = true,
     /** When on, a file this rule already copied is never copied again. */

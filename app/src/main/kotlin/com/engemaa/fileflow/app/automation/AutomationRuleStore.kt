@@ -8,6 +8,9 @@ import com.engemaa.fileflow.core.automation.AutomationTrigger
 import com.engemaa.fileflow.core.automation.Condition
 import com.engemaa.fileflow.core.automation.ConditionBlock
 import com.engemaa.fileflow.core.automation.CopyMemory
+import com.engemaa.fileflow.core.automation.GroupRule
+import com.engemaa.fileflow.core.automation.Grouping
+import com.engemaa.fileflow.core.automation.Keep
 import com.engemaa.fileflow.core.automation.DeletionKind
 import com.engemaa.fileflow.core.automation.NumberComparison
 import com.engemaa.fileflow.core.automation.OnNameTaken
@@ -142,6 +145,21 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
         put(KEY_SCHEMA, rule.schemaVersion)
         put("onNameTaken", rule.onNameTaken.name)
         put("trigger", encodeTrigger(rule.trigger))
+        rule.grouping?.let { grouping ->
+            put(
+                "grouping",
+                JSONObject()
+                    .put(
+                        "by",
+                        when (val how = grouping.grouping) {
+                            Grouping.ByHash -> "hash"
+                            is Grouping.ByNameBefore -> "nameBefore:" + how.separator
+                        },
+                    )
+                    .put("keep", grouping.keep.name)
+                    .put("howMany", grouping.howMany),
+            )
+        }
         put("blocks", JSONArray().apply { rule.blocks.forEach { put(encodeBlock(it)) } })
         put("actions", JSONArray().apply { rule.actions.forEach { put(encodeAction(it)) } })
     }
@@ -252,6 +270,22 @@ class AutomationRuleStore(context: Context) : CopyMemoryStore {
             warnBeforePermanentDelete = json.optBoolean("warnBeforePermanentDelete", true),
             copyOnce = json.optBoolean("copyOnce", true),
             stopAbove = json.optInt("stopAbove", 0).coerceAtLeast(0),
+            grouping = json.optJSONObject("grouping")?.let { stored ->
+                val by = stored.optString("by")
+                val how = when {
+                    by == "hash" -> Grouping.ByHash
+                    by.startsWith("nameBefore:") ->
+                        Grouping.ByNameBefore(by.removePrefix("nameBefore:"))
+                    else -> null
+                }
+                how?.let {
+                    GroupRule(
+                        grouping = it,
+                        keep = if (stored.optString("keep") == "NEWEST") Keep.NEWEST else Keep.OLDEST,
+                        howMany = stored.optInt("howMany", 1).coerceAtLeast(1),
+                    )
+                }
+            },
             // A rule written before there was a version is version 1: that is the
             // only shape those builds wrote.
             schemaVersion = json.optInt(KEY_SCHEMA, AutomationRule.SCHEMA_VERSION)

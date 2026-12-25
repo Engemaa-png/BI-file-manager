@@ -6,7 +6,9 @@ import com.engemaa.fileflow.core.automation.ActionIds
 import com.engemaa.fileflow.core.automation.AutomationFile
 import com.engemaa.fileflow.core.automation.AutomationRule
 import com.engemaa.fileflow.core.automation.AutomationPaths
+import com.engemaa.fileflow.core.automation.AutomationPlanner
 import com.engemaa.fileflow.core.automation.AutomationScan
+import com.engemaa.fileflow.core.automation.SetAside
 import com.engemaa.fileflow.core.automation.FolderSource
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +60,8 @@ internal data class PreviewResult(
     val conflicts: List<String> = emptyList(),
     /** What the files add up to, in bytes. */
     val bytes: Long = 0L,
+    /** Files a group rule set aside, each with its reason. */
+    val setAside: List<SetAside> = emptyList(),
 )
 
 /**
@@ -71,12 +75,25 @@ internal data class PreviewResult(
 internal suspend fun previewRule(rule: AutomationRule): PreviewResult = withContext(Dispatchers.IO) {
     try {
         val (scan, matched) = AutomationScan.matching(rule, FileFolderSource(), hashOf = ::contentHashOf)
+        // The preview groups exactly as the plan does, so a preview can never say five while
+        // the run acts on two.
+        val grouping = rule.grouping
+        val kept: List<AutomationFile>
+        val setAside: List<SetAside>
+        if (grouping == null) {
+            kept = matched
+            setAside = emptyList()
+        } else {
+            val pair = AutomationPlanner.grouped(grouping, matched)
+            kept = pair.first
+            setAside = pair.second
+        }
         val destinations = rule.actions
             .filter { it.id == ActionIds.MOVE_TO || it.id == ActionIds.COPY_TO }
             .map { it.value(ActionIds.DESTINATION) }
         // A name already taken in the destination is the one thing a person cannot see
         // from a list of matches, and it is exactly what a run would refuse.
-        val conflicts = matched.flatMap { file ->
+        val conflicts = kept.flatMap { file ->
             destinations.mapNotNull { destination ->
                 if (destination.isBlank()) return@mapNotNull null
                 val folder = AutomationPaths.dated(destination, file.modifiedAt)
@@ -86,10 +103,11 @@ internal suspend fun previewRule(rule: AutomationRule): PreviewResult = withCont
         }.distinct()
 
         PreviewResult(
-            matched = matched,
-            reasons = matched.map { file -> AutomationExplainer.reason(rule, file) },
+            matched = kept,
+            reasons = kept.map { file -> AutomationExplainer.reason(rule, file) },
             conflicts = conflicts,
-            bytes = matched.sumOf { it.size },
+            bytes = kept.sumOf { it.size },
+            setAside = setAside,
             looked = scan.files.size,
             truncated = scan.truncated,
             unreadable = scan.unreadable,

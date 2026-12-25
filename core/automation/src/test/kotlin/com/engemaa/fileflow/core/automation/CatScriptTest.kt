@@ -168,6 +168,56 @@ class CatScriptTest {
     }
 
     @Test
+    fun `group by hash keeps one of each duplicate set`() {
+        val rule = rule(
+            """
+            rule "dupes" {
+              from "/d"
+              group by hash except oldest 1
+              do quarantine
+            }
+            """.trimIndent(),
+        )
+        assertEquals(
+            GroupRule(Grouping.ByHash, Keep.OLDEST, 1),
+            rule.grouping,
+        )
+    }
+
+    @Test
+    fun `group by name before a separator keeps the newest`() {
+        val rule = rule(
+            """
+            rule "apks" {
+              from "/d"
+              group by name_before("-") except newest 2
+              do quarantine
+            }
+            """.trimIndent(),
+        )
+        assertEquals(
+            GroupRule(Grouping.ByNameBefore("-"), Keep.NEWEST, 2),
+            rule.grouping,
+        )
+    }
+
+    @Test
+    fun `a group it cannot read says what a group looks like`() {
+        val error = errors(
+            """
+            rule "x" {
+              from "/d"
+              group by colour
+              do quarantine
+            }
+            """.trimIndent(),
+        ).single()
+        assertEquals(3, error.line)
+        assertTrue(error.message.contains("hash"))
+        assertTrue(error.message.contains("name_before"))
+    }
+
+    @Test
     fun `an unclosed quote is caught where it starts`() {
         val error = errors(
             """

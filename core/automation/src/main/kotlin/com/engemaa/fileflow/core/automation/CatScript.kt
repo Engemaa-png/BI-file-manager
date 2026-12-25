@@ -147,6 +147,7 @@ object CatScript {
         private val conditions = mutableListOf<Condition>()
         private val actions = mutableListOf<AutomationAction>()
         private var limit = 0
+        private var grouping: GroupRule? = null
 
         fun parse(): CatScriptResult {
             while (index < tokens.size) {
@@ -187,11 +188,7 @@ object CatScript {
                     token.text == "where" -> readWhere(token)
                     token.text == "do" -> readAction(token)
                     token.text == "limit" -> readLimit(token)
-                    token.text == "group" -> errors += CatScriptError(
-                        token.line,
-                        token.column,
-                        "group by is not read yet; for now it has to be a rule of its own",
-                    ).also { skipLine() }
+                    token.text == "group" -> readGroup(token)
                     else -> {
                         errors += CatScriptError(
                             token.line,
@@ -236,6 +233,7 @@ object CatScript {
                 },
                 actions = actions.toList(),
                 trigger = trigger,
+                grouping = grouping,
                 stopAbove = limit,
             )
             return CatScriptResult.Read(rule, notes.toList())
@@ -580,6 +578,76 @@ object CatScript {
                 return null
             }
             return argument.text
+        }
+
+        /**
+         * `group by hash except oldest 1`, `group by name_before("-") except newest 2`.
+         *
+         * The words are his design's: what makes a set, and which of the set survives.
+         */
+        private fun readGroup(at: Token) {
+            index++ // group
+            val by = tokens.getOrNull(index)
+            if (by == null || !by.text.equals("by", true)) {
+                errors += CatScriptError(at.line, at.column, "group by what? hash or name_before(\"-\")")
+                skipLine()
+                return
+            }
+            index++
+            val what = tokens.getOrNull(index)
+            val chosen: Grouping? = when {
+                what == null -> null
+                what.text.equals("hash", true) -> { index++; Grouping.ByHash }
+                what.text.equals("name_before", true) -> {
+                    val open = tokens.getOrNull(index + 1)
+                    val separator = tokens.getOrNull(index + 2)
+                    val close = tokens.getOrNull(index + 3)
+                    if (open?.kind == Kind.LPAREN && separator?.kind == Kind.STRING &&
+                        close?.kind == Kind.RPAREN
+                    ) {
+                        index += 4
+                        Grouping.ByNameBefore(separator.text)
+                    } else {
+                        null
+                    }
+                }
+                else -> null
+            }
+            if (chosen == null) {
+                errors += CatScriptError(
+                    at.line,
+                    at.column,
+                    "group by what? hash or name_before(\"-\")",
+                )
+                skipLine()
+                return
+            }
+            var keep = Keep.OLDEST
+            var howMany = 1
+            val except = tokens.getOrNull(index)
+            if (except != null && except.kind == Kind.WORD && except.text.equals("except", true)) {
+                val which = tokens.getOrNull(index + 1)
+                val number = tokens.getOrNull(index + 2)
+                val chosenKeep = when {
+                    which?.text?.equals("oldest", true) == true -> Keep.OLDEST
+                    which?.text?.equals("newest", true) == true -> Keep.NEWEST
+                    else -> null
+                }
+                if (chosenKeep == null || number?.kind != Kind.NUMBER) {
+                    errors += CatScriptError(
+                        except.line,
+                        except.column,
+                        "except what? except oldest 1 or except newest 1",
+                    )
+                    skipLine()
+                    return
+                }
+                keep = chosenKeep
+                howMany = number.text.toInt()
+                index += 3
+            }
+            grouping = GroupRule(grouping = chosen, keep = keep, howMany = howMany)
+            skipLine()
         }
 
         private fun readLimit(at: Token) {
