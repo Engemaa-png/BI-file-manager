@@ -1343,4 +1343,5 @@
     <string name="catscript_reads">It reads as "%1$s"</string>
     <string name="catscript_reads_body">%1$d folders, %2$d conditions, %3$d actions.</string>
     <string name="catscript_dry_run_first">A script arrives switched off and waits for a dry run, so you see what it would do on your own folders first.</string>
+    <string name="automation_test_data">Test data</string>
 </resources>

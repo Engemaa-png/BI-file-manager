@@ -1468,6 +1468,22 @@ private fun RuleBuilder(
                 )
             }
 
+            OutlinedButton(
+                onClick = {
+                    // The fake set, not his folders: the cases that decide the answer are in
+                    // it, so a rule that looks right here is not right by accident.
+                    preview = previewOver(
+                        draft.copy(
+                            folders = com.engemaa.fileflow.core.automation.AutomationTestData.folders(),
+                        ),
+                        com.engemaa.fileflow.core.automation.AutomationTestData.files(),
+                    )
+                    triedAgainst = null
+                },
+            ) {
+                Text(stringResource(R.string.automation_test_data))
+            }
+
             if (problems.isNotEmpty()) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(10.dp)) {

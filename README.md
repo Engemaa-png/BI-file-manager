@@ -1910,6 +1910,16 @@ and says what to type: a misspelled action is answered with "moev is not an acti
 move?", an unknown field with the list of fields a rule can ask about, and anything the language
 does not read yet says so rather than being read as something else.
 
+## Test data
+
+The builder's "Test data" button runs the rule over a fake folder instead of his own, so a rule
+can be tried without pointing it at anything of his. The set is built to answer honestly rather
+than to flatter the rule: files that match, files that miss an age or size boundary by a day or a
+byte, two copies of one content and a third that differs by a byte, a series for a group by name,
+two files that want the same name after a rename, a file that is not the usual type, a folder,
+and an empty folder. It goes through the same matcher, grouping and planner as a real preview, so
+what he learns from the fake set is true of the real one.
+
 ## Grouping
 
 A rule can be about sets rather than single files. `group by hash` with `except oldest 1` is the

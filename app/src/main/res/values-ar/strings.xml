@@ -1431,4 +1431,5 @@
     <string name="catscript_reads">بتتقرا كقاعدة "%1$s"</string>
     <string name="catscript_reads_body">%1$d فولدرات، %2$d شروط، %3$d أوامر.</string>
     <string name="catscript_dry_run_first">السكربت بييجي مقفول ومستني تجربة على بيانات وهمية، عشان تشوف هيعمل إيه في فولدراتك الأول.</string>
+    <string name="automation_test_data">بيانات تجريبية</string>
 </resources>

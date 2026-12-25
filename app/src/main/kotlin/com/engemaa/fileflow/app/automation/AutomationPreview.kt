@@ -141,3 +141,40 @@ internal data class LiveCount(
         }
     }
 }
+
+/**
+ * The same preview, over a set of files instead of the folders on the phone.
+ *
+ * It exists for the test data button: a rule can be tried on a fake folder that holds the cases
+ * which decide the answer, without pointing it at anything of his. It goes through the same
+ * matcher, the same grouping and the same planner, so what he learns from the fake set is true
+ * of the real one.
+ */
+internal fun previewOver(
+    rule: AutomationRule,
+    files: List<AutomationFile>,
+    now: java.time.Instant = java.time.Instant.now(),
+): PreviewResult {
+    val matched = com.engemaa.fileflow.core.automation.AutomationMatcher.matching(rule, files, now)
+    val grouping = rule.grouping
+    val kept: List<AutomationFile>
+    val setAside: List<SetAside>
+    if (grouping == null) {
+        kept = matched
+        setAside = emptyList()
+    } else {
+        val pair = AutomationPlanner.grouped(grouping, matched)
+        kept = pair.first
+        setAside = pair.second
+    }
+    val plan = AutomationPlanner.plan(rule, files, now)
+    return PreviewResult(
+        matched = kept,
+        reasons = kept.map { file -> AutomationExplainer.reason(rule, file, now) },
+        looked = files.size,
+        truncated = plan.truncated,
+        conflicts = plan.collisions,
+        bytes = kept.sumOf { it.size },
+        setAside = setAside,
+    )
+}
