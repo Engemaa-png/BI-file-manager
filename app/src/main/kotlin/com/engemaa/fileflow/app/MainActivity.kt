@@ -77,10 +77,12 @@ class MainActivity : ComponentActivity() {
         // An archive or a text file opened from another app arrives as a view intent. Each
         // one is told apart by its type and its name, so a note does not land in the
         // archive viewer and a zip does not land in the text editor.
-        incomingArchive = archiveFrom(intent)
-        // A .cat file opened from another app is a rule, not a note: it goes to the script
-        // editor with its text in the field, and the automations place is what opens.
+        // A .cat file opened from another app is a rule, not a note and not an archive: it goes
+        // to the script editor with its text in the field, and the automations place is what
+        // opens. The other two routes are told it is not theirs, so a provider that guesses the
+        // wrong type cannot send the same file down two paths at once.
         val script = scriptFrom(intent)
+        incomingArchive = if (script == null) archiveFrom(intent) else null
         incomingText = if (script == null) textFrom(intent) else null
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
@@ -186,10 +188,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        incomingArchive = archiveFrom(intent)
-        // A .cat file opened from another app is a rule, not a note: it goes to the script
-        // editor with its text in the field, and the automations place is what opens.
+        // A .cat file opened from another app is a rule, not a note and not an archive: it goes
+        // to the script editor with its text in the field, and the automations place is what
+        // opens. The other two routes are told it is not theirs, so a provider that guesses the
+        // wrong type cannot send the same file down two paths at once.
         val script = scriptFrom(intent)
+        incomingArchive = if (script == null) archiveFrom(intent) else null
         incomingText = if (script == null) textFrom(intent) else null
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
