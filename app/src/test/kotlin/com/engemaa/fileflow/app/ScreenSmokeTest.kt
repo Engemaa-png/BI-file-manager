@@ -298,6 +298,8 @@ class ScreenSmokeTest {
                 }
             }
         }
+        // The templates have their own tab now, so the test opens it first.
+        compose.onAllNodesWithText("Templates")[0].performClick()
         compose.onNodeWithText("Start from a template").assertIsDisplayed()
         compose.onNodeWithText("Old APKs").assertIsDisplayed()
         compose.onNodeWithText("Organize by date").assertIsDisplayed()
