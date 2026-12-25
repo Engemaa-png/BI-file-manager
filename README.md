@@ -1588,6 +1588,12 @@ Three files in `docs` describe it:
   same list sits at the top of the editor, where Keep is, because that is where a draft
   exists to be kept. He kept a theme, came back out, and found no sign of it - the list
   lived only inside the editor, so keeping one looked like saving a name and nothing else.
+- Leaving the theme editor with unsaved changes asks on every way out, not only the back
+  arrow: the system back gesture is caught too, and leaving a part keeps what he changed in
+  that part rather than reverting it in silence (Cancel is how a part is thrown away). It
+  used to warn on the arrow alone, which is a warning he learns to trust and then loses an
+  edit to. A process killed while the editor is open still loses the draft: nothing is
+  written until Save.
 - Nothing an editor does reaches the app until Save. He edits a copy, so a colour he
   does not like is left behind by Cancel, and cancelling one section keeps what he had
   already done in the others. Leaving the editor with unsaved changes asks whether to

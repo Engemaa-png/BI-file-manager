@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.app.screens
 
 import androidx.annotation.StringRes
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -95,6 +96,20 @@ internal fun ThemeEditor(
     // tab that opens a page holding them, their names and the way to add one.
     var showingThemes by remember { mutableStateOf(false) }
     val changed = draft != saved
+
+    // Every way out asks, not only the arrow. The system back gesture left the editor
+    // without a word before this, which is the hole he was describing: a warning on one way
+    // out and not on another teaches him to trust it and then loses an edit. It is declared
+    // here, above the branches that return early for a part or the saved themes, because a
+    // handler written below them would never be registered while one of them is open.
+    BackHandler {
+        when {
+            showingThemes -> showingThemes = false
+            editing != null -> editing = null
+            changed -> askingToSave = true
+            else -> onClose()
+        }
+    }
 
     if (showingThemes) {
         SavedThemesScreen(
@@ -349,7 +364,10 @@ private fun ThemeSectionScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onPreview(null); onCancel() }) {
+            // Back keeps what he changed in this part and returns to the list, where the
+            // one Save and the warning live. It used to revert this part in silence, which
+            // is an edit lost without a word - the thing he asked to be warned about.
+            IconButton(onClick = { onPreview(null); onSave() }) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.theme_editor_back_to_theme),
