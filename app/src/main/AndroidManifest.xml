@@ -76,6 +76,7 @@
             <!-- A CatScript rule: a .cat file opened from anywhere arrives as a rule, and the
                  app reads it rather than asking what to do with it. The ending is the clue a
                  file manager gives; the type is whatever it claims, so both are accepted. -->
+            <!-- A provider that knows our own type: nothing else needs saying. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -83,15 +84,35 @@
                 <data android:scheme="content" />
                 <data android:scheme="file" />
                 <data android:mimeType="application/x-catfe-rule" />
-                <data android:pathPattern=".*\\.cat" />
             </intent-filter>
+            <!-- A file manager that hands over a path ending in .cat with any type at all. No
+                 mimeType is declared here on purpose: declaring one would narrow the filter to
+                 that type, and the ending is the only clue most file managers give. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" />
                 <data android:scheme="file" />
+                <data android:pathPattern=".*\\.cat" />
+            </intent-filter>
+            <!-- Sharing a script to Catfe, which is how most apps offer "open with" on Android
+                 today: the type is ours, or a name ending in .cat with the type an app guessed. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/x-catfe-rule" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.cat" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
                 <data android:pathPattern=".*\\.cat" />
             </intent-filter>
 

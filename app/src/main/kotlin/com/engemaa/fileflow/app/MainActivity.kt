@@ -26,6 +26,8 @@ import com.engemaa.fileflow.app.screens.CrashScreen
 import com.engemaa.fileflow.app.services.IndexRebuildSchedule
 
 /** The single activity. All screens are Compose. */
+private const val SCRIPT_TYPE = "application/x-catfe-rule"
+
 class MainActivity : ComponentActivity() {
 
     // The language is not applied here.
@@ -76,12 +78,13 @@ class MainActivity : ComponentActivity() {
         // one is told apart by its type and its name, so a note does not land in the
         // archive viewer and a zip does not land in the text editor.
         incomingArchive = archiveFrom(intent)
-        incomingText = textFrom(intent)
-        openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
-        openPanel = ShortcutTarget.of(intent)
         // A .cat file opened from another app is a rule, not a note: it goes to the script
         // editor with its text in the field, and the automations place is what opens.
-        scriptFrom(intent)?.let { uri ->
+        val script = scriptFrom(intent)
+        incomingText = if (script == null) textFrom(intent) else null
+        openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
+        openPanel = ShortcutTarget.of(intent)
+        script?.let { uri ->
             readScript(uri)
             openPanel = ShortcutTarget.AUTOMATIONS
         }
@@ -184,12 +187,13 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         incomingArchive = archiveFrom(intent)
-        incomingText = textFrom(intent)
-        openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
-        openPanel = ShortcutTarget.of(intent)
         // A .cat file opened from another app is a rule, not a note: it goes to the script
         // editor with its text in the field, and the automations place is what opens.
-        scriptFrom(intent)?.let { uri ->
+        val script = scriptFrom(intent)
+        incomingText = if (script == null) textFrom(intent) else null
+        openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
+        openPanel = ShortcutTarget.of(intent)
+        script?.let { uri ->
             readScript(uri)
             openPanel = ShortcutTarget.AUTOMATIONS
         }
@@ -217,13 +221,37 @@ class MainActivity : ComponentActivity() {
             null
         }
 
-    /** The uri, when the app was opened to look at a CatScript rule. */
-    private fun scriptFrom(intent: Intent?): Uri? =
-        if (IncomingFile.isView(intent?.action)) {
-            intent?.data?.takeIf { uri -> IncomingFile.isScript(uri.lastPathSegment) }
-        } else {
-            null
-        }
+    /**
+     * The uri, when the app was opened to look at a CatScript rule.
+     *
+     * A file manager hands over a content uri whose path is an opaque id, so the ending is
+     * usually nowhere in the uri: the name comes from the provider itself, and the type is
+     * checked too for a provider that knows our own type. A share target is accepted as well as
+     * an open, because that is how most apps offer "open with" on Android now.
+     */
+    private fun scriptFrom(intent: Intent?): Uri? {
+        if (intent == null) return null
+        val uri = when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> @Suppress("DEPRECATION")
+            intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+            else -> null
+        } ?: return null
+        if (intent.type == SCRIPT_TYPE) return uri
+        val name = displayNameOf(uri) ?: uri.lastPathSegment
+        return if (IncomingFile.isScript(name)) uri else null
+    }
+
+    /** The name the provider gives a file, which a content uri does not carry in its path. */
+    private fun displayNameOf(uri: Uri): String? = runCatching {
+        contentResolver.query(
+            uri,
+            arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),
+            null,
+            null,
+            null,
+        )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+    }.getOrNull()
 
     /**
      * Reads a .cat file into the editor's hands.

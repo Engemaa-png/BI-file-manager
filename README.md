@@ -1973,6 +1973,13 @@ what the queue does instead, keeping one of each set, trying a rule on test data
 itself, what a script can and cannot do, and what the editor says when a script is wrong. They are
 data in `Guide.groups` like every other entry, so the test that walks the guide checks them.
 
+## One scroll container, never two
+
+The script editor is drawn inside the settings column, which already scrolls, so it has no scroll
+of its own and no `fillMaxSize`. A scroll container inside a scroll container is measured with an
+infinite height and throws, which is what took the app down when the Script tab was opened on his
+phone; the fix is the nesting, not a height.
+
 ## Folder names in the script editor
 
 While a `from "` line is being written, the editor offers the folders that continue what he typed.
@@ -1996,6 +2003,17 @@ hash or bin condition, a regular expression, a rebuild of an index group or a ti
 answered with the reason in words rather than with a script that would read back as a different
 rule. A wrong script is worse than no script, because it looks like the rule he made. The round
 trip is tested: what the writer says, read back by the reader, is the same rule.
+
+## A .cat file opens as a rule, and how that is declared
+
+The manifest declares the ending by name as well as a type of its own
+(`application/x-catfe-rule`), and it declares three kinds of intent: a view of a path ending in
+`.cat` with no type constraint (declaring a type there would narrow the filter to it, and the
+ending is the only clue most file managers give), a view of our own type, and share targets for
+our type and for a name ending in `.cat` - sharing is how most apps offer "open with" on Android
+now. The activity does not trust the uri's path for the name either: a content uri from a file
+manager is usually an opaque id, so the name is read from the provider with the display-name
+column, and the file is never read as a note.
 
 ## A .cat file opens as a rule
 
