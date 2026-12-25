@@ -20,7 +20,7 @@ import com.engemaa.fileflow.app.R
  * more than the rule reads, because a confident number that is wrong is worse than no number.
  */
 @Composable
-fun LiveCountLine(
+internal fun LiveCountLine(
     count: LiveCount?,
     looked: Boolean,
     valid: Boolean,
