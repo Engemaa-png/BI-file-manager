@@ -29,6 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.TextFieldValue
@@ -74,6 +77,19 @@ fun CatScriptScreen(
     val result = remember(script) { CatScript.read(script, id = UUID.randomUUID().toString()) }
     // The key strip: the words a script is made of, so they do not have to be typed.
     val strip = listOf("where", "and", "do", "group", "limit", "{", "}", "\"")
+    // Folder names, read from the folder the from line points into: what is offered is a path
+    // that exists, and an unreadable folder offers nothing rather than an invented one.
+    var folders by remember { mutableStateOf<List<String>>(emptyList()) }
+    val typed = CatScriptFolders.typedPath(script)
+    LaunchedEffect(typed) {
+        folders = if (typed == null) {
+            emptyList()
+        } else {
+            withContext(Dispatchers.IO) {
+                CatScriptFolders.suggest(typed, startFolder)
+            }
+        }
+    }
     val read = result as? CatScriptResult.Read
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -117,6 +133,36 @@ fun CatScriptScreen(
                     .fillMaxWidth()
                     .heightIn(min = 240.dp),
             )
+            if (folders.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    folders.forEach { folder ->
+                        TextButton(
+                            onClick = {
+                                // The whole path replaces what he was typing, so the line reads
+                                // as a path rather than as a path glued to a half word.
+                                val text = field.text
+                                val at = text.lastIndexOf("from \"")
+                                if (at >= 0) {
+                                    val start = at + "from \"".length
+                                    val end = text.indexOf('"', start).let {
+                                        if (it < 0) text.length else it
+                                    }
+                                    val updated = text.substring(0, start) + folder + text.substring(end)
+                                    field = TextFieldValue(
+                                        text = updated,
+                                        selection = TextRange(start + folder.length),
+                                    )
+                                }
+                            },
+                        ) { Text(folder.substringAfterLast('/'), fontFamily = FontFamily.Monospace) }
+                    }
+                }
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

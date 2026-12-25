@@ -1918,6 +1918,14 @@ what the queue does instead, keeping one of each set, trying a rule on test data
 itself, what a script can and cannot do, and what the editor says when a script is wrong. They are
 data in `Guide.groups` like every other entry, so the test that walks the guide checks them.
 
+## Folder names in the script editor
+
+While a `from "` line is being written, the editor offers the folders that continue what he typed.
+The list is read from the folder the path points into, so a suggestion is a path that exists; a
+folder that cannot be read offers nothing rather than an invented name. Tapping one replaces what
+he was typing with the whole path, so the line reads as a path rather than as a path glued to half
+a word.
+
 ## A rule shown as code
 
 Anything made by tapping is shown as a script in the builder, read-only, with a copy action:
