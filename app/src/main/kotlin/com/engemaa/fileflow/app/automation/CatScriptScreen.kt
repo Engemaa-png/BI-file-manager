@@ -53,11 +53,13 @@ fun CatScriptScreen(
     startFolder: String,
     onSave: (AutomationRule) -> Unit,
     onClose: () -> Unit,
+    /** A script to open with, from a .cat file he tapped; null starts from the example. */
+    initial: String? = null,
     modifier: Modifier = Modifier,
 ) {
-    var field by remember {
+    var field by remember(initial) {
         mutableStateOf(
-            TextFieldValue(
+            TextFieldValue(initial ?: 
                 buildString {
                     appendLine("rule \"\" {")
                     if (startFolder.isNotBlank()) appendLine("  from \"$startFolder\" recursive")

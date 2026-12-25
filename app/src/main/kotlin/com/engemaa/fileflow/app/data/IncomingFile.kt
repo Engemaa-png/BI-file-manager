@@ -29,7 +29,10 @@ object IncomingFile {
         return ending == "zip" || ending == "7z"
     }
 
+    /** Whether a viewed file is a CatScript rule: a .cat file, whatever type it claims. */
+    fun isScript(name: String?): Boolean = TextFiles.extensionOf(name) == "cat"
+
     /** Whether a viewed file is a text to read in the editor. */
     fun isText(type: String?, name: String?): Boolean =
-        !isArchive(type, name) && TextFiles.wantsIncoming(name, type)
+        !isArchive(type, name) && !isScript(name) && TextFiles.wantsIncoming(name, type)
 }

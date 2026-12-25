@@ -5,15 +5,19 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.activity.enableEdgeToEdge
 import com.engemaa.fileflow.app.data.IncomingFile
+import com.engemaa.fileflow.app.data.PendingScript
 import com.engemaa.fileflow.app.automation.AutomationNotifications
 import com.engemaa.fileflow.app.automation.AutomationRunStore
 import com.engemaa.fileflow.app.screens.CrashLog
@@ -74,6 +78,12 @@ class MainActivity : ComponentActivity() {
         incomingText = textFrom(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
+        // A .cat file opened from another app is a rule, not a note: it goes to the script
+        // editor with its text in the field, and the automations place is what opens.
+        scriptFrom(intent)?.let { uri ->
+            readScript(uri)
+            openPanel = ShortcutTarget.AUTOMATIONS
+        }
         // A run the app was killed in the middle of is closed here, once, rather than
         // left saying it is still going.
         AutomationRunStore(this).closeOpenRuns()
@@ -176,6 +186,12 @@ class MainActivity : ComponentActivity() {
         incomingText = textFrom(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
+        // A .cat file opened from another app is a rule, not a note: it goes to the script
+        // editor with its text in the field, and the automations place is what opens.
+        scriptFrom(intent)?.let { uri ->
+            readScript(uri)
+            openPanel = ShortcutTarget.AUTOMATIONS
+        }
     }
 
     /** The uri, when the app was opened to view an archive from somewhere else. */

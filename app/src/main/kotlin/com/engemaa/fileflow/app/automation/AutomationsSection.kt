@@ -114,6 +114,19 @@ internal fun AutomationsSection(
     var transferMessage by remember { mutableStateOf<String?>(null) }
     /** Which of the three ways in is on screen: the rules, the templates, or a script. */
     var tab by remember { mutableIntStateOf(0) }
+    /**
+     * A .cat file he tapped arrives before this screen exists, so it waits and is taken here:
+     * the editor opens on the script tab with the file's text in the field and its errors
+     * showing, which is what "the file opens as a rule" means.
+     */
+    var openedScript by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        val pending = com.engemaa.fileflow.app.data.PendingScript.take()
+        if (pending != null) {
+            openedScript = pending
+            tab = TAB_SCRIPT
+        }
+    }
     val exportRules = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
@@ -706,8 +719,13 @@ internal fun AutomationsSection(
         if (tab == TAB_SCRIPT) {
             CatScriptScreen(
                 startFolder = startFolder,
-                onClose = { tab = TAB_RULES },
+                initial = openedScript,
+                onClose = {
+                    openedScript = null
+                    tab = TAB_RULES
+                },
                 onSave = { scripted ->
+                    openedScript = null
                     tab = TAB_RULES
                     // A script arrives switched off and needing a dry run: a rule he has not
                     // seen work on his own folders is a rule he has not seen.

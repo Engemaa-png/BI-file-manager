@@ -1918,6 +1918,17 @@ what the queue does instead, keeping one of each set, trying a rule on test data
 itself, what a script can and cannot do, and what the editor says when a script is wrong. They are
 data in `Guide.groups` like every other entry, so the test that walks the guide checks them.
 
+## A .cat file opens as a rule
+
+A `.cat` file tapped in another app arrives as a view intent, and the manifest declares the
+ending by name as well as a type, because a file manager usually hands over
+`application/octet-stream` with the name as the only clue. The activity reads it and leaves it in
+`PendingScript`; the automations screen takes it, opens the script tab and puts the text in the
+field with its errors showing. That is what "opens as a rule" means here: no import dialog, no
+question about what to do with the file - the file is the rule, and saving it leaves it switched
+off and waiting for a dry run. A `.cat` file is never treated as a note, whatever type its
+provider claims.
+
 ## The three ways in
 
 The automations screen is three tabs rather than one column: the rules he has, the templates to

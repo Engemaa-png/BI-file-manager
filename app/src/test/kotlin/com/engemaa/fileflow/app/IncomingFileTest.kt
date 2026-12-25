@@ -61,4 +61,12 @@ class IncomingFileTest {
         assertFalse(IncomingFile.isView(Intent.ACTION_SEND))
         assertFalse(IncomingFile.isView(null))
     }
+
+    @Test
+    fun `a cat file is a rule, not a note`() {
+        assertTrue(IncomingFile.isScript("old-apks.cat"))
+        assertTrue(IncomingFile.isScript("/storage/emulated/0/Download/old-apks.cat"))
+        assertFalse(IncomingFile.isScript("note.txt"))
+        assertFalse(IncomingFile.isText("text/plain", "old-apks.cat"))
+    }
 }

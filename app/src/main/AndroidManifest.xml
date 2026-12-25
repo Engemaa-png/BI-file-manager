@@ -73,6 +73,28 @@
                 <data android:pathPattern=".*\\.7Z" />
             </intent-filter>
 
+            <!-- A CatScript rule: a .cat file opened from anywhere arrives as a rule, and the
+                 app reads it rather than asking what to do with it. The ending is the clue a
+                 file manager gives; the type is whatever it claims, so both are accepted. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/x-catfe-rule" />
+                <data android:pathPattern=".*\\.cat" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.cat" />
+            </intent-filter>
+
             <!-- So the app shows up in the open-with list for a text file: txt and md at the
                  least, by type and by ending, because a file manager often hands a note over
                  as application/octet-stream with the name as the only clue. -->
