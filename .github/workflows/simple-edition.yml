@@ -1,0 +1,75 @@
+name: Simple edition
+
+# The simple edition is this repository with one folder deleted: extras/. It is built here, on
+# every push, so the arrangement is checked continuously - if deleting the folder ever stopped
+# being a complete way to build the app, this job fails instead of quietly shipping an edition
+# that still contains the extras.
+#
+# It never touches the release. Only the full edition is published, and the simple one will not
+# ship until he has tested everything in a release.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the simple edition
+    runs-on: ubuntu-latest
+    steps:
+      - name: Match the repository object format
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Delete the extras folder
+        # The whole difference between the editions. Everything below is a check that the build
+        # really is the simple one now.
+        run: rm -rf extras
+
+      - name: Fail if the extras module is still part of the build
+        run: |
+          set -euo pipefail
+          if ./gradlew projects --console=plain -q | grep -q ':extras'; then
+            echo "::error::the :extras module is still in the build after the folder was deleted"
+            exit 1
+          fi
+          echo "the extras module is not in the build"
+
+      - name: Fail if the app still depends on the extras module
+        run: |
+          set -euo pipefail
+          if ./gradlew :app:dependencies --configuration debugCompileClasspath --console=plain -q \
+              | grep -q 'project :extras'; then
+            echo "::error::the app still takes the extras module as a dependency"
+            exit 1
+          fi
+          echo "the app does not depend on the extras module"
+
+      - name: Test and build the simple edition
+        # The property is what puts -simple in the versionName, so the two APKs can be told apart
+        # on a phone while they share a versionCode.
+        run: ./gradlew testDebugUnitTest assembleDebug -Pfileflow.simpleEdition=true
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: catfe-debug-apk-simple
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
