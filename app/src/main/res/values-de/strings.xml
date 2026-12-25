@@ -1346,4 +1346,5 @@
     <string name="section_plugins_summary">Was dieser Build über die App hinaus mitbringt.</string>
     <string name="extras_none">Dieser Build hat keine Extras.</string>
     <string name="extras_coming_soon">Demnächst</string>
+    <string name="catscript_unreadable">Die Datei kam an, konnte aber nicht gelesen werden. Öffne sie erneut aus der App, die sie hat, oder füge ihren Text in den Editor ein.</string>
 </resources>

@@ -1459,4 +1459,5 @@
     <string name="section_plugins_summary">اللي البيلد ده شايله زيادة عن التطبيق نفسه.</string>
     <string name="extras_none">البيلد ده مفيهوش إضافات.</string>
     <string name="extras_coming_soon">قريبًا</string>
+    <string name="catscript_unreadable">الملف وصل بس مقدرتش أقراه. افتحه تاني من التطبيق اللي فيه، أو انقل نصه في المحرر.</string>
 </resources>

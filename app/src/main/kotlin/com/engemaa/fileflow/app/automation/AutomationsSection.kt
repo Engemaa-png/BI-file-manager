@@ -126,11 +126,22 @@ internal fun AutomationsSection(
      * showing, which is what "the file opens as a rule" means.
      */
     var openedScript by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        val pending = com.engemaa.fileflow.app.data.PendingScript.take()
-        if (pending != null) {
-            openedScript = pending
+    var scriptUnreadable by remember { mutableStateOf(false) }
+    // Watched, not read once: the file is read off the main thread and arrives after this screen
+    // has composed, so looking once would find nothing and open an empty editor.
+    val pendingScript by com.engemaa.fileflow.app.data.PendingScript.text.collectAsState()
+    val scriptProblem by com.engemaa.fileflow.app.data.PendingScript.problem.collectAsState()
+    LaunchedEffect(pendingScript, scriptProblem) {
+        pendingScript?.let { text ->
+            openedScript = text
+            scriptUnreadable = false
             tab = TAB_SCRIPT
+            com.engemaa.fileflow.app.data.PendingScript.clear()
+        }
+        if (scriptProblem) {
+            scriptUnreadable = true
+            tab = TAB_SCRIPT
+            com.engemaa.fileflow.app.data.PendingScript.clear()
         }
     }
     val exportRules = rememberLauncherForActivityResult(
@@ -727,6 +738,13 @@ internal fun AutomationsSection(
         }
 
         if (tab == TAB_SCRIPT) {
+            if (scriptUnreadable) {
+                Text(
+                    text = stringResource(R.string.catscript_unreadable),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             CatScriptScreen(
                 startFolder = startFolder,
                 initial = openedScript,

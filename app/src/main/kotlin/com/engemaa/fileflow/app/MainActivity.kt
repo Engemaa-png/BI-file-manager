@@ -260,13 +260,17 @@ class MainActivity : ComponentActivity() {
      * like the file was empty rather than like the app was not allowed to open it.
      */
     private fun readScript(uri: Uri) {
+        // The grant that comes with a view intent lasts while this activity does, which is long
+        // enough for one read; a provider that withholds it fails here and says so.
         lifecycleScope.launch {
             val text = withContext(Dispatchers.IO) {
                 runCatching {
                     contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 }.getOrNull()
             }
-            if (!text.isNullOrBlank()) PendingScript.offer(text)
+            // A read that failed or came back empty says so: an editor that opens with nothing
+            // in it looks like the file was empty rather than like the app could not open it.
+            if (text.isNullOrBlank()) PendingScript.failed() else PendingScript.offer(text)
         }
     }
 }
