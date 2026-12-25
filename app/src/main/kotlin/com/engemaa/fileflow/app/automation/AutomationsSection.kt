@@ -38,6 +38,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.model.Numbers
 import com.engemaa.fileflow.core.bin.BinKeeper
@@ -1124,6 +1126,7 @@ private fun RuleBuilder(
     var hashing by remember { mutableStateOf<Condition.Hash?>(null) }
     var hashProblem by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     val pickFile = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -1541,6 +1544,39 @@ private fun RuleBuilder(
                 },
             ) {
                 Text(stringResource(R.string.automation_test_data))
+            }
+
+            // Anything made by tapping is shown as code, and a rule the language cannot say
+            // yet is told so rather than shown as a script that would read back differently.
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(10.dp)) {
+                    Text(
+                        stringResource(R.string.automation_as_script),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    when (val written = remember(draft) { CatScriptWriter.write(draft) }) {
+                        is CatScriptWritten.Cannot -> Text(
+                            text = stringResource(R.string.automation_script_cannot) + " " +
+                                written.reason,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        is CatScriptWritten.Text -> {
+                            Text(
+                                text = written.script,
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                ),
+                                modifier = Modifier.padding(vertical = 4.dp),
+                            )
+                            TextButton(
+                                onClick = {
+                                    clipboard.setText(AnnotatedString(written.script))
+                                },
+                            ) { Text(stringResource(R.string.automation_copy_script)) }
+                        }
+                    }
+                }
             }
 
             if (problems.isNotEmpty()) {

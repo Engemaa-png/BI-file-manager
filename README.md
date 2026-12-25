@@ -1918,6 +1918,16 @@ what the queue does instead, keeping one of each set, trying a rule on test data
 itself, what a script can and cannot do, and what the editor says when a script is wrong. They are
 data in `Guide.groups` like every other entry, so the test that walks the guide checks them.
 
+## A rule shown as code
+
+Anything made by tapping is shown as a script in the builder, read-only, with a copy action:
+`CatScriptWriter` turns a rule into the same text the reader accepts. The reverse is not always
+possible, and it says so instead of guessing - a second group of conditions, an inverted group, a
+hash or bin condition, a regular expression, a rebuild of an index group or a time of day is
+answered with the reason in words rather than with a script that would read back as a different
+rule. A wrong script is worse than no script, because it looks like the rule he made. The round
+trip is tested: what the writer says, read back by the reader, is the same rule.
+
 ## A .cat file opens as a rule
 
 A `.cat` file tapped in another app arrives as a view intent, and the manifest declares the

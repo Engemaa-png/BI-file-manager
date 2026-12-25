@@ -1338,4 +1338,7 @@
     <string name="guide_auto_script_lines_body">Die Sprache ist absichtlich deklarativ: keine Schleifen, keine Befehle, kein Netz und kein endgültiges Löschen - "do delete" wird abgelehnt mit dem Hinweis auf quarantine. Darum kann ein Probelauf alles zeigen, was ein Skript täte. Was die Sprache noch nicht liest, sagt es mit Zeile und Spalte, statt anders gelesen zu werden.</string>
     <string name="guide_auto_script_errors_title">Wenn ein Skript falsch ist</string>
     <string name="guide_auto_script_errors_body">Der Editor liest beim Tippen. Was er nicht lesen kann, steht unter dem Feld in Rot mit Zeile und Spalte und einem Satz, was zu tippen ist: ein falsch geschriebener Befehl wird mit "moev is not an action, did you mean move?" beantwortet, ein unbekanntes Feld mit der Liste der Felder, ein nicht geschlossenes Anführungszeichen an seinem Anfang. Ein lesbares Skript ist noch keine laufende Regel: Speichern lässt sie ausgeschaltet und auf einen Probelauf wartend.</string>
+    <string name="automation_as_script">Als Skript</string>
+    <string name="automation_copy_script">Kopieren</string>
+    <string name="automation_script_cannot">Diese Regel lässt sich noch nicht als Skript zeigen:</string>
 </resources>

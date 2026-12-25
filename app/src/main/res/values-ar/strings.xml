@@ -1451,4 +1451,7 @@
     <string name="guide_auto_script_lines_body">اللغة إعلانية بقصد: مفيش حلقات، مفيش أوامر، مفيش نت، ومفيش حذف نهائي - "do delete" مرفوض ومقول له استخدم quarantine. ده اللي بيخلي المعاينة تقدر تعرض كل اللي السكربت ممكن يعمله. وأي حاجة اللغة لسه مش بتقراها بتقول كده برقم السطر والعمود بدل ما تتقرا غلط.</string>
     <string name="guide_auto_script_errors_title">لما السكربت يكون غلط</string>
     <string name="guide_auto_script_errors_body">المحرر بيقرا وأنت بتكتب. اللي مش مفهوم بيظهر تحت الخانة بالأحمر مع رقم السطر والعمود وجملة بتقول تكتب إيه: أمر متكتب غلط بيترد عليه "moev is not an action, did you mean move?"، وحقل مش معروف بياخد ليستة الحقول اللي القاعدة بتسأل عنها، والاقتباس اللي مش مقفول بيظهر عند بدايته. والسكربت اللي بيتقرا لسه مش قاعدة بتشتغل: حفظه بيسيبه مقفول ومستني تجربة.</string>
+    <string name="automation_as_script">كنص سكربت</string>
+    <string name="automation_copy_script">انسخ</string>
+    <string name="automation_script_cannot">القاعدة دي مش ممكن تتعرض كسكربت لسه:</string>
 </resources>

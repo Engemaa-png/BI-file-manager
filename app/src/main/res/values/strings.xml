@@ -1363,4 +1363,7 @@
     <string name="guide_auto_script_lines_body">The language is declarative on purpose: no loops, no commands, no network, and no permanent delete - \"do delete\" is refused and told to use quarantine. That is what makes a dry run able to show everything a script could do. Anything the language does not read yet says so at its line and column rather than being read as something else.</string>
     <string name="guide_auto_script_errors_title">When a script is wrong</string>
     <string name="guide_auto_script_errors_body">The editor reads as you type. What it cannot read appears under the field in red with the line and the column and a sentence saying what to type: a misspelled action is answered with \"moev is not an action, did you mean move?\", an unknown field with the list of fields a rule can ask about, an unclosed quote where it starts. A script that reads is still not a rule that runs: saving it leaves it switched off and waiting for a dry run.</string>
+    <string name="automation_as_script">As a script</string>
+    <string name="automation_copy_script">Copy</string>
+    <string name="automation_script_cannot">This rule cannot be shown as a script yet:</string>
 </resources>
