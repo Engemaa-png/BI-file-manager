@@ -76,6 +76,8 @@ fun BinScreen(
     onRestore: (BinItem) -> Unit,
     onDrop: (BinItem) -> Unit,
     onEmpty: () -> Unit,
+    /** The files a rule wants deleted, drawn above the held ones when there are any. */
+    queueSection: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -123,6 +125,7 @@ fun BinScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
             HorizontalDivider()
+            queueSection?.invoke()
             if (items.isEmpty()) {
                 Column(
                     modifier = Modifier

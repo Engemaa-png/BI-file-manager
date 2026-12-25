@@ -181,6 +181,8 @@ fun BrowserScreen(
      * screen he is looking at is where he looks for it.
      */
     footer: (@Composable () -> Unit)? = null,
+    /** The delete queue, drawn inside the bin above the files it already holds. */
+    binQueue: (@Composable () -> Unit)? = null,
     /** The file menu's own surface colour, or null for the theme's. */
     menuSurface: Color? = null,
     /** The file menu's own text colour, or null for the theme's. */
@@ -745,6 +747,7 @@ fun BrowserScreen(
                 onRestore = actions.restoreFromBin,
                 onDrop = actions.dropFromBin,
                 onEmpty = actions.emptyBin,
+                queueSection = binQueue,
             )
         }
 

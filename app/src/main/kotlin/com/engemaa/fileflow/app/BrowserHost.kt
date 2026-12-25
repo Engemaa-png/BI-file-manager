@@ -84,6 +84,7 @@ import com.engemaa.fileflow.core.model.SurfaceTint
 import com.engemaa.fileflow.core.model.ThemeText
 import com.engemaa.fileflow.core.operations.FileOperationEngine
 import com.engemaa.fileflow.core.storage.ShareUriSource
+import com.engemaa.fileflow.app.automation.DeleteQueueHost
 import com.engemaa.fileflow.app.data.TextDocuments
 import com.engemaa.fileflow.app.screens.TextDocument
 import com.engemaa.fileflow.app.screens.TextEditor
@@ -966,6 +967,11 @@ internal fun BrowserHost(
         state = state,
         actions = actions,
         footer = footer?.let { bar -> { bar(state.isBusy) } },
+        // The delete queue lives inside the bin, and the bin is the only place that can
+        // take an approved file, so it is built here where the bin bridge is.
+        binQueue = bin?.let { bridge ->
+            { DeleteQueueHost(keeper = { bridge.keeper() }) }
+        },
         searchOnStart = searchOnStart,
         onSearchStarted = { searchOnStart = false },
         // With a picture behind the app the screen keeps its own background

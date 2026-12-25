@@ -1289,4 +1289,11 @@
         <item quantity="one">%1$d warten auf dich</item>
         <item quantity="other">%1$d warten auf dich</item>
     </plurals>
+    <string name="delete_queue_title">Wartet auf deine Antwort (%1$d)</string>
+    <string name="delete_queue_note">Eine Regel hat diese Dateien in die Löschwarteschlange gelegt. Gelöscht wird nichts, bis du es sagst.</string>
+    <string name="delete_queue_reason_rule">%1$s möchte das löschen</string>
+    <string name="delete_queue_reason">%1$s möchte das löschen: %2$s</string>
+    <string name="delete_queue_not_sure">Nicht sicher</string>
+    <string name="delete_queue_reject">Behalten</string>
+    <string name="delete_queue_approve">Löschen</string>
 </resources>

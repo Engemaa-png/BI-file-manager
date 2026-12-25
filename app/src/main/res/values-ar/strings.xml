@@ -1402,4 +1402,11 @@
         <item quantity="one">%1$d بانتظار قرارك</item>
         <item quantity="other">%1$d بانتظار قرارك</item>
     </plurals>
+    <string name="delete_queue_title">بانتظار قرارك (%1$d)</string>
+    <string name="delete_queue_note">قاعدة حطت الملفات دي في طابور الحذف. مفيش حاجة بتتحذف غير لما تقول.</string>
+    <string name="delete_queue_reason_rule">%1$s عايزة تحذف ده</string>
+    <string name="delete_queue_reason">%1$s عايزة تحذف ده: %2$s</string>
+    <string name="delete_queue_not_sure">مش متأكد</string>
+    <string name="delete_queue_reject">سيبها</string>
+    <string name="delete_queue_approve">احذف</string>
 </resources>

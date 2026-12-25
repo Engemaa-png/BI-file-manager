@@ -1886,6 +1886,13 @@ list he approves blindly. He answers with three buttons rather than two: approve
 store, keyed by the rule and the file, so the next run does not propose it again; a queue that
 keeps asking about the thing he refused is one he stops opening.
 
+The queue is shown inside the bin, above the files the bin already holds
+(`DeleteQueueSection` in the app module, filled by `DeleteQueueHost` and handed to the bin through
+`BrowserScreen`'s `binQueue` slot). Each row says the file, the rule and the condition that
+matched, with a checkbox and three answers. Approving does what the bin does with any delete: the
+file is copied into the bin first and removed only once the bin has it, and an approval that
+fails leaves both the file and the entry alone. Rejecting and "not sure" only change the entry.
+
 The runner reaches the queue through `DeleteQueueSink`, and a run without one refuses the
 delete rather than deleting: a caller that forgot to wire a queue cannot lose a file. A queued
 file is not a change - it is counted as waiting, it writes no history entry, and there is

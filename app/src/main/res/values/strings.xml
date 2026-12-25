@@ -1314,4 +1314,11 @@
         <item quantity="one">%1$d waiting for you</item>
         <item quantity="other">%1$d waiting for you</item>
     </plurals>
+    <string name="delete_queue_title">Waiting for your answer (%1$d)</string>
+    <string name="delete_queue_note">A rule put these in the delete queue. Nothing is deleted until you say so.</string>
+    <string name="delete_queue_reason_rule">%1$s wants to delete this</string>
+    <string name="delete_queue_reason">%1$s wants to delete this: %2$s</string>
+    <string name="delete_queue_not_sure">Not sure</string>
+    <string name="delete_queue_reject">Keep</string>
+    <string name="delete_queue_approve">Delete</string>
 </resources>
