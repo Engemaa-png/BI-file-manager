@@ -1116,4 +1116,9 @@
     <string name="tracking_line_renamed">%1$s wurde in %2$s umbenannt</string>
     <string name="tracking_line_moved">%1$s wurde in %2$s gesehen</string>
     <string name="tracking_line_unchecked">%1$s konnte nicht geprüft werden</string>
+    <plurals name="delete_queue_waiting">
+        <item quantity="one">eine Datei wartet in der Löschwarteschlange auf deine Antwort</item>
+        <item quantity="other">%1$d Dateien warten in der Löschwarteschlange auf deine Antwort</item>
+    </plurals>
+    <string name="delete_queue_open">Öffnen</string>
 </resources>

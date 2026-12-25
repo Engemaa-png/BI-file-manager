@@ -1358,4 +1358,9 @@
     <string name="tracking_line_renamed">%1$s اتسمى %2$s</string>
     <string name="tracking_line_moved">%1$s اتشاف في %2$s</string>
     <string name="tracking_line_unchecked">%1$s ماتفحصش</string>
+    <plurals name="delete_queue_waiting">
+        <item quantity="one">ملف واحد مستني قرارك في طابور الحذف</item>
+        <item quantity="other">%1$d ملفات مستنية قرارك في طابور الحذف</item>
+    </plurals>
+    <string name="delete_queue_open">افتح</string>
 </resources>

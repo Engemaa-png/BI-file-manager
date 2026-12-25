@@ -1123,4 +1123,9 @@
     <string name="tracking_line_renamed">%1$s was renamed to %2$s</string>
     <string name="tracking_line_moved">%1$s was seen in %2$s</string>
     <string name="tracking_line_unchecked">%1$s could not be checked</string>
+    <plurals name="delete_queue_waiting">
+        <item quantity="one">%1$d file is waiting for your answer in the delete queue</item>
+        <item quantity="other">%1$d files are waiting for your answer in the delete queue</item>
+    </plurals>
+    <string name="delete_queue_open">Open</string>
 </resources>

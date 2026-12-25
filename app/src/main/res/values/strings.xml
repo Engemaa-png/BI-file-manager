@@ -618,7 +618,7 @@
     <string name="automation_action_reindex_group">Rebuild an index group</string>
     <string name="automation_action_unknown">An action this version does not know</string>
     <string name="automation_summary_move_to_bin">The safe delete: the file can be given back from the bin.</string>
-    <string name="automation_summary_delete">Waits in the bin's delete queue until you answer. Nothing is deleted without you.</string>
+    <string name="automation_summary_delete">Waits in the bin\'s delete queue until you answer. Nothing is deleted without you.</string>
     <string name="automation_summary_rename">The same pattern a rename in the browser takes: {name}, {ext}, {n}.</string>
     <string name="automation_summary_copy_to">A copy stays where it is; the setting for copying once decides repeats.</string>
     <string name="automation_summary_move_to">The file leaves where it is and lands in the folder you pick.</string>
@@ -897,7 +897,7 @@
     <string name="automation_no_index_groups">There are no index groups yet. Make one in Index groups first, then come back.</string>
     <string name="automation_choose_group">Choose a group</string>
     <string name="automation_group_gone">A group that is no longer there</string>
-    <string name="automation_permanent_asks">The files it catches wait in the bin's delete queue for your answer. Nothing is deleted on its own.</string>
+    <string name="automation_permanent_asks">The files it catches wait in the bin\'s delete queue for your answer. Nothing is deleted on its own.</string>
     <string name="automation_run_result">%1$d done, %2$d refused, out of %3$d files looked at.</string>
     <string name="automation_run_result_stopped">%1$d done, %2$d refused, out of %3$d files looked at. The walk stopped at its limit.</string>
     <string name="automation_sheet_hint">A rule runs when you press Run. Nothing else starts it yet.</string>
@@ -1321,9 +1321,4 @@
     <string name="delete_queue_not_sure">Not sure</string>
     <string name="delete_queue_reject">Keep</string>
     <string name="delete_queue_approve">Delete</string>
-    <plurals name="delete_queue_waiting">
-        <item quantity="one">%1$d file is waiting for your answer in the delete queue</item>
-        <item quantity="other">%1$d files are waiting for your answer in the delete queue</item>
-    </plurals>
-    <string name="delete_queue_open">Open</string>
 </resources>
