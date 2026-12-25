@@ -1874,6 +1874,37 @@ order, and what should happen. It covers the things a build and a test cannot pr
 SFTP dial, a run that moves and then deletes, importing a template from the repository,
 killing the app mid-run, the waiting list, and stopping a run.
 
+## CatScript
+
+The third way into a rule, and the one that is text. `CatScript.read` in `core:automation` turns
+a `.cat` script into the same `AutomationRule` the visual builder produces, so the three ways in
+share one stored shape, one matcher, one planner and one approval: a second engine would be a
+second set of safety rules, and that is how a rule language stops being safe.
+
+```text
+rule "APK قديمة" {
+  when every week
+  from "Download" recursive
+  where ext == "apk" and age > 7d
+  do quarantine
+  do notify "{count} ملف اتنقل"
+  limit 200
+}
+```
+
+What it reads so far: `rule "name" {`, `when` (manual, every hour, every N hours, every day,
+every week, on charge, on folder change, low storage, more than N files), `from "folder"`
+followed by `recursive` or `flat`, `where` with `name`, `ext`, `size` (10mb, 500kb) and `age`
+(7d, 2m) joined by `and`, `do` with quarantine, move, copy, rename, tag, favourite, collection,
+zip, extract, notify and report, and `limit`. `do delete` is refused with the words for what to
+do instead: no rule deletes, and deleting by hand happens in the bin.
+
+The language is declarative on purpose: no loops, no commands, no network, no permanent delete,
+so a dry run can show everything a script could do. Every error carries the line and the column
+and says what to type: a misspelled action is answered with "moev is not an action, did you mean
+move?", an unknown field with the list of fields a rule can ask about, and anything the language
+does not read yet says so rather than being read as something else.
+
 ## The live count
 
 The builder shows how many files the rule catches right now, and keeps it up to date while he
