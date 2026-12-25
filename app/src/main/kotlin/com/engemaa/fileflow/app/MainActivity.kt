@@ -215,4 +215,29 @@ class MainActivity : ComponentActivity() {
         } else {
             null
         }
+
+    /** The uri, when the app was opened to look at a CatScript rule. */
+    private fun scriptFrom(intent: Intent?): Uri? =
+        if (IncomingFile.isView(intent?.action)) {
+            intent?.data?.takeIf { uri -> IncomingFile.isScript(uri.lastPathSegment) }
+        } else {
+            null
+        }
+
+    /**
+     * Reads a .cat file into the editor's hands.
+     *
+     * A file that cannot be read is not put anywhere: an empty script in the editor would look
+     * like the file was empty rather than like the app was not allowed to open it.
+     */
+    private fun readScript(uri: Uri) {
+        lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching {
+                    contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                }.getOrNull()
+            }
+            if (!text.isNullOrBlank()) PendingScript.offer(text)
+        }
+    }
 }
