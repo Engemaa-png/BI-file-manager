@@ -7,6 +7,8 @@ import com.engemaa.fileflow.core.automation.AutomationCopyGuard
 import com.engemaa.fileflow.core.automation.AutomationFile
 import com.engemaa.fileflow.core.automation.AutomationHashes
 import com.engemaa.fileflow.core.automation.AutomationMatcher
+import com.engemaa.fileflow.core.automation.AutomationPlanner
+import com.engemaa.fileflow.core.automation.ScanLimits
 import com.engemaa.fileflow.core.automation.AutomationPaths
 import com.engemaa.fileflow.core.automation.RuleProblem
 import com.engemaa.fileflow.core.automation.AutomationRule
