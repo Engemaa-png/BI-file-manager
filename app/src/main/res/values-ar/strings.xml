@@ -1409,9 +1409,4 @@
     <string name="delete_queue_not_sure">مش متأكد</string>
     <string name="delete_queue_reject">سيبها</string>
     <string name="delete_queue_approve">احذف</string>
-    <plurals name="delete_queue_waiting">
-        <item quantity="one">ملف واحد مستني قرارك في طابور الحذف</item>
-        <item quantity="other">%1$d ملفات مستنية قرارك في طابور الحذف</item>
-    </plurals>
-    <string name="delete_queue_open">افتح</string>
 </resources>

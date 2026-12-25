@@ -1296,9 +1296,4 @@
     <string name="delete_queue_not_sure">Nicht sicher</string>
     <string name="delete_queue_reject">Behalten</string>
     <string name="delete_queue_approve">Löschen</string>
-    <plurals name="delete_queue_waiting">
-        <item quantity="one">eine Datei wartet in der Löschwarteschlange auf deine Antwort</item>
-        <item quantity="other">%1$d Dateien warten in der Löschwarteschlange auf deine Antwort</item>
-    </plurals>
-    <string name="delete_queue_open">Öffnen</string>
 </resources>
