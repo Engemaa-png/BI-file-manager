@@ -83,6 +83,7 @@ internal object RunOutcomeJson {
         RefusalReason.BinCopyKeptFileStays -> rkind("binCopyKept")
         RefusalReason.BinSwitchedOff -> rkind("binSwitchedOff")
         RefusalReason.DeleteFailed -> rkind("deleteFailed")
+        RefusalReason.DeleteNeedsApproval -> rkind("deleteNeedsApproval")
         RefusalReason.OriginalUnreadable -> rkind("originalUnreadable")
         is RefusalReason.CopyMissing -> rkind("copyMissing").put("path", reason.path)
         is RefusalReason.CopyDifferentSize -> rkind("copyDifferentSize").put("path", reason.path)
@@ -130,6 +131,7 @@ internal object RunOutcomeJson {
             "binCopyKept" -> RefusalReason.BinCopyKeptFileStays
             "binSwitchedOff" -> RefusalReason.BinSwitchedOff
             "deleteFailed" -> RefusalReason.DeleteFailed
+            "deleteNeedsApproval" -> RefusalReason.DeleteNeedsApproval
             "originalUnreadable" -> RefusalReason.OriginalUnreadable
             "copyMissing" -> RefusalReason.CopyMissing(r.optString("path"))
             "copyDifferentSize" -> RefusalReason.CopyDifferentSize(r.optString("path"))
