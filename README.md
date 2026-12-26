@@ -242,6 +242,13 @@ Three files in `docs` describe it:
   name beside where it belongs and takes its real name only once it is whole, so what an
   interrupted extraction leaves behind is either the finished file or a `.catfe-part` file, and
   never a half one under the right name. An entry that fails takes its temporary copy with it.
+  The archive settings now carry the two things he asked for. One is what an extraction does
+  when it passes the size limit he set for it: stop outright, which is the default, or ask at
+  the moment it is reached. The other is the set of answers the creation screen will open
+  with, so the same choices are not made again every time: the format, how hard it is packed,
+  whether it wraps in a folder, the split size, the exceptions and the name. The password is
+  deliberately not among them, because his own rule is that a password is never stored, so
+  the box stays empty and the screen will say why.
   The extraction a rule runs stages the same way, so an automation that is cancelled halfway
   leaves `.catfe-part` files and never a half one under a name that says it is whole.
   The storage error kind moved down into the model, so a batch can say what actually stopped an

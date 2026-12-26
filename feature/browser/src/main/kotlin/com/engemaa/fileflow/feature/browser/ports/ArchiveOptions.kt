@@ -1,6 +1,8 @@
 package com.engemaa.fileflow.feature.browser.ports
 
 import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
+import com.engemaa.fileflow.core.archive.ArchiveDefaults
+import com.engemaa.fileflow.core.archive.LimitBehaviour
 
 /**
  * The two choices about folders around an archive.
@@ -16,6 +18,18 @@ data class ArchiveOptions(
     val wrapOnExtract: Boolean = true,
     /** What happens when two files would share one name inside an archive. */
     val conflictDefault: ArchiveConflictDefault = ArchiveConflictDefault.ASK,
+    /**
+     * What an extraction does when it passes the size limit he set for it.
+     *
+     * Stopping is the default because it is the one that cannot surprise him: a limit he
+     * wrote is a limit, and asking is there for the times he would rather decide on the spot.
+     */
+    val limitBehaviour: LimitBehaviour = LimitBehaviour.STOP,
+    /**
+     * What the creation screen opens with, so the same answers are not chosen again every
+     * time. The password is not part of it: see [com.engemaa.fileflow.core.archive.ArchiveDefaults].
+     */
+    val defaults: ArchiveDefaults = ArchiveDefaults(),
 )
 
 /** Where the two choices live. The app supplies a store; the browser only reads. */

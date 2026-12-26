@@ -1,0 +1,77 @@
+package com.engemaa.fileflow.core.archive
+
+/**
+ * How hard a new archive is packed.
+ *
+ * Four steps, named the way he wrote them. Store writes the bytes as they are, which is the
+ * right answer for anything already compressed; the three after it trade time and battery
+ * for size.
+ */
+enum class CompressionLevel(val label: String) {
+    STORE("Store"),
+    FAST("Fast"),
+    NORMAL("Normal"),
+    MAXIMUM("Maximum"),
+}
+
+/**
+ * What happens when an extraction passes the size limit he set for it.
+ *
+ * He asked for this to be his choice and to be remembered: stopping outright is the safe
+ * default, and asking is for someone who would rather decide at the moment the limit is
+ * reached than be told no.
+ */
+enum class LimitBehaviour {
+    STOP,
+    ASK,
+}
+
+/**
+ * The answers the creation screen starts with.
+ *
+ * He asked not to choose the same things every time: the format, the level, whether what
+ * goes in is wrapped in a folder, the split size and the exceptions are kept here, and the
+ * screen opens with them already chosen. Anything he changes on the screen changes it for
+ * that one archive only; the settings page is where a new starting point is set.
+ *
+ * The password is deliberately not here. He asked for it among the defaults and also set
+ * the rule that a password is never stored and never logged, and the rule wins: a password
+ * in a preferences file is a plaintext secret on the disk. The box stays empty and the
+ * screen says why.
+ */
+data class ArchiveDefaults(
+    /** The format a new archive is made in. */
+    val type: ArchiveType = ArchiveType.ZIP,
+    /** How hard it is packed. */
+    val level: CompressionLevel = CompressionLevel.NORMAL,
+    /** Whether what goes in sits inside a folder named after the archive. */
+    val wrapInFolder: Boolean = true,
+    /** The size of each part, or null when the archive is one file. */
+    val splitBytes: Long? = null,
+    /** Names that never go in, such as `*.tmp`. */
+    val exceptions: List<String> = emptyList(),
+    /**
+     * Whether pictures and videos are stored rather than deflated.
+     *
+     * They are already compressed, so deflating them again costs time and battery and
+     * saves almost nothing; he asked for the app to know that by itself.
+     */
+    val storeAlreadyCompressed: Boolean = true,
+    /** The name a new archive starts with, or empty to take the folder's own name. */
+    val name: String = "",
+) {
+
+    /**
+     * The exceptions as they should be kept: trimmed, without blanks, without repeats.
+     *
+     * They are typed by hand or picked from the list, so the same pattern can arrive twice
+     * and with a space after it. Nothing else is done to them: `*.tmp` is a pattern and not
+     * a path, and rewriting it would be inventing a rule he did not ask for.
+     */
+    fun cleanExceptions(): ArchiveDefaults = copy(
+        exceptions = exceptions
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct(),
+    )
+}
