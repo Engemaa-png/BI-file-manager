@@ -137,6 +137,35 @@ class ZipArchiveTest {
     }
 
     @Test
+    fun `an entry is written under a temporary name and published only when whole`() {
+        val root = temporaryFolder.newFolder("out")
+        val zip = zipOf(mapOf("docs/a.txt" to "alpha", "b.txt" to "beta"))
+        val sink = FileZipSink(root)
+
+        val report = ZipExtractor().extract(ByteArrayInputStream(zip), sink)
+
+        assertTrue(report.isFullSuccess)
+        assertEquals("alpha", File(root, "docs/a.txt").readText())
+        assertEquals("beta", File(root, "b.txt").readText())
+        assertEquals(emptyList<String>(), sink.leftovers())
+    }
+
+    @Test
+    fun `a refused entry leaves neither a half file nor a temporary one`() {
+        val root = temporaryFolder.newFolder("out")
+        val zip = zipOf(mapOf("flat.bin" to "\u0000".repeat(2 * 1024 * 1024)))
+        val sink = FileZipSink(root)
+
+        assertThrows(ArchiveException::class.java) {
+            ZipExtractor(ArchiveLimits(ratioFloorBytes = 512L * 1024))
+                .extract(ByteArrayInputStream(zip), sink)
+        }
+
+        assertFalse(File(root, "flat.bin").exists())
+        assertEquals(emptyList<String>(), sink.leftovers())
+    }
+
+    @Test
     fun `extraction can be limited to selected entries`() {
         val root = temporaryFolder.newFolder("out")
         val zip = zipOf(

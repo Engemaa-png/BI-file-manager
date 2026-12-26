@@ -104,12 +104,32 @@ class ArchiveException(
     cause: Throwable? = null,
 ) : Exception(problem.name, cause)
 
-/** Where extracted entries are written. Kept free of Android so it is testable. */
+/**
+ * Where extracted entries are written. Kept free of Android so it is testable.
+ *
+ * An entry is written before it is known to be whole: the stream can fail, the archive can
+ * be refused halfway through it, or the app can be killed. He asked for the rule that
+ * answers this - write to a temporary name and only rename it when it is complete - so the
+ * extractor says which of the two happened and a sink that can stage honours it. A sink
+ * that does not override the two methods keeps the old behaviour of writing straight to
+ * the name, which is why they have defaults rather than being required.
+ */
 interface ZipSink {
     fun createDirectory(path: String)
 
-    /** Returns a stream for [path]; the caller closes it. Parents must exist. */
+    /**
+     * Returns a stream for [path]; the caller closes it. Parents must exist.
+     *
+     * A sink that stages writes to a temporary name here and does nothing at [path] until
+     * [commitEntry] is called.
+     */
     fun openEntry(path: String): OutputStream
+
+    /** The entry at [path] is whole: make it appear under that name. */
+    fun commitEntry(path: String) {}
+
+    /** The entry at [path] will not be finished: leave nothing behind for it. */
+    fun discardEntry(path: String) {}
 }
 
 /** One thing to put into a new archive. */

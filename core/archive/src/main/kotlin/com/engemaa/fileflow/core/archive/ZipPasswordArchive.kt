@@ -95,6 +95,7 @@ class ZipPasswordArchive(
                 try {
                     if (header.isDirectory) {
                         sink.createDirectory(path)
+                        sink.commitEntry(path)
                         extracted += path
                         continue
                     }
@@ -116,12 +117,16 @@ class ZipPasswordArchive(
                             output.write(buffer, 0, read)
                         }
                     }
+                    sink.commitEntry(path)
                     extracted += path
                 } catch (error: ArchiveException) {
+                    // A refused archive takes the half-written entry with it.
+                    sink.discardEntry(path)
                     throw error
                 } catch (error: Exception) {
                     // One entry that will not come out does not stop the rest, which is the
                     // rule everywhere else in the app.
+                    sink.discardEntry(path)
                     failed[path] = error.message.orEmpty()
                 }
             }

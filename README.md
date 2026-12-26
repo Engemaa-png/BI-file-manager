@@ -237,6 +237,11 @@ Three files in `docs` describe it:
   starts, so "nothing was extracted" is true rather than nearly true. The bomb rule waits until
   64 MB has come out before it speaks, so an ordinary file that merely packs well is never
   refused by it, and the plain size and count limits remain the ones that protect the phone.
+  A cancel, a refused archive or the app being killed in the middle of an entry used to leave a
+  file wearing a name that says it is complete. Every entry is now written under a temporary
+  name beside where it belongs and takes its real name only once it is whole, so what an
+  interrupted extraction leaves behind is either the finished file or a `.catfe-part` file, and
+  never a half one under the right name. An entry that fails takes its temporary copy with it.
   The storage error kind moved down into the model, so a batch can say what actually stopped an
   item: the server refused the sign-in, the folder is gone, the name is taken, the place did not
   answer. The storage module keeps the old name as an alias, so nothing else had to change.

@@ -85,11 +85,16 @@ class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
                             output.flush()
                         }
                     }
+                    sink.commitEntry(path)
                     extracted += path
                     onProgress(path)
                 } catch (tooBig: ArchiveException) {
+                    // The entry was being written when the archive was refused, so its
+                    // half-written temporary copy goes with it.
+                    sink.discardEntry(path)
                     throw tooBig
                 } catch (error: Exception) {
+                    sink.discardEntry(path)
                     failed[path] = error.message ?: "could not extract"
                 }
                 zip.closeEntry()

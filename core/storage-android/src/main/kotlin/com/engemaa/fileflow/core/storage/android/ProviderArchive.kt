@@ -22,16 +22,70 @@ class ProviderZipSink(
 
     private val folders = mutableMapOf("" to destinationParentId)
 
+    private companion object {
+        /** The ending a staged entry carries until it is whole. */
+        const val STAGED_SUFFIX = ".catfe-part"
+    }
+
     override fun createDirectory(path: String) {
         runBlocking { folderIdFor(path) }
     }
 
+    /**
+     * Writes the entry under a temporary name next to where it belongs.
+     *
+     * The real name is only taken at [commitEntry], so a cancel, a refused archive or the
+     * app being killed leaves a `.catfe-part` file rather than a half file wearing the name
+     * of something that is supposed to be complete. A staged file left by an earlier crash
+     * is replaced rather than added to, because opening for write creates or replaces.
+     */
     override fun openEntry(path: String): OutputStream = runBlocking {
         val parentPath = path.substringBeforeLast('/', "")
         val name = path.substringAfterLast('/')
         val parentId = folderIdFor(parentPath)
-        provider.openWrite(parentId, name, null)
+        provider.openWrite(parentId, stagedName(name), null)
     }
+
+    override fun commitEntry(path: String) {
+        settle(path, keep = true)
+    }
+
+    override fun discardEntry(path: String) {
+        settle(path, keep = false)
+    }
+
+    /**
+     * Publishes or throws away the staged copy of [path].
+     *
+     * One listing of the folder answers both questions it needs: where the staged file is,
+     * and whether something already carries the name it is about to take. That something is
+     * removed first, which keeps the replace-what-is-there behaviour extraction always had,
+     * since a rename onto an existing name is refused by some places rather than replacing.
+     */
+    private fun settle(path: String, keep: Boolean) {
+        runBlocking {
+            val parentPath = path.substringBeforeLast('/', "")
+            val name = path.substringAfterLast('/')
+            // Only a folder the extraction already made: settling must never create one.
+            val parentId = folders[parentPath] ?: return@runBlocking
+            val children = try {
+                provider.list(parentId)
+            } catch (error: Exception) {
+                return@runBlocking
+            }
+            val staged = children.firstOrNull { it.name == stagedName(name) } ?: return@runBlocking
+            if (!keep) {
+                provider.delete(staged.id)
+                return@runBlocking
+            }
+            children.firstOrNull { it.name == name && it.id != staged.id }?.let { existing ->
+                provider.delete(existing.id)
+            }
+            provider.rename(staged.id, name)
+        }
+    }
+
+    private fun stagedName(name: String): String = name + STAGED_SUFFIX
 
     private suspend fun folderIdFor(path: String): String {
         if (path.isEmpty()) return destinationParentId
