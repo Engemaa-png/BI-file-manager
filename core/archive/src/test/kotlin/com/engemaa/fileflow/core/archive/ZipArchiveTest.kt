@@ -39,7 +39,7 @@ class ZipArchiveTest {
     }
 
     @Test
-    fun `listing returns safe entries and drops traversal entries`() {
+    fun `listing refuses an archive that holds a traversal entry`() {
         val zip = zipOf(
             mapOf(
                 "docs/report.pdf" to "pdf",
@@ -47,6 +47,19 @@ class ZipArchiveTest {
                 "../evil.txt" to "bad",
             ),
         )
+
+        // Refusing at the listing is what makes "nothing was extracted" true: the screen
+        // lists before it extracts, so a refused archive never reaches the writer at all.
+        val error = assertThrows(ArchiveException::class.java) {
+            ZipArchiveReader().list(ByteArrayInputStream(zip))
+        }
+
+        assertEquals(ArchiveProblem.UNSAFE_ENTRY, error.problem)
+    }
+
+    @Test
+    fun `listing returns the safe entries of an ordinary archive`() {
+        val zip = zipOf(mapOf("docs/report.pdf" to "pdf", "notes.txt" to "text"))
 
         val entries = ZipArchiveReader().list(ByteArrayInputStream(zip))
 
@@ -66,15 +79,61 @@ class ZipArchiveTest {
     }
 
     @Test
-    fun `extraction never writes outside the destination`() {
+    fun `an entry that escapes the destination cancels the whole extraction`() {
         val root = temporaryFolder.newFolder("out")
+        // The escaping entry comes second, so this also proves that what was written
+        // before it does not stand: a refused archive leaves nothing behind at all.
         val zip = zipOf(mapOf("../evil.txt" to "bad", "ok.txt" to "fine"))
+
+        val error = assertThrows(ArchiveException::class.java) {
+            ZipExtractor().extract(ByteArrayInputStream(zip), FileZipSink(root))
+        }
+
+        assertEquals(ArchiveProblem.UNSAFE_ENTRY, error.problem)
+        assertFalse(File(root.parentFile, "evil.txt").exists())
+        assertFalse(File(root, "ok.txt").exists())
+    }
+
+    @Test
+    fun `an absolute path is an escape too`() {
+        val root = temporaryFolder.newFolder("out")
+        val zip = zipOf(mapOf("/etc/passwd" to "root"))
+
+        val error = assertThrows(ArchiveException::class.java) {
+            ZipExtractor().extract(ByteArrayInputStream(zip), FileZipSink(root))
+        }
+
+        assertEquals(ArchiveProblem.UNSAFE_ENTRY, error.problem)
+    }
+
+    @Test
+    fun `an archive that expands past its own bytes many times over is a bomb`() {
+        val root = temporaryFolder.newFolder("out")
+        // Two megabytes of nothing deflates to about two kilobytes, which is the shape of
+        // a bomb: a thousand times its own size, while nowhere near the plain size limit.
+        // The floor is lowered here so the rule can be seen at a size a test can hold; the
+        // shipped floor is 64 MB, so ordinary files never reach it.
+        val zip = zipOf(mapOf("flat.bin" to "\u0000".repeat(2 * 1024 * 1024)))
+
+        val error = assertThrows(ArchiveException::class.java) {
+            ZipExtractor(ArchiveLimits(ratioFloorBytes = 512L * 1024))
+                .extract(ByteArrayInputStream(zip), FileZipSink(root))
+        }
+
+        assertEquals(ArchiveProblem.BOMB, error.problem)
+    }
+
+    @Test
+    fun `an archive that merely compresses well is not a bomb`() {
+        val root = temporaryFolder.newFolder("out")
+        // Real text, about ten to one: the ratio rule must leave ordinary work alone.
+        val prose = "the cat sat on the mat and looked at the file manager\n"
+        val zip = zipOf(mapOf("notes.txt" to prose.repeat(20_000)))
 
         val report = ZipExtractor().extract(ByteArrayInputStream(zip), FileZipSink(root))
 
-        assertEquals(listOf("../evil.txt"), report.skipped)
-        assertFalse(File(root.parentFile, "evil.txt").exists())
-        assertEquals("fine", File(root, "ok.txt").readText())
+        assertTrue(report.isFullSuccess)
+        assertEquals(prose.repeat(20_000), File(root, "notes.txt").readText())
     }
 
     @Test

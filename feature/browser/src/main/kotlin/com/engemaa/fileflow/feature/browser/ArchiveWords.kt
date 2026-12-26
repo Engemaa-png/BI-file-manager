@@ -26,5 +26,7 @@ object ArchiveWords {
         ArchiveProblem.WRONG_PASSWORD -> context.getString(R.string.msg_archive_password_wrong)
         ArchiveProblem.DAMAGED_ZIP -> context.getString(R.string.archive_damaged_zip)
         ArchiveProblem.DAMAGED_SEVEN_Z -> context.getString(R.string.archive_damaged_seven_z)
+        ArchiveProblem.UNSAFE_ENTRY -> context.getString(R.string.archive_unsafe_entry)
+        ArchiveProblem.BOMB -> context.getString(R.string.archive_bomb)
     }
 }

@@ -22,6 +22,26 @@ data class ArchiveLimits(
     val maxEntryBytes: Long = 1L * 1024 * 1024 * 1024,
     val maxTotalUncompressedBytes: Long = 2L * 1024 * 1024 * 1024,
     val maxPathLength: Int = 1024,
+    /**
+     * The most an archive may grow past its own size before it is treated as a bomb.
+     *
+     * This is the ratio check he asked for, next to the plain size and count limits. The
+     * plain limits are the ones that protect the phone; this one exists so the app can
+     * name the attack instead of saying "too big". 300 sits above what real files do -
+     * text runs about ten to one, and even a file of nothing but repeated lines stays in
+     * the low hundreds - and below the ceiling of the format itself, since deflate cannot
+     * pass roughly a thousand to one however hard it is pushed.
+     */
+    val maxCompressionRatio: Int = 300,
+    /**
+     * How much must come out before the ratio is judged at all.
+     *
+     * A ratio alone would condemn an ordinary file: a log of repeated lines can compress
+     * three hundred times over and still be somebody's work. Waiting until this much has
+     * come out means the rule only ever speaks about archives that would actually fill
+     * the phone, and never about a small one that merely packs well.
+     */
+    val ratioFloorBytes: Long = 64L * 1024 * 1024,
 )
 
 /** Why an archive could not be read, written or taken apart. */
@@ -58,6 +78,18 @@ enum class ArchiveProblem {
 
     /** A 7z that will not open and does not look protected. */
     DAMAGED_SEVEN_Z,
+
+    /**
+     * An entry whose path would land outside the folder being extracted into.
+     *
+     * This is the Zip Slip case. It is not a warning and it is not a skipped entry: he
+     * decided that a file which tries it is cancelled whole and named dangerous and
+     * untrusted, with no way to carry on anyway.
+     */
+    UNSAFE_ENTRY,
+
+    /** An archive that grows far past what the bytes in it could hold, which is a bomb. */
+    BOMB,
 }
 
 /**

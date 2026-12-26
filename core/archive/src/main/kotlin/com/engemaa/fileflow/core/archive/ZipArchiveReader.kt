@@ -5,8 +5,13 @@ import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 /**
- * Lists what is inside a ZIP without extracting anything. Unsafe entry paths
- * are dropped here so nothing downstream ever sees them.
+ * Lists what is inside a ZIP without extracting anything.
+ *
+ * An entry that tries to escape the folder it would be written into is not dropped here
+ * and not passed on: the listing fails with [ArchiveProblem.UNSAFE_ENTRY], so a screen that
+ * lists before it extracts refuses the archive before a single byte is written. That is
+ * what makes "nothing was extracted" true rather than nearly true. An entry whose name is
+ * merely useless - empty, or too long for a file system - is still dropped quietly.
  */
 class ZipArchiveReader(private val limits: ArchiveLimits = ArchiveLimits()) {
 
@@ -19,6 +24,9 @@ class ZipArchiveReader(private val limits: ArchiveLimits = ArchiveLimits()) {
                 seen++
                 if (seen > limits.maxEntries) {
                     throw ArchiveException(ArchiveProblem.TOO_MANY_ENTRIES, limits.maxEntries.toLong())
+                }
+                if (ArchivePaths.isDangerous(entry.name)) {
+                    throw ArchiveException(ArchiveProblem.UNSAFE_ENTRY)
                 }
                 val path = ArchivePaths.sanitizeOrNull(entry.name)
                 zip.closeEntry()

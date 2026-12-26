@@ -229,6 +229,14 @@ Three files in `docs` describe it:
   the password it wants or refuses. The kind is the useful part - "this ZIP is damaged" and
   "there is no room to open it" are different problems - so the archive core reports the kind
   and the number, and the browser writes the sentence.
+  Two of those kinds are refusals rather than failures, and they follow the rule he set. An
+  archive that holds an entry trying to escape the folder it is being taken into, or one whose
+  contents would grow far past what the bytes in it could hold, cancels the whole extraction:
+  nothing is written, and the file is named dangerous and untrusted with no way to carry on
+  anyway. The escape is caught while the archive is listed, which happens before the writer
+  starts, so "nothing was extracted" is true rather than nearly true. The bomb rule waits until
+  64 MB has come out before it speaks, so an ordinary file that merely packs well is never
+  refused by it, and the plain size and count limits remain the ones that protect the phone.
   The storage error kind moved down into the model, so a batch can say what actually stopped an
   item: the server refused the sign-in, the folder is gone, the name is taken, the place did not
   answer. The storage module keeps the old name as an alias, so nothing else had to change.

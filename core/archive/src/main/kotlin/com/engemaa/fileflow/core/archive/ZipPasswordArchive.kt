@@ -35,6 +35,9 @@ class ZipPasswordArchive(
                 if (seen > limits.maxEntries) {
                     throw ArchiveException(ArchiveProblem.TOO_MANY_ENTRIES, limits.maxEntries.toLong())
                 }
+                if (ArchivePaths.isDangerous(header.fileName)) {
+                    throw ArchiveException(ArchiveProblem.UNSAFE_ENTRY)
+                }
                 val path = ArchivePaths.sanitizeOrNull(header.fileName) ?: continue
                 entries += ZipEntryInfo(
                     path = path,
@@ -64,7 +67,8 @@ class ZipPasswordArchive(
         var totalBytes = 0L
         var seen = 0
 
-        open(input).use { zip ->
+        val counted = CountingInputStream(BufferedInputStream(input))
+        open(counted).use { zip ->
             while (true) {
                 val header = try {
                     zip.nextEntry ?: break
@@ -74,6 +78,9 @@ class ZipPasswordArchive(
                 seen++
                 if (seen > limits.maxEntries) {
                     throw ArchiveException(ArchiveProblem.TOO_MANY_ENTRIES, limits.maxEntries.toLong())
+                }
+                if (ArchivePaths.isDangerous(header.fileName)) {
+                    throw ArchiveException(ArchiveProblem.UNSAFE_ENTRY)
                 }
                 val path = ArchivePaths.sanitizeOrNull(header.fileName)
                 if (path == null) {
@@ -103,6 +110,9 @@ class ZipPasswordArchive(
                                     limits.maxTotalUncompressedBytes,
                                 )
                             }
+                            if (isBomb(totalBytes, counted.count)) {
+                                throw ArchiveException(ArchiveProblem.BOMB)
+                            }
                             output.write(buffer, 0, read)
                         }
                     }
@@ -117,6 +127,13 @@ class ZipPasswordArchive(
             }
         }
         return ZipExtractReport(extracted = extracted, skipped = skipped, failed = failed)
+    }
+
+    /** Whether [out] bytes from [in] bytes of archive is past what a real archive does. */
+    private fun isBomb(out: Long, packed: Long): Boolean {
+        if (out < limits.ratioFloorBytes) return false
+        if (packed <= 0) return true
+        return out > packed * limits.maxCompressionRatio
     }
 
     private fun open(input: InputStream): ZipInputStream = try {

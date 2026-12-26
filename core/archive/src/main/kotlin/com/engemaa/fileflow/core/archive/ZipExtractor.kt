@@ -8,9 +8,14 @@ import java.util.zip.ZipInputStream
  * Extracts entries from a ZIP into a [ZipSink].
  *
  * Safety rules, in the order they are applied:
- * - an entry path that would escape the destination is skipped, never written
- * - extraction stops with an [ArchiveException] if the archive holds more
- *   entries, a bigger single entry or more total data than [limits] allow
+ * - an entry that tries to escape the destination cancels the whole extraction, because a
+ *   file that does that is not a file to take part of: it is named dangerous and nothing
+ *   is written
+ * - an entry whose name is merely useless (empty, too long for a file system) is dropped
+ *   quietly and the rest carries on
+ * - extraction stops with an [ArchiveException] if the archive holds more entries, a
+ *   bigger single entry or more total data than [limits] allow, or if its contents grow
+ *   past [ArchiveLimits.maxCompressionRatio] of its own bytes, which is the bomb case
  * - one bad entry does not abort the rest: it lands in the failed map
  */
 class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
@@ -27,7 +32,8 @@ class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
         var totalBytes = 0L
         var seen = 0
 
-        ZipInputStream(BufferedInputStream(input)).use { zip ->
+        val counted = CountingInputStream(BufferedInputStream(input))
+        ZipInputStream(counted).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
                 seen++
@@ -35,6 +41,9 @@ class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
                     throw ArchiveException(ArchiveProblem.TOO_MANY_ENTRIES, limits.maxEntries.toLong())
                 }
 
+                if (ArchivePaths.isDangerous(entry.name)) {
+                    throw ArchiveException(ArchiveProblem.UNSAFE_ENTRY)
+                }
                 val path = ArchivePaths.sanitizeOrNull(entry.name)
                 if (path == null) {
                     skipped += entry.name
@@ -68,6 +77,9 @@ class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
                                 if (totalBytes > limits.maxTotalUncompressedBytes) {
                                     throw ArchiveException(ArchiveProblem.EXPANDS_TOO_FAR)
                                 }
+                                if (isBomb(totalBytes, counted.count)) {
+                                    throw ArchiveException(ArchiveProblem.BOMB)
+                                }
                                 output.write(buffer, 0, read)
                             }
                             output.flush()
@@ -85,6 +97,13 @@ class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
         }
 
         return ZipExtractReport(extracted = extracted, skipped = skipped, failed = failed)
+    }
+
+    /** Whether [out] bytes from [in] bytes of archive is past what a real archive does. */
+    private fun isBomb(out: Long, packed: Long): Boolean {
+        if (out < limits.ratioFloorBytes) return false
+        if (packed <= 0) return true
+        return out > packed * limits.maxCompressionRatio
     }
 
     private companion object {

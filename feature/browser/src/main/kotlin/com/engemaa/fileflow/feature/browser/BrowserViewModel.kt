@@ -2743,9 +2743,19 @@ class BrowserViewModel(
                         }
                     }
                 } catch (error: Exception) {
+                    // A refused archive is not a broken one and not a matter of the wrong
+                    // method: it is the archive that is the problem, and the listing is
+                    // where it is caught, before a single byte has been written.
+                    val refused = (error as? ArchiveException)?.problem?.takeIf {
+                        it == ArchiveProblem.UNSAFE_ENTRY || it == ArchiveProblem.BOMB
+                    }
+                    if (refused != null) {
+                        setMessage(Message.Archive(refused))
+                        return@runAction
+                    }
+                    val problem = (error as? ArchiveException)?.problem
                     // A protected archive is not a broken one: ask for the password instead
                     // of suggesting the other method, which would not help.
-                    val problem = (error as? ArchiveException)?.problem
                     if (problem == ArchiveProblem.NEEDS_PASSWORD || problem == ArchiveProblem.WRONG_PASSWORD) {
                         _state.update { it.copy(archivePasswordAsk = archive) }
                         setMessage(
@@ -3945,11 +3955,19 @@ class BrowserViewModel(
                     archiveFile = file,
                 )
             } catch (error: Exception) {
+                // A refused archive has its own sentence, and it is the whole answer: "this
+                // holds an entry that would be written outside the folder" is not something
+                // to bury behind "could not be read".
+                val refusal = error as? ArchiveException
                 PreviewState(
                     name = file.name,
                     kind = PreviewKind.ARCHIVE,
                     loading = false,
-                    note = "This archive could not be read: " + errorWords.forError(error),
+                    note = if (refusal != null) {
+                        errorWords.forArchive(refusal.problem, refusal.limit)
+                    } else {
+                        "This archive could not be read: " + errorWords.forError(error)
+                    },
                 )
             }
             _state.update { it.copy(preview = preview) }

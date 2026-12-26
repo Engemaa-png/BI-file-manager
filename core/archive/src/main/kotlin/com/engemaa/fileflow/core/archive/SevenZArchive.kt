@@ -41,6 +41,9 @@ class SevenZArchiveReader(
                         limits.maxEntries.toLong(),
                     )
                 }
+                if (ArchivePaths.isDangerous(entry.name)) {
+                    throw ArchiveException(ArchiveProblem.UNSAFE_ENTRY)
+                }
                 val path = ArchivePaths.sanitizeOrNull(entry.name) ?: continue
                 entries += ZipEntryInfo(
                     path = path,
@@ -135,6 +138,9 @@ class SevenZExtractor(
         selection: Set<String>?,
         onProgress: (String) -> Unit,
     ): ZipExtractReport {
+        // A 7z archive is read from its own copy, so its packed size is simply its length:
+        // the number the bomb rule compares what comes out against.
+        val packedBytes = archive.length()
         val extracted = mutableListOf<String>()
         val skipped = mutableListOf<String>()
         val failed = LinkedHashMap<String, String>()
@@ -168,6 +174,9 @@ class SevenZExtractor(
                     )
                 }
 
+                if (ArchivePaths.isDangerous(entry.name)) {
+                    throw ArchiveException(ArchiveProblem.UNSAFE_ENTRY)
+                }
                 val path = ArchivePaths.sanitizeOrNull(entry.name)
                 if (path == null) {
                     skipped += entry.name
@@ -199,6 +208,9 @@ class SevenZExtractor(
                                         ArchiveProblem.EXPANDS_TOO_FAR,
                                     )
                                 }
+                                if (isBomb(totalBytes, packedBytes)) {
+                                    throw ArchiveException(ArchiveProblem.BOMB)
+                                }
                                 output.write(buffer, 0, read)
                             }
                             output.flush()
@@ -215,6 +227,13 @@ class SevenZExtractor(
         }
 
         return ZipExtractReport(extracted = extracted, skipped = skipped, failed = failed)
+    }
+
+    /** Whether [out] bytes from [in] bytes of archive is past what a real archive does. */
+    private fun isBomb(out: Long, packed: Long): Boolean {
+        if (out < limits.ratioFloorBytes) return false
+        if (packed <= 0) return true
+        return out > packed * limits.maxCompressionRatio
     }
 
     private companion object {

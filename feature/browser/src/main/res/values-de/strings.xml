@@ -1079,6 +1079,8 @@
     <string name="archive_no_room_open">Es ist kein Platz, dieses Archiv zu öffnen.</string>
     <string name="archive_no_room_build">Es ist kein Platz, dieses Archiv zu bauen.</string>
     <string name="archive_entry_unwritable">Ein Eintrag in diesem Archiv ließ sich nicht schreiben.</string>
+    <string name="archive_unsafe_entry">Dieses Archiv enthält einen Eintrag, der außerhalb des Zielordners geschrieben würde. Es wurde nichts entpackt, und die Datei ist gefährlich und nicht vertrauenswürdig.</string>
+    <string name="archive_bomb">Dieses Archiv entpackt sich weit über das hinaus, was ein echtes Archiv enthalten könnte. Das ist das Kennzeichen einer Bombe. Es wurde nichts entpackt, und die Datei ist gefährlich und nicht vertrauenswürdig.</string>
     <string name="archive_damaged_zip">Diese ZIP-Datei lässt sich nicht öffnen. Sie ist vielleicht beschädigt.</string>
     <string name="archive_damaged_seven_z">Dieses 7z-Archiv lässt sich nicht öffnen. Es ist vielleicht beschädigt.</string>
     <string name="sheet_item_tags">Tags</string>

@@ -26,6 +26,19 @@ fun interface ErrorWords {
     fun forHostKeyChange(remembered: String, current: String): String =
         forError(HostKeyChangedException(remembered, current))
 
+    /**
+     * What an archive failure says.
+     *
+     * The archive layer names its problem and, when the sentence needs one, the number it
+     * is about; the words are the app's, like every other sentence in the screen. The
+     * default hands the problem back through [forError] so a caller with no resources still
+     * says something rather than nothing.
+     */
+    fun forArchive(
+        problem: com.engemaa.fileflow.core.archive.ArchiveProblem,
+        limit: Long?,
+    ): String = forError(com.engemaa.fileflow.core.archive.ArchiveException(problem, limit))
+
     companion object {
         /** The English wording the core carries, for tests and for a caller with no resources. */
         val English: ErrorWords = ErrorWords { StorageErrors.messageFor(it) }

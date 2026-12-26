@@ -46,5 +46,11 @@ class StorageErrorWords(private val context: Context) : ErrorWords {
     override fun forHostKeyChange(remembered: String, current: String): String =
         context.getString(R.string.error_host_key_changed_detail, remembered, current)
 
+    /** An archive failure, in the words the archive screens already use. */
+    override fun forArchive(
+        problem: com.engemaa.fileflow.core.archive.ArchiveProblem,
+        limit: Long?,
+    ): String = com.engemaa.fileflow.feature.browser.ArchiveWords.problem(context, problem, limit)
+
     private fun say(id: Int): String = context.getString(id)
 }

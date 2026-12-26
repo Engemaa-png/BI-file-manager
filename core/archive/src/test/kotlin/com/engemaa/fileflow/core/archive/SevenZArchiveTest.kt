@@ -5,6 +5,7 @@ import java.io.File
 import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry
 import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,7 +35,7 @@ class SevenZArchiveTest {
     }
 
     @Test
-    fun `listing returns the entries and drops traversal paths`() {
+    fun `listing refuses an archive that holds a traversal entry`() {
         val archive = sevenZOf(
             mapOf(
                 "docs/report.txt" to "report",
@@ -43,10 +44,48 @@ class SevenZArchiveTest {
             ),
         )
 
+        val error = assertThrows(ArchiveException::class.java) {
+            SevenZArchiveReader().list(ByteArrayInputStream(archive))
+        }
+
+        assertEquals(ArchiveProblem.UNSAFE_ENTRY, error.problem)
+    }
+
+    @Test
+    fun `listing returns the entries of an ordinary archive`() {
+        val archive = sevenZOf(mapOf("docs/report.txt" to "report", "notes.txt" to "text"))
+
         val entries = SevenZArchiveReader().list(ByteArrayInputStream(archive))
 
         assertEquals(listOf("docs/report.txt", "notes.txt"), entries.map { it.path })
         assertTrue(entries.none { it.isDirectory })
+    }
+
+    @Test
+    fun `a 7z entry that escapes the destination cancels the whole extraction`() {
+        val root = temporaryFolder.newFolder("out")
+        val archive = sevenZOf(mapOf("../evil.txt" to "bad", "ok.txt" to "fine"))
+
+        val error = assertThrows(ArchiveException::class.java) {
+            SevenZExtractor().extract(ByteArrayInputStream(archive), FileZipSink(root))
+        }
+
+        assertEquals(ArchiveProblem.UNSAFE_ENTRY, error.problem)
+        assertFalse(File(root.parentFile, "evil.txt").exists())
+        assertFalse(File(root, "ok.txt").exists())
+    }
+
+    @Test
+    fun `a 7z that expands past its own bytes many times over is a bomb`() {
+        val root = temporaryFolder.newFolder("out")
+        val archive = sevenZOf(mapOf("flat.bin" to "\u0000".repeat(2 * 1024 * 1024)))
+
+        val error = assertThrows(ArchiveException::class.java) {
+            SevenZExtractor(ArchiveLimits(ratioFloorBytes = 512L * 1024))
+                .extract(ByteArrayInputStream(archive), FileZipSink(root))
+        }
+
+        assertEquals(ArchiveProblem.BOMB, error.problem)
     }
 
     @Test
