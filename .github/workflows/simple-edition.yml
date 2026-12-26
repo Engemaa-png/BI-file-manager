@@ -38,6 +38,66 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Cache the Android runtimes the tests use
+        # The jars are 336 MB and they never change for a given version. A run that has
+        # fetched them once hands them to the next one, so the step below stops being a
+        # place where a throttled host can hold a whole run for half an hour.
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/robolectric-deps
+          key: robolectric-${{ hashFiles('gradle.properties') }}-v1
+
+      - name: Fetch the Android runtimes the tests use
+        # Robolectric downloads its android-all jars from Maven Central while the tests
+        # run, and that download fails often enough on a hosted runner to redden a run for
+        # no reason in the code. The versions are pinned in gradle.properties, and they are
+        # fetched here instead: with retries, checked to be whole jars, and the tests then
+        # run offline against exactly these, so a version that no longer matches fails the
+        # build instead of being fetched quietly mid-run.
+        #
+        # A jar already in the cache is not fetched at all, and the whole step is capped:
+        # when the host will not serve the files, the run fails in twelve minutes and a
+        # fresh run gets a different runner, instead of hanging for an hour.
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/robolectric-deps"
+          mkdir -p "$DIR"
+          VERSIONS=$(grep -E '^robolectricAndroidAll=' gradle.properties | cut -d= -f2)
+          IFS=',' read -ra LIST <<< "$VERSIONS"
+          # Two hosts, because one of them throttles a hosted runner often enough to hold a
+          # run for half an hour: Maven Central itself, then Google's mirror of the same
+          # artifacts. A 4-minute cap on each attempt keeps a stuck download from eating the
+          # run, and the retries make a slow one finish.
+          for version in "${LIST[@]}"; do
+            name="android-all-instrumented-$version"
+            if [ -f "$DIR/$name.jar" ] && unzip -t "$DIR/$name.jar" > /dev/null 2>&1; then
+              echo "$name came from the cache: $(du -h "$DIR/$name.jar" | cut -f1)"
+              continue
+            fi
+            echo "Fetching $name"
+            got=""
+            for base in \
+              https://repo1.maven.org/maven2 \
+              https://maven-central.storage-download.googleapis.com/maven2
+            do
+              if curl -fL --retry 8 --retry-delay 3 --retry-all-errors --connect-timeout 20 \
+                   --max-time 240 -o "$DIR/$name.jar" \
+                   "$base/org/robolectric/android-all-instrumented/$version/$name.jar" \
+                 && unzip -t "$DIR/$name.jar" > /dev/null 2>&1
+              then
+                got="$base"
+                break
+              fi
+              echo "$name did not come whole from $base"
+            done
+            if [ -z "$got" ]; then
+              echo "::error::$name could not be fetched from either host"
+              exit 1
+            fi
+            echo "$name is whole: $(du -h "$DIR/$name.jar" | cut -f1)"
+          done
+
       - name: Delete the extras folder
         # The whole difference between the editions. Everything below is a check that the build
         # really is the simple one now.
@@ -64,7 +124,10 @@ jobs:
 
       - name: Test and build the simple edition
         # The property is what puts -simple in the versionName, so the two APKs can be told apart
-        # on a phone while they share a versionCode.
+        # on a phone while they share a versionCode. The runtime jars are the ones fetched above,
+        # so this job never waits on Maven Central in the middle of its tests.
+        env:
+          ROBOLECTRIC_DEPENDENCY_DIR: ${{ runner.temp }}/robolectric-deps
         run: ./gradlew testDebugUnitTest assembleDebug -Pfileflow.simpleEdition=true
 
       - name: Keep the APK

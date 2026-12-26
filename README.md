@@ -2493,6 +2493,12 @@ continuous integration run is the one to trust.
 2. a debug APK build, which proves the app still assembles,
 3. the APK uploaded as the `catfe-debug-apk` artifact on the run page.
 
+`.github/workflows/simple-edition.yml` runs on every push as well, builds the app with
+`extras/` deleted, and uploads its APK as `catfe-debug-apk-simple`. It never touches the release.
+It fetches the same two runtime jars the same way, for the same reason: without that step its
+tests downloaded them mid-run and the job went red on a throttled host, which is worse than no
+check at all, because a real failure then hides inside a red that everybody has learned to ignore.
+
 CI holds no signing key and only reads the repository, so the APK on the run
 page is signed with a throwaway key and is not the one to install. The APK on
 the `latest` release is built from the same commit on the machine that holds
