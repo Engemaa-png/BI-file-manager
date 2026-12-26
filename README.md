@@ -242,6 +242,8 @@ Three files in `docs` describe it:
   name beside where it belongs and takes its real name only once it is whole, so what an
   interrupted extraction leaves behind is either the finished file or a `.catfe-part` file, and
   never a half one under the right name. An entry that fails takes its temporary copy with it.
+  The extraction a rule runs stages the same way, so an automation that is cancelled halfway
+  leaves `.catfe-part` files and never a half one under a name that says it is whole.
   The storage error kind moved down into the model, so a batch can say what actually stopped an
   item: the server refused the sign-in, the folder is gone, the name is taken, the place did not
   answer. The storage module keeps the old name as an alias, so nothing else had to change.

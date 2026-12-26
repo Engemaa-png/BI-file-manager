@@ -963,15 +963,41 @@ internal class AutomationRunner(
  */
 private class FolderZipSink(private val root: File) : ZipSink {
 
+    private companion object {
+        /** The ending a staged entry carries until it is whole, as the provider sink uses. */
+        const val STAGED_SUFFIX = ".catfe-part"
+    }
+
     override fun createDirectory(path: String) {
         File(root, path).mkdirs()
     }
 
+    /**
+     * Writes under a temporary name beside the real one, so a cancelled run, a refused
+     * archive or a killed app leaves a `.catfe-part` file rather than half a file wearing
+     * the name of a complete one.
+     */
     override fun openEntry(path: String): java.io.OutputStream {
-        val target = File(root, path)
+        val target = staged(path)
         target.parentFile?.mkdirs()
         return target.outputStream()
     }
+
+    override fun commitEntry(path: String) {
+        val staged = staged(path)
+        if (!staged.isFile) return
+        val target = File(root, path)
+        // Extraction replaces what is already there, and a rename onto an existing name is
+        // refused on some file systems rather than replacing it.
+        if (target.exists()) target.delete()
+        staged.renameTo(target)
+    }
+
+    override fun discardEntry(path: String) {
+        staged(path).delete()
+    }
+
+    private fun staged(path: String): File = File(root, path + STAGED_SUFFIX)
 }
 
 /** Null when every copy of [file] holds the same bytes, or a reason it does not. */
