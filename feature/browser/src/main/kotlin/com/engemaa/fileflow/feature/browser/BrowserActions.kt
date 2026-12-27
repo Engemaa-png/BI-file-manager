@@ -118,7 +118,7 @@ class BrowserActions(
      * one falls back to what the app named archives before, so a blank field is never an
      * archive called nothing.
      */
-    val createArchiveNamed: (ArchiveType, String?, String?) -> Unit,
+    val createArchiveNamed: (ArchiveType, String?, String?, Boolean) -> Unit,
     /** Which of folders, files or both a folder row says are inside it. */
     val setFolderContents: (FolderContents) -> Unit,
     val extractWith: (StorageFile, ArchiveType) -> Unit,
@@ -399,8 +399,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         createArchiveWithPassword = { type, password ->
             viewModel.createArchive(type, password = password)
         },
-        createArchiveNamed = { type, name, password ->
-            viewModel.createArchive(type, archiveName = name, password = password)
+        createArchiveNamed = { type, name, password, wrap ->
+            viewModel.createArchive(type, archiveName = name, password = password, wrap = wrap)
         },
         setFolderContents = { contents -> viewModel.setFolderContents(contents) },
         extractWith = { file, type -> viewModel.extractArchiveWith(file, type) },

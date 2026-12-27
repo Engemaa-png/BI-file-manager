@@ -202,6 +202,9 @@ fun BrowserScreen(
     tagPageShown: Boolean = true,
     /** The archive types Settings leaves on, which is what the Create question offers. */
     archiveTypes: List<ArchiveType> = ArchiveType.DEFAULT_ENABLED,
+    /** What the archive settings page holds, so the creation screen opens with it. */
+    archiveDefaults: com.engemaa.fileflow.core.archive.ArchiveDefaults =
+        com.engemaa.fileflow.core.archive.ArchiveDefaults(),
     /** Whether the bin is switched on, so its screen can say plainly that it is off. */
     binEnabled: Boolean = true,
     /**
@@ -795,10 +798,10 @@ fun BrowserScreen(
             com.engemaa.fileflow.feature.browser.pages.ArchiveCreateScreen(
                 suggestedName = state.crumbs.lastOrNull()?.name.orEmpty(),
                 types = archiveTypes,
-                defaultType = archiveTypes.firstOrNull() ?: ArchiveType.ZIP,
-                onCreate = { type, name, password ->
+                defaults = archiveDefaults,
+                onCreate = { type, name, password, wrap ->
                     archiveChoice = false
-                    actions.createArchiveNamed(type, name.ifBlank { null }, password)
+                    actions.createArchiveNamed(type, name.ifBlank { null }, password, wrap)
                 },
                 onCancel = { archiveChoice = false },
             )

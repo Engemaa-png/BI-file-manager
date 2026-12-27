@@ -2409,6 +2409,14 @@ class BrowserViewModel(
         archiveName: String? = null,
         /** The password the archive is written with, or null for a plain one. */
         password: String? = null,
+        /**
+         * Whether what goes in is wrapped in a folder, or null to use the setting.
+         *
+         * The creation screen shows the setting and lets him change it for this archive, so
+         * the answer it carries wins; a caller that has no screen passes nothing and the
+         * setting stands, which is what every older path does.
+         */
+        wrap: Boolean? = null,
     ) {
         val selected = _state.value.selectedFiles
         val folderId = _state.value.folderId ?: return
@@ -2424,7 +2432,7 @@ class BrowserViewModel(
                 // Wrapping is what makes an archive open as one folder rather than
                 // as a scatter of files; the setting decides, and the folder is
                 // named after the archive itself.
-                val wrapName = if (options().wrapOnCreate) {
+                val wrapName = if (wrap ?: options().wrapOnCreate) {
                     FileNames.baseName(targetName).ifBlank { "archive" }
                 } else {
                     null

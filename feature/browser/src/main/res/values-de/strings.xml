@@ -1130,9 +1130,11 @@
     <string name="archive_create_title">Neues Archiv</string>
     <string name="archive_create_name">Name</string>
     <string name="archive_create_format">Format</string>
+    <string name="archive_create_wrap">In einem Ordner</string>
     <string name="archive_create_password">Passwort</string>
     <string name="archive_create_password_hint">Das Passwort für dieses Archiv</string>
-    <string name="archive_create_password_note">AES-256 bei ZIP. Das Passwort wird nicht gespeichert und nicht protokolliert.</string>
+    <string name="archive_create_password_kept">Das Passwort wird nicht gespeichert und nicht protokolliert.</string>
+    <string name="archive_create_password_missing">Geben Sie ein Passwort ein oder entfernen Sie das Häkchen für ein Archiv ohne Passwort.</string>
     <string name="archive_create_action">Erstellen</string>
     <string name="archive_create_cancel">Abbrechen</string>
 </resources>

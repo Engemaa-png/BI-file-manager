@@ -1137,9 +1137,11 @@
     <string name="archive_create_title">New archive</string>
     <string name="archive_create_name">Name</string>
     <string name="archive_create_format">Format</string>
+    <string name="archive_create_wrap">Inside a folder</string>
     <string name="archive_create_password">Password</string>
     <string name="archive_create_password_hint">The password for this archive</string>
-    <string name="archive_create_password_note">AES-256 for ZIP. The password is not stored and not logged.</string>
+    <string name="archive_create_password_kept">The password is not stored and not logged.</string>
+    <string name="archive_create_password_missing">Type a password, or untick the box to make a plain archive.</string>
     <string name="archive_create_action">Create</string>
     <string name="archive_create_cancel">Cancel</string>
 </resources>

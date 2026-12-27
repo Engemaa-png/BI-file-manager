@@ -278,6 +278,10 @@ Three files in `docs` describe it:
   his layout - the level, the split, the exceptions with their + list - is not on it yet,
   deliberately: nothing on this screen is a control that does nothing. Those arrive with the
   code behind them.
+  It opens with what the archive settings page holds, so the format and the folder choice he set
+  there are what he sees, and changing either on the screen applies to that one archive. A ticked
+  password box with nothing typed is refused with a line instead of quietly making a plain
+  archive, and Cancel sits beside Create.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open

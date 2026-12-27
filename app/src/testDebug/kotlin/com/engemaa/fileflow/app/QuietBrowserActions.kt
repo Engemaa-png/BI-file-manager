@@ -67,6 +67,7 @@ internal fun quietActions(
     share = { _ -> },
     createArchive = { _ -> },
     createArchiveWithPassword = { _, _ -> },
+    createArchiveNamed = { _, _, _, _ -> },
     extractWith = { _, _ -> },
     dismissExtractionRetry = {},
     openBin = {},

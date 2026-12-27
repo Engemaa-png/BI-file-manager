@@ -961,6 +961,7 @@ internal fun BrowserHost(
 
     BrowserScreen(
         archiveTypes = archiveTypes,
+        archiveDefaults = archiveOptions.defaults,
         toolsShown = toolsShown,
         selectionShown = selectionShown.map { it.id }.toSet(),
         tagPageShown = shows(SheetItem.TAGS),

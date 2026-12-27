@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -27,7 +25,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,20 +38,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.engemaa.fileflow.core.archive.ArchiveDefaults
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.feature.browser.R
 
 /**
  * Making an archive: the screen he drew.
  *
- * The name starts as the folder's own name, which is what he asked for, and the format is one
- * of the formats he has left switched on in the archive settings. The password is a checkbox
- * that opens its field underneath rather than a second question after this one, so the whole
- * thing is one screen and one button.
+ * Everything on it starts from the archive settings page rather than from a value picked here,
+ * which is the point of that page: the name is the folder's own name, the format is the one he
+ * set there, and whether what goes in is wrapped in a folder comes from there too. Changing
+ * anything on this screen changes it for this archive only.
  *
- * The rest of his layout - the level, the split, the exceptions with their + list - is not on
- * this screen yet: this one is the part the creator can already do, so nothing here is a
- * control that does nothing. The others arrive with the code behind them.
+ * The password is a checkbox that opens its field underneath rather than a second question
+ * after this one, so the whole thing is one screen and one button. Ticking the box and leaving
+ * the field empty is refused with a line rather than quietly making a plain archive, because
+ * that would be ignoring what he just asked for.
+ *
+ * The rest of his layout - the level, the split, the exceptions with their + list - is not here
+ * yet: this is the part the creator can already do, so nothing on this screen is a control that
+ * does nothing.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -60,17 +66,22 @@ fun ArchiveCreateScreen(
     suggestedName: String,
     /** The formats switched on in the archive settings; one of them is always there. */
     types: List<ArchiveType>,
-    defaultType: ArchiveType,
-    onCreate: (type: ArchiveType, name: String, password: String?) -> Unit,
+    /** What the archive settings page holds, which is what this screen opens with. */
+    defaults: ArchiveDefaults,
+    onCreate: (type: ArchiveType, name: String, password: String?, wrap: Boolean) -> Unit,
     onCancel: () -> Unit,
 ) {
     BackHandler { onCancel() }
     var name by remember { mutableStateOf(suggestedName) }
     var type by remember {
-        mutableStateOf(if (defaultType in types) defaultType else types.firstOrNull() ?: defaultType)
+        mutableStateOf(
+            if (defaults.type in types) defaults.type else types.firstOrNull() ?: defaults.type,
+        )
     }
+    var wrap by remember { mutableStateOf(defaults.wrapInFolder) }
     var usePassword by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
+    var passwordMissing by remember { mutableStateOf(false) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -130,11 +141,24 @@ fun ArchiveCreateScreen(
                     }
                 }
 
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.archive_create_wrap),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(checked = wrap, onCheckedChange = { on -> wrap = on })
+                }
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
                         checked = usePassword,
                         onCheckedChange = { on ->
                             usePassword = on
+                            passwordMissing = false
                             if (!on) password = ""
                         },
                     )
@@ -146,14 +170,30 @@ fun ArchiveCreateScreen(
                 if (usePassword) {
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = { typed ->
+                            password = typed
+                            if (typed.isNotEmpty()) passwordMissing = false
+                        },
                         singleLine = true,
+                        isError = passwordMissing,
                         visualTransformation = PasswordVisualTransformation(),
                         placeholder = { Text(stringResource(R.string.archive_create_password_hint)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    if (passwordMissing) {
+                        Text(
+                            text = stringResource(R.string.archive_create_password_missing),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.archive_create_password_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(R.string.archive_create_password_kept),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -166,15 +206,25 @@ fun ArchiveCreateScreen(
                     .fillMaxWidth()
                     .padding(16.dp),
                 horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = onCancel) {
+                    Text(stringResource(R.string.archive_create_cancel))
+                }
                 Button(
                     onClick = {
-                        onCreate(
-                            type,
-                            name.trim(),
-                            if (usePassword && password.isNotEmpty()) password else null,
-                        )
+                        // A ticked box with nothing in it is an answer he gave, and making a
+                        // plain archive from it would silently drop it.
+                        if (usePassword && password.isEmpty()) {
+                            passwordMissing = true
+                        } else {
+                            onCreate(
+                                type,
+                                name.trim(),
+                                if (usePassword) password else null,
+                                wrap,
+                            )
+                        }
                     },
                     enabled = name.isNotBlank() || suggestedName.isNotBlank(),
                 ) {
