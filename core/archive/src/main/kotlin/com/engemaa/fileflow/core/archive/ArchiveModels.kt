@@ -98,6 +98,15 @@ enum class ArchiveProblem {
      * through it lands wherever it points. It is refused for the same reason a ".." path is.
      */
     UNSAFE_ENTRY_TYPE,
+
+    /** A part of a split archive is not there, so none of it can be taken out. */
+    MISSING_PART,
+
+    /** There was nothing to compare the new archive against, so it was not checked. */
+    NOTHING_TO_CHECK,
+
+    /** The archive read back holding something other than what went into it. */
+    CHECK_FOUND_DIFFERENT,
 }
 
 /**
@@ -110,6 +119,14 @@ class ArchiveException(
     val problem: ArchiveProblem,
     val limit: Long? = null,
     cause: Throwable? = null,
+    /**
+     * What had already happened when the extraction was refused.
+     *
+     * A refusal stops everything, but "nothing was extracted" and "these four landed and
+     * the rest was never attempted" are different things to tell him, and only the report
+     * can tell them apart. Null when the refusal came before anything was written.
+     */
+    val partial: ZipExtractReport? = null,
 ) : Exception(problem.name, cause)
 
 /**
@@ -151,6 +168,16 @@ data class ZipExtractReport(
     val extracted: List<String>,
     val skipped: List<String>,
     val failed: Map<String, String>,
+    /**
+     * Entries the extraction never reached.
+     *
+     * Kept apart from [failed], which means "this one was tried and did not come out", and
+     * from [unverified], which means "this one was written and then could not be checked".
+     * Three different answers, because they call for three different things from him.
+     */
+    val notAttempted: List<String> = emptyList(),
+    /** Entries that were written but could not be read back afterwards. */
+    val unverified: List<String> = emptyList(),
 ) {
     val isFullSuccess: Boolean
         get() = failed.isEmpty() && extracted.isNotEmpty()

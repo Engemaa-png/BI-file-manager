@@ -29,5 +29,8 @@ object ArchiveWords {
         ArchiveProblem.UNSAFE_ENTRY -> context.getString(R.string.archive_unsafe_entry)
         ArchiveProblem.BOMB -> context.getString(R.string.archive_bomb)
         ArchiveProblem.UNSAFE_ENTRY_TYPE -> context.getString(R.string.archive_linked_entry)
+        ArchiveProblem.MISSING_PART -> context.getString(R.string.archive_missing_part)
+        ArchiveProblem.NOTHING_TO_CHECK -> context.getString(R.string.archive_nothing_to_check)
+        ArchiveProblem.CHECK_FOUND_DIFFERENT -> context.getString(R.string.archive_check_different)
     }
 }

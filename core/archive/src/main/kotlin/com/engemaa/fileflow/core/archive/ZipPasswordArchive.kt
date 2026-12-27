@@ -68,6 +68,7 @@ class ZipPasswordArchive(
         var seen = 0
 
         val counted = CountingInputStream(BufferedInputStream(input))
+        try {
         open(counted).use { zip ->
             while (true) {
                 val header = try {
@@ -131,10 +132,40 @@ class ZipPasswordArchive(
                 }
             }
         }
+        } catch (refused: ArchiveException) {
+            throw withPartial(refused, extracted, skipped, failed)
+        }
         return ZipExtractReport(extracted = extracted, skipped = skipped, failed = failed)
     }
 
     /** Whether [out] bytes from [in] bytes of archive is past what a real archive does. */
+    /**
+     * The refusal, carrying what had already happened when it was reached.
+     *
+     * The screen has to be able to say "these landed and the rest was never attempted",
+     * which is a different sentence from "nothing was extracted", so the partial report
+     * travels with the refusal instead of being thrown away with it.
+     */
+    private fun withPartial(
+        refused: ArchiveException,
+        extracted: List<String>,
+        skipped: List<String>,
+        failed: Map<String, String>,
+    ): ArchiveException = if (refused.partial != null) {
+        refused
+    } else {
+        ArchiveException(
+            problem = refused.problem,
+            limit = refused.limit,
+            cause = refused,
+            partial = ZipExtractReport(
+                extracted = extracted.toList(),
+                skipped = skipped.toList(),
+                failed = failed.toMap(),
+            ),
+        )
+    }
+
     private fun isBomb(out: Long, packed: Long): Boolean {
         if (out < limits.ratioFloorBytes) return false
         if (packed <= 0) return true

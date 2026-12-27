@@ -253,6 +253,14 @@ Three files in `docs` describe it:
   step above the target is an escape. So "a/../b" is the same file as "b" and is written,
   while "a/../../x" is refused however it is spelled, with backslashes, a leading slash or a
   drive letter in front of it.
+  Testing a new archive has three outcomes rather than two. It passed, it failed, or it could
+  not run at all, and the originals are offered for deletion only after a pass: a test that did
+  not run knows nothing, and knowing nothing is never the same as passing. The same boundary
+  holds on the delete queue.
+  When an extraction is refused partway, the refusal carries what had already happened, so the
+  screen can say "these landed and the rest was never attempted" rather than "nothing was
+  extracted". Landed, attempted and failed, and written but could not be verified are three
+  separate lists, because they ask three different things of him.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open
