@@ -1369,4 +1369,12 @@
         <item quantity="other">%1$d ملفات مستنية قرارك في طابور الحذف</item>
     </plurals>
     <string name="delete_queue_open">افتح</string>
+    <string name="archive_create_title">أرشيف جديد</string>
+    <string name="archive_create_name">الاسم</string>
+    <string name="archive_create_format">الصيغة</string>
+    <string name="archive_create_password">باسورد</string>
+    <string name="archive_create_password_hint">باسورد هذا الأرشيف</string>
+    <string name="archive_create_password_note">AES-256 في ZIP. الباسورد لا يُخزَّن ولا يُسجَّل.</string>
+    <string name="archive_create_action">إنشاء</string>
+    <string name="archive_create_cancel">إلغاء</string>
 </resources>

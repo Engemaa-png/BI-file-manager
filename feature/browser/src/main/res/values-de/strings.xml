@@ -1127,4 +1127,12 @@
         <item quantity="other">%1$d Dateien warten in der Löschwarteschlange auf deine Antwort</item>
     </plurals>
     <string name="delete_queue_open">Öffnen</string>
+    <string name="archive_create_title">Neues Archiv</string>
+    <string name="archive_create_name">Name</string>
+    <string name="archive_create_format">Format</string>
+    <string name="archive_create_password">Passwort</string>
+    <string name="archive_create_password_hint">Das Passwort für dieses Archiv</string>
+    <string name="archive_create_password_note">AES-256 bei ZIP. Das Passwort wird nicht gespeichert und nicht protokolliert.</string>
+    <string name="archive_create_action">Erstellen</string>
+    <string name="archive_create_cancel">Abbrechen</string>
 </resources>

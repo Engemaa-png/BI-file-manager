@@ -272,6 +272,12 @@ Three files in `docs` describe it:
   to a name that is already in the folder - ask, replace all, skip all, or rename all with the
   pattern the app already has - and how much room the extraction will need. Both are plain
   rules with tests, so the screen only has to show the answer instead of deciding it.
+  Compressing now opens a creation screen instead of a one-line type question: the name starts
+  as the folder's own name, the format is one of the formats left switched on in the archive
+  settings, and the password is a checkbox that opens its field on the same screen. The rest of
+  his layout - the level, the split, the exceptions with their + list - is not on it yet,
+  deliberately: nothing on this screen is a control that does nothing. Those arrive with the
+  code behind them.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open

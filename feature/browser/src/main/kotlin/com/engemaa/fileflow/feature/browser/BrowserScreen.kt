@@ -93,7 +93,6 @@ import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.model.StorageFile
 import com.engemaa.fileflow.feature.browser.dialogs.AddToCollectionDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveConflictDialog
-import com.engemaa.fileflow.feature.browser.dialogs.ArchiveCreatePasswordDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchivePasswordDialog
 import com.engemaa.fileflow.feature.browser.dialogs.AddFilesPickerDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveTypeDialog
@@ -242,7 +241,6 @@ fun BrowserScreen(
     // type on: one type means the app does not ask.
     var archiveChoice by remember { mutableStateOf(false) }
     // The type he chose, while the password for it is being asked.
-    var passwordForType by remember { mutableStateOf<ArchiveType?>(null) }
     var sheetOpen by remember { mutableStateOf(false) }
 
     BackHandler(
@@ -790,26 +788,19 @@ fun BrowserScreen(
         }
 
         if (archiveChoice) {
-            ArchiveTypeDialog(
+            // The type question grew into the creation screen he drew: the name starts as the
+            // folder's own name, the format is one of the formats he left switched on, and the
+            // password is a checkbox that opens its field on the same screen rather than a
+            // second question after this one.
+            com.engemaa.fileflow.feature.browser.pages.ArchiveCreateScreen(
+                suggestedName = state.crumbs.lastOrNull()?.name.orEmpty(),
                 types = archiveTypes,
-                onPick = { type ->
+                defaultType = archiveTypes.firstOrNull() ?: ArchiveType.ZIP,
+                onCreate = { type, name, password ->
                     archiveChoice = false
-                    // The password is a second question, not a second dialog to dismiss
-                    // before anything happens: choosing the type still starts the work.
-                    passwordForType = type
+                    actions.createArchiveNamed(type, name.ifBlank { null }, password)
                 },
-                onDismiss = { archiveChoice = false },
-            )
-        }
-
-        passwordForType?.let { type ->
-            ArchiveCreatePasswordDialog(
-                type = type,
-                onConfirm = { password ->
-                    passwordForType = null
-                    actions.createArchiveWithPassword(type, password)
-                },
-                onDismiss = { passwordForType = null },
+                onCancel = { archiveChoice = false },
             )
         }
 
