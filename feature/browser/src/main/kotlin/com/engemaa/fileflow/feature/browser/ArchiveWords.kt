@@ -28,5 +28,6 @@ object ArchiveWords {
         ArchiveProblem.DAMAGED_SEVEN_Z -> context.getString(R.string.archive_damaged_seven_z)
         ArchiveProblem.UNSAFE_ENTRY -> context.getString(R.string.archive_unsafe_entry)
         ArchiveProblem.BOMB -> context.getString(R.string.archive_bomb)
+        ArchiveProblem.UNSAFE_ENTRY_TYPE -> context.getString(R.string.archive_linked_entry)
     }
 }

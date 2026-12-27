@@ -90,6 +90,14 @@ enum class ArchiveProblem {
 
     /** An archive that grows far past what the bytes in it could hold, which is a bomb. */
     BOMB,
+
+    /**
+     * An entry that is a link, a pipe or a device rather than a file or a folder.
+     *
+     * A link is the quiet way out of the target folder: it sits inside, and what is written
+     * through it lands wherever it points. It is refused for the same reason a ".." path is.
+     */
+    UNSAFE_ENTRY_TYPE,
 }
 
 /**

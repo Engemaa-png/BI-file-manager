@@ -1087,6 +1087,7 @@
     <string name="archive_no_room_build">There is no room to build this archive.</string>
     <string name="archive_entry_unwritable">An entry in this archive could not be written.</string>
     <string name="archive_unsafe_entry">This archive holds an entry that would be written outside the folder it was being taken into. Nothing was extracted, and the file is dangerous and untrusted.</string>
+    <string name="archive_linked_entry">This archive holds an entry that is a link or a device rather than a file or a folder. Nothing was extracted, and the file is dangerous and untrusted.</string>
     <string name="archive_bomb">This archive expands far past what a real one could hold, which is the mark of a bomb. Nothing was extracted, and the file is dangerous and untrusted.</string>
     <string name="archive_damaged_zip">This ZIP cannot be opened. It may be damaged.</string>
     <string name="archive_damaged_seven_z">This 7z archive cannot be opened. It may be damaged.</string>

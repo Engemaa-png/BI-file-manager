@@ -1318,6 +1318,7 @@
     <string name="archive_no_room_build">لا مساحة لبناء هذا الأرشيف.</string>
     <string name="archive_entry_unwritable">تعذّرت كتابة عنصر من هذا الأرشيف.</string>
     <string name="archive_unsafe_entry">هذا الأرشيف يحتوي على عنصر سيُكتب خارج المجلد الذي كان سيُستخرج إليه. لم يُستخرج أي شيء، والملف خطير وغير موثوق.</string>
+    <string name="archive_linked_entry">هذا الأرشيف يحتوي على عنصر هو رابط أو جهاز وليس ملفاً أو مجلداً. لم يُستخرج أي شيء، والملف خطير وغير موثوق.</string>
     <string name="archive_bomb">هذا الأرشيف يتمدد بما يتجاوز كثيراً ما يمكن لأرشيف حقيقي أن يحتويه، وهذه علامة قنبلة. لم يُستخرج أي شيء، والملف خطير وغير موثوق.</string>
     <string name="archive_damaged_zip">تعذّر فتح هذا الملف المضغوط. قد يكون تالفاً.</string>
     <string name="archive_damaged_seven_z">تعذّر فتح أرشيف 7z هذا. قد يكون تالفاً.</string>

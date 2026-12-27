@@ -242,6 +242,17 @@ Three files in `docs` describe it:
   name beside where it belongs and takes its real name only once it is whole, so what an
   interrupted extraction leaves behind is either the finished file or a `.catfe-part` file, and
   never a half one under the right name. An entry that fails takes its temporary copy with it.
+  Where the line falls between stopping and warning is written down in one place now, because
+  two of his rules meet there. A path that escapes the target, a bomb, and an entry that is a
+  link, a pipe or a device are refusals: each can write outside the folder or fill the phone,
+  so there is no safe way to carry on. An APK inside the archive is a warning shown with the
+  file list, and the extraction continues, because refusing his own archive for holding his
+  own build would be the app being wrong about the world.
+  An entry's path is resolved the way the file system resolves it rather than by looking for
+  ".." in the string: each step up cancels the step before it, and only a path that would
+  step above the target is an escape. So "a/../b" is the same file as "b" and is written,
+  while "a/../../x" is refused however it is spelled, with backslashes, a leading slash or a
+  drive letter in front of it.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open
