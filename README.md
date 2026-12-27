@@ -268,6 +268,10 @@ Three files in `docs` describe it:
   settings: the two choices made most often stay on that section, and the button under them opens
   the page, which is the whole screen while it is open and brings the back arrow to the settings
   list. The entry from the archives place is still to come.
+  The rules an extraction screen needs are worked out before anything is written: what happens
+  to a name that is already in the folder - ask, replace all, skip all, or rename all with the
+  pattern the app already has - and how much room the extraction will need. Both are plain
+  rules with tests, so the screen only has to show the answer instead of deciding it.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open
