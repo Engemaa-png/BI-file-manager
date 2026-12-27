@@ -264,9 +264,10 @@ Three files in `docs` describe it:
   The archive settings have a page of their own now: what an extraction does when it passes
   the limit he set, and every answer a new archive starts with - format, level, split, folder,
   pictures and videos stored rather than deflated, the name and the exceptions. The password is
-  the one thing not kept, and the page says why. It is not wired to a way in yet: the entry from
-  the archives place and the line from general settings are the next slice, so this build has
-  the page and no door.
+  the one thing not kept, and the page says why. The way in is the archive section of general
+  settings: the two choices made most often stay on that section, and the button under them opens
+  the page, which is the whole screen while it is open and brings the back arrow to the settings
+  list. The entry from the archives place is still to come.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open

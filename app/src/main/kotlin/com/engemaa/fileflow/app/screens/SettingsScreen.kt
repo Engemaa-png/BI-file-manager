@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -242,6 +244,10 @@ internal fun SettingsScreen(
 ) {
     var openSection by rememberSaveable { mutableStateOf(openSection) }
     var themeEditorOpen by rememberSaveable { mutableStateOf(false) }
+    // The archive settings have a page of their own, opened from the archive section. It is
+    // the whole screen while it is open: the page draws its own header and its own scroll, and
+    // putting it inside this screen's scrolling column would give it an endless height.
+    var archiveSettingsOpen by rememberSaveable { mutableStateOf(false) }
     // The kept theme he tapped on the Themes page, which the editor opens on. Cleared when
     // the editor closes, so opening it again starts from the theme the app is wearing.
     var themeStart by remember { mutableStateOf<ThemeSettings?>(null) }
@@ -256,7 +262,11 @@ internal fun SettingsScreen(
     val section = SettingsSection.entries.firstOrNull { it.name == openSection }
 
     BackHandler {
-        if (section != null) openSection = null else onBack()
+        when {
+            archiveSettingsOpen -> archiveSettingsOpen = false
+            section != null -> openSection = null
+            else -> onBack()
+        }
     }
 
     // The screen's own colours, when he has chosen them: the surface and the text he
@@ -290,6 +300,14 @@ internal fun SettingsScreen(
         contentColor = settingsTextColour,
     ) {
     MaterialTheme(colorScheme = scheme) {
+    if (archiveSettingsOpen) {
+        ArchiveSettingsScreen(
+            options = archiveOptions,
+            onChange = onArchiveOptionsChange,
+            enabledTypes = archiveTypes,
+            onBack = { archiveSettingsOpen = false },
+        )
+    } else {
     // The surface paints the whole window, so his colour reaches the bars; the content sits
     // inside them, and the back arrow is never under the clock.
     Column(
@@ -400,6 +418,7 @@ internal fun SettingsScreen(
                         onChange = onArchiveTypeChange,
                         options = archiveOptions,
                         onOptionsChange = onArchiveOptionsChange,
+                        onOpenSettings = { archiveSettingsOpen = true },
                     )
 
                     SettingsSection.SFTP -> sftpConnections?.let { store ->
@@ -464,6 +483,7 @@ internal fun SettingsScreen(
                 }
             }
         }
+    }
     }
     }
     }
@@ -692,6 +712,7 @@ private fun ArchiveSection(
     onChange: (ArchiveType, Boolean) -> Unit,
     options: ArchiveOptions,
     onOptionsChange: (ArchiveOptions) -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     Text(
         text = stringResource(R.string.archive_intro),
@@ -781,6 +802,12 @@ private fun ArchiveSection(
             label = { Text(stringResource(R.string.archive_straight_out)) },
         )
     }
+
+    // The two choices above are the ones made most often, so they stay here. Everything else
+    // about archives - what an extraction does at the limit, and what a new archive starts
+    // with - is on its own page, one tap away.
+    Spacer(Modifier.height(8.dp))
+    Button(onClick = onOpenSettings) { Text(stringResource(R.string.archive_settings_title)) }
 }
 
 /**
