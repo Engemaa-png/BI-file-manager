@@ -740,7 +740,7 @@
     <string name="conflict_dialog_add_number">Eine Nummer anhängen</string>
     <string name="conflict_dialog_overwrite">Überschreiben</string>
     <string name="archive_create_password_title">Passwort für %1$s</string>
-    <string name="archive_create_password_note">Leer lassen für ein Archiv ohne Passwort. Mit einem Passwort werden die Inhalte mit AES-256 verschlüsselt, und ohne es lässt sich das Archiv nicht mehr öffnen.</string>
+    <string name="archive_create_password_note">Für ein Archiv ohne Passwort das Häkchen weglassen. Mit Passwort sind die Inhalte AES-256-verschlüsselt und ohne es nicht mehr zu öffnen.</string>
     <string name="archive_create_password_field">Passwort</string>
     <string name="archive_create_password_create">Erstellen</string>
     <string name="archive_type_a_file">Eine Datei mit der Endung .%1$s</string>
@@ -1137,4 +1137,11 @@
     <string name="archive_create_password_missing">Geben Sie ein Passwort ein oder entfernen Sie das Häkchen für ein Archiv ohne Passwort.</string>
     <string name="archive_create_action">Erstellen</string>
     <string name="archive_create_cancel">Abbrechen</string>
+    <string name="archive_create_level">Kompressionsstufe</string>
+    <string name="archive_create_store_packed">Bilder und Videos unverändert speichern</string>
+    <string name="archive_create_store_packed_note">Sie sind schon komprimiert, erneutes Packen kostet Zeit und Akku und spart fast nichts.</string>
+    <string name="archive_create_exceptions">Auslassen</string>
+    <string name="archive_create_exceptions_note">Namen, die nie hineinkommen. Ein Muster wie *.tmp oder einen Dateinamen eingeben und Hinzufügen drücken.</string>
+    <string name="archive_create_exceptions_hint">*.tmp</string>
+    <string name="archive_create_add">Hinzufügen</string>
 </resources>

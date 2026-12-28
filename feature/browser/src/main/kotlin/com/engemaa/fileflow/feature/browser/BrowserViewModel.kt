@@ -7,11 +7,14 @@ import androidx.lifecycle.viewModelScope
 import com.engemaa.fileflow.core.archive.ZipArchiveReader
 import com.engemaa.fileflow.core.archive.ArchiveConflictChoice
 import com.engemaa.fileflow.core.archive.ArchiveConflictRules
+import com.engemaa.fileflow.core.archive.ArchiveDefaults
 import com.engemaa.fileflow.core.archive.ArchiveLimits
 import com.engemaa.fileflow.core.archive.ArchivePassword
 import com.engemaa.fileflow.core.archive.ArchiveProblem
 import com.engemaa.fileflow.core.archive.ArchiveException
+import com.engemaa.fileflow.core.archive.ArchiveRules
 import com.engemaa.fileflow.core.archive.ArchiveType
+import com.engemaa.fileflow.core.archive.CompressionLevel
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
 import com.engemaa.fileflow.core.archive.SevenZCreator
 import com.engemaa.fileflow.core.bin.BinItem
@@ -2403,6 +2406,25 @@ class BrowserViewModel(
         _events.tryEmit(BrowserEvent.ShareFiles(uris))
     }
 
+    /**
+     * Packs the current selection with the answers the creation screen carries.
+     *
+     * The screen opens with the archive settings and lets him change any of them for this one
+     * archive, so what it returns is what is used: the format, the name, the level, the folder,
+     * the exceptions and whether pictures and video are left alone.
+     */
+    fun createArchive(settings: ArchiveDefaults, password: String? = null) {
+        createArchive(
+            type = settings.type,
+            archiveName = settings.name,
+            password = password,
+            wrap = settings.wrapInFolder,
+            level = settings.level,
+            exceptions = settings.exceptions,
+            storeAlreadyCompressed = settings.storeAlreadyCompressed,
+        )
+    }
+
     /** Packs the current selection into the folder being browsed, in the type asked for. */
     fun createArchive(
         type: ArchiveType,
@@ -2417,6 +2439,12 @@ class BrowserViewModel(
          * setting stands, which is what every older path does.
          */
         wrap: Boolean? = null,
+        /** How hard it is packed, or null to use the archive settings. */
+        level: CompressionLevel? = null,
+        /** Names that never go in, or null to use the archive settings. */
+        exceptions: List<String>? = null,
+        /** Leave pictures and video as they are, or null to use the archive settings. */
+        storeAlreadyCompressed: Boolean? = null,
     ) {
         val selected = _state.value.selectedFiles
         val folderId = _state.value.folderId ?: return
@@ -2424,7 +2452,14 @@ class BrowserViewModel(
         val label = "Create " + type.label
         trackedLaunch {
             runAction(R.string.op_create_archive, type.label) {
+                val stored = options().defaults
+                val packedLevel = level ?: stored.level
+                val leftOut = exceptions ?: stored.exceptions
+                val keepPacked = storeAlreadyCompressed ?: stored.storeAlreadyCompressed
                 val sources = archiveBridge.sources(selected)
+                    // What he does not want in never gets in, and it is dropped here so the
+                    // rest of the work never sees it.
+                    .filterNot { source -> ArchiveRules.isExcluded(leftOut, source.path) }
                 val baseName = archiveName?.takeIf { it.isNotBlank() }
                     ?: if (selected.size == 1) selected.first().name else "archive"
                 val taken = provider.namesIn(folderId)
@@ -2467,7 +2502,15 @@ class BrowserViewModel(
                         }
                         duplicates = ArchiveConflictRules.duplicates(settledSources.map { it.path })
                     }
-                    writeArchive(type, folderId, targetName, settledSources)
+                    writeArchive(
+                        type = type,
+                        folderId = folderId,
+                        targetName = targetName,
+                        sources = settledSources,
+                        password = password,
+                        level = packedLevel,
+                        storeAlreadyCompressed = keepPacked,
+                    )
                     return@runAction
                 }
                 if (duplicates.isNotEmpty()) {
@@ -2478,6 +2521,9 @@ class BrowserViewModel(
                         sources = packed,
                         duplicate = duplicates.first(),
                         remaining = duplicates.drop(1),
+                        password = password,
+                        level = packedLevel,
+                        storeAlreadyCompressed = keepPacked,
                     )
                     _state.update {
                         it.copy(
@@ -2491,7 +2537,15 @@ class BrowserViewModel(
                     }
                     return@runAction
                 }
-                writeArchive(type, folderId, targetName, packed, password)
+                writeArchive(
+                    type = type,
+                    folderId = folderId,
+                    targetName = targetName,
+                    sources = packed,
+                    password = password,
+                    level = packedLevel,
+                    storeAlreadyCompressed = keepPacked,
+                )
             }
         }
     }
@@ -2508,6 +2562,8 @@ class BrowserViewModel(
         targetName: String,
         sources: List<ZipSource>,
         password: String? = null,
+        level: CompressionLevel = CompressionLevel.NORMAL,
+        storeAlreadyCompressed: Boolean = false,
     ) {
         val label = "Create " + type.label
         journaledWork(
@@ -2521,8 +2577,20 @@ class BrowserViewModel(
             withContext(Dispatchers.IO) {
                 provider.openWrite(folderId, targetName, type.mimeType).use { output ->
                     when (type) {
-                        ArchiveType.ZIP -> zipCreator.create(output, sources, password)
-                        ArchiveType.SEVEN_Z -> sevenZCreator.create(output, sources, password)
+                        ArchiveType.ZIP -> zipCreator.create(
+                            output = output,
+                            sources = sources,
+                            password = password,
+                            level = level,
+                            storeAlreadyCompressed = storeAlreadyCompressed,
+                        )
+                        ArchiveType.SEVEN_Z -> sevenZCreator.create(
+                            output = output,
+                            sources = sources,
+                            password = password,
+                            level = level,
+                            storeAlreadyCompressed = storeAlreadyCompressed,
+                        )
                     }
                 }
             }
@@ -2652,7 +2720,15 @@ class BrowserViewModel(
         pendingArchive = null
         trackedLaunch {
             runAction(R.string.op_create_archive, pending.type.label) {
-                writeArchive(pending.type, pending.folderId, pending.targetName, settled)
+                writeArchive(
+                    type = pending.type,
+                    folderId = pending.folderId,
+                    targetName = pending.targetName,
+                    sources = settled,
+                    password = pending.password,
+                    level = pending.level,
+                    storeAlreadyCompressed = pending.storeAlreadyCompressed,
+                )
             }
         }
     }
@@ -6397,6 +6473,9 @@ class BrowserViewModel(
         val sources: List<ZipSource>,
         val duplicate: String,
         val remaining: List<String>,
+        val password: String? = null,
+        val level: CompressionLevel = CompressionLevel.NORMAL,
+        val storeAlreadyCompressed: Boolean = false,
     )
 
     /** One thing to pack, under a name the conflict question settled on. */

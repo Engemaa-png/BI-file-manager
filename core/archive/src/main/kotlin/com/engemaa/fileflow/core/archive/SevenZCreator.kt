@@ -21,6 +21,10 @@ class SevenZCreator {
         sources: List<ZipSource>,
         /** The password the archive is written with, or null for a plain one. */
         password: String? = null,
+        /** How hard each entry is packed. */
+        level: CompressionLevel = CompressionLevel.NORMAL,
+        /** Leave pictures, video and other already-packed things as they are. */
+        storeAlreadyCompressed: Boolean = false,
         onProgress: (String) -> Unit = {},
     ): List<String> {
         val written = mutableListOf<String>()
@@ -38,11 +42,22 @@ class SevenZCreator {
                 SevenZOutputFile(temp, password.toCharArray())
             }
             archive.use { sevenZ ->
-                sevenZ.setContentCompression(SevenZMethod.LZMA2)
+                // 7z has no levels to ask for beyond which coder is used, so Store means the
+                // copy coder and the three after it mean LZMA2, which is what 7-Zip itself does.
+                sevenZ.setContentCompression(
+                    if (level == CompressionLevel.STORE) SevenZMethod.COPY else SevenZMethod.LZMA2,
+                )
                 for (source in sources) {
                     val path = ArchivePaths.sanitizeOrNull(source.path) ?: continue
                     val entry = SevenZArchiveEntry()
                     entry.name = path
+                    if (storeAlreadyCompressed && ArchiveRules.isAlreadyCompressed(path)) {
+                        entry.setContentMethods(
+                            org.apache.commons.compress.archivers.sevenz.SevenZMethodConfiguration(
+                                SevenZMethod.COPY,
+                            ),
+                        )
+                    }
                     sevenZ.putArchiveEntry(entry)
                     source.open().use { input ->
                         val buffer = ByteArray(BUFFER_SIZE)

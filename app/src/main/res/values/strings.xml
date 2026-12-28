@@ -1394,7 +1394,7 @@
     <string name="archive_settings_name">Name</string>
     <string name="archive_settings_name_hint">The folder name is used when this is empty</string>
     <string name="archive_settings_exceptions">Exceptions</string>
-    <string name="archive_settings_exceptions_note">Names that never go in, separated by commas, such as *.tmp</string>
+    <string name="archive_settings_exceptions_note">Names that never go in. Type a pattern such as *.tmp, or a file name, and press Add.</string>
     <string name="archive_settings_exceptions_hint">*.tmp, *.log</string>
     <string name="archive_settings_no_password">The password is not kept here. It is typed when an archive is made and is never stored or logged.</string>
     <string name="archive_settings_done">Done</string>
@@ -1402,4 +1402,5 @@
     <string name="archive_level_fast">Fast</string>
     <string name="archive_level_normal">Normal</string>
     <string name="archive_level_maximum">Maximum</string>
+    <string name="archive_settings_add">Add</string>
 </resources>

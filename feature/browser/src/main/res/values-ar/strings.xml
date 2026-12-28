@@ -858,7 +858,7 @@
     <string name="conflict_dialog_add_number">أضف رقمًا</string>
     <string name="conflict_dialog_overwrite">استبدل</string>
     <string name="archive_create_password_title">كلمة مرور لـ %1$s</string>
-    <string name="archive_create_password_note">سيبها فاضية لو عايز أرشيف من غير كلمة مرور. لو حطيت واحدة، المحتوى بيتشفر بـ AES-256 ومفيش طريقة تفتحه تاني من غيرها.</string>
+    <string name="archive_create_password_note">لعمل أرشيف عادي سيب علامة الصح من غير تحديد. ولو حطيت باسورد، المحتوى بيتشفر بـ AES-256 ومفيش طريقة تفتحه تاني من غيره.</string>
     <string name="archive_create_password_field">كلمة المرور</string>
     <string name="archive_create_password_create">إنشاء</string>
     <string name="archive_type_a_file">ملف ينتهي بـ.%1$s</string>
@@ -1379,4 +1379,11 @@
     <string name="archive_create_password_missing">اكتب باسورد، أو شيل علامة الصح لعمل أرشيف عادي.</string>
     <string name="archive_create_action">إنشاء</string>
     <string name="archive_create_cancel">إلغاء</string>
+    <string name="archive_create_level">مستوى الضغط</string>
+    <string name="archive_create_store_packed">تخزين الصور والفيديو زي ما هي</string>
+    <string name="archive_create_store_packed_note">مضغوطة أصلاً، فضغطها تاني بياخد وقت وبطارية ومش بيوفر حاجة.</string>
+    <string name="archive_create_exceptions">استبعاد</string>
+    <string name="archive_create_exceptions_note">أسماء مش هتدخل. اكتب نمط زي *.tmp أو اسم ملف واضغط إضافة.</string>
+    <string name="archive_create_exceptions_hint">*.tmp</string>
+    <string name="archive_create_add">إضافة</string>
 </resources>

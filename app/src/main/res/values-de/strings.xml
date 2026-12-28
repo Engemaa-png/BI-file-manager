@@ -1369,7 +1369,7 @@
     <string name="archive_settings_name">Name</string>
     <string name="archive_settings_name_hint">Ist das leer, wird der Ordnername genommen</string>
     <string name="archive_settings_exceptions">Ausnahmen</string>
-    <string name="archive_settings_exceptions_note">Namen, die nie hineinkommen, durch Kommas getrennt, etwa *.tmp</string>
+    <string name="archive_settings_exceptions_note">Namen, die nie hineinkommen. Ein Muster wie *.tmp oder einen Dateinamen eingeben und Hinzufügen drücken.</string>
     <string name="archive_settings_exceptions_hint">*.tmp, *.log</string>
     <string name="archive_settings_no_password">Das Passwort wird hier nicht gespeichert. Es wird beim Erstellen eingegeben und nie gespeichert oder protokolliert.</string>
     <string name="archive_settings_done">Fertig</string>
@@ -1377,4 +1377,5 @@
     <string name="archive_level_fast">Schnell</string>
     <string name="archive_level_normal">Normal</string>
     <string name="archive_level_maximum">Maximal</string>
+    <string name="archive_settings_add">Hinzufügen</string>
 </resources>

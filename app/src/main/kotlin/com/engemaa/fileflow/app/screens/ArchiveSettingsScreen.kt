@@ -65,9 +65,7 @@ fun ArchiveSettingsScreen(
 ) {
     BackHandler { onBack() }
     val defaults = options.defaults
-    var exceptionsText by remember(defaults.exceptions) {
-        mutableStateOf(defaults.exceptions.joinToString(", "))
-    }
+    var exceptionsText by remember { mutableStateOf("") }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -242,22 +240,53 @@ fun ArchiveSettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedTextField(
-                    value = exceptionsText,
-                    onValueChange = { typed ->
-                        exceptionsText = typed
-                        onChange(
-                            options.copy(
-                                defaults = defaults.copy(
-                                    exceptions = typed.split(','),
-                                ).cleanExceptions(),
-                            ),
-                        )
-                    },
-                    singleLine = true,
-                    placeholder = { Text(stringResource(R.string.archive_settings_exceptions_hint)) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = exceptionsText,
+                        onValueChange = { exceptionsText = it },
+                        singleLine = true,
+                        placeholder = {
+                            Text(stringResource(R.string.archive_settings_exceptions_hint))
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = {
+                            val added = exceptionsText.trim()
+                            if (added.isNotEmpty()) {
+                                onChange(
+                                    options.copy(
+                                        defaults = defaults.copy(
+                                            exceptions = (defaults.exceptions + added),
+                                        ).cleanExceptions(),
+                                    ),
+                                )
+                                exceptionsText = ""
+                            }
+                        },
+                    ) {
+                        Text(stringResource(R.string.archive_settings_add))
+                    }
+                }
+                if (defaults.exceptions.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        defaults.exceptions.forEach { pattern ->
+                            FilterChip(
+                                selected = true,
+                                onClick = {
+                                    onChange(
+                                        options.copy(
+                                            defaults = defaults.copy(
+                                                exceptions = defaults.exceptions - pattern,
+                                            ),
+                                        ),
+                                    )
+                                },
+                                label = { Text(pattern) },
+                            )
+                        }
+                    }
+                }
 
                 Spacer(Modifier.height(6.dp))
                 Text(

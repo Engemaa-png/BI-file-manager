@@ -282,6 +282,12 @@ Three files in `docs` describe it:
   there are what he sees, and changing either on the screen applies to that one archive. A ticked
   password box with nothing typed is refused with a line instead of quietly making a plain
   archive, and Cancel sits beside Create.
+  The creation screen now carries the rest of what he drew: the compression level, the
+  exceptions with an Add and a chip he can tap to take one out, and the switch that leaves
+  pictures and video stored as they are. All of it comes from the archive settings page and all
+  of it reaches the creator, so the level is the level that is used and the exceptions really
+  keep those names out. The password note says the way to a plain archive is to leave the box
+  unticked, which is what the box now does.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open

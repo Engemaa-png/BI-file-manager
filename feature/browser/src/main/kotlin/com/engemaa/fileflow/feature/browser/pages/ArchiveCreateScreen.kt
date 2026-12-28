@@ -40,6 +40,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.archive.ArchiveDefaults
 import com.engemaa.fileflow.core.archive.ArchiveType
+import com.engemaa.fileflow.core.archive.CompressionLevel
 import com.engemaa.fileflow.feature.browser.R
 
 /**
@@ -68,17 +69,19 @@ fun ArchiveCreateScreen(
     types: List<ArchiveType>,
     /** What the archive settings page holds, which is what this screen opens with. */
     defaults: ArchiveDefaults,
-    onCreate: (type: ArchiveType, name: String, password: String?, wrap: Boolean) -> Unit,
+    onCreate: (name: String, password: String?, settings: ArchiveDefaults) -> Unit,
     onCancel: () -> Unit,
 ) {
     BackHandler { onCancel() }
     var name by remember { mutableStateOf(suggestedName) }
-    var type by remember {
+    var chosen by remember {
         mutableStateOf(
-            if (defaults.type in types) defaults.type else types.firstOrNull() ?: defaults.type,
+            defaults.copy(
+                type = if (defaults.type in types) defaults.type else types.firstOrNull() ?: defaults.type,
+            ),
         )
     }
-    var wrap by remember { mutableStateOf(defaults.wrapInFolder) }
+    var exceptionDraft by remember { mutableStateOf("") }
     var usePassword by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var passwordMissing by remember { mutableStateOf(false) }
@@ -134,10 +137,94 @@ fun ArchiveCreateScreen(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     types.forEach { choice ->
                         FilterChip(
-                            selected = type == choice,
-                            onClick = { type = choice },
+                            selected = chosen.type == choice,
+                            onClick = { chosen = chosen.copy(type = choice) },
                             label = { Text(choice.label) },
                         )
+                    }
+                }
+
+                Text(
+                    text = stringResource(R.string.archive_create_level),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CompressionLevel.entries.forEach { level ->
+                        FilterChip(
+                            selected = chosen.level == level,
+                            onClick = { chosen = chosen.copy(level = level) },
+                            label = { Text(level.label) },
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.archive_create_store_packed),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = stringResource(R.string.archive_create_store_packed_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = chosen.storeAlreadyCompressed,
+                        onCheckedChange = { on ->
+                            chosen = chosen.copy(storeAlreadyCompressed = on)
+                        },
+                    )
+                }
+
+                Text(
+                    text = stringResource(R.string.archive_create_exceptions),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = stringResource(R.string.archive_create_exceptions_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = exceptionDraft,
+                        onValueChange = { exceptionDraft = it },
+                        singleLine = true,
+                        placeholder = { Text(stringResource(R.string.archive_create_exceptions_hint)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = {
+                            val added = exceptionDraft.trim()
+                            if (added.isNotEmpty()) {
+                                chosen = chosen.copy(
+                                    exceptions = (chosen.exceptions + added).distinct(),
+                                )
+                                exceptionDraft = ""
+                            }
+                        },
+                    ) {
+                        Text(stringResource(R.string.archive_create_add))
+                    }
+                }
+                if (chosen.exceptions.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        chosen.exceptions.forEach { pattern ->
+                            FilterChip(
+                                selected = true,
+                                onClick = {
+                                    chosen = chosen.copy(
+                                        exceptions = chosen.exceptions - pattern,
+                                    )
+                                },
+                                label = { Text(pattern) },
+                            )
+                        }
                     }
                 }
 
@@ -219,10 +306,9 @@ fun ArchiveCreateScreen(
                             passwordMissing = true
                         } else {
                             onCreate(
-                                type,
                                 name.trim(),
                                 if (usePassword) password else null,
-                                wrap,
+                                chosen.copy(name = name.trim()).cleanExceptions(),
                             )
                         }
                     },

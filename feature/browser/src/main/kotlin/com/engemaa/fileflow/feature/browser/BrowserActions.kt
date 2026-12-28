@@ -118,7 +118,13 @@ class BrowserActions(
      * one falls back to what the app named archives before, so a blank field is never an
      * archive called nothing.
      */
-    val createArchiveNamed: (ArchiveType, String?, String?, Boolean) -> Unit,
+    /**
+     * Makes an archive from the answers the creation screen carries, plus its password.
+     *
+     * The screen is the only caller: everything else keeps using the simpler two above, which
+     * fall back to the archive settings.
+     */
+    val createArchiveFromScreen: (com.engemaa.fileflow.core.archive.ArchiveDefaults, String?) -> Unit,
     /** Which of folders, files or both a folder row says are inside it. */
     val setFolderContents: (FolderContents) -> Unit,
     val extractWith: (StorageFile, ArchiveType) -> Unit,
@@ -399,8 +405,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         createArchiveWithPassword = { type, password ->
             viewModel.createArchive(type, password = password)
         },
-        createArchiveNamed = { type, name, password, wrap ->
-            viewModel.createArchive(type, archiveName = name, password = password, wrap = wrap)
+        createArchiveFromScreen = { settings, password ->
+            viewModel.createArchive(settings, password)
         },
         setFolderContents = { contents -> viewModel.setFolderContents(contents) },
         extractWith = { file, type -> viewModel.extractArchiveWith(file, type) },

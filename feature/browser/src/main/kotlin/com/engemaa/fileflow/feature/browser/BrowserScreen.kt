@@ -799,9 +799,12 @@ fun BrowserScreen(
                 suggestedName = state.crumbs.lastOrNull()?.name.orEmpty(),
                 types = archiveTypes,
                 defaults = archiveDefaults,
-                onCreate = { type, name, password, wrap ->
+                onCreate = { name, password, settings ->
                     archiveChoice = false
-                    actions.createArchiveNamed(type, name.ifBlank { null }, password, wrap)
+                    actions.createArchiveFromScreen(
+                        settings.copy(name = name.ifBlank { settings.name }),
+                        password,
+                    )
                 },
                 onCancel = { archiveChoice = false },
             )

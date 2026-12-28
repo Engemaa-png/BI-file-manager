@@ -7,11 +7,20 @@ package com.engemaa.fileflow.core.archive
  * right answer for anything already compressed; the three after it trade time and battery
  * for size.
  */
-enum class CompressionLevel(val label: String) {
-    STORE("Store"),
-    FAST("Fast"),
-    NORMAL("Normal"),
-    MAXIMUM("Maximum"),
+enum class CompressionLevel(
+    val label: String,
+    /**
+     * What deflate should be asked for, on the scale the format uses: 0 stores the bytes as
+     * they are, 9 works hardest. Storing is done this way rather than by writing a STORED
+     * entry, because a deflate stream at level 0 is the same "no compression" without the
+     * size and checksum a STORED entry needs before its first byte.
+     */
+    val deflaterLevel: Int,
+) {
+    STORE("Store", 0),
+    FAST("Fast", 1),
+    NORMAL("Normal", 6),
+    MAXIMUM("Maximum", 9),
 }
 
 /**

@@ -1482,7 +1482,7 @@
     <string name="archive_settings_name">الاسم</string>
     <string name="archive_settings_name_hint">يُستخدم اسم الفولدر عندما يكون هذا فارغاً</string>
     <string name="archive_settings_exceptions">الاستثناءات</string>
-    <string name="archive_settings_exceptions_note">أسماء لا تدخل أبداً، مفصولة بفاصلة، مثل *.tmp</string>
+    <string name="archive_settings_exceptions_note">أسماء مش هتدخل. اكتب نمط زي *.tmp أو اسم ملف واضغط إضافة.</string>
     <string name="archive_settings_exceptions_hint">*.tmp, *.log</string>
     <string name="archive_settings_no_password">الباسورد لا يُحفظ هنا. يُكتب وقت إنشاء الأرشيف ولا يُخزَّن ولا يُسجَّل.</string>
     <string name="archive_settings_done">تم</string>
@@ -1490,4 +1490,5 @@
     <string name="archive_level_fast">سريع</string>
     <string name="archive_level_normal">عادي</string>
     <string name="archive_level_maximum">أقصى</string>
+    <string name="archive_settings_add">إضافة</string>
 </resources>
