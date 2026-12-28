@@ -288,6 +288,11 @@ Three files in `docs` describe it:
   of it reaches the creator, so the level is the level that is used and the exceptions really
   keep those names out. The password note says the way to a plain archive is to leave the box
   unticked, which is what the box now does.
+  The naming and sizing of a split archive is worked out before anything is written, and the
+  two formats split differently on purpose: a split ZIP is numbered volumes ending in .z01 and
+  the last one carrying .zip, which is the shape WinRAR and 7-Zip both open, while a split 7z
+  is plain byte ranges ending in .7z.001, which 7-Zip and this app read and WinRAR does not read
+  at all. A missing part is named rather than reported as a damaged archive.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open
