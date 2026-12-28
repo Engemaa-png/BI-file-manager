@@ -1144,4 +1144,5 @@
     <string name="archive_create_exceptions_note">Namen, die nie hineinkommen. Ein Muster wie *.tmp oder einen Dateinamen eingeben und Hinzufügen drücken.</string>
     <string name="archive_create_exceptions_hint">*.tmp</string>
     <string name="archive_create_add">Hinzufügen</string>
+    <string name="msg_nothing_left_to_pack">Es blieb nichts zu packen: die Ausnahmen haben alle ausgewählten Elemente ausgelassen.</string>
 </resources>

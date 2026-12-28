@@ -293,6 +293,8 @@ Three files in `docs` describe it:
   the last one carrying .zip, which is the shape WinRAR and 7-Zip both open, while a split 7z
   is plain byte ranges ending in .7z.001, which 7-Zip and this app read and WinRAR does not read
   at all. A missing part is named rather than reported as a damaged archive.
+  If his exceptions leave nothing to pack, creating stops with a line saying so instead of
+  writing an empty archive that looks like it worked.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open

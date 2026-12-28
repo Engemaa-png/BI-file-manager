@@ -2460,6 +2460,12 @@ class BrowserViewModel(
                     // What he does not want in never gets in, and it is dropped here so the
                     // rest of the work never sees it.
                     .filterNot { source -> ArchiveRules.isExcluded(leftOut, source.path) }
+                // His exceptions can leave nothing at all. Writing an empty archive would look
+                // like it worked, so it stops here and says why.
+                if (sources.isEmpty()) {
+                    setMessage(Message.Words(R.string.msg_nothing_left_to_pack))
+                    return@runAction
+                }
                 val baseName = archiveName?.takeIf { it.isNotBlank() }
                     ?: if (selected.size == 1) selected.first().name else "archive"
                 val taken = provider.namesIn(folderId)

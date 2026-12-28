@@ -1151,4 +1151,5 @@
     <string name="archive_create_exceptions_note">Names that never go in. Type a pattern such as *.tmp, or a file name, and press Add.</string>
     <string name="archive_create_exceptions_hint">*.tmp</string>
     <string name="archive_create_add">Add</string>
+    <string name="msg_nothing_left_to_pack">Nothing was left to pack: the exceptions left out every selected item.</string>
 </resources>

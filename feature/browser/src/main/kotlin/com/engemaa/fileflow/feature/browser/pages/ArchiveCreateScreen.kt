@@ -237,7 +237,10 @@ fun ArchiveCreateScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(checked = wrap, onCheckedChange = { on -> wrap = on })
+                    Switch(
+                        checked = chosen.wrapInFolder,
+                        onCheckedChange = { on -> chosen = chosen.copy(wrapInFolder = on) },
+                    )
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -1386,4 +1386,5 @@
     <string name="archive_create_exceptions_note">أسماء مش هتدخل. اكتب نمط زي *.tmp أو اسم ملف واضغط إضافة.</string>
     <string name="archive_create_exceptions_hint">*.tmp</string>
     <string name="archive_create_add">إضافة</string>
+    <string name="msg_nothing_left_to_pack">مفيش حاجة تتحط في الأرشيف: الاستثناءات استبعدت كل العناصر المختارة.</string>
 </resources>
