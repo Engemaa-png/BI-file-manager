@@ -158,6 +158,12 @@ class BrowserActions(
     /** He shut that question without extracting anything. */
     val cancelExtractConflicts: () -> Unit,
 
+    /** The archive read back whole, so the originals may be deleted. */
+    val confirmDeleteOriginals: () -> Unit,
+
+    /** He would rather keep the originals. */
+    val keepOriginals: () -> Unit,
+
     /** He chose to carry on past his size limit. */
     val continuePastLimit: () -> Unit,
 
@@ -458,6 +464,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         clearExtractFolder = { viewModel.clearExtractFolder() },
         resolveExtractConflicts = { answers -> viewModel.resolveExtractConflicts(answers) },
         cancelExtractConflicts = { viewModel.cancelExtractConflicts() },
+        confirmDeleteOriginals = { viewModel.confirmDeleteOriginals() },
+        keepOriginals = { viewModel.keepOriginals() },
         continuePastLimit = { viewModel.continuePastLimit() },
         stopAtLimit = { viewModel.stopAtLimit() },
         setFolderContents = { contents -> viewModel.setFolderContents(contents) },

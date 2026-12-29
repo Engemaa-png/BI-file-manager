@@ -150,6 +150,9 @@
     <string name="icons_remove">Remove the icon for %1$s</string>
 
     <string name="archive_conflict_ask">Ask me</string>
+    <string name="archive_conflict_replace">Replace</string>
+    <string name="archive_conflict_skip">Skip</string>
+    <string name="archive_conflict_keep_both">Keep both</string>
     <string name="archive_conflict_rename">Rename one of them</string>
     <string name="archive_conflict_overwrite">Overwrite</string>
     <string name="archive_conflict_suffix">Add a number</string>

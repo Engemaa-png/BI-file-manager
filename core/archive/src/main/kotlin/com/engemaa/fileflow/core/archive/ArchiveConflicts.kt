@@ -17,30 +17,28 @@ enum class ArchiveConflictChoice {
 
     /** The later one becomes "notes (1).txt". */
     SUFFIX,
+
+    /** The later one does not go in at all, and the earlier one keeps the name. */
+    SKIP,
 }
 
 /**
- * What should happen by itself, set in Settings.
+ * What the archive settings do by themselves when two things would share one name.
  *
- * "Ask me" is the default and the honest starting point: he has not said, so the
- * app does not decide for him. Renaming cannot be a default, because the new name
- * has to come from him, so choosing it as the default still asks the question.
+ * The four answers are the same four the extraction screen offers, in the same words, because
+ * they are the same question asked in two places: a name already in the folder he is extracting
+ * into, and a name already inside the archive he is making. Two vocabularies for one question
+ * is how a person ends up unsure which place means what, so there is one enum and one set of
+ * words. "Ask me" is the default and the honest starting point: he has not said, so the app does
+ * not decide for him.
  */
-enum class ArchiveConflictDefault(val label: String) {
-    ASK("Ask me"),
-    RENAME("Rename one of them"),
-    OVERWRITE("Overwrite"),
-    SUFFIX("Add a number"),
-    ;
-
-    /** The answer this default applies without asking, or null when it has to ask. */
-    val automatic: ArchiveConflictChoice?
-        get() = when (this) {
-            ASK, RENAME -> null
-            OVERWRITE -> ArchiveConflictChoice.OVERWRITE
-            SUFFIX -> ArchiveConflictChoice.SUFFIX
-        }
-}
+val ExistingNameChoice.automatic: ArchiveConflictChoice?
+    get() = when (this) {
+        ExistingNameChoice.ASK -> null
+        ExistingNameChoice.REPLACE_ALL -> ArchiveConflictChoice.OVERWRITE
+        ExistingNameChoice.SKIP_ALL -> ArchiveConflictChoice.SKIP
+        ExistingNameChoice.RENAME_ALL -> ArchiveConflictChoice.SUFFIX
+    }
 
 /**
  * The answer applied to one duplicated name.
@@ -95,6 +93,8 @@ object ArchiveConflictRules {
                 }
                 ArchiveConflictPlan(renames = renames)
             }
+
+            ArchiveConflictChoice.SKIP -> ArchiveConflictPlan(dropped = later.toSet())
 
             ArchiveConflictChoice.SUFFIX -> {
                 val taken = paths.toMutableSet()

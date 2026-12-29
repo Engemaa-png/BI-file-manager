@@ -84,7 +84,7 @@ import com.engemaa.fileflow.feature.browser.ports.DetailField
 import com.engemaa.fileflow.feature.browser.ports.DetailSettings
 import com.engemaa.fileflow.feature.browser.ports.FolderContents
 import com.engemaa.fileflow.feature.browser.dialogs.DialogBody
-import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
+import com.engemaa.fileflow.core.archive.ExistingNameChoice
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.bin.BinPolicy
 import com.engemaa.fileflow.core.model.AppTextWeight
@@ -772,7 +772,7 @@ private fun ArchiveSection(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ArchiveConflictDefault.entries.forEach { option ->
+        ExistingNameChoice.entries.forEach { option ->
             FilterChip(
                 selected = options.conflictDefault == option,
                 onClick = { onOptionsChange(options.copy(conflictDefault = option)) },
@@ -2358,9 +2358,9 @@ internal fun AppBackup.RestoreResult.describe(context: Context): String {
 
 /** What happens inside an archive when two entries want one name. */
 @StringRes
-internal fun ArchiveConflictDefault.labelRes(): Int = when (this) {
-    ArchiveConflictDefault.ASK -> R.string.archive_conflict_ask
-    ArchiveConflictDefault.RENAME -> R.string.archive_conflict_rename
-    ArchiveConflictDefault.OVERWRITE -> R.string.archive_conflict_overwrite
-    ArchiveConflictDefault.SUFFIX -> R.string.archive_conflict_suffix
+internal fun ExistingNameChoice.labelRes(): Int = when (this) {
+    ExistingNameChoice.ASK -> R.string.archive_conflict_ask
+    ExistingNameChoice.REPLACE_ALL -> R.string.archive_conflict_replace
+    ExistingNameChoice.SKIP_ALL -> R.string.archive_conflict_skip
+    ExistingNameChoice.RENAME_ALL -> R.string.archive_conflict_keep_both
 }

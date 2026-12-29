@@ -145,6 +145,9 @@
     <string name="icons_remove">إزالة أيقونة %1$s</string>
 
     <string name="archive_conflict_ask">اسألني</string>
+    <string name="archive_conflict_replace">استبدال</string>
+    <string name="archive_conflict_skip">تخطي</string>
+    <string name="archive_conflict_keep_both">الاحتفاظ بالاثنين</string>
     <string name="archive_conflict_rename">أعد تسمية أحدهما</string>
     <string name="archive_conflict_overwrite">اكتب فوقه</string>
     <string name="archive_conflict_suffix">أضف رقماً</string>

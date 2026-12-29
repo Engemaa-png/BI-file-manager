@@ -10,10 +10,15 @@ import com.engemaa.fileflow.core.archive.ArchiveConflictRules
 import com.engemaa.fileflow.core.archive.ArchiveDefaults
 import com.engemaa.fileflow.core.archive.ArchiveLimits
 import com.engemaa.fileflow.core.archive.ArchivePassword
+import com.engemaa.fileflow.core.archive.ArchivePaths
 import com.engemaa.fileflow.core.archive.ArchiveProblem
 import com.engemaa.fileflow.core.archive.ArchiveException
 import com.engemaa.fileflow.core.archive.ArchiveRules
+import com.engemaa.fileflow.core.archive.ArchiveCheck
+import com.engemaa.fileflow.core.archive.ArchiveCheckResult
 import com.engemaa.fileflow.core.archive.ExtractionPlan
+import com.engemaa.fileflow.core.archive.ZipEntryInfo
+import com.engemaa.fileflow.core.archive.automatic
 import com.engemaa.fileflow.core.archive.ExtractionRules
 import com.engemaa.fileflow.core.archive.ExistingNameChoice
 import com.engemaa.fileflow.core.archive.LimitBehaviour
@@ -2545,6 +2550,7 @@ class BrowserViewModel(
                         level = packedLevel,
                         storeAlreadyCompressed = keepPacked,
                         splitBytes = partSize ?: stored.splitBytes,
+                        originals = selected,
                     )
                     return@runAction
                 }
@@ -2581,6 +2587,7 @@ class BrowserViewModel(
                     level = packedLevel,
                     storeAlreadyCompressed = keepPacked,
                     splitBytes = partSize ?: stored.splitBytes,
+                    originals = selected,
                 )
             }
         }
@@ -2601,6 +2608,8 @@ class BrowserViewModel(
         level: CompressionLevel = CompressionLevel.NORMAL,
         storeAlreadyCompressed: Boolean = false,
         splitBytes: Long? = null,
+        /** The files that went in, so they can be offered for deletion once it is checked. */
+        originals: List<StorageFile> = emptyList(),
     ) {
         // tar has no password of its own. Saying so beats making a plain archive that looks
         // protected, which is the one thing this screen must never do.
@@ -2666,6 +2675,73 @@ class BrowserViewModel(
         loadNow(folderId)
         _state.update { it.copy(selection = emptySet(), picked = emptyMap()) }
         setMessage(Message.Words(R.string.msg_created_named, listOf(targetName)))
+        offerToDeleteOriginals(folderId, targetName, type, sources, originals)
+    }
+
+    /**
+     * Reads the new archive back and offers to delete the originals only if it holds what went in.
+     *
+     * This is his rule, not a nicety: the originals may go only when the copy has been proved.
+     * A check that failed offers nothing, and a check that could not run offers nothing either -
+     * knowing nothing is never the same as passing.
+     */
+    private suspend fun offerToDeleteOriginals(
+        folderId: String,
+        archiveName: String,
+        type: ArchiveType,
+        sources: List<ZipSource>,
+        originals: List<StorageFile>,
+    ) {
+        if (originals.isEmpty()) return
+        val made = try {
+            provider.list(folderId).firstOrNull { it.name == archiveName }
+        } catch (error: Exception) {
+            null
+        } ?: return
+        val expected = sources.mapNotNull { source ->
+            ArchivePaths.sanitizeOrNull(source.path)?.let { path ->
+                ZipEntryInfo(path = path, isDirectory = false, size = 0L, compressedSize = 0L, lastModified = 0L)
+            }
+        }
+        val result = try {
+            val found = provider.openRead(made.id).use { input ->
+                when (type) {
+                    ArchiveType.ZIP -> zipReader.list(input, zipCharset())
+                    ArchiveType.SEVEN_Z -> SevenZArchiveReader(limits = ArchiveLimits()).list(input)
+                    ArchiveType.TAR -> TarArchiveReader(limits = ArchiveLimits()).list(input)
+                }
+            }
+            ArchiveCheck.compare(expected, found)
+        } catch (error: Exception) {
+            ArchiveCheck.fromError(error)
+        }
+        when (result) {
+            is ArchiveCheckResult.Passed -> _state.update {
+                it.copy(
+                    archiveDeleteOffer = ArchiveDeleteOffer(
+                        archiveName = archiveName,
+                        entries = expected.size,
+                        originals = originals,
+                    ),
+                )
+            }
+            is ArchiveCheckResult.Failed -> setMessage(Message.Archive(result.problem))
+            is ArchiveCheckResult.CouldNotCheck -> setMessage(
+                Message.Words(R.string.msg_check_could_not_run, listOf(archiveName)),
+            )
+        }
+    }
+
+    /** The archive read back whole, so the originals may go where every other delete goes. */
+    fun confirmDeleteOriginals() {
+        val offer = _state.value.archiveDeleteOffer ?: return
+        _state.update { it.copy(archiveDeleteOffer = null) }
+        delete(offer.originals)
+    }
+
+    /** He would rather keep them. Nothing else happens, and the archive stays. */
+    fun keepOriginals() {
+        _state.update { it.copy(archiveDeleteOffer = null) }
     }
 
     /**

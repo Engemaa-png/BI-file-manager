@@ -304,6 +304,9 @@ data class BrowserUiState(
 
     /** Names that are already in the destination, waiting for one answer before anything runs. */
     val archiveConflictAsk: ArchiveConflictAsk? = null,
+
+    /** Originals that may be deleted, once the archive he just made read back as it was written. */
+    val archiveDeleteOffer: ArchiveDeleteOffer? = null,
     /** The folders he has open at once, in the order he opened them. */
     val tabs: List<BrowserTab> = emptyList(),
     /** Which of them the list below is showing. */
@@ -834,6 +837,20 @@ val Message?.textOrNull: String?
  * that something did, and [remaining] is what has not been tried yet, so carrying on does not
  * start the archive again from the top.
  */
+/**
+ * The originals of an archive that has been checked, waiting for him to say they may go.
+ *
+ * It exists only when the check passed: the archive was read back and holds what went into it,
+ * entry for entry. A check that failed or could not run offers nothing, because the archive is
+ * the copy he was going to keep and nothing else is proved.
+ */
+data class ArchiveDeleteOffer(
+    val archiveName: String,
+    /** How many entries the archive was read back holding. */
+    val entries: Int,
+    val originals: List<StorageFile>,
+)
+
 /**
  * The clashes an extraction found, asked as one question before a byte is written.
  *

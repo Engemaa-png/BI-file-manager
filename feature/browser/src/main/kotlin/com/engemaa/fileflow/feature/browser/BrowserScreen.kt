@@ -809,6 +809,33 @@ fun BrowserScreen(
             )
         }
 
+        state.archiveDeleteOffer?.let { offer ->
+            AlertDialog(
+                onDismissRequest = actions.keepOriginals,
+                title = { Text(stringResource(R.string.archive_delete_originals_title)) },
+                text = {
+                    Text(
+                        stringResource(
+                            R.string.archive_delete_originals_note,
+                            offer.entries,
+                            offer.originals.size,
+                            offer.archiveName,
+                        ),
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = actions.confirmDeleteOriginals) {
+                        Text(stringResource(R.string.archive_delete_originals_action))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = actions.keepOriginals) {
+                        Text(stringResource(R.string.archive_delete_originals_keep))
+                    }
+                },
+            )
+        }
+
         state.archiveConflictAsk?.let { ask ->
             ArchiveConflictAskDialog(
                 ask = ask,

@@ -2,7 +2,7 @@ package com.engemaa.fileflow.app.data
 
 import android.content.Context
 import com.engemaa.fileflow.core.archive.ArchiveCharset
-import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
+import com.engemaa.fileflow.core.archive.ExistingNameChoice
 import com.engemaa.fileflow.core.archive.ArchiveDefaults
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.CompressionLevel
@@ -27,9 +27,7 @@ class ArchiveOptionsStore(context: Context) : ArchiveOptionsRepository {
     override fun read(): ArchiveOptions = ArchiveOptions(
         wrapOnCreate = preferences.getBoolean(KEY_CREATE, true),
         wrapOnExtract = preferences.getBoolean(KEY_EXTRACT, true),
-        conflictDefault = ArchiveConflictDefault.entries.firstOrNull {
-            it.name == preferences.getString(KEY_CONFLICT, null)
-        } ?: ArchiveConflictDefault.ASK,
+        conflictDefault = readConflictDefault(),
         limitBehaviour = LimitBehaviour.entries.firstOrNull {
             it.name == preferences.getString(KEY_LIMIT_BEHAVIOUR, null)
         } ?: LimitBehaviour.STOP,
@@ -54,6 +52,25 @@ class ArchiveOptionsStore(context: Context) : ArchiveOptionsRepository {
             .putBoolean(KEY_DEFAULT_STORE_COMPRESSED, defaults.storeAlreadyCompressed)
             .putString(KEY_DEFAULT_NAME, defaults.name)
             .apply()
+    }
+
+    /**
+     * The stored answer, including the ones this app used to store under other names.
+     *
+     * The setting had its own four words once - Ask me, Rename one of them, Overwrite, Add a
+     * number - and they meant the same four things. Rename one of them never applied anything
+     * by itself, it only ever asked, so it comes back as Ask me rather than as a fifth answer
+     * that no longer exists.
+     */
+    private fun readConflictDefault(): ExistingNameChoice {
+        val stored = preferences.getString(KEY_CONFLICT, null) ?: return ExistingNameChoice.ASK
+        ExistingNameChoice.entries.firstOrNull { it.name == stored }?.let { return it }
+        return when (stored) {
+            "OVERWRITE" -> ExistingNameChoice.REPLACE_ALL
+            "SUFFIX" -> ExistingNameChoice.RENAME_ALL
+            "RENAME" -> ExistingNameChoice.ASK
+            else -> ExistingNameChoice.ASK
+        }
     }
 
     private fun readDefaults(): ArchiveDefaults {

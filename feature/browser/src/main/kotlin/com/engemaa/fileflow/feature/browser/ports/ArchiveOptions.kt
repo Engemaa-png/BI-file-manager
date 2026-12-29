@@ -1,7 +1,6 @@
 package com.engemaa.fileflow.feature.browser.ports
 
 import com.engemaa.fileflow.core.archive.ArchiveCharset
-import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
 import com.engemaa.fileflow.core.archive.ArchiveDefaults
 import com.engemaa.fileflow.core.archive.ExistingNameChoice
 import com.engemaa.fileflow.core.archive.LimitBehaviour
@@ -18,8 +17,14 @@ import com.engemaa.fileflow.core.archive.LimitBehaviour
 data class ArchiveOptions(
     val wrapOnCreate: Boolean = true,
     val wrapOnExtract: Boolean = true,
-    /** What happens when two files would share one name inside an archive. */
-    val conflictDefault: ArchiveConflictDefault = ArchiveConflictDefault.ASK,
+    /**
+     * What happens by itself when two things would share one name.
+     *
+     * The same four answers the extraction screen offers, because it is the same question: the
+     * setting is where he says what should happen without being asked, and the screen is where
+     * he answers for one archive.
+     */
+    val conflictDefault: ExistingNameChoice = ExistingNameChoice.ASK,
     /**
      * What an extraction does when it passes the size limit he set for it.
      *

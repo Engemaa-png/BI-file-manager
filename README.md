@@ -330,6 +330,19 @@ Three files in `docs` describe it:
   Stopping at the size limit is no longer written into the journal as a job that needs
   recovering: he asked for the stop, the entries that landed are whole, and the entry says it
   stopped instead of sending him looking for damage that is not there.
+  The originals are offered for deletion once the archive has been checked, and only then: the
+  new archive is read back and compared with what went into it, entry by entry, and the question
+  is asked only when the two match. It says how many entries were read back and how many files
+  would go, and they go to the bin like every other delete rather than straight out of reach. A
+  check that failed offers nothing, and one that could not run offers nothing either, because
+  knowing nothing is never the same as passing.
+  The two places that ask about a name being taken speak one language now. The archive settings
+  used to offer Ask me, Rename one of them, Overwrite and Add a number while the extraction
+  screen offered Ask me, Replace all, Skip all and Rename all, which is two vocabularies for one
+  question. There is one enum and four words in both places: Ask me, Replace, Skip, Keep both.
+  His stored answer is carried across rather than reset - Overwrite becomes Replace, Add a number
+  becomes Keep both, and Rename one of them becomes Ask me, because it never applied anything by
+  itself, it only ever asked.
   Asking about a name that is already there is on the screen again, and it is one question
   rather than a queue of them. The archive is listed and planned first, and every name that would
   land on one already in the folder goes into a single dialog before a byte is written: each name

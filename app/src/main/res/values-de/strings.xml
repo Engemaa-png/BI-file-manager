@@ -145,6 +145,9 @@
     <string name="icons_remove">Symbol für %1$s entfernen</string>
 
     <string name="archive_conflict_ask">Frag mich</string>
+    <string name="archive_conflict_replace">Ersetzen</string>
+    <string name="archive_conflict_skip">Überspringen</string>
+    <string name="archive_conflict_keep_both">Beide behalten</string>
     <string name="archive_conflict_rename">Einen davon umbenennen</string>
     <string name="archive_conflict_overwrite">Überschreiben</string>
     <string name="archive_conflict_suffix">Eine Nummer anhängen</string>
