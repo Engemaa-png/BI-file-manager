@@ -206,6 +206,9 @@ internal fun quietActions(
     chooseExtractFolder = {},
     cancelExtractFolder = {},
     clearExtractFolder = {},
+    // The one question before an extraction writes: the quiet stand-in never asks it.
+    resolveExtractConflicts = {},
+    cancelExtractConflicts = {},
     dismissMessage = {},
     dismissError = {},
 )
