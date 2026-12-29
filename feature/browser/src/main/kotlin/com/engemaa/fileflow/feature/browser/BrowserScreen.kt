@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -205,6 +206,9 @@ fun BrowserScreen(
     /** What the archive settings page holds, so the creation screen opens with it. */
     archiveDefaults: com.engemaa.fileflow.core.archive.ArchiveDefaults =
         com.engemaa.fileflow.core.archive.ArchiveDefaults(),
+    /** What the archive settings say about passing a size limit. */
+    archiveLimitBehaviour: com.engemaa.fileflow.core.archive.LimitBehaviour =
+        com.engemaa.fileflow.core.archive.LimitBehaviour.STOP,
     /** Whether the bin is switched on, so its screen can say plainly that it is off. */
     binEnabled: Boolean = true,
     /**
@@ -787,6 +791,34 @@ fun BrowserScreen(
                 types = ArchiveType.entries,
                 onPick = { type -> actions.extractWith(archive, type) },
                 onDismiss = actions.dismissExtractionRetry,
+            )
+        }
+
+        state.archiveExtractSetup?.let { archive ->
+            com.engemaa.fileflow.feature.browser.pages.ArchiveExtractScreen(
+                archiveName = archive.name,
+                suggestedFolder = archive.name.substringBeforeLast('.'),
+                limitBehaviour = archiveLimitBehaviour,
+                onExtract = { setup -> actions.confirmExtract(archive, setup) },
+                onCancel = actions.dismissExtractSetup,
+            )
+        }
+
+        state.extractionLimitAsk?.let { ask ->
+            AlertDialog(
+                onDismissRequest = actions.stopAtLimit,
+                title = { Text(stringResource(R.string.archive_extract_max)) },
+                text = { Text(stringResource(R.string.msg_extract_past_limit, ask.done)) },
+                confirmButton = {
+                    TextButton(onClick = actions.continuePastLimit) {
+                        Text(stringResource(R.string.archive_extract_continue))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = actions.stopAtLimit) {
+                        Text(stringResource(R.string.archive_extract_stop))
+                    }
+                },
             )
         }
 

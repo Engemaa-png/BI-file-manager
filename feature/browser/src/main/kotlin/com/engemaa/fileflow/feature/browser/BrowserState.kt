@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
+import com.engemaa.fileflow.feature.browser.ports.ArchiveExtractSetup
+
 import com.engemaa.fileflow.core.index.RevalidationVerdict
 import com.engemaa.fileflow.core.model.SearchNote
 import com.engemaa.fileflow.core.model.SearchSummary
@@ -287,6 +289,12 @@ data class BrowserUiState(
     val pasteConfirm: PasteConfirm? = null,
     /** A protected archive waiting for its password. */
     val archivePasswordAsk: StorageFile? = null,
+
+    /** The archive waiting for the answers on the extraction screen. */
+    val archiveExtractSetup: StorageFile? = null,
+
+    /** Set when an extraction passed his size limit and he has to choose. */
+    val extractionLimitAsk: ExtractionLimitAsk? = null,
     /** The folders he has open at once, in the order he opened them. */
     val tabs: List<BrowserTab> = emptyList(),
     /** Which of them the list below is showing. */
@@ -809,3 +817,17 @@ sealed interface Message {
 /** The words a message already carries, or null when the screen has to write them. */
 val Message?.textOrNull: String?
     get() = (this as? Message.Said)?.text
+
+/**
+ * The moment an extraction passed the size limit he set.
+ *
+ * [done] is how many entries landed, so the question can say what came out rather than only
+ * that something did, and [remaining] is what has not been tried yet, so carrying on does not
+ * start the archive again from the top.
+ */
+data class ExtractionLimitAsk(
+    val archive: StorageFile,
+    val done: Int,
+    val remaining: List<String>,
+    val setup: ArchiveExtractSetup,
+)

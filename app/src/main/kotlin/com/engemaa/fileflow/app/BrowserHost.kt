@@ -962,6 +962,7 @@ internal fun BrowserHost(
     BrowserScreen(
         archiveTypes = archiveTypes,
         archiveDefaults = archiveOptions.defaults,
+        archiveLimitBehaviour = archiveOptions.limitBehaviour,
         toolsShown = toolsShown,
         selectionShown = selectionShown.map { it.id }.toSet(),
         tagPageShown = shows(SheetItem.TAGS),

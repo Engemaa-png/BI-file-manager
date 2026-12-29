@@ -1387,4 +1387,26 @@
     <string name="archive_create_exceptions_hint">*.tmp</string>
     <string name="archive_create_add">إضافة</string>
     <string name="msg_nothing_left_to_pack">مفيش حاجة تتحط في الأرشيف: الاستثناءات استبعدت كل العناصر المختارة.</string>
+    <string name="archive_extract_title">استخراج</string>
+    <string name="archive_extract_of">من %1$s</string>
+    <string name="archive_extract_folder">اسم الفولدر</string>
+    <string name="archive_extract_folder_note">المحتوى هينزل في فولدر بالاسم ده. سيّبه فاضي ينزل على طول في الفولدر اللي انت فيه.</string>
+    <string name="archive_extract_max">أقصى حجم</string>
+    <string name="archive_extract_max_none">من غير حد</string>
+    <string name="archive_extract_max_100">١٠٠ ميجابايت</string>
+    <string name="archive_extract_max_500">٥٠٠ ميجابايت</string>
+    <string name="archive_extract_max_1g">١ جيجابايت</string>
+    <string name="archive_extract_max_stops">لو عدّى الحد ده، الاستخراج بيقف واللي خرج بيفضل موجود.</string>
+    <string name="archive_extract_max_asks">لو عدّى الحد ده، بيقف ويسألك تكمل ولا لأ.</string>
+    <string name="archive_extract_conflict">لما الاسم موجود بالفعل</string>
+    <string name="archive_extract_conflict_ask">اسألني</string>
+    <string name="archive_extract_conflict_replace">استبدل الكل</string>
+    <string name="archive_extract_conflict_skip">اتخطى الكل</string>
+    <string name="archive_extract_conflict_rename">غيّر اسم الكل</string>
+    <string name="archive_extract_action">استخراج</string>
+    <string name="archive_extract_cancel">إلغاء</string>
+    <string name="msg_extract_stopped_at_limit">وقفت عند الحد اللي انت حددته. اللي خرج موجود في الفولدر.</string>
+    <string name="msg_extract_past_limit">%1$d ملف خرجوا والأرشيف عدّى الحد. نكمل؟</string>
+    <string name="archive_extract_continue">كمّل</string>
+    <string name="archive_extract_stop">قف هنا</string>
 </resources>

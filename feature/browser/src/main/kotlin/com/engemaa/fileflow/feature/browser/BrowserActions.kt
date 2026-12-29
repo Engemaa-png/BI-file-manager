@@ -1,5 +1,7 @@
 package com.engemaa.fileflow.feature.browser
 
+import com.engemaa.fileflow.feature.browser.ports.ArchiveExtractSetup
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.engemaa.fileflow.core.model.FileIconChoice
@@ -124,6 +126,18 @@ class BrowserActions(
      * The screen is the only caller: everything else keeps using the simpler two above, which
      * fall back to the archive settings.
      */
+    /** Runs the extraction with the answers from the extraction screen. */
+    val confirmExtract: (com.engemaa.fileflow.core.model.StorageFile, ArchiveExtractSetup) -> Unit,
+
+    /** Closes the extraction screen without taking anything out. */
+    val dismissExtractSetup: () -> Unit,
+
+    /** He chose to carry on past his size limit. */
+    val continuePastLimit: () -> Unit,
+
+    /** He chose to stop at his size limit. */
+    val stopAtLimit: () -> Unit,
+
     val createArchiveFromScreen: (com.engemaa.fileflow.core.archive.ArchiveDefaults, String?) -> Unit,
     /** Which of folders, files or both a folder row says are inside it. */
     val setFolderContents: (FolderContents) -> Unit,
@@ -408,6 +422,10 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         createArchiveFromScreen = { settings, password ->
             viewModel.createArchive(settings, password)
         },
+        confirmExtract = { archive, setup -> viewModel.confirmExtract(archive, setup) },
+        dismissExtractSetup = { viewModel.dismissExtractSetup() },
+        continuePastLimit = { viewModel.continuePastLimit() },
+        stopAtLimit = { viewModel.stopAtLimit() },
         setFolderContents = { contents -> viewModel.setFolderContents(contents) },
         extractWith = { file, type -> viewModel.extractArchiveWith(file, type) },
         dismissExtractionRetry = viewModel::dismissExtractionRetry,

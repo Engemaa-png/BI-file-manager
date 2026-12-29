@@ -13,6 +13,10 @@ import com.engemaa.fileflow.core.archive.ArchivePassword
 import com.engemaa.fileflow.core.archive.ArchiveProblem
 import com.engemaa.fileflow.core.archive.ArchiveException
 import com.engemaa.fileflow.core.archive.ArchiveRules
+import com.engemaa.fileflow.core.archive.ExtractionRules
+import com.engemaa.fileflow.core.archive.ExistingNameChoice
+import com.engemaa.fileflow.core.archive.LimitBehaviour
+import com.engemaa.fileflow.core.archive.PlannedZipSink
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.CompressionLevel
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
@@ -114,6 +118,7 @@ import com.engemaa.fileflow.feature.browser.search.SearchScope
 import com.engemaa.fileflow.feature.browser.pages.BrowserTool
 import com.engemaa.fileflow.feature.browser.pages.HistorySettingsRepository
 import com.engemaa.fileflow.feature.browser.ports.ArchiveBridge
+import com.engemaa.fileflow.feature.browser.ports.ArchiveExtractSetup
 import com.engemaa.fileflow.feature.browser.ports.ErrorWords
 import com.engemaa.fileflow.feature.browser.ports.ArchiveOptions
 import com.engemaa.fileflow.feature.browser.ports.ArchiveOptionsRepository
@@ -2754,7 +2759,48 @@ class BrowserViewModel(
      * to be read through a seekable copy.
      */
     fun extractArchive(archive: StorageFile) {
-        extractArchiveAs(archive, ArchiveType.ofFileName(archive.name), askOnFailure = true)
+        // He asked for the answers before the work: where it goes, how much may come out and
+        // what happens to a name that is already there. Nothing is read until he confirms.
+        _state.update { it.copy(archiveExtractSetup = archive) }
+    }
+
+    /** The answers he gave on the extraction screen: run it now. */
+    fun confirmExtract(archive: StorageFile, setup: ArchiveExtractSetup) {
+        _state.update { it.copy(archiveExtractSetup = null) }
+        extractArchiveAs(
+            archive = archive,
+            type = ArchiveType.ofFileName(archive.name),
+            askOnFailure = true,
+            setup = setup,
+        )
+    }
+
+    fun dismissExtractSetup() {
+        _state.update { it.copy(archiveExtractSetup = null) }
+    }
+
+    /**
+     * He chose to carry on past his size limit.
+     *
+     * What already landed stays, and only the entries that never ran are tried now, so the
+     * archive is not taken apart a second time from the top.
+     */
+    fun continuePastLimit() {
+        val ask = _state.value.extractionLimitAsk ?: return
+        _state.update { it.copy(extractionLimitAsk = null) }
+        extractArchiveAs(
+            archive = ask.archive,
+            type = ArchiveType.ofFileName(ask.archive.name),
+            askOnFailure = false,
+            setup = ask.setup,
+            selection = ask.remaining.toSet(),
+        )
+    }
+
+    /** He chose to stop at his limit: what landed stays and nothing more is written. */
+    fun stopAtLimit() {
+        _state.update { it.copy(extractionLimitAsk = null) }
+        setMessage(Message.Words(R.string.msg_extract_stopped_at_limit))
     }
 
     /** He gave the password for the archive he is opening. Tried once, then said plainly. */
@@ -2793,6 +2839,10 @@ class BrowserViewModel(
         type: ArchiveType?,
         askOnFailure: Boolean,
         password: String? = null,
+        /** What he answered on the extraction screen, or null for the older direct callers. */
+        setup: ArchiveExtractSetup? = null,
+        /** Entries to take out, or null for all of them. */
+        selection: Set<String>? = null,
     ) {
         val folderId = _state.value.folderId ?: return
         val isSevenZ = type == ArchiveType.SEVEN_Z
@@ -2874,10 +2924,13 @@ class BrowserViewModel(
                 val taken = provider.namesIn(folderId)
                 // Straight out means straight into the folder he is standing in,
                 // with the usual clash handling for each name that lands there.
-                val wrap = options().wrapOnExtract
+                // The screen's folder name wins when he typed one; an empty one keeps the
+                // archive's own name, which is what extracting used to do.
+                val asked = setup?.folderName?.trim().orEmpty()
+                val wrap = asked.isNotEmpty() || options().wrapOnExtract
                 val folderName = if (wrap) {
                     FileNames.uniqueName(
-                        baseName.ifBlank { "extracted" },
+                        asked.ifBlank { baseName }.ifBlank { "extracted" },
                         taken,
                         isDirectory = true,
                     )
@@ -2886,6 +2939,8 @@ class BrowserViewModel(
                 }
                 // Where the files landed, kept for the record history makes of this.
                 var landedIn: String? = null
+                // What came out before the size limit stopped it, so the question can say it.
+                var extractedSoFar: List<String> = emptyList()
                 val report = try {
                 journaledWork(
                     operation = label,
@@ -2895,7 +2950,7 @@ class BrowserViewModel(
                 ) { checkpoint ->
                     // Unpacking reads and writes streams: it belongs on the same
                     // thread as every other piece of file work.
-                    withContext(Dispatchers.IO) {
+                    val unpacked = withContext(Dispatchers.IO) {
                         val destinationId = if (wrap) {
                             provider.createDirectory(folderId, folderName).id
                         } else {
@@ -2903,29 +2958,89 @@ class BrowserViewModel(
                         }
                         landedIn = destinationId
                         var written = 0
-                        provider.openRead(archive.id).use { input ->
-                            val sink = archiveBridge.sink(destinationId)
+                        val landed = mutableListOf<String>()
+                        val sizes = entries.associate { it.path to it.size }
+                        var outBytes = 0L
+                        val maxBytes = setup?.maxBytes
+                        val packed = provider.openRead(archive.id).use { input ->
+                            // What he chose about a name that is already there is applied by
+                            // the plan, so the readers keep writing by path and the answer
+                            // still reaches the disk.
+                            val plain = archiveBridge.sink(destinationId)
+                            val sink = if (setup != null) {
+                                PlannedZipSink(
+                                    plain,
+                                    ExtractionRules.plan(
+                                        entries = entries,
+                                        taken = provider.namesIn(destinationId),
+                                        // Asking per name during an extraction needs its own
+                                        // question, which is not built yet. Until it is, "ask"
+                                        // keeps both rather than dropping one: the worst it can
+                                        // do is leave a "name (1).ext" behind, and the worst the
+                                        // alternative could do is lose a file silently.
+                                        choice = if (setup.conflict == ExistingNameChoice.ASK) {
+                                            ExistingNameChoice.RENAME_ALL
+                                        } else {
+                                            setup.conflict
+                                        },
+                                    ),
+                                )
+                            } else {
+                                plain
+                            }
                             val progress = { entry: String ->
                                 written++
+                                landed += entry
+                                outBytes += sizes[entry] ?: 0L
                                 _state.update {
                                     it.copy(message = Message.Words(R.string.msg_extracting, listOf(entry)))
                                 }
                                 checkpoint(written, 0)
+                                // The limit is judged on what has actually come out, at the
+                                // end of an entry, so a file is never left half written.
+                                if (maxBytes != null && outBytes > maxBytes) throw OverLimit()
                             }
-                            if (isSevenZ) {
+                            val done = if (isSevenZ) {
                                 SevenZExtractor(limits = ArchiveLimits(), password = password)
-                                    .extract(input, sink, onProgress = progress)
+                                    .extract(input, sink, selection = selection, onProgress = progress)
                             } else {
                                 if (password != null) {
                                     ZipPasswordArchive(limits = ArchiveLimits(), password = password)
-                                        .extract(input, sink, onProgress = progress)
+                                        .extract(input, sink, selection = selection, onProgress = progress)
                                 } else {
-                                    zipExtractor.extract(input, sink, onProgress = progress)
+                                    zipExtractor.extract(input, sink, selection = selection, onProgress = progress)
                                 }
                             }
+                            done
                         }
+                        extractedSoFar = landed.toList()
+                        packed
                     }
+                    unpacked
                 }
+                } catch (limit: OverLimit) {
+                    // Nothing is lost: every entry that finished is written and committed, and
+                    // the question says how many. What has not been tried is kept, so carrying
+                    // on picks up from there instead of starting the archive again.
+                    val done = extractedSoFar
+                    val left = entries.map { it.path }.filterNot { it in done }
+                    val answered = setup
+                    if (answered != null && options().limitBehaviour == LimitBehaviour.ASK) {
+                        _state.update {
+                            it.copy(
+                                extractionLimitAsk = ExtractionLimitAsk(
+                                    archive = archive,
+                                    done = done.size,
+                                    remaining = left,
+                                    setup = answered,
+                                ),
+                            )
+                        }
+                    } else {
+                        setMessage(Message.Words(R.string.msg_extract_stopped_at_limit))
+                    }
+                    loadNow(folderId)
+                    return@runAction
                 } catch (error: Exception) {
                     // The contents can be protected while the names are not: the archive
                     // opened, and the password is only needed to take anything out of it.
@@ -6541,3 +6656,12 @@ class BrowserViewModel(
         }
     }
 }
+
+/**
+ * Thrown by the progress callback when an extraction passes the size limit he set.
+ *
+ * It is thrown between entries rather than inside one, so the file being written is finished
+ * and committed before the limit stops anything: the answer to "what landed" is never a list
+ * with a half file in it.
+ */
+private class OverLimit : Exception()

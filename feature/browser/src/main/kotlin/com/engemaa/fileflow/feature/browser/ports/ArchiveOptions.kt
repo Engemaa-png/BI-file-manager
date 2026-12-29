@@ -2,6 +2,7 @@ package com.engemaa.fileflow.feature.browser.ports
 
 import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
 import com.engemaa.fileflow.core.archive.ArchiveDefaults
+import com.engemaa.fileflow.core.archive.ExistingNameChoice
 import com.engemaa.fileflow.core.archive.LimitBehaviour
 
 /**
@@ -30,6 +31,21 @@ data class ArchiveOptions(
      * time. The password is not part of it: see [com.engemaa.fileflow.core.archive.ArchiveDefaults].
      */
     val defaults: ArchiveDefaults = ArchiveDefaults(),
+)
+
+/**
+ * The answers he gave on the extraction screen, for this one extraction.
+ *
+ * Everything here is per-archive and nothing is remembered: the settings page holds the
+ * starting answers, and these are what he chose for the archive in front of him.
+ */
+data class ArchiveExtractSetup(
+    /** The folder the contents go into, or empty to extract straight into the current folder. */
+    val folderName: String = "",
+    /** How much may come out, or null for no limit. */
+    val maxBytes: Long? = null,
+    /** What happens to a name that is already in the folder. */
+    val conflict: ExistingNameChoice = ExistingNameChoice.ASK,
 )
 
 /** Where the two choices live. The app supplies a store; the browser only reads. */

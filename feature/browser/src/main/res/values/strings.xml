@@ -1152,4 +1152,26 @@
     <string name="archive_create_exceptions_hint">*.tmp</string>
     <string name="archive_create_add">Add</string>
     <string name="msg_nothing_left_to_pack">Nothing was left to pack: the exceptions left out every selected item.</string>
+    <string name="archive_extract_title">Extract</string>
+    <string name="archive_extract_of">From %1$s</string>
+    <string name="archive_extract_folder">Folder name</string>
+    <string name="archive_extract_folder_note">The contents go into a folder with this name. Clear it to put them straight into the folder you are in.</string>
+    <string name="archive_extract_max">Max size</string>
+    <string name="archive_extract_max_none">No limit</string>
+    <string name="archive_extract_max_100">100 MB</string>
+    <string name="archive_extract_max_500">500 MB</string>
+    <string name="archive_extract_max_1g">1 GB</string>
+    <string name="archive_extract_max_stops">Past this, the extraction stops and keeps what already came out.</string>
+    <string name="archive_extract_max_asks">Past this, it stops and asks you whether to carry on.</string>
+    <string name="archive_extract_conflict">When a name is already there</string>
+    <string name="archive_extract_conflict_ask">Ask me</string>
+    <string name="archive_extract_conflict_replace">Replace all</string>
+    <string name="archive_extract_conflict_skip">Skip all</string>
+    <string name="archive_extract_conflict_rename">Rename all</string>
+    <string name="archive_extract_action">Extract</string>
+    <string name="archive_extract_cancel">Cancel</string>
+    <string name="msg_extract_stopped_at_limit">Stopped at your size limit. What already came out is in the folder.</string>
+    <string name="msg_extract_past_limit">%1$d files have come out and the archive is past your limit. Carry on?</string>
+    <string name="archive_extract_continue">Continue</string>
+    <string name="archive_extract_stop">Stop here</string>
 </resources>

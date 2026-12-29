@@ -1145,4 +1145,26 @@
     <string name="archive_create_exceptions_hint">*.tmp</string>
     <string name="archive_create_add">Hinzufügen</string>
     <string name="msg_nothing_left_to_pack">Es blieb nichts zu packen: die Ausnahmen haben alle ausgewählten Elemente ausgelassen.</string>
+    <string name="archive_extract_title">Entpacken</string>
+    <string name="archive_extract_of">Aus %1$s</string>
+    <string name="archive_extract_folder">Ordnername</string>
+    <string name="archive_extract_folder_note">Der Inhalt kommt in einen Ordner mit diesem Namen. Leer lassen, um ihn direkt in den aktuellen Ordner zu legen.</string>
+    <string name="archive_extract_max">Maximale Größe</string>
+    <string name="archive_extract_max_none">Kein Limit</string>
+    <string name="archive_extract_max_100">100 MB</string>
+    <string name="archive_extract_max_500">500 MB</string>
+    <string name="archive_extract_max_1g">1 GB</string>
+    <string name="archive_extract_max_stops">Darüber stoppt das Entpacken und behält, was schon herausgekommen ist.</string>
+    <string name="archive_extract_max_asks">Darüber stoppt es und fragt, ob es weitergehen soll.</string>
+    <string name="archive_extract_conflict">Wenn ein Name schon da ist</string>
+    <string name="archive_extract_conflict_ask">Mich fragen</string>
+    <string name="archive_extract_conflict_replace">Alle ersetzen</string>
+    <string name="archive_extract_conflict_skip">Alle überspringen</string>
+    <string name="archive_extract_conflict_rename">Alle umbenennen</string>
+    <string name="archive_extract_action">Entpacken</string>
+    <string name="archive_extract_cancel">Abbrechen</string>
+    <string name="msg_extract_stopped_at_limit">Bei Ihrem Limit gestoppt. Was schon herauskam, liegt im Ordner.</string>
+    <string name="msg_extract_past_limit">%1$d Dateien sind heraus und das Archiv ist über Ihrem Limit. Weiter?</string>
+    <string name="archive_extract_continue">Weiter</string>
+    <string name="archive_extract_stop">Hier stoppen</string>
 </resources>

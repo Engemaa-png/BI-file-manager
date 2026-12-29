@@ -295,6 +295,16 @@ Three files in `docs` describe it:
   at all. A missing part is named rather than reported as a damaged archive.
   If his exceptions leave nothing to pack, creating stops with a line saying so instead of
   writing an empty archive that looks like it worked.
+  Taking an archive apart opens a screen of its own first, with the answers he asked for: the
+  folder name, which starts as the archive's own name and puts the contents straight into the
+  current folder when it is cleared; a size limit, with what happens past it coming from the
+  archive settings; and the answers about a name that is already there - replace all, skip all,
+  rename all - which the plan applies to every entry before anything is written. Asking per file
+  is not offered yet: the core can hold that answer, but the question itself does not exist, and
+  an option that quietly did what another one does would be worse than one that is not there.
+  When the limit is passed the extraction stops at the end of an entry rather than inside one,
+  so nothing is left half written, and if the setting says to ask, it says how many entries
+  have come out and offers to carry on with only the entries that never ran.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open
