@@ -904,6 +904,8 @@
     <string name="msg_collection_no_folder">هذه المجموعة ليس لها مجلد خاص بها، فلا مكان تُنشأ فيه. اختر مجلدًا للمجموعة أولًا.</string>
     <string name="msg_folder_created">أُنشئ المجلد</string>
     <string name="msg_created_named">أُنشئ %1$s</string>
+    <string name="msg_created_parts">تم إنشاء %1$s أجزاء من %2$s</string>
+    <string name="msg_tar_takes_no_password">ملف tar ليس له كلمة مرور، لذا سيُصنع هذا الملف بدونها. أزل العلامة لصنعه، أو اختر ZIP أو 7z لتحتفظ بكلمة المرور.</string>
     <string name="msg_renamed_to">أُعيدت التسمية إلى %1$s</string>
     <string name="msg_removed_from_bin">أُزيل %1$s من السلة</string>
     <string name="msg_nothing_picked">لم يُختر شيء، فلم يُنقل شيء.</string>

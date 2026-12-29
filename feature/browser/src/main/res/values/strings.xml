@@ -781,6 +781,8 @@
     <string name="msg_collection_no_folder">This collection has no folder of its own, so there is nowhere to create it. Choose a folder for the collection first.</string>
     <string name="msg_folder_created">Folder created</string>
     <string name="msg_created_named">Created %1$s</string>
+    <string name="msg_created_parts">Made %1$s parts of %2$s</string>
+    <string name="msg_tar_takes_no_password">tar has no password of its own, so this archive is made without one. Take the tick off to make it, or choose ZIP or 7z to keep the password.</string>
     <string name="msg_renamed_to">Renamed to %1$s</string>
     <string name="msg_removed_from_bin">Removed %1$s from the bin</string>
     <string name="msg_nothing_picked">Nothing was picked, so nothing was carried.</string>

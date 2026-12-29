@@ -1358,6 +1358,14 @@
     <string name="archive_settings_format">Format</string>
     <string name="archive_settings_level">Kompressionsstufe</string>
     <string name="archive_settings_split">In Teile aufteilen</string>
+    <string name="archive_settings_charset">Namen in einem alten ZIP</string>
+    <string name="archive_settings_charset_note">Ein ZIP von vor 2006 sagt nicht, was seine Dateinamen sind, deshalb können sie als eine Reihe von Fragezeichen erscheinen. Dies ist der Zeichensatz, in dem sie gelesen werden. UTF-8 ist für alles Moderne richtig; die anderen sind für ein altes Archiv, dessen Namen falsch herauskamen.</string>
+    <string name="archive_charset_utf8">UTF-8</string>
+    <string name="archive_charset_western">Westeuropäisch</string>
+    <string name="archive_charset_cyrillic_windows">Kyrillisch (Windows)</string>
+    <string name="archive_charset_cyrillic_dos">Kyrillisch (DOS)</string>
+    <string name="archive_charset_latin1">Latin-1</string>
+    <string name="archive_type_tar">tar</string>
     <string name="archive_settings_split_none">Eine Datei</string>
     <string name="archive_settings_split_100">100 MB</string>
     <string name="archive_settings_split_500">500 MB</string>

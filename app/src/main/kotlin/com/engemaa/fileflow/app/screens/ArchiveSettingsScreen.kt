@@ -187,7 +187,7 @@ fun ArchiveSettingsScreen(
                         FilterChip(
                             selected = options.zipCharset == charset,
                             onClick = { onChange(options.copy(zipCharset = charset)) },
-                            label = { Text(charset.label) },
+                            label = { Text(stringResource(charset.labelRes())) },
                         )
                     }
                 }
@@ -340,6 +340,14 @@ private enum class SplitChoice(val bytes: Long?) {
 
 /** The name of a compression level in the language that is on. */
 @androidx.annotation.StringRes
+private fun ArchiveCharset.labelRes(): Int = when (this) {
+    ArchiveCharset.UTF8 -> R.string.archive_charset_utf8
+    ArchiveCharset.WINDOWS_1252 -> R.string.archive_charset_western
+    ArchiveCharset.WINDOWS_1251 -> R.string.archive_charset_cyrillic_windows
+    ArchiveCharset.DOS_CYRILLIC -> R.string.archive_charset_cyrillic_dos
+    ArchiveCharset.LATIN_1 -> R.string.archive_charset_latin1
+}
+
 private fun CompressionLevel.labelRes(): Int = when (this) {
     CompressionLevel.STORE -> R.string.archive_level_store
     CompressionLevel.FAST -> R.string.archive_level_fast

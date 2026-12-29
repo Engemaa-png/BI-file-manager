@@ -34,7 +34,8 @@ object ArchivePassword {
      * password" on opening, so it is left to the reader rather than guessed at here.
      */
     fun needsPassword(input: InputStream, type: ArchiveType): Boolean = when (type) {
-        ArchiveType.SEVEN_Z -> false
+        // Neither of these can carry a password: 7z keeps its own kind, and tar has none.
+        ArchiveType.SEVEN_Z, ArchiveType.TAR -> false
         ArchiveType.ZIP -> try {
             // The first entry's own header is enough and costs one read: an archive this
             // app made is encrypted all the way through, and a mixed one still ends in the

@@ -2281,6 +2281,7 @@ private fun LanguageSection(
 internal fun ArchiveType.labelRes(): Int = when (this) {
     ArchiveType.ZIP -> R.string.archive_type_zip
     ArchiveType.SEVEN_Z -> R.string.archive_type_seven_z
+    ArchiveType.TAR -> R.string.archive_type_tar
 }
 
 /** The name of one part of a backup, in the language the app is speaking. */

@@ -61,6 +61,13 @@ object SplitVolumes {
                 val padded = if (number < 10) "00$number" else if (number < 100) "0$number" else "$number"
                 "$base.7z.$padded"
             }
+            // tar has no volumes of its own either, so its parts are plain byte ranges the
+            // same way 7z's are, and the ending says which format they add up to.
+            ArchiveType.TAR -> {
+                val number = index + 1
+                val padded = if (number < 10) "00$number" else if (number < 100) "0$number" else "$number"
+                "$base.tar.$padded"
+            }
         }
     }
 

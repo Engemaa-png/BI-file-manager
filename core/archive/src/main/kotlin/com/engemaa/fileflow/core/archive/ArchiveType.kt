@@ -15,6 +15,16 @@ enum class ArchiveType(
 ) {
     ZIP("ZIP", "zip", "application/zip"),
     SEVEN_Z("7z", "7z", "application/x-7z-compressed"),
+
+    /**
+     * The one format of the three that is not compressed at all.
+     *
+     * It is here because it is what a great many tools read, and because a tar is what a
+     * folder of files is usually handed over as on anything that is not Windows. It carries
+     * no password and no compression level of its own, so the screen says that instead of
+     * showing controls the format cannot honour.
+     */
+    TAR("tar", "tar", "application/x-tar"),
     ;
 
     /** The file name this type wants for [baseName]. */
@@ -33,6 +43,6 @@ enum class ArchiveType(
         }
 
         /** The default list: both, which means the question is asked. */
-        val DEFAULT_ENABLED: List<ArchiveType> = listOf(ZIP, SEVEN_Z)
+        val DEFAULT_ENABLED: List<ArchiveType> = listOf(ZIP, SEVEN_Z, TAR)
     }
 }

@@ -316,6 +316,17 @@ Three files in `docs` describe it:
   Cyrillic on DOS, and Latin-1, which every phone has. Only the ones this phone can actually
   produce are offered, because a choice that cannot be honoured is worse than one that is not
   there.
+  tar is a format the app writes now as well as reads, and it arrives the way the other two
+  did: the type, its label in the archive settings, the switch that turns it off in the
+  question, and the creation path all in one piece. tar carries no password and no
+  compression level of its own, so the screen says that instead of showing controls the
+  format cannot honour: a password typed with tar chosen stops with a line rather than
+  quietly making a plain archive that looks protected.
+  A split archive is written now, not only named. The archive is made once in a folder of its
+  own and then handed over part by part under the names its format wants, and the folder goes
+  with it, so a failure halfway leaves nothing behind. A ZIP ends its parts between entries,
+  because an entry cut in two is unreadable on the other side of the cut; a 7z and a tar are
+  cut as plain byte ranges, which is the shape 7-Zip itself writes for them.
   Stopping at the size limit is no longer written into the journal as a job that needs
   recovering: he asked for the stop, the entries that landed are whole, and the entry says it
   stopped instead of sending him looking for damage that is not there.

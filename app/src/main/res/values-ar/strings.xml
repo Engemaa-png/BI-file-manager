@@ -1471,6 +1471,14 @@
     <string name="archive_settings_format">الصيغة</string>
     <string name="archive_settings_level">مستوى الضغط</string>
     <string name="archive_settings_split">التقسيم لأجزاء</string>
+    <string name="archive_settings_charset">أسماء الملفات في ملف ZIP قديم</string>
+    <string name="archive_settings_charset_note">ملف ZIP صُنع قبل 2006 لا يقول ما هي أسماء ملفاته، فتظهر كسطر من علامات الاستفهام. هذا هو الترميز الذي تُقرأ به. UTF-8 هو الصحيح لكل شيء حديث، والباقي لملف قديم خرجت أسماؤه خطأ.</string>
+    <string name="archive_charset_utf8">UTF-8</string>
+    <string name="archive_charset_western">غربي</string>
+    <string name="archive_charset_cyrillic_windows">سيريلي (ويندوز)</string>
+    <string name="archive_charset_cyrillic_dos">سيريلي (دوس)</string>
+    <string name="archive_charset_latin1">لاتيني-1</string>
+    <string name="archive_type_tar">tar</string>
     <string name="archive_settings_split_none">ملف واحد</string>
     <string name="archive_settings_split_100">١٠٠ ميجابايت</string>
     <string name="archive_settings_split_500">٥٠٠ ميجابايت</string>

@@ -20,6 +20,9 @@ import com.engemaa.fileflow.core.archive.PlannedZipSink
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.CompressionLevel
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
+import com.engemaa.fileflow.core.archive.SplitVolumes
+import com.engemaa.fileflow.core.archive.TarCreator
+import com.engemaa.fileflow.core.archive.VolumeCutter
 import com.engemaa.fileflow.core.archive.TarArchiveReader
 import com.engemaa.fileflow.core.archive.TarExtractor
 import com.engemaa.fileflow.core.archive.SevenZCreator
@@ -135,6 +138,7 @@ import com.engemaa.fileflow.core.secret.SecretGesture
 import com.engemaa.fileflow.core.secret.SecretFile
 import com.engemaa.fileflow.core.secret.SecretGestureRules
 import java.io.ByteArrayInputStream
+import java.io.File
 import com.engemaa.fileflow.feature.browser.ports.BinBridge.BinKeep
 import com.engemaa.fileflow.feature.browser.ports.CollectionRepository
 import com.engemaa.fileflow.feature.browser.ports.DetailField
@@ -217,6 +221,7 @@ class BrowserViewModel(
     private val sevenZExtractor: SevenZExtractor = SevenZExtractor(),
     private val zipCreator: ZipCreator = ZipCreator(),
     private val sevenZCreator: SevenZCreator = SevenZCreator(),
+    private val tarCreator: TarCreator = TarCreator(),
     private val zipReader: ZipArchiveReader = ZipArchiveReader(),
 ) : ViewModel() {
 
@@ -2439,6 +2444,7 @@ class BrowserViewModel(
             level = settings.level,
             exceptions = settings.exceptions,
             storeAlreadyCompressed = settings.storeAlreadyCompressed,
+            splitBytes = settings.splitBytes,
         )
     }
 
@@ -2462,6 +2468,8 @@ class BrowserViewModel(
         exceptions: List<String>? = null,
         /** Leave pictures and video as they are, or null to use the archive settings. */
         storeAlreadyCompressed: Boolean? = null,
+        /** The size of each part when the archive is split, or null for one file. */
+        splitBytes: Long? = null,
     ) {
         val selected = _state.value.selectedFiles
         val folderId = _state.value.folderId ?: return
@@ -2473,6 +2481,8 @@ class BrowserViewModel(
                 val packedLevel = level ?: stored.level
                 val leftOut = exceptions ?: stored.exceptions
                 val keepPacked = storeAlreadyCompressed ?: stored.storeAlreadyCompressed
+                // What the screen chose for this archive, or the setting when it said nothing.
+                val partSize = splitBytes
                 val sources = archiveBridge.sources(selected)
                     // What he does not want in never gets in, and it is dropped here so the
                     // rest of the work never sees it.
@@ -2533,6 +2543,7 @@ class BrowserViewModel(
                         password = password,
                         level = packedLevel,
                         storeAlreadyCompressed = keepPacked,
+                        splitBytes = partSize ?: stored.splitBytes,
                     )
                     return@runAction
                 }
@@ -2568,6 +2579,7 @@ class BrowserViewModel(
                     password = password,
                     level = packedLevel,
                     storeAlreadyCompressed = keepPacked,
+                    splitBytes = partSize ?: stored.splitBytes,
                 )
             }
         }
@@ -2587,7 +2599,27 @@ class BrowserViewModel(
         password: String? = null,
         level: CompressionLevel = CompressionLevel.NORMAL,
         storeAlreadyCompressed: Boolean = false,
+        splitBytes: Long? = null,
     ) {
+        // tar has no password of its own. Saying so beats making a plain archive that looks
+        // protected, which is the one thing this screen must never do.
+        if (type == ArchiveType.TAR && !password.isNullOrEmpty()) {
+            setMessage(Message.Words(R.string.msg_tar_takes_no_password))
+            return
+        }
+        if (splitBytes != null && splitBytes > 0) {
+            writeSplitArchive(
+                type = type,
+                folderId = folderId,
+                targetName = targetName,
+                sources = sources,
+                password = password,
+                level = level,
+                storeAlreadyCompressed = storeAlreadyCompressed,
+                partBytes = splitBytes,
+            )
+            return
+        }
         val label = "Create " + type.label
         journaledWork(
             operation = label,
@@ -2614,6 +2646,10 @@ class BrowserViewModel(
                             level = level,
                             storeAlreadyCompressed = storeAlreadyCompressed,
                         )
+                        ArchiveType.TAR -> tarCreator.create(
+                            output = output,
+                            sources = sources,
+                        )
                     }
                 }
             }
@@ -2629,6 +2665,103 @@ class BrowserViewModel(
         loadNow(folderId)
         _state.update { it.copy(selection = emptySet(), picked = emptyMap()) }
         setMessage(Message.Words(R.string.msg_created_named, listOf(targetName)))
+    }
+
+    /**
+     * Writes a split archive: the archive is made once, in a folder of its own, and then
+     * handed over part by part under the names its format wants.
+     *
+     * The parts are made where there is room for them rather than in the folder he is
+     * standing in, so a failure halfway leaves nothing behind: what was written is thrown
+     * away with the folder. A ZIP ends its parts between entries, because an entry cut in
+     * two is unreadable on the other side; a 7z and a tar are cut as plain byte ranges,
+     * which is the shape 7-Zip itself writes for them.
+     */
+    private suspend fun writeSplitArchive(
+        type: ArchiveType,
+        folderId: String,
+        targetName: String,
+        sources: List<ZipSource>,
+        password: String?,
+        level: CompressionLevel,
+        storeAlreadyCompressed: Boolean,
+        partBytes: Long,
+    ) {
+        val label = "Create " + type.label
+        val baseName = FileNames.baseName(targetName).ifBlank { "archive" }
+        val scratch = try {
+            File.createTempFile("catfe-split-", "").let { file ->
+                file.delete()
+                file.mkdirs()
+                file
+            }
+        } catch (error: Exception) {
+            throw ArchiveException(ArchiveProblem.NO_ROOM_TO_BUILD, cause = error)
+        }
+        val parts = try {
+            journaledWork(
+                operation = label,
+                source = targetName,
+                destination = _state.value.currentName,
+                total = sources.size,
+            ) {
+                withContext(Dispatchers.IO) {
+                    val pieces = when (type) {
+                        ArchiveType.ZIP -> zipCreator.createSplit(
+                            directory = scratch,
+                            baseName = baseName,
+                            sources = sources,
+                            partBytes = partBytes,
+                            password = password,
+                            level = level,
+                            storeAlreadyCompressed = storeAlreadyCompressed,
+                        )
+                        else -> {
+                            val whole = File(scratch, baseName + ".whole")
+                            whole.outputStream().use { output ->
+                                if (type == ArchiveType.TAR) {
+                                    tarCreator.create(output, sources)
+                                } else {
+                                    sevenZCreator.create(
+                                        output = output,
+                                        sources = sources,
+                                        password = password,
+                                        level = level,
+                                        storeAlreadyCompressed = storeAlreadyCompressed,
+                                    )
+                                }
+                            }
+                            VolumeCutter.cut(whole, scratch, baseName, partBytes)
+                        }
+                    }
+                    // Out of the scratch folder and into the place he is standing in, under
+                    // the names the format wants for its parts.
+                    val taken = provider.namesIn(folderId).toMutableSet()
+                    pieces.mapIndexed { index, piece ->
+                        val wanted = SplitVolumes.nameFor(baseName, type, index, pieces.size)
+                        val name = FileNames.uniqueName(wanted, taken)
+                        taken += name
+                        provider.openWrite(folderId, name, type.mimeType).use { output ->
+                            piece.inputStream().use { input -> input.copyTo(output) }
+                        }
+                        name
+                    }
+                }
+            }
+        } finally {
+            scratch.deleteRecursively()
+        }
+        record(
+            LoggedOperationKind.ZIP,
+            provider.list(folderId)
+                .filter { it.name in parts }
+                .map { LoggedEntry(fileId = it.id, name = it.name) },
+            toFolderPath = _state.value.crumbs.joinToString("/") { it.name },
+            destinationName = targetName,
+        )
+        loadNow(folderId)
+        _state.update { it.copy(selection = emptySet(), picked = emptyMap()) }
+        setMessage(Message.Words(R.string.msg_created_parts, listOf(parts.size.toString(), baseName)))
     }
 
     /**
@@ -2860,7 +2993,8 @@ class BrowserViewModel(
         val isSevenZ = type == ArchiveType.SEVEN_Z
         // tar is not a format the creation screen offers yet, so it never arrives as a type:
         // the name is what says it is one, the same way an unknown archive is recognised.
-        val isTar = type == null && archive.name.endsWith(".tar", ignoreCase = true)
+        val isTar = type == ArchiveType.TAR ||
+            (type == null && archive.name.endsWith(".tar", ignoreCase = true))
         val label = "Extract " + (type?.label ?: "archive")
         trackedLaunch {
             // A protected ZIP says so in its own headers, so it is asked for before the

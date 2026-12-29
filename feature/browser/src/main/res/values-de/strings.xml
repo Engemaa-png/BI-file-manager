@@ -774,6 +774,8 @@
     <string name="msg_collection_no_folder">Diese Sammlung hat keinen eigenen Ordner, also gibt es keinen Ort, sie anzulegen. Wähle zuerst einen Ordner für die Sammlung.</string>
     <string name="msg_folder_created">Ordner angelegt</string>
     <string name="msg_created_named">%1$s angelegt</string>
+    <string name="msg_created_parts">%1$s Teile von %2$s erstellt</string>
+    <string name="msg_tar_takes_no_password">tar hat kein eigenes Passwort, deshalb wird dieses Archiv ohne eines erstellt. Entferne das Häkchen, um es zu erstellen, oder wähle ZIP oder 7z, um das Passwort zu behalten.</string>
     <string name="msg_renamed_to">Umbenannt in %1$s</string>
     <string name="msg_removed_from_bin">%1$s aus dem Papierkorb entfernt</string>
     <string name="msg_nothing_picked">Es wurde nichts ausgewählt, also wurde nichts übernommen.</string>

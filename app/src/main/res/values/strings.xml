@@ -1385,6 +1385,12 @@
     <string name="archive_settings_split">Split into parts</string>
     <string name="archive_settings_charset">Names in an old ZIP</string>
     <string name="archive_settings_charset_note">A ZIP made before 2006 does not say what its file names are, so they can open as a row of question marks. This is the character set they are read in. UTF-8 is right for anything modern; the others are for an old archive whose names came out wrong.</string>
+    <string name="archive_charset_utf8">UTF-8</string>
+    <string name="archive_charset_western">Western</string>
+    <string name="archive_charset_cyrillic_windows">Cyrillic (Windows)</string>
+    <string name="archive_charset_cyrillic_dos">Cyrillic (DOS)</string>
+    <string name="archive_charset_latin1">Latin-1</string>
+    <string name="archive_type_tar">tar</string>
     <string name="archive_settings_split_none">One file</string>
     <string name="archive_settings_split_100">100 MB</string>
     <string name="archive_settings_split_500">500 MB</string>
