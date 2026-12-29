@@ -209,6 +209,9 @@ internal fun quietActions(
     // The one question before an extraction writes: the quiet stand-in never asks it.
     resolveExtractConflicts = {},
     cancelExtractConflicts = {},
+    // Offering to delete the originals after a check: the quiet stand-in never offers.
+    confirmDeleteOriginals = {},
+    keepOriginals = {},
     dismissMessage = {},
     dismissError = {},
 )
