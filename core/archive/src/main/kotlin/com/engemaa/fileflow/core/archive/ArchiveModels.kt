@@ -161,6 +161,15 @@ interface ZipSink {
 interface ZipSource {
     val path: String
 
+    /**
+     * How big the thing is, when the place it comes from knows.
+     *
+     * ZIP and 7z stream an entry and never need this. tar does: its header carries the
+     * length before the first byte of content, so a source that cannot answer is copied to
+     * a temporary file and measured there.
+     */
+    val size: Long? get() = null
+
     fun open(): InputStream
 }
 

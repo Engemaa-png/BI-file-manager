@@ -2,6 +2,8 @@ package com.engemaa.fileflow.core.archive
 
 import java.io.BufferedInputStream
 import java.io.InputStream
+import java.nio.charset.Charset
+import java.nio.charset.StandardCharsets
 import java.util.zip.ZipInputStream
 
 /**
@@ -15,9 +17,13 @@ import java.util.zip.ZipInputStream
  */
 class ZipArchiveReader(private val limits: ArchiveLimits = ArchiveLimits()) {
 
-    fun list(input: InputStream): List<ZipEntryInfo> {
+    fun list(
+        input: InputStream,
+        /** The character set the entry names are read in; see [ArchiveCharset]. */
+        charset: Charset = StandardCharsets.UTF_8,
+    ): List<ZipEntryInfo> {
         val entries = mutableListOf<ZipEntryInfo>()
-        ZipInputStream(BufferedInputStream(input)).use { zip ->
+        ZipInputStream(BufferedInputStream(input), charset).use { zip ->
             var seen = 0
             while (true) {
                 val entry = zip.nextEntry ?: break

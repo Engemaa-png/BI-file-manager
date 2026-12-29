@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.app.R
+import com.engemaa.fileflow.core.archive.ArchiveCharset
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.CompressionLevel
 import com.engemaa.fileflow.core.archive.LimitBehaviour
@@ -169,6 +170,24 @@ fun ArchiveSettingsScreen(
                                 )
                             },
                             label = { Text(stringResource(choice.labelRes())) },
+                        )
+                    }
+                }
+
+                Label(stringResource(R.string.archive_settings_charset))
+                Text(
+                    text = stringResource(R.string.archive_settings_charset_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Only the charsets this phone actually has: a choice that cannot be
+                    // honoured is worse than one that is not offered.
+                    ArchiveCharset.usable().forEach { charset ->
+                        FilterChip(
+                            selected = options.zipCharset == charset,
+                            onClick = { onChange(options.copy(zipCharset = charset)) },
+                            label = { Text(charset.label) },
                         )
                     }
                 }

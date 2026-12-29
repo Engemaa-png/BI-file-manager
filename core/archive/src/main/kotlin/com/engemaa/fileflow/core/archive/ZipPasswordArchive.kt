@@ -2,6 +2,8 @@ package com.engemaa.fileflow.core.archive
 
 import java.io.BufferedInputStream
 import java.io.InputStream
+import java.nio.charset.Charset
+import java.nio.charset.StandardCharsets
 import net.lingala.zip4j.io.inputstream.ZipInputStream
 import net.lingala.zip4j.exception.ZipException
 
@@ -18,6 +20,8 @@ import net.lingala.zip4j.exception.ZipException
 class ZipPasswordArchive(
     private val limits: ArchiveLimits = ArchiveLimits(),
     private val password: String? = null,
+    /** The character set the entry names are read in; see [ArchiveCharset]. */
+    private val charset: Charset = StandardCharsets.UTF_8,
 ) {
 
     /** What is inside, without taking anything out. */
@@ -173,7 +177,7 @@ class ZipPasswordArchive(
     }
 
     private fun open(input: InputStream): ZipInputStream = try {
-        ZipInputStream(BufferedInputStream(input), password?.toCharArray())
+        ZipInputStream(BufferedInputStream(input), password?.toCharArray(), charset)
     } catch (error: Exception) {
         throw said(error)
     }

@@ -1,5 +1,6 @@
 package com.engemaa.fileflow.feature.browser.ports
 
+import com.engemaa.fileflow.core.archive.ArchiveCharset
 import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
 import com.engemaa.fileflow.core.archive.ArchiveDefaults
 import com.engemaa.fileflow.core.archive.ExistingNameChoice
@@ -26,6 +27,14 @@ data class ArchiveOptions(
      * wrote is a limit, and asking is there for the times he would rather decide on the spot.
      */
     val limitBehaviour: LimitBehaviour = LimitBehaviour.STOP,
+    /**
+     * Which character set an old ZIP's names are read in.
+     *
+     * A ZIP made before the UTF-8 flag existed does not say what its names are, so the app
+     * has to be told. UTF-8 is right for everything modern, and this is the answer he reaches
+     * for when an old archive opens as a row of question marks.
+     */
+    val zipCharset: ArchiveCharset = ArchiveCharset.UTF8,
     /**
      * What the creation screen opens with, so the same answers are not chosen again every
      * time. The password is not part of it: see [com.engemaa.fileflow.core.archive.ArchiveDefaults].

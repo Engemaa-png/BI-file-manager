@@ -305,6 +305,20 @@ Three files in `docs` describe it:
   When the limit is passed the extraction stops at the end of an entry rather than inside one,
   so nothing is left half written, and if the setting says to ask, it says how many entries
   have come out and offers to carry on with only the entries that never ran.
+  A plain .tar is opened by its name, the way an unknown archive is recognised, and it goes
+  through the same rules as the other two: a link inside it is refused, because a link is the
+  quiet way out of the folder; a name that leaves the folder stops the whole extraction before
+  anything is written; and the size limit is judged at the end of an entry here too. tar is the
+  one of the three that is not compressed, so what it holds is what it is.
+  An old ZIP does not say what its file names are, so the archive settings now carry the
+  character set they are read in: UTF-8, which is right for anything modern, and the guesses
+  that cover a name written on a machine that predates the flag - Western, Cyrillic on Windows,
+  Cyrillic on DOS, and Latin-1, which every phone has. Only the ones this phone can actually
+  produce are offered, because a choice that cannot be honoured is worse than one that is not
+  there.
+  Stopping at the size limit is no longer written into the journal as a job that needs
+  recovering: he asked for the stop, the entries that landed are whole, and the entry says it
+  stopped instead of sending him looking for damage that is not there.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open

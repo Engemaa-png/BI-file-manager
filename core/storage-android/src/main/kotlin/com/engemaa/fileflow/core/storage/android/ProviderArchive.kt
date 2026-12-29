@@ -107,6 +107,10 @@ class ProviderZipSource(
     private val file: StorageFile,
     override val path: String,
 ) : ZipSource {
+
+    /** What the provider said the file's size is, which is what a tar header needs. */
+    override val size: Long? get() = file.size
+
     override fun open(): InputStream = runBlocking { provider.openRead(file.id) }
 }
 

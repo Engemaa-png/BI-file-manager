@@ -1,6 +1,7 @@
 package com.engemaa.fileflow.app.data
 
 import android.content.Context
+import com.engemaa.fileflow.core.archive.ArchiveCharset
 import com.engemaa.fileflow.core.archive.ArchiveConflictDefault
 import com.engemaa.fileflow.core.archive.ArchiveDefaults
 import com.engemaa.fileflow.core.archive.ArchiveType
@@ -32,6 +33,7 @@ class ArchiveOptionsStore(context: Context) : ArchiveOptionsRepository {
         limitBehaviour = LimitBehaviour.entries.firstOrNull {
             it.name == preferences.getString(KEY_LIMIT_BEHAVIOUR, null)
         } ?: LimitBehaviour.STOP,
+        zipCharset = ArchiveCharset.ofName(preferences.getString(KEY_ZIP_CHARSET, null)),
         defaults = readDefaults(),
     )
 
@@ -42,6 +44,7 @@ class ArchiveOptionsStore(context: Context) : ArchiveOptionsRepository {
             .putBoolean(KEY_EXTRACT, options.wrapOnExtract)
             .putString(KEY_CONFLICT, options.conflictDefault.name)
             .putString(KEY_LIMIT_BEHAVIOUR, options.limitBehaviour.name)
+            .putString(KEY_ZIP_CHARSET, options.zipCharset.name)
             .putString(KEY_DEFAULT_TYPE, defaults.type.name)
             .putString(KEY_DEFAULT_LEVEL, defaults.level.name)
             .putBoolean(KEY_DEFAULT_WRAP, defaults.wrapInFolder)
@@ -80,6 +83,7 @@ class ArchiveOptionsStore(context: Context) : ArchiveOptionsRepository {
         const val KEY_EXTRACT = "wrap-on-extract"
         const val KEY_CONFLICT = "conflict-default"
         const val KEY_LIMIT_BEHAVIOUR = "limit-behaviour"
+        const val KEY_ZIP_CHARSET = "zip-charset"
         const val KEY_DEFAULT_TYPE = "default-type"
         const val KEY_DEFAULT_LEVEL = "default-level"
         const val KEY_DEFAULT_WRAP = "default-wrap"

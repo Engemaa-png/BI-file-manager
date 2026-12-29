@@ -2,6 +2,8 @@ package com.engemaa.fileflow.core.archive
 
 import java.io.BufferedInputStream
 import java.io.InputStream
+import java.nio.charset.Charset
+import java.nio.charset.StandardCharsets
 import java.util.zip.ZipInputStream
 
 /**
@@ -25,6 +27,14 @@ class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
         sink: ZipSink,
         selection: Set<String>? = null,
         onProgress: (String) -> Unit = {},
+        /**
+         * The character set the entry names are read in.
+         *
+         * An archive made before the UTF-8 flag existed says nothing about its names, and
+         * taking them as UTF-8 turns them into rubbish. This is the answer to that, and
+         * UTF-8 stays the default because it is what a modern archive says it is.
+         */
+        charset: Charset = StandardCharsets.UTF_8,
     ): ZipExtractReport {
         val extracted = mutableListOf<String>()
         val skipped = mutableListOf<String>()
@@ -34,7 +44,7 @@ class ZipExtractor(private val limits: ArchiveLimits = ArchiveLimits()) {
 
         val counted = CountingInputStream(BufferedInputStream(input))
         try {
-        ZipInputStream(counted).use { zip ->
+        ZipInputStream(counted, charset).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
                 seen++

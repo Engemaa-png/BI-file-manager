@@ -20,6 +20,8 @@ import com.engemaa.fileflow.core.archive.PlannedZipSink
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.CompressionLevel
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
+import com.engemaa.fileflow.core.archive.TarArchiveReader
+import com.engemaa.fileflow.core.archive.TarExtractor
 import com.engemaa.fileflow.core.archive.SevenZCreator
 import com.engemaa.fileflow.core.bin.BinItem
 import com.engemaa.fileflow.core.bin.BinTrigger
@@ -229,6 +231,16 @@ class BrowserViewModel(
 
     /** The two folder choices, read when they are used so a change applies at once. */
     private fun options(): ArchiveOptions = archiveOptions?.read() ?: ArchiveOptions()
+
+    /**
+     * The character set an old ZIP's names are read in.
+     *
+     * Read at the moment of use, like the rest of the settings, so changing it and opening
+     * the archive again is enough: nothing has to be restarted for the names to come out
+     * right. UTF-8 when the phone does not have the chosen charset, because a name read in
+     * the wrong charset is a nuisance and a crash is not.
+     */
+    private fun zipCharset() = options().zipCharset.charset()
 
     /**
      * The same scan with more room, for a search that reaches the whole storage:
@@ -2846,6 +2858,9 @@ class BrowserViewModel(
     ) {
         val folderId = _state.value.folderId ?: return
         val isSevenZ = type == ArchiveType.SEVEN_Z
+        // tar is not a format the creation screen offers yet, so it never arrives as a type:
+        // the name is what says it is one, the same way an unknown archive is recognised.
+        val isTar = type == null && archive.name.endsWith(".tar", ignoreCase = true)
         val label = "Extract " + (type?.label ?: "archive")
         trackedLaunch {
             // A protected ZIP says so in its own headers, so it is asked for before the
@@ -2869,17 +2884,18 @@ class BrowserViewModel(
             ) {
                 val entries = try {
                     provider.openRead(archive.id).use { input ->
-                        if (isSevenZ) {
-                            SevenZArchiveReader(limits = ArchiveLimits(), password = password).list(input)
-                        } else {
+                        when {
+                            isTar -> TarArchiveReader(limits = ArchiveLimits()).list(input)
+                            isSevenZ -> SevenZArchiveReader(limits = ArchiveLimits(), password = password)
+                                .list(input)
                             // A protected ZIP needs the other reader: the plain one cannot
                             // open an encrypted entry at all, whatever the password.
-                            if (password != null) {
-                                ZipPasswordArchive(limits = ArchiveLimits(), password = password)
-                                    .list(input)
-                            } else {
-                                zipReader.list(input)
-                            }
+                            password != null -> ZipPasswordArchive(
+                                limits = ArchiveLimits(),
+                                password = password,
+                                charset = zipCharset(),
+                            ).list(input)
+                            else -> zipReader.list(input, zipCharset())
                         }
                     }
                 } catch (error: Exception) {
@@ -3000,16 +3016,23 @@ class BrowserViewModel(
                                 // end of an entry, so a file is never left half written.
                                 if (maxBytes != null && outBytes > maxBytes) throw OverLimit()
                             }
-                            val done = if (isSevenZ) {
-                                SevenZExtractor(limits = ArchiveLimits(), password = password)
+                            val done = when {
+                                isTar -> TarExtractor(limits = ArchiveLimits())
                                     .extract(input, sink, selection = selection, onProgress = progress)
-                            } else {
-                                if (password != null) {
-                                    ZipPasswordArchive(limits = ArchiveLimits(), password = password)
-                                        .extract(input, sink, selection = selection, onProgress = progress)
-                                } else {
-                                    zipExtractor.extract(input, sink, selection = selection, onProgress = progress)
-                                }
+                                isSevenZ -> SevenZExtractor(limits = ArchiveLimits(), password = password)
+                                    .extract(input, sink, selection = selection, onProgress = progress)
+                                password != null -> ZipPasswordArchive(
+                                    limits = ArchiveLimits(),
+                                    password = password,
+                                    charset = zipCharset(),
+                                ).extract(input, sink, selection = selection, onProgress = progress)
+                                else -> zipExtractor.extract(
+                                    input = input,
+                                    sink = sink,
+                                    selection = selection,
+                                    onProgress = progress,
+                                    charset = zipCharset(),
+                                )
                             }
                             done
                         }
@@ -6509,6 +6532,20 @@ class BrowserViewModel(
                 journal?.finish(id, JournalState.SUCCEEDED, completed = total, failed = 0)
             }
             result
+        } catch (stop: OverLimit) {
+            // Reaching the size limit is him being obeyed, not a job that fell over. The
+            // journal says it stopped; leaving it as needing recovery would send him looking
+            // for damage that is not there, and what did land is whole.
+            if (id != null) {
+                journal?.finish(
+                    id,
+                    JournalState.CANCELLED,
+                    completed = 0,
+                    failed = 0,
+                    lastMessage = "Stopped at the size limit",
+                )
+            }
+            throw stop
         } catch (cancellation: CancellationException) {
             if (id != null) {
                 journal?.finish(
@@ -6606,6 +6643,8 @@ class BrowserViewModel(
     ) : ZipSource {
         override val path: String get() = newPath
 
+        override val size: Long? get() = source.size
+
         override fun open() = source.open()
     }
 
@@ -6620,6 +6659,8 @@ class BrowserViewModel(
         private val folder: String,
     ) : ZipSource {
         override val path: String get() = folder + "/" + source.path
+
+        override val size: Long? get() = source.size
 
         override fun open() = source.open()
     }
