@@ -55,6 +55,15 @@ data class ArchiveExtractSetup(
     val maxBytes: Long? = null,
     /** What happens to a name that is already in the folder. */
     val conflict: ExistingNameChoice = ExistingNameChoice.ASK,
+    /**
+     * The folder the contents land in, when he picked one that is not the one he is in.
+     *
+     * Null means here, which is what the screen says by itself and what every older caller
+     * gets. The name travels with the id so the summary can say where it went without
+     * looking it up again.
+     */
+    val destinationFolderId: String? = null,
+    val destinationFolderName: String? = null,
 )
 
 /** Where the two choices live. The app supplies a store; the browser only reads. */

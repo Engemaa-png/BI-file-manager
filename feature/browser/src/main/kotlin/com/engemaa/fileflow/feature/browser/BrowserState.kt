@@ -295,6 +295,12 @@ data class BrowserUiState(
 
     /** Set when an extraction passed his size limit and he has to choose. */
     val extractionLimitAsk: ExtractionLimitAsk? = null,
+
+    /** Where an extraction is to land, when he chose a folder other than the one he is in. */
+    val archiveExtractDestination: ArchiveDestination? = null,
+
+    /** The folder tree open in the picker, or null when the picker is shut. */
+    val archiveFolderPick: ArchiveFolderPick? = null,
     /** The folders he has open at once, in the order he opened them. */
     val tabs: List<BrowserTab> = emptyList(),
     /** Which of them the list below is showing. */
@@ -825,6 +831,28 @@ val Message?.textOrNull: String?
  * that something did, and [remaining] is what has not been tried yet, so carrying on does not
  * start the archive again from the top.
  */
+/** A folder he chose for an extraction to land in. */
+data class ArchiveDestination(
+    val folderId: String,
+    /** The folder's own name, for the line that says where it will go. */
+    val name: String,
+    /** The whole way there, so the line is not just "Photos" when there are three of those. */
+    val path: String,
+)
+
+/**
+ * One level of the folder tree he is choosing from.
+ *
+ * The trail is what he walked through to get here, so going up does not have to ask the
+ * provider what the parent of a folder is - which some providers cannot answer at all.
+ */
+data class ArchiveFolderPick(
+    val folderId: String,
+    val name: String,
+    val trail: List<Pair<String, String>> = emptyList(),
+    val folders: List<StorageFile> = emptyList(),
+)
+
 data class ExtractionLimitAsk(
     val archive: StorageFile,
     val done: Int,

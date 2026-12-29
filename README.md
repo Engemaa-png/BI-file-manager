@@ -330,6 +330,16 @@ Three files in `docs` describe it:
   Stopping at the size limit is no longer written into the journal as a job that needs
   recovering: he asked for the stop, the entries that landed are whole, and the entry says it
   stopped instead of sending him looking for damage that is not there.
+  The extraction screen now says where the contents go and how big a part may be. Where it goes
+  is a folder he picks from a tree that opens where he is standing and walks down one folder at
+  a time, with going back up done by the way he came rather than by asking a provider for a
+  parent it cannot always name; the line above it says "here" until he picks something. Max size
+  gained a Custom answer with a field for the number in MB, and an empty or zero number keeps
+  Extract shut rather than quietly meaning no limit at all.
+  tar is chosen on the creation screen without the level and the password being offered at all,
+  because it has neither: the screen says so in a line where those controls would be, instead of
+  showing buttons that would do something other than what they say. Choosing tar clears a
+  password that was already typed, so a format that cannot keep one is never handed one.
   The archive settings now carry the two things he asked for. One is what an extraction does
   when it passes the size limit he set for it: stop outright, which is the default, or ask at
   the moment it is reached. The other is the set of answers the creation screen will open

@@ -1147,6 +1147,7 @@
     <string name="archive_create_action">Create</string>
     <string name="archive_create_cancel">Cancel</string>
     <string name="archive_create_level">Compression level</string>
+    <string name="archive_create_tar_note">tar does not compress anything and cannot carry a password, so there is no level or password to choose here. The files go in as they are.</string>
     <string name="archive_create_store_packed">Store pictures and video as they are</string>
     <string name="archive_create_store_packed_note">They are already compressed, so packing them again costs time and battery and saves almost nothing.</string>
     <string name="archive_create_exceptions">Leave out</string>
@@ -1163,6 +1164,18 @@
     <string name="archive_extract_max_100">100 MB</string>
     <string name="archive_extract_max_500">500 MB</string>
     <string name="archive_extract_max_1g">1 GB</string>
+    <string name="archive_extract_max_custom">Custom</string>
+    <string name="archive_extract_where">Where it goes</string>
+    <string name="archive_extract_where_here">Here, in the folder you are in</string>
+    <string name="archive_extract_where_reset">Put it back here</string>
+    <string name="archive_extract_choose_folder">Choose another folder</string>
+    <string name="archive_pick_title">Where should it go?</string>
+    <string name="archive_pick_up">Up one folder</string>
+    <string name="archive_pick_empty">No folders inside this one.</string>
+    <string name="archive_pick_choose">Extract here</string>
+    <string name="archive_pick_cancel">Cancel</string>
+    <string name="archive_extract_max_custom_hint">Size in MB</string>
+    <string name="archive_extract_max_custom_missing">Type how many MB, or pick one of the sizes above.</string>
     <string name="archive_extract_max_stops">Past this, the extraction stops and keeps what already came out.</string>
     <string name="archive_extract_max_asks">Past this, it stops and asks you whether to carry on.</string>
     <string name="archive_extract_conflict">When a name is already there</string>

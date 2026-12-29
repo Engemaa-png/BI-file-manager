@@ -85,6 +85,10 @@ fun ArchiveCreateScreen(
     var usePassword by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var passwordMissing by remember { mutableStateOf(false) }
+    // tar is the one format that is not compressed and cannot carry a password. Offering
+    // either control while it is chosen would be offering buttons that do something else
+    // than they say, so they are not there at all in that state.
+    val packed = chosen.type != ArchiveType.TAR
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -138,27 +142,42 @@ fun ArchiveCreateScreen(
                     types.forEach { choice ->
                         FilterChip(
                             selected = chosen.type == choice,
-                            onClick = { chosen = chosen.copy(type = choice) },
+                            onClick = {
+                                chosen = chosen.copy(type = choice)
+                                if (choice == ArchiveType.TAR) {
+                                    usePassword = false
+                                    password = ""
+                                    passwordMissing = false
+                                }
+                            },
                             label = { Text(choice.label) },
                         )
                     }
                 }
 
-                Text(
-                    text = stringResource(R.string.archive_create_level),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CompressionLevel.entries.forEach { level ->
-                        FilterChip(
-                            selected = chosen.level == level,
-                            onClick = { chosen = chosen.copy(level = level) },
-                            label = { Text(level.label) },
-                        )
+                if (packed) {
+                    Text(
+                        text = stringResource(R.string.archive_create_level),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CompressionLevel.entries.forEach { level ->
+                            FilterChip(
+                                selected = chosen.level == level,
+                                onClick = { chosen = chosen.copy(level = level) },
+                                label = { Text(level.label) },
+                            )
+                        }
                     }
+                } else {
+                    Text(
+                        text = stringResource(R.string.archive_create_tar_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
-                Row(
+                if (packed) Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -243,6 +262,7 @@ fun ArchiveCreateScreen(
                     )
                 }
 
+                if (packed) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
                         checked = usePassword,
@@ -288,6 +308,7 @@ fun ArchiveCreateScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                }
             }
 
             HorizontalDivider()
@@ -305,12 +326,12 @@ fun ArchiveCreateScreen(
                     onClick = {
                         // A ticked box with nothing in it is an answer he gave, and making a
                         // plain archive from it would silently drop it.
-                        if (usePassword && password.isEmpty()) {
+                        if (packed && usePassword && password.isEmpty()) {
                             passwordMissing = true
                         } else {
                             onCreate(
                                 name.trim(),
-                                if (usePassword) password else null,
+                                if (packed && usePassword) password else null,
                                 chosen.copy(name = name.trim()).cleanExceptions(),
                             )
                         }

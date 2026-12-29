@@ -1140,6 +1140,7 @@
     <string name="archive_create_action">Erstellen</string>
     <string name="archive_create_cancel">Abbrechen</string>
     <string name="archive_create_level">Kompressionsstufe</string>
+    <string name="archive_create_tar_note">tar komprimiert nichts und kann kein Passwort tragen, deshalb gibt es hier keine Stufe und kein Passwort zu wählen. Die Dateien gehen so hinein, wie sie sind.</string>
     <string name="archive_create_store_packed">Bilder und Videos unverändert speichern</string>
     <string name="archive_create_store_packed_note">Sie sind schon komprimiert, erneutes Packen kostet Zeit und Akku und spart fast nichts.</string>
     <string name="archive_create_exceptions">Auslassen</string>
@@ -1156,6 +1157,18 @@
     <string name="archive_extract_max_100">100 MB</string>
     <string name="archive_extract_max_500">500 MB</string>
     <string name="archive_extract_max_1g">1 GB</string>
+    <string name="archive_extract_max_custom">Eigene Größe</string>
+    <string name="archive_extract_where">Wohin es geht</string>
+    <string name="archive_extract_where_here">Hier, in den Ordner, in dem du bist</string>
+    <string name="archive_extract_where_reset">Zurück hierher</string>
+    <string name="archive_extract_choose_folder">Anderen Ordner wählen</string>
+    <string name="archive_pick_title">Wohin soll es gehen?</string>
+    <string name="archive_pick_up">Eine Ebene höher</string>
+    <string name="archive_pick_empty">In diesem Ordner sind keine Ordner.</string>
+    <string name="archive_pick_choose">Hier entpacken</string>
+    <string name="archive_pick_cancel">Abbrechen</string>
+    <string name="archive_extract_max_custom_hint">Größe in MB</string>
+    <string name="archive_extract_max_custom_missing">Gib die MB an oder wähle eine der Größen oben.</string>
     <string name="archive_extract_max_stops">Darüber stoppt das Entpacken und behält, was schon herausgekommen ist.</string>
     <string name="archive_extract_max_asks">Darüber stoppt es und fragt, ob es weitergehen soll.</string>
     <string name="archive_extract_conflict">Wenn ein Name schon da ist</string>

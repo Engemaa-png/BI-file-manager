@@ -1382,6 +1382,7 @@
     <string name="archive_create_action">إنشاء</string>
     <string name="archive_create_cancel">إلغاء</string>
     <string name="archive_create_level">مستوى الضغط</string>
+    <string name="archive_create_tar_note">ملف tar لا يضغط شيئًا ولا يحمل كلمة مرور، لذا لا يوجد مستوى أو كلمة مرور تختارها هنا. الملفات تدخل كما هي.</string>
     <string name="archive_create_store_packed">تخزين الصور والفيديو زي ما هي</string>
     <string name="archive_create_store_packed_note">مضغوطة أصلاً، فضغطها تاني بياخد وقت وبطارية ومش بيوفر حاجة.</string>
     <string name="archive_create_exceptions">استبعاد</string>
@@ -1398,6 +1399,18 @@
     <string name="archive_extract_max_100">١٠٠ ميجابايت</string>
     <string name="archive_extract_max_500">٥٠٠ ميجابايت</string>
     <string name="archive_extract_max_1g">١ جيجابايت</string>
+    <string name="archive_extract_max_custom">مخصّص</string>
+    <string name="archive_extract_where">إلى أين تذهب</string>
+    <string name="archive_extract_where_here">هنا، في المجلد الذي أنت فيه</string>
+    <string name="archive_extract_where_reset">أعِدها إلى هنا</string>
+    <string name="archive_extract_choose_folder">اختر مجلدًا آخر</string>
+    <string name="archive_pick_title">إلى أين تذهب؟</string>
+    <string name="archive_pick_up">مجلد واحد للأعلى</string>
+    <string name="archive_pick_empty">لا توجد مجلدات داخل هذا.</string>
+    <string name="archive_pick_choose">استخراج هنا</string>
+    <string name="archive_pick_cancel">إلغاء</string>
+    <string name="archive_extract_max_custom_hint">الحجم بالميغابايت</string>
+    <string name="archive_extract_max_custom_missing">اكتب عدد الميغابايت، أو اختر أحد الأحجام أعلاه.</string>
     <string name="archive_extract_max_stops">لو عدّى الحد ده، الاستخراج بيقف واللي خرج بيفضل موجود.</string>
     <string name="archive_extract_max_asks">لو عدّى الحد ده، بيقف ويسألك تكمل ولا لأ.</string>
     <string name="archive_extract_conflict">لما الاسم موجود بالفعل</string>

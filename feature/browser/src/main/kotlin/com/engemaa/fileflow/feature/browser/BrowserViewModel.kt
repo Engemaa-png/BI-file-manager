@@ -2921,7 +2921,67 @@ class BrowserViewModel(
     }
 
     fun dismissExtractSetup() {
-        _state.update { it.copy(archiveExtractSetup = null) }
+        _state.update {
+            it.copy(archiveExtractSetup = null, archiveExtractDestination = null, archiveFolderPick = null)
+        }
+    }
+
+    /** Opens the folder tree at the folder he is in, so a destination can be picked. */
+    fun pickExtractFolder() {
+        val here = _state.value.crumbs.lastOrNull() ?: return
+        loadPickLevel(here.id, here.name, emptyList())
+    }
+
+    /** Walks into a folder in the tree. */
+    fun enterExtractFolder(folder: StorageFile) {
+        val pick = _state.value.archiveFolderPick ?: return
+        loadPickLevel(
+            folderId = folder.id,
+            name = folder.name,
+            trail = pick.trail + (pick.folderId to pick.name),
+        )
+    }
+
+    /** Walks back up one level, using the way he came rather than asking for a parent. */
+    fun upExtractFolder() {
+        val pick = _state.value.archiveFolderPick ?: return
+        val previous = pick.trail.lastOrNull() ?: return
+        loadPickLevel(previous.first, previous.second, pick.trail.dropLast(1))
+    }
+
+    /** Takes the folder on screen as where the contents land. */
+    fun chooseExtractFolder() {
+        val pick = _state.value.archiveFolderPick ?: return
+        val path = (pick.trail.map { it.second } + pick.name).joinToString(" / ")
+        _state.update {
+            it.copy(
+                archiveFolderPick = null,
+                archiveExtractDestination = ArchiveDestination(pick.folderId, pick.name, path),
+            )
+        }
+    }
+
+    fun cancelExtractFolder() {
+        _state.update { it.copy(archiveFolderPick = null) }
+    }
+
+    /** Back to landing where he is, which is what the screen says by itself. */
+    fun clearExtractFolder() {
+        _state.update { it.copy(archiveExtractDestination = null) }
+    }
+
+    /** One level of the tree: the folders in it, read now so the list is not stale. */
+    private fun loadPickLevel(folderId: String, name: String, trail: List<Pair<String, String>>) {
+        trackedLaunch {
+            val folders = try {
+                provider.list(folderId).filter { it.isDirectory }.sortedBy { it.name.lowercase() }
+            } catch (error: Exception) {
+                emptyList()
+            }
+            _state.update {
+                it.copy(archiveFolderPick = ArchiveFolderPick(folderId, name, trail, folders))
+            }
+        }
     }
 
     /**
@@ -2989,7 +3049,8 @@ class BrowserViewModel(
         /** Entries to take out, or null for all of them. */
         selection: Set<String>? = null,
     ) {
-        val folderId = _state.value.folderId ?: return
+        // Where it lands: the folder he picked on the screen, or the one he is standing in.
+        val folderId = setup?.destinationFolderId ?: _state.value.folderId ?: return
         val isSevenZ = type == ArchiveType.SEVEN_Z
         // tar is not a format the creation screen offers yet, so it never arrives as a type:
         // the name is what says it is one, the same way an unknown archive is recognised.

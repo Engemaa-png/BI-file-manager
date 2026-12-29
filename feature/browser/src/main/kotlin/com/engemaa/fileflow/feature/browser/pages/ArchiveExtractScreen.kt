@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.core.archive.ExistingNameChoice
 import com.engemaa.fileflow.core.archive.LimitBehaviour
 import com.engemaa.fileflow.feature.browser.R
+import com.engemaa.fileflow.feature.browser.ArchiveDestination
 import com.engemaa.fileflow.feature.browser.ports.ArchiveExtractSetup
 
 /**
@@ -57,12 +58,27 @@ fun ArchiveExtractScreen(
     suggestedFolder: String,
     /** What the archive settings say about passing the limit. */
     limitBehaviour: LimitBehaviour,
+    /** The folder he picked to land in, or null for the one he is standing in. */
+    destination: ArchiveDestination? = null,
+    /** Opens the folder tree. */
+    onPickFolder: () -> Unit = {},
+    /** Puts the destination back to here. */
+    onClearFolder: () -> Unit = {},
     onExtract: (ArchiveExtractSetup) -> Unit,
     onCancel: () -> Unit,
 ) {
     BackHandler { onCancel() }
     var folder by remember { mutableStateOf(suggestedFolder) }
-    var maxBytes by remember { mutableStateOf<Long?>(null) }
+    var limitChoice by remember { mutableStateOf(ExtractLimit.NONE) }
+    // A size he types himself, in MB. The chips are the sizes most people want; this is for
+    // the one he wants and they do not have.
+    var customMb by remember { mutableStateOf("") }
+    val maxBytes: Long? = if (limitChoice == ExtractLimit.CUSTOM) {
+        customMb.trim().toLongOrNull()?.takeIf { it > 0L }?.times(1024L * 1024L)
+    } else {
+        limitChoice.bytes
+    }
+    val sizeAnswered = limitChoice != ExtractLimit.CUSTOM || maxBytes != null
     // Asking per name needs its own question, which is not built yet, so it is not offered:
     // an answer on the screen that quietly does what another answer does would be a small lie.
     // Keeping both is the default because it is the one that cannot lose a file.
@@ -107,6 +123,27 @@ fun ArchiveExtractScreen(
                 )
 
                 Text(
+                    text = stringResource(R.string.archive_extract_where),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = destination?.path
+                        ?: stringResource(R.string.archive_extract_where_here),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onPickFolder) {
+                        Text(stringResource(R.string.archive_extract_choose_folder))
+                    }
+                    if (destination != null) {
+                        TextButton(onClick = onClearFolder) {
+                            Text(stringResource(R.string.archive_extract_where_reset))
+                        }
+                    }
+                }
+
+                Text(
                     text = stringResource(R.string.archive_extract_folder),
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -130,9 +167,26 @@ fun ArchiveExtractScreen(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ExtractLimit.entries.forEach { choice ->
                         FilterChip(
-                            selected = maxBytes == choice.bytes,
-                            onClick = { maxBytes = choice.bytes },
+                            selected = limitChoice == choice,
+                            onClick = { limitChoice = choice },
                             label = { Text(stringResource(choice.labelRes())) },
+                        )
+                    }
+                }
+                if (limitChoice == ExtractLimit.CUSTOM) {
+                    OutlinedTextField(
+                        value = customMb,
+                        onValueChange = { typed -> customMb = typed.filter { it.isDigit() }.take(6) },
+                        singleLine = true,
+                        isError = !sizeAnswered,
+                        placeholder = { Text(stringResource(R.string.archive_extract_max_custom_hint)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (!sizeAnswered) {
+                        Text(
+                            text = stringResource(R.string.archive_extract_max_custom_missing),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
                         )
                     }
                 }
@@ -183,9 +237,14 @@ fun ArchiveExtractScreen(
                                 folderName = folder.trim(),
                                 maxBytes = maxBytes,
                                 conflict = conflict,
+                                destinationFolderId = destination?.folderId,
+                                destinationFolderName = destination?.name,
                             ),
                         )
                     },
+                    // A custom size that is empty or zero is not an answer: it would mean
+                    // "no limit", which is a different thing from what he asked for.
+                    enabled = sizeAnswered,
                 ) {
                     Text(stringResource(R.string.archive_extract_action))
                 }
@@ -200,6 +259,9 @@ private enum class ExtractLimit(val bytes: Long?) {
     HUNDRED_MB(100L * 1024 * 1024),
     FIVE_HUNDRED_MB(500L * 1024 * 1024),
     ONE_GB(1024L * 1024 * 1024),
+
+    /** Whatever he types, in MB. [bytes] is null because the number is his. */
+    CUSTOM(null),
     ;
 
     @androidx.annotation.StringRes
@@ -208,6 +270,7 @@ private enum class ExtractLimit(val bytes: Long?) {
         HUNDRED_MB -> R.string.archive_extract_max_100
         FIVE_HUNDRED_MB -> R.string.archive_extract_max_500
         ONE_GB -> R.string.archive_extract_max_1g
+        CUSTOM -> R.string.archive_extract_max_custom
     }
 }
 

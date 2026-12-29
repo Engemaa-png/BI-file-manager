@@ -132,6 +132,24 @@ class BrowserActions(
     /** Closes the extraction screen without taking anything out. */
     val dismissExtractSetup: () -> Unit,
 
+    /** Opens the folder tree, so the extraction can land somewhere other than here. */
+    val pickExtractFolder: () -> Unit,
+
+    /** Walks into a folder in that tree. */
+    val enterExtractFolder: (com.engemaa.fileflow.core.model.StorageFile) -> Unit,
+
+    /** Walks back up one level in that tree. */
+    val upExtractFolder: () -> Unit,
+
+    /** Takes the folder he is looking at as the place the extraction lands. */
+    val chooseExtractFolder: () -> Unit,
+
+    /** Shuts the tree without choosing anything. */
+    val cancelExtractFolder: () -> Unit,
+
+    /** Puts the extraction back to landing where he is. */
+    val clearExtractFolder: () -> Unit,
+
     /** He chose to carry on past his size limit. */
     val continuePastLimit: () -> Unit,
 
@@ -424,6 +442,12 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         },
         confirmExtract = { archive, setup -> viewModel.confirmExtract(archive, setup) },
         dismissExtractSetup = { viewModel.dismissExtractSetup() },
+        pickExtractFolder = { viewModel.pickExtractFolder() },
+        enterExtractFolder = { folder -> viewModel.enterExtractFolder(folder) },
+        upExtractFolder = { viewModel.upExtractFolder() },
+        chooseExtractFolder = { viewModel.chooseExtractFolder() },
+        cancelExtractFolder = { viewModel.cancelExtractFolder() },
+        clearExtractFolder = { viewModel.clearExtractFolder() },
         continuePastLimit = { viewModel.continuePastLimit() },
         stopAtLimit = { viewModel.stopAtLimit() },
         setFolderContents = { contents -> viewModel.setFolderContents(contents) },
