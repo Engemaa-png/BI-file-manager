@@ -1167,6 +1167,16 @@
     <string name="archive_pick_empty">In diesem Ordner sind keine Ordner.</string>
     <string name="archive_pick_choose">Hier entpacken</string>
     <string name="archive_pick_cancel">Abbrechen</string>
+    <string name="archive_conflict_ask_title">%1$d Namen sind schon da</string>
+    <string name="archive_conflict_ask_note">Es wurde noch nichts entpackt, deshalb geht nichts verloren, wenn du aufhörst. Beide behalten gibt der kommenden Datei einen neuen Namen, Ersetzen schreibt über deine, Überspringen lässt deine in Ruhe. Die Knöpfe oben antworten für alle Namen auf einmal, und jeder Name lässt sich unten noch ändern.</string>
+    <string name="archive_conflict_all_keep">Beide behalten für alle %1$d</string>
+    <string name="archive_conflict_all_replace">Alle %1$d ersetzen</string>
+    <string name="archive_conflict_all_skip">Alle %1$d überspringen</string>
+    <string name="archive_conflict_ask_action">Entpacken</string>
+    <string name="archive_conflict_ask_cancel">Abbrechen</string>
+    <string name="archive_extract_conflict_ask_note">Du wirst einmal gefragt, bevor etwas geschrieben wird, und es wird nichts geschrieben, bis du antwortest.</string>
+    <string name="msg_extract_names_taken">%1$s Namen sind schon in diesem Ordner. Antworte einmal, dann läuft es.</string>
+    <string name="msg_extract_conflict_summary">%1$s umbenannt, %2$s ersetzt, %3$s übersprungen</string>
     <string name="archive_extract_max_custom_hint">Größe in MB</string>
     <string name="archive_extract_max_custom_missing">Gib die MB an oder wähle eine der Größen oben.</string>
     <string name="archive_extract_max_stops">Darüber stoppt das Entpacken und behält, was schon herausgekommen ist.</string>

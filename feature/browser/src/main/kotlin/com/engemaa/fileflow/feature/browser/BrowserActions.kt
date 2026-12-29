@@ -150,6 +150,14 @@ class BrowserActions(
     /** Puts the extraction back to landing where he is. */
     val clearExtractFolder: () -> Unit,
 
+    /** He answered the question about names that are already there. */
+    val resolveExtractConflicts: (
+        Map<String, com.engemaa.fileflow.core.archive.ExistingNameChoice>,
+    ) -> Unit,
+
+    /** He shut that question without extracting anything. */
+    val cancelExtractConflicts: () -> Unit,
+
     /** He chose to carry on past his size limit. */
     val continuePastLimit: () -> Unit,
 
@@ -448,6 +456,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         chooseExtractFolder = { viewModel.chooseExtractFolder() },
         cancelExtractFolder = { viewModel.cancelExtractFolder() },
         clearExtractFolder = { viewModel.clearExtractFolder() },
+        resolveExtractConflicts = { answers -> viewModel.resolveExtractConflicts(answers) },
+        cancelExtractConflicts = { viewModel.cancelExtractConflicts() },
         continuePastLimit = { viewModel.continuePastLimit() },
         stopAtLimit = { viewModel.stopAtLimit() },
         setFolderContents = { contents -> viewModel.setFolderContents(contents) },

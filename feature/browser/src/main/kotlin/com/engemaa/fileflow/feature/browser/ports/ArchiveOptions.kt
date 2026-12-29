@@ -64,6 +64,13 @@ data class ArchiveExtractSetup(
      */
     val destinationFolderId: String? = null,
     val destinationFolderName: String? = null,
+    /**
+     * What he answered for the names that were already there, by name.
+     *
+     * Empty until he has been asked. When it is not empty these answers win over [conflict],
+     * which is how one question covers forty clashes without forty questions.
+     */
+    val answers: Map<String, ExistingNameChoice> = emptyMap(),
 )
 
 /** Where the two choices live. The app supplies a store; the browser only reads. */

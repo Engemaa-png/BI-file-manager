@@ -34,7 +34,12 @@ data class ExtractionPlan(
     val writes: Map<String, String> = emptyMap(),
     val skipped: List<String> = emptyList(),
     val asking: List<String> = emptyList(),
-)
+    /** How many entries will be written over a name that is already there. */
+    val replaced: Int = 0,
+) {
+    /** How many entries will land under a name other than their own. */
+    val renamed: Int get() = writes.count { (from, to) -> from != to }
+}
 
 object ExtractionRules {
 
@@ -51,11 +56,35 @@ object ExtractionRules {
         choice: ExistingNameChoice,
         /** The name the rename pattern produced for an entry, when he chose one. */
         renameWith: (String) -> String? = { null },
+    ): ExtractionPlan = plan(
+        entries = entries,
+        taken = taken,
+        answers = emptyMap(),
+        fallback = choice,
+        renameWith = renameWith,
+    )
+
+    /**
+     * Plans with one answer per clashing name, and [fallback] for anything not named.
+     *
+     * This is what "ask me" needs: he answers once, before anything is written, and every
+     * name he answered for gets its own answer while the rest follow the one he applied to
+     * all of them. An entry whose answer is still ASK stays in [ExtractionPlan.asking] and
+     * is not written, so the question can be asked again rather than guessed.
+     */
+    fun plan(
+        entries: List<ZipEntryInfo>,
+        taken: Set<String>,
+        answers: Map<String, ExistingNameChoice>,
+        fallback: ExistingNameChoice,
+        /** The name the rename pattern produced for an entry, when he chose one. */
+        renameWith: (String) -> String? = { null },
     ): ExtractionPlan {
         val writes = LinkedHashMap<String, String>()
         val skipped = mutableListOf<String>()
         val asking = mutableListOf<String>()
         val used = taken.toMutableSet()
+        var replaced = 0
 
         for (entry in entries) {
             if (entry.isDirectory) {
@@ -64,6 +93,7 @@ object ExtractionRules {
             }
             val name = ArchiveEntryNames.nameOf(entry.path)
             val clashes = name in used
+            val choice = answers[name] ?: fallback
             when {
                 !clashes -> {
                     writes[entry.path] = entry.path
@@ -72,6 +102,7 @@ object ExtractionRules {
                 choice == ExistingNameChoice.REPLACE_ALL -> {
                     writes[entry.path] = entry.path
                     used += name
+                    replaced++
                 }
                 choice == ExistingNameChoice.SKIP_ALL -> skipped += entry.path
                 choice == ExistingNameChoice.ASK -> asking += entry.path
@@ -87,7 +118,12 @@ object ExtractionRules {
                 }
             }
         }
-        return ExtractionPlan(writes = writes, skipped = skipped, asking = asking)
+        return ExtractionPlan(
+            writes = writes,
+            skipped = skipped,
+            asking = asking,
+            replaced = replaced,
+        )
     }
 
     /**

@@ -1409,6 +1409,16 @@
     <string name="archive_pick_empty">لا توجد مجلدات داخل هذا.</string>
     <string name="archive_pick_choose">استخراج هنا</string>
     <string name="archive_pick_cancel">إلغاء</string>
+    <string name="archive_conflict_ask_title">%1$d أسماء موجودة هناك بالفعل</string>
+    <string name="archive_conflict_ask_note">لم يُستخرج شيء بعد، فلن يضيع شيء إن أوقفت. «الاحتفاظ بالاثنين» يعطي الملف الخارج اسمًا جديدًا، و«الاستبدال» يكتب فوق الذي عندك، و«التخطي» يترك ملفك كما هو. الأزرار أعلاه تجيب عن كل الأسماء مرة واحدة، ويمكنك تغيير أي اسم بالأسفل.</string>
+    <string name="archive_conflict_all_keep">الاحتفاظ بالاثنين للجميع %1$d</string>
+    <string name="archive_conflict_all_replace">استبدال الجميع %1$d</string>
+    <string name="archive_conflict_all_skip">تخطي الجميع %1$d</string>
+    <string name="archive_conflict_ask_action">استخراج</string>
+    <string name="archive_conflict_ask_cancel">إلغاء</string>
+    <string name="archive_extract_conflict_ask_note">سيُسألك مرة واحدة، قبل كتابة أي شيء، ولن يُكتب شيء حتى تجيب.</string>
+    <string name="msg_extract_names_taken">%1$s أسماء موجودة بالفعل في ذلك المجلد. أجب مرة واحدة وسيبدأ.</string>
+    <string name="msg_extract_conflict_summary">أُعيدت التسمية %1$s، استُبدل %2$s، تُخطي %3$s</string>
     <string name="archive_extract_max_custom_hint">الحجم بالميغابايت</string>
     <string name="archive_extract_max_custom_missing">اكتب عدد الميغابايت، أو اختر أحد الأحجام أعلاه.</string>
     <string name="archive_extract_max_stops">لو عدّى الحد ده، الاستخراج بيقف واللي خرج بيفضل موجود.</string>

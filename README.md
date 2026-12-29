@@ -330,6 +330,14 @@ Three files in `docs` describe it:
   Stopping at the size limit is no longer written into the journal as a job that needs
   recovering: he asked for the stop, the entries that landed are whole, and the entry says it
   stopped instead of sending him looking for damage that is not there.
+  Asking about a name that is already there is on the screen again, and it is one question
+  rather than a queue of them. The archive is listed and planned first, and every name that would
+  land on one already in the folder goes into a single dialog before a byte is written: each name
+  starts at keep both, because that is the answer that cannot lose a file, the three buttons
+  above the list answer all of them at once and say the count in their own words, and any single
+  name can still be changed below. Nothing is written until he answers, so cancelling costs
+  nothing. After it runs the line says how many were renamed, replaced and skipped, which is the
+  only place he can check that forty clashes went the way he chose.
   The extraction screen now says where the contents go and how big a part may be. Where it goes
   is a folder he picks from a tree that opens where he is standing and walks down one folder at
   a time, with going back up done by the way he came rather than by asking a provider for a

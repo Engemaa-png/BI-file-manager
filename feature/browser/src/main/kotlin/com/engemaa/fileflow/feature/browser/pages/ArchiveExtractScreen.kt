@@ -79,9 +79,8 @@ fun ArchiveExtractScreen(
         limitChoice.bytes
     }
     val sizeAnswered = limitChoice != ExtractLimit.CUSTOM || maxBytes != null
-    // Asking per name needs its own question, which is not built yet, so it is not offered:
-    // an answer on the screen that quietly does what another answer does would be a small lie.
-    // Keeping both is the default because it is the one that cannot lose a file.
+    // Keep both is the default because it is the one that cannot lose a file; ask is the
+    // answer for somebody who would rather decide once, in one question, before anything runs.
     var conflict by remember { mutableStateOf(ExistingNameChoice.RENAME_ALL) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -207,15 +206,20 @@ fun ArchiveExtractScreen(
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ExistingNameChoice.entries
-                        .filterNot { it == ExistingNameChoice.ASK }
-                        .forEach { choice ->
+                    ExistingNameChoice.entries.forEach { choice ->
                         FilterChip(
                             selected = conflict == choice,
                             onClick = { conflict = choice },
                             label = { Text(stringResource(choice.labelRes())) },
                         )
                     }
+                }
+                if (conflict == ExistingNameChoice.ASK) {
+                    Text(
+                        text = stringResource(R.string.archive_extract_conflict_ask_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
@@ -274,11 +278,4 @@ private enum class ExtractLimit(val bytes: Long?) {
     }
 }
 
-/** The four answers about a name that is already in the folder. */
-@androidx.annotation.StringRes
-private fun ExistingNameChoice.labelRes(): Int = when (this) {
-    ExistingNameChoice.ASK -> R.string.archive_extract_conflict_ask
-    ExistingNameChoice.REPLACE_ALL -> R.string.archive_extract_conflict_replace
-    ExistingNameChoice.SKIP_ALL -> R.string.archive_extract_conflict_skip
-    ExistingNameChoice.RENAME_ALL -> R.string.archive_extract_conflict_rename
-}
+

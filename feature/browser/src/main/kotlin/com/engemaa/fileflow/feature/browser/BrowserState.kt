@@ -301,6 +301,9 @@ data class BrowserUiState(
 
     /** The folder tree open in the picker, or null when the picker is shut. */
     val archiveFolderPick: ArchiveFolderPick? = null,
+
+    /** Names that are already in the destination, waiting for one answer before anything runs. */
+    val archiveConflictAsk: ArchiveConflictAsk? = null,
     /** The folders he has open at once, in the order he opened them. */
     val tabs: List<BrowserTab> = emptyList(),
     /** Which of them the list below is showing. */
@@ -831,6 +834,22 @@ val Message?.textOrNull: String?
  * that something did, and [remaining] is what has not been tried yet, so carrying on does not
  * start the archive again from the top.
  */
+/**
+ * The clashes an extraction found, asked as one question before a byte is written.
+ *
+ * Nothing has been extracted when this exists: the listing happened, the plan was worked out,
+ * and every name that clashes is here. Cancelling costs nothing because nothing was written.
+ */
+data class ArchiveConflictAsk(
+    val archive: StorageFile,
+    /** The entry paths inside the archive that would land on a name that is already there. */
+    val clashing: List<String>,
+    /** How many of them share a name with something already in the folder. */
+    val setup: ArchiveExtractSetup,
+    /** Whether the extraction had to be asked for its method when this started. */
+    val askOnFailure: Boolean,
+)
+
 /** A folder he chose for an extraction to land in. */
 data class ArchiveDestination(
     val folderId: String,

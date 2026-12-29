@@ -13,6 +13,7 @@ import com.engemaa.fileflow.core.archive.ArchivePassword
 import com.engemaa.fileflow.core.archive.ArchiveProblem
 import com.engemaa.fileflow.core.archive.ArchiveException
 import com.engemaa.fileflow.core.archive.ArchiveRules
+import com.engemaa.fileflow.core.archive.ExtractionPlan
 import com.engemaa.fileflow.core.archive.ExtractionRules
 import com.engemaa.fileflow.core.archive.ExistingNameChoice
 import com.engemaa.fileflow.core.archive.LimitBehaviour
@@ -2920,9 +2921,36 @@ class BrowserViewModel(
         )
     }
 
+    /**
+     * He answered the question about names that are already there: run it now.
+     *
+     * The answers go into the same setup the screen produced, so the extraction is the same
+     * run with one more thing decided - nothing is restarted and nothing is half done.
+     */
+    fun resolveExtractConflicts(answers: Map<String, ExistingNameChoice>) {
+        val ask = _state.value.archiveConflictAsk ?: return
+        _state.update { it.copy(archiveConflictAsk = null) }
+        extractArchiveAs(
+            archive = ask.archive,
+            type = ArchiveType.ofFileName(ask.archive.name),
+            askOnFailure = ask.askOnFailure,
+            setup = ask.setup.copy(answers = answers),
+        )
+    }
+
+    /** Shuts the question without taking anything out. Nothing was written, so nothing is lost. */
+    fun cancelExtractConflicts() {
+        _state.update { it.copy(archiveConflictAsk = null) }
+    }
+
     fun dismissExtractSetup() {
         _state.update {
-            it.copy(archiveExtractSetup = null, archiveExtractDestination = null, archiveFolderPick = null)
+            it.copy(
+                archiveExtractSetup = null,
+                archiveExtractDestination = null,
+                archiveFolderPick = null,
+                archiveConflictAsk = null,
+            )
         }
     }
 
@@ -3148,8 +3176,38 @@ class BrowserViewModel(
                 } else {
                     ""
                 }
+                // Ask before anything is written: every name that clashes is known from the
+                // listing, so one question covers all of them and cancelling costs nothing.
+                // Wrapping puts the contents in a folder that does not exist yet, so nothing
+                // there can clash and there is nothing to ask.
+                if (setup != null && setup.conflict == ExistingNameChoice.ASK &&
+                    setup.answers.isEmpty() && !wrap
+                ) {
+                    val probe = ExtractionRules.plan(entries, taken, ExistingNameChoice.ASK)
+                    if (probe.asking.isNotEmpty()) {
+                        _state.update {
+                            it.copy(
+                                archiveConflictAsk = ArchiveConflictAsk(
+                                    archive = archive,
+                                    clashing = probe.asking,
+                                    setup = setup,
+                                    askOnFailure = askOnFailure,
+                                ),
+                            )
+                        }
+                        setMessage(
+                            Message.Words(
+                                R.string.msg_extract_names_taken,
+                                listOf(probe.asking.size.toString()),
+                            ),
+                        )
+                        return@runAction
+                    }
+                }
                 // Where the files landed, kept for the record history makes of this.
                 var landedIn: String? = null
+                // The plan that was used, so the summary can say what happened to the clashes.
+                var planUsed: ExtractionPlan? = null
                 // What came out before the size limit stopped it, so the question can say it.
                 var extractedSoFar: List<String> = emptyList()
                 val report = try {
@@ -3179,23 +3237,22 @@ class BrowserViewModel(
                             // still reaches the disk.
                             val plain = archiveBridge.sink(destinationId)
                             val sink = if (setup != null) {
-                                PlannedZipSink(
-                                    plain,
-                                    ExtractionRules.plan(
-                                        entries = entries,
-                                        taken = provider.namesIn(destinationId),
-                                        // Asking per name during an extraction needs its own
-                                        // question, which is not built yet. Until it is, "ask"
-                                        // keeps both rather than dropping one: the worst it can
-                                        // do is leave a "name (1).ext" behind, and the worst the
-                                        // alternative could do is lose a file silently.
-                                        choice = if (setup.conflict == ExistingNameChoice.ASK) {
-                                            ExistingNameChoice.RENAME_ALL
-                                        } else {
-                                            setup.conflict
-                                        },
-                                    ),
+                                val plan = ExtractionRules.plan(
+                                    entries = entries,
+                                    taken = provider.namesIn(destinationId),
+                                    // What he answered for each name wins; anything he did not
+                                    // answer for follows the answer he applied to the rest. An
+                                    // answer of ASK left over here keeps both, because by now he
+                                    // has been asked and a second question is not coming.
+                                    answers = setup.answers,
+                                    fallback = if (setup.conflict == ExistingNameChoice.ASK) {
+                                        ExistingNameChoice.RENAME_ALL
+                                    } else {
+                                        setup.conflict
+                                    },
                                 )
+                                planUsed = plan
+                                PlannedZipSink(plain, plan)
                             } else {
                                 plain
                             }
@@ -3312,7 +3369,22 @@ class BrowserViewModel(
                     )
                 }
                 loadNow(folderId)
-                setMessage(BrowserWords.extractSummary(report))
+                val plan = planUsed
+                val clashes = if (plan == null) 0 else plan.renamed + plan.replaced + plan.skipped.size
+                setMessage(
+                    if (plan != null && clashes > 0) {
+                        Message.Words(
+                            R.string.msg_extract_conflict_summary,
+                            listOf(
+                                plan.renamed.toString(),
+                                plan.replaced.toString(),
+                                plan.skipped.size.toString(),
+                            ),
+                        )
+                    } else {
+                        BrowserWords.extractSummary(report)
+                    },
+                )
             }
         }
     }

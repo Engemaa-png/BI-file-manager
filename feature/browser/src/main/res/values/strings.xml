@@ -1174,6 +1174,16 @@
     <string name="archive_pick_empty">No folders inside this one.</string>
     <string name="archive_pick_choose">Extract here</string>
     <string name="archive_pick_cancel">Cancel</string>
+    <string name="archive_conflict_ask_title">%1$d names are already there</string>
+    <string name="archive_conflict_ask_note">Nothing has been extracted yet, so nothing is lost if you stop. Keep both gives the file coming out a new name; Replace writes over the one you have; Skip leaves yours alone. The buttons above answer for every name at once, and each name can still be changed below.</string>
+    <string name="archive_conflict_all_keep">Keep both for all %1$d</string>
+    <string name="archive_conflict_all_replace">Replace all %1$d</string>
+    <string name="archive_conflict_all_skip">Skip all %1$d</string>
+    <string name="archive_conflict_ask_action">Extract</string>
+    <string name="archive_conflict_ask_cancel">Cancel</string>
+    <string name="archive_extract_conflict_ask_note">You will be asked once, before anything is written, and nothing is written until you answer.</string>
+    <string name="msg_extract_names_taken">%1$s names are already in that folder. Answer once and it runs.</string>
+    <string name="msg_extract_conflict_summary">Renamed %1$s, replaced %2$s, skipped %3$s</string>
     <string name="archive_extract_max_custom_hint">Size in MB</string>
     <string name="archive_extract_max_custom_missing">Type how many MB, or pick one of the sizes above.</string>
     <string name="archive_extract_max_stops">Past this, the extraction stops and keeps what already came out.</string>

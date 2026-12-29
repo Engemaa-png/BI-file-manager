@@ -97,6 +97,7 @@ import com.engemaa.fileflow.feature.browser.dialogs.ArchiveConflictDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchivePasswordDialog
 import com.engemaa.fileflow.feature.browser.dialogs.AddFilesPickerDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveTypeDialog
+import com.engemaa.fileflow.feature.browser.pages.ArchiveConflictAskDialog
 import com.engemaa.fileflow.feature.browser.pages.ArchiveFolderPickDialog
 import com.engemaa.fileflow.feature.browser.dialogs.BatchRenameDialog
 import com.engemaa.fileflow.feature.browser.dialogs.ClashDialog
@@ -805,6 +806,14 @@ fun BrowserScreen(
                 onClearFolder = actions.clearExtractFolder,
                 onExtract = { setup -> actions.confirmExtract(archive, setup) },
                 onCancel = actions.dismissExtractSetup,
+            )
+        }
+
+        state.archiveConflictAsk?.let { ask ->
+            ArchiveConflictAskDialog(
+                ask = ask,
+                onResolve = actions.resolveExtractConflicts,
+                onCancel = actions.cancelExtractConflicts,
             )
         }
 
