@@ -199,6 +199,13 @@ internal fun quietActions(
     runDuplicateScan = {},
     runStorageScan = {},
     deleteEmptyFolders = {},
+    // The extraction folder tree: the tests that use this quiet stand-in never open it.
+    pickExtractFolder = {},
+    enterExtractFolder = {},
+    upExtractFolder = {},
+    chooseExtractFolder = {},
+    cancelExtractFolder = {},
+    clearExtractFolder = {},
     dismissMessage = {},
     dismissError = {},
 )
