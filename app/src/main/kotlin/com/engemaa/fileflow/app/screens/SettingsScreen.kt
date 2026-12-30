@@ -1627,7 +1627,6 @@ private fun PluginsSection() {
     }
 }
 
-@Composable
 /**
  * The last file another app handed over, and which route claimed it.
  *
@@ -1681,6 +1680,7 @@ private fun IncomingLine(label: String, value: String) {
     }
 }
 
+@Composable
 internal fun GuideSection() {
     // One tab per group, with the picture of the thing it explains beside the word, and the
     // lines of that group under it. It used to be every group stacked in one column, which
