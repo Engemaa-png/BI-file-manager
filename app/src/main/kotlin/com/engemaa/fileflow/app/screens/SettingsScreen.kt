@@ -165,6 +165,10 @@ private enum class SettingsSection(
     // none, and the screen says which it is looking at.
     PLUGINS(R.string.section_plugins, R.string.section_plugins_summary),
 
+    // What another app handed over the last time one opened a file here. A diagnostic,
+    // next to the guide because it is also read rather than changed.
+    INCOMING(R.string.section_incoming, R.string.section_incoming_summary),
+
     // Last, because it is the thing you read once you have looked at everything else.
     GUIDE(R.string.section_guide, R.string.section_guide_summary),
 }
@@ -478,6 +482,8 @@ internal fun SettingsScreen(
                     )
 
                     SettingsSection.PLUGINS -> PluginsSection()
+
+                    SettingsSection.INCOMING -> IncomingSection()
 
                     SettingsSection.GUIDE -> GuideSection()
                 }
@@ -1622,6 +1628,59 @@ private fun PluginsSection() {
 }
 
 @Composable
+/**
+ * The last file another app handed over, and which route claimed it.
+ *
+ * He reported that opening a file from another app lands him on the ordinary screen as if
+ * nothing had happened. Three faults look the same from the outside, so the app writes down
+ * what arrived and what it did with it, and this page shows it: he can read it out or send a
+ * picture of it. It changes nothing - the routing is exactly as it was.
+ */
+@Composable
+private fun IncomingSection() {
+    val context = LocalContext.current
+    val trace = remember { com.engemaa.fileflow.app.data.IncomingTrace.read(context) }
+    Text(
+        text = stringResource(R.string.incoming_intro),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (trace == null) {
+        Text(
+            text = stringResource(R.string.incoming_none),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        return
+    }
+    IncomingLine(stringResource(R.string.incoming_when), trace.at)
+    IncomingLine(stringResource(R.string.incoming_action), trace.action)
+    IncomingLine(stringResource(R.string.incoming_type), trace.type)
+    IncomingLine(
+        stringResource(R.string.incoming_data),
+        stringResource(if (trace.hasData) R.string.incoming_yes else R.string.incoming_no),
+    )
+    IncomingLine(stringResource(R.string.incoming_name), trace.name)
+    IncomingLine(stringResource(R.string.incoming_route), trace.route)
+}
+
+/** One line of the trace: what it is on the left, what it said on the right. */
+@Composable
+private fun IncomingLine(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1.4f),
+        )
+    }
+}
+
 internal fun GuideSection() {
     // One tab per group, with the picture of the thing it explains beside the word, and the
     // lines of that group under it. It used to be every group stacked in one column, which

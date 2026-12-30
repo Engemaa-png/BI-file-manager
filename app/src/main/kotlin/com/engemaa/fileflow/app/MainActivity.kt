@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.activity.enableEdgeToEdge
 import com.engemaa.fileflow.app.data.IncomingFile
+import com.engemaa.fileflow.app.data.IncomingTrace
 import com.engemaa.fileflow.app.data.PendingScript
 import com.engemaa.fileflow.app.automation.AutomationNotifications
 import com.engemaa.fileflow.app.automation.AutomationRunStore
@@ -84,6 +85,9 @@ class MainActivity : ComponentActivity() {
         val script = scriptFrom(intent)
         incomingArchive = if (script == null) archiveFrom(intent) else null
         incomingText = if (script == null) textFrom(intent) else null
+        // What came in is written down before anything acts on it, so a hand-over that
+        // lands on the ordinary screen can still be read back and described.
+        traceIncoming(intent, script, incomingArchive, incomingText)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
         script?.let { uri ->
@@ -195,12 +199,34 @@ class MainActivity : ComponentActivity() {
         val script = scriptFrom(intent)
         incomingArchive = if (script == null) archiveFrom(intent) else null
         incomingText = if (script == null) textFrom(intent) else null
+        // What came in is written down before anything acts on it, so a hand-over that
+        // lands on the ordinary screen can still be read back and described.
+        traceIncoming(intent, script, incomingArchive, incomingText)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
         script?.let { uri ->
             readScript(uri)
             openPanel = ShortcutTarget.AUTOMATIONS
         }
+    }
+
+    /**
+     * Writes down what another app handed over, and which route claimed it.
+     *
+     * The name is resolved the same way the routing resolves it, so the trace says what the
+     * routing actually saw rather than what the intent hoped to carry. Nothing here decides
+     * anything: it only records.
+     */
+    private fun traceIncoming(intent: Intent?, script: Uri?, archive: Uri?, text: Uri?) {
+        val uri = script ?: archive ?: text
+        val name = uri?.let { displayNameOf(it) ?: it.lastPathSegment }
+        val route = when {
+            script != null -> "script (.cat)"
+            archive != null -> "archive"
+            text != null -> "text"
+            else -> "none"
+        }
+        runCatching { IncomingTrace.record(this, intent, name, route) }
     }
 
     /** The uri, when the app was opened to view an archive from somewhere else. */
