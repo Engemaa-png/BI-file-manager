@@ -91,6 +91,10 @@ class MainActivity : ComponentActivity() {
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
         script?.let { uri ->
+            // Claimed before it is read: the editor opens on this alone, so the file's text
+            // arriving late fills an editor that is already on screen instead of making him
+            // wait on the ordinary screen wondering whether the tap did anything.
+            PendingScript.claim(displayNameOf(uri) ?: uri.lastPathSegment)
             readScript(uri)
             openPanel = ShortcutTarget.AUTOMATIONS
         }
@@ -205,6 +209,10 @@ class MainActivity : ComponentActivity() {
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
         openPanel = ShortcutTarget.of(intent)
         script?.let { uri ->
+            // Claimed before it is read: the editor opens on this alone, so the file's text
+            // arriving late fills an editor that is already on screen instead of making him
+            // wait on the ordinary screen wondering whether the tap did anything.
+            PendingScript.claim(displayNameOf(uri) ?: uri.lastPathSegment)
             readScript(uri)
             openPanel = ShortcutTarget.AUTOMATIONS
         }

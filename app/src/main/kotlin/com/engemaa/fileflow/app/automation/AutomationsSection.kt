@@ -127,19 +127,36 @@ internal fun AutomationsSection(
      */
     var openedScript by remember { mutableStateOf<String?>(null) }
     var scriptUnreadable by remember { mutableStateOf(false) }
+    // A .cat file has been taken and is being read. The script tab opens on this alone, so he
+    // is looking at the editor the moment he taps, not at the rules page waiting for a file.
+    var scriptLoading by remember { mutableStateOf(false) }
     // Watched, not read once: the file is read off the main thread and arrives after this screen
     // has composed, so looking once would find nothing and open an empty editor.
     val pendingScript by com.engemaa.fileflow.app.data.PendingScript.text.collectAsState()
     val scriptProblem by com.engemaa.fileflow.app.data.PendingScript.problem.collectAsState()
+    val scriptReading by com.engemaa.fileflow.app.data.PendingScript.reading.collectAsState()
+    // The claim arrives first, before a byte is read: the tab switches then, and the editor
+    // says it is reading. A file that never arrives leaves that line rather than an editor
+    // wearing the example script, which would look like the file's own content.
+    LaunchedEffect(scriptReading) {
+        if (scriptReading != null) {
+            scriptLoading = true
+            scriptUnreadable = false
+            openedScript = null
+            tab = TAB_SCRIPT
+        }
+    }
     LaunchedEffect(pendingScript, scriptProblem) {
         pendingScript?.let { text ->
             openedScript = text
             scriptUnreadable = false
+            scriptLoading = false
             tab = TAB_SCRIPT
             com.engemaa.fileflow.app.data.PendingScript.clear()
         }
         if (scriptProblem) {
             scriptUnreadable = true
+            scriptLoading = false
             tab = TAB_SCRIPT
             com.engemaa.fileflow.app.data.PendingScript.clear()
         }
@@ -737,7 +754,13 @@ internal fun AutomationsSection(
         }
         }
 
-        if (tab == TAB_SCRIPT) {
+        if (tab == TAB_SCRIPT && scriptLoading) {
+            Text(
+                text = stringResource(R.string.catscript_reading),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else if (tab == TAB_SCRIPT) {
             if (scriptUnreadable) {
                 Text(
                     text = stringResource(R.string.catscript_unreadable),
@@ -750,6 +773,7 @@ internal fun AutomationsSection(
                 initial = openedScript,
                 onClose = {
                     openedScript = null
+                    scriptLoading = false
                     tab = TAB_RULES
                 },
                 onSave = { scripted ->
