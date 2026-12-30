@@ -16,6 +16,8 @@ import com.engemaa.fileflow.core.archive.ArchiveException
 import com.engemaa.fileflow.core.archive.ArchiveRules
 import com.engemaa.fileflow.core.archive.ArchiveCheck
 import com.engemaa.fileflow.core.archive.ArchiveCheckResult
+import com.engemaa.fileflow.core.archive.ArchiveEntryReader
+import com.engemaa.fileflow.core.archive.ArchiveInspector
 import com.engemaa.fileflow.core.archive.ExtractionPlan
 import com.engemaa.fileflow.core.archive.ZipEntryInfo
 import com.engemaa.fileflow.core.archive.automatic
@@ -239,6 +241,9 @@ class BrowserViewModel(
     val state: StateFlow<BrowserUiState> = _state.asStateFlow()
 
     private val searchEngine = FileSearchEngine(provider)
+
+    /** The archive place a single entry was opened from, so closing it goes back there. */
+    private var archivePlace: PreviewState? = null
 
     /** The two folder choices, read when they are used so a change applies at once. */
     private fun options(): ArchiveOptions = archiveOptions?.read() ?: ArchiveOptions()
@@ -4524,6 +4529,13 @@ class BrowserViewModel(
                         PreviewEntry(path = it.path, size = it.size, isDirectory = it.isDirectory)
                     },
                     archiveFile = file,
+                    // The numbers are the listing's own: nothing is unpacked to count them.
+                    inspection = ArchiveInspector.inspect(entries, file.size ?: 0L),
+                    encrypted = runCatching {
+                        provider.openRead(file.id).use { input ->
+                            ArchivePassword.needsPassword(input, ArchiveType.ofFileName(file.name) ?: ArchiveType.ZIP)
+                        }
+                    }.getOrDefault(false),
                 )
             } catch (error: Exception) {
                 // A refused archive has its own sentence, and it is the whole answer: "this
@@ -4569,7 +4581,112 @@ class BrowserViewModel(
     }
 
     fun dismissPreview() {
-        _state.update { it.copy(preview = null) }
+        // A file opened out of an archive goes back to the archive rather than shutting the
+        // place he was standing in: closing one file should not lose the folder around it.
+        val place = archivePlace
+        archivePlace = null
+        _state.update { it.copy(preview = place) }
+    }
+
+    /**
+     * One file out of the archive, opened the way a file on the disk is opened.
+     *
+     * Nothing is unpacked to his folders and nothing is written: the entry is read out of the
+     * archive into memory, up to the same cap a preview already uses, and shown. A file this
+     * app cannot show says so instead of opening a viewer that would fail.
+     */
+    fun openArchiveEntry(path: String) {
+        val preview = _state.value.preview ?: return
+        val file = preview.archiveFile ?: return
+        val kind = PreviewRules.kindFor(path)
+        if (kind != PreviewKind.TEXT && kind != PreviewKind.IMAGE) {
+            setMessage(
+                Message.Words(
+                    R.string.msg_archive_entry_not_openable,
+                    listOf(path.substringAfterLast('/')),
+                ),
+            )
+            return
+        }
+        val place = preview
+        trackedLaunch {
+            val next = try {
+                val limit = if (kind == PreviewKind.TEXT) {
+                    PreviewRules.MAX_TEXT_BYTES
+                } else {
+                    PreviewRules.MAX_IMAGE_BYTES.toInt()
+                }
+                val read = provider.openRead(file.id).use { input ->
+                    ArchiveEntryReader.read(
+                        input = input,
+                        path = path,
+                        type = ArchiveType.ofFileName(file.name),
+                        maxBytes = limit,
+                    )
+                }
+                PreviewState(
+                    name = path.substringAfterLast('/'),
+                    kind = kind,
+                    loading = false,
+                    text = if (kind == PreviewKind.TEXT) String(read.bytes, Charsets.UTF_8) else null,
+                    bytes = if (kind == PreviewKind.IMAGE) read.bytes else null,
+                    note = if (read.partial) {
+                        path.substringAfterLast('/') + " is bigger than a preview reads; this is its beginning."
+                    } else {
+                        null
+                    },
+                )
+            } catch (error: Exception) {
+                val refusal = error as? ArchiveException
+                PreviewState(
+                    name = path.substringAfterLast('/'),
+                    kind = kind,
+                    loading = false,
+                    note = if (refusal != null) {
+                        errorWords.forArchive(refusal.problem, refusal.limit)
+                    } else {
+                        errorWords.forError(error)
+                    },
+                )
+            }
+            archivePlace = place
+            _state.update { it.copy(preview = next) }
+        }
+    }
+
+    /** The archive's own CRC-32, read through the stream without taking anything out. */
+    fun testArchiveCrc() = checksumOf(R.string.msg_archive_crc, ArchiveInspector::crc32Of)
+
+    /** The archive's own SHA-256, read the same way. */
+    fun testArchiveSha() = checksumOf(R.string.msg_archive_sha, ArchiveInspector::sha256Of)
+
+    /**
+     * Reads the archive's own bytes and says what they come out as.
+     *
+     * It is the file he has that is measured, not the entries inside it: that is the number he
+     * can compare with the same archive somewhere else, and it costs one pass over the file
+     * with nothing written anywhere.
+     */
+    private fun checksumOf(
+        @androidx.annotation.StringRes labelRes: Int,
+        read: (java.io.InputStream) -> Any,
+    ) {
+        val file = _state.value.preview?.archiveFile ?: return
+        trackedLaunch {
+            runAction(labelRes) {
+                val value = try {
+                    provider.openRead(file.id).use { input -> read(input).toString() }
+                } catch (error: Exception) {
+                    errorWords.forError(error)
+                }
+                _state.update { state ->
+                    val preview = state.preview ?: return@update state
+                    state.copy(
+                        preview = preview.copy(checksumLabel = labelRes, checksumValue = value),
+                    )
+                }
+            }
+        }
     }
 
     fun openHistory() {

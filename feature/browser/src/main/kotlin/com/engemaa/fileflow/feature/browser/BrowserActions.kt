@@ -187,6 +187,15 @@ class BrowserActions(
     val archiveUp: () -> Unit,
     /** Unpacks the archive being previewed. */
     val extractPreviewed: () -> Unit,
+
+    /** One file out of an archive he is looking inside, opened without unpacking the rest. */
+    val openArchiveEntry: (String) -> Unit,
+
+    /** The archive's own CRC-32. */
+    val testArchiveCrc: () -> Unit,
+
+    /** The archive's own SHA-256. */
+    val testArchiveSha: () -> Unit,
     val showProperties: (StorageFile) -> Unit,
     val dismissProperties: () -> Unit,
     val cancelOperation: () -> Unit,
@@ -480,6 +489,9 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         openArchiveFolder = viewModel::openArchiveFolder,
         archiveUp = viewModel::archiveUp,
         extractPreviewed = viewModel::extractPreviewed,
+        openArchiveEntry = viewModel::openArchiveEntry,
+        testArchiveCrc = viewModel::testArchiveCrc,
+        testArchiveSha = viewModel::testArchiveSha,
         showProperties = viewModel::showProperties,
         dismissProperties = viewModel::dismissProperties,
         cancelOperation = viewModel::cancelOperation,

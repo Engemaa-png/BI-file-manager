@@ -1046,6 +1046,9 @@ fun BrowserScreen(
                 onUp = actions.archiveUp,
                 onClose = actions.dismissPreview,
                 onExtract = actions.extractPreviewed,
+                onOpenFile = actions.openArchiveEntry,
+                onCrc = actions.testArchiveCrc,
+                onSha = actions.testArchiveSha,
             )
         } else {
             PreviewDialog(

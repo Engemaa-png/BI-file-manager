@@ -330,6 +330,18 @@ Three files in `docs` describe it:
   Stopping at the size limit is no longer written into the journal as a job that needs
   recovering: he asked for the stop, the entries that landed are whole, and the entry says it
   stopped instead of sending him looking for damage that is not there.
+  An archive opened as a place now says what it is as well as what it holds. The line under its
+  name counts the files and folders apart and gives the unpacked size against the archive's own,
+  with the ratio as a number he can read; a password-protected archive says so; the warnings that
+  do not stop an extraction are listed there, which today means an APK inside. Search narrows the
+  list and Name or Size arranges it, and the two readings he asked for are buttons: the CRC-32 of
+  the archive's own bytes, and its SHA-256, both read straight through the stream with nothing
+  written anywhere.
+  A file inside an archive can be opened without unpacking the rest of it: tapping one reads that
+  entry out of the archive into memory, up to the same cap a preview already uses, and shows it,
+  and closing it goes back to the place he was standing in rather than shutting the archive. A
+  file this app cannot show says so and points at extracting it, instead of opening a viewer that
+  would fail.
   The originals are offered for deletion once the archive has been checked, and only then: the
   new archive is read back and compared with what went into it, entry by entry, and the question
   is asked only when the two match. It says how many entries were read back and how many files

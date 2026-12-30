@@ -211,6 +211,13 @@ data class PreviewState(
     val folder: String = "",
     /** The archive itself, so it can be extracted from here. */
     val archiveFile: StorageFile? = null,
+    /** What the listing adds up to: files, folders, size out, size in, and the ratio. */
+    val inspection: com.engemaa.fileflow.core.archive.ArchiveInspection? = null,
+    /** Whether the archive wants a password, which is worth knowing before tapping anything. */
+    val encrypted: Boolean = false,
+    /** The last checksum he asked for: which one, and what it came out as. */
+    val checksumLabel: Int? = null,
+    val checksumValue: String? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -222,6 +229,10 @@ data class PreviewState(
             note == other.note &&
             entries == other.entries &&
             folder == other.folder &&
+            inspection == other.inspection &&
+            encrypted == other.encrypted &&
+            checksumLabel == other.checksumLabel &&
+            checksumValue == other.checksumValue &&
             (bytes?.contentEquals(other.bytes) ?: (other.bytes == null))
     }
 
