@@ -1481,6 +1481,10 @@
     <string name="archive_settings_limits">عند تجاوز الحد</string>
     <string name="archive_settings_limits_note">يمكن وضع حد للحجم عند الاستخراج. هذا ما يحدث عندما يتجاوزه الأرشيف.</string>
     <string name="archive_settings_limit_stop">يتوقف تماماً</string>
+    <string name="archive_settings_oversized">ملف واحد أكبر من الحد</string>
+    <string name="archive_settings_oversized_note">الخيار أعلاه عن كل ما خرج مجموعًا. وهذا عن ملف واحد أكبر من الحد وحده، فلا يمكن أن يتسع له المكان مهما بقي.</string>
+    <string name="archive_settings_oversized_stop">توقف</string>
+    <string name="archive_settings_oversized_skip">اتركه وأكمل</string>
     <string name="archive_settings_limit_ask">يسألني وقتها</string>
     <string name="archive_settings_creation">الأرشيف الجديد يبدأ بـ</string>
     <string name="archive_settings_creation_note">هذه هي الاختيارات التي تُفتح بها شاشة الإنشاء، حتى لا تُختار نفس الحاجات كل مرة. وأي تغيير وقت الإنشاء يخص ذلك الأرشيف وحده.</string>

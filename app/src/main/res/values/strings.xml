@@ -1393,6 +1393,10 @@
     <string name="archive_settings_limits">When a limit is passed</string>
     <string name="archive_settings_limits_note">An extraction can be given a size limit. This is what happens when the archive goes past it.</string>
     <string name="archive_settings_limit_stop">Stop outright</string>
+    <string name="archive_settings_oversized">One file bigger than the limit</string>
+    <string name="archive_settings_oversized_note">The choice above is about everything that has come out added together. This one is about a single file that is bigger than the limit all by itself, so it could never fit however much room is left.</string>
+    <string name="archive_settings_oversized_stop">Stop</string>
+    <string name="archive_settings_oversized_skip">Leave it out and carry on</string>
     <string name="archive_settings_limit_ask">Ask me then</string>
     <string name="archive_settings_creation">A new archive starts with</string>
     <string name="archive_settings_creation_note">These are the answers the creation screen opens with, so the same ones are not chosen every time. Anything you change while creating applies to that archive only.</string>

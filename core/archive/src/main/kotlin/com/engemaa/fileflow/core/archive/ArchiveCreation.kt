@@ -36,6 +36,20 @@ enum class LimitBehaviour {
 }
 
 /**
+ * What happens to a single file that is bigger than the limit all by itself.
+ *
+ * This is a different question from [LimitBehaviour], which is about everything that has come
+ * out so far added together. Somebody who sets 100 MB often means "no single file over 100 MB"
+ * rather than "no more than 100 MB in total", and until now the app could only answer the second.
+ * Stopping is the default because it is what happened before this setting existed; skipping is
+ * for the person who would rather have the rest of the archive than nothing.
+ */
+enum class OversizedFile {
+    STOP,
+    SKIP,
+}
+
+/**
  * The answers the creation screen starts with.
  *
  * He asked not to choose the same things every time: the format, the level, whether what

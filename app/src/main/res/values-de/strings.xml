@@ -1368,6 +1368,10 @@
     <string name="archive_settings_limits">Wenn ein Limit überschritten wird</string>
     <string name="archive_settings_limits_note">Für das Entpacken kann eine Größenbegrenzung gesetzt werden. Das hier passiert, wenn ein Archiv sie überschreitet.</string>
     <string name="archive_settings_limit_stop">Sofort aufhören</string>
+    <string name="archive_settings_oversized">Eine Datei größer als das Limit</string>
+    <string name="archive_settings_oversized_note">Die Wahl oben betrifft alles, was zusammen herausgekommen ist. Diese hier betrifft eine einzelne Datei, die für sich größer als das Limit ist und deshalb nie hineinpassen würde, egal wie viel Platz bleibt.</string>
+    <string name="archive_settings_oversized_stop">Anhalten</string>
+    <string name="archive_settings_oversized_skip">Auslassen und weiter</string>
     <string name="archive_settings_limit_ask">Dann fragen</string>
     <string name="archive_settings_creation">Ein neues Archiv beginnt mit</string>
     <string name="archive_settings_creation_note">Mit diesen Antworten öffnet sich die Erstellungsseite, damit nicht jedes Mal dasselbe gewählt wird. Was beim Erstellen geändert wird, gilt nur für dieses Archiv.</string>

@@ -42,6 +42,7 @@ import com.engemaa.fileflow.core.archive.ArchiveCharset
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.CompressionLevel
 import com.engemaa.fileflow.core.archive.LimitBehaviour
+import com.engemaa.fileflow.core.archive.OversizedFile
 import com.engemaa.fileflow.feature.browser.ports.ArchiveOptions
 
 /**
@@ -121,6 +122,22 @@ fun ArchiveSettingsScreen(
                         },
                         label = { Text(stringResource(R.string.archive_settings_limit_ask)) },
                     )
+                }
+
+                Label(stringResource(R.string.archive_settings_oversized))
+                Text(
+                    text = stringResource(R.string.archive_settings_oversized_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OversizedFile.entries.forEach { choice ->
+                        FilterChip(
+                            selected = options.oversizedFile == choice,
+                            onClick = { onChange(options.copy(oversizedFile = choice)) },
+                            label = { Text(stringResource(choice.labelRes())) },
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(6.dp))
@@ -340,6 +357,11 @@ private enum class SplitChoice(val bytes: Long?) {
 
 /** The name of a compression level in the language that is on. */
 @androidx.annotation.StringRes
+private fun OversizedFile.labelRes(): Int = when (this) {
+    OversizedFile.STOP -> R.string.archive_settings_oversized_stop
+    OversizedFile.SKIP -> R.string.archive_settings_oversized_skip
+}
+
 private fun ArchiveCharset.labelRes(): Int = when (this) {
     ArchiveCharset.UTF8 -> R.string.archive_charset_utf8
     ArchiveCharset.WINDOWS_1252 -> R.string.archive_charset_western

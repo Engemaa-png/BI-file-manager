@@ -846,10 +846,21 @@ val Message?.textOrNull: String?
  */
 data class ArchiveDeleteOffer(
     val archiveName: String,
-    /** How many entries the archive was read back holding. */
+    /** How many entries the archive was read back holding, or gave up when it was opened. */
     val entries: Int,
     val originals: List<StorageFile>,
+    /** Whether the files offered are the originals of a new archive, or the archive itself. */
+    val kind: ArchiveDeleteKind = ArchiveDeleteKind.ORIGINALS,
 )
+
+/** Which delete is being offered. The question is the same shape; the words are not. */
+enum class ArchiveDeleteKind {
+    /** The files that went into a new archive, once it has been read back. */
+    ORIGINALS,
+
+    /** The archive itself, once everything in it has been taken out. */
+    ARCHIVE,
+}
 
 /**
  * The clashes an extraction found, asked as one question before a byte is written.

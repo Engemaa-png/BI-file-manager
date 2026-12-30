@@ -1185,7 +1185,7 @@
     <string name="archive_pick_title">Where should it go?</string>
     <string name="archive_pick_up">Up one folder</string>
     <string name="archive_pick_empty">No folders inside this one.</string>
-    <string name="archive_pick_choose">Extract here</string>
+    <string name="archive_pick_choose">Extract</string>
     <string name="archive_pick_cancel">Cancel</string>
     <string name="archive_conflict_ask_title">%1$d names are already there</string>
     <string name="archive_conflict_ask_note">Nothing has been extracted yet, so nothing is lost if you stop. Keep both gives the file coming out a new name; Replace writes over the one you have; Skip leaves yours alone. The buttons above answer for every name at once, and each name can still be changed below.</string>
@@ -1201,6 +1201,9 @@
     <string name="archive_delete_originals_note">%1$d entries were read back out of %3$s, so it holds what went into it. Delete the %2$d files you packed? They go to the bin, not straight out of reach.</string>
     <string name="archive_delete_originals_action">Delete the originals</string>
     <string name="archive_delete_originals_keep">Keep them</string>
+    <string name="archive_delete_archive_title">Everything came out</string>
+    <string name="archive_delete_archive_note">%1$d entries were taken out of %2$s and landed whole. Delete the archive now? It goes to the bin, not straight out of reach.</string>
+    <string name="archive_delete_archive_action">Delete the archive</string>
     <string name="msg_check_could_not_run">%1$s could not be read back, so the originals stay where they are.</string>
     <string name="archive_extract_max_custom_hint">Size in MB</string>
     <string name="archive_extract_max_custom_missing">Type how many MB, or pick one of the sizes above.</string>

@@ -1178,7 +1178,7 @@
     <string name="archive_pick_title">Wohin soll es gehen?</string>
     <string name="archive_pick_up">Eine Ebene höher</string>
     <string name="archive_pick_empty">In diesem Ordner sind keine Ordner.</string>
-    <string name="archive_pick_choose">Hier entpacken</string>
+    <string name="archive_pick_choose">Entpacken</string>
     <string name="archive_pick_cancel">Abbrechen</string>
     <string name="archive_conflict_ask_title">%1$d Namen sind schon da</string>
     <string name="archive_conflict_ask_note">Es wurde noch nichts entpackt, deshalb geht nichts verloren, wenn du aufhörst. Beide behalten gibt der kommenden Datei einen neuen Namen, Ersetzen schreibt über deine, Überspringen lässt deine in Ruhe. Die Knöpfe oben antworten für alle Namen auf einmal, und jeder Name lässt sich unten noch ändern.</string>
@@ -1194,6 +1194,9 @@
     <string name="archive_delete_originals_note">%1$d Einträge wurden aus %3$s zurückgelesen, es enthält also, was hineinging. Die %2$d gepackten Dateien löschen? Sie gehen in den Papierkorb, nicht endgültig weg.</string>
     <string name="archive_delete_originals_action">Originale löschen</string>
     <string name="archive_delete_originals_keep">Behalten</string>
+    <string name="archive_delete_archive_title">Alles ist heraus</string>
+    <string name="archive_delete_archive_note">%1$d Einträge wurden aus %2$s entpackt und sind vollständig angekommen. Das Archiv jetzt löschen? Es geht in den Papierkorb, nicht endgültig weg.</string>
+    <string name="archive_delete_archive_action">Archiv löschen</string>
     <string name="msg_check_could_not_run">%1$s konnte nicht zurückgelesen werden, die Originale bleiben also, wo sie sind.</string>
     <string name="archive_extract_max_custom_hint">Größe in MB</string>
     <string name="archive_extract_max_custom_missing">Gib die MB an oder wähle eine der Größen oben.</string>

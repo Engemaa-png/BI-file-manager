@@ -24,6 +24,7 @@ import com.engemaa.fileflow.core.archive.automatic
 import com.engemaa.fileflow.core.archive.ExtractionRules
 import com.engemaa.fileflow.core.archive.ExistingNameChoice
 import com.engemaa.fileflow.core.archive.LimitBehaviour
+import com.engemaa.fileflow.core.archive.OversizedFile
 import com.engemaa.fileflow.core.archive.PlannedZipSink
 import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.CompressionLevel
@@ -3332,8 +3333,29 @@ class BrowserViewModel(
                                         setup.conflict
                                     },
                                 )
-                                planUsed = plan
-                                PlannedZipSink(plain, plan)
+                                // A file that is bigger than the limit by itself is a
+                                // different question from the running total: the setting says
+                                // whether such a file is left out or stops the whole thing.
+                                val oversized = if (setup.maxBytes == null) {
+                                    emptyList()
+                                } else {
+                                    entries
+                                        .filter { !it.isDirectory && it.size > setup.maxBytes }
+                                        .map { it.path }
+                                }
+                                val decided = if (
+                                    oversized.isNotEmpty() &&
+                                    options().oversizedFile == OversizedFile.SKIP
+                                ) {
+                                    plan.copy(
+                                        writes = plan.writes - oversized.toSet(),
+                                        skipped = plan.skipped + oversized,
+                                    )
+                                } else {
+                                    plan
+                                }
+                                planUsed = decided
+                                PlannedZipSink(plain, decided)
                             } else {
                                 plain
                             }
@@ -3466,6 +3488,21 @@ class BrowserViewModel(
                         BrowserWords.extractSummary(report)
                     },
                 )
+                // The archive did its job and everything in it landed whole, so it can be
+                // offered the same way the originals are offered after a creation. Only a
+                // full success: a partial extraction still needs the archive it came from.
+                if (report.isFullSuccess) {
+                    _state.update {
+                        it.copy(
+                            archiveDeleteOffer = ArchiveDeleteOffer(
+                                archiveName = archive.name,
+                                entries = report.extracted.size,
+                                originals = listOf(archive),
+                                kind = ArchiveDeleteKind.ARCHIVE,
+                            ),
+                        )
+                    }
+                }
             }
         }
     }

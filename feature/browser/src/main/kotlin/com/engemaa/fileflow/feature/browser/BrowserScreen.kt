@@ -810,27 +810,62 @@ fun BrowserScreen(
         }
 
         state.archiveDeleteOffer?.let { offer ->
+            val ofArchive = offer.kind == com.engemaa.fileflow.feature.browser.ArchiveDeleteKind.ARCHIVE
             AlertDialog(
                 onDismissRequest = actions.keepOriginals,
-                title = { Text(stringResource(R.string.archive_delete_originals_title)) },
-                text = {
+                title = {
                     Text(
                         stringResource(
-                            R.string.archive_delete_originals_note,
-                            offer.entries,
-                            offer.originals.size,
-                            offer.archiveName,
+                            if (ofArchive) {
+                                R.string.archive_delete_archive_title
+                            } else {
+                                R.string.archive_delete_originals_title
+                            },
                         ),
+                    )
+                },
+                text = {
+                    Text(
+                        if (ofArchive) {
+                            stringResource(
+                                R.string.archive_delete_archive_note,
+                                offer.entries,
+                                offer.archiveName,
+                            )
+                        } else {
+                            stringResource(
+                                R.string.archive_delete_originals_note,
+                                offer.entries,
+                                offer.originals.size,
+                                offer.archiveName,
+                            )
+                        },
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = actions.confirmDeleteOriginals) {
-                        Text(stringResource(R.string.archive_delete_originals_action))
+                        Text(
+                            stringResource(
+                                if (ofArchive) {
+                                    R.string.archive_delete_archive_action
+                                } else {
+                                    R.string.archive_delete_originals_action
+                                },
+                            ),
+                        )
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = actions.keepOriginals) {
-                        Text(stringResource(R.string.archive_delete_originals_keep))
+                        Text(
+                            stringResource(
+                                if (ofArchive) {
+                                    R.string.archive_delete_originals_keep
+                                } else {
+                                    R.string.archive_delete_originals_keep
+                                },
+                            ),
+                        )
                     }
                 },
             )

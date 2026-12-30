@@ -4,6 +4,7 @@ import com.engemaa.fileflow.core.archive.ArchiveCharset
 import com.engemaa.fileflow.core.archive.ArchiveDefaults
 import com.engemaa.fileflow.core.archive.ExistingNameChoice
 import com.engemaa.fileflow.core.archive.LimitBehaviour
+import com.engemaa.fileflow.core.archive.OversizedFile
 
 /**
  * The two choices about folders around an archive.
@@ -32,6 +33,13 @@ data class ArchiveOptions(
      * wrote is a limit, and asking is there for the times he would rather decide on the spot.
      */
     val limitBehaviour: LimitBehaviour = LimitBehaviour.STOP,
+    /**
+     * What happens to one file that is bigger than the limit on its own.
+     *
+     * Kept apart from [limitBehaviour] because they are different questions: that one is the
+     * running total, this one is a single file that would never fit however much room is left.
+     */
+    val oversizedFile: OversizedFile = OversizedFile.STOP,
     /**
      * Which character set an old ZIP's names are read in.
      *

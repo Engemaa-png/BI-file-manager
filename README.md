@@ -330,6 +330,15 @@ Three files in `docs` describe it:
   Stopping at the size limit is no longer written into the journal as a job that needs
   recovering: he asked for the stop, the entries that landed are whole, and the entry says it
   stopped instead of sending him looking for damage that is not there.
+  Once everything in an archive has come out and landed whole, the archive itself is offered for
+  deletion the same way the originals are offered after a creation: how many entries came out of
+  it, and it goes to the bin rather than out of reach. A partial extraction offers nothing, since
+  the archive it came from is still needed.
+  The archive settings now hold two limit questions rather than one, because they are two things.
+  What happens when the extraction passes the limit is about everything that has come out added
+  together; the new one is about a single file that is bigger than the limit all by itself, which
+  could never fit however much room is left - stop, or leave it out and carry on. Someone who
+  types 100 MB often means the second.
   An archive opened as a place now says what it is as well as what it holds. The line under its
   name counts the files and folders apart and gives the unpacked size against the archive's own,
   with the ratio as a number he can read; a password-protected archive says so; the warnings that
