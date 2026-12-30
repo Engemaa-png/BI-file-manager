@@ -212,6 +212,10 @@ internal fun quietActions(
     // Offering to delete the originals after a check: the quiet stand-in never offers.
     confirmDeleteOriginals = {},
     keepOriginals = {},
+    // Reading inside an archive: the quiet stand-in never opens or checks one.
+    openArchiveEntry = {},
+    testArchiveCrc = {},
+    testArchiveSha = {},
     dismissMessage = {},
     dismissError = {},
 )
