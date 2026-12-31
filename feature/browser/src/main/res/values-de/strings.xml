@@ -624,6 +624,7 @@
     <string name="msg_archive_crc">CRC-32: %1$s</string>
     <string name="msg_archive_sha">SHA-256: %1$s</string>
     <string name="msg_archive_entry_not_openable">%1$s lässt sich in der App nicht öffnen. Entpacke sie, um sie zu öffnen.</string>
+    <string name="msg_rar_full_edition">RAR-Entpacken gehört zur Vollversion. Dieser Build enthält es nicht, weil die Bibliothek für RAR eine Lizenz hat, die die einfache Ausgabe nicht enthalten darf.</string>
     <string name="archive_place_note">Nichts wird entpackt: die Ordner werden aus dem Archiv selbst gelesen.</string>
     <string name="archive_place_empty">Dieser Ordner ist leer.</string>
     <string name="compare_close">Vergleich schließen</string>

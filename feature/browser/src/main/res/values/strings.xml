@@ -631,6 +631,7 @@
     <string name="msg_archive_crc">CRC-32: %1$s</string>
     <string name="msg_archive_sha">SHA-256: %1$s</string>
     <string name="msg_archive_entry_not_openable">%1$s cannot be opened inside the app. Extract it to open it.</string>
+    <string name="msg_rar_full_edition">RAR extraction is part of the full edition. This build does not carry it, because the library that reads RAR has a licence the simple edition cannot include.</string>
     <string name="archive_place_note">Nothing is unpacked: the folders are read from the archive itself.</string>
     <string name="archive_place_empty">This folder is empty.</string>
     <string name="compare_close">Close the comparison</string>

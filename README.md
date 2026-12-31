@@ -330,6 +330,18 @@ Three files in `docs` describe it:
   Stopping at the size limit is no longer written into the journal as a job that needs
   recovering: he asked for the stop, the entries that landed are whole, and the entry says it
   stopped instead of sending him looking for damage that is not there.
+  RAR is the last format and the only one the app reads without being able to write it. It lives
+  in the extras folder rather than in the app, because the library that reads RAR is under the
+  UnRAR licence and the simple edition - this repository with `extras/` deleted - cannot carry it.
+  The app reaches it the way it reaches the extras list: the class is looked up by name rather
+  than imported, so deleting the folder still builds and simply has no RAR, and a build without it
+  says RAR extraction is part of the full edition when a .rar is opened instead of calling the
+  file damaged. The creation screen never offers RAR at all: the app has no writer for it, and a
+  format offered where writing happens and then refused would be the lie this screen has avoided
+  everywhere else. The reader answers to the same rules as the rest - a path that would leave the
+  folder is refused before anything is written, a link is refused, and the count, the sizes and
+  the growth ratio are judged the same way - and a .rar opens as a place like any other, so the
+  browsing, the numbers and opening a file inside all work for it.
   Once everything in an archive has come out and landed whole, the archive itself is offered for
   deletion the same way the originals are offered after a creation: how many entries came out of
   it, and it goes to the bin rather than out of reach. A partial extraction offers nothing, since

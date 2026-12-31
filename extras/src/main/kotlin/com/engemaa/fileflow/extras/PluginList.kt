@@ -26,6 +26,12 @@ object PluginList {
     @JvmStatic
     fun all(): List<PluginEntry> = listOf(
         PluginEntry(
+            id = "rar",
+            title = "RAR",
+            summary = "Opening RAR archives, and nothing else: this build reads them and never writes one. It is an extra because the library that reads RAR is under the UnRAR licence, which the simple edition does not carry.",
+            available = true,
+        ),
+        PluginEntry(
             id = "coming-soon",
             title = "Coming soon",
             summary = "The first placeholder extra. It is here so the arrangement is visible: a folder of its own, listed in the app, and built into the full edition only.",

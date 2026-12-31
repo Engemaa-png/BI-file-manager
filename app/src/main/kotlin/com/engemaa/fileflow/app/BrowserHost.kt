@@ -405,6 +405,9 @@ internal fun BrowserHost(
                 deviceFolders = shortcuts,
                 autoFavourites = autoFavourites,
                 archiveOptions = archiveOptionsStore,
+                // Null in the simple edition, which has no extras folder and says so when a
+                // RAR is opened rather than pretending the file is damaged.
+                rarBridge = com.engemaa.fileflow.app.extras.RarExtras.bridge(),
                 detailSettings = detailSettingsStore,
                 shareUriSource = shareSource,
                 favouritesRepository = favourites,

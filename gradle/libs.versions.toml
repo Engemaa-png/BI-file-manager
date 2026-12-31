@@ -20,6 +20,9 @@ commonsCompress = "1.27.1"
 # Apache License 2.0, 208 KB, checked before adding.
 zip4j = "2.12.0"
 xz = "1.10"
+# Reads RAR, which nothing else here can. Read-only, and it is the reason the format
+# lives in extras: junrar carries the UnRAR licence, and the simple edition must not.
+junrar = "7.5.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -50,6 +53,7 @@ zip4j = { group = "net.lingala.zip4j", name = "zip4j", version.ref = "zip4j" }
 # Compress treats it as optional, so it has to be named here or a real archive
 # fails to open at runtime. Public domain, so no licence question.
 xz = { group = "org.tukaani", name = "xz", version.ref = "xz" }
+junrar = { group = "com.github.junrar", name = "junrar", version.ref = "junrar" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

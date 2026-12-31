@@ -136,6 +136,7 @@ import com.engemaa.fileflow.feature.browser.ports.ArchiveExtractSetup
 import com.engemaa.fileflow.feature.browser.ports.ErrorWords
 import com.engemaa.fileflow.feature.browser.ports.ArchiveOptions
 import com.engemaa.fileflow.feature.browser.ports.ArchiveOptionsRepository
+import com.engemaa.fileflow.feature.browser.ports.RarBridge
 import com.engemaa.fileflow.feature.browser.ports.AutoFavouriteRepository
 import com.engemaa.fileflow.feature.browser.ports.AutoFavourites
 import com.engemaa.fileflow.feature.browser.ports.BinBridge
@@ -216,6 +217,8 @@ class BrowserViewModel(
     private val deviceFolders: List<StorageFile> = emptyList(),
     private val autoFavourites: AutoFavouriteRepository? = null,
     private val archiveOptions: ArchiveOptionsRepository? = null,
+    /** Opening RAR, when this build carries the extra that reads it. */
+    private val rarBridge: RarBridge? = null,
     private val detailSettings: DetailSettingsRepository? = null,
     private val rootFolderId: String,
     private val rootFolderName: String,
@@ -3166,6 +3169,9 @@ class BrowserViewModel(
         // the name is what says it is one, the same way an unknown archive is recognised.
         val isTar = type == ArchiveType.TAR ||
             (type == null && archive.name.endsWith(".tar", ignoreCase = true))
+        // RAR is not a format this app reads by itself: its reader lives in the extras folder,
+        // and a build without that folder has no RAR at all.
+        val isRar = archive.name.endsWith(".rar", ignoreCase = true)
         val label = "Extract " + (type?.label ?: "archive")
         trackedLaunch {
             // A protected ZIP says so in its own headers, so it is asked for before the
@@ -3187,9 +3193,16 @@ class BrowserViewModel(
                 if (type == null) R.string.op_extract_plain else R.string.op_extract_archive,
                 type?.label,
             ) {
+                if (isRar && rarBridge == null) {
+                    // Not "damaged", and not "try another method": this build simply cannot
+                    // open a RAR, and saying which build can is the whole answer.
+                    setMessage(Message.Words(R.string.msg_rar_full_edition))
+                    return@runAction
+                }
                 val entries = try {
                     provider.openRead(archive.id).use { input ->
                         when {
+                            isRar -> rarBridge!!.list(input, password)
                             isTar -> TarArchiveReader(limits = ArchiveLimits()).list(input)
                             isSevenZ -> SevenZArchiveReader(limits = ArchiveLimits(), password = password)
                                 .list(input)
@@ -3372,6 +3385,13 @@ class BrowserViewModel(
                                 if (maxBytes != null && outBytes > maxBytes) throw OverLimit()
                             }
                             val done = when {
+                                isRar -> rarBridge!!.extract(
+                                    input = input,
+                                    sink = sink,
+                                    selection = selection,
+                                    password = password,
+                                    onProgress = progress,
+                                )
                                 isTar -> TarExtractor(limits = ArchiveLimits())
                                     .extract(input, sink, selection = selection, onProgress = progress)
                                 isSevenZ -> SevenZExtractor(limits = ArchiveLimits(), password = password)
@@ -4549,11 +4569,17 @@ class BrowserViewModel(
         trackedLaunch {
             val preview = try {
                 val limits = ArchiveLimits(maxEntries = PreviewRules.MAX_ARCHIVE_ENTRIES)
+                val rar = rarBridge?.takeIf {
+                    FileNames.extensionOf(file.name).equals("rar", ignoreCase = true)
+                }
                 val entries = provider.openRead(file.id).use { input ->
-                    if (FileNames.extensionOf(file.name).equals("7z", ignoreCase = true)) {
-                        SevenZArchiveReader(limits).list(input)
-                    } else {
-                        ZipArchiveReader(limits).list(input)
+                    when {
+                        rar != null -> rar.list(input, null)
+                        FileNames.extensionOf(file.name).equals("7z", ignoreCase = true) ->
+                            SevenZArchiveReader(limits).list(input)
+                        FileNames.extensionOf(file.name).equals("tar", ignoreCase = true) ->
+                            TarArchiveReader(limits).list(input)
+                        else -> ZipArchiveReader(limits).list(input)
                     }
                 }
                 PreviewState(
