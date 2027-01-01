@@ -35,7 +35,7 @@
     <string name="menu_copy">نسخ</string>
     <string name="menu_cut">قص</string>
     <string name="menu_share">مشاركة</string>
-    <string name="menu_extract_here">استخراج هنا</string>
+    <string name="menu_extract_here">استخراج</string>
     <string name="menu_favourite_add">إضافة إلى المفضلة</string>
     <string name="menu_favourite_remove">إزالة من المفضلة</string>
     <string name="menu_bookmark_add">إضافة علامة لهذا الملف</string>
@@ -1468,4 +1468,22 @@
     <string name="msg_incoming_archive_unreadable">لم نتمكن من قراءة هذا الملف المضغوط من التطبيق الذي فتحه.</string>
     <string name="msg_incoming_archive_split">هذا جزء من ملف مضغوط مقسّم، وبقية الأجزاء ليست بجانبه هنا. افتحه من مجلده داخل التطبيق.</string>
     <string name="msg_archive_read_failed">لم نتمكن من قراءة هذا الملف المضغوط: %1$s</string>
+
+    <!-- مفتاح الحذف بعد النجاح: يُضبط قبل التشغيل ولا يُسأل عنه بعده. -->
+    <string name="archive_delete_after_create">احذف الملفات الأصلية بعد التأكد من الملف المضغوط</string>
+    <string name="archive_delete_after_create_note">فقط عندما يُقرأ الملف المضغوط الجديد كاملًا ويحتوي كل ما دخل فيه. إذا فشل الفحص أو لم يستطع أن يعمل، لا يُحذف شيء ويُقال لك السبب.</string>
+    <string name="archive_delete_after_extract">احذف الملف المضغوط بعد خروج كل ما فيه</string>
+    <string name="archive_delete_after_extract_note">فقط عندما يخرج كل شيء سليمًا. الاستخراج الذي فشل بعضه، أو توقف عند حدّك للحجم، يُبقي الملف المضغوط ويقول السبب.</string>
+    <string name="msg_originals_kept">لم يُحذف شيء: %1$s لم يُتحقق منه، فتبقى الملفات الأصلية.</string>
+    <string name="msg_archive_kept_partial">بقي الملف المضغوط: لم يخرج كل ما فيه.</string>
+
+    <!-- أين وصل الاستخراج، يُقال مرة واحدة مع طريق للذهاب إليه. -->
+    <plurals name="extract_landed">
+        <item quantity="one">ملف واحد في %2$s</item>
+        <item quantity="two">ملفان في %2$s</item>
+        <item quantity="few">%1$d ملفات في %2$s</item>
+        <item quantity="many">%1$d ملفًا في %2$s</item>
+        <item quantity="other">%1$d ملف في %2$s</item>
+    </plurals>
+    <string name="extract_landed_open">فتح</string>
 </resources>

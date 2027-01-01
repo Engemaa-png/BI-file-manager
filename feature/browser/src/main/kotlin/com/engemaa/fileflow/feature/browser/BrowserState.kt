@@ -289,6 +289,13 @@ data class BrowserUiState(
     val pasteConfirm: PasteConfirm? = null,
     /** A protected archive waiting for its password. */
     val archivePasswordAsk: StorageFile? = null,
+    /**
+     * Where the last extraction put its files, said once with a way to go there.
+     *
+     * He lost track of the folder an extraction landed in more than once, and a line saying
+     * where it went is worth more than a folder name he has to remember.
+     */
+    val landedNotice: LandedNotice? = null,
     /** The file inside the archive whose password is being asked for, if any. */
     val entryPasswordAsk: String? = null,
 
@@ -308,7 +315,6 @@ data class BrowserUiState(
     val archiveConflictAsk: ArchiveConflictAsk? = null,
 
     /** Originals that may be deleted, once the archive he just made read back as it was written. */
-    val archiveDeleteOffer: ArchiveDeleteOffer? = null,
     /** The folders he has open at once, in the order he opened them. */
     val tabs: List<BrowserTab> = emptyList(),
     /** Which of them the list below is showing. */
@@ -846,23 +852,6 @@ val Message?.textOrNull: String?
  * entry for entry. A check that failed or could not run offers nothing, because the archive is
  * the copy he was going to keep and nothing else is proved.
  */
-data class ArchiveDeleteOffer(
-    val archiveName: String,
-    /** How many entries the archive was read back holding, or gave up when it was opened. */
-    val entries: Int,
-    val originals: List<StorageFile>,
-    /** Whether the files offered are the originals of a new archive, or the archive itself. */
-    val kind: ArchiveDeleteKind = ArchiveDeleteKind.ORIGINALS,
-)
-
-/** Which delete is being offered. The question is the same shape; the words are not. */
-enum class ArchiveDeleteKind {
-    /** The files that went into a new archive, once it has been read back. */
-    ORIGINALS,
-
-    /** The archive itself, once everything in it has been taken out. */
-    ARCHIVE,
-}
 
 /**
  * The clashes an extraction found, asked as one question before a byte is written.
@@ -900,6 +889,13 @@ data class ArchiveFolderPick(
     val name: String,
     val trail: List<Pair<String, String>> = emptyList(),
     val folders: List<StorageFile> = emptyList(),
+)
+
+/** A folder an extraction just filled, named so the screen can offer to open it. */
+data class LandedNotice(
+    val folderId: String,
+    val folderName: String,
+    val files: Int,
 )
 
 data class ExtractionLimitAsk(

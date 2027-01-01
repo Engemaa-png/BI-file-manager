@@ -327,6 +327,20 @@ Three files in `docs` describe it:
   with it, so a failure halfway leaves nothing behind. A ZIP ends its parts between entries,
   because an entry cut in two is unreadable on the other side of the cut; a 7z and a tar are
   cut as plain byte ranges, which is the shape 7-Zip itself writes for them.
+  Deleting after a success is a switch he sets before the work, on the creation screen and on
+  the extraction screen, and the question that used to come after it is gone. The switch never
+  acts on its own: the originals go only when the new archive is read back and holds every entry
+  that went into it, and the archive goes only when every entry came out whole. A check that
+  failed, a check that could not run, a partial extraction and an extraction stopped at his size
+  limit all delete nothing and say why, because a switch that quietly does nothing is worse than
+  no switch.
+  After an extraction the screen says where the files went and offers to open that folder: he
+  lost track of the folder more than once, and the one thing he cannot see from where he stands
+  is the place the files landed. Nothing is said after a creation, because he is already
+  standing in the folder the archive was written to.
+  The Extract action appears on the row's own menu for every archive the app can open - zip,
+  7z, tar, rar, and any part of a split set - instead of only zip and 7z, so opening the preview
+  first is no longer the way to reach it. The label is "Extract" everywhere, not "Extract here".
   A split archive is read back as the set it is, not as one part. Tapping any part - the last
   volume of a ZIP, or any .7z.001 or .tar.001 - finds its brothers in the same folder, reads them
   in the order they were written and joins them as they are read, so nothing is copied to the

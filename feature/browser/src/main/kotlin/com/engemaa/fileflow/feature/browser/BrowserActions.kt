@@ -159,10 +159,8 @@ class BrowserActions(
     val cancelExtractConflicts: () -> Unit,
 
     /** The archive read back whole, so the originals may be deleted. */
-    val confirmDeleteOriginals: () -> Unit,
 
     /** He would rather keep the originals. */
-    val keepOriginals: () -> Unit,
 
     /** He chose to carry on past his size limit. */
     val continuePastLimit: () -> Unit,
@@ -170,7 +168,11 @@ class BrowserActions(
     /** He chose to stop at his size limit. */
     val stopAtLimit: () -> Unit,
 
-    val createArchiveFromScreen: (com.engemaa.fileflow.core.archive.ArchiveDefaults, String?) -> Unit,
+    val createArchiveFromScreen: (
+        com.engemaa.fileflow.core.archive.ArchiveDefaults,
+        String?,
+        Boolean,
+    ) -> Unit,
     /** Which of folders, files or both a folder row says are inside it. */
     val setFolderContents: (FolderContents) -> Unit,
     val extractWith: (StorageFile, ArchiveType) -> Unit,
@@ -190,6 +192,12 @@ class BrowserActions(
 
     /** One file out of an archive he is looking inside, opened without unpacking the rest. */
     val openArchiveEntry: (String) -> Unit,
+
+    /** Takes him to the folder the last extraction filled. */
+    val openLandedFolder: () -> Unit,
+
+    /** He let the "where it went" notice go. */
+    val dismissLandedNotice: () -> Unit,
 
     /** The password for a file inside a protected archive, given when it is asked for. */
     val openArchiveEntryWithPassword: (String) -> Unit,
@@ -466,8 +474,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         createArchiveWithPassword = { type, password ->
             viewModel.createArchive(type, password = password)
         },
-        createArchiveFromScreen = { settings, password ->
-            viewModel.createArchive(settings, password)
+        createArchiveFromScreen = { settings, password, deleteOriginals ->
+            viewModel.createArchive(settings, password, deleteOriginals)
         },
         confirmExtract = { archive, setup -> viewModel.confirmExtract(archive, setup) },
         dismissExtractSetup = { viewModel.dismissExtractSetup() },
@@ -479,8 +487,6 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         clearExtractFolder = { viewModel.clearExtractFolder() },
         resolveExtractConflicts = { answers -> viewModel.resolveExtractConflicts(answers) },
         cancelExtractConflicts = { viewModel.cancelExtractConflicts() },
-        confirmDeleteOriginals = { viewModel.confirmDeleteOriginals() },
-        keepOriginals = { viewModel.keepOriginals() },
         continuePastLimit = { viewModel.continuePastLimit() },
         stopAtLimit = { viewModel.stopAtLimit() },
         setFolderContents = { contents -> viewModel.setFolderContents(contents) },
@@ -496,6 +502,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         archiveUp = viewModel::archiveUp,
         extractPreviewed = viewModel::extractPreviewed,
         openArchiveEntry = viewModel::openArchiveEntry,
+        openLandedFolder = viewModel::openLandedFolder,
+        dismissLandedNotice = viewModel::dismissLandedNotice,
         openArchiveEntryWithPassword = viewModel::openArchiveEntryWithPassword,
         dismissArchiveEntryPassword = viewModel::dismissArchiveEntryPassword,
         testArchiveCrc = viewModel::testArchiveCrc,

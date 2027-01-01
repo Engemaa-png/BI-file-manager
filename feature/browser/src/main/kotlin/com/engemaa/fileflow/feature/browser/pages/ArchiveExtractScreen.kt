@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,6 +74,10 @@ fun ArchiveExtractScreen(
     // A size he types himself, in MB. The chips are the sizes most people want; this is for
     // the one he wants and they do not have.
     var customMb by remember { mutableStateOf("") }
+    // The archive goes only if he says so here, before the work: the question after it
+    // finished is gone, and a switch set in advance is an answer he can change his mind about
+    // by switching it off again rather than by answering a dialog he has already left.
+    var deleteAfter by remember { mutableStateOf(false) }
     val maxBytes: Long? = if (limitChoice == ExtractLimit.CUSTOM) {
         customMb.trim().toLongOrNull()?.takeIf { it > 0L }?.times(1024L * 1024L)
     } else {
@@ -221,6 +226,24 @@ fun ArchiveExtractScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.archive_delete_after_extract),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = stringResource(R.string.archive_delete_after_extract_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = deleteAfter, onCheckedChange = { deleteAfter = it })
+                }
             }
 
             HorizontalDivider()
@@ -243,6 +266,7 @@ fun ArchiveExtractScreen(
                                 conflict = conflict,
                                 destinationFolderId = destination?.folderId,
                                 destinationFolderName = destination?.name,
+                                deleteArchiveAfter = deleteAfter,
                             ),
                         )
                     },

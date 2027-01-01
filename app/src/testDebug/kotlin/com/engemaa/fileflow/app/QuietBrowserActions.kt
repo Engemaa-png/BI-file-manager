@@ -67,7 +67,7 @@ internal fun quietActions(
     share = { _ -> },
     createArchive = { _ -> },
     createArchiveWithPassword = { _, _ -> },
-    createArchiveFromScreen = { _, _ -> },
+    createArchiveFromScreen = { _, _, _ -> },
     confirmExtract = { _, _ -> },
     dismissExtractSetup = { },
     continuePastLimit = { },
@@ -210,10 +210,10 @@ internal fun quietActions(
     resolveExtractConflicts = {},
     cancelExtractConflicts = {},
     // Offering to delete the originals after a check: the quiet stand-in never offers.
-    confirmDeleteOriginals = {},
-    keepOriginals = {},
     // Reading inside an archive: the quiet stand-in never opens or checks one.
     openArchiveEntry = {},
+    openLandedFolder = {},
+    dismissLandedNotice = {},
     openArchiveEntryWithPassword = {},
     dismissArchiveEntryPassword = {},
     testArchiveCrc = {},

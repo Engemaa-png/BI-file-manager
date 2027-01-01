@@ -37,7 +37,7 @@
     <string name="menu_copy">Copy</string>
     <string name="menu_cut">Cut</string>
     <string name="menu_share">Share</string>
-    <string name="menu_extract_here">Extract here</string>
+    <string name="menu_extract_here">Extract</string>
     <string name="menu_favourite_add">Add to favourites</string>
     <string name="menu_favourite_remove">Remove from favourites</string>
     <string name="menu_bookmark_add">Bookmark this file</string>
@@ -1233,4 +1233,19 @@
     <string name="msg_incoming_archive_unreadable">This archive could not be read from the app that opened it.</string>
     <string name="msg_incoming_archive_split">This is one part of a split archive, and the other parts are not beside it here. Open it from its folder inside the app.</string>
     <string name="msg_archive_read_failed">This archive could not be read: %1$s</string>
+
+    <!-- The delete-after-success switch: set before the run, never asked afterwards. -->
+    <string name="archive_delete_after_create">Delete the originals once the archive checks out</string>
+    <string name="archive_delete_after_create_note">Only when the new archive is read back and holds everything that went in. If the check fails, or cannot run, nothing is deleted and you are told why.</string>
+    <string name="archive_delete_after_extract">Delete the archive once everything comes out</string>
+    <string name="archive_delete_after_extract_note">Only when every entry lands whole. An extraction that partly failed, or one stopped at your size limit, keeps the archive and says why.</string>
+    <string name="msg_originals_kept">Nothing was deleted: %1$s did not check out, so the originals stay.</string>
+    <string name="msg_archive_kept_partial">The archive was kept: not everything came out of it.</string>
+
+    <!-- Where an extraction landed, said once with a way there. -->
+    <plurals name="extract_landed">
+        <item quantity="one">%1$d file is in %2$s</item>
+        <item quantity="other">%1$d files are in %2$s</item>
+    </plurals>
+    <string name="extract_landed_open">Open</string>
 </resources>

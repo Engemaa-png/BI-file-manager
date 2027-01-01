@@ -868,6 +868,18 @@ class BrowserViewModel(
         openFolderById(id, name)
     }
 
+    /** Takes him to the folder the last extraction filled. */
+    fun openLandedFolder() {
+        val notice = _state.value.landedNotice ?: return
+        _state.update { it.copy(landedNotice = null) }
+        openFolderById(notice.folderId, notice.folderName)
+    }
+
+    /** He let the notice go: it is said once and not again. */
+    fun dismissLandedNotice() {
+        _state.update { it.copy(landedNotice = null) }
+    }
+
     /** Opens a folder by id, used by the shortcut row above the list. */
     fun openFolderById(folderId: String, folderName: String) {
         // Moving somewhere else ends a search that was running here.
@@ -2453,7 +2465,12 @@ class BrowserViewModel(
      * archive, so what it returns is what is used: the format, the name, the level, the folder,
      * the exceptions and whether pictures and video are left alone.
      */
-    fun createArchive(settings: ArchiveDefaults, password: String? = null) {
+    fun createArchive(
+        settings: ArchiveDefaults,
+        password: String? = null,
+        /** The switch he set on the creation screen: the files go once the archive checks out. */
+        deleteOriginals: Boolean = false,
+    ) {
         createArchive(
             type = settings.type,
             archiveName = settings.name,
@@ -2463,6 +2480,7 @@ class BrowserViewModel(
             exceptions = settings.exceptions,
             storeAlreadyCompressed = settings.storeAlreadyCompressed,
             splitBytes = settings.splitBytes,
+            deleteOriginals = deleteOriginals,
         )
     }
 
@@ -2488,6 +2506,13 @@ class BrowserViewModel(
         storeAlreadyCompressed: Boolean? = null,
         /** The size of each part when the archive is split, or null for one file. */
         splitBytes: Long? = null,
+        /**
+         * Whether the files that went in are deleted once the archive is proved to hold them.
+         *
+         * The switch on the creation screen sets it before the work; nothing is deleted on the
+         * strength of the write alone.
+         */
+        deleteOriginals: Boolean = false,
     ) {
         val selected = _state.value.selectedFiles
         val folderId = _state.value.folderId ?: return
@@ -2563,6 +2588,7 @@ class BrowserViewModel(
                         storeAlreadyCompressed = keepPacked,
                         splitBytes = partSize ?: stored.splitBytes,
                         originals = selected,
+                        deleteOriginals = deleteOriginals,
                     )
                     return@runAction
                 }
@@ -2600,6 +2626,7 @@ class BrowserViewModel(
                     storeAlreadyCompressed = keepPacked,
                     splitBytes = partSize ?: stored.splitBytes,
                     originals = selected,
+                    deleteOriginals = deleteOriginals,
                 )
             }
         }
@@ -2620,8 +2647,10 @@ class BrowserViewModel(
         level: CompressionLevel = CompressionLevel.NORMAL,
         storeAlreadyCompressed: Boolean = false,
         splitBytes: Long? = null,
-        /** The files that went in, so they can be offered for deletion once it is checked. */
+        /** The files that went in, so they can go once the archive is checked. */
         originals: List<StorageFile> = emptyList(),
+        /** Whether they go once it is checked: the switch he set before the work. */
+        deleteOriginals: Boolean = false,
     ) {
         // tar has no password of its own. Saying so beats making a plain archive that looks
         // protected, which is the one thing this screen must never do.
@@ -2639,6 +2668,8 @@ class BrowserViewModel(
                 level = level,
                 storeAlreadyCompressed = storeAlreadyCompressed,
                 partBytes = splitBytes,
+                originals = originals,
+                deleteOriginals = deleteOriginals,
             )
             return
         }
@@ -2687,29 +2718,35 @@ class BrowserViewModel(
         loadNow(folderId)
         _state.update { it.copy(selection = emptySet(), picked = emptyMap()) }
         setMessage(Message.Words(R.string.msg_created_named, listOf(targetName)))
-        offerToDeleteOriginals(folderId, targetName, type, sources, originals)
+        deleteOriginalsIfChecked(folderId, targetName, type, sources, originals, deleteOriginals)
     }
 
     /**
-     * Reads the new archive back and offers to delete the originals only if it holds what went in.
+     * Reads the new archive back and deletes the originals, if he asked for that and it holds
+     * what went in.
      *
      * This is his rule, not a nicety: the originals may go only when the copy has been proved.
-     * A check that failed offers nothing, and a check that could not run offers nothing either -
-     * knowing nothing is never the same as passing.
+     * A check that failed deletes nothing, and a check that could not run deletes nothing
+     * either - knowing nothing is never the same as passing. Both say why, because a switch
+     * that quietly does nothing is worse than no switch.
      */
-    private suspend fun offerToDeleteOriginals(
+    private suspend fun deleteOriginalsIfChecked(
         folderId: String,
         archiveName: String,
         type: ArchiveType,
         sources: List<ZipSource>,
         originals: List<StorageFile>,
+        delete: Boolean,
     ) {
-        if (originals.isEmpty()) return
+        if (!delete || originals.isEmpty()) return
         val made = try {
             provider.list(folderId).firstOrNull { it.name == archiveName }
         } catch (error: Exception) {
             null
-        } ?: return
+        } ?: run {
+            setMessage(Message.Words(R.string.msg_originals_kept, listOf(archiveName)))
+            return
+        }
         val expected = sources.mapNotNull { source ->
             ArchivePaths.sanitizeOrNull(source.path)?.let { path ->
                 ZipEntryInfo(path = path, isDirectory = false, size = 0L, compressedSize = 0L, lastModified = 0L)
@@ -2728,32 +2765,26 @@ class BrowserViewModel(
             ArchiveCheck.fromError(error)
         }
         when (result) {
-            is ArchiveCheckResult.Passed -> _state.update {
-                it.copy(
-                    archiveDeleteOffer = ArchiveDeleteOffer(
-                        archiveName = archiveName,
-                        entries = expected.size,
-                        originals = originals,
+            // Every entry is in the archive, so the files that went in may go where every
+            // other delete goes: the bin, not straight out of reach.
+            is ArchiveCheckResult.Passed -> delete(originals)
+            is ArchiveCheckResult.Failed -> setMessage(
+                Message.Run(
+                    listOf(
+                        Message.Archive(result.problem),
+                        Message.Words(R.string.msg_originals_kept, listOf(archiveName)),
                     ),
-                )
-            }
-            is ArchiveCheckResult.Failed -> setMessage(Message.Archive(result.problem))
+                ),
+            )
             is ArchiveCheckResult.CouldNotCheck -> setMessage(
-                Message.Words(R.string.msg_check_could_not_run, listOf(archiveName)),
+                Message.Run(
+                    listOf(
+                        Message.Words(R.string.msg_check_could_not_run, listOf(archiveName)),
+                        Message.Words(R.string.msg_originals_kept, listOf(archiveName)),
+                    ),
+                ),
             )
         }
-    }
-
-    /** The archive read back whole, so the originals may go where every other delete goes. */
-    fun confirmDeleteOriginals() {
-        val offer = _state.value.archiveDeleteOffer ?: return
-        _state.update { it.copy(archiveDeleteOffer = null) }
-        delete(offer.originals)
-    }
-
-    /** He would rather keep them. Nothing else happens, and the archive stays. */
-    fun keepOriginals() {
-        _state.update { it.copy(archiveDeleteOffer = null) }
     }
 
     /**
@@ -2775,6 +2806,9 @@ class BrowserViewModel(
         level: CompressionLevel,
         storeAlreadyCompressed: Boolean,
         partBytes: Long,
+        /** The files that went in, and whether they go once the parts are read back. */
+        originals: List<StorageFile> = emptyList(),
+        deleteOriginals: Boolean = false,
     ) {
         val label = "Create " + type.label
         val baseName = FileNames.baseName(targetName).ifBlank { "archive" }
@@ -2851,6 +2885,9 @@ class BrowserViewModel(
         loadNow(folderId)
         _state.update { it.copy(selection = emptySet(), picked = emptyMap()) }
         setMessage(Message.Words(R.string.msg_created_parts, listOf(parts.size.toString(), baseName)))
+        // A split archive is several files, so the check that guards the originals reads the
+        // parts as one archive: the set is what has to hold what went in.
+        deleteOriginalsIfChecked(folderId, parts.firstOrNull() ?: targetName, type, sources, originals, deleteOriginals)
     }
 
     /**
@@ -3120,8 +3157,21 @@ class BrowserViewModel(
 
     /** He chose to stop at his limit: what landed stays and nothing more is written. */
     fun stopAtLimit() {
+        val ask = _state.value.extractionLimitAsk
         _state.update { it.copy(extractionLimitAsk = null) }
-        setMessage(Message.Words(R.string.msg_extract_stopped_at_limit))
+        val stopped = Message.Words(R.string.msg_extract_stopped_at_limit)
+        setMessage(
+            if (ask != null && ask.setup?.deleteArchiveAfter == true) {
+                Message.Run(
+                    listOf(
+                        stopped,
+                        Message.Words(R.string.msg_archive_kept_partial, listOf(ask.archive.name)),
+                    ),
+                )
+            } else {
+                stopped
+            },
+        )
     }
 
     /** He gave the password for the archive he is opening. Tried once, then said plainly. */
@@ -3452,7 +3502,21 @@ class BrowserViewModel(
                             )
                         }
                     } else {
-                        setMessage(Message.Words(R.string.msg_extract_stopped_at_limit))
+                        setMessage(
+                            if (setup?.deleteArchiveAfter == true) {
+                                Message.Run(
+                                    listOf(
+                                        Message.Words(R.string.msg_extract_stopped_at_limit),
+                                        Message.Words(
+                                            R.string.msg_archive_kept_partial,
+                                            listOf(archive.name),
+                                        ),
+                                    ),
+                                )
+                            } else {
+                                Message.Words(R.string.msg_extract_stopped_at_limit)
+                            },
+                        )
                     }
                     loadNow(folderId)
                     return@runAction
@@ -3511,31 +3575,46 @@ class BrowserViewModel(
                 loadNow(folderId)
                 val plan = planUsed
                 val clashes = if (plan == null) 0 else plan.renamed + plan.replaced + plan.skipped.size
+                val summary = if (plan != null && clashes > 0) {
+                    Message.Words(
+                        R.string.msg_extract_conflict_summary,
+                        listOf(
+                            plan.renamed.toString(),
+                            plan.replaced.toString(),
+                            plan.skipped.size.toString(),
+                        ),
+                    )
+                } else {
+                    BrowserWords.extractSummary(report)
+                }
+                // The switch he set before the run decides, and it only ever acts on a whole
+                // extraction: a partial one still needs the archive it came from, and saying
+                // that is the difference between a switch and a switch that does nothing.
+                val wantedGone = setup?.deleteArchiveAfter == true
+                val kept = wantedGone && !report.isFullSuccess
                 setMessage(
-                    if (plan != null && clashes > 0) {
-                        Message.Words(
-                            R.string.msg_extract_conflict_summary,
+                    if (kept) {
+                        Message.Run(
                             listOf(
-                                plan.renamed.toString(),
-                                plan.replaced.toString(),
-                                plan.skipped.size.toString(),
+                                summary,
+                                Message.Words(R.string.msg_archive_kept_partial, listOf(archive.name)),
                             ),
                         )
                     } else {
-                        BrowserWords.extractSummary(report)
+                        summary
                     },
                 )
-                // The archive did its job and everything in it landed whole, so it can be
-                // offered the same way the originals are offered after a creation. Only a
-                // full success: a partial extraction still needs the archive it came from.
-                if (report.isFullSuccess) {
+                if (wantedGone && report.isFullSuccess) delete(listOf(archive))
+                // Where it went, said with a way there: the folder an extraction landed in is
+                // the one thing he cannot see from here.
+                val landedFolder = landedIn
+                if (report.extracted.isNotEmpty() && landedFolder != null) {
                     _state.update {
                         it.copy(
-                            archiveDeleteOffer = ArchiveDeleteOffer(
-                                archiveName = archive.name,
-                                entries = report.extracted.size,
-                                originals = listOf(archive),
-                                kind = ArchiveDeleteKind.ARCHIVE,
+                            landedNotice = LandedNotice(
+                                folderId = landedFolder,
+                                folderName = folderName.ifEmpty { _state.value.currentName },
+                                files = report.extracted.size,
                             ),
                         )
                     }

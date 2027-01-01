@@ -84,6 +84,14 @@ data class ArchiveExtractSetup(
      * which is how one question covers forty clashes without forty questions.
      */
     val answers: Map<String, ExistingNameChoice> = emptyMap(),
+    /**
+     * Whether the archive goes once everything in it has come out whole.
+     *
+     * His answer, set on the screen before the run: the after-the-fact question is gone, so
+     * this is the only place the choice is made. It is carried with the other answers because
+     * it belongs to this extraction, not to the settings.
+     */
+    val deleteArchiveAfter: Boolean = false,
 )
 
 /** Where the two choices live. The app supplies a store; the browser only reads. */

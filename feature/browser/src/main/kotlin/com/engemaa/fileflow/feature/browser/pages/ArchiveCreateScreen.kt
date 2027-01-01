@@ -69,7 +69,13 @@ fun ArchiveCreateScreen(
     types: List<ArchiveType>,
     /** What the archive settings page holds, which is what this screen opens with. */
     defaults: ArchiveDefaults,
-    onCreate: (name: String, password: String?, settings: ArchiveDefaults) -> Unit,
+    /** [deleteOriginals] is the switch he set before the work: the files go once it checks out. */
+    onCreate: (
+        name: String,
+        password: String?,
+        settings: ArchiveDefaults,
+        deleteOriginals: Boolean,
+    ) -> Unit,
     onCancel: () -> Unit,
 ) {
     BackHandler { onCancel() }
@@ -83,6 +89,10 @@ fun ArchiveCreateScreen(
     }
     var exceptionDraft by remember { mutableStateOf("") }
     var usePassword by remember { mutableStateOf(false) }
+    // The files go only if he says so before the archive is written. It is a switch rather
+    // than a question afterwards because it is his rule, decided once, not a decision to make
+    // again after every archive.
+    var deleteOriginals by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var passwordMissing by remember { mutableStateOf(false) }
     // tar is the one format that is not compressed and cannot carry a password. Offering
@@ -198,6 +208,24 @@ fun ArchiveCreateScreen(
                             chosen = chosen.copy(storeAlreadyCompressed = on)
                         },
                     )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.archive_delete_after_create),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = stringResource(R.string.archive_delete_after_create_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = deleteOriginals, onCheckedChange = { deleteOriginals = it })
                 }
 
                 Text(
@@ -333,6 +361,7 @@ fun ArchiveCreateScreen(
                                 name.trim(),
                                 if (packed && usePassword) password else null,
                                 chosen.copy(name = name.trim()).cleanExceptions(),
+                                deleteOriginals,
                             )
                         }
                     },

@@ -45,11 +45,11 @@ android {
         applicationId = appId
         minSdk = 26
         targetSdk = 35
-        versionCode = 665
+        versionCode = 666
         // The simple edition is the same code with extras/ deleted, and it says so in its name:
         // two APKs with the same versionCode and the same name cannot be told apart on a phone.
         // The property is set only by the simple-edition workflow.
-        versionName = "0.2.221" + if (providers.gradleProperty("fileflow.simpleEdition").isPresent) {
+        versionName = "0.2.222" + if (providers.gradleProperty("fileflow.simpleEdition").isPresent) {
             "-simple"
         } else {
             ""

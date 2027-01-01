@@ -21,14 +21,23 @@ import com.engemaa.fileflow.core.model.StorageFile
 /** One place that decides which icon a file gets, so list and grid agree. */
 internal object FileIcons {
 
-    private val archives = setOf("zip", "7z")
+    private val archives = setOf("zip", "7z", "tar", "rar")
+
+    /**
+     * The parts a split archive is written as: photos.z01, photos.zip, backup.7z.001.
+     *
+     * A part is the archive as far as he is concerned, so the menu that offers Extract offers
+     * it for a part too.
+     */
+    private val splitPart = Regex(""".+\.(z\d{2,}|(7z|tar)\.\d{3,})$""", RegexOption.IGNORE_CASE)
     private val images = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp", "heic", "heif")
     private val videos = setOf("mp4", "mkv", "mov", "webm", "avi", "3gp")
     private val audio = setOf("mp3", "wav", "m4a", "ogg", "flac", "aac")
     private val documents = setOf("txt", "md", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv")
 
     fun isArchive(file: StorageFile): Boolean =
-        !file.isDirectory && file.extension.lowercase() in archives
+        !file.isDirectory &&
+            (file.extension.lowercase() in archives || splitPart.matches(file.name))
 
     /** The picture for a chosen icon. */
     fun vectorFor(key: FileIconKey): ImageVector = when (key) {

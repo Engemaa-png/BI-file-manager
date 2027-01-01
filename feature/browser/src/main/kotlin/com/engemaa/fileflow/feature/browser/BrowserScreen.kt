@@ -299,6 +299,27 @@ fun BrowserScreen(
         }
     }
 
+    // Where the last extraction put its files, with the one tap that takes him there. Said
+    // once: a notice that stays is a notice he has to clear before he can work.
+    LaunchedEffect(state.landedNotice) {
+        val notice = state.landedNotice ?: return@LaunchedEffect
+        val said = context.resources.getQuantityString(
+            R.plurals.extract_landed,
+            notice.files,
+            notice.files,
+            notice.folderName,
+        )
+        val answer = snackbarHostState.showSnackbar(
+            message = said,
+            actionLabel = context.getString(R.string.extract_landed_open),
+        )
+        if (answer == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+            actions.openLandedFolder()
+        } else {
+            actions.dismissLandedNotice()
+        }
+    }
+
     // What became of the files he follows, said once when the place opens. Each notice is
     // its own line, one after another, because two files changing are two things to know.
     LaunchedEffect(state.pathMissing) {
@@ -809,68 +830,6 @@ fun BrowserScreen(
             )
         }
 
-        state.archiveDeleteOffer?.let { offer ->
-            val ofArchive = offer.kind == com.engemaa.fileflow.feature.browser.ArchiveDeleteKind.ARCHIVE
-            AlertDialog(
-                onDismissRequest = actions.keepOriginals,
-                title = {
-                    Text(
-                        stringResource(
-                            if (ofArchive) {
-                                R.string.archive_delete_archive_title
-                            } else {
-                                R.string.archive_delete_originals_title
-                            },
-                        ),
-                    )
-                },
-                text = {
-                    Text(
-                        if (ofArchive) {
-                            stringResource(
-                                R.string.archive_delete_archive_note,
-                                offer.entries,
-                                offer.archiveName,
-                            )
-                        } else {
-                            stringResource(
-                                R.string.archive_delete_originals_note,
-                                offer.entries,
-                                offer.originals.size,
-                                offer.archiveName,
-                            )
-                        },
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = actions.confirmDeleteOriginals) {
-                        Text(
-                            stringResource(
-                                if (ofArchive) {
-                                    R.string.archive_delete_archive_action
-                                } else {
-                                    R.string.archive_delete_originals_action
-                                },
-                            ),
-                        )
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = actions.keepOriginals) {
-                        Text(
-                            stringResource(
-                                if (ofArchive) {
-                                    R.string.archive_delete_originals_keep
-                                } else {
-                                    R.string.archive_delete_originals_keep
-                                },
-                            ),
-                        )
-                    }
-                },
-            )
-        }
-
         state.archiveConflictAsk?.let { ask ->
             ArchiveConflictAskDialog(
                 ask = ask,
@@ -916,11 +875,12 @@ fun BrowserScreen(
                 suggestedName = state.crumbs.lastOrNull()?.name.orEmpty(),
                 types = archiveTypes,
                 defaults = archiveDefaults,
-                onCreate = { name, password, settings ->
+                onCreate = { name, password, settings, deleteOriginals ->
                     archiveChoice = false
                     actions.createArchiveFromScreen(
                         settings.copy(name = name.ifBlank { settings.name }),
                         password,
+                        deleteOriginals,
                     )
                 },
                 onCancel = { archiveChoice = false },

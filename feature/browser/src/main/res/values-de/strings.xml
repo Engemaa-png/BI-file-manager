@@ -35,7 +35,7 @@
     <string name="menu_copy">Kopieren</string>
     <string name="menu_cut">Ausschneiden</string>
     <string name="menu_share">Teilen</string>
-    <string name="menu_extract_here">Hier entpacken</string>
+    <string name="menu_extract_here">Entpacken</string>
     <string name="menu_favourite_add">Zu Favoriten</string>
     <string name="menu_favourite_remove">Aus Favoriten entfernen</string>
     <string name="menu_bookmark_add">Diese Datei merken</string>
@@ -1226,4 +1226,19 @@
     <string name="msg_incoming_archive_unreadable">Dieses Archiv konnte aus der App, die es geöffnet hat, nicht gelesen werden.</string>
     <string name="msg_incoming_archive_split">Das ist ein Teil eines geteilten Archivs, und die anderen Teile liegen hier nicht daneben. Öffne es aus seinem Ordner in der App.</string>
     <string name="msg_archive_read_failed">Dieses Archiv konnte nicht gelesen werden: %1$s</string>
+
+    <!-- Der Schalter zum Löschen nach dem Erfolg: vor dem Lauf gesetzt, danach nie gefragt. -->
+    <string name="archive_delete_after_create">Die Originale löschen, sobald das Archiv geprüft ist</string>
+    <string name="archive_delete_after_create_note">Nur wenn das neue Archiv zurückgelesen wird und alles enthält, was hineinging. Schlägt die Prüfung fehl oder kann sie nicht laufen, wird nichts gelöscht und der Grund genannt.</string>
+    <string name="archive_delete_after_extract">Das Archiv löschen, sobald alles heraus ist</string>
+    <string name="archive_delete_after_extract_note">Nur wenn jeder Eintrag vollständig ankommt. Ein teilweise fehlgeschlagenes Entpacken oder eines, das an deiner Größengrenze stoppt, behält das Archiv und sagt warum.</string>
+    <string name="msg_originals_kept">Nichts wurde gelöscht: %1$s wurde nicht bestätigt, die Originale bleiben.</string>
+    <string name="msg_archive_kept_partial">Das Archiv wurde behalten: nicht alles kam heraus.</string>
+
+    <!-- Wohin ein Entpacken gelandet ist, einmal gesagt mit einem Weg dorthin. -->
+    <plurals name="extract_landed">
+        <item quantity="one">%1$d Datei ist in %2$s</item>
+        <item quantity="other">%1$d Dateien sind in %2$s</item>
+    </plurals>
+    <string name="extract_landed_open">Öffnen</string>
 </resources>
