@@ -2,6 +2,7 @@ package com.engemaa.fileflow.app
 
 import android.content.Intent
 import com.engemaa.fileflow.app.data.IncomingFile
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,5 +69,66 @@ class IncomingFileTest {
         assertTrue(IncomingFile.isScript("/storage/emulated/0/Download/old-apks.cat"))
         assertFalse(IncomingFile.isScript("note.txt"))
         assertFalse(IncomingFile.isText("text/plain", "old-apks.cat"))
+    }
+
+    // ---- what the file is, from its own bytes rather than from its label ----
+
+    private fun bytes(vararg values: Int): ByteArray = ByteArray(values.size) { values[it].toByte() }
+
+    private fun text(value: String): ByteArray = value.toByteArray(Charsets.UTF_8)
+
+    @Test
+    fun `a zip that arrived labelled octet-stream is still an archive`() {
+        val head = bytes(0x50, 0x4B, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00)
+        assertEquals(IncomingFile.Kind.ARCHIVE, IncomingFile.kindOf("application/octet-stream", "1234", head))
+    }
+
+    @Test
+    fun `seven z, rar and tar are recognised by their own bytes`() {
+        assertEquals(
+            IncomingFile.Kind.ARCHIVE,
+            IncomingFile.kindOf(null, null, bytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C)),
+        )
+        assertEquals(
+            IncomingFile.Kind.ARCHIVE,
+            IncomingFile.kindOf(null, null, bytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01)),
+        )
+        // tar keeps its signature 257 bytes in.
+        val tar = ByteArray(300)
+        "ustar".toByteArray().copyInto(tar, 257)
+        assertEquals(IncomingFile.Kind.ARCHIVE, IncomingFile.kindOf(null, "archive", tar))
+    }
+
+    @Test
+    fun `a note that arrived labelled octet-stream reaches the editor`() {
+        val head = text("# a note\nwith words in it\n")
+        assertEquals(IncomingFile.Kind.TEXT, IncomingFile.kindOf("application/octet-stream", "1234", head))
+    }
+
+    @Test
+    fun `a picture is named as one the app cannot open`() {
+        val head = bytes(0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46)
+        assertEquals(IncomingFile.Kind.UNKNOWN, IncomingFile.kindOf("image/jpeg", "photo.jpg", head))
+    }
+
+    @Test
+    fun `arabic text is text, not binary`() {
+        val head = text("ملاحظة عربية فيها كلام كتير")
+        assertEquals(IncomingFile.Kind.TEXT, IncomingFile.kindOf(null, "1234", head))
+    }
+
+    @Test
+    fun `a cat file is a rule whatever it contains`() {
+        assertEquals(
+            IncomingFile.Kind.SCRIPT,
+            IncomingFile.kindOf("text/plain", "old-apks.cat", text("rule \"x\" { }")),
+        )
+    }
+
+    @Test
+    fun `no bytes at all still decides from the name`() {
+        assertEquals(IncomingFile.Kind.ARCHIVE, IncomingFile.kindOf(null, "backup.zip", null))
+        assertEquals(IncomingFile.Kind.TEXT, IncomingFile.kindOf(null, "note.txt", null))
+        assertEquals(IncomingFile.Kind.UNKNOWN, IncomingFile.kindOf(null, null, null))
     }
 }

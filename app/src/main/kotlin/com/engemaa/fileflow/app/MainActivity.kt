@@ -43,6 +43,8 @@ class MainActivity : ComponentActivity() {
     private var incomingArchive by mutableStateOf<Uri?>(null)
     /** A text file the app was opened to read, when it came from another app. */
     private var incomingText by mutableStateOf<Uri?>(null)
+    /** A file that arrived and that the app has no way to show, so it says so by name. */
+    private var incomingUnknown by mutableStateOf<String?>(null)
     /** The run a notification was about, so its page opens rather than the top of a list. */
     private var openAutomationRun by mutableStateOf<String?>(null)
     /** The place a launcher shortcut asked for, until the app has opened it once. */
@@ -82,22 +84,12 @@ class MainActivity : ComponentActivity() {
         // to the script editor with its text in the field, and the automations place is what
         // opens. The other two routes are told it is not theirs, so a provider that guesses the
         // wrong type cannot send the same file down two paths at once.
-        val script = scriptFrom(intent)
-        incomingArchive = if (script == null) archiveFrom(intent) else null
-        incomingText = if (script == null) textFrom(intent) else null
-        // What came in is written down before anything acts on it, so a hand-over that
-        // lands on the ordinary screen can still be read back and described.
-        traceIncoming(intent, script, incomingArchive, incomingText)
+        // What arrived is worked out from its own bytes rather than from the label another
+        // app put on it, and routed from that. One place, because every way in - open,
+        // share, a notification - hands over the same thing.
+        routeIncoming(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
-        openPanel = ShortcutTarget.of(intent)
-        script?.let { uri ->
-            // Claimed before it is read: the editor opens on this alone, so the file's text
-            // arriving late fills an editor that is already on screen instead of making him
-            // wait on the ordinary screen wondering whether the tap did anything.
-            PendingScript.claim(displayNameOf(uri) ?: uri.lastPathSegment)
-            readScript(uri)
-            openPanel = ShortcutTarget.AUTOMATIONS
-        }
+        openPanel = ShortcutTarget.of(intent) ?: openPanel
         // A run the app was killed in the middle of is closed here, once, rather than
         // left saying it is still going.
         AutomationRunStore(this).closeOpenRuns()
@@ -182,6 +174,8 @@ class MainActivity : ComponentActivity() {
                     onIncomingArchiveDismissed = { incomingArchive = null },
                     incomingText = incomingText,
                     onIncomingTextDismissed = { incomingText = null },
+                    incomingUnknown = incomingUnknown,
+                    onIncomingUnknownDismissed = { incomingUnknown = null },
                     openAutomationRun = openAutomationRun,
                     onAutomationRunOpened = { openAutomationRun = null },
                     openPanel = openPanel,
@@ -200,85 +194,101 @@ class MainActivity : ComponentActivity() {
         // to the script editor with its text in the field, and the automations place is what
         // opens. The other two routes are told it is not theirs, so a provider that guesses the
         // wrong type cannot send the same file down two paths at once.
-        val script = scriptFrom(intent)
-        incomingArchive = if (script == null) archiveFrom(intent) else null
-        incomingText = if (script == null) textFrom(intent) else null
-        // What came in is written down before anything acts on it, so a hand-over that
-        // lands on the ordinary screen can still be read back and described.
-        traceIncoming(intent, script, incomingArchive, incomingText)
+        // What arrived is worked out from its own bytes rather than from the label another
+        // app put on it, and routed from that. One place, because every way in - open,
+        // share, a notification - hands over the same thing.
+        routeIncoming(intent)
         openAutomationRun = intent?.getStringExtra(AutomationNotifications.EXTRA_RUN_ID)
-        openPanel = ShortcutTarget.of(intent)
-        script?.let { uri ->
-            // Claimed before it is read: the editor opens on this alone, so the file's text
-            // arriving late fills an editor that is already on screen instead of making him
-            // wait on the ordinary screen wondering whether the tap did anything.
-            PendingScript.claim(displayNameOf(uri) ?: uri.lastPathSegment)
-            readScript(uri)
-            openPanel = ShortcutTarget.AUTOMATIONS
-        }
+        openPanel = ShortcutTarget.of(intent) ?: openPanel
     }
 
     /**
-     * Writes down what another app handed over, and which route claimed it.
+     * Works out what another app handed over, and sends it where it belongs.
      *
-     * The name is resolved the same way the routing resolves it, so the trace says what the
-     * routing actually saw rather than what the intent hoped to carry. Nothing here decides
-     * anything: it only records.
+     * He asked for the app to take any file and decide by what it is, not by what the other
+     * app called it: a file manager labels everything application/octet-stream, and a
+     * download can arrive as text/plain. So the first bytes are read here, the kind is
+     * decided from them with the name and type as hints, and the route follows the kind.
+     *
+     * Everything is written to the trace before anything acts, including the read's own
+     * outcome afterwards, because a hand-over that lands on the ordinary screen cannot
+     * otherwise be described from his side.
      */
-    private fun traceIncoming(intent: Intent?, script: Uri?, archive: Uri?, text: Uri?) {
-        val uri = script ?: archive ?: text
-        val name = uri?.let { displayNameOf(it) ?: it.lastPathSegment }
-        val route = when {
-            script != null -> "script (.cat)"
-            archive != null -> "archive"
-            text != null -> "text"
-            else -> "none"
+    private fun routeIncoming(intent: Intent?) {
+        val uri = incomingUri(intent)
+        if (uri == null) {
+            runCatching { IncomingTrace.record(this, intent, null, "none") }
+            return
         }
-        runCatching { IncomingTrace.record(this, intent, name, route) }
+        val name = runCatching { displayNameOf(uri) ?: uri.lastPathSegment }.getOrNull()
+        val head = readHead(uri)
+        val kind = IncomingFile.kindOf(intent?.type, name, head)
+        // One route at a time: a file is never two of these.
+        incomingArchive = null
+        incomingText = null
+        incomingUnknown = null
+        val route = when (kind) {
+            IncomingFile.Kind.ARCHIVE -> {
+                incomingArchive = uri
+                "archive"
+            }
+            IncomingFile.Kind.SCRIPT -> {
+                // Claimed before it is read: the editor opens on this alone, so the file's
+                // text arriving late fills an editor that is already on screen instead of
+                // making him wait on the ordinary screen wondering whether the tap did
+                // anything.
+                PendingScript.claim(name)
+                openPanel = ShortcutTarget.AUTOMATIONS
+                readScript(uri)
+                "script (.cat)"
+            }
+            IncomingFile.Kind.TEXT -> {
+                incomingText = uri
+                "text"
+            }
+            IncomingFile.Kind.UNKNOWN -> {
+                incomingUnknown = name ?: uri.toString()
+                "none"
+            }
+        }
+        runCatching {
+            IncomingTrace.record(
+                context = this,
+                intent = intent,
+                name = name,
+                route = route,
+                kind = kind.name.lowercase(),
+                outcome = when (kind) {
+                    IncomingFile.Kind.SCRIPT -> "reading"
+                    IncomingFile.Kind.UNKNOWN -> "nothing read: the app cannot show this kind"
+                    else -> "handed to " + route
+                },
+            )
+        }
     }
 
-    /** The uri, when the app was opened to view an archive from somewhere else. */
-    private fun archiveFrom(intent: Intent?): Uri? =
-        if (IncomingFile.isView(intent?.action)) {
-            intent?.data?.takeIf { uri -> IncomingFile.isArchive(intent.type, uri.lastPathSegment) }
-        } else {
-            null
-        }
-
-    /**
-     * The uri, when the app was opened to read a text file from somewhere else.
-     *
-     * The name and the type are both passed because neither alone is enough: a provider that
-     * knows the type sends text/plain with a uri that carries no name at all, and a file
-     * manager sends application/octet-stream with the ending as the only clue.
-     */
-    private fun textFrom(intent: Intent?): Uri? =
-        if (IncomingFile.isView(intent?.action)) {
-            intent?.data?.takeIf { uri -> IncomingFile.isText(intent.type, uri.lastPathSegment) }
-        } else {
-            null
-        }
-
-    /**
-     * The uri, when the app was opened to look at a CatScript rule.
-     *
-     * A file manager hands over a content uri whose path is an opaque id, so the ending is
-     * usually nowhere in the uri: the name comes from the provider itself, and the type is
-     * checked too for a provider that knows our own type. A share target is accepted as well as
-     * an open, because that is how most apps offer "open with" on Android now.
-     */
-    private fun scriptFrom(intent: Intent?): Uri? {
-        if (intent == null) return null
-        val uri = when (intent.action) {
-            Intent.ACTION_VIEW -> intent.data
-            Intent.ACTION_SEND -> @Suppress("DEPRECATION")
-            intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
-            else -> null
-        } ?: return null
-        if (intent.type == SCRIPT_TYPE) return uri
-        val name = displayNameOf(uri) ?: uri.lastPathSegment
-        return if (IncomingFile.isScript(name)) uri else null
+    /** The uri another app handed over, from an open or a share. */
+    private fun incomingUri(intent: Intent?): Uri? = when (intent?.action) {
+        Intent.ACTION_VIEW -> intent.data
+        Intent.ACTION_SEND -> @Suppress("DEPRECATION")
+        intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+        else -> null
     }
+
+    /**
+     * The first bytes of the file, or null when they cannot be read.
+     *
+     * A provider that withholds the grant fails here; that is not fatal, because the name
+     * and the type are still there to go on, and the trace says which happened.
+     */
+    private fun readHead(uri: Uri): ByteArray? = runCatching {
+        contentResolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArray(1024)
+            val read = input.read(buffer)
+            if (read > 0) buffer.copyOf(read) else ByteArray(0)
+        }
+    }.getOrNull()
+
 
     /** The name the provider gives a file, which a content uri does not carry in its path. */
     private fun displayNameOf(uri: Uri): String? = runCatching {
@@ -308,7 +318,13 @@ class MainActivity : ComponentActivity() {
             }
             // A read that failed or came back empty says so: an editor that opens with nothing
             // in it looks like the file was empty rather than like the app could not open it.
-            if (text.isNullOrBlank()) PendingScript.failed() else PendingScript.offer(text)
+            if (text.isNullOrBlank()) {
+                runCatching { IncomingTrace.outcome(this@MainActivity, "read failed or empty") }
+                PendingScript.failed()
+            } else {
+                runCatching { IncomingTrace.outcome(this@MainActivity, "read " + text.length + " characters") }
+                PendingScript.offer(text)
+            }
         }
     }
 }

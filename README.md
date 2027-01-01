@@ -1144,6 +1144,15 @@ Three files in `docs` describe it:
   pattern, so a full stop or a bracket is not read as anything but itself, and it is
   case-sensitive unless he turns that off. An empty search changes nothing. He asked for
   this one and it had been missed.
+- Any file at all can be handed to Catfe, and the app decides what it is from the file's own
+  bytes rather than from the label the other app put on it: the first kilobyte is read, a zip,
+  7z, rar or tar is recognised by its own signature, text is recognised by having no binary
+  in it, and a name ending in `.cat` is a rule whatever it contains. The manifest no longer
+  enumerates types, so Catfe is in the open-with list for everything; what it does with the
+  file follows from what the file is, and a file it cannot show says so by name instead of
+  opening an empty screen. The route is written down before anything acts on it - the action,
+  the type, the name, what the bytes said, which route took it - and the read's own outcome
+  afterwards, which is what Settings shows under "Opening from other apps".
 - A text file opened from another app opens in that same page: Catfe is in the system's
   open-with list for the whole text family, by type and by ending, and the file is read and
   written back through the permission Android granted for it, so the note he edits is the

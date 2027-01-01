@@ -1141,6 +1141,9 @@
     <string name="sheet_intro">Eine hier abgeschaltete Zeile erscheint nicht in der Seitenleiste. Der Weg zu den Einstellungen, die Speicherorte und die Berechtigungsfragen bleiben immer.</string>
     <string name="section_incoming">Öffnen aus anderen Apps</string>
     <string name="section_incoming_summary">Die letzte Datei, die eine andere App an Catfe übergeben hat, und welchen Weg die App genommen hat.</string>
+    <string name="incoming_unknown_title">Catfe kann das nicht öffnen</string>
+    <string name="incoming_unknown_body">%1$s ist angekommen, aber es ist kein Archiv, keine Notiz und kein Skript, also gibt es nichts, was Catfe zeigen kann. Die Datei wurde nicht verändert.</string>
+    <string name="incoming_unknown_close">Schließen</string>
     <string name="incoming_intro">Wenn eine andere App eine Datei in Catfe öffnet, schreibt die App auf, was angekommen ist, bevor sie etwas entscheidet. Dies ist die letzte.</string>
     <string name="incoming_none">Es wurde noch nichts übergeben. Öffnen Sie eine Datei aus einer anderen App in Catfe und kommen Sie hierher zurück.</string>
     <string name="incoming_when">Wann</string>

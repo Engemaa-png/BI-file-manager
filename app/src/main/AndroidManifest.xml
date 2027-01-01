@@ -116,6 +116,25 @@
                 <data android:pathPattern=".*\\.cat" />
             </intent-filter>
 
+            <!-- Any file at all, which is what he asked for: the app decides what a file
+                 is from its own bytes rather than from the label another app put on it, so
+                 there is no reason to enumerate the labels here. A file the app cannot show
+                 is named as one it cannot show instead of opening an empty screen. The scheme
+                 stays content or file, so a link in a browser still does not land here. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+
             <!-- So the app shows up in the open-with list for a text file: txt and md at the
                  least, by type and by ending, because a file manager often hands a note over
                  as application/octet-stream with the name as the only clue. -->

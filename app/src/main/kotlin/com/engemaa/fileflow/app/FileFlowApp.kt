@@ -8,6 +8,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -99,6 +102,15 @@ fun FileFlowApp(
     /** A text file another app asked Catfe to open, and the signal that it is closed. */
     incomingText: Uri? = null,
     onIncomingTextDismissed: () -> Unit = {},
+    /**
+     * A file another app handed over that the app cannot show, by name.
+     *
+     * He asked for the app to accept any file and deal with it as it is. Saying "I cannot
+     * open this kind" is part of dealing with it: the other choice is a screen that looks
+     * like nothing happened, which is what he reported for months.
+     */
+    incomingUnknown: String? = null,
+    onIncomingUnknownDismissed: () -> Unit = {},
     /** A run a notification named, to be opened once the app is up. */
     openAutomationRun: String? = null,
     /** The place a launcher shortcut asked for, opened once and then cleared. */
@@ -282,6 +294,23 @@ fun FileFlowApp(
     // reading and writing through the permission that came with it.
     incomingText?.let { uri ->
         com.engemaa.fileflow.app.screens.IncomingText(uri = uri, onDismiss = onIncomingTextDismissed)
+    }
+
+    // A file the app was handed and cannot show. It says which file and why, rather than
+    // leaving him on the ordinary screen wondering whether his tap did anything.
+    incomingUnknown?.let { name ->
+        AlertDialog(
+            onDismissRequest = onIncomingUnknownDismissed,
+            title = { Text(stringResource(R.string.incoming_unknown_title)) },
+            text = {
+                Text(stringResource(R.string.incoming_unknown_body, name))
+            },
+            confirmButton = {
+                TextButton(onClick = onIncomingUnknownDismissed) {
+                    Text(stringResource(R.string.incoming_unknown_close))
+                }
+            },
+        )
     }
 
     // Back from the root of a server returns to the list it was opened from.

@@ -1254,6 +1254,9 @@
     <string name="sheet_intro">السطر المُوقف هنا لا يظهر في اللوحة الجانبية. أما الوصول إلى الإعدادات وجذور التخزين وطلبات الأذونات فتبقى دائماً.</string>
     <string name="section_incoming">الفتح من تطبيقات أخرى</string>
     <string name="section_incoming_summary">آخر ملف سلّمه تطبيق آخر لكاتفه، والطريق اللي التطبيق خده.</string>
+    <string name="incoming_unknown_title">كاتفه مش عارف يفتح ده</string>
+    <string name="incoming_unknown_body">%1$s وصل، بس هو مش أرشيف ولا ملاحظة ولا سكريبت، فمفيش حاجة كاتفه يعرضها. الملف زي ما هو.</string>
+    <string name="incoming_unknown_close">اقفل</string>
     <string name="incoming_intro">لما تطبيق تاني يفتح ملف في كاتفه، التطبيق بيسجّل اللي وصل قبل ما يقرر أي حاجة. ده آخر واحد.</string>
     <string name="incoming_none">لسة مفيش حاجة اتسلّمت. افتح ملف في كاتفه من تطبيق تاني وارجع هنا.</string>
     <string name="incoming_when">إمتى</string>

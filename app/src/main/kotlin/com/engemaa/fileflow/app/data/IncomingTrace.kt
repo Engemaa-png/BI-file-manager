@@ -36,6 +36,10 @@ object IncomingTrace {
         val name: String,
         /** Which route took it: script (.cat), archive, text, or none. */
         val route: String,
+        /** What the first bytes said it was: archive, script, text or unknown. */
+        val kind: String,
+        /** What happened after: the read's size, its failure, or that nothing was read. */
+        val outcome: String,
         /** When it arrived, in the phone's own clock. */
         val at: String,
     )
@@ -46,7 +50,14 @@ object IncomingTrace {
      * [name] is the name the app resolved, which is the one the ending was read from, and
      * [route] is the route that claimed the file, or "none" when nothing did.
      */
-    fun record(context: Context, intent: Intent?, name: String?, route: String) {
+    fun record(
+        context: Context,
+        intent: Intent?,
+        name: String?,
+        route: String,
+        kind: String = "(not looked at)",
+        outcome: String = "(nothing to read)",
+    ) {
         val when_ = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         context.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit()
             .putString("action", intent?.action ?: "(none)")
@@ -54,7 +65,23 @@ object IncomingTrace {
             .putBoolean("hasData", intent?.data != null)
             .putString("name", name ?: "(none)")
             .putString("route", route)
+            .putString("kind", kind)
+            .putString("outcome", outcome)
             .putString("at", when_)
+            .apply()
+    }
+
+    /**
+     * Writes down how the read after the arrival went.
+     *
+     * The arrival alone could not answer his report: the route was claimed and the editor
+     * still came up with nothing. What is missing from the arrival is the read itself - did
+     * it run, how many bytes came back, or did it fail - so it is written here when the read
+     * finishes, over the same record.
+     */
+    fun outcome(context: Context, text: String) {
+        context.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit()
+            .putString("outcome", text)
             .apply()
     }
 
@@ -68,6 +95,8 @@ object IncomingTrace {
             hasData = store.getBoolean("hasData", false),
             name = store.getString("name", null) ?: "(none)",
             route = store.getString("route", null) ?: "none",
+            kind = store.getString("kind", null) ?: "(not looked at)",
+            outcome = store.getString("outcome", null) ?: "(nothing to read)",
             at = at,
         )
     }
