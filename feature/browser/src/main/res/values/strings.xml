@@ -1221,4 +1221,16 @@
     <string name="msg_extract_past_limit">%1$d files have come out and the archive is past your limit. Carry on?</string>
     <string name="archive_extract_continue">Continue</string>
     <string name="archive_extract_stop">Stop here</string>
+
+    <!-- The review fixes: the six lines that were English only, and the split-archive lines. -->
+    <string name="msg_preview_cannot_draw">This app cannot draw this kind of file. Use Open to hand it to another app.</string>
+    <string name="msg_preview_picture_too_large">This picture is too large to show here. Use Open instead.</string>
+    <string name="msg_preview_partial">%1$s is bigger than a preview reads; this is its beginning.</string>
+    <string name="msg_split_part_missing">This archive is split into parts and %1$s is not beside it. Put every part in the same folder and open it again.</string>
+    <string name="msg_split_joined">Read from %1$d parts joined together.</string>
+    <string name="msg_archive_entry_password_needed">This archive is protected. Its password opens the files inside it.</string>
+    <string name="msg_incoming_archive_no_access">The app that opened this archive did not give access to it.</string>
+    <string name="msg_incoming_archive_unreadable">This archive could not be read from the app that opened it.</string>
+    <string name="msg_incoming_archive_split">This is one part of a split archive, and the other parts are not beside it here. Open it from its folder inside the app.</string>
+    <string name="msg_archive_read_failed">This archive could not be read: %1$s</string>
 </resources>

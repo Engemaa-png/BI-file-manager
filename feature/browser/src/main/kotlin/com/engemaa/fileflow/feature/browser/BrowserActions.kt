@@ -191,6 +191,12 @@ class BrowserActions(
     /** One file out of an archive he is looking inside, opened without unpacking the rest. */
     val openArchiveEntry: (String) -> Unit,
 
+    /** The password for a file inside a protected archive, given when it is asked for. */
+    val openArchiveEntryWithPassword: (String) -> Unit,
+
+    /** He closed the password question for a file inside an archive. */
+    val dismissArchiveEntryPassword: () -> Unit,
+
     /** The archive's own CRC-32. */
     val testArchiveCrc: () -> Unit,
 
@@ -490,6 +496,8 @@ fun rememberBrowserActions(viewModel: BrowserViewModel): BrowserActions = rememb
         archiveUp = viewModel::archiveUp,
         extractPreviewed = viewModel::extractPreviewed,
         openArchiveEntry = viewModel::openArchiveEntry,
+        openArchiveEntryWithPassword = viewModel::openArchiveEntryWithPassword,
+        dismissArchiveEntryPassword = viewModel::dismissArchiveEntryPassword,
         testArchiveCrc = viewModel::testArchiveCrc,
         testArchiveSha = viewModel::testArchiveSha,
         showProperties = viewModel::showProperties,

@@ -221,8 +221,18 @@ class MainActivity : ComponentActivity() {
             return
         }
         val name = runCatching { displayNameOf(uri) ?: uri.lastPathSegment }.getOrNull()
-        val head = readHead(uri)
-        val kind = IncomingFile.kindOf(intent?.type, name, head)
+        // The first bytes of the file decide what it is, and reading them opens the file:
+        // that belongs off the main thread, where it cannot hold up the screen. What he
+        // tapped is claimed straight away so a slow read never looks like a dead tap.
+        lifecycleScope.launch {
+            val head = withContext(Dispatchers.IO) { readHead(uri) }
+            val kind = IncomingFile.kindOf(intent?.type, name, head)
+            routeIncoming(uri = uri, intent = intent, name = name, kind = kind)
+        }
+    }
+
+    /** Sends the file down the one route it belongs to, once its first bytes are read. */
+    private fun routeIncoming(uri: Uri, intent: Intent?, name: String?, kind: IncomingFile.Kind) {
         // One route at a time: a file is never two of these.
         incomingArchive = null
         incomingText = null

@@ -22,6 +22,8 @@ import com.engemaa.fileflow.core.automation.attempt
 import com.engemaa.fileflow.core.automation.RunState
 import com.engemaa.fileflow.core.automation.CopyMemory
 import com.engemaa.fileflow.core.automation.OnNameTaken
+import com.engemaa.fileflow.core.archive.ArchiveException
+import com.engemaa.fileflow.core.archive.ArchiveLimits
 import com.engemaa.fileflow.core.archive.ZipCreator
 import com.engemaa.fileflow.core.archive.ZipExtractor
 import com.engemaa.fileflow.core.archive.ZipSink
@@ -261,6 +263,17 @@ internal class AutomationRunner(
      * deleting, so a caller that forgot to wire one cannot lose a file.
      */
     private val queue: DeleteQueueSink? = null,
+    /**
+     * The limits an archive is unpacked under by a rule.
+     *
+     * A run has no screen to ask on, so the limits it unpacks under have to be the app's own
+     * and not a default picked in passing: this is where the app hands them in, and the
+     * default keeps a test that does not care about archives working.
+     */
+    private val archiveLimits: ArchiveLimits = ArchiveLimits(),
+    /** The sentence for an archive that was refused, in the language that is on. */
+    private val archiveWords: (com.engemaa.fileflow.core.archive.ArchiveProblem, Long?) -> String =
+        { problem, _ -> problem.name },
     /** Why the rule wants this file deleted, in the words the queue shows. */
     private val deleteReason: (AutomationRule, AutomationFile) -> String = { _, _ -> "" },
 ) {
@@ -712,7 +725,7 @@ internal class AutomationRunner(
         }
         return try {
             val report = file.inputStream().use { input ->
-                ZipExtractor().extract(input, FolderZipSink(folder))
+                ZipExtractor(archiveLimits).extract(input, FolderZipSink(folder))
             }
             val done = report.extracted.size
             if (done == 0) {
@@ -734,6 +747,15 @@ internal class AutomationRunner(
                     filePath = entry.folderPath + "/" + entry.name,
                 )
             }
+        } catch (stopped: ArchiveException) {
+            // A refused archive is not a broken one: a bomb, or more than the app unpacks at
+            // once, has its own sentence, and the folder it made is taken back.
+            folder.deleteRecursively()
+            refused(
+                entry,
+                action,
+                RefusalReason.UnpackFailed(archiveWords(stopped.problem, stopped.limit)),
+            )
         } catch (error: Exception) {
             folder.deleteRecursively()
             refused(entry, action, RefusalReason.UnpackFailed(error.message.orEmpty()))

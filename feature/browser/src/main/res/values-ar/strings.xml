@@ -1456,4 +1456,16 @@
     <string name="msg_extract_past_limit">%1$d ملف خرجوا والأرشيف عدّى الحد. نكمل؟</string>
     <string name="archive_extract_continue">كمّل</string>
     <string name="archive_extract_stop">قف هنا</string>
+
+    <!-- إصلاحات المراجعة: الأسطر الستة التي كانت بالإنجليزية فقط، وأسطر الملف المقسّم. -->
+    <string name="msg_preview_cannot_draw">هذا التطبيق لا يعرض هذا النوع من الملفات. استخدم «فتح» لتسليمه إلى تطبيق آخر.</string>
+    <string name="msg_preview_picture_too_large">هذه الصورة أكبر من أن تُعرض هنا. استخدم «فتح» بدلًا من ذلك.</string>
+    <string name="msg_preview_partial">%1$s أكبر من أن تُقرأ كاملة للمعاينة؛ هذه بدايته.</string>
+    <string name="msg_split_part_missing">هذا الملف المضغوط مقسّم إلى أجزاء، و%1$s غير موجود بجانبه. ضع كل الأجزاء في المجلد نفسه وافتحه من جديد.</string>
+    <string name="msg_split_joined">قُرئ من %1$d أجزاء مضمومة معًا.</string>
+    <string name="msg_archive_entry_password_needed">هذا الملف المضغوط محمي، وكلمة السر تفتح الملفات التي بداخله.</string>
+    <string name="msg_incoming_archive_no_access">التطبيق الذي فتح هذا الملف المضغوط لم يمنح الوصول إليه.</string>
+    <string name="msg_incoming_archive_unreadable">لم نتمكن من قراءة هذا الملف المضغوط من التطبيق الذي فتحه.</string>
+    <string name="msg_incoming_archive_split">هذا جزء من ملف مضغوط مقسّم، وبقية الأجزاء ليست بجانبه هنا. افتحه من مجلده داخل التطبيق.</string>
+    <string name="msg_archive_read_failed">لم نتمكن من قراءة هذا الملف المضغوط: %1$s</string>
 </resources>

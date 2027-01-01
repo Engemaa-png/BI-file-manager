@@ -287,6 +287,9 @@ fun FileFlowApp(
         com.engemaa.fileflow.feature.browser.ports.IncomingArchive(
             uri = uri,
             onDismiss = onIncomingArchiveDismissed,
+            // A RAR opened from another app is listed through the same door the browser
+            // uses, so the page and the app agree about what a RAR is.
+            rarBridge = com.engemaa.fileflow.app.extras.RarExtras.bridge(),
         )
     }
 

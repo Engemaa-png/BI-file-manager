@@ -214,6 +214,8 @@ internal fun quietActions(
     keepOriginals = {},
     // Reading inside an archive: the quiet stand-in never opens or checks one.
     openArchiveEntry = {},
+    openArchiveEntryWithPassword = {},
+    dismissArchiveEntryPassword = {},
     testArchiveCrc = {},
     testArchiveSha = {},
     dismissMessage = {},

@@ -32,7 +32,17 @@ object PreviewRules {
      * Archives are listed rather than unpacked: looking inside should cost nothing
      * on the device, so only the entry names and sizes are read.
      */
-    private val archives = setOf("zip", "7z")
+    private val archives = setOf("zip", "7z", "tar", "rar")
+
+    /**
+     * The parts a split archive is written as.
+     *
+     * A split ZIP is `photos.z01`, `photos.z02`, `photos.zip`, and a split 7z or tar is
+     * `photos.7z.001`, `photos.tar.001`. None of those endings is the archive's own, so a part
+     * would have been read as an unknown file and refused; it is an archive, and tapping it
+     * opens the set it belongs to.
+     */
+    private val splitPart = Regex(""".+\.(z\d{2,}|(7z|tar)\.\d{3,})$""", RegexOption.IGNORE_CASE)
 
     /** How many entries a preview lists before it says there are more. */
     const val MAX_ARCHIVE_ENTRIES = 500
@@ -48,7 +58,9 @@ object PreviewRules {
             in images -> PreviewKind.IMAGE
             in texts -> PreviewKind.TEXT
             in archives -> PreviewKind.ARCHIVE
-            else -> PreviewKind.NONE
+            // A part of a split archive is the archive as far as he is concerned: tapping it
+            // opens the set, so it is not "a file the app cannot draw".
+            else -> if (splitPart.matches(name)) PreviewKind.ARCHIVE else PreviewKind.NONE
         }
     }
 

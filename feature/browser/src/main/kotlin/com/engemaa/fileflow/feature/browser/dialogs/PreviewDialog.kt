@@ -14,7 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import com.engemaa.fileflow.core.model.StorageFile
+import com.engemaa.fileflow.feature.browser.written
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.filled.Folder
@@ -73,8 +75,9 @@ fun PreviewDialog(
             ) {
                 when {
                     state.loading -> CircularProgressIndicator()
-                    state.note != null -> Text(
-                        text = state.note,
+                    state.note != null || state.noteWords != null -> Text(
+                        text = state.noteWords?.let { written(LocalContext.current, it) }
+                            ?: state.note.orEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -205,6 +208,20 @@ data class PreviewState(
     val bytes: ByteArray? = null,
     val text: String? = null,
     val note: String? = null,
+    /**
+     * A note made of a string resource, for the lines that must be in his language.
+     *
+     * The view model has no Context, so the line and its numbers travel here and the screen
+     * writes them, the same way a message does.
+     */
+    val noteWords: com.engemaa.fileflow.feature.browser.Message.Words? = null,
+    /**
+     * The password that opened this archive, for the files inside it.
+     *
+     * Kept for as long as the archive is open and nowhere else: it is what lets the second
+     * file inside a protected archive open without asking again.
+     */
+    val password: String? = null,
     /** What an archive holds, listed without unpacking it. */
     val entries: List<PreviewEntry> = emptyList(),
     /** The folder inside the archive he is standing in, empty at its top. */
@@ -227,6 +244,8 @@ data class PreviewState(
             loading == other.loading &&
             text == other.text &&
             note == other.note &&
+            noteWords == other.noteWords &&
+            password == other.password &&
             entries == other.entries &&
             folder == other.folder &&
             inspection == other.inspection &&

@@ -37,12 +37,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveBrowse
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
+import com.engemaa.fileflow.feature.browser.written
 
 /**
  * An archive opened as a place, on a page of its own.
@@ -123,6 +125,17 @@ fun ArchiveFolderScreen(
                         Text(stringResource(R.string.archive_place_extract))
                     }
                 }
+            }
+            // Why the archive could not be read, or what was done to open it: an archive that
+            // fails to open used to show an empty page, which reads as an empty archive.
+            val noteLine = state.noteWords?.let { written(LocalContext.current, it) } ?: state.note
+            if (noteLine != null) {
+                Text(
+                    text = noteLine,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
             }
             val inspection = state.inspection
             if (inspection != null) {

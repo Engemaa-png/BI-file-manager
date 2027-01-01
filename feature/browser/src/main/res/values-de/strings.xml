@@ -1214,4 +1214,16 @@
     <string name="msg_extract_past_limit">%1$d Dateien sind heraus und das Archiv ist über Ihrem Limit. Weiter?</string>
     <string name="archive_extract_continue">Weiter</string>
     <string name="archive_extract_stop">Hier stoppen</string>
+
+    <!-- Die Korrektur der Durchsicht: die sechs nur englischen Zeilen und die geteilten Archive. -->
+    <string name="msg_preview_cannot_draw">Diese Art von Datei kann die App nicht anzeigen. Nutze Öffnen, um sie an eine andere App zu geben.</string>
+    <string name="msg_preview_picture_too_large">Dieses Bild ist zu groß, um es hier zu zeigen. Nutze stattdessen Öffnen.</string>
+    <string name="msg_preview_partial">%1$s ist größer, als eine Vorschau liest; das ist der Anfang.</string>
+    <string name="msg_split_part_missing">Dieses Archiv ist in Teile geteilt, und %1$s liegt nicht daneben. Lege alle Teile in denselben Ordner und öffne es erneut.</string>
+    <string name="msg_split_joined">Aus %1$d zusammengefügten Teilen gelesen.</string>
+    <string name="msg_archive_entry_password_needed">Dieses Archiv ist geschützt. Sein Passwort öffnet die Dateien darin.</string>
+    <string name="msg_incoming_archive_no_access">Die App, die dieses Archiv geöffnet hat, gab keinen Zugriff darauf.</string>
+    <string name="msg_incoming_archive_unreadable">Dieses Archiv konnte aus der App, die es geöffnet hat, nicht gelesen werden.</string>
+    <string name="msg_incoming_archive_split">Das ist ein Teil eines geteilten Archivs, und die anderen Teile liegen hier nicht daneben. Öffne es aus seinem Ordner in der App.</string>
+    <string name="msg_archive_read_failed">Dieses Archiv konnte nicht gelesen werden: %1$s</string>
 </resources>

@@ -289,6 +289,8 @@ data class BrowserUiState(
     val pasteConfirm: PasteConfirm? = null,
     /** A protected archive waiting for its password. */
     val archivePasswordAsk: StorageFile? = null,
+    /** The file inside the archive whose password is being asked for, if any. */
+    val entryPasswordAsk: String? = null,
 
     /** The archive waiting for the answers on the extraction screen. */
     val archiveExtractSetup: StorageFile? = null,

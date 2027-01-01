@@ -17,11 +17,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.engemaa.fileflow.core.archive.ArchiveLimits
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
+import com.engemaa.fileflow.core.archive.SplitReading
+import com.engemaa.fileflow.core.archive.TarArchiveReader
 import com.engemaa.fileflow.core.archive.ZipArchiveReader
 import com.engemaa.fileflow.core.model.PreviewKind
 import com.engemaa.fileflow.core.model.PreviewRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.engemaa.fileflow.core.model.FileNames
+import com.engemaa.fileflow.feature.browser.R
 import com.engemaa.fileflow.feature.browser.dialogs.ArchiveBrowse
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewEntry
 import com.engemaa.fileflow.feature.browser.dialogs.PreviewState
@@ -45,14 +49,16 @@ import com.engemaa.fileflow.feature.browser.pages.ArchiveFolderScreen
 fun IncomingArchive(
     uri: Uri,
     onDismiss: () -> Unit,
+    /** Opening RAR, when this build carries the extra that reads it. Null is the simple one. */
+    rarBridge: RarBridge? = null,
 ) {
     val context = LocalContext.current
     var state by remember(uri) {
         mutableStateOf(PreviewState(name = "Archive", kind = PreviewKind.ARCHIVE))
     }
 
-    LaunchedEffect(uri) {
-        state = readIncomingArchive(context, uri)
+    LaunchedEffect(uri, rarBridge) {
+        state = readIncomingArchive(context, uri, rarBridge)
     }
 
     if (state.loading) {
@@ -72,46 +78,56 @@ fun IncomingArchive(
     )
 }
 
-private suspend fun readIncomingArchive(context: Context, uri: Uri): PreviewState =
-    withContext(Dispatchers.IO) {
-        val name = displayName(context, uri)
-        try {
-            val limits = ArchiveLimits(maxEntries = PreviewRules.MAX_ARCHIVE_ENTRIES)
-            val entries = context.contentResolver.openInputStream(uri)?.use { input ->
-                if (name.endsWith(".7z", ignoreCase = true)) {
-                    SevenZArchiveReader(limits).list(input)
-                } else {
-                    ZipArchiveReader(limits).list(input)
-                }
-            }
-            if (entries == null) {
-                return@withContext PreviewState(
-                    name = name,
-                    kind = PreviewKind.ARCHIVE,
-                    loading = false,
-                    note = "The app that opened this archive did not give access to it.",
-                )
-            }
-            PreviewState(
-                name = name,
-                kind = PreviewKind.ARCHIVE,
-                loading = false,
-                note = if (entries.isEmpty()) "This archive is empty." else null,
-                // The folders are kept: the place draws the folder he is standing in, so a
-                // flat list of files would lose the shape of the archive.
-                entries = entries.map {
-                    PreviewEntry(path = it.path, size = it.size, isDirectory = it.isDirectory)
-                },
-            )
-        } catch (error: Exception) {
-            PreviewState(
-                name = name,
-                kind = PreviewKind.ARCHIVE,
-                loading = false,
-                note = "This archive could not be read from the app that opened it.",
-            )
-        }
+private suspend fun readIncomingArchive(
+    context: Context,
+    uri: Uri,
+    rarBridge: RarBridge?,
+): PreviewState = withContext(Dispatchers.IO) {
+    val name = displayName(context, uri)
+    fun failed(note: String) = PreviewState(
+        name = name,
+        kind = PreviewKind.ARCHIVE,
+        loading = false,
+        note = note,
+    )
+    // One part of a split archive arrives alone: the other parts are in a folder this app
+    // was not given, so the set cannot be joined and saying that is the whole answer.
+    if (SplitReading.partsOf(name, setOf(name)) != null) {
+        return@withContext failed(context.getString(R.string.msg_incoming_archive_split))
     }
+    val extension = FileNames.extensionOf(name).lowercase()
+    val rar = rarBridge?.takeIf { extension == "rar" }
+    if (extension == "rar" && rar == null) {
+        return@withContext failed(context.getString(R.string.msg_rar_full_edition))
+    }
+    try {
+        val limits = ArchiveLimits(maxEntries = PreviewRules.MAX_ARCHIVE_ENTRIES)
+        val entries = context.contentResolver.openInputStream(uri)?.use { input ->
+            when {
+                rar != null -> rar.list(input, null)
+                extension == "7z" -> SevenZArchiveReader(limits).list(input)
+                extension == "tar" -> TarArchiveReader(limits).list(input)
+                else -> ZipArchiveReader(limits).list(input)
+            }
+        }
+        if (entries == null) {
+            return@withContext failed(context.getString(R.string.msg_incoming_archive_no_access))
+        }
+        PreviewState(
+            name = name,
+            kind = PreviewKind.ARCHIVE,
+            loading = false,
+            note = if (entries.isEmpty()) context.getString(R.string.msg_archive_empty) else null,
+            // The folders are kept: the place draws the folder he is standing in, so a
+            // flat list of files would lose the shape of the archive.
+            entries = entries.map {
+                PreviewEntry(path = it.path, size = it.size, isDirectory = it.isDirectory)
+            },
+        )
+    } catch (error: Exception) {
+        failed(context.getString(R.string.msg_incoming_archive_unreadable))
+    }
+}
 
 /** What the file is called where it came from, which is all the list needs. */
 private fun displayName(context: Context, uri: Uri): String {

@@ -30,6 +30,9 @@ import com.engemaa.fileflow.core.archive.ArchiveType
 import com.engemaa.fileflow.core.archive.CompressionLevel
 import com.engemaa.fileflow.core.archive.SevenZArchiveReader
 import com.engemaa.fileflow.core.archive.SplitVolumes
+import java.io.InputStream
+import com.engemaa.fileflow.core.archive.SplitReading
+import com.engemaa.fileflow.core.archive.MemoryZipSink
 import com.engemaa.fileflow.core.archive.TarCreator
 import com.engemaa.fileflow.core.archive.VolumeCutter
 import com.engemaa.fileflow.core.archive.TarArchiveReader
@@ -3164,22 +3167,36 @@ class BrowserViewModel(
     ) {
         // Where it lands: the folder he picked on the screen, or the one he is standing in.
         val folderId = setup?.destinationFolderId ?: _state.value.folderId ?: return
-        val isSevenZ = type == ArchiveType.SEVEN_Z
-        // tar is not a format the creation screen offers yet, so it never arrives as a type:
-        // the name is what says it is one, the same way an unknown archive is recognised.
-        val isTar = type == ArchiveType.TAR ||
-            (type == null && archive.name.endsWith(".tar", ignoreCase = true))
-        // RAR is not a format this app reads by itself: its reader lives in the extras folder,
-        // and a build without that folder has no RAR at all.
-        val isRar = archive.name.endsWith(".rar", ignoreCase = true)
         val label = "Extract " + (type?.label ?: "archive")
         trackedLaunch {
+            // A split archive is read as the whole set it belongs to, so everything below
+            // works from the archive's own name rather than from the name of one part.
+            val source = try {
+                archiveSource(archive)
+            } catch (missing: SplitMissing) {
+                setMessage(
+                    Message.Words(
+                        R.string.msg_split_part_missing,
+                        listOf(missing.missing.joinToString(", ")),
+                    ),
+                )
+                return@trackedLaunch
+            }
+            val sourceName = source.name
+            val isSevenZ = type == ArchiveType.SEVEN_Z || sourceName.endsWith(".7z", ignoreCase = true)
+            // tar is not a format the creation screen offers yet, so it never arrives as a type:
+            // the name is what says it is one, the same way an unknown archive is recognised.
+            val isTar = type == ArchiveType.TAR ||
+                (type == null && sourceName.endsWith(".tar", ignoreCase = true))
+            // RAR is not a format this app reads by itself: its reader lives in the extras folder,
+            // and a build without that folder has no RAR at all.
+            val isRar = sourceName.endsWith(".rar", ignoreCase = true)
             // A protected ZIP says so in its own headers, so it is asked for before the
             // extraction is tried: one question instead of a failed attempt, a message
             // about an archive that could not be opened, and then the same question.
-            if (type == ArchiveType.ZIP && password == null) {
+            if (ArchiveType.ofFileName(sourceName) == ArchiveType.ZIP && password == null) {
                 val protected = runCatching {
-                    provider.openRead(archive.id).use { input ->
+                    openSource(source).use { input ->
                         ArchivePassword.needsPassword(input, ArchiveType.ZIP)
                     }
                 }.getOrDefault(false)
@@ -3200,7 +3217,7 @@ class BrowserViewModel(
                     return@runAction
                 }
                 val entries = try {
-                    provider.openRead(archive.id).use { input ->
+                    openSource(source).use { input ->
                         when {
                             isRar -> rarBridge!!.list(input, password)
                             isTar -> TarArchiveReader(limits = ArchiveLimits()).list(input)
@@ -3326,7 +3343,7 @@ class BrowserViewModel(
                         val sizes = entries.associate { it.path to it.size }
                         var outBytes = 0L
                         val maxBytes = setup?.maxBytes
-                        val packed = provider.openRead(archive.id).use { input ->
+                        val packed = openSource(source).use { input ->
                             // What he chose about a name that is already there is applied by
                             // the plan, so the readers keep writing by path and the answer
                             // still reaches the disk.
@@ -4493,8 +4510,7 @@ class BrowserViewModel(
                         name = file.name,
                         kind = kind,
                         loading = false,
-                        note = "This app cannot draw this kind of file. Use Open to hand it to " +
-                            "another app.",
+                        noteWords = Message.Words(R.string.msg_preview_cannot_draw),
                     ),
                 )
             }
@@ -4507,7 +4523,7 @@ class BrowserViewModel(
                         name = file.name,
                         kind = kind,
                         loading = false,
-                        note = "This picture is too large to show here. Use Open instead.",
+                        noteWords = Message.Words(R.string.msg_preview_picture_too_large),
                     ),
                 )
             }
@@ -4565,20 +4581,67 @@ class BrowserViewModel(
      * the device and nothing is written anywhere. The list is capped, and the note
      * says so when the cap was reached rather than pretending the archive is short.
      */
+    /**
+     * The bytes of an archive, which for a split archive are all of its parts in order.
+     *
+     * A split archive is not a smaller archive with one part missing: it is a broken one. The
+     * parts are read in the order they were written, joined as they are read, so nothing has to
+     * be copied to the disk first and a 4 GB set costs no extra space.
+     */
+    private class ArchiveSource(
+        /** What to read it as: the archive's own name, not the name of a part. */
+        val name: String,
+        val split: SplitReading.Split?,
+        val parts: List<StorageFile>,
+    )
+
+    /** A split archive with a part missing, which is named rather than called damaged. */
+    private class SplitMissing(val missing: List<String>) : Exception()
+
+    /** The archive as one thing: the file itself, or every part of the set it belongs to. */
+    private suspend fun archiveSource(file: StorageFile): ArchiveSource {
+        val folderId = file.parentId
+        if (folderId != null) {
+            val siblings = runCatching { provider.list(folderId) }.getOrNull().orEmpty()
+            val split = SplitReading.partsOf(file.name, siblings.map { it.name }.toSet())
+            if (split != null) {
+                if (!split.complete) throw SplitMissing(split.missing)
+                val ordered = split.parts.mapNotNull { part ->
+                    siblings.firstOrNull { it.name.equals(part, ignoreCase = true) }
+                }
+                if (ordered.size == split.parts.size) {
+                    val name = when (split.type) {
+                        ArchiveType.ZIP -> split.baseName + ".zip"
+                        ArchiveType.SEVEN_Z -> split.baseName + ".7z"
+                        ArchiveType.TAR -> split.baseName + ".tar"
+                    }
+                    return ArchiveSource(name = name, split = split, parts = ordered)
+                }
+            }
+        }
+        return ArchiveSource(name = file.name, split = null, parts = listOf(file))
+    }
+
+    /** Opens the archive for reading: one stream, over one part or over all of them. */
+    private suspend fun openSource(source: ArchiveSource): InputStream {
+        val parts = source.parts
+        if (parts.size == 1) return provider.openRead(parts[0].id)
+        val streams = parts.map { provider.openRead(it.id) }
+        return java.io.SequenceInputStream(java.util.Collections.enumeration(streams))
+    }
+
     private fun showArchivePreview(file: StorageFile) {
         trackedLaunch {
             val preview = try {
                 val limits = ArchiveLimits(maxEntries = PreviewRules.MAX_ARCHIVE_ENTRIES)
-                val rar = rarBridge?.takeIf {
-                    FileNames.extensionOf(file.name).equals("rar", ignoreCase = true)
-                }
-                val entries = provider.openRead(file.id).use { input ->
+                val source = archiveSource(file)
+                val extension = FileNames.extensionOf(source.name).lowercase()
+                val rar = rarBridge?.takeIf { extension == "rar" }
+                val entries = openSource(source).use { input ->
                     when {
                         rar != null -> rar.list(input, null)
-                        FileNames.extensionOf(file.name).equals("7z", ignoreCase = true) ->
-                            SevenZArchiveReader(limits).list(input)
-                        FileNames.extensionOf(file.name).equals("tar", ignoreCase = true) ->
-                            TarArchiveReader(limits).list(input)
+                        extension == "7z" -> SevenZArchiveReader(limits).list(input)
+                        extension == "tar" -> TarArchiveReader(limits).list(input)
                         else -> ZipArchiveReader(limits).list(input)
                     }
                 }
@@ -4595,10 +4658,25 @@ class BrowserViewModel(
                     // The numbers are the listing's own: nothing is unpacked to count them.
                     inspection = ArchiveInspector.inspect(entries, file.size ?: 0L),
                     encrypted = runCatching {
-                        provider.openRead(file.id).use { input ->
-                            ArchivePassword.needsPassword(input, ArchiveType.ofFileName(file.name) ?: ArchiveType.ZIP)
+                        openSource(source).use { input ->
+                            ArchivePassword.needsPassword(input, ArchiveType.ofFileName(source.name) ?: ArchiveType.ZIP)
                         }
                     }.getOrDefault(false),
+                    // Said plainly, because a set of parts read as one archive is exactly the
+                    // kind of thing that looks wrong when it works.
+                    noteWords = source.split?.let {
+                        Message.Words(R.string.msg_split_joined, listOf(it.parts.size))
+                    },
+                )
+            } catch (missing: SplitMissing) {
+                PreviewState(
+                    name = file.name,
+                    kind = PreviewKind.ARCHIVE,
+                    loading = false,
+                    noteWords = Message.Words(
+                        R.string.msg_split_part_missing,
+                        listOf(missing.missing.joinToString(", ")),
+                    ),
                 )
             } catch (error: Exception) {
                 // A refused archive has its own sentence, and it is the whole answer: "this
@@ -4609,10 +4687,16 @@ class BrowserViewModel(
                     name = file.name,
                     kind = PreviewKind.ARCHIVE,
                     loading = false,
-                    note = if (refusal != null) {
-                        errorWords.forArchive(refusal.problem, refusal.limit)
+                    noteWords = if (refusal != null) {
+                        Message.Words(
+                            R.string.msg_archive_read_failed,
+                            listOf(errorWords.forArchive(refusal.problem, refusal.limit)),
+                        )
                     } else {
-                        "This archive could not be read: " + errorWords.forError(error)
+                        Message.Words(
+                            R.string.msg_archive_read_failed,
+                            listOf(errorWords.forError(error)),
+                        )
                     },
                 )
             }
@@ -4671,7 +4755,47 @@ class BrowserViewModel(
             )
             return
         }
-        val place = preview
+        // A protected archive cannot give a file up without its password, and the reading
+        // happens off the main thread, so the question is asked before the read rather than
+        // out of a failure that has already been tried.
+        if (preview.encrypted && preview.password == null) {
+            _state.update { it.copy(entryPasswordAsk = path) }
+            setMessage(Message.Words(R.string.msg_archive_entry_password_needed))
+            return
+        }
+        readArchiveEntry(file, path, kind, preview.password)
+    }
+
+    /** He gave the password for a file inside the archive he is looking at. */
+    fun openArchiveEntryWithPassword(password: String) {
+        val path = _state.value.entryPasswordAsk ?: return
+        _state.update { it.copy(entryPasswordAsk = null) }
+        val preview = _state.value.preview ?: return
+        val file = preview.archiveFile ?: return
+        // Kept for this archive only: the next file inside it opens without asking again,
+        // and nothing about the password is written anywhere.
+        _state.update { it.copy(preview = it.preview?.copy(password = password)) }
+        readArchiveEntry(file, path, PreviewRules.kindFor(path), password)
+    }
+
+    fun dismissArchiveEntryPassword() {
+        _state.update { it.copy(entryPasswordAsk = null) }
+    }
+
+    /**
+     * One file out of the archive, read into memory and shown.
+     *
+     * RAR and a protected archive are read through their own extractors into a sink that keeps
+     * the bytes in memory instead of writing them: the plain reader knows neither, which is why
+     * opening a file inside either of them used to fail.
+     */
+    private fun readArchiveEntry(
+        file: StorageFile,
+        path: String,
+        kind: PreviewKind,
+        password: String?,
+    ) {
+        val place = _state.value.preview
         trackedLaunch {
             val next = try {
                 val limit = if (kind == PreviewKind.TEXT) {
@@ -4679,13 +4803,9 @@ class BrowserViewModel(
                 } else {
                     PreviewRules.MAX_IMAGE_BYTES.toInt()
                 }
-                val read = provider.openRead(file.id).use { input ->
-                    ArchiveEntryReader.read(
-                        input = input,
-                        path = path,
-                        type = ArchiveType.ofFileName(file.name),
-                        maxBytes = limit,
-                    )
+                val source = archiveSource(file)
+                val read = openSource(source).use { input ->
+                    readEntryBytes(input, source.name, path, password, limit)
                 }
                 PreviewState(
                     name = path.substringAfterLast('/'),
@@ -4693,11 +4813,24 @@ class BrowserViewModel(
                     loading = false,
                     text = if (kind == PreviewKind.TEXT) String(read.bytes, Charsets.UTF_8) else null,
                     bytes = if (kind == PreviewKind.IMAGE) read.bytes else null,
-                    note = if (read.partial) {
-                        path.substringAfterLast('/') + " is bigger than a preview reads; this is its beginning."
+                    noteWords = if (read.partial) {
+                        Message.Words(
+                            R.string.msg_preview_partial,
+                            listOf(path.substringAfterLast('/')),
+                        )
                     } else {
                         null
                     },
+                )
+            } catch (missing: SplitMissing) {
+                PreviewState(
+                    name = path.substringAfterLast('/'),
+                    kind = kind,
+                    loading = false,
+                    noteWords = Message.Words(
+                        R.string.msg_split_part_missing,
+                        listOf(missing.missing.joinToString(", ")),
+                    ),
                 )
             } catch (error: Exception) {
                 val refusal = error as? ArchiveException
@@ -4715,6 +4848,47 @@ class BrowserViewModel(
             archivePlace = place
             _state.update { it.copy(preview = next) }
         }
+    }
+
+    /**
+     * One entry's bytes, by whichever reader can open that archive.
+     *
+     * The plain reader reads ZIP, 7z and tar from the top and stops at the entry. A RAR, and
+     * any archive that wants a password, has to go through its extractor: the entry is
+     * selected, written into memory and read from there, so nothing lands in his folders.
+     */
+    private fun readEntryBytes(
+        input: InputStream,
+        archiveName: String,
+        path: String,
+        password: String?,
+        maxBytes: Int,
+    ): ArchiveEntryReader.Read {
+        val type = ArchiveType.ofFileName(archiveName)
+        val extension = FileNames.extensionOf(archiveName).lowercase()
+        val rar = rarBridge?.takeIf { extension == "rar" }
+        val sink = MemoryZipSink(maxBytes)
+        when {
+            rar != null -> rar.extract(input, sink, setOf(path), password) {}
+            password != null && type == ArchiveType.SEVEN_Z ->
+                SevenZExtractor(limits = ArchiveLimits(), password = password)
+                    .extract(input, sink, setOf(path)) {}
+            password != null && type != ArchiveType.TAR -> ZipPasswordArchive(
+                limits = ArchiveLimits(),
+                password = password,
+                charset = zipCharset(),
+            ).extract(input, sink, setOf(path)) {}
+            else -> return ArchiveEntryReader.read(
+                input = input,
+                path = path,
+                type = type,
+                maxBytes = maxBytes,
+            )
+        }
+        // An extractor that wrote nothing found nothing: the entry is not in this archive
+        // under that name, which is not the same as an empty file.
+        if (!sink.wrote) throw ArchiveException(ArchiveProblem.ENTRY_UNWRITABLE)
+        return ArchiveEntryReader.Read(path, sink.bytes(), sink.partial)
     }
 
     /** The archive's own CRC-32, read through the stream without taking anything out. */

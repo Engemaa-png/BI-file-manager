@@ -327,6 +327,27 @@ Three files in `docs` describe it:
   with it, so a failure halfway leaves nothing behind. A ZIP ends its parts between entries,
   because an entry cut in two is unreadable on the other side of the cut; a 7z and a tar are
   cut as plain byte ranges, which is the shape 7-Zip itself writes for them.
+  A split archive is read back as the set it is, not as one part. Tapping any part - the last
+  volume of a ZIP, or any .7z.001 or .tar.001 - finds its brothers in the same folder, reads them
+  in the order they were written and joins them as they are read, so nothing is copied to the
+  disk first and a set too big to fit twice costs nothing extra. A part that is missing is named
+  before anything is read: a set with a hole in it is a broken archive, and saying which part is
+  missing is the only useful answer. A part opened from another app arrives alone, and the page
+  says that instead of calling the archive damaged.
+  RAR, tar and a set of parts are listed the same way a ZIP is, from the same place: tapping one
+  used to be read as an unknown file because the endings .rar, .tar, .z01 and .001 were not on
+  the list of archives, and a file inside a RAR or inside a protected archive could not be
+  opened because the plain reader knows neither. Both are read through their own extractor into
+  a sink that keeps the entry in memory, so opening one file still writes nothing to the disk,
+  and a protected archive asks for its password once and keeps it while it is open.
+  An archive that fails to open now says why on the page itself. Before, the listing page drew
+  nothing for a failure, so a refused or damaged archive looked like an empty one.
+  The lines the preview says when it cannot draw something are in all three languages now
+  instead of English only, and so are the lines the incoming page says when another app handed
+  over a file it cannot read.
+  A rule that unpacks an archive runs under the app's archive limits, and an archive that is
+  refused - a bomb, or more than the app unpacks at once - is refused with its own sentence
+  rather than the raw message of an exception.
   Stopping at the size limit is no longer written into the journal as a job that needs
   recovering: he asked for the stop, the entries that landed are whole, and the entry says it
   stopped instead of sending him looking for damage that is not there.
