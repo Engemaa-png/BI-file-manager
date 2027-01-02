@@ -1914,6 +1914,21 @@ Three files in `docs` describe it:
   place the choice was made instead of as an app that quietly looks the same as
   before.
 
+## Install the release build
+
+1. On the phone, open the release:
+   https://github.com/Engemaa-png/BI-file-manager/releases/download/latest/Catfe.apk
+2. Android will ask to allow installing from this source, because the APK does
+   not come from Play. Allow it for the app you are opening the file with.
+3. Open Catfe and grant All files access on the settings screen it sends you
+   to, or choose a single folder instead.
+
+The release is `com.filemanager.catfe` at version 0.3.0, signed with the same key
+as the debug build, so a later release installs over this one. It does not
+replace the debug build: that one is `com.filemanager.catfe.debug` and they sit
+side by side as two separate apps with separate data. Minification is off in the
+release, so it behaves exactly as the debug build does.
+
 ## Install the debug build
 
 1. On the phone, open the latest build:
@@ -1928,8 +1943,9 @@ Notes:
 - The build is signed with the app's own key, so a newer build installs over an
   older one. See "Signing and versions" below.
 - It needs Android 8.0 (API 26) or newer.
-- The package is `com.filemanager.catfe.debug`. The `.debug` suffix means this
-  build can sit next to a future release build instead of replacing it.
+- The package is `com.filemanager.catfe.debug`. The `.debug` suffix is what lets
+  it sit next to the release build instead of replacing it, and why the two do
+  not share data.
 - The application id is provisional. Changing it later makes Android treat the
   app as a different app, so you would uninstall the old one.
 
