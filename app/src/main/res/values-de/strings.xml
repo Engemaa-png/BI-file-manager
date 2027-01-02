@@ -1409,4 +1409,14 @@
     <string name="archive_level_normal">Normal</string>
     <string name="archive_level_maximum">Maximal</string>
     <string name="archive_settings_add">Hinzufügen</string>
+
+    <!-- Die Diagnose-Schublade, geöffnet durch drei Tipps auf die Versionsnummer. -->
+    <string name="settings_version_release">Catfe %1$s</string>
+    <string name="developer_options">Entwickleroptionen</string>
+    <string name="developer_last_errors">Letzte Fehler</string>
+    <string name="developer_no_errors">Seit dem letzten Start ist nichts schiefgegangen.</string>
+    <string name="developer_incoming">Aus anderen Apps öffnen</string>
+    <string name="developer_unfinished_extras">Unfertige Extras (%1$d)</string>
+    <string name="developer_unfinished_none">Jedes Extra in diesem Build ist fertig.</string>
+    <string name="developer_repository">Das Repository</string>
 </resources>

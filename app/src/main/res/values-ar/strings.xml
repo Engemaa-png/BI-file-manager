@@ -1522,4 +1522,14 @@
     <string name="archive_level_normal">عادي</string>
     <string name="archive_level_maximum">أقصى</string>
     <string name="archive_settings_add">إضافة</string>
+
+    <!-- درج التشخيص، يُفتح بثلاث نقرات على رقم الإصدار. -->
+    <string name="settings_version_release">Catfe %1$s</string>
+    <string name="developer_options">خيارات المطوّر</string>
+    <string name="developer_last_errors">آخر الأخطاء</string>
+    <string name="developer_no_errors">لم يحدث خطأ منذ آخر مرة فُتح فيها التطبيق.</string>
+    <string name="developer_incoming">الفتح من تطبيقات أخرى</string>
+    <string name="developer_unfinished_extras">إضافات غير مكتملة (%1$d)</string>
+    <string name="developer_unfinished_none">كل إضافة في هذا البناء مكتملة.</string>
+    <string name="developer_repository">المستودع</string>
 </resources>

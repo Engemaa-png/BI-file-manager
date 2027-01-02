@@ -1434,4 +1434,14 @@
     <string name="archive_level_normal">Normal</string>
     <string name="archive_level_maximum">Maximum</string>
     <string name="archive_settings_add">Add</string>
+
+    <!-- The diagnostics drawer, opened by three taps on the version number. -->
+    <string name="settings_version_release">Catfe %1$s</string>
+    <string name="developer_options">Developer options</string>
+    <string name="developer_last_errors">Last errors</string>
+    <string name="developer_no_errors">Nothing has gone wrong since the app was last opened.</string>
+    <string name="developer_incoming">Open from other apps</string>
+    <string name="developer_unfinished_extras">Unfinished extras (%1$d)</string>
+    <string name="developer_unfinished_none">Every extra this build carries is finished.</string>
+    <string name="developer_repository">The repository</string>
 </resources>

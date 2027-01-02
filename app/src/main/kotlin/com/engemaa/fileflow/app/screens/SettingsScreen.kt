@@ -65,6 +65,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.engemaa.fileflow.app.data.DeveloperOptions
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -252,6 +253,8 @@ internal fun SettingsScreen(
     // the whole screen while it is open: the page draws its own header and its own scroll, and
     // putting it inside this screen's scrolling column would give it an endless height.
     var archiveSettingsOpen by rememberSaveable { mutableStateOf(false) }
+    /** The last errors page, reached from the developer drawer. */
+    var lastErrorsOpen by rememberSaveable { mutableStateOf(false) }
     // The kept theme he tapped on the Themes page, which the editor opens on. Cleared when
     // the editor closes, so opening it again starts from the theme the app is wearing.
     var themeStart by remember { mutableStateOf<ThemeSettings?>(null) }
@@ -347,6 +350,7 @@ internal fun SettingsScreen(
             SettingsList(
                 onOpen = { openSection = it.name },
                 onOpenIndexGroups = onOpenIndexGroups,
+                onLastErrors = { lastErrorsOpen = true },
             )
         } else {
             Column(
@@ -492,6 +496,11 @@ internal fun SettingsScreen(
     }
     }
     }
+    }
+
+    if (lastErrorsOpen) {
+        LastErrorsPage(onClose = { lastErrorsOpen = false })
+        return
     }
 
     editingExtension?.let { extension ->
@@ -877,6 +886,7 @@ private fun RowsSection(
 private fun SettingsList(
     onOpen: (SettingsSection) -> Unit,
     onOpenIndexGroups: () -> Unit,
+    onLastErrors: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -884,7 +894,9 @@ private fun SettingsList(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
-        SettingsSection.entries.forEach { section ->
+        SettingsSection.entries
+            .filterNot { it == SettingsSection.INCOMING }
+            .forEach { section ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -918,25 +930,51 @@ private fun SettingsList(
             HorizontalDivider()
         }
         // What this build is, where he looks when he wants to say which one he is on.
+        //
+        // A release says its version and nothing else: the build number is a thing to compare
+        // while testing, not something to read out of a published app. A debug build keeps it,
+        // because it is the number that says which test build he is holding.
         val context = androidx.compose.ui.platform.LocalContext.current
+        val debuggable = remember(context) {
+            (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        }
         val version = remember(context) {
             runCatching {
                 val info = context.packageManager.getPackageInfo(context.packageName, 0)
                 info.versionName.orEmpty() to info.longVersionCode
             }.getOrNull()
         }
+        var taps by remember { mutableStateOf(0) }
+        var drawerOpen by remember { mutableStateOf(DeveloperOptions.unlocked(context)) }
         Text(
             text = if (version == null) {
                 stringResource(R.string.settings_version_unknown)
-            } else {
+            } else if (debuggable) {
                 stringResource(R.string.settings_version, version.first, version.second)
+            } else {
+                stringResource(R.string.settings_version_release, version.first)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
+                .clickable {
+                    // Three taps open the diagnostics drawer. It is not a gesture anybody
+                    // finds by accident, which is the point: it is for a tester who was told.
+                    taps++
+                    if (taps >= DeveloperOptions.TAPS) {
+                        DeveloperOptions.unlock(context)
+                        drawerOpen = true
+                    }
+                }
                 .padding(horizontal = 12.dp, vertical = 16.dp),
         )
+        if (drawerOpen) {
+            DeveloperDrawer(
+                onSection = { picked -> onOpen(picked) },
+                onLastErrors = onLastErrors,
+            )
+        }
     }
 }
 
@@ -2423,3 +2461,110 @@ internal fun ExistingNameChoice.labelRes(): Int = when (this) {
     ExistingNameChoice.SKIP_ALL -> R.string.archive_conflict_skip
     ExistingNameChoice.RENAME_ALL -> R.string.archive_conflict_keep_both
 }
+
+/**
+ * The diagnostics drawer, under the version number.
+ *
+ * Four lines, plainly drawn: what went wrong lately, what another app handed over, which extras
+ * this build has not finished, and where the code lives. It is a drawer and not a section, so it
+ * is not in the list and nobody meets it by accident.
+ */
+@Composable
+private fun DeveloperDrawer(
+    onSection: (SettingsSection) -> Unit,
+    onLastErrors: () -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val extras = remember { com.engemaa.fileflow.app.extras.Extras.all() }
+    val unfinished = extras.filterNot { it.available }
+    var showUnfinished by remember { mutableStateOf(false) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.developer_options),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        )
+        DeveloperRow(stringResource(R.string.developer_last_errors), onLastErrors)
+        DeveloperRow(
+            label = stringResource(R.string.developer_incoming),
+            onClick = { onSection(SettingsSection.INCOMING) },
+        )
+        DeveloperRow(
+            label = stringResource(R.string.developer_unfinished_extras, unfinished.size),
+            onClick = { showUnfinished = !showUnfinished },
+        )
+        if (showUnfinished) {
+            if (unfinished.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.developer_unfinished_none),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                )
+            } else {
+                unfinished.forEach { extra ->
+                    Text(
+                        text = extra.title + " - " + extra.summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                    )
+                }
+            }
+        }
+        DeveloperRow(
+            label = stringResource(R.string.developer_repository),
+            onClick = {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://github.com/Engemaa-png/BI-file-manager"),
+                        ),
+                    )
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun DeveloperRow(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/**
+ * What the app wrote down when it stopped, for somebody who was asked to send it on.
+ *
+ * It is the crash screen the next launch already shows, opened on demand: the same trace, the
+ * same Copy button, no second way of saying the same thing.
+ */
+@Composable
+private fun LastErrorsPage(onClose: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val trace = remember { com.engemaa.fileflow.app.screens.CrashLog.read(context) }
+    if (trace.isNullOrBlank()) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = stringResource(R.string.developer_no_errors),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                TextButton(onClick = onClose) {
+                    Text(stringResource(R.string.settings_close))
+                }
+            }
+        }
+    } else {
+        CrashScreen(trace = trace, onDismiss = onClose)
+    }
+}
+
